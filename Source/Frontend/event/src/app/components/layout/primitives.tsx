@@ -40,6 +40,7 @@ const COLS = {
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   'kpi-6': 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
+  '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */

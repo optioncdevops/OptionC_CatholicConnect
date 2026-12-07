@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.Staff
 {
     /// <summary>
-    /// Data access of the Staff page of the Institution portal (decisions IN10, IN25, Institutions phase IN3) through Institution.usp_Staff_Manage (script 727). The institution
+    /// Data access of the Staff page of the Institution portal (decisions IN10, IN25, Institutions phase IN3) through Institution.usp_Staff_Manage (script 729). The institution
     /// and the caller always come from UserContextData; a write answers the procedure's Result (StaffOutcome, or a positive staff id / 1).
     /// </summary>
     public interface IStaffRepository

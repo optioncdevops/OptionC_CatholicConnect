@@ -1,6 +1,6 @@
 # Phase IN3 - Institution portal screens
 
-State: **Built** (2026-12-07; started 2026-12-02; two helpers: A = profile, job roles, documents; B = staff, import staff, access tab, dashboard) | Depends on: IN2 (service, sign-in, `FeatureAccess`, menu features 1 to 8, the `institution` app), IN0 (`dbo.Institution`, `InstitutionStaff`, `InstitutionDocument`, `Institution.JobRole`) | Design: `Doc/Migration/Institution/README.md` decisions IN8, IN9, IN10, IN14, IN15, IN21, IN22, IN25, IN28, IN30, IN32, sections 5.2, 5.3, 7, 9 | Script numbers: helper A 724 to 730, helper B 727 to 736 (gaps closed by the lead)
+State: **Built** (2026-12-07; started 2026-12-02; two helpers: A = profile, job roles, documents; B = staff, import staff, access tab, dashboard) | Depends on: IN2 (service, sign-in, `FeatureAccess`, menu features 1 to 8, the `institution` app), IN0 (`dbo.Institution`, `InstitutionStaff`, `InstitutionDocument`, `Institution.JobRole`) | Design: `Doc/Migration/Institution/README.md` decisions IN8, IN9, IN10, IN14, IN15, IN21, IN22, IN25, IN28, IN30, IN32, sections 5.2, 5.3, 7, 9 | Script numbers: helper A 726 to 732, helper B 729 to 738 (gaps closed by the lead)
 
 The pages behind the menu entries that IN2 left as placeholders: the institution's own profile (IN22), its job roles (IN32), its documents, its staff with Can Sign In (IN10, IN25), Import Staff (IN28), the Access tab of a staff member (IN9) and the dashboard. Every procedure takes `@InstitutionId` and `@UserId` from the token (`UserContextData`); a row of another institution answers "not found". Reads need the feature (`[FeatureAccess(InstitutionFeature.X)]`), writes need Manage.
 
@@ -8,15 +8,15 @@ The pages behind the menu entries that IN2 left as placeholders: the institution
 
 | Id | Item | Page (app `institution`) | API (Institution service) | DB | Helper | State |
 |---|---|---|---|---|---|---|
-| IN3-1 | Institution Profile (feature 2): the institution's fields (IN22: address, phone, e-mail, website, motto, vision, mission, logo) editable with Manage; the owner fields read only; logo upload (PNG, JPEG, 1 MB) served through an authorized endpoint | `/institution-profile` | `Institution/GetInstitutionProfile`, `GetInstitutionOptions`, `GetInstitutionLogo`, `UpdateInstitutionProfile` | `Institution.usp_InstitutionProfile_Manage` (724) | A | Built |
-| IN3-2 | Job Roles (feature 5, IN32): list, add / edit (unique live name, category, active, display order), delete refused while a current staff row holds the role; `GetJobRoleOptions` for the staff form | `/job-roles` | `JobRole/GetJobRoles`, `GetJobRoleById`, `GetJobRoleOptions` (Staff right), `GetJobRoleCategories`, `SaveJobRole`, `UpdateJobRole`, `DeleteJobRole` | `Institution.usp_JobRole_Manage` (725) | A | Built |
-| IN3-3 | Documents (feature 4): list, upload (PDF, JPEG, PNG up to 5 MB), download through an authorized endpoint, edit details, delete | `/documents`, `/add-document`, `/edit-document` | `InstitutionDocument/GetDocuments`, `GetDocumentById`, `GetDocumentTypes`, `GetDocumentFile`, `SaveDocument`, `UpdateDocument`, `DeleteDocument` | `Institution.usp_InstitutionDocument_Manage` (726; no column added) | A | Built |
-| IN3-4 | Staff (feature 3, IN10, IN25): list, add / edit, end, Can Sign In (account and invitation), assigned religious read only except Can Sign In | `/staff`, `/add-staff`, `/edit-staff`, `/staff-details` | `Staff/*` (9) | `Institution.usp_Staff_Manage` (727) | B | Built (not applied) |
-| IN3-5 | Import Staff (IN28): button on the Staff list, template, upload, staged rows, confirm / discard | `/import-staff` (button on `/staff`) | `StaffImport/*` (3) | `Institution.usp_StaffImport_Manage` (729) | B | Built (not applied) |
-| IN3-6 | Access tab (IN9): View / Manage per grantable feature for one staff member (Admin only) | `/staff-details`, Access tab | `StaffAccess/*` (2) | `Institution.usp_StaffAccess_Manage` (728) | B | Built (not applied) |
-| IN3-7 | Dashboard (feature 1): content of README section 9 | `/` | `Dashboard/GetDashboard` | `Institution.usp_Dashboard_Get` (730) | B | Built (not applied) |
+| IN3-1 | Institution Profile (feature 2): the institution's fields (IN22: address, phone, e-mail, website, motto, vision, mission, logo) editable with Manage; the owner fields read only; logo upload (PNG, JPEG, 1 MB) served through an authorized endpoint | `/institution-profile` | `Institution/GetInstitutionProfile`, `GetInstitutionOptions`, `GetInstitutionLogo`, `UpdateInstitutionProfile` | `Institution.usp_InstitutionProfile_Manage` (726) | A | Built |
+| IN3-2 | Job Roles (feature 5, IN32): list, add / edit (unique live name, category, active, display order), delete refused while a current staff row holds the role; `GetJobRoleOptions` for the staff form | `/job-roles` | `JobRole/GetJobRoles`, `GetJobRoleById`, `GetJobRoleOptions` (Staff right), `GetJobRoleCategories`, `SaveJobRole`, `UpdateJobRole`, `DeleteJobRole` | `Institution.usp_JobRole_Manage` (727) | A | Built |
+| IN3-3 | Documents (feature 4): list, upload (PDF, JPEG, PNG up to 5 MB), download through an authorized endpoint, edit details, delete | `/documents`, `/add-document`, `/edit-document` | `InstitutionDocument/GetDocuments`, `GetDocumentById`, `GetDocumentTypes`, `GetDocumentFile`, `SaveDocument`, `UpdateDocument`, `DeleteDocument` | `Institution.usp_InstitutionDocument_Manage` (728; no column added) | A | Built |
+| IN3-4 | Staff (feature 3, IN10, IN25): list, add / edit, end, Can Sign In (account and invitation), assigned religious read only except Can Sign In | `/staff`, `/add-staff`, `/edit-staff`, `/staff-details` | `Staff/*` (9) | `Institution.usp_Staff_Manage` (729) | B | Built (not applied) |
+| IN3-5 | Import Staff (IN28): button on the Staff list, template, upload, staged rows, confirm / discard | `/import-staff` (button on `/staff`) | `StaffImport/*` (3) | `Institution.usp_StaffImport_Manage` (731) | B | Built (not applied) |
+| IN3-6 | Access tab (IN9): View / Manage per grantable feature for one staff member (Admin only) | `/staff-details`, Access tab | `StaffAccess/*` (2) | `Institution.usp_StaffAccess_Manage` (730) | B | Built (not applied) |
+| IN3-7 | Dashboard (feature 1): content of README section 9 | `/` | `Dashboard/GetDashboard` | `Institution.usp_Dashboard_Get` (732) | B | Built (not applied) |
 
-IN21 (closing switches the logins off) was built in IN2 (script 723).
+IN21 (closing switches the logins off) was built in IN2 (script 725).
 
 ## 2. Design
 
@@ -40,10 +40,10 @@ IN21 (closing switches the logins off) was built in IN2 (script 723).
 - [x] IN3-1 Institution Profile: script, backend + tests, page (helper A)
 - [x] IN3-2 Job Roles: script, backend + tests, page, `GetJobRoleOptions` contract in `LOG.md` (helper A)
 - [x] IN3-3 Documents: script, backend + tests, pages (helper A)
-- [x] IN3-4 Staff (helper B): 727, backend + tests, pages
-- [x] IN3-5 Import Staff (helper B): 729, backend + tests, page
-- [x] IN3-6 Access tab (helper B): 728, backend + tests, tab
-- [x] IN3-7 Dashboard (helper B): 730, backend + tests, page
+- [x] IN3-4 Staff (helper B): 729, backend + tests, pages
+- [x] IN3-5 Import Staff (helper B): 731, backend + tests, page
+- [x] IN3-6 Access tab (helper B): 730, backend + tests, tab
+- [x] IN3-7 Dashboard (helper B): 732, backend + tests, page
 - [ ] Build 0 / 0, tests, `npm run check` in `Source/Frontend/institution`
 - [ ] Apply the scripts on a development database (twice), check script, plan check
 - [ ] Architecture notes, `Doc/` (lead)

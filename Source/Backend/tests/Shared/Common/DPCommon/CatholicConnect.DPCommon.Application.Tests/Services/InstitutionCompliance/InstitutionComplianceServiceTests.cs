@@ -3,7 +3,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.InstitutionComplia
     /// <summary>
     /// Tests for <see cref="InstitutionComplianceService"/> and InstitutionComplianceRepository.Scope (Safe Environment Compliance report, Institutions phase IN5): the reads
     /// answer the data, a request without a user of a diocese or a congregation is refused without reading, a failure answers 500, and the scope of every call comes from the
-    /// token (the rule of the Institutions report, script 731).
+    /// token (the rule of the Institutions report, script 733).
     /// </summary>
     public class InstitutionComplianceServiceTests
     {

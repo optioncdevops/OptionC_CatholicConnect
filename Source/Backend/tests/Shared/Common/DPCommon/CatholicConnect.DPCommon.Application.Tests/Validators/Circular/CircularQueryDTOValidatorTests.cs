@@ -19,6 +19,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Circular
         [InlineData("title")]
         [InlineData("publishAt")]
         [InlineData("status")]
+        [InlineData("category")]
+        [InlineData("issuedBy")]
         public void Query_SortKeyOfTheWhitelist_IsValid(string sortBy)
         {
             Assert.True(new CircularQueryDTOValidator().Validate(new CircularQueryDTO { SortBy = sortBy }).IsValid);

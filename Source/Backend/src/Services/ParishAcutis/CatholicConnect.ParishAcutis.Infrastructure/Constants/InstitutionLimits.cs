@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// Limits of the platform admin's read-only institution list across every diocese (Institutions phase IN4, ParishAcutis.usp_Institution_Get, script 735).
+    /// Limits of the platform admin's read-only institution list across every diocese (Institutions phase IN4, ParishAcutis.usp_Institution_Get, script 737).
     /// The validators are authoritative and the frontend mirrors these values.
     /// </summary>
     public static class InstitutionLimits

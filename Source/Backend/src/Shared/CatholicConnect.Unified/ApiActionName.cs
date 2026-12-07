@@ -278,6 +278,28 @@ namespace CatholicConnect.Unified
             public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
             /// <summary>Gets the dashboard figures of the institution register of every diocese (InstitutionController).</summary>
             public const string GetInstitutionSummary = nameof(GetInstitutionSummary);
+
+            /// <summary>Returns one page of the seminaries of every owner (SeminaryController).</summary>
+            public const string GetSeminaries = nameof(GetSeminaries);
+
+            /// <summary>Returns one seminary with its stages and ownership transfers (SeminaryController).</summary>
+            public const string GetSeminary = nameof(GetSeminary);
+
+            /// <summary>Returns the lists of the Add, Edit and Transfer Ownership forms (SeminaryController).</summary>
+            public const string GetSeminaryOptions = nameof(GetSeminaryOptions);
+
+            /// <summary>Adds a seminary for a diocese or a congregation with its first Administrator (SeminaryController).</summary>
+            public const string SaveSeminary = nameof(SaveSeminary);
+
+            /// <summary>Changes the details and stages of a seminary (SeminaryController).</summary>
+            public const string UpdateSeminary = nameof(UpdateSeminary);
+
+            /// <summary>Activates or deactivates a seminary (SeminaryController).</summary>
+            public const string SetSeminaryStatus = nameof(SetSeminaryStatus);
+
+            /// <summary>Moves a seminary to another owner and records the transfer (SeminaryController).</summary>
+            public const string TransferSeminaryOwnership = nameof(TransferSeminaryOwnership);
+
             /// <summary>Gets the MattMoney payment settings of an organisation, never a key (OrganizationPaymentController).</summary>
             public const string GetOrganizationPayment = nameof(GetOrganizationPayment);
             /// <summary>Saves the MattMoney payment settings of an organisation (OrganizationPaymentController).</summary>
@@ -285,10 +307,360 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
-        /// Action names of the EventAcutis service.
+        /// Action names of the AIAssistant service.
         /// </summary>
-        public static class EventAcutis
+        public static class AIAssistant
         {
+            /// <summary>Action name of GetAICustomerList.</summary>
+            public const string GetAICustomerList = nameof(GetAICustomerList);
+
+            /// <summary>Action name of GetAICustomerById.</summary>
+            public const string GetAICustomerById = nameof(GetAICustomerById);
+
+            /// <summary>Action name of SaveAICustomer.</summary>
+            public const string SaveAICustomer = nameof(SaveAICustomer);
+
+            /// <summary>Action name of UpdateAICustomer.</summary>
+            public const string UpdateAICustomer = nameof(UpdateAICustomer);
+
+            /// <summary>Action name of GetAICustomerUserList.</summary>
+            public const string GetAICustomerUserList = nameof(GetAICustomerUserList);
+
+            /// <summary>Action name of SaveAICustomerUsers.</summary>
+            public const string SaveAICustomerUsers = nameof(SaveAICustomerUsers);
+
+            /// <summary>Action name of UpdateAICustomerUser.</summary>
+            public const string UpdateAICustomerUser = nameof(UpdateAICustomerUser);
+        }
+
+        /// <summary>
+        /// Action names of the Seminary service (the Seminary Portal).
+        /// </summary>
+        public static class Seminary
+        {
+            /// <summary>Signs a Seminary Portal account in and issues the token (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Enters or switches to one of the signed-in person's seminaries (AuthenticationController).</summary>
+            public const string ChooseSeminary = nameof(ChooseSeminary);
+
+            /// <summary>Returns the session of the signed-in person: user, menu and seminaries (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Lists the seminaries the signed-in person may enter (AuthenticationController).</summary>
+            public const string GetMySeminaries = nameof(GetMySeminaries);
+
+            /// <summary>Returns the entered seminary with its stages and its current academic year (SeminaryProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Changes the details, stages, address, contact and academic year of the entered seminary (Administration group) (SeminaryProfileController).</summary>
+            public const string UpdateProfile = nameof(UpdateProfile);
+
+            /// <summary>Returns one page of the staff of the entered seminary, searched and sorted on the server (StaffController).</summary>
+            public const string GetStaffList = nameof(GetStaffList);
+
+            /// <summary>Returns one staff member with every field of the Edit Staff form (StaffController).</summary>
+            public const string GetStaff = nameof(GetStaff);
+
+            /// <summary>Returns the User Rights matrix: every staff member whose access has not ended with the ticked menus (StaffController).</summary>
+            public const string GetUserRights = nameof(GetUserRights);
+
+            /// <summary>Returns the lists of Add Staff and Edit Staff: the roles the stored procedure defines, the prefixes, the countries and the states (StaffController).</summary>
+            public const string GetStaffOptions = nameof(GetStaffOptions);
+
+            /// <summary>Returns the photo of a staff member as an image (StaffController).</summary>
+            public const string GetStaffPhoto = nameof(GetStaffPhoto);
+
+            /// <summary>Saves the photo of a staff member, a PNG or JPEG image of at most 1 MB (StaffController).</summary>
+            public const string SaveStaffPhoto = nameof(SaveStaffPhoto);
+
+            /// <summary>Removes the photo of a staff member (StaffController).</summary>
+            public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Makes the sign-in account of a staff member active or inactive, the Active switch of the staff list (StaffController).</summary>
+            public const string SetStaffActive = nameof(SetStaffActive);
+
+            /// <summary>Adds a staff member; a person without a Seminary Portal account gets one with the password the Admin types (StaffController).</summary>
+            public const string SaveStaff = nameof(SaveStaff);
+
+            /// <summary>Changes the roles, permission groups, rights and dates of a staff member; a change of roles resets the User Rights to the defaults (StaffController).</summary>
+            public const string UpdateStaff = nameof(UpdateStaff);
+
+            /// <summary>Ends the access of a staff member today (not the Administrator, not oneself) (StaffController).</summary>
+            public const string EndStaffAccess = nameof(EndStaffAccess);
+
+            /// <summary>Saves the User Rights matrix; the changes apply at the next sign-in (StaffController).</summary>
+            public const string SaveUserRights = nameof(SaveUserRights);
+
+            /// <summary>Replaces the password of a staff member with the one the Admin types (StaffController).</summary>
+            public const string SetStaffPassword = nameof(SetStaffPassword);
+
+            /// <summary>Returns every list of the Settings page of the entered seminary (SettingsController).</summary>
+            public const string GetSettings = nameof(GetSettings);
+
+            /// <summary>Adds (id 0) or changes a year level (SettingsController).</summary>
+            public const string SaveYearLevel = nameof(SaveYearLevel);
+
+            /// <summary>Adds (id 0) or changes a grade of the grade scale (SettingsController).</summary>
+            public const string SaveGrade = nameof(SaveGrade);
+
+            /// <summary>Adds (id 0) or changes a value of a master list (SettingsController).</summary>
+            public const string SaveMasterValue = nameof(SaveMasterValue);
+
+            /// <summary>Moves a year level one place up or down (SettingsController).</summary>
+            public const string MoveYearLevel = nameof(MoveYearLevel);
+
+            /// <summary>Saves the theology prerequisite minimums and the retention of closed records (SettingsController).</summary>
+            public const string SaveSettingValues = nameof(SaveSettingValues);
+
+            /// <summary>Deletes a year level that is not in use (SettingsController).</summary>
+            public const string DeleteYearLevel = nameof(DeleteYearLevel);
+
+            /// <summary>Deletes a grade that is not in use (SettingsController).</summary>
+            public const string DeleteGrade = nameof(DeleteGrade);
+
+            /// <summary>Deletes a master list value that is not in use (SettingsController).</summary>
+            public const string DeleteMasterValue = nameof(DeleteMasterValue);
+
+            /// <summary>Returns one page of the applications of the entered seminary (ApplicationController).</summary>
+            public const string GetApplications = nameof(GetApplications);
+
+            /// <summary>Returns the number of applications of the entered seminary, in all and by status (ApplicationController).</summary>
+            public const string GetApplicationCounts = nameof(GetApplicationCounts);
+
+            /// <summary>Returns one application with its checklist and activity (ApplicationController).</summary>
+            public const string GetApplication = nameof(GetApplication);
+
+            /// <summary>Returns the lists of the Admissions forms (ApplicationController).</summary>
+            public const string GetApplicationLookups = nameof(GetApplicationLookups);
+
+            /// <summary>Returns the seminarians and applications that may be the same person (ApplicationController).</summary>
+            public const string GetApplicationDuplicates = nameof(GetApplicationDuplicates);
+
+            /// <summary>Downloads one paper of the entered seminary (ApplicationController).</summary>
+            public const string GetApplicationDocument = nameof(GetApplicationDocument);
+
+            /// <summary>Gives a signed, short-lived link to one paper of the entered seminary (ApplicationController).</summary>
+            public const string GetApplicationDocumentLink = nameof(GetApplicationDocumentLink);
+
+            /// <summary>Adds a paper application (ApplicationController).</summary>
+            public const string SaveApplication = nameof(SaveApplication);
+
+            /// <summary>Attaches a paper to one checklist row (ApplicationController).</summary>
+            public const string SaveApplicationDocument = nameof(SaveApplicationDocument);
+
+            /// <summary>Sets the status, note and expiry of one checklist row (ApplicationController).</summary>
+            public const string UpdateChecklistItem = nameof(UpdateChecklistItem);
+
+            /// <summary>Accepts a Ready application (ApplicationController).</summary>
+            public const string AcceptApplication = nameof(AcceptApplication);
+
+            /// <summary>Returns an open application to the sponsor (ApplicationController).</summary>
+            public const string ReturnApplication = nameof(ReturnApplication);
+
+            /// <summary>Returns one page of the seminarians the caller may see (SeminarianController).</summary>
+            public const string GetSeminarians = nameof(GetSeminarians);
+
+            /// <summary>Returns the profile of one seminarian (SeminarianController).</summary>
+            public const string GetSeminarian = nameof(GetSeminarian);
+
+            /// <summary>Returns the lists of the Seminarians pages (SeminarianController).</summary>
+            public const string GetSeminarianLookups = nameof(GetSeminarianLookups);
+
+            /// <summary>Downloads one paper of a seminarian (SeminarianController).</summary>
+            public const string GetSeminarianDocument = nameof(GetSeminarianDocument);
+
+            /// <summary>Records a change of status of a seminarian (SeminarianController).</summary>
+            public const string ChangeSeminarianStatus = nameof(ChangeSeminarianStatus);
+
+            /// <summary>Returns one page of the formation grid (FormationController).</summary>
+            public const string GetFormation = nameof(GetFormation);
+
+            /// <summary>Returns one page of the pending stage proposals (FormationController).</summary>
+            public const string GetFormationProposals = nameof(GetFormationProposals);
+
+            /// <summary>Returns the lists of the Formation page (FormationController).</summary>
+            public const string GetFormationLookups = nameof(GetFormationLookups);
+
+            /// <summary>Returns the checks of a move to a stage (FormationController).</summary>
+            public const string GetProposalChecks = nameof(GetProposalChecks);
+
+            /// <summary>Proposes the next stage of a seminarian (FormationController).</summary>
+            public const string ProposeStage = nameof(ProposeStage);
+
+            /// <summary>Approves a pending stage proposal (FormationController).</summary>
+            public const string ApproveProposal = nameof(ApproveProposal);
+
+            /// <summary>Rejects a pending stage proposal (FormationController).</summary>
+            public const string RejectProposal = nameof(RejectProposal);
+
+            /// <summary>Assigns a Formator to seminarians (FormationController).</summary>
+            public const string AssignFormator = nameof(AssignFormator);
+
+            /// <summary>Records a spiritual director (FormationController).</summary>
+            public const string SaveSpiritualDirector = nameof(SaveSpiritualDirector);
+
+            /// <summary>Saves year level changes (FormationController).</summary>
+            public const string SaveYearLevels = nameof(SaveYearLevels);
+
+            /// <summary>Records an out-of-order stage change (FormationController).</summary>
+            public const string SkipStage = nameof(SkipStage);
+
+            /// <summary>Records the sponsor's decision on a leave (FormationController).</summary>
+            public const string DecideLeave = nameof(DecideLeave);
+
+            /// <summary>Returns one page of the evaluations (EvaluationController).</summary>
+            public const string GetEvaluations = nameof(GetEvaluations);
+
+            /// <summary>Returns one evaluation (EvaluationController).</summary>
+            public const string GetEvaluation = nameof(GetEvaluation);
+
+            /// <summary>Returns the lists of the Evaluations pages (EvaluationController).</summary>
+            public const string GetEvaluationLookups = nameof(GetEvaluationLookups);
+
+            /// <summary>Opens an evaluation cycle (EvaluationController).</summary>
+            public const string OpenEvaluationCycle = nameof(OpenEvaluationCycle);
+
+            /// <summary>Starts a correction of a released evaluation (EvaluationController).</summary>
+            public const string CreateEvaluationCorrection = nameof(CreateEvaluationCorrection);
+
+            /// <summary>Saves the Formator's draft (EvaluationController).</summary>
+            public const string SaveEvaluationDraft = nameof(SaveEvaluationDraft);
+
+            /// <summary>Submits the draft for faculty review (EvaluationController).</summary>
+            public const string SubmitEvaluation = nameof(SubmitEvaluation);
+
+            /// <summary>Waives the self-evaluation (EvaluationController).</summary>
+            public const string WaiveSelfEvaluation = nameof(WaiveSelfEvaluation);
+
+            /// <summary>Records the caller's faculty vote (EvaluationController).</summary>
+            public const string VoteOnEvaluation = nameof(VoteOnEvaluation);
+
+            /// <summary>Closes the faculty review (EvaluationController).</summary>
+            public const string CloseEvaluationReview = nameof(CloseEvaluationReview);
+
+            /// <summary>Sends an evaluation back to the Formator (EvaluationController).</summary>
+            public const string SendEvaluationBack = nameof(SendEvaluationBack);
+
+            /// <summary>Records the Admin's recommendation and signature (EvaluationController).</summary>
+            public const string SignEvaluation = nameof(SignEvaluation);
+
+            /// <summary>Releases an evaluation to the sponsor (EvaluationController).</summary>
+            public const string ReleaseEvaluation = nameof(ReleaseEvaluation);
+
+            /// <summary>Returns the lists of the Academics pages (AcademicsController).</summary>
+            public const string GetAcademicLookups = nameof(GetAcademicLookups);
+
+            /// <summary>Returns one page of the courses of a semester (AcademicsController).</summary>
+            public const string GetCourses = nameof(GetCourses);
+
+            /// <summary>Returns one course with its grades (AcademicsController).</summary>
+            public const string GetCourse = nameof(GetCourse);
+
+            /// <summary>Returns the courses of a semester with missing grades (AcademicsController).</summary>
+            public const string GetLockPreview = nameof(GetLockPreview);
+
+            /// <summary>Returns one page of the transcripts (AcademicsController).</summary>
+            public const string GetTranscripts = nameof(GetTranscripts);
+
+            /// <summary>Returns the transcript of one seminarian (AcademicsController).</summary>
+            public const string GetTranscript = nameof(GetTranscript);
+
+            /// <summary>Sets up a semester (AcademicsController).</summary>
+            public const string AddSemester = nameof(AddSemester);
+
+            /// <summary>Adds a course (AcademicsController).</summary>
+            public const string AddCourse = nameof(AddCourse);
+
+            /// <summary>Enrolls seminarians in a course (AcademicsController).</summary>
+            public const string EnrollSeminarians = nameof(EnrollSeminarians);
+
+            /// <summary>Releases a transcript to the sponsor (AcademicsController).</summary>
+            public const string ReleaseTranscript = nameof(ReleaseTranscript);
+
+            /// <summary>Changes a course (AcademicsController).</summary>
+            public const string UpdateCourse = nameof(UpdateCourse);
+
+            /// <summary>Saves or submits the grades of a course (AcademicsController).</summary>
+            public const string SaveGrades = nameof(SaveGrades);
+
+            /// <summary>Locks a semester (AcademicsController).</summary>
+            public const string LockSemester = nameof(LockSemester);
+
+            /// <summary>Removes a seminarian from a course (AcademicsController).</summary>
+            public const string RemoveEnrollment = nameof(RemoveEnrollment);
+
+            /// <summary>Returns the lists of the Internships pages (InternshipController).</summary>
+            public const string GetInternshipLookups = nameof(GetInternshipLookups);
+
+            /// <summary>Returns one page of the internship sites (InternshipController).</summary>
+            public const string GetSites = nameof(GetSites);
+
+            /// <summary>Returns one page of the placements (InternshipController).</summary>
+            public const string GetPlacements = nameof(GetPlacements);
+
+            /// <summary>Returns one placement (InternshipController).</summary>
+            public const string GetPlacement = nameof(GetPlacement);
+
+            /// <summary>Adds an internship site (InternshipController).</summary>
+            public const string AddSite = nameof(AddSite);
+
+            /// <summary>Proposes a placement (InternshipController).</summary>
+            public const string AddPlacement = nameof(AddPlacement);
+
+            /// <summary>Changes an internship site (InternshipController).</summary>
+            public const string UpdateSite = nameof(UpdateSite);
+
+            /// <summary>Changes a proposed placement (InternshipController).</summary>
+            public const string UpdatePlacement = nameof(UpdatePlacement);
+
+            /// <summary>Records the sponsor's approval of a site (InternshipController).</summary>
+            public const string RecordSiteApproval = nameof(RecordSiteApproval);
+
+            /// <summary>Starts a placement (InternshipController).</summary>
+            public const string StartPlacement = nameof(StartPlacement);
+
+            /// <summary>Confirms a week for the supervisor (InternshipController).</summary>
+            public const string ConfirmWeek = nameof(ConfirmWeek);
+
+            /// <summary>Records a supervisor evaluation received outside the portal (InternshipController).</summary>
+            public const string RecordSupervisorEvaluation = nameof(RecordSupervisorEvaluation);
+
+            /// <summary>Marks a placement's final evaluation reviewed (InternshipController).</summary>
+            public const string ReviewPlacement = nameof(ReviewPlacement);
+
+            /// <summary>Returns the lists of the Milestones pages (MilestoneController).</summary>
+            public const string GetMilestoneLookups = nameof(GetMilestoneLookups);
+
+            /// <summary>Returns one page of the petitions (MilestoneController).</summary>
+            public const string GetPetitions = nameof(GetPetitions);
+
+            /// <summary>Returns one petition with its canonical checks (MilestoneController).</summary>
+            public const string GetPetition = nameof(GetPetition);
+
+            /// <summary>Enters a paper petition (MilestoneController).</summary>
+            public const string AddPetition = nameof(AddPetition);
+
+            /// <summary>Saves the facts of a petition's checks (MilestoneController).</summary>
+            public const string SavePetitionDetails = nameof(SavePetitionDetails);
+
+            /// <summary>Opens the vote on a petition (MilestoneController).</summary>
+            public const string OpenPetitionVoting = nameof(OpenPetitionVoting);
+
+            /// <summary>Records the caller's vote on a petition (MilestoneController).</summary>
+            public const string VoteOnPetition = nameof(VoteOnPetition);
+
+            /// <summary>Sends a petition to the sponsor (MilestoneController).</summary>
+            public const string SendPetitionToSponsor = nameof(SendPetitionToSponsor);
+
+            /// <summary>Records the sponsor's decision on a petition (MilestoneController).</summary>
+            public const string RecordPetitionDecision = nameof(RecordPetitionDecision);
+
+            /// <summary>Records the ceremony of a petition (MilestoneController).</summary>
+            public const string RecordCeremony = nameof(RecordCeremony);
+
+            /// <summary>Returns the Dashboard of the entered seminary (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
         }
 
         /// <summary>
@@ -296,6 +668,24 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Diocese
         {
+            /// <summary>Lists the seminaries of the signed-in owner (SeminaryController).</summary>
+            public const string GetSeminaries = nameof(GetSeminaries);
+
+            /// <summary>Returns one seminary of the signed-in owner (SeminaryController).</summary>
+            public const string GetSeminary = nameof(GetSeminary);
+
+            /// <summary>Returns the lists of the Add and Edit Seminary form (SeminaryController).</summary>
+            public const string GetSeminaryOptions = nameof(GetSeminaryOptions);
+
+            /// <summary>Adds a seminary with its first Administrator (SeminaryController).</summary>
+            public const string SaveSeminary = nameof(SaveSeminary);
+
+            /// <summary>Changes a seminary of the signed-in owner (SeminaryController).</summary>
+            public const string UpdateSeminary = nameof(UpdateSeminary);
+
+            /// <summary>Activates or deactivates a seminary of the signed-in owner (SeminaryController).</summary>
+            public const string SetSeminaryStatus = nameof(SetSeminaryStatus);
+
             /// <summary>Signs a diocese user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
@@ -538,6 +928,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Removes the photo of a staff member (StaffController).</summary>
             public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Makes the sign-in account of a staff member active or inactive, the Active switch of the staff list (StaffController).</summary>
+            public const string SetStaffActive = nameof(SetStaffActive);
 
             /// <summary>Gets the signature image of a staff member (StaffController).</summary>
             public const string GetStaffSignature = nameof(GetStaffSignature);
@@ -4243,6 +4636,24 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Congregation
         {
+            /// <summary>Lists the seminaries of the signed-in owner (SeminaryController).</summary>
+            public const string GetSeminaries = nameof(GetSeminaries);
+
+            /// <summary>Returns one seminary of the signed-in owner (SeminaryController).</summary>
+            public const string GetSeminary = nameof(GetSeminary);
+
+            /// <summary>Returns the lists of the Add and Edit Seminary form (SeminaryController).</summary>
+            public const string GetSeminaryOptions = nameof(GetSeminaryOptions);
+
+            /// <summary>Adds a seminary with its first Administrator (SeminaryController).</summary>
+            public const string SaveSeminary = nameof(SaveSeminary);
+
+            /// <summary>Changes a seminary of the signed-in owner (SeminaryController).</summary>
+            public const string UpdateSeminary = nameof(UpdateSeminary);
+
+            /// <summary>Activates or deactivates a seminary of the signed-in owner (SeminaryController).</summary>
+            public const string SetSeminaryStatus = nameof(SetSeminaryStatus);
+
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
 

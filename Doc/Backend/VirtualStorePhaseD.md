@@ -521,7 +521,7 @@ Not built, as in 17.7: Export Payments, the separate Payment Account and Payment
 
 ## 19. Step B: pay inside the app (2026-12-01)
 
-`StoreShop/PayOrder` (POST, right 124, body `StorePayOrderDTO`: `orderId`, `idempotencyKey`, card or eCheck fields) charges through MattMoney without the hosted page: start attempt (script 595 action 4), provider keys (script 670, `usp_StorePaymentAccount_Manage` action 1), create the card or ACH account, sale (`CCSale` or `ACHSale`), then apply the result (action 6): card Funded, bank debit Processing, decline Rejected. The Fake gateway declines a card number ending 0002. No new script. `StartPayment` and `ConfirmReturn` (sections 17 and 18) still exist, but since the same day the parish screens no longer call them (the dialog `StorePayModal` calls `PayOrder`; see "Frontend" below).
+`StoreShop/PayOrder` (POST, right 124, body `StorePayOrderDTO`: `orderId`, `idempotencyKey`, card or eCheck fields) charges through MattMoney without the hosted page: start attempt (script 595 action 4), provider keys (script 670, `usp_StorePaymentAccount_Manage` action 1), create the card or ACH account, sale (`CCSale` or `ACHSale`), then apply the result (action 6): card Funded, bank debit Processing, decline Rejected. The Fake gateway declines a card number ending 0099. No new script. `StartPayment` and `ConfirmReturn` (sections 17 and 18) still exist, but since the same day the parish screens no longer call them (the dialog `StorePayModal` calls `PayOrder`; see "Frontend" below).
 
 ### Step C: the MattMoney webhook (2026-12-01)
 

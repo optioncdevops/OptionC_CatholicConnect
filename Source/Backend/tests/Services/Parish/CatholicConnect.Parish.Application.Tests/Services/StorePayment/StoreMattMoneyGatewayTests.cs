@@ -165,12 +165,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         }
 
         [Fact]
-        public async Task FakeGateway_ChargesACardAndDeclinesANumberThatEndsWith0002()
+        public async Task FakeGateway_ChargesACardAndDeclinesANumberThatEndsWith0099()
         {
             var fake = new StoreFakeGateway();
             var ok = await fake.CreateAccountAsync(CardRequest());
             var bad = CardRequest();
-            bad.CardNumber = "4000000000000002";
+            bad.CardNumber = "4000000000000099";
             var declined = await fake.CreateAccountAsync(bad);
 
             var approved = await fake.ChargeAsync(new StorePaymentChargeDTO { AttemptId = 3, MethodType = StorePaymentLimits.MethodECheck, Token = ok.Token });

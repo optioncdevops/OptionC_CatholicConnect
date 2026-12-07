@@ -21,7 +21,7 @@ const PAGE_TITLE = 'Event Details'
  * Event Details (`/event-details`, `location.state` `{ eventId, fromWishlist? }`; legacy `event-info`): Posted By, the dates and times, the
  * location, the status, Goal and (when the event shows it) Raised with its percentage, No of Donors Donated, the real Invited By / Group / Date,
  * the description and the images. A donor gets Donate (when the organisation can take the payment) and Add To Wishlist (not when opened from
- * My Wishlist); the Admin reads it only. Cancel goes back to the page it was opened from.
+ * My Wishlist); the Admin reads it only. Back, in the title band (owner request 2026-12-07), goes back to the page it was opened from.
  */
 export default function EventDetailsPage() {
   //#region Hooks
@@ -42,6 +42,8 @@ export default function EventDetailsPage() {
   const [answered, setAnswered] = useState<ReadonlyMap<number, number>>(() => new Map())
   const wishlistId = event ? currentWishlistId(event, answered) : 0
   const inWishlist = wishlistId !== 0
+  const canDonate = isDonor && event?.canPay === true
+  const canWishlist = isDonor && event !== undefined && route?.fromWishlist !== true
   //#endregion
 
   //#region Handlers
@@ -63,7 +65,7 @@ export default function EventDetailsPage() {
     })
   }
 
-  const handleCancel = () => { void navigate(-1) }
+  const handleBack = () => { void navigate(-1) }
   //#endregion
 
   //#region Render
@@ -72,7 +74,11 @@ export default function EventDetailsPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={<Button id="btnBackEventDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={handleBack}>Back</Button>}
+      />
       <Show when={details.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(details.error)}</Alert>
       </Show>
@@ -118,15 +124,17 @@ export default function EventDetailsPage() {
           </SectionPanel>
         </>
       )}
-      <FormActions variant="inline">
-        <Show when={isDonor && event?.canPay === true}>
-          <Button id="btnDonateEvent" variant="primary" startIcon={<Icon as={CreditCard} />} onClick={handleDonate}>Donate</Button>
-        </Show>
-        <Show when={isDonor && event !== undefined && route.fromWishlist !== true}>
-          <Button id="btnAddToWishlist" variant="secondary" startIcon={<Icon as={Heart} filled={inWishlist} />} loading={interested.isPending || uninterested.isPending} onClick={handleWishlist}>{wishlistId > 0 ? 'Remove From Wishlist' : 'Add To Wishlist'}</Button>
-        </Show>
-        <Button id="btnCancelEventDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={handleCancel}>Cancel</Button>
-      </FormActions>
+      {/* The donor's own actions stay under the details; the row is left out when there is none (the Admin). */}
+      <Show when={canDonate || canWishlist}>
+        <FormActions variant="inline">
+          <Show when={canDonate}>
+            <Button id="btnDonateEvent" variant="primary" startIcon={<Icon as={CreditCard} />} onClick={handleDonate}>Donate</Button>
+          </Show>
+          <Show when={canWishlist}>
+            <Button id="btnAddToWishlist" variant="secondary" startIcon={<Icon as={Heart} filled={inWishlist} />} loading={interested.isPending || uninterested.isPending} onClick={handleWishlist}>{wishlistId > 0 ? 'Remove From Wishlist' : 'Add To Wishlist'}</Button>
+          </Show>
+        </FormActions>
+      </Show>
     </Stack>
   )
   //#endregion

@@ -8,26 +8,32 @@ import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSettingsChange } from '../../hooks/useSettings'
 import { settingsService } from '../../services/settingsService'
-import type { PrerequisiteValues, Prerequisites, RetentionValues } from '../../types/Settings.types'
+import type { PrerequisiteValues, RetentionValues, SettingValues } from '../../types/Settings.types'
 import { SETTINGS_FIELD_LIMITS, prerequisiteSchema, retentionSchema } from '../../validators/Settings.validator'
 
-/** Theology Prerequisites: the philosophy and undergraduate theology credit hours needed before Configuration (the Phase 5 stage check reads them). */
-export function PrerequisitesTab({ value }: { value: Prerequisites }) {
+/** The setting values as the Theology Prerequisites form holds them. */
+const toPrerequisiteValues = (values: SettingValues): PrerequisiteValues => ({ philosophyCredits: values.philosophyCreditMinimum, theologyCredits: values.theologyCreditMinimum })
+
+/**
+ * Theology Prerequisites: the philosophy and undergraduate theology credit hours needed before Configuration (the stage check reads them). `Settings/SaveSettingValues`
+ * saves them with the retention years, which go back unchanged.
+ */
+export function PrerequisitesTab({ values: current }: { values: SettingValues }) {
   //#region Hooks
-  const save = useSettingsChange((input: Prerequisites) => settingsService.savePrerequisites(input))
+  const save = useSettingsChange((input: SettingValues) => settingsService.saveValues(input))
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, formState: { isDirty } } = useForm<PrerequisiteValues>({ resolver: zodResolver(prerequisiteSchema), mode: 'onBlur', defaultValues: value })
+  const { control, handleSubmit, reset, formState: { isDirty } } = useForm<PrerequisiteValues>({ resolver: zodResolver(prerequisiteSchema), mode: 'onBlur', defaultValues: toPrerequisiteValues(current) })
   //#endregion
 
   //#region Effects
-  useEffect(() => { reset(value) }, [value, reset])
+  useEffect(() => { reset(toPrerequisiteValues(current)) }, [current, reset])
   //#endregion
 
   //#region Handlers
   const submit = handleSubmit((values) => {
-    save.mutate({ philosophyCredits: values.philosophyCredits ?? 0, theologyCredits: values.theologyCredits ?? 0 }, {
+    save.mutate({ ...current, philosophyCreditMinimum: values.philosophyCredits ?? current.philosophyCreditMinimum, theologyCreditMinimum: values.theologyCredits ?? current.theologyCreditMinimum }, {
       onSuccess: (result) => { notify.result('Theology Prerequisites', result) },
       onError: (e) => { notify.failure('Theology Prerequisites', e) },
     })
@@ -45,17 +51,18 @@ export function PrerequisitesTab({ value }: { value: Prerequisites }) {
       </FormSection>
       <FormActions variant="inline">
         <Button id="btnSavePrerequisites" type="submit" startIcon={<Icon as={Save} />} loading={save.isPending}>Save</Button>
-        <Button id="btnCancelPrerequisites" variant="outline" startIcon={<Icon as={X} />} onClick={() => { reset(value) }}>Cancel</Button>
+        <Button id="btnCancelPrerequisites" variant="outline" startIcon={<Icon as={X} />} onClick={() => { reset(toPrerequisiteValues(current)) }}>Cancel</Button>
       </FormActions>
     </Form>
   )
   //#endregion
 }
 
-/** Data Retention: how many years a closed record is kept before it is deleted. */
-export function RetentionTab({ years }: { years: number }) {
+/** Data Retention: how many years a closed record is kept before it is deleted (`Settings/SaveSettingValues`; the prerequisite minimums go back unchanged). */
+export function RetentionTab({ values: current }: { values: SettingValues }) {
   //#region Hooks
-  const save = useSettingsChange((value: number) => settingsService.saveRetention(value))
+  const years = current.retentionYears
+  const save = useSettingsChange((input: SettingValues) => settingsService.saveValues(input))
   //#endregion
 
   //#region Form
@@ -68,7 +75,7 @@ export function RetentionTab({ years }: { years: number }) {
 
   //#region Handlers
   const submit = handleSubmit((values) => {
-    save.mutate(values.retentionYears ?? years, {
+    save.mutate({ ...current, retentionYears: values.retentionYears ?? years }, {
       onSuccess: (result) => { notify.result('Data Retention', result) },
       onError: (e) => { notify.failure('Data Retention', e) },
     })

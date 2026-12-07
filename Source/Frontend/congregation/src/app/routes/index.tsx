@@ -11,6 +11,7 @@ import { institutionRoutes } from '@modules/congregation/institutions'
 import { memberRoutes } from '@modules/congregation/members'
 import { parishRoutes } from '@modules/congregation/parishes'
 import { profileRoutes } from '@modules/profile'
+import { seminaryRoutes } from '@modules/seminaries'
 import { userRoutes } from '@modules/users'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes`) and lazy-loads its pages. */
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           ...memberRoutes,
           ...institutionRoutes,
           ...parishRoutes,
+          ...seminaryRoutes,
           ...userRoutes,
           ...profileRoutes,
           { path: '*', element: <NotFoundPage /> },

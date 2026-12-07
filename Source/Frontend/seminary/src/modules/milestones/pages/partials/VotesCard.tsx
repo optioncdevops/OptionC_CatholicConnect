@@ -2,46 +2,52 @@ import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Lock, Save, ThumbsUp, X } from '@app/components/icons/fontAwesome'
+import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormSelect, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { intToText } from '@app/utilities/valueConvert'
-import { useSetVoting, useVote } from '../../hooks/useMilestones'
-import type { MilestoneVote, PetitionDetail, VoteValues } from '../../types/Milestones.types'
-import { VOTE_OPTIONS, VOTE_TONE } from '../../utils/milestonesUtils'
+import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { useOpenVoting, useVote } from '../../hooks/useMilestones'
+import type { Petition, PetitionVote, VoteValues } from '../../types/Milestones.types'
+import { PETITION_STATUS, VOTE_OPTIONS, voteName, voteTone } from '../../utils/milestonesUtils'
 import { MILESTONE_FIELD_LIMITS, voteSchema } from '../../validators/Milestones.validator'
 
 const TITLE = 'Petition Details'
 
+/** The vote a spiritual director's attempt sends (1 Recommend); the API refuses it and writes the refusal to the Audit Log. */
+const ATTEMPT_VOTE = 1
+
 /**
- * The votes of the Formators and Faculty (one per person, changed while voting is open). The Admin with Formation Decisions opens and closes voting. The
+ * The votes of the Formators and Faculty (one per person, changed while voting is open). The Admin with Formation Decisions opens voting. The
  * seminarian's spiritual director cannot vote: the form is locked, and an attempt is refused and written to the Audit Log.
  */
-export function VotesCard({ petition }: { petition: PetitionDetail }) {
+export function VotesCard({ petition, votes }: { petition: Petition; votes: PetitionVote[] }) {
   //#region Hooks
   const vote = useVote()
-  const voting = useSetVoting()
+  const openVoting = useOpenVoting()
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset } = useForm<VoteValues>({ resolver: zodResolver(voteSchema), mode: 'onBlur', defaultValues: { vote: '', comment: '' } })
+  const mine = (): VoteValues => ({ vote: petition.myVote ? String(petition.myVote) : '', comment: petition.myVoteComment ?? '' })
+  const { control, handleSubmit, reset } = useForm<VoteValues>({ resolver: zodResolver(voteSchema), mode: 'onBlur', defaultValues: mine() })
   //#endregion
 
   //#region Effects
-  useEffect(() => { reset({ vote: petition.myVote?.vote ?? '', comment: petition.myVote?.comment ?? '' }) }, [petition.myVote, reset])
+  useEffect(() => { reset({ vote: petition.myVote ? String(petition.myVote) : '', comment: petition.myVoteComment ?? '' }) }, [petition.myVote, petition.myVoteComment, reset])
   //#endregion
 
   //#region Handlers
-  const report = { onSuccess: (result: { statusCode: number; statusMessage: string }) => { notify.result(TITLE, result) }, onError: (e: unknown) => { notify.failure(TITLE, e) } }
+  const report = { onSuccess: (result: ApiResult<null>) => { notify.result(TITLE, result) }, onError: (e: unknown) => { notify.failure(TITLE, e) } }
   const submit = handleSubmit((values) => {
-    vote.mutate({ id: petition.id, vote: values.vote as MilestoneVote, comment: values.comment.trim() }, report)
+    const comment = values.comment.trim()
+    vote.mutate({ id: petition.id, vote: toPositiveInt(values.vote) ?? 0, comment: comment === '' ? null : comment }, report)
   }, (errors) => { notify.error('Vote', collectFieldErrorMessages(errors)) })
-  /** A spiritual director's attempt: the API refuses it and writes the refusal to the Audit Log. */
-  const handleRefusedAttempt = () => { vote.mutate({ id: petition.id, vote: 'Recommend', comment: '' }, report) }
-  const canToggle = petition.canDecide && ['Petitioned', 'Voting'].includes(petition.status)
+  const handleRefusedAttempt = () => { vote.mutate({ id: petition.id, vote: ATTEMPT_VOTE, comment: null }, report) }
+  const votingOpen = petition.status === PETITION_STATUS.voting
+  const canOpen = petition.canDecide && petition.status === PETITION_STATUS.petitioned
   //#endregion
 
   //#region Render
@@ -49,30 +55,28 @@ export function VotesCard({ petition }: { petition: PetitionDetail }) {
     <PrimaryCard
       id="cardVotes"
       title="Votes"
-      description={`${intToText(petition.votes.length)} of ${intToText(petition.voters)} Formators and Faculty have voted.`}
+      description={`${intToText(votes.length)} of ${intToText(petition.votersTotal)} Formators and Faculty have voted.`}
       actions={(
         <Row gap={2}>
-          <Badge tone={petition.votingOpen ? 'info' : 'neutral'} dot>{petition.votingOpen ? 'Voting Open' : 'Voting Closed'}</Badge>
-          <Show when={canToggle}>
-            <Button id={petition.votingOpen ? 'btnCloseVoting' : 'btnOpenVoting'} size="sm" variant="outline" startIcon={<Icon as={petition.votingOpen ? Lock : ThumbsUp} />} loading={voting.isPending} onClick={() => { voting.mutate({ id: petition.id, open: !petition.votingOpen }, report) }}>
-              {petition.votingOpen ? 'Close Voting' : 'Open Voting'}
-            </Button>
+          <Badge tone={votingOpen ? 'info' : 'neutral'} dot>{votingOpen ? 'Voting Open' : 'Voting Closed'}</Badge>
+          <Show when={canOpen}>
+            <Button id="btnOpenVoting" size="sm" variant="outline" startIcon={<Icon as={ThumbsUp} />} loading={openVoting.isPending} onClick={() => { openVoting.mutate(petition.id, report) }}>Open Voting</Button>
           </Show>
         </Row>
       )}
     >
       <Stack gap={4}>
-        <Show when={petition.votes.length === 0}>
+        <Show when={votes.length === 0}>
           <Text tone="muted">No vote yet.</Text>
         </Show>
-        {petition.votes.map((item) => (
-          <Row key={item.staffId} justify="between" align="start" gap={3}>
+        {votes.map((item) => (
+          <Row key={`${item.staffName}${item.votedAt}`} justify="between" align="start" gap={3}>
             <Stack gap={0}>
-              <Text weight="semibold">{item.name}</Text>
+              <Text weight="semibold">{item.staffName}</Text>
               <Show when={item.comment}><Text size="sm" tone="muted">{item.comment}</Text></Show>
-              <Text size="xs" tone="subtle">{formatDateTimeMedium(item.at)}</Text>
+              <Text size="xs" tone="subtle">{formatDateTimeMedium(item.votedAt)}</Text>
             </Stack>
-            <Badge tone={VOTE_TONE[item.vote]} dot>{item.vote}</Badge>
+            <Badge tone={voteTone(item.vote)} dot>{voteName(item.vote)}</Badge>
           </Row>
         ))}
         <Show when={petition.excludedAsDirector}>
@@ -83,9 +87,6 @@ export function VotesCard({ petition }: { petition: PetitionDetail }) {
             </Stack>
           </Alert>
         </Show>
-        <Show when={!petition.excludedAsDirector && petition.voteBlockedReason}>
-          <Alert tone="info" title="Voting">{petition.voteBlockedReason}</Alert>
-        </Show>
         <Show when={petition.canVote}>
           <SecondaryCard id="cardMyVote" title={petition.myVote ? 'Change My Vote' : 'My Vote'}>
             <Form id="formVote" onSubmit={(e) => { void submit(e) }}>
@@ -95,12 +96,12 @@ export function VotesCard({ petition }: { petition: PetitionDetail }) {
               </FormGrid>
               <FormActions variant="inline">
                 <Button id="btnSaveVote" type="submit" startIcon={<Icon as={Save} />} loading={vote.isPending}>Save</Button>
-                <Button id="btnCancelVote" variant="outline" startIcon={<Icon as={X} />} onClick={() => { reset({ vote: petition.myVote?.vote ?? '', comment: petition.myVote?.comment ?? '' }) }}>Cancel</Button>
+                <Button id="btnCancelVote" variant="outline" startIcon={<Icon as={X} />} onClick={() => { reset(mine()) }}>Cancel</Button>
               </FormActions>
             </Form>
           </SecondaryCard>
         </Show>
-        <Show when={!petition.canVote && !petition.excludedAsDirector && !petition.voteBlockedReason && petition.votingOpen}>
+        <Show when={!petition.canVote && !petition.excludedAsDirector && votingOpen}>
           <Row gap={2}><Icon as={ThumbsUp} /><Text size="sm" tone="muted">Formators and Faculty vote here.</Text></Row>
         </Show>
       </Stack>

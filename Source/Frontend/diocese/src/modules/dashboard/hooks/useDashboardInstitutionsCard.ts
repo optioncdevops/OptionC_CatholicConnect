@@ -3,7 +3,7 @@ import { INSTITUTION_REPORT_PATH } from '../utils/dashboardUtils'
 import { useDashboardInstitutions } from './useDashboard'
 
 /**
- * The Institutions card of the dashboard (Institutions phase IN4): its query and whether it is shown at all. Only a role that may read the Institution Report (feature 74) sees
+ * The Institutions card of the dashboard (Institutions phase IN4): its query and whether it is shown at all. Only a role that may read the Institution Report (feature 75) sees
  * the card, and only then are the counts asked for.
  */
 export const useDashboardInstitutionsCard = () => {

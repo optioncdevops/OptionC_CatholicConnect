@@ -287,7 +287,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// <summary>An account with the administrator's login e-mail exists.</summary>
         AdminEmailExists = -96,
 
-        /// <summary>The parish or mission parish owns or houses a live institution of the register (dbo.Institution; scripts 706 and 707), so it cannot be deleted.</summary>
+        /// <summary>The parish or mission parish owns or houses a live institution of the register (dbo.Institution; scripts 708 and 709), so it cannot be deleted.</summary>
         HasInstitutions = -10,
 
         /// <summary>Live families of the Parish portal belong to the parish or mission parish, so it cannot be deleted.</summary>

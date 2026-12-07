@@ -810,6 +810,95 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Institutions (all dioceses): the diocese filter is not a positive whole number.</summary>
         public const string InstitutionDioceseIdInvalid = "Diocese Must Be A Positive Number.";
+        /// <summary>Seminaries: the name is used by another active seminary (procedure result -1; the wording of the Diocese and Congregation portals).</summary>
+        public const string SeminaryNameExists = "A Seminary With This Name Already Exists.";
+
+        /// <summary>Seminaries: the Administrator e-mail is used by another Seminary Portal account (procedure result -2).</summary>
+        public const string SeminaryAdminEmailExists = "This Administrator Email Is Already Used By A Seminary Account.";
+
+        /// <summary>Seminaries: the stages do not fit the seminary type (validator, and procedure result -3).</summary>
+        public const string SeminaryStagesInvalid = "A Minor Seminary Offers Only The Minor Seminary Pathway; Any Other Seminary Offers One Or More Of The Four Formation Stages.";
+
+        /// <summary>Seminaries: the new owner of a transfer is the current owner (procedure result -5).</summary>
+        public const string SeminarySameOwner = "The Seminary Already Belongs To This Owner.";
+
+        /// <summary>Seminaries: the diocese, congregation or province of the owner is missing, deleted or inactive, or the province is of another congregation (procedure result -6).</summary>
+        public const string SeminaryOwnerInvalid = "The Owner Is Not Valid.";
+
+        /// <summary>Seminaries validation: the seminary identifier is missing.</summary>
+        public const string SeminaryIdRequired = "Seminary Id Is Required.";
+
+        /// <summary>Seminaries validation: the name is missing.</summary>
+        public const string SeminaryNameRequired = "Seminary Name Is Required.";
+
+        /// <summary>Seminaries validation: the name is longer than the column.</summary>
+        public const string SeminaryNameTooLong = "Seminary Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Seminaries validation: the abbreviation is longer than the column.</summary>
+        public const string SeminaryAbbreviationTooLong = "Abbreviation Must Be 30 Characters Or Fewer.";
+
+        /// <summary>Seminaries validation: the type is not Minor, Major or Religious.</summary>
+        public const string SeminaryTypeRequired = "Seminary Type Is Required.";
+
+        /// <summary>Seminaries: a Religious Seminary is owned only by a Congregation (Add validator, and procedure result -7 of the update and the transfer).</summary>
+        public const string SeminaryReligiousOwner = "A Religious Seminary Must Be Owned By A Congregation.";
+
+        /// <summary>Seminaries validation: no stage was chosen.</summary>
+        public const string SeminaryStagesRequired = "Select At Least One Formation Stage.";
+
+        /// <summary>Seminaries validation: the diocese where the seminary stands is missing.</summary>
+        public const string SeminaryLocatedInRequired = "Located In Diocese Is Required.";
+
+        /// <summary>Seminaries validation: the establishment date is in the future.</summary>
+        public const string SeminaryEstablishedInFuture = "Established On Cannot Be In The Future.";
+
+        /// <summary>Seminaries validation: an optional text is longer than its column.</summary>
+        public const string SeminaryFieldTooLong = "A Field Is Longer Than Allowed.";
+
+        /// <summary>Seminaries validation: the phone has fewer than 10 digits or a character that is not a digit, space, +, -, ., ( or ).</summary>
+        public const string SeminaryPhoneInvalid = "Enter A Valid Phone Number With At Least 10 Digits.";
+
+        /// <summary>Seminaries validation: the fax has fewer than 10 digits or a character that is not a digit, space, +, -, ., ( or ).</summary>
+        public const string SeminaryFaxInvalid = "Enter A Valid Fax Number With At Least 10 Digits.";
+
+        /// <summary>Seminaries validation: the Administrator's first name is missing.</summary>
+        public const string SeminaryAdminFirstNameRequired = "Administrator First Name Is Required.";
+
+        /// <summary>Seminaries validation: the Administrator's last name is missing.</summary>
+        public const string SeminaryAdminLastNameRequired = "Administrator Last Name Is Required.";
+
+        /// <summary>Seminaries validation: the Administrator's sign-in e-mail is missing.</summary>
+        public const string SeminaryAdminEmailRequired = "Sign-In Email Is Required.";
+
+        /// <summary>Seminaries validation: the Administrator's sign-in e-mail is too long or not an e-mail address.</summary>
+        public const string SeminaryAdminEmailInvalid = "Enter A Valid Sign-In Email Address.";
+
+        /// <summary>Seminaries validation: the Administrator's password does not meet the rule of the portals.</summary>
+        public const string SeminaryAdminPasswordInvalid = "Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
+
+        /// <summary>Seminaries validation: the owner type of a form is not Diocese or Congregation.</summary>
+        public const string SeminaryOwnerTypeRequired = "Owner Type Is Required.";
+
+        /// <summary>Seminaries list: an owner type filter other than Diocese or Congregation.</summary>
+        public const string SeminaryOwnerTypeInvalid = "Enter A Valid Owner Type.";
+
+        /// <summary>Seminaries validation: a diocese owner without its diocese.</summary>
+        public const string SeminaryOwnerDioceseRequired = "Owner Diocese Is Required.";
+
+        /// <summary>Seminaries validation: a congregation owner without its congregation.</summary>
+        public const string SeminaryOwnerCongregationRequired = "Owner Congregation Is Required.";
+
+        /// <summary>Seminaries validation: a province given without a congregation owner.</summary>
+        public const string SeminaryProvinceWithoutCongregation = "A Province Can Only Be Chosen With Its Congregation.";
+
+        /// <summary>Transfer Ownership validation: the reason is missing.</summary>
+        public const string SeminaryTransferReasonRequired = "Reason Is Required.";
+
+        /// <summary>Transfer Ownership validation: the reason is longer than the column.</summary>
+        public const string SeminaryTransferReasonTooLong = "Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>Transfer Ownership validation: the effective date is missing.</summary>
+        public const string SeminaryTransferEffectiveDateRequired = "Effective Date Is Required.";
     }
 
     /// <summary>
@@ -1182,6 +1271,26 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reading the institution summary of the dashboard failed with an exception.</summary>
         public const string GetInstitutionSummaryFailed = "Error while reading the institution summary for user {UserId}";
+        /// <summary>Reading the seminary list (Seminary.usp_AcutisSeminary_Manage) failed with an exception.</summary>
+        public const string GetSeminariesFailed = "Error while reading the seminaries for user {UserId}";
+
+        /// <summary>Reading one seminary failed with an exception.</summary>
+        public const string GetSeminaryFailed = "Error while reading seminary {Id}";
+
+        /// <summary>Reading the lists of the seminary forms failed with an exception.</summary>
+        public const string GetSeminaryOptionsFailed = "Error while reading the seminary form options for user {UserId}";
+
+        /// <summary>Adding a seminary failed with an exception.</summary>
+        public const string SaveSeminaryFailed = "Error while adding a seminary by user {UserId}";
+
+        /// <summary>Updating a seminary failed with an exception.</summary>
+        public const string UpdateSeminaryFailed = "Error while updating seminary {Id} by user {UserId}";
+
+        /// <summary>Activating or deactivating a seminary failed with an exception.</summary>
+        public const string SetSeminaryStatusFailed = "Error while changing the status of seminary {Id} by user {UserId}";
+
+        /// <summary>Transferring the ownership of a seminary failed with an exception.</summary>
+        public const string TransferSeminaryOwnershipFailed = "Error while transferring the ownership of seminary {Id} by user {UserId}";
 
         /// <summary>Reading the payment settings of an organisation (optionccom_ed) failed with an exception.</summary>
         public const string GetOrganizationPaymentFailed = "Error while reading the payment settings of organization {Id}";

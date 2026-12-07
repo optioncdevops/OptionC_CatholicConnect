@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ImagePreview } from '@app/components/ui'
+import { Avatar, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useCatalogImage, useStoreItemImage } from '../../hooks/useVirtualStore'
 
@@ -26,5 +26,17 @@ export function StoreItemImageTile({ itemId, imageId, name, scope, aspect = 'pho
 
   //#region Render
   return <ImagePreview id={`imgStoreItem${String(itemId)}Photo${String(imageId ?? 0)}`} src={url} alt={name} caption={caption} actions={actions} loading={scope === 'catalog' ? catalog.isLoading : staff.isLoading} aspect={aspect} />
+  //#endregion
+}
+
+/** The photo of an item as a small round picture for a table row (the initials of the item while it has none). */
+export function StoreItemThumb({ itemId, imageId, name }: { itemId: number; imageId: number | null; name: string }) {
+  //#region Hooks
+  const staff = useStoreItemImage(itemId, imageId)
+  const url = useObjectUrl(staff.data)
+  //#endregion
+
+  //#region Render
+  return <Avatar name={name} src={url ?? undefined} size="md" />
   //#endregion
 }

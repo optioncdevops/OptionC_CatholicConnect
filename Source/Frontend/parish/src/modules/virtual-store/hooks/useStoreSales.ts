@@ -2,13 +2,16 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { storeSalesService } from '../services/storeSalesService'
 import type {
-  StoreDailySalesQuery, StoreItemSalesQuery, StorePeriodQuery, StoreReturnInput, StoreReturnPost, StoreReturnQuery, StoreSaleLookupQuery,
-  StoreSaleQuery, StoreSalesSettingInput,
+  StoreDailySalesQuery, StoreItemSalesQuery, StorePeriodQuery, StoreReturnInput, StoreReturnPost, StoreReturnQuery, StoreSaleInput, StoreSaleItemSearchQuery, StoreSaleLookupQuery,
+  StoreSaleMemberSearchQuery, StoreSalePost, StoreSaleQuery, StoreSalesSettingInput,
 } from '../types/StoreSales.types'
 import { virtualStoreKeys } from './useVirtualStore'
 
 /** Query keys of the sales screens; they sit under `virtualStoreKeys.all`, so a sale, a return or a stock posting refetches every list and figure of the module. */
 export const storeSalesKeys = {
+  options: ['virtual-store', 'sale-options'] as const,
+  items: (query: StoreSaleItemSearchQuery) => ['virtual-store', 'sale-items', query] as const,
+  members: (query: StoreSaleMemberSearchQuery) => ['virtual-store', 'sale-members', query] as const,
   sales: (query: StoreSaleQuery) => ['virtual-store', 'sales', query] as const,
   sale: (id: number) => ['virtual-store', 'sale', id] as const,
   summary: (query: StorePeriodQuery) => ['virtual-store', 'sales-summary', query] as const,
@@ -23,6 +26,18 @@ export const storeSalesKeys = {
 
 //#region Sales
 
+/** The tax, currency and discount limit of the New Sale form. */
+export const useSaleOptions = () =>
+  useQuery({ queryKey: storeSalesKeys.options, queryFn: () => storeSalesService.saleOptions(), select: (result) => result.data })
+
+/** The items of the item select of the New Sale (at most 30, searched on the server). */
+export const useSaleItems = (query: StoreSaleItemSearchQuery) =>
+  useQuery({ queryKey: storeSalesKeys.items(query), queryFn: () => storeSalesService.saleItems(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The members of the member select of the New Sale (at most 20, searched on the server). */
+export const useSaleMembers = (query: StoreSaleMemberSearchQuery) =>
+  useQuery({ queryKey: storeSalesKeys.members(query), queryFn: () => storeSalesService.saleMembers(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
 export const useSales = (query: StoreSaleQuery) =>
   useQuery({ queryKey: storeSalesKeys.sales(query), queryFn: () => storeSalesService.sales(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
@@ -34,6 +49,11 @@ export const useSale = (id: number | undefined) =>
 export const useSalesSummary = (query: StorePeriodQuery) =>
   useQuery({ queryKey: storeSalesKeys.summary(query), queryFn: () => storeSalesService.salesSummary(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
+/** A sale; every list of the module refetches (the stock and the sales figures changed). */
+export function useSaveSale() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: StoreSaleInput): Promise<ApiResult<StoreSalePost>> => storeSalesService.saveSale(input), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
 
 /** The `.xlsx` of the sales history. */
 export function useSalesExport() {

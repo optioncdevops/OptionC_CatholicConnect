@@ -31,10 +31,10 @@ namespace CatholicConnect.Institution.Application.Constants
         /// <summary>The signed-in account's password change (menu "Change Password").</summary>
         ChangePassword = 8,
 
-        /// <summary>The Safe Environment tab of Staff Details (grantable, no sidebar entry; script 740, phase IN5).</summary>
+        /// <summary>The Safe Environment tab of Staff Details (grantable, no sidebar entry; script 742, phase IN5).</summary>
         SafeEnvironment = 11,
 
-        /// <summary>The Licences And Certifications and Catechist Certification tabs of Staff Details (grantable, no sidebar entry; script 740, phase IN5).</summary>
+        /// <summary>The Licences And Certifications and Catechist Certification tabs of Staff Details (grantable, no sidebar entry; script 742, phase IN5).</summary>
         Credentials = 12
     }
 

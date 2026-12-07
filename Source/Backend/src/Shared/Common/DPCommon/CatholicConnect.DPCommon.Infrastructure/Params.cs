@@ -218,7 +218,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The parish the institution is located in; NULL for no filter on the institution report (institution register, institution report).</summary>
             public const string LocatedInParishId = "@LocatedInParishId";
 
-            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 696, institution report script 731).</summary>
+            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 698, institution report script 733).</summary>
             public const string ParishRelation = "@ParishRelation";
         }
 
@@ -826,6 +826,60 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of Seminary.usp_OwnerSeminary_Manage (the Seminaries page of the Diocese and Congregation portals) that no other procedure of the library takes.
+        /// </summary>
+        public static class OwnerSeminary
+        {
+            /// <summary>The owner type of the caller: 1 Diocese, 2 Congregation (from the token).</summary>
+            public const string OwnerType = "@OwnerType";
+
+            /// <summary>The diocese of a diocese caller (from the token).</summary>
+            public const string OwnerDioceseId = "@OwnerDioceseId";
+
+            /// <summary>The congregation of a congregation caller (from the token).</summary>
+            public const string OwnerCongregationId = "@OwnerCongregationId";
+
+            /// <summary>The province of a congregation caller, or NULL (from the token).</summary>
+            public const string OwnerProvinceId = "@OwnerProvinceId";
+
+            /// <summary>The seminary abbreviation.</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>The seminary type: 1 Minor, 2 Major, 3 Religious.</summary>
+            public const string SeminaryType = "@SeminaryType";
+
+            /// <summary>The stages offered, comma separated ("1,2,3").</summary>
+            public const string StageIds = "@StageIds";
+
+            /// <summary>The diocese where the seminary stands.</summary>
+            public const string LocatedInDioceseId = "@LocatedInDioceseId";
+
+            /// <summary>The date the seminary was established.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The county of the seminary.</summary>
+            public const string County = "@County";
+
+            /// <summary>The first name of the first Administrator.</summary>
+            public const string AdminFirstName = "@AdminFirstName";
+
+            /// <summary>The last name of the first Administrator.</summary>
+            public const string AdminLastName = "@AdminLastName";
+
+            /// <summary>The sign-in e-mail of the first Administrator.</summary>
+            public const string AdminEmail = "@AdminEmail";
+
+            /// <summary>The mobile number of the first Administrator.</summary>
+            public const string AdminMobile = "@AdminMobile";
+
+            /// <summary>The fax number of the seminary, or NULL.</summary>
+            public const string Fax = "@Fax";
+
+            /// <summary>The first password of the Administrator; encrypted in SQL Server, never returned.</summary>
+            public const string AdminPassword = "@AdminPassword";
+        }
+
+        /// <summary>
         /// Parameters of dbo.usp_Institution_Manage (the institution register, phase IN0, script 623).
         /// </summary>
         public static class Institution
@@ -862,7 +916,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 747, phase IN5).
+        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 749, phase IN5).
         /// </summary>
         public static class InstitutionCompliance
         {
@@ -871,7 +925,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 697).
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 699).
         /// </summary>
         public static class InstitutionParish
         {
@@ -892,7 +946,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 722).
+        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 724).
         /// </summary>
         public static class InstitutionInvitation
         {

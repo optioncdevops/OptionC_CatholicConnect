@@ -64,8 +64,6 @@ export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabPro
     { id: 'date', header: 'Date', accessorFn: (row) => formatDate(row.saleDate) },
     { id: 'customer', header: 'Customer', accessorFn: (row) => row.customerName ?? 'Walk-In Customer' },
     { id: 'items', header: 'Items', accessorKey: 'itemCount', enableSorting: false },
-    { id: 'discount', header: 'Discount', accessorFn: (row) => moneyText(row.discountAmount, null), enableSorting: false },
-    { id: 'tax', header: 'Tax', accessorFn: (row) => moneyText(row.taxAmount, null), enableSorting: false },
     { id: 'total', header: 'Total', accessorFn: (row) => moneyText(row.total, null) },
     { id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => row.status, cell: ({ row }) => <Badge tone={STORE_SALE_STATUS_VIEW[row.original.status]?.tone ?? 'neutral'}>{STORE_SALE_STATUS_VIEW[row.original.status]?.label ?? '-'}</Badge> },
     { id: 'methods', header: 'Payment Methods', accessorFn: (row) => row.paymentMethods ?? '-', enableSorting: false },
@@ -82,13 +80,10 @@ export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabPro
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={6} gap={4}>
+      <Grid cols={3} gap={4}>
         <StatCard label="Sales" value={String(totals?.salesCount ?? 0)} tone="primary" />
-        <StatCard label="Gross Sales" value={moneyText(totals?.grossSales ?? 0, null)} tone="info" />
-        <StatCard label="Discounts" value={moneyText(totals?.discounts ?? 0, null)} tone="warning" muted={(totals?.discounts ?? 0) === 0} />
-        <StatCard label="Tax" value={moneyText(totals?.tax ?? 0, null)} tone="info" muted={(totals?.tax ?? 0) === 0} />
-        <StatCard label="Returns" value={moneyText(totals?.returnsTotal ?? 0, null)} tone="danger" muted={(totals?.returnsTotal ?? 0) === 0} />
         <StatCard label="Net Sales" value={moneyText(totals?.netSales ?? 0, null)} tone="primary" />
+        <StatCard label="Returns" value={moneyText(totals?.returnsTotal ?? 0, null)} tone="danger" muted={(totals?.returnsTotal ?? 0) === 0} />
       </Grid>
       <FilterBar fit tight>
         <Select id="filterSalePaymentMethod" label="Payment Method" placeholder="All" value={filters.paymentMethod} onChange={(value) => { changeFilters({ paymentMethod: value ?? '' }) }} options={STORE_PAYMENT_METHOD_OPTIONS} />

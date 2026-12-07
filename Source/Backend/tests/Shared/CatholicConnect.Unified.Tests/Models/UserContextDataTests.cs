@@ -223,5 +223,47 @@ namespace CatholicConnect.Unified.Tests.Models
 
             Assert.Equal(0, UserContextData.FromClaims(principal).InstitutionId);
         }
+
+        [Fact]
+        public void SessionField_SeminaryClaims_MatchTheContextProperties()
+        {
+            Assert.Equal(nameof(UserContextData.SeminaryId), Constant.SessionField.SeminaryId);
+            Assert.Equal(nameof(UserContextData.StaffId), Constant.SessionField.StaffId);
+            Assert.Equal(nameof(UserContextData.SeminarianId), Constant.SessionField.SeminarianId);
+        }
+
+        [Fact]
+        public void FromClaims_SeminaryToken_ReadsTheSeminaryClaimsAndNoOtherScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(Constant.SessionField.UserId, "41"),
+                new Claim(Constant.SessionField.SeminaryId, "3"),
+                new Claim(Constant.SessionField.StaffId, "0"),
+                new Claim(Constant.SessionField.SeminarianId, "12"),
+                new Claim(Constant.SessionField.PortalRole, "2")
+            ], "Seminary"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(3, context.SeminaryId);
+            Assert.Equal(0, context.StaffId);
+            Assert.Equal(12, context.SeminarianId);
+            Assert.Equal(2, context.PortalRole);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Equal(0, context.CongregationId);
+        }
+
+        [Fact]
+        public void FromClaims_StaffToken_HasNoSeminaryScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "7"), new Claim(Constant.SessionField.DioceseId, "3"), new Claim(Constant.SessionField.RoleId, "1")], "Bearer"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(0, context.SeminaryId);
+            Assert.Equal(0, context.StaffId);
+            Assert.Equal(0, context.SeminarianId);
+        }
     }
 }

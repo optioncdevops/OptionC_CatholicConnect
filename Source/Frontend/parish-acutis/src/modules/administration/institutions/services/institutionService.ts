@@ -6,7 +6,7 @@ import type { InstitutionListQuery, InstitutionOptions, InstitutionSummaryRow, I
 const route = (action: string) => apiPath('parishAcutis', 'Institution', action)
 
 /**
- * The platform admin's read-only view of the institutions of every diocese (ParishAcutis API, `InstitutionController`, feature 18): the list is paged on the
+ * The platform admin's read-only view of the institutions of every diocese (ParishAcutis API, `InstitutionController`, feature 23): the list is paged on the
  * server. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const institutionService = {

@@ -15,6 +15,7 @@ import { INSTITUTION_PATHS, institutionRoutes } from '@modules/administration/in
 import { LITURGY_PATHS, liturgyCalendarRoutes } from '@modules/settings/liturgy-calendar'
 import { ORGANIZATION_PATHS, organizationAccessRightRoutes, organizationRoutes } from '@modules/administration/organizations'
 import { PARISH_PATHS, parishRoutes } from '@modules/administration/parishes'
+import { SEMINARY_PATHS, seminaryRoutes } from '@modules/administration/seminaries'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { profileRoutes } from '@modules/profile'
 import { ROLE_PATHS, roleRoutes } from '@modules/administration/roles'
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
           guarded(ORGANIZATION_PATHS.list, organizationRoutes),
           guarded(ORGANIZATION_PATHS.accessRights, organizationAccessRightRoutes),
           guarded(PARISH_PATHS.list, parishRoutes),
+          guarded(SEMINARY_PATHS.list, seminaryRoutes),
           guarded(ROLE_PATHS.list, roleRoutes),
           guarded(USER_RIGHTS_PATH, userRightRoutes),
           guarded(USER_PATHS.list, userRoutes),

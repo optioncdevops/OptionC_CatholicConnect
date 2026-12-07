@@ -1,6 +1,6 @@
 # Frontend architecture
 
-The architecture of the frontend (one app per API: eight app folders since Institutions IN2, 2026-12-02, when `institution` was added (seven since RC10, 2026-11-23); all but `event-acutis`, the participant portal of the Event API, are in the byte-identical set of rule F-15) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (in the app's `.env.*` files; the optional CFR App Switcher and Catholic Content widget keys are listed in `Doc/Frontend/README.md`) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
+The architecture of the frontend (one app per API: seven app folders since Institutions IN2, 2026-12-02, when `institution` was added; all of them are in the byte-identical set of rule F-15; the participant portal of the Event API, `event-acutis`, was removed on 2026-12-07) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (in the app's `.env.*` files; the optional CFR App Switcher and Catholic Content widget keys are listed in `Doc/Frontend/README.md`) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
 
 ## Page width and cards
 
@@ -18,7 +18,7 @@ Rules F-4 and F-21 in `.claude/skills/frontend-standards/SKILL.md`; detail in `.
 
 ## Diocese differences (Unified Directory restyle)
 
-The Diocese app was restyled after the SaaS reference app (buttons, form fields, page title bar, form action bar, data table). The table has a fullscreen toggle, a column menu with switches and Show All, a Refresh button and row actions as icon buttons (more than four go into a "More Actions" menu). A form page ends in a centred action bar that stays at the bottom of the window; a dialog has a centred Save and Cancel (Save on the left). All six apps carry the restyle (rolled out to Parish and Parish Acutis on 2026-11-16 and to Event, Event Acutis and Donor on 2026-11-17, all without the phone and zip masks). Event Acutis, the public portal, keeps its own header layout and draws the same main card around each page. The list of changes and of what was not taken over is in `.claude/architecture/Diocese/frontend.md`.
+The Diocese app was restyled after the SaaS reference app (buttons, form fields, page title bar, form action bar, data table). The table has a fullscreen toggle, a column menu with switches and Show All, a Refresh button and row actions as icon buttons (more than four go into a "More Actions" menu). A form page ends in a centred action bar that stays at the bottom of the window; a dialog has a centred Save and Cancel (Save on the left). All six apps carry the restyle (rolled out to Parish and Parish Acutis on 2026-11-16 and to Event and Donor on 2026-11-17, all without the phone and zip masks). The list of changes and of what was not taken over is in `.claude/architecture/Diocese/frontend.md`.
 
 ## Forms, messages and menu behaviour (2026-11-18)
 

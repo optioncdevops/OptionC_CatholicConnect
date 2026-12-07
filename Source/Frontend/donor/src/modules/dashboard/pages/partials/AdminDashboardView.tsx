@@ -90,7 +90,8 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
             icon={<Icon as={CalendarClock} size="lg" />}
           />
         </Show>
-        <CardCell span="7">
+        {/* The chart and Target Exceeded fill the row, so the two cards are always the same height (owner request 2026-12-07). */}
+        <CardCell span="7" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <LineChartCard
               title={`Funds Raised In ${String(currentYear())}`}
@@ -101,7 +102,7 @@ export function AdminDashboardView({ pageTitle }: AdminDashboardViewProps) {
             />
           </Show>
         </CardCell>
-        <CardCell span="5">
+        <CardCell span="5" stretch>
           <Card id="cardTargetExceeded" title="Target Exceeded">
             <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
               <Show when={(data?.targetExceeded.length ?? 0) > 0} fallback={<EmptyState compact title="No Events Exceeded Their Target" />}>

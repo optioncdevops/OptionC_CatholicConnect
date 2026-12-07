@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Application.Tests.Services.StaffExit
 {
     /// <summary>
-    /// Tests for <see cref="StaffExitService"/> (Exit tab, IN5): the reads, every outcome of recording an exit (the Staff page rules of 727 included) with its status code and
+    /// Tests for <see cref="StaffExitService"/> (Exit tab, IN5): the reads, every outcome of recording an exit (the Staff page rules of 729 included) with its status code and
     /// message, the update and the token guard.
     /// </summary>
     public class StaffExitServiceTests

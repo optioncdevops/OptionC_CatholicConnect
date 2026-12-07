@@ -921,7 +921,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
 
     #region E20-51 to E20-55 Pay Order (the card or bank account typed on the checkout, MattMoney partner token API, Fake gateway) and the MattMoney webhook (2026-12-01, scripts 638 to 640)
     Start-Api @{ StorePayment__WebhookPathKey = $webhookKey }
-    $cardGood = '4111111111111111'; $cardDeclined = '4000000000000002'; $routing = '021000021'; $account = '123456789'
+    $cardGood = '4111111111111111'; $cardDeclined = '4000000000000099'; $routing = '021000021'; $account = '123456789'
     function New-PayBody([long]$orderId, [string]$key, [int]$method = 1, [string]$number = '4111111111111111')
     {
         $body = @{ orderId = $orderId; idempotencyKey = $key; methodType = $method; holderFirstName = 'Mary'; holderLastName = "O'Smith-Jones"; amount = 0.01 }
@@ -963,7 +963,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $retry = Send-Pay $member (New-PayBody $order2 (New-Key))
     $r.retry = "$($retry.Status) $($retry.Message)"
     $r.after = Get-OrderPaid $order2
-    Add-Compare 'E20-52' 'A declined card (the Fake declines a number ending 0002): 422 Declined By The Payment Provider.; the attempt is Failed (5) with code 1 and the order stays Awaiting Payment (12|1); a new try with a good card is 200 and the order is paid' "declined 422 Declined By The Payment Provider.; row 5/1; order 12|1; retry 200 Payment Completed Successfully.; after 1|2" (Join-Result $r)
+    Add-Compare 'E20-52' 'A declined card (the Fake declines a number ending 0099): 422 Declined By The Payment Provider.; the attempt is Failed (5) with code 1 and the order stays Awaiting Payment (12|1); a new try with a good card is 200 and the order is paid' "declined 422 Declined By The Payment Provider.; row 5/1; order 12|1; retry 200 Payment Completed Successfully.; after 1|2" (Join-Result $r)
     #endregion
 
     #region E20-53 an eCheck is Processing until the MattMoney webhook settles it

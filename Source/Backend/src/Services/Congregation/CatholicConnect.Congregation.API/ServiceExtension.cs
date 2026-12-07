@@ -60,6 +60,11 @@ namespace CatholicConnect.Congregation.API
             services.AddScoped<IInstitutionParishService, InstitutionParishService>();
             services.AddScoped<IInstitutionReportService, InstitutionReportService>();
             services.AddScoped<IInstitutionComplianceService, InstitutionComplianceService>();
+            // Shared library (CatholicConnect.DPCommon): only what the Congregation API uses, the report procedure caller (ReportService), the Seminaries page (OwnerSeminary) and the shared validators of the
+            // DTOs its controllers bind; the library's other repositories and services belong to the Diocese and Parish services (AddDPCommonSetup)
+            services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
+            services.AddScoped<IOwnerSeminaryRepository, OwnerSeminaryRepository>();
+            services.AddScoped<IOwnerSeminaryService, OwnerSeminaryService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             // Security: the Congregation service issues the portal's tokens (JWTSetting, its own audience) and checks the account and the menu right before every guarded action

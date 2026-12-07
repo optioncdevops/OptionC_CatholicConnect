@@ -494,13 +494,13 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The member already has a current residence (-98).</summary>
         ResidenceExists = -98,
 
-        /// <summary>The member already holds the job role in the institution through another current staff row (-96, procedure v5, script 701).</summary>
+        /// <summary>The member already holds the job role in the institution through another current staff row (-96, procedure v5, script 703).</summary>
         StaffExists = -96,
 
         /// <summary>The assignment has already ended (-97).</summary>
         AlreadyEnded = -97,
 
-        /// <summary>The job role is not an active job role of the chosen institution (-8, kind 2, procedure v5, script 701).</summary>
+        /// <summary>The job role is not an active job role of the chosen institution (-8, kind 2, procedure v5, script 703).</summary>
         JobRoleInvalid = -8,
 
         /// <summary>The dates are not in order (-7).</summary>

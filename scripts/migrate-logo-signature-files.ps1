@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Every app uses one common document folder (ApplicationFilePath:Doc_BasePath, the same value in every service of an environment), and each service keeps
-    its files in its own portal folder under it (FilePortalFolder: ParishAcutis, DPCommon for Diocese and Parish, Event, Donor, Congregation, EventAcutis).
+    its files in its own portal folder under it (FilePortalFolder: ParishAcutis, DPCommon for Diocese and Parish, Event, Donor, Congregation).
     Run once per environment, after scripts 691 to 695 have been applied. It copies, under that common folder:
       1. the pastor signatures      DPCommon\Priests\Signatures\*   ->  DPCommon\Users\Signatures\
          (script 691 moved their names from Diocese.Person.SignatureFileName to dbo.UserDetails.SignatureFileName; the APIs now read Users\Signatures)

@@ -1,6 +1,6 @@
 /*
- * List rules of the institution screens (read only, feature 18): a preview of the API validator `InstitutionQueryDTOValidator` (ParishAcutis) and of the sort
- * whitelist of `ParishAcutis.usp_Institution_Get` (script 735). The server stays authoritative: it answers 400 for a filter out of range and sorts by name for any
+ * List rules of the institution screens (read only, feature 23): a preview of the API validator `InstitutionQueryDTOValidator` (ParishAcutis) and of the sort
+ * whitelist of `ParishAcutis.usp_Institution_Get` (script 737). The server stays authoritative: it answers 400 for a filter out of range and sorts by name for any
  * other sort key.
  */
 

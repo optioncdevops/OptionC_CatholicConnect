@@ -6,7 +6,7 @@ import type { InstitutionReportOptions, InstitutionReportQuery, InstitutionRepor
 const route = (action: string) => apiPath('diocese', 'InstitutionReport', action)
 
 /**
- * The Institution Report of the signed-in user's diocese (Diocese API, `InstitutionReportController`, feature 74, Institutions phase IN4): paged, sorted and searched on the server
+ * The Institution Report of the signed-in user's diocese (Diocese API, `InstitutionReportController`, feature 75, Institutions phase IN4): paged, sorted and searched on the server
  * (rule F-14). The diocese comes from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const institutionReportService = {

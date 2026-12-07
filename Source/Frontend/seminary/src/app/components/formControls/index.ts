@@ -73,6 +73,7 @@ export * from "./bound";
 export * from "./DateRangeField";
 export * from "./FieldShell";
 export * from "./FileDropzone";
+export * from "./PhotoPicker";
 export * from "./Form";
 export * from "./FormPanel";
 export * from "./FormReadOnly";

@@ -4,8 +4,8 @@ import { firstPageOf, isPathAllowed } from '../utils/portalShellUtils'
 import { AccessDenied } from './AccessDenied'
 
 /**
- * The prototype's route guard: a person without a chosen seminary goes to Choose Seminary, a seminarian opening `/` goes to his first page, and a page the
- * menu does not open shows Access Denied. The real API checks the same rights again on every call.
+ * The route guard of the portal: a person without a chosen seminary goes to Choose Seminary, a person whose menu has no `/` goes to the first page of the
+ * menu, and a page the menu does not open shows Access Denied. The Seminary API checks the same rights again on every call.
  */
 export function MenuGuard() {
   //#region Hooks

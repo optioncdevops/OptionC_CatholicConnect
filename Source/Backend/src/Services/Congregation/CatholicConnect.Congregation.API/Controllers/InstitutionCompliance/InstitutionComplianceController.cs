@@ -2,7 +2,7 @@ namespace CatholicConnect.Congregation.API.Controllers.InstitutionCompliance
 {
     /// <summary>
     /// API controller of the Safe Environment Compliance report of the Congregation portal (Institutions phase IN5): the active institutions of the signed-in user's scope (the scope of
-    /// the Institutions report, script 731) with the counts of their current staff by safe-environment status. Counts only, no names. Every action reads; nothing is written.
+    /// the Institutions report, script 733) with the counts of their current staff by safe-environment status. Counts only, no names. Every action reads; nothing is written.
     /// Service Responsibility:
     /// - IInstitutionComplianceService (DPCommon) answers from the scope of the token, never from the query; FeatureAccess checks the right of the Institutions report
     ///   (the Institutions right, feature 8, Provincial only).

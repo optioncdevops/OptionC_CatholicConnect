@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.StaffRecognition
 {
     /// <summary>
-    /// Data access of the Role History and Recognition tabs of Staff Details (Institutions phase IN5): Institution.usp_StaffRecognition_Manage (script 743). The institution
+    /// Data access of the Role History and Recognition tabs of Staff Details (Institutions phase IN5): Institution.usp_StaffRecognition_Manage (script 745). The institution
     /// and the user come from UserContextData.
     /// </summary>
     public interface IStaffRecognitionRepository

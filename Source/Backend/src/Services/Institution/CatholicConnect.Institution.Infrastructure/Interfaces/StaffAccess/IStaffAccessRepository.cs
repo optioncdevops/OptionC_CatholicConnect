@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.StaffAccess
 {
     /// <summary>
-    /// Data access of the Access tab of a staff person (decision IN9, Institutions phase IN3 item IN3-6) through Institution.usp_StaffAccess_Manage (script 728). The institution
+    /// Data access of the Access tab of a staff person (decision IN9, Institutions phase IN3 item IN3-6) through Institution.usp_StaffAccess_Manage (script 730). The institution
     /// and the caller come from UserContextData.
     /// </summary>
     public interface IStaffAccessRepository

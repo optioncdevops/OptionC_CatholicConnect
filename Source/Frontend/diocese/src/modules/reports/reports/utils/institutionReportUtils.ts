@@ -3,7 +3,7 @@ import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { InstitutionReportFilter, InstitutionReportLookup, InstitutionReportQuery } from '../types/InstitutionReport.types'
 
-/** The page title, menu title and toast title of the report (menu "Reports" > "General Reports" > "Institution Report", feature 74). */
+/** The page title, menu title and toast title of the report (menu "Reports" > "General Reports" > "Institution Report", feature 75). */
 export const INSTITUTION_REPORT_TITLE = 'Institution Report'
 
 /** The route of the report (rule F-22), also the menu route that carries the feature right (script 671). */

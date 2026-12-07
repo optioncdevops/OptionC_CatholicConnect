@@ -6,7 +6,7 @@ import type { InstitutionComplianceQuery, InstitutionComplianceRow, InstitutionC
 const route = (action: string) => apiPath('diocese', 'InstitutionCompliance', action)
 
 /**
- * The Safe Environment Compliance report (Diocese API, `InstitutionComplianceController`, feature 74, the right of the Institution Report; Institutions phase IN5): per institution the current staff and how many are
+ * The Safe Environment Compliance report (Diocese API, `InstitutionComplianceController`, feature 75, the right of the Institution Report; Institutions phase IN5): per institution the current staff and how many are
  * compliant, due soon, expired or not cleared, paged, sorted and searched on the server (rule F-14), and the totals. The scope comes from the token. Every method returns an
  * `ApiResult` with the API's message (rule F-11).
  */

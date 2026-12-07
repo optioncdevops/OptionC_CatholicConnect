@@ -13,6 +13,7 @@ import { useParishSetting, useSaveParishSetting } from '../hooks/useGeneralSetti
 import type { ParishSettingFormValues } from '../types/GeneralSetting.types'
 import { CODE_FORMAT_OPTIONS, emptyParishSetting, toFormValues, toInput } from '../utils/generalSettingUtils'
 import { GENERAL_SETTING_FIELD_LIMITS, parishSettingSchema } from '../validators/GeneralSetting.validator'
+import { MattMoneySettingsCard } from '@modules/virtual-store'
 import { BannerImagesCard } from './partials/BannerImagesCard'
 
 const PAGE_TITLE = 'General Settings'
@@ -104,6 +105,7 @@ export default function GeneralSettingPage() {
         </Show>
       </Form>
       <BannerImagesCard banners={detail.data?.banners ?? []} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+      <MattMoneySettingsCard pageTitle={PAGE_TITLE} />
     </Stack>
   )
   //#endregion

@@ -11,19 +11,19 @@ import { Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSettingsChange } from '../../hooks/useSettings'
 import { settingsService } from '../../services/settingsService'
-import type { YearLevel, YearLevelValues } from '../../types/Settings.types'
-import { STAGE_OPTIONS, toYearLevel, toYearLevelValues } from '../../utils/settingsUtils'
+import type { YearLevel, YearLevelInput, YearLevelMoveInput, YearLevelValues } from '../../types/Settings.types'
+import { MINOR_PATHWAY_STAGE_ID, STAGE_OPTIONS, stageLabel, toYearLevelInput, toYearLevelValues } from '../../utils/settingsUtils'
 import { SETTINGS_FIELD_LIMITS, yearLevelSchema } from '../../validators/Settings.validator'
 import { SettingsFormModal } from './SettingsFormModal'
 
 const TITLE = 'Year Levels'
 
-/** Year levels in their order, each linked to its stage (or the Minor Seminary pathway); add, edit, move up or down, delete. */
+/** Year levels in their order, each linked to its stage (or the Minor Seminary pathway); add, edit, move up or down, delete (`Settings/SaveYearLevel`, `MoveYearLevel`, `DeleteYearLevel`). */
 export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
   //#region Hooks
-  const save = useSettingsChange((row: YearLevel) => settingsService.saveYearLevel(row))
+  const save = useSettingsChange((input: YearLevelInput) => settingsService.saveYearLevel(input))
   const remove = useSettingsChange((id: number) => settingsService.deleteYearLevel(id))
-  const { mutate: move } = useSettingsChange(({ id, step }: { id: number; step: -1 | 1 }) => settingsService.moveYearLevel(id, step))
+  const { mutate: move } = useSettingsChange((input: YearLevelMoveInput) => settingsService.moveYearLevel(input))
   //#endregion
 
   //#region States
@@ -42,7 +42,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
 
   //#region Handlers
   const submit = handleSubmit((values) => {
-    save.mutate(toYearLevel(editing, values), {
+    save.mutate(toYearLevelInput(editing, values), {
       onSuccess: (result) => { notify.result(TITLE, result); setOpen(false) },
       onError: (e) => { notify.failure(TITLE, e) },
     })
@@ -58,21 +58,22 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
   //#endregion
 
   //#region Columns
-  const last = rows.length
+  const firstId = rows[0]?.id
+  const lastId = rows[rows.length - 1]?.id
   const columns = useMemo<ColumnDef<YearLevel>[]>(() => [
-    { id: 'order', header: 'Order', accessorKey: 'order' },
+    { id: 'order', header: 'Order', accessorKey: 'sortOrder' },
     { id: 'name', header: 'Year Level', accessorKey: 'name' },
-    { id: 'stage', header: 'Stage', accessorKey: 'stage', cell: ({ row }) => <Badge tone={row.original.stage === 'Minor Seminary Pathway' ? 'info' : 'primary'}>{row.original.stage}</Badge> },
+    { id: 'stage', header: 'Stage', accessorFn: (row) => stageLabel(row.stageId), cell: ({ row }) => <Badge tone={row.original.stageId === MINOR_PATHWAY_STAGE_ID ? 'info' : 'primary'}>{stageLabel(row.original.stageId)}</Badge> },
     actionsColumn<YearLevel>((level) => {
       const report = { onSuccess: (result: { statusCode: number; statusMessage: string }) => { notify.result(TITLE, result) }, onError: (e: unknown) => { notify.failure(TITLE, e) } }
       return [
-        { key: 'up', id: 'menuItemMoveUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: level.order === 1, disabledReason: 'Already First.', onSelect: () => { move({ id: level.id, step: -1 }, report) } },
-        { key: 'down', id: 'menuItemMoveDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: level.order === last, disabledReason: 'Already Last.', onSelect: () => { move({ id: level.id, step: 1 }, report) } },
+        { key: 'up', id: 'menuItemMoveUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: level.id === firstId, disabledReason: 'Already First.', onSelect: () => { move({ id: level.id, step: -1 }, report) } },
+        { key: 'down', id: 'menuItemMoveDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: level.id === lastId, disabledReason: 'Already Last.', onSelect: () => { move({ id: level.id, step: 1 }, report) } },
         { key: 'edit', id: 'menuItemEditYearLevel', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(level); setOpen(true) } },
         { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(level) } },
       ]
     }, (level) => level.name),
-  ], [last, move])
+  ], [firstId, lastId, move])
   //#endregion
 
   //#region Render
@@ -92,7 +93,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
         <Form id="formYearLevel" onSubmit={(e) => { void submit(e) }}>
           <FormRequiredNote placement="inline" />
           <FormGrid cols={1}>
-            <FormTextField control={control} id="txtYearLevelName" name="name" label="Year Level" placeholder="Enter year level" maxLength={SETTINGS_FIELD_LIMITS.name} autoFocus required />
+            <FormTextField control={control} id="txtYearLevelName" name="name" label="Year Level" placeholder="Enter year level" maxLength={SETTINGS_FIELD_LIMITS.yearLevelName} autoFocus required />
             <FormSelect control={control} id="ddlYearLevelStage" name="stage" label="Stage" placeholder="Select stage" options={STAGE_OPTIONS} searchable={false} required />
           </FormGrid>
         </Form>

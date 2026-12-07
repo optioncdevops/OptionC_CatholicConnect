@@ -11,8 +11,8 @@ namespace CatholicConnect.Unified.Services
         /// <summary>The folder of the Parish Acutis API.</summary>
         public const string ParishAcutis = "ParishAcutis";
 
-        /// <summary>The folder of the Event Acutis API.</summary>
-        public const string EventAcutis = "EventAcutis";
+        /// <summary>The folder of the AI Assistant API.</summary>
+        public const string AIAssistant = "AIAssistant";
 
         /// <summary>The folder shared by the Diocese and Parish APIs (decision P28): logos, signatures, photos and the documents of both portals.</summary>
         public const string DPCommon = "DPCommon";
@@ -27,6 +27,9 @@ namespace CatholicConnect.Unified.Services
         public const string Congregation = "Congregation";
         /// <summary>The folder of the Institution API (the institution portal: logos and documents of the institutions, Institutions IN3).</summary>
         public const string Institution = "Institution";
+
+        /// <summary>The folder of the Seminary API.</summary>
+        public const string Seminary = "Seminary";
 
         /// <summary>The service key of the IFileHandlerService rooted at {Doc_BasePath}\DPCommon in a host that is not Diocese or Parish ([FromKeyedServices(FilePortalFolder.DPCommonFileHandlerKey)]).</summary>
         public const string DPCommonFileHandlerKey = "DPCommonFiles";

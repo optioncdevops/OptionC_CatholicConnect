@@ -79,8 +79,11 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
         ? []
         : [{ key: 'join', id: 'menuItemJoinLiveStream', label: 'Join', icon: <Icon as={ExternalLink} />, onSelect: () => { openInNewTab(row.joinUrl) } }]
       if (canChange) {
-        items.push({ key: 'edit', id: 'menuItemEditLiveStream', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-live-stream', { state: formState }) } })
-        items.push({ key: 'delete', id: 'menuItemDeleteLiveStream', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        items.unshift(
+          { key: 'edit', id: 'menuItemEditLiveStream', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-live-stream', { state: formState }) } },
+          { key: 'delete', id: 'menuItemDeleteLiveStream', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
+        )
       } else {
         items.push({ key: 'view', id: 'menuItemViewLiveStream', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-live-stream', { state: formState }) } })
       }

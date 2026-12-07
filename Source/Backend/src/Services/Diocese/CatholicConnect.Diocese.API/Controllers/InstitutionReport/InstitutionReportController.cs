@@ -1,10 +1,10 @@
 namespace CatholicConnect.Diocese.API.Controllers.InstitutionReport
 {
     /// <summary>
-    /// API controller of the Institutions report and the Institutions dashboard card of the Diocese portal (Institutions phase IN4, menu "Reports" > "General Reports" > "Institutions", feature 74): the signed-in user's diocese (every owner kind, decision IN6). Every action
+    /// API controller of the Institutions report and the Institutions dashboard card of the Diocese portal (Institutions phase IN4, menu "Reports" > "General Reports" > "Institutions", feature 75): the signed-in user's diocese (every owner kind, decision IN6). Every action
     /// reads; nothing is written.
     /// Service Responsibility:
-    /// - IInstitutionReportService (DPCommon) answers from the scope of the token, never from the query; FeatureAccess checks the right on the Institutions report (feature 74).
+    /// - IInstitutionReportService (DPCommon) answers from the scope of the token, never from the query; FeatureAccess checks the right on the Institutions report (feature 75).
     /// </summary>
     /// <param name="service">The service of the controller.</param>
     [Authorize]
@@ -21,7 +21,7 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionReport
         /// <remarks>
         /// Purpose: The Institutions report page; its export reads every page of the same filtered list.
         /// Request Flow: Client API GET -> InstitutionReportController.GetInstitutionReport() -> IInstitutionReportService.GetReportAsync() -> Database.
-        /// Validation Details: InstitutionReportQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the Institutions report (feature 74).
+        /// Validation Details: InstitutionReportQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the Institutions report (feature 75).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IInstitutionReportService.GetReportAsync().
         /// Response Details: Standard ResultArgs holding a PagedResult of InstitutionReportRowResult with status 200, or 400, 401, 403, 500.
@@ -48,7 +48,7 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionReport
         /// <remarks>
         /// Purpose: The Institutions card of the dashboard.
         /// Request Flow: Client API GET -> InstitutionReportController.GetInstitutionReportSummary() -> IInstitutionReportService.GetSummaryAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on the Institutions report (feature 74).
+        /// Validation Details: FeatureAccessFilter checks the right on the Institutions report (feature 75).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IInstitutionReportService.GetSummaryAsync().
         /// Response Details: Standard ResultArgs holding an InstitutionReportSummaryResult with status 200, or 401, 403, 500.
@@ -72,7 +72,7 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionReport
         /// <remarks>
         /// Purpose: The Type and Located In Parish filters of the Institutions report.
         /// Request Flow: Client API GET -> InstitutionReportController.GetInstitutionReportOptions() -> IInstitutionReportService.GetOptionsAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on the Institutions report (feature 74).
+        /// Validation Details: FeatureAccessFilter checks the right on the Institutions report (feature 75).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IInstitutionReportService.GetOptionsAsync().
         /// Response Details: Standard ResultArgs holding an InstitutionReportOptionsResult with status 200, or 401, 403, 500.

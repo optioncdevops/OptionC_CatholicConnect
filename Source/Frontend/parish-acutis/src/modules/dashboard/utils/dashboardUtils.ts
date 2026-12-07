@@ -14,5 +14,5 @@ export const DASHBOARD_CUSTOMERS_TYPES = Object.freeze([
 /** The label of a category card for a section noun ("Diocese", "Parish"): "Active Diocese", "Non - Active Parish", "Temporarily Closed". */
 export const dashboardTypeLabel = (type: (typeof DASHBOARD_CUSTOMERS_TYPES)[number], noun: string): string => (type.prefix ? `${type.prefix} ${noun}` : type.label)
 
-/** The route of the Institutions page (menu "Institutions", feature 18): its right decides whether the dashboard shows the institution figures, and the cards link to it. */
+/** The route of the Institutions page (menu "Institutions", feature 23): its right decides whether the dashboard shows the institution figures, and the cards link to it. */
 export const INSTITUTIONS_PATH = '/institutions'

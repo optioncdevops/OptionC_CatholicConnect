@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Input.StaffRecognition
 {
     /// <summary>
-    /// The fields of a recognition (Institution.StaffRecognition, script 739): title, who gave it, the date, the milestone it confirms and a note. Shared by the add and the update.
+    /// The fields of a recognition (Institution.StaffRecognition, script 741): title, who gave it, the date, the milestone it confirms and a note. Shared by the add and the update.
     /// </summary>
     public class StaffRecognitionFieldsDTO
     {

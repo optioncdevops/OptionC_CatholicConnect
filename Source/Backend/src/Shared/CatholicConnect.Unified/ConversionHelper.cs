@@ -133,6 +133,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Takes the calendar day of a date-time (the time part is dropped; no time zone is applied).
+        /// </summary>
+        /// <param name="value">The date-time, for example a date of birth bound from "yyyy-MM-dd".</param>
+        /// <returns>The day.</returns>
+        public static DateOnly ToDateOnly(DateTime value)
+        {
+            return DateOnly.FromDateTime(value);
+        }
+
+        /// <summary>
         /// Converts text in an exact format to a time of day.
         /// </summary>
         /// <param name="value">The text.</param>

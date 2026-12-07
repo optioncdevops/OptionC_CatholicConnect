@@ -43,6 +43,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<ISeminaryRepository, SeminaryRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
@@ -72,6 +73,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IRoleService, RoleService>();
+            services.AddScoped<ISeminaryService, SeminaryService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();

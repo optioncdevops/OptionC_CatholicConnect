@@ -108,7 +108,11 @@ export interface NewsFormValues {
   sourceUrl: string
   tags: string[]
   status: string
-  publishAt: string
+  /** The id of a saved item, shown read only on an edit; empty on an add. */
+  newsId: string
+  /** The publish moment as a date and a time of two inputs; the date is optional for a draft. */
+  publishDate: string
+  publishTime: string
   expiresAt: string
   isFeatured: boolean
   allParishes: boolean

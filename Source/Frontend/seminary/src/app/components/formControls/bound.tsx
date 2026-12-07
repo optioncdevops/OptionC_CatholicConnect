@@ -78,13 +78,15 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   endSymbol?: string
   min?: string | number
   max?: string | number
+  /** 	ype="date" only: false hides the clear button of the calendar picker (default true). */
+  clearable?: boolean
 }
 
 /**
  * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, clearable = true, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <>
@@ -95,7 +97,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" clearable={clearable}
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }

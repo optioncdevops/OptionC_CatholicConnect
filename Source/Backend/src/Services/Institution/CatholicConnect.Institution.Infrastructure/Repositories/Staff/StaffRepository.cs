@@ -3,7 +3,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.Staff
     /// <summary>
     /// Dapper (SQL Server) implementation of IStaffRepository for the Institution microservice (Institutions phase IN3, item IN3-4).
     /// Infrastructure Responsibility:
-    /// - Calls Institution.usp_Staff_Manage (script 727) through IDapperHandler; the institution and the caller (audit, Admin check) come from UserContextData, never from the request.
+    /// - Calls Institution.usp_Staff_Manage (script 729) through IDapperHandler; the institution and the caller (audit, Admin check) come from UserContextData, never from the request.
     /// </summary>
     public class StaffRepository(IDapperHandler dapperHandler, UserContextData userContext): IStaffRepository
     {
@@ -202,7 +202,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.Staff
         /// Makes a staff row ready for the invitation of Can Sign In.
         /// </summary>
         /// <remarks>
-        /// Purpose: The first half of switching Can Sign In on (the second is the invitation, 722 action 1).
+        /// Purpose: The first half of switching Can Sign In on (the second is the invitation, 724 action 1).
         /// Request Flow: StaffService.SetStaffSignInAsync() -> StaffRepository.PrepareSignInAsync() -> SQL Server.
         /// Validation Details: StaffSignInDTOValidator ran before the action.
         /// Business Logic: Admin only (checked in SQL Server against the caller's login); an empty e-mail is taken from the picked person.

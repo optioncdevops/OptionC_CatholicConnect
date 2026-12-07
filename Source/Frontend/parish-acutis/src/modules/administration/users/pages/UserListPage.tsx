@@ -79,9 +79,10 @@ export default function UserListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<UserSummary>[]>(() => {
     const rowActions: ColumnDef<UserSummary> = actionsColumn<UserSummary>((user) => [
+      // Edit, Delete, then the other actions (owner order 2026-12-07).
       { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(USER_PATHS.edit, { state: { id: user.userId } }) } },
-      { key: 'password', id: 'menuItemChangeUserPassword', label: 'Change Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordUser(user) } },
       { key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(user) } },
+      { key: 'password', id: 'menuItemChangeUserPassword', label: 'Change Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordUser(user) } },
     ])
     // The active state is a switch in the Actions column (no column of its own): it asks before it flips and is off for the signed-in user's own row.
     const actionsWithStatusSwitch: ColumnDef<UserSummary> = {

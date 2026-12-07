@@ -177,7 +177,7 @@ export const formatPostedDate = (iso: string): string => {
   return part === '' || year === undefined || month === '' ? '-' : `${month} ${String(toNumberOrUndefined(part.slice(8, 10)) ?? 0)}, ${String(year)}`
 }
 
-/** The route of the Institution Report (menu feature 74): the Institutions card opens it and shows only to a role that may read it. */
+/** The route of the Institution Report (menu feature 75): the Institutions card opens it and shows only to a role that may read it. */
 export const INSTITUTION_REPORT_PATH = '/reports/institutions'
 
 /** The status and owner figures of the Institutions card (from the API only; nothing is computed but the labels). */

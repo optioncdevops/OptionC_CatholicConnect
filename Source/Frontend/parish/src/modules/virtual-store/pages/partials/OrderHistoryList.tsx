@@ -24,6 +24,6 @@ export function OrderHistoryList({ history }: OrderHistoryListProps) {
   //#endregion
 
   //#region Render
-  return <DataTable id="tblOrderHistory" level="secondary" columns={columns} data={history} getRowId={(row) => String(row.historyId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No History" emptyDescription="This order has no history yet." />
+  return <DataTable id="tblOrderHistory" embedded columns={columns} data={history} getRowId={(row) => String(row.historyId)} searchable={false} columnMenu={false} hidePrint initialPageSize={100} emptyTitle="No History" emptyDescription="This order has no history yet." />
   //#endregion
 }

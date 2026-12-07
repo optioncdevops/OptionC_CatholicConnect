@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Output.Staff
 {
     /// <summary>
-    /// The columns every staff output shows (Institution.usp_Staff_Manage, script 727): the row, the person's names and e-mail, the job role, the dates, the login and the flags.
+    /// The columns every staff output shows (Institution.usp_Staff_Manage, script 729): the row, the person's names and e-mail, the job role, the dates, the login and the flags.
     /// </summary>
     public class StaffBaseResult
     {

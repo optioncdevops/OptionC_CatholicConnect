@@ -21,7 +21,7 @@ import {
 import { INSTITUTION_OWNER_OPTIONS, INSTITUTION_REPORT_PATH, toInstitutionReportOptions } from '../utils/institutionReportUtils'
 
 /**
- * Safe Environment Compliance (Institutions phase IN5, IN5-10; opened from the Institution Report, feature 74, the right of the Institution Report): Every active institution of the diocese (all owner kinds), each with its current staff and how many are
+ * Safe Environment Compliance (Institutions phase IN5, IN5-10; opened from the Institution Report, feature 75, the right of the Institution Report): Every active institution of the diocese (all owner kinds), each with its current staff and how many are
  * Compliant, Due Soon (renewal within 90 days), Expired or Not Cleared, paged, sorted and searched (name or code prefix) on the server, with the totals above. Counts only:
  * no person's name, date or record leaves the institution. Export writes the whole filtered list.
  */

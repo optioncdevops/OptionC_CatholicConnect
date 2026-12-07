@@ -11,23 +11,24 @@ import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSettingsChange } from '../../hooks/useSettings'
 import { settingsService } from '../../services/settingsService'
-import type { NameValues, NamedItem } from '../../types/Settings.types'
+import type { MasterValue, MasterValueInput, NameValues } from '../../types/Settings.types'
+import { MASTER_TYPE, toMasterValueInput } from '../../utils/settingsUtils'
 import { SETTINGS_FIELD_LIMITS, nameSchema } from '../../validators/Settings.validator'
 import { SettingsFormModal } from './SettingsFormModal'
 
 const TITLE = 'Course Areas'
 
-/** The areas a course belongs to (Philosophy, Theology, Scripture ...); Add Course picks one (Phase 7). */
-export function CourseAreasTab({ rows }: { rows: NamedItem[] }) {
+/** The areas a course belongs to (Philosophy, Theology, Scripture ...); Add Course picks one. Master type 1 (`Settings/SaveMasterValue`, `DeleteMasterValue`). */
+export function CourseAreasTab({ rows }: { rows: MasterValue[] }) {
   //#region Hooks
-  const save = useSettingsChange((row: NamedItem) => settingsService.saveCourseArea(row))
-  const remove = useSettingsChange((id: number) => settingsService.deleteCourseArea(id))
+  const save = useSettingsChange((input: MasterValueInput) => settingsService.saveMasterValue(input))
+  const remove = useSettingsChange((id: number) => settingsService.deleteMasterValue(id))
   //#endregion
 
   //#region States
-  const [editing, setEditing] = useState<NamedItem | null>(null)
+  const [editing, setEditing] = useState<MasterValue | null>(null)
   const [open, setOpen] = useState(false)
-  const [toDelete, setToDelete] = useState<NamedItem | null>(null)
+  const [toDelete, setToDelete] = useState<MasterValue | null>(null)
   //#endregion
 
   //#region Form
@@ -35,12 +36,12 @@ export function CourseAreasTab({ rows }: { rows: NamedItem[] }) {
   //#endregion
 
   //#region Effects
-  useEffect(() => { if (open) reset({ name: editing?.name ?? '' }) }, [open, editing, reset])
+  useEffect(() => { if (open) reset({ name: editing?.value ?? '' }) }, [open, editing, reset])
   //#endregion
 
   //#region Handlers
   const submit = handleSubmit((values) => {
-    save.mutate({ id: editing?.id ?? 0, name: values.name.trim() }, {
+    save.mutate(toMasterValueInput(MASTER_TYPE.courseArea, editing, values.name), {
       onSuccess: (result) => { notify.result(TITLE, result); setOpen(false) },
       onError: (e) => { notify.failure(TITLE, e) },
     })
@@ -56,12 +57,12 @@ export function CourseAreasTab({ rows }: { rows: NamedItem[] }) {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<NamedItem>[]>(() => [
-    { id: 'name', header: 'Course Area', accessorKey: 'name' },
-    actionsColumn<NamedItem>((area) => [
+  const columns = useMemo<ColumnDef<MasterValue>[]>(() => [
+    { id: 'name', header: 'Course Area', accessorKey: 'value' },
+    actionsColumn<MasterValue>((area) => [
       { key: 'edit', id: 'menuItemEditCourseArea', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(area); setOpen(true) } },
       { key: 'delete', id: 'menuItemDeleteCourseArea', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(area) } },
-    ], (area) => area.name),
+    ], (area) => area.value),
   ], [])
   //#endregion
 
@@ -82,11 +83,11 @@ export function CourseAreasTab({ rows }: { rows: NamedItem[] }) {
         <Form id="formCourseArea" onSubmit={(e) => { void submit(e) }}>
           <FormRequiredNote placement="inline" />
           <FormGrid cols={1}>
-            <FormTextField control={control} id="txtCourseAreaName" name="name" label="Course Area" placeholder="Enter course area" maxLength={SETTINGS_FIELD_LIMITS.name} autoFocus required />
+            <FormTextField control={control} id="txtCourseAreaName" name="name" label="Course Area" placeholder="Enter course area" maxLength={SETTINGS_FIELD_LIMITS.value} autoFocus required />
           </FormGrid>
         </Form>
       </SettingsFormModal>
-      <ConfirmDialog id="dlgDeleteCourseArea" open={toDelete !== null} title="Delete Course Area" message={`Delete ${toDelete?.name ?? 'this course area'}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
+      <ConfirmDialog id="dlgDeleteCourseArea" open={toDelete !== null} title="Delete Course Area" message={`Delete ${toDelete?.value ?? 'this course area'}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
     </>
   )
   //#endregion

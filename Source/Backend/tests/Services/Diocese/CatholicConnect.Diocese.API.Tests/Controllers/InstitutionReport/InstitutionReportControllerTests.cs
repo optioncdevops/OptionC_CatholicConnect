@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Tests.Controllers.InstitutionReport
 {
     /// <summary>
-    /// Tests for <see cref="InstitutionReportController"/> of the Diocese API (Institutions phase IN4): a token is required, every action is a GET guarded by feature 74
+    /// Tests for <see cref="InstitutionReportController"/> of the Diocese API (Institutions phase IN4): a token is required, every action is a GET guarded by feature 75
     /// (controller level), the query carries no scope or audit column (the scope comes from the token), each action calls its service method once and the status is mapped.
     /// </summary>
     public class InstitutionReportControllerTests
@@ -16,7 +16,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.InstitutionReport
             Assert.NotNull(typeof(InstitutionReportController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.NotNull(access);
             Assert.Equal(DioceseFeature.InstitutionReport, access.Feature);
-            Assert.Equal(74, (int)DioceseFeature.InstitutionReport);
+            Assert.Equal(75, (int)DioceseFeature.InstitutionReport);
             Assert.Null(typeof(InstitutionReportController).GetCustomAttribute<AllowAnonymousAttribute>());
         }
 

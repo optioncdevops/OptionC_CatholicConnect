@@ -3,7 +3,7 @@ namespace CatholicConnect.Institution.Application.Services.Dashboard
     /// <summary>
     /// Business-logic implementation of IDashboardService for the Institution microservice (Institutions phase IN3 item IN3-7).
     /// Service Responsibility:
-    /// - Reads the counts of the token's institution through IDashboardRepository (Institution.usp_Dashboard_Get, script 730) and owns the ResultArgs.
+    /// - Reads the counts of the token's institution through IDashboardRepository (Institution.usp_Dashboard_Get, script 732) and owns the ResultArgs.
     /// </summary>
     public class DashboardService(IDashboardRepository repository, UserContextData userContext, ILogger<DashboardService> logger): IDashboardService
     {

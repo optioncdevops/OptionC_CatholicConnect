@@ -3,13 +3,13 @@ import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
 import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 
-/** The API that issues the sign-in token of this app: none yet. The Seminary API is not built, so the prototype layer (`src/prototype`) signs the user in. */
-const authApi: ApiService | null = null
+/** The API that issues the sign-in token of this app: the Seminary API (`Authentication/SignIn`, called by the sign-in module). */
+const authApi: ApiService | null = 'seminary'
 
-/** The route of the signed-in user's own profile page (My Profile, with Change Password), or null when the app has none. */
-const profilePath: string | null = '/my-profile'
+/** The route of the signed-in user's own profile page, or null when the app has none (My Profile has no Seminary API yet). */
+const profilePath: string | null = null
 
-/** Where the API serves the signed-in user's own photo: none in the prototype, so the avatar shows the initials. */
+/** Where the API serves the signed-in user's own photo: none yet, so the avatar shows the initials. */
 const accountPhoto: AccountPhotoSource | null = null
 
 /** Where the menu shows on a large screen: 'side' = the left sidebar, 'top' = a bar of section dropdowns under the top bar. */

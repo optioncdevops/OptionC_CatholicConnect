@@ -22,7 +22,7 @@ export const dashboardService = {
   schools: async (): Promise<ApiResult<LegacyDashboardSchools | null>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<LegacyDashboardSchools | null>>(apiPath('diocese', 'Legacy/Dashboard', 'GetDetails'))),
 
-  /** The counts of the Institutions card (`InstitutionReport/GetInstitutionReportSummary`, feature 74 Institution Report; the diocese comes from the token). */
+  /** The counts of the Institutions card (`InstitutionReport/GetInstitutionReportSummary`, feature 75 Institution Report; the diocese comes from the token). */
   institutions: async (): Promise<ApiResult<DashboardInstitutions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DashboardInstitutions>>(apiPath('diocese', 'InstitutionReport', 'GetInstitutionReportSummary'))),
 }

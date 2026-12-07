@@ -2,10 +2,10 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionCompliance
 {
     /// <summary>
     /// API controller of the Safe Environment Compliance report of the Diocese portal (Institutions phase IN5): the active institutions of the signed-in user's scope (the scope of
-    /// the Institutions report, script 731) with the counts of their current staff by safe-environment status. Counts only, no names. Every action reads; nothing is written.
+    /// the Institutions report, script 733) with the counts of their current staff by safe-environment status. Counts only, no names. Every action reads; nothing is written.
     /// Service Responsibility:
     /// - IInstitutionComplianceService (DPCommon) answers from the scope of the token, never from the query; FeatureAccess checks the right of the Institutions report
-    ///   (feature 74).
+    ///   (feature 75).
     /// </summary>
     /// <param name="service">The service of the controller.</param>
     [Authorize]
@@ -22,7 +22,7 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionCompliance
         /// <remarks>
         /// Purpose: The Safe Environment Compliance report page.
         /// Request Flow: Client API GET -> InstitutionComplianceController.GetInstitutionCompliance() -> IInstitutionComplianceService.GetReportAsync() -> Database.
-        /// Validation Details: InstitutionComplianceQueryDTOValidator runs before the action; FeatureAccessFilter checks the right of the Institutions report (feature 74).
+        /// Validation Details: InstitutionComplianceQueryDTOValidator runs before the action; FeatureAccessFilter checks the right of the Institutions report (feature 75).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IInstitutionComplianceService.GetReportAsync().
         /// Response Details: Standard ResultArgs holding a PagedResult of InstitutionComplianceRowResult with status 200, or 400, 401, 403, 500.
@@ -48,7 +48,7 @@ namespace CatholicConnect.Diocese.API.Controllers.InstitutionCompliance
         /// <remarks>
         /// Purpose: The totals above the Safe Environment Compliance report.
         /// Request Flow: Client API GET -> InstitutionComplianceController.GetInstitutionComplianceSummary() -> IInstitutionComplianceService.GetSummaryAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right of the Institutions report (feature 74).
+        /// Validation Details: FeatureAccessFilter checks the right of the Institutions report (feature 75).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IInstitutionComplianceService.GetSummaryAsync().
         /// Response Details: Standard ResultArgs holding an InstitutionComplianceSummaryResult with status 200, or 401, 403, 500.

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.StaffExit
 {
     /// <summary>
-    /// Data access of the Exit tab of Staff Details (Institutions phase IN5): Institution.usp_StaffExit_Manage (script 744). The institution and the user come from
+    /// Data access of the Exit tab of Staff Details (Institutions phase IN5): Institution.usp_StaffExit_Manage (script 746). The institution and the user come from
     /// UserContextData.
     /// </summary>
     public interface IStaffExitRepository

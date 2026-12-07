@@ -54,7 +54,7 @@ namespace CatholicConnect.Unified.Models
 
         /// <summary>
         /// Gets or sets the role of a portal account: a Congregation portal account 1 Provincial, 2 Local Superior; an Institution portal account 1 Institution Admin, 2 Staff
-        /// (0 in the choice token issued before Choose Your Institution); 0 when the token is neither.
+        /// (0 in the choice token issued before Choose Your Institution); a Seminary Portal account 1 Staff, 2 Seminarian; 0 for any other token.
         /// </summary>
         public int PortalRole { get; set; }
 
@@ -63,6 +63,21 @@ namespace CatholicConnect.Unified.Models
         /// choice token issued before Choose Your Institution. Every Institution portal query is scoped by it.
         /// </summary>
         public int InstitutionId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the seminary a Seminary Portal account has entered; 0 before a seminary is chosen, or when the token is not a Seminary Portal token.
+        /// </summary>
+        public int SeminaryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Seminary.Staff row of a Seminary Portal staff member in the entered seminary; 0 for a seminarian, or when the token is not a Seminary Portal token.
+        /// </summary>
+        public int StaffId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Seminary.Seminarian row of a Seminary Portal seminarian in the entered seminary; 0 for staff, or when the token is not a Seminary Portal token.
+        /// </summary>
+        public int SeminarianId { get; set; }
 
         /// <summary>
         /// Builds the user context of a request from the claims of its validated token.
@@ -96,6 +111,9 @@ namespace CatholicConnect.Unified.Models
                 HouseId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.HouseId)?.Value),
                 PortalRole = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.PortalRole)?.Value),
                 InstitutionId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.InstitutionId)?.Value),
+                SeminaryId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminaryId)?.Value),
+                StaffId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.StaffId)?.Value),
+                SeminarianId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminarianId)?.Value),
                 UserDetails =
                 [
                     new UserDetails

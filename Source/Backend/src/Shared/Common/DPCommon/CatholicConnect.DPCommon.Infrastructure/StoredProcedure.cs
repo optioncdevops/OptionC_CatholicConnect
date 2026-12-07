@@ -83,7 +83,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// 5 get by id, 6 get list of a presence or a member, 7 target options of a kind with the roles and, for kind 6, the countries, 8 the job roles of an institution).
         /// Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, @MemberId, @AssignmentKind, @HouseId, @InstitutionId, @InstitutionJobRoleId, @ParishId,
         /// @PlaceName, @PlaceCity, @PlaceCountryId, @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the
-        /// paging parameters (scripts 303, 307, 333, 376; version 5 in script 701: kind 2 Institution, the staff row of IN25).
+        /// paging parameters (scripts 303, 307, 333, 376; version 5 in script 703: kind 2 Institution, the staff row of IN25).
         /// </summary>
         public const string CongregationAssignmentManage = "dbo.usp_CongregationAssignment_Manage";
 
@@ -112,7 +112,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string InstitutionImportManage = "dbo.usp_InstitutionImport_Manage";
 
         /// <summary>
-        /// The account and the Institution portal access of an institution's Admin (Institutions phase IN2, script 722; a procedure of the Institution schema called by the owner
+        /// The account and the Institution portal access of an institution's Admin (Institutions phase IN2, script 724; a procedure of the Institution schema called by the owner
         /// portals right after they create an institution): ActionId 1 invite.
         /// </summary>
         public const string InstitutionInvitationManage = "Institution.usp_Invitation_Manage";
@@ -145,14 +145,14 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string CongregationReportGet = "dbo.usp_CongregationReport_Get";
 
         /// <summary>
-        /// The Institutions report of the owner portals (dbo, Institutions phase IN4, script 731) selected by @ActionId: 1 the report (a page, then the total count), 2 the dashboard
+        /// The Institutions report of the owner portals (dbo, Institutions phase IN4, script 733) selected by @ActionId: 1 the report (a page, then the total count), 2 the dashboard
         /// counts (one row, then the types). Scope from the token: @DioceseId, @ParishId, @CongregationId, @ProvinceId, @HouseId (the rule of dbo.usp_Institution_Manage v3).
         /// </summary>
         public const string InstitutionReportGet = "dbo.usp_InstitutionReport_Get";
 
         /// <summary>
-        /// The Safe Environment Compliance report of the owner portals (dbo, Institutions phase IN5, script 747) selected by @ActionId: 1 the report (a page, then the total
-        /// count), 2 the totals. Counts only. Scope from the token, the rule of dbo.usp_InstitutionReport_Get (731).
+        /// The Safe Environment Compliance report of the owner portals (dbo, Institutions phase IN5, script 749) selected by @ActionId: 1 the report (a page, then the total
+        /// count), 2 the totals. Counts only. Scope from the token, the rule of dbo.usp_InstitutionReport_Get (733).
         /// </summary>
         public const string InstitutionComplianceGet = "dbo.usp_InstitutionCompliance_Get";
 
@@ -248,6 +248,12 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
         /// <summary>Legacy sync queue: records a failed attempt (@Id, @Version, @Reason, @DelayMinutes, @GiveUp); RowsAffected.</summary>
         public const string LegacySyncQueueFail = "dbo.usp_LegacySyncQueue_Fail";
+
+        /// <summary>
+        /// The Seminaries page of the Diocese and Congregation portals (script 625, Seminary schema), selected by @ActionId: 1 add (with the first Administrator), 2 update,
+        /// 3 set status, 4 get, 5 list (paged, total count in a second result set).
+        /// </summary>
+        public const string OwnerSeminaryManage = "Seminary.usp_OwnerSeminary_Manage";
 
         /// <summary>
         /// The signature of one sign-in account (dbo.UserDetails.SignatureFileName, script 691), selected by @ActionId (1 get the file name, 2 set, 3 clear), limited to a

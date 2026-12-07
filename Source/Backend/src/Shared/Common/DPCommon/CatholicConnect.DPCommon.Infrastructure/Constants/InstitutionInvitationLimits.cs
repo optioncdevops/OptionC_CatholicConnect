@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Constants
 {
     /// <summary>
-    /// Limits of the invitation of an institution's Admin to the Institution portal (Institutions phase IN2, Institution.usp_Invitation_Manage, script 722). The values equal the
+    /// Limits of the invitation of an institution's Admin to the Institution portal (Institutions phase IN2, Institution.usp_Invitation_Manage, script 724). The values equal the
     /// parameter sizes of the procedure and the token rules of the Institution service (its PasswordResetLimits), so an invitation link works on the same Set Password page.
     /// </summary>
     public static class InstitutionInvitationLimits

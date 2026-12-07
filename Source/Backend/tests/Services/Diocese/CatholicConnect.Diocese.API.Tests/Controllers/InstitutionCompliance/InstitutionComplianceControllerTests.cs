@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.InstitutionCompliance
 {
     /// <summary>
     /// Tests for <see cref="InstitutionComplianceController"/> of the Diocese API (Institutions phase IN5): a token is required, both actions are GETs guarded by the right of the
-    /// Institutions report (feature 74, controller level), the query carries no scope or audit column (the scope comes from the token), each action calls its service method once
+    /// Institutions report (feature 75, controller level), the query carries no scope or audit column (the scope comes from the token), each action calls its service method once
     /// and the status is mapped.
     /// </summary>
     public class InstitutionComplianceControllerTests

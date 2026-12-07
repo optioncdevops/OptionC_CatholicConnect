@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Stack, Text } from '@app/components/layout'
 import { AlertTriangle, ArrowDown, ChartColumn, History, Layers, SlidersHorizontal, type AppIconComponent } from '@app/components/icons/fontAwesome'
-import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
+import { Icon, PrimaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import type { StoreInventoryTab as StoreInventoryTabKey } from '../../types/VirtualStore.types'
 import { STORE_INVENTORY_TABS } from '../../utils/storeInventoryUtils'
 import { LowStockTab } from './LowStockTab'
@@ -39,7 +39,7 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<ButtonNavbarItem<StoreInventoryTabKey>[]>(
+  const tabs = useMemo<TabItem<StoreInventoryTabKey>[]>(
     () => STORE_INVENTORY_TABS.filter((item) => item.key !== 'stockOut' && (canWrite || (item.key !== 'stockIn' && item.key !== 'adjustments'))).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })),
     [canWrite],
   )
@@ -55,13 +55,17 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
   return (
     <Stack gap={4}>
       <Text id="txtInventorySubtitle" tone="muted">Record every change of stock here. Posted movements are never deleted: a correction is a linked reversal.</Text>
-      <ButtonNavbar id="navStoreInventory" ariaLabel="Choose Section" items={tabs} value={tab} onChange={(next) => { open(next) }} />
+      <Tabs id="tabsStoreInventory" variant="underline" items={tabs} value={tab} onChange={open} />
       <TabPanel tabsId="tabsStoreInventory" tabKey={tab} tabId={tabs.find((item) => item.key === tab)?.id}>
-        {tab === 'balance' ? <StockBalanceTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} /> : null}
+        {tab === 'balance' ? (
+          <Stack gap={6}>
+            <StockBalanceTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} />
+            <PrimaryCard id="cardStoreMovementReport" title="Movement Report"><MovementReportTab pageTitle={pageTitle} /></PrimaryCard>
+          </Stack>
+        ) : null}
         {tab === 'stockIn' ? <StockInGrid pageTitle={pageTitle} /> : null}
         {tab === 'adjustments' ? <StockAdjustmentsTab pageTitle={pageTitle} /> : null}
         {tab === 'history' ? <StockHistoryTab pageTitle={pageTitle} canWrite={canWrite} /> : null}
-        {tab === 'report' ? <MovementReportTab pageTitle={pageTitle} /> : null}
         {tab === 'lowStock' ? <LowStockTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} /> : null}
       </TabPanel>
     </Stack>

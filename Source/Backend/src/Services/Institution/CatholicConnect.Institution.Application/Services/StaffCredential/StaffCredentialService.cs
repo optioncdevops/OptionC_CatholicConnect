@@ -101,7 +101,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffCredential
         /// Purpose: The Type select of the dialogs.
         /// Request Flow: StaffCredentialController.GetCredentialTypes() -> StaffCredentialService.GetTypesAsync() -> IStaffCredentialRepository.GetTypesAsync().
         /// Validation Details: The kind is checked by the controller's binding (byte); FeatureAccessFilter checked the right; the token must carry an account and an institution.
-        /// Business Logic: The fixed list of README 5.5 (script 737).
+        /// Business Logic: The fixed list of README 5.5 (script 739).
         /// Repository Interaction: Calls IStaffCredentialRepository.GetTypesAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the types; UnAuthorized; InternalServerError (logged).
         /// </remarks>

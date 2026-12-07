@@ -25,7 +25,7 @@ import {
 } from '../utils/institutionReportUtils'
 
 /**
- * The Institution Report (menu "Reports" > "General Reports" > "Institution Report", feature 74, Institutions phase IN4): every institution of the diocese (all owner kinds) with its
+ * The Institution Report (menu "Reports" > "General Reports" > "Institution Report", feature 75, Institutions phase IN4): every institution of the diocese (all owner kinds) with its
  * type, owner, located-in parish, head, current staff, staff who can sign in, dates and status, paged, sorted and searched (name or code prefix) on the server. The Owner, Type,
  * Located In Parish and Status filters apply at once. Export CSV writes the whole filtered list; Print reads every row of it and prints a report sheet.
  */

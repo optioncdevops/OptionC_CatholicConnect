@@ -32,6 +32,7 @@ global using CatholicConnect.ParishAcutis.Application.Services.Organization;
 global using CatholicConnect.ParishAcutis.Application.Services.Parish;
 global using CatholicConnect.ParishAcutis.Application.Services.PasswordReset;
 global using CatholicConnect.ParishAcutis.Application.Services.Role;
+global using CatholicConnect.ParishAcutis.Application.Services.Seminary;
 global using CatholicConnect.ParishAcutis.Application.Services.SupportData;
 global using CatholicConnect.ParishAcutis.Application.Services.User;
 global using CatholicConnect.ParishAcutis.Application.Services.UserRight;
@@ -55,6 +56,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Organization
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Role;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Seminary;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight;
@@ -73,6 +75,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Organizati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Role;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Seminary;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight;
@@ -95,6 +98,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Organizat
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.PasswordReset;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Role;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Seminary;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight;

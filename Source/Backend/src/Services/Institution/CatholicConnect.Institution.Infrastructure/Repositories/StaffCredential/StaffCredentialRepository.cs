@@ -67,7 +67,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.StaffCredentia
         /// Purpose: The Type select of the dialogs.
         /// Request Flow: StaffCredentialService.GetTypesAsync() -> StaffCredentialRepository.GetTypesAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The fixed list Institution.CredentialType (737).
+        /// Business Logic: The fixed list Institution.CredentialType (739).
         /// Repository Interaction: Runs StoredProcedure.StaffCredentialManage with ActionId DefaultNumber.Seven through IDapperHandler.QueryAsync.
         /// Response Details: The types.
         /// </remarks>
