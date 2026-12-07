@@ -102,13 +102,13 @@ namespace CatholicConnect.Unified
             public const string DocListPath = "/swagger/docs.json";
 
             public const string ParishAcutis = "ParishAcutis";
-            public const string EventAcutis = "EventAcutis";
             public const string Diocese = "Diocese";
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string AIAssistant = "AIAssistant";
         }
 
         /// <summary>
@@ -118,13 +118,13 @@ namespace CatholicConnect.Unified
         {
             public const string Gateway = "Gateway";
             public const string ParishAcutis = "ParishAcutis";
-            public const string EventAcutis = "EventAcutis";
             public const string Diocese = "Diocese";
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string AIAssistant = "AIAssistant";
         }
 
         /// <summary>

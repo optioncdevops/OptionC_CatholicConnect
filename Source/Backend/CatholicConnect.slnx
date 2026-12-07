@@ -8,10 +8,10 @@
     <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application/CatholicConnect.ParishAcutis.Application.csproj" />
     <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Infrastructure/CatholicConnect.ParishAcutis.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/src/Services/EventAcutis/">
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.API/CatholicConnect.EventAcutis.API.csproj" />
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Application/CatholicConnect.EventAcutis.Application.csproj" />
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Infrastructure/CatholicConnect.EventAcutis.Infrastructure.csproj" />
+  <Folder Name="/src/Services/AIAssistant/">
+    <Project Path="src/Services/AIAssistant/CatholicConnect.AIAssistant.API/CatholicConnect.AIAssistant.API.csproj" />
+    <Project Path="src/Services/AIAssistant/CatholicConnect.AIAssistant.Application/CatholicConnect.AIAssistant.Application.csproj" />
+    <Project Path="src/Services/AIAssistant/CatholicConnect.AIAssistant.Infrastructure/CatholicConnect.AIAssistant.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Diocese/">
@@ -62,9 +62,9 @@
     <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.API.Tests/CatholicConnect.ParishAcutis.API.Tests.csproj" />
     <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application.Tests/CatholicConnect.ParishAcutis.Application.Tests.csproj" />
   </Folder>
-  <Folder Name="/tests/Services/EventAcutis/">
-    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.API.Tests/CatholicConnect.EventAcutis.API.Tests.csproj" />
-    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.Application.Tests/CatholicConnect.EventAcutis.Application.Tests.csproj" />
+  <Folder Name="/tests/Services/AIAssistant/">
+    <Project Path="tests/Services/AIAssistant/CatholicConnect.AIAssistant.API.Tests/CatholicConnect.AIAssistant.API.Tests.csproj" />
+    <Project Path="tests/Services/AIAssistant/CatholicConnect.AIAssistant.Application.Tests/CatholicConnect.AIAssistant.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/" />
   <Folder Name="/tests/Services/Diocese/">

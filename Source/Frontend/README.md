@@ -5,7 +5,6 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | App folder | API | Gateway prefix | Dev port |
 |---|---|---|---|
 | `parish-acutis/` | ParishAcutis | `/parish-acutis` | 5181 |
-| `event-acutis/` | Event (the public participant portal: find events, book tickets, my events, notifications; it calls the Event API, outside rule F-15) | `/event` | 5182 |
 | `diocese/` | Diocese | `/diocese` | 5183 |
 | `parish/` | Parish (the reference app for the shared code) | `/parish` | 5184 |
 | `event/` | Event | `/event` | 5185 |
@@ -21,4 +20,4 @@ npm run check    # typecheck + lint + tests + build, must be clean
 
 Open `/components` for the component library. `parish/` also has `/parishes` with the list, form and detail pages; the other apps show a "Coming Soon" page for their module until their backend service has endpoints.
 
-The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all the apps and the shared files stay byte-identical (rule F-15); `event-acutis/` (the participant portal) has its own copy and is not part of that set. A new API gets its app created from `diocese`.
+The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all the apps and the shared files stay byte-identical (rule F-15; the set is all apps). The public participant portal of the Event API (`event-acutis/`) was removed on 2026-12-07 on the owner's instruction. A new API gets its app created from `diocese`.

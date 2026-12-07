@@ -174,7 +174,7 @@ Diocese / Parish / Congregation portal                    Institution portal (ne
 
 | Service | What it gets |
 |---|---|
-| **Institution** (new, port 5089 (5088 is the Report service), gateway `/institution`) | sign-in, set and forgot password, profile, staff (with Can Sign In), access given by the Admin (IN9), staff tracking (IN29, IN30), documents, dashboard |
+| **Institution** (new, port 5090 (5088 is the Report service, 5089 the AIAssistant service), gateway `/institution`) | sign-in, set and forgot password, profile, staff (with Can Sign In), access given by the Admin (IN9), staff tracking (IN29, IN30), documents, dashboard |
 | **Diocese** (DPCommon) | Institutions menu: every institution in the diocese (filters by sponsor and type), create / edit diocese-sponsored and independent ones, view the others, **Institutions import** (IN28); reports |
 | **Parish** (DPCommon) | the Institutions page reads the register: create / edit its own, view those located in it or supported by it |
 | **Congregation** | the Works tab becomes Institutions: create / edit the ones the congregation sponsors |

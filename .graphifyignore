@@ -29,7 +29,7 @@ Source/Tests/
 Source/Database/1.GoLiveScript/
 
 # Shared frontend code is copied into every app (rule F-15): index it once, in the reference app "parish".
-# donor (13 files differ) and event-acutis (46 differ, outside F-15) keep their own copy in the graph.
+# donor (13 files differ) keeps its own copy in the graph.
 Source/Frontend/diocese/src/app/
 Source/Frontend/parish-acutis/src/app/
 Source/Frontend/event/src/app/
