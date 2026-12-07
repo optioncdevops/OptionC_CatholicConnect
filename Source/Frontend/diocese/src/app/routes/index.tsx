@@ -37,7 +37,6 @@ import { reportRoutes } from '@modules/reports/reports'
 import { schoolGroupRoutes } from '@modules/administration/school-groups'
 import { schoolReportRoutes } from '@modules/reports/school-reports'
 import { staffRoutes } from '@modules/directory/staff'
-import { supportRoutes } from '@modules/administration/support'
 import { trainingRoutes } from '@modules/administration/training'
 import { userRightRoutes } from '@modules/administration/user-rights'
 import { vicariateRoutes } from '@modules/diocese/vicariates'
@@ -55,7 +54,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...institutionRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...institutionRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },
