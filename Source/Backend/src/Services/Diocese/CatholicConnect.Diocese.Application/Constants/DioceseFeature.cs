@@ -133,9 +133,6 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The scholarship program: students, donors, files and uploads (menu "Administration" > "Scholarships").</summary>
         Scholarships = 56,
 
-        /// <summary>The message to the school system's support (menu "Administration" > "Support").</summary>
-        Support = 57,
-
         /// <summary>The school reports, the school days approval and the ad hoc reports (menu "Reports" > "School Reports").</summary>
         SchoolReports = 58,
 
