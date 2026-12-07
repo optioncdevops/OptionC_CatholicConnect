@@ -70,8 +70,9 @@ function MemberDetails({ id, initialTab }: { id: number; /** The tab to open on 
       />
       <PagePanel>
         <ButtonNavbar id="navMemberDetails" ariaLabel="Choose Member Section" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        {/* The open tab sits in the same panel as the tabs (one page panel, the Donor / Parish-Acutis look of 2026-12-04). */}
+        {active?.render({ member: data, canWrite: access.canWrite, canManage })}
       </PagePanel>
-      {active?.render({ member: data, canWrite: access.canWrite, canManage })}
       {transferring ? <TransferMemberModal pageTitle={PAGE_TITLE} member={data} onClose={() => { setTransferring(false) }} /> : null}
     </Stack>
   )

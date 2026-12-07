@@ -5,6 +5,7 @@ namespace CatholicConnect.Parish.API.Controllers.Staff
     /// "Archive Users" feature on the action): the staff accounts of the signed-in user's parish with their roles, contact details and photo. Every action needs a
     /// signed-in user with the right on its feature: Read Only may read, Read/Write may also change.
     /// Service Responsibility:
+    /// - IUserSignatureService (DPCommon) reads, stores and removes the signature of an account of the signed-in user's parish (never a Member).
     /// - IStaffService applies the business rules, stores the photo files and returns ResultArgs; the parish, the caller and the caller's role are the signed-in
     ///   user's, never values of the request; which roles may be given is decided on the server (decision P24); a password never appears in any answer.
     /// </summary>
@@ -12,7 +13,7 @@ namespace CatholicConnect.Parish.API.Controllers.Staff
     [FeatureAccess(ParishFeature.Staff)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Parish)]
     [SwaggerTag(ParishSwaggerOperationDocs.Staff.ControllerDescription)]
-    public class StaffController(IStaffService service): BaseController
+    public class StaffController(IStaffService service, IUserSignatureService signatureService): BaseController
     {
         #region GET Methods
 
@@ -140,6 +141,30 @@ namespace CatholicConnect.Parish.API.Controllers.Staff
             return ApiResultArgs(await service.GetArchivedListAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the signature of a staff member as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the signature on the Staff form; the browser never receives a file path.
+        /// Request Flow: Client API GET -> StaffController.GetStaffSignature() -> IUserSignatureService.GetSignatureAsync() -> Database and file folder.
+        /// Validation Details: None; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserSignatureService.GetSignatureAsync() with the parish scope.
+        /// Response Details: The image file (image/png or image/jpeg) with status 200, or the ResultArgs envelope with 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="id">The staff account identifier.</param>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="404">No such account in the parish, or no signature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetStaffSignature)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Staff.GetStaffSignatureSummary, Description = ParishSwaggerOperationDocs.Staff.GetStaffSignatureDescription)]
+        public async Task<IActionResult> GetStaffSignature([FromQuery] int id)
+        {
+            return ApiFileResultArgs(await signatureService.GetSignatureAsync(UserSignatureScope.Parish, id), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -257,6 +282,32 @@ namespace CatholicConnect.Parish.API.Controllers.Staff
             return ApiResultArgs(await service.RestoreStaffAsync(id), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Uploads the signature of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The signature upload of the Staff form.
+        /// Request Flow: Client API PUT (multipart) -> StaffController.SaveStaffSignature() -> IUserSignatureService.SaveSignatureAsync() -> File folder and Database.
+        /// Validation Details: UserSignatureDTOValidator runs before the action (PNG or JPEG by signature and extension, at most 1 MB); FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserSignatureService.SaveSignatureAsync() with the parish scope.
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="input">The staff account and the signature image.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Uploaded.</response>
+        /// <response code="400">No image, too large, or not a PNG or JPEG.</response>
+        /// <response code="404">No such account in the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.SaveStaffSignature)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Staff.SaveStaffSignatureSummary, Description = ParishSwaggerOperationDocs.Staff.SaveStaffSignatureDescription)]
+        public async Task<IActionResult> SaveStaffSignature([FromForm] UserSignatureDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            return ApiResultArgs(await signatureService.SaveSignatureAsync(UserSignatureScope.Parish, input.Id, input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -285,6 +336,30 @@ namespace CatholicConnect.Parish.API.Controllers.Staff
         public async Task<IActionResult> DeleteStaff([FromQuery] int id)
         {
             return ApiResultArgs(await service.DeleteStaffAsync(id), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Removes the signature of a staff member.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The remove signature action of the Staff form.
+        /// Request Flow: Client API DELETE -> StaffController.DeleteStaffSignature() -> IUserSignatureService.DeleteSignatureAsync() -> Database and file folder.
+        /// Validation Details: None; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserSignatureService.DeleteSignatureAsync() with the parish scope.
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="id">The staff account identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Removed.</response>
+        /// <response code="404">No such account in the parish, or no signature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Parish.DeleteStaffSignature)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Staff.DeleteStaffSignatureSummary, Description = ParishSwaggerOperationDocs.Staff.DeleteStaffSignatureDescription)]
+        public async Task<IActionResult> DeleteStaffSignature([FromQuery] int id)
+        {
+            return ApiResultArgs(await signatureService.DeleteSignatureAsync(UserSignatureScope.Parish, id), APIHttpType.HttpDelete);
         }
 
         #endregion DELETE Methods

@@ -14,7 +14,7 @@ export interface RowActionItem extends MenuItemDef {
   disabledReason?: string
 }
 
-/** The icon button tone of a menu item: a destructive item is red, every other one takes the brand colour. */
+/** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
 const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
 
 /**

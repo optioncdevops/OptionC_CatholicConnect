@@ -132,7 +132,7 @@ namespace CatholicConnect.Event.API
             services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Event);
 
             // Owner decision (D42): when ApplicationFilePath:Doc_BasePath is not set, the Event API stores its files in its own wwwroot (not the gateway's). The folder is not served as static files (the host has no UseStaticFiles); the files go out through the API only.
             services.AddOptions<ApplicationFilePathSetting>().PostConfigure<IWebHostEnvironment>((setting, environment) =>

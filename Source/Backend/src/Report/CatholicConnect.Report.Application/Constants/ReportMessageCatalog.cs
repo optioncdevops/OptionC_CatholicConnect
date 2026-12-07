@@ -95,5 +95,17 @@ namespace CatholicConnect.Report.Application.Constants
 
         /// <summary>Saving the layout of a parish certificate template failed.</summary>
         public const string SaveCertificateTemplateLayoutFailed = "Saving certificate template {Code} of sacrament {SacramentType} failed for user {UserId} of parish {ParishId}.";
+
+        /// <summary>The parish header names a logo file that is not in the shared folder (or is empty); the certificate is printed without the logo.</summary>
+        public const string CertificateLogoFileMissing = "The logo file {FileName} of parish {ParishId} was not found in the shared folder; the certificate was printed without the parish logo.";
+
+        /// <summary>The parish header names a signature file of the parish priest that is not in the shared folder (or is empty); the certificate is printed without the signature.</summary>
+        public const string CertificateSignatureFileMissing = "The signature file {FileName} of the parish priest of parish {ParishId} was not found in the shared folder; the certificate was printed without the signature.";
+
+        /// <summary>A certificate picture is named but ApplicationFilePath:Doc_BasePath is empty (a configuration fault); the certificate is printed without it.</summary>
+        public const string CertificateImageFolderNotConfigured = "ApplicationFilePath:Doc_BasePath is not configured, so file {FileName} of parish {ParishId} could not be read; the certificate was printed without it.";
+
+        /// <summary>The shared folder or a certificate picture could not be read (access denied, locked); the certificate is printed without it.</summary>
+        public const string CertificateImageUnreadable = "File {FileName} of parish {ParishId} could not be read from the shared folder; the certificate was printed without it.";
     }
 }

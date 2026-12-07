@@ -105,7 +105,8 @@ export default function RoleListPage() {
         id="dlgDeleteRole"
         open={toDelete !== null}
         title="Delete Role"
-        message="This Role And Its Menu Rights Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Role? Its menu rights are deleted too. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

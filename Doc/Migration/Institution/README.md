@@ -116,7 +116,7 @@ Common columns of every main table: `IsDeleted`, `CreatedBy`, `CreatedAt` (UTC),
 
 **`dbo.InstitutionStaff`** (IN10): `InstitutionId`, one of `MemberId` (`Parish.Member`), `UserId` (a pastor), `ReligiousPersonId` (`dbo.ReligiousPerson`) or the person entered by the institution (`FirstName`, `LastName`, `Email`, `Phone`, address); `JobRoleId` (FK `Institution.JobRole`, a role of the same institution, IN32), `RoleNote`, `DateFrom`, `DateTo`, `IsActive`; `AccountUserId` null (the portal account when Can Sign In is on); `CongregationAssignmentId` null (IN25: the row was added by a congregation assignment and is read only in the institution). Replaces `Parish.InstitutionMember`. Unique: one live row per institution, person and role; one live row per congregation assignment.
 
-**`dbo.InstitutionDocument`**: charter or articles, the recognition decree, agreements, licences (PDF, JPEG, PNG up to 5 MB under the service's own `Doc_BasePath`).
+**`dbo.InstitutionDocument`**: charter or articles, the recognition decree, agreements, licences (PDF, JPEG, PNG up to 5 MB under the service's own portal folder below the common `Doc_BasePath`).
 
 ### 5.3 Portal (schema `Institution`)
 
@@ -142,7 +142,7 @@ The old rows are test data (owner, 2026-11-25), so nothing is copied:
 
 ### 5.5 Staff tracking (IN29, IN30)
 
-Every table hangs off `dbo.InstitutionStaff.Id` (`StaffId`), so the tracking follows the person in that institution; a person in two institutions has separate records in each. Documents follow the rules of `dbo.InstitutionDocument` (PDF, JPEG, PNG up to 5 MB, server-named, under the service's own `Doc_BasePath`).
+Every table hangs off `dbo.InstitutionStaff.Id` (`StaffId`), so the tracking follows the person in that institution; a person in two institutions has separate records in each. Documents follow the rules of `dbo.InstitutionDocument` (PDF, JPEG, PNG up to 5 MB, server-named, under the service's own portal folder below the common `Doc_BasePath`).
 
 | Table | Columns (besides the common ones) |
 |---|---|

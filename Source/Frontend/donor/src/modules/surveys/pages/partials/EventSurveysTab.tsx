@@ -128,7 +128,8 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
         id="dlgDeleteSurvey"
         open={toDelete !== null}
         title="Delete Survey"
-        message="Are You Sure To Delete The Survey?"
+        message="Are you sure to delete this Survey? This cannot be undone."
+        recordName={toDelete?.surveyTitle}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

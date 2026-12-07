@@ -1,3 +1,4 @@
+import { notFoundAsNull } from '@app/api/notFoundAsNull'
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
@@ -8,9 +9,10 @@ const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
 
 /**
- * My Profile (Parish API, `ProfileController` and `Authentication/ChangePassword`): the signed-in user's own account, contact details, photo and
- * password. The user is never sent: the API takes it from the token. The contact details are JSON, the photo upload is multipart with the one file.
- * Every method returns an `ApiResult` with the API's message (rule F-11), except `photo`, which is the image file itself.
+ * My Profile (Parish API, `ProfileController` and `Authentication/ChangePassword`): the signed-in user's own account, contact details, photo,
+ * signature and password. The user is never sent: the API takes it from the token. The contact details are JSON, the photo and signature uploads
+ * are multipart with the one file. Every method returns an `ApiResult` with the API's message (rule F-11), except `photo` and `signature`, which
+ * are the image file itself.
  */
 export const profileService = {
   get: async (): Promise<ApiResult<Profile>> => unwrapEnvelope(await httpClient.get<ApiResponse<Profile>>(profileRoute('GetProfile'))),
@@ -29,6 +31,15 @@ export const profileService = {
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('UploadPhoto'), toFormData({ photo }))),
 
   removePhoto: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(profileRoute('RemovePhoto'))),
+
+  /** The signature as an image (it needs the bearer token), or `null` when the user has none (the API answers 404). It is printed on certificates; a member is refused (403). */
+  signature: async (): Promise<Blob | null> => await notFoundAsNull(httpClient.get<Blob>(profileRoute('GetMySignature'), { responseType: 'blob' })),
+
+  /** Uploads the signature (PNG or JPEG, at most 1 MB) as the multipart field `image`; the previous one is replaced. */
+  uploadSignature: async (image: File): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('UploadMySignature'), toFormData({ image }))),
+
+  removeSignature: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(profileRoute('RemoveMySignature'))),
 
   /** A wrong current password, or a new one equal to the current one, is a 422 with the API's text. */
   changePassword: async (input: ChangePasswordInput): Promise<ApiResult<null>> =>

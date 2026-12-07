@@ -22,6 +22,9 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Parish
         [InlineData(nameof(ParishController.SaveParish), typeof(HttpPostAttribute))]
         [InlineData(nameof(ParishController.UpdateParish), typeof(HttpPutAttribute))]
         [InlineData(nameof(ParishController.DeleteParish), typeof(HttpDeleteAttribute))]
+        [InlineData(nameof(ParishController.GetParishLogo), typeof(HttpGetAttribute))]
+        [InlineData(nameof(ParishController.SaveParishLogo), typeof(HttpPutAttribute))]
+        [InlineData(nameof(ParishController.DeleteParishLogo), typeof(HttpDeleteAttribute))]
         public void Action_HasItsVerb(string action, Type verb)
         {
             Assert.Contains(typeof(ParishController).GetMethod(action)!.GetCustomAttributes(), attribute => attribute.GetType() == verb);
@@ -100,6 +103,85 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Parish
 
             Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IParishService.DeleteParishAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public void SaveParishLogo_ReadsItsBodyAsAForm()
+        {
+            var parameter = typeof(ParishController).GetMethod(nameof(ParishController.SaveParishLogo))!.GetParameters().Single();
+
+            Assert.NotNull(parameter.GetCustomAttribute<FromFormAttribute>());
+        }
+
+        [Fact]
+        public async Task GetParishLogo_ServiceAnswersAFile_ReturnsTheFileAndPassesTheId()
+        {
+            byte[] content = [1, 2, 3];
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/png" } };
+
+            var result = await new ParishController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } }.GetParishLogo(5);
+
+            var file = Assert.IsType<FileContentResult>(result);
+            Assert.Equal("image/png", file.ContentType);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal([nameof(IParishService.GetParishLogoAsync)], _service.Calls);
+            Assert.Equal(5, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task GetParishLogo_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await new ParishController(_service).GetParishLogo(5);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveParishLogo_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new ParishLogoDTO { Id = 5 };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = DioceseMessages.ParishLogoUploaded };
+
+            var result = await new ParishController(_service).SaveParishLogo(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParishService.SaveParishLogoAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task SaveParishLogo_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await new ParishController(_service).SaveParishLogo(new ParishLogoDTO { Id = 5 });
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task DeleteParishLogo_ServiceSucceeds_ReturnsOkAndPassesTheId()
+        {
+            var result = await new ParishController(_service).DeleteParishLogo(5);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParishService.DeleteParishLogoAsync)], _service.Calls);
+            Assert.Equal(5, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task DeleteParishLogo_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await new ParishController(_service).DeleteParishLogo(5);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
     }
 }

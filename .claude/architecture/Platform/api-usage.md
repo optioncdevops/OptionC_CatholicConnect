@@ -64,4 +64,17 @@ The `parish-acutis` app now calls `Dashboard/GetDashboardSummary` (the dashboard
 
 The `parish-acutis` app calls `Role/GetRoleList`, `GetRoleById`, `SaveRole`, `UpdateRole` and `DeleteRole` from two pages: Role Details (`modules/administration/roles`, `/role-details`, 2026-11-30) and, since 2026-12-02, the Acutis Role tab of Data Acquisition (`modules/settings/data-acquisition`, `acutisRoleService` in `supportDataService.ts`). Both need the read right of Role Details (`RoleController` is `[FeatureAccess(ParishAcutisFeature.Roles)]`). Files and screens: `../ParishAcutis/pages.md`.
 
+## Signatures and parish logo (2026-12-02, owner request)
+
+Each image is sent by its own call (multipart `image`, plus `id` for a record); an image GET is fetched as a blob with the token and a 404 means "none" (`notFoundAsNull`). The Diocese `Priest` signature calls are unchanged.
+
+| Service | Controller | Actions | Where |
+|---|---|---|---|
+| Diocese | `Profile` | GetMySignature, UploadMySignature, RemoveMySignature | `modules/profile` (diocese app), Signature card |
+| Diocese | `Staff` | GetStaffSignature, SaveStaffSignature, DeleteStaffSignature | `modules/directory/staff` (diocese app), `/add-staff` and `/edit-staff` Signature section |
+| Diocese | `Parish` | GetParishLogo, SaveParishLogo, DeleteParishLogo | `modules/diocese/parishes` (diocese app), `/add-parish` and `/edit-parish` Logo section (on an add, after `SaveParish` with the new id) |
+| Parish | `Profile` | GetMySignature, UploadMySignature, RemoveMySignature | `modules/profile` (parish app), Signature card, hidden for a member (role 10, the API answers 403) |
+| Parish | `Staff` | GetStaffSignature, SaveStaffSignature, DeleteStaffSignature | `modules/people/staff` (parish app), `/add-staff` and `/edit-staff` Signature section |
+| Parish | `Baptism`, `Confirmation`, `Eucharist`, `Matrimony`, `Funeral` | the certificate reads (unchanged actions) | the five `*CertificatePage.tsx`: `parish.pastorSignature` and `pastorSignatureContentType` (base64, like `logo`) printed above the Parish Priest line |
+
 Parish app, Virtual Store (2026-12-03): the Stock In grid calls `StoreInventory/SaveBulkStockIn`; the app no longer calls `SaveStockIn`, `SaveStockOut` or `SaveAdjustment` (the Stock Adjustment grid uses `SaveBulkAdjustment`).

@@ -26,7 +26,7 @@ export const COMMITMENT_MESSAGES = Object.freeze({
   /** The legacy text shown in place of the Group select when the caller joined no group. */
   noGroups: 'You Do Not Have Any Groups.',
   /** The legacy question before a pledge is deleted. */
-  deleteQuestion: 'Do You Want To Delete This Commitment?',
+  deleteQuestion: 'Are you sure to delete this Commitment? This cannot be undone.',
 } as const)
 
 /** True when a line was given a quantity above 0 (its date is then required; 0 or empty removes the open pledge). */

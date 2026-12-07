@@ -1,7 +1,8 @@
 namespace CatholicConnect.Unified.Services
 {
     /// <summary>
-    /// File-system implementation of <see cref="IFileHandlerService"/> rooted at ApplicationFilePath:Doc_BasePath.
+    /// File-system implementation of <see cref="IFileHandlerService"/> rooted at the service's portal folder under the common document folder
+    /// ({ApplicationFilePath:Doc_BasePath}\{PortalFolder}, the portal folder set in code by the host).
     /// All relative paths are resolved with <see cref="ResolvePath"/>, which refuses anything outside the root, and file
     /// names are reduced to their name part, so a client-supplied name such as "..\..\x.exe" cannot escape the root.
     /// </summary>
@@ -298,7 +299,13 @@ namespace CatholicConnect.Unified.Services
                 throw new InvalidOperationException(ExceptionMessages.DocBasePathMissing.Replace("{0}", ApplicationFilePathSetting.SectionName, StringComparison.Ordinal));
             }
 
-            return Path.GetFullPath(path);
+            string portal = options.Value.PortalFolder ?? string.Empty;
+            if (portal.Length > 0 && (portal.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || portal.Contains('\\', StringComparison.Ordinal) || portal.Contains('/', StringComparison.Ordinal) || portal is "." or ".."))
+            {
+                throw new InvalidOperationException(ExceptionMessages.PortalFolderInvalid);
+            }
+
+            return Path.GetFullPath(Path.Combine(path, portal));
         }
 
         private string ResolvePath(string relativePath)

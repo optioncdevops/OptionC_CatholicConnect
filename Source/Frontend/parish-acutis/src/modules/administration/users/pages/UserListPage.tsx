@@ -146,9 +146,9 @@ export default function UserListPage() {
         id="dlgToggleUserStatus"
         open={toToggle !== null}
         title={toToggle?.isActive ? 'Deactivate User' : 'Activate User'}
-        message={toToggle?.isActive ? 'This User Will Not Be Able To Sign In Until The Account Is Activated Again.' : 'This User Will Be Able To Sign In Again.'}
+        message={toToggle?.isActive ? 'Are you sure to deactivate this User? The user cannot sign in until the account is activated again.' : 'Are you sure to activate this User? The user can sign in again.'}
         confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
-        tone={toToggle?.isActive ? 'danger' : 'primary'}
+        tone={toToggle?.isActive ? 'warning' : 'success'}
         loading={setStatus.isPending}
         onConfirm={handleConfirmToggle}
         onCancel={() => { setToToggle(null) }}
@@ -158,7 +158,7 @@ export default function UserListPage() {
         id="dlgDeleteUser"
         open={toDelete !== null}
         title="Delete User"
-        message="This User Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this User? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

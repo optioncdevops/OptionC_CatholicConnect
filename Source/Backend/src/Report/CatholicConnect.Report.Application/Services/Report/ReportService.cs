@@ -7,9 +7,10 @@ namespace CatholicConnect.Report.Application.Services.Report
     ///   the token or the request), the row limit and the logging.
     /// </summary>
     /// <param name="repository">The report data repository.</param>
+    /// <param name="certificateImages">Reads the parish logo and the parish priest's signature of a certificate row from the shared folder.</param>
     /// <param name="userContext">The signed-in user of the request, built from the validated token.</param>
     /// <param name="logger">The logger of this service.</param>
-    public class ReportService(IReportRepository repository, UserContextData userContext, ILogger<ReportService> logger): IReportService
+    public class ReportService(IReportRepository repository, ICertificateImageService certificateImages, UserContextData userContext, ILogger<ReportService> logger): IReportService
     {
         #region GET Methods
 
@@ -24,7 +25,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// Business Logic: Only a Parish user may print it: a token without a parish is refused, and the role must hold Read Only or Read/Write on the
         /// Parish "Baptism Report" feature (read fresh from the database, never from the token) before the entry is read. The entry is read only in the
         /// token's parish (and the own family for a parishioner), so an id of another parish answers NotFound.
-        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.BaptismReport), then IReportRepository.GetBaptismCertificateAsync().
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.BaptismReport), then IReportRepository.GetBaptismCertificateAsync(), then ICertificateImageService.AttachImagesAsync() (the parish logo and the parish priest's signature; a missing picture is logged and left out, never an error).
         /// Response Details: Success with "Data Retrieved Successfully." and a List of one row; UnAuthorized; Forbidden (logged); NotFound with
         /// ErrorMessages.NoRecordFound; InternalServerError (logged).
         /// </remarks>
@@ -57,6 +58,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                     }
                     else
                     {
+                        await certificateImages.AttachImagesAsync(certificate);
                         result.ResultData = new List<BaptismCertificateReportResult> { certificate };
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
@@ -83,7 +85,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// Validation Details: CertificateReportQueryDTOValidator ran in the report storage; the request must carry a user.
         /// Business Logic: Only a Parish user may print it: a token without a parish is refused, and the role must hold Read Only or Read/Write on the
         /// Parish "Confirmation Report" feature (read fresh from the database, never from the token) before the entry is read. The entry is read only in the token's parish (and the own family for a parishioner), so an id of another parish answers NotFound.
-        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.ConfirmationReport), then IReportRepository.GetConfirmationCertificateAsync().
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.ConfirmationReport), then IReportRepository.GetConfirmationCertificateAsync(), then ICertificateImageService.AttachImagesAsync() (the parish logo and the parish priest's signature; a missing picture is logged and left out, never an error).
         /// Response Details: Success with "Data Retrieved Successfully." and a List of one row; UnAuthorized; Forbidden (logged); NotFound with
         /// ErrorMessages.NoRecordFound; InternalServerError (logged).
         /// </remarks>
@@ -116,6 +118,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                     }
                     else
                     {
+                        await certificateImages.AttachImagesAsync(certificate);
                         result.ResultData = new List<ConfirmationCertificateReportResult> { certificate };
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
@@ -142,7 +145,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// Validation Details: CertificateReportQueryDTOValidator ran in the report storage; the request must carry a user.
         /// Business Logic: Only a Parish user may print it: a token without a parish is refused, and the role must hold Read Only or Read/Write on the
         /// Parish "Holy Eucharist Report" feature (read fresh from the database, never from the token) before the entry is read. The entry is read only in the token's parish (and the own family for a parishioner), so an id of another parish answers NotFound.
-        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.EucharistReport), then IReportRepository.GetHolyCommunionCertificateAsync().
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.EucharistReport), then IReportRepository.GetHolyCommunionCertificateAsync(), then ICertificateImageService.AttachImagesAsync() (the parish logo and the parish priest's signature; a missing picture is logged and left out, never an error).
         /// Response Details: Success with "Data Retrieved Successfully." and a List of one row; UnAuthorized; Forbidden (logged); NotFound with
         /// ErrorMessages.NoRecordFound; InternalServerError (logged).
         /// </remarks>
@@ -175,6 +178,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                     }
                     else
                     {
+                        await certificateImages.AttachImagesAsync(certificate);
                         result.ResultData = new List<HolyCommunionCertificateReportResult> { certificate };
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
@@ -201,7 +205,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// Validation Details: CertificateReportQueryDTOValidator ran in the report storage; the request must carry a user.
         /// Business Logic: Only a Parish user may print it: a token without a parish is refused, and the role must hold Read Only or Read/Write on the
         /// Parish "Matrimony Report" feature (read fresh from the database, never from the token) before the entry is read. The entry is read only in the token's parish (and, for a parishioner, only when the groom or the bride is of the own family), so an id of another parish answers NotFound.
-        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.MatrimonyReport), then IReportRepository.GetMatrimonyCertificateAsync().
+        /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.MatrimonyReport), then IReportRepository.GetMatrimonyCertificateAsync(), then ICertificateImageService.AttachImagesAsync() (the parish logo and the parish priest's signature; a missing picture is logged and left out, never an error).
         /// Response Details: Success with "Data Retrieved Successfully." and a List of one row; UnAuthorized; Forbidden (logged); NotFound with
         /// ErrorMessages.NoRecordFound; InternalServerError (logged).
         /// </remarks>
@@ -234,6 +238,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                     }
                     else
                     {
+                        await certificateImages.AttachImagesAsync(certificate);
                         result.ResultData = new List<MatrimonyCertificateReportResult> { certificate };
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;

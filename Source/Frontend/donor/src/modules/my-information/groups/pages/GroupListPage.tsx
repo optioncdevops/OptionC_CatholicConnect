@@ -46,11 +46,11 @@ const referredColumns: ColumnDef<GroupSummary>[] = [
   },
 ]
 
-const CONFIRM: Record<GroupActionKind, { title: string; message: string; label: string; tone: 'primary' | 'danger' }> = {
-  join: { title: 'Join Group', message: 'Do You Want To Join This Group?', label: 'Join', tone: 'primary' },
-  reject: { title: 'Reject Group', message: 'Do You Want To Reject This Group?', label: 'Reject', tone: 'danger' },
-  exit: { title: 'Exit Group', message: 'Do You Want To Exit This Group?', label: 'Exit', tone: 'danger' },
-  delete: { title: 'Delete Group', message: 'Do You Want To Delete This Group?', label: 'Delete', tone: 'danger' },
+const CONFIRM: Record<GroupActionKind, { title: string; message: string; label: string; tone: 'primary' | 'warning' | 'danger' }> = {
+  join: { title: 'Join Group', message: 'Are you sure to join this Group?', label: 'Join', tone: 'primary' },
+  reject: { title: 'Reject Group', message: 'Are you sure to reject this Group?', label: 'Reject', tone: 'warning' },
+  exit: { title: 'Exit Group', message: 'Are you sure to exit this Group?', label: 'Exit', tone: 'warning' },
+  delete: { title: 'Delete Group', message: 'Are you sure to delete this Group? This cannot be undone.', label: 'Delete', tone: 'danger' },
 }
 
 /**
@@ -178,6 +178,7 @@ export default function GroupListPage() {
         open={pending !== null}
         title={pending ? CONFIRM[pending.kind].title : ''}
         message={pending ? CONFIRM[pending.kind].message : ''}
+        recordName={pending?.group.groupName}
         confirmLabel={pending ? CONFIRM[pending.kind].label : undefined}
         tone={pending ? CONFIRM[pending.kind].tone : undefined}
         loading={busy}

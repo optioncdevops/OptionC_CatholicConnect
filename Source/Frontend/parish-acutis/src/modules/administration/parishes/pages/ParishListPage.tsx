@@ -167,7 +167,8 @@ export default function ParishListPage() {
         id="dlgDeleteParish"
         open={deleteId !== null}
         title="Delete Parish"
-        message="This Parish And Its Administrator Account Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Parish? Its administrator account is deleted too. This cannot be undone."
+        recordName={data?.items.find((row) => row.id === deleteId)?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

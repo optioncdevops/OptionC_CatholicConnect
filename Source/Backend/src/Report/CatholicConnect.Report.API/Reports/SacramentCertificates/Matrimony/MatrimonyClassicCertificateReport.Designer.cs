@@ -28,6 +28,8 @@ partial class MatrimonyClassicCertificateReport {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MatrimonyClassicCertificateReport));
             this.topMarginBand1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.detailBand1 = new DevExpress.XtraReports.UI.DetailBand();
+            this.picPastorSignature = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.picParishLogo = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picNotationsFrame = new DevExpress.XtraReports.UI.XRPictureBox();
             this.picTitleArt = new DevExpress.XtraReports.UI.XRPictureBox();
             this.linTitleLeft = new DevExpress.XtraReports.UI.XRLine();
@@ -152,10 +154,32 @@ partial class MatrimonyClassicCertificateReport {
             this.linTitleRight,
             this.linTitleLeft,
             this.picTitleArt,
-            this.picNotationsFrame});
+            this.picNotationsFrame,
+            this.picPastorSignature,
+            this.picParishLogo});
             this.detailBand1.HeightF = 1169F;
             this.detailBand1.Name = "detailBand1";
             this.detailBand1.PageBreak = DevExpress.XtraReports.UI.PageBreak.AfterBandExceptLastEntry;
+            //
+            // picPastorSignature: the parish priest's signature, on the Signature Of Pastor line, under its caption (bound to PastorSignature; nothing is drawn when there is none)
+            //
+            this.picPastorSignature.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[PastorSignature]")});
+            this.picPastorSignature.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.MiddleCenter;
+            this.picPastorSignature.LocationFloat = new DevExpress.Utils.PointFloat(450F, 1016F);
+            this.picPastorSignature.Name = "picPastorSignature";
+            this.picPastorSignature.SizeF = new System.Drawing.SizeF(200F, 38F);
+            this.picPastorSignature.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
+            //
+            // picParishLogo: the parish logo, top left, under the corner ornament (bound to ParishLogo; nothing is drawn when there is none)
+            //
+            this.picParishLogo.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageSource", "[ParishLogo]")});
+            this.picParishLogo.ImageAlignment = DevExpress.XtraPrinting.ImageAlignment.MiddleCenter;
+            this.picParishLogo.LocationFloat = new DevExpress.Utils.PointFloat(48F, 172F);
+            this.picParishLogo.Name = "picParishLogo";
+            this.picParishLogo.SizeF = new System.Drawing.SizeF(72F, 72F);
+            this.picParishLogo.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             //
             // picNotationsFrame: the double-lined Notations frame with its banner and laurel sprigs (a picture; the caption and the two rules inside it are controls)
             //
@@ -562,7 +586,7 @@ partial class MatrimonyClassicCertificateReport {
             this.lblCaptionIssueDate.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblCaptionIssueDate.WordWrap = false;
             //
-            // lblCaptionSignature: the caption "SIGNATURE OF OFFICIANT" (the line under it is left blank for the officiant's own signature)
+            // lblCaptionSignature: the caption "SIGNATURE OF PASTOR" (was "SIGNATURE OF OFFICIANT" until 2026-12-02, owner decision: the line carries the parish priest's signature, picPastorSignature)
             //
             this.lblCaptionSignature.CanGrow = false;
             this.lblCaptionSignature.Font = new DevExpress.Drawing.DXFont("Sitka Text", 11F, DevExpress.Drawing.DXFontStyle.Bold);
@@ -571,7 +595,7 @@ partial class MatrimonyClassicCertificateReport {
             this.lblCaptionSignature.Name = "lblCaptionSignature";
             this.lblCaptionSignature.Padding = new DevExpress.XtraPrinting.PaddingInfo(0F, 0F, 0F, 0F, 100F);
             this.lblCaptionSignature.SizeF = new System.Drawing.SizeF(273.42F, 21.1F);
-            this.lblCaptionSignature.Text = "SIGNATURE OF OFFICIANT";
+            this.lblCaptionSignature.Text = "SIGNATURE OF PASTOR";
             this.lblCaptionSignature.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopCenter;
             this.lblCaptionSignature.WordWrap = false;
             //
@@ -823,6 +847,8 @@ partial class MatrimonyClassicCertificateReport {
 
     private TopMarginBand topMarginBand1;
     private DetailBand detailBand1;
+    private XRPictureBox picParishLogo;
+    private XRPictureBox picPastorSignature;
     private BottomMarginBand bottomMarginBand1;
     private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
     private XRLabel lblGroomName;

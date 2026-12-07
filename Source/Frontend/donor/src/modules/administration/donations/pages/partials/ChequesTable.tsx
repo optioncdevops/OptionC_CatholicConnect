@@ -114,7 +114,8 @@ export function ChequesTable({ filter, pageTitle, canWrite, onOpenDonor }: Chequ
         id="dlgApproveCheque"
         open={toApprove !== null}
         title="Approve Check"
-        message="Are You Sure To Approve This Check?"
+        message="Are you sure to approve this Check?"
+        recordName={toApprove?.chequeNumber}
         confirmLabel="Approve"
         loading={setStatus.isPending}
         onConfirm={confirmApprove}

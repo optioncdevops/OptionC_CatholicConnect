@@ -44,8 +44,7 @@ interface PendingDelete {
 
 /** The text of the delete confirmation: a saved question is deleted at once, a new row (not saved yet) is only taken out of the form; a row without a text is named as the new question. */
 const deleteMessage = (pending: PendingDelete): string => {
-  const name = pending.label === '' ? 'The new question' : `The question "${pending.label}"`
-  return pending.questionId > 0 ? `${name} will be deleted now. This cannot be undone.` : `${name} has not been saved yet and will be removed from the form. This cannot be undone.`
+  return pending.questionId > 0 ? 'Are you sure to delete this Question? This cannot be undone.' : 'Are you sure to delete this Question? It is not saved yet and is removed from the form.'
 }
 
 /**
@@ -218,6 +217,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         open={toDelete !== null}
         title="Delete Question"
         message={toDelete ? deleteMessage(toDelete) : ''}
+        recordName={toDelete ? toDelete.label || 'New Question' : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

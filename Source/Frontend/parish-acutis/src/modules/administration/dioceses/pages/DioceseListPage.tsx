@@ -152,7 +152,8 @@ export default function DioceseListPage() {
         id="dlgDeleteDiocese"
         open={deleteId !== null}
         title="Delete Diocese"
-        message="This Diocese Will Be Deleted With Its Administrator Account. This Cannot Be Undone."
+        message="Are you sure to delete this Diocese? Its administrator account is deleted too. This cannot be undone."
+        recordName={data?.items.find((row) => row.id === deleteId)?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

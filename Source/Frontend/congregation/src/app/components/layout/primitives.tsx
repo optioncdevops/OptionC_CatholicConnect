@@ -41,11 +41,14 @@ const COLS = {
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
   '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
+  /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide detail cards side by side (the Donor Details dialog pattern, 2026-12-04). */
+  'pair-lg': 'grid-cols-1 lg:grid-cols-2',
+  'pair-xl': 'grid-cols-1 xl:grid-cols-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
-export function Grid({ cols = 2, gap = 4, children, ...rest }: Omit<BoxProps, 'align' | 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
-  return <div className={cn('grid', COLS[cols], GAP[gap])} {...rest}>{children}</div>
+export function Grid({ cols = 2, gap = 4, align, children, ...rest }: Omit<BoxProps, 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
+  return <div className={cn('grid', COLS[cols], GAP[gap], align && ALIGN[align])} {...rest}>{children}</div>
 }
 
 /** A grid item spanning the whole row. */

@@ -193,7 +193,7 @@ export default function SurveyEditorPage() {
         id="dlgDeleteQuestion"
         open={toRemove !== null}
         title="Delete Question"
-        message="Are You Sure To Delete The Question?"
+        message="Are you sure to delete this Question?"
         confirmLabel="Delete"
         tone="danger"
         onConfirm={confirmRemove}

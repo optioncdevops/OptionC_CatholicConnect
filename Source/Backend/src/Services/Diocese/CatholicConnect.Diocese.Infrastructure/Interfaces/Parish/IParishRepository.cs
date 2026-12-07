@@ -53,6 +53,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// <returns>The lists of the form.</returns>
         Task<ParishOptionsResult> GetParishOptionsAsync();
 
+        /// <summary>
+        /// Reads the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The file name row (its name is null when the parish has no logo), or null when the parish is not found.</returns>
+        Task<ParishLogoFileResult?> GetLogoFileNameAsync(int id);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -92,6 +99,14 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// <returns>The result code of the procedure.</returns>
         Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input);
 
+        /// <summary>
+        /// Sets the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <param name="id">The parish identifier.</param>
+        /// <param name="fileName">The stored file name.</param>
+        /// <returns>The outcome with the replaced file to remove.</returns>
+        Task<ParishLogoOutcomeResult> SetLogoFileNameAsync(int id, string fileName);
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -110,6 +125,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// <param name="id">The parish identifier.</param>
         /// <returns>The result code of the procedure.</returns>
         Task<ParishSaveStatus> DeleteParishAsync(int id);
+
+        /// <summary>
+        /// Clears the stored logo file name of a parish of the signed-in user's diocese.
+        /// </summary>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The outcome with the cleared file to remove.</returns>
+        Task<ParishLogoOutcomeResult> ClearLogoFileNameAsync(int id);
 
         #endregion DELETE Methods
     }
