@@ -93,7 +93,7 @@ export interface ChecklistItem {
   note: string | null
 }
 
-/** A signed link to one paper (`DocumentLinkResult`): the browser opens `VITE_DOC_BASE_URL/{relativePath}?token={token}` until `expiresAt`. */
+/** A signed link to one paper (`DocumentLinkResult`): the browser opens `VITE_DOC_BASE_URL/seminary/files/{relativePath}?token={token}` until `expiresAt`. */
 export interface DocumentLink {
   relativePath: string
   token: string
