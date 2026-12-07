@@ -682,3 +682,45 @@ Files: `Source/Frontend/diocese/src/modules/dashboard/pages/partials/{DashboardC
 Owner request: every icon of a table's Actions column, Delete included, takes the app's theme primary colour, as in Event and Donor. The rule of 2026-12-04 was written in the comment of `RowActions.tsx` in `parish-acutis` and `congregation` (and `diocese` since its port), but the code still drew Delete red (`toneOf`) and the "..." More Actions button grey. Now `ROW_ACTION_TONE = 'primary'` is used for every direct icon and the "..." button. Inside the "..." menu a destructive item keeps its red text. Actions, tooltips, sizes, the hand cursor, disabled states and order are unchanged. The delete buttons on image tiles (banner, gallery) are not table actions and stay red.
 
 Files: `Source/Frontend/{diocese,parish-acutis,congregation}/src/app/components/dataTable/RowActions.tsx` (identical in the three). `npm run check` passes in the three apps. Not browser-verified.
+
+## 2026-12-07: Announcements, Filter button in line with the dates (`diocese`)
+
+Owner request: on Announcements (Previous Announcements on), the Filter button sat higher than the From and To date fields. Its `FilterAction` now has `flush` (the existing option for a button beside date pickers, which reserve no message line: 40 px high, no lift), so the button's top and bottom edges match the date fields. The filter, the dates and the switch work as before. Pastor Transfer Report keeps its row (its Filter / Reset buttons line up with the Parish select there, which does reserve the line).
+
+File: `Source/Frontend/diocese/src/modules/communication/announcements/pages/AnnouncementListPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-07: Circular form, Parishes and Roles on one row (`diocese`)
+
+Owner request: in Add / Edit Circular, Audience, the Parishes and Roles multi-selects each took the full width on their own line. Each now takes half the section (`FormSpan span={2}` in the 4-column `FormGrid`), so they sit side by side on a wide screen and stack on a narrow one. With All Parishes on, Roles alone keeps the half width. The All Parishes switch, the required rule, the hint, the options and the saved values are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/communication/circulars/pages/CircularFormPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-07: Cancel first, then Save, centred, in every page bar and dialog footer (`diocese`)
+
+Owner request: page footers and dialog footers show Cancel first, then Save (or the other actions), centred.
+
+- `ui/actionOrder.tsx` `inActionOrder`: the Cancel button (id `btnCancel...`, the naming rule every dismiss button of the app follows, also inside a `Show`) comes first; the other buttons keep the order the page writes them. The DOM order follows, so the Tab order matches what is seen.
+- `ui/Modal.tsx`: the footer uses `inActionOrder` again (it is centred already).
+- `formControls/Form.tsx` `FormActions`: page bars and panel footers were centred already and now take the order; an `inline` row (a form inside a dialog, Change Password, Forgot / Reset Password) is centred by default (`align` default `center`, `end` still available; no page passed it).
+
+All 70 Cancel buttons of the app are in a `FormActions` row or a `Modal` footer, so every one is moved. Handlers, ids, labels, loading and disabled states, submit buttons and validation are unchanged. Confirmation dialogs already show No on the left and Yes on the right. This replaces the Save-first order of rule F-21 in `diocese` (an owner decision; `.claude/skills/frontend-standards` F-21 still says Save first). The other apps are not changed here.
+
+Files: `Source/Frontend/diocese/src/app/components/ui/{actionOrder,Modal}.tsx`, `formControls/Form.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-07: Cancel first, then Save, centred, in the other four apps (`event`, `donor`, `parish-acutis`, `congregation`)
+
+Owner request ("all four apps"): the same order and alignment as `diocese`.
+
+- `parish-acutis`, `congregation`: the same three changes as `diocese` (`ui/actionOrder.tsx` puts the `btnCancel...` button first, `ui/Modal.tsx` footer uses `inActionOrder`, `formControls/Form.tsx` `FormActions` `align` default `center`). These files are identical in the three apps.
+- `event`, `donor` (the `components/form` library): `ui/actionOrder.tsx` `inActionOrder` now moves the Cancel control (id contains `cancel`, such as `btnChangePasswordCancel` and `btnSignUpCancel`, or the caption Cancel, also inside a wrapper) to the front of every page bar, dialog footer and inline row; the rest keep the written order. `form/Form.tsx`: an inline row outside a dialog is centred (was right-aligned).
+- `donor` rows written by hand: Donor Import (Cancel now before Back / Next / Save) and the Share Event dialog (Cancel before the share buttons).
+
+Handlers, ids, labels, loading and disabled states and validation are unchanged. This replaces the Save-first order of rule F-21 in these apps too (an owner decision; `.claude/skills/frontend-standards` F-21 still says Save first and needs the owner's update).
+
+Files: `Source/Frontend/{parish-acutis,congregation}/src/app/components/ui/{actionOrder,Modal}.tsx`, `formControls/Form.tsx`; `Source/Frontend/{event,donor}/src/app/components/ui/actionOrder.tsx`, `form/Form.tsx`; `Source/Frontend/donor/src/modules/administration/donors/pages/DonorImportPage.tsx`, `.../events/pages/partials/ShareEventModal.tsx`. `npm run check` passes in all four apps and `diocese`. Not browser-verified.
+
+## 2026-12-07: Pastor Transfer Report, Filter and Reset in line with the dates (`diocese`)
+
+Owner request: the Filter and Reset buttons sat higher than the From and To date fields. Their `FilterAction` now has `flush` (as on Announcements), so the buttons' edges match the date fields. This supersedes the note above that Pastor Transfer Report keeps its row. The filter and reset work as before.
+
+File: `Source/Frontend/diocese/src/modules/reports/reports/pages/PastorTransferReportPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.

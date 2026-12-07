@@ -181,7 +181,7 @@ function cancelFirst(children: ReactNode): ReactNode[] {
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'footer' | 'inline' | 'centered' }) {
   const inModal = useModalLayout()
   if (variant === 'centered') return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
-  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? 'justify-center -mx-6 -mb-5 mt-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface' : 'justify-end')}>{inActionOrder(children)}</div>
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? 'justify-center -mx-6 -mb-5 mt-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface' : 'justify-center')}>{inActionOrder(children)}</div>
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') return <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{cancelFirst(children)}</div>
   return (
