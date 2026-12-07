@@ -17,7 +17,7 @@ import { NewsGalleryCard } from '../components/NewsGalleryCard'
 import { useCreateNews, useNewsItem, useNewsOptions, useUpdateNews, useUploadNewsBanner, useUploadNewsFile } from '../hooks/useNews'
 import type { NewsFormValues } from '../types/News.types'
 import { emptyNews, filesOfKind, lookupOptions, newsIdFromState, toNewsFormValues, toNewsInput, toNewsUpdateInput } from '../utils/newsUtils'
-import { NEWS_FIELD_LIMITS, NEWS_FILE_KIND, NEWS_FORM_TYPE_OPTIONS, NEWS_STATUS_OPTIONS, newsSchema } from '../validators/News.validator'
+import { NEWS_FIELD_LIMITS, NEWS_FILE_KIND, NEWS_FORM_TYPE_OPTIONS, NEWS_STATUS, NEWS_STATUS_OPTIONS, newsSchema } from '../validators/News.validator'
 import { NewsBannerCard } from './partials/NewsBannerCard'
 
 const PAGE_TITLE = 'News'
@@ -63,6 +63,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   // A removal of the banner, an image or an attachment refetches the item; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
+  const status = useWatch({ control, name: 'status' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
@@ -143,6 +144,11 @@ function NewsForm({ id }: { id: number | undefined }) {
       <Form id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNews" title="Details">
+          <Show when={id !== undefined}>
+            <FormGrid cols={4}>
+              <FormTextField control={control} id="txtNewsId" name="newsId" label="News Id" disabled />
+            </FormGrid>
+          </Show>
           {/* Title two thirds of the row (8 of 12), Category one third (4 of 12). */}
           <Grid cols="2-1">
             <FormTextField control={control} id="txtNewsTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWS_FIELD_LIMITS.title} disabled={!canWrite} />
@@ -169,14 +175,15 @@ function NewsForm({ id }: { id: number | undefined }) {
               <FormRichTextEditor control={control} id="txtaNewsDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormTagInput control={control} id="txtNewsTags" name="tags" label="Tags" placeholder="Enter tags" maxTags={NEWS_FIELD_LIMITS.tagsMax} disabled={!canWrite} />
+              <FormTagInput control={control} id="txtNewsTags" name="tags" label="Tags" hint="Press Enter to add each tag." placeholder="Enter tags" maxTags={NEWS_FIELD_LIMITS.tagsMax} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
         <FormSection id="sectionNewsPublishing" title="Publishing">
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlNewsStatus" name="status" label="Status" required placeholder="Select status" options={NEWS_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsPublishDate" name="publishDate" label="Publish Date" type="date" required={status !== NEWS_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
+            <FormTextField control={control} id="tmpNewsPublishAt" name="publishTime" label="Publish At" type="time" placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this item as featured." disabled={!canWrite} />
           </FormGrid>

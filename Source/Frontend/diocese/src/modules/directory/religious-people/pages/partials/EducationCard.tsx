@@ -43,8 +43,8 @@ export function EducationCard({ control, options, canWrite, pageTitle }: Educati
   const rows = useMemo<EducationGridRow[]>(() => fields.map((field, index) => ({ ...field, index })), [fields])
   const columns = useMemo<ColumnDef<EducationGridRow>[]>(() => [
     { id: 'level', header: 'Education Level', accessorKey: 'educationLevelName', enableSorting: false },
-    { id: 'institution', header: 'Institution', accessorKey: 'institution', enableSorting: false },
     { id: 'program', header: 'Program', accessorFn: (row) => row.educationProgramName || '-', enableSorting: false },
+    { id: 'institution', header: 'Institution', accessorKey: 'institution', enableSorting: false },
     { id: 'year', header: 'Year Of Passing', accessorKey: 'yearOfPassing', enableSorting: false },
     actionsColumn<EducationGridRow>((row) => (canWrite
       ? [

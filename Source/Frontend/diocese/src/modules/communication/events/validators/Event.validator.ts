@@ -64,7 +64,7 @@ export const EVENT_MESSAGES = Object.freeze({
   contactPhoneTooLong: 'Contact Phone Must Be 30 Characters Or Fewer.',
   contactPhoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   statusRequired: 'Status Is Not Valid.',
-  publishAtRequired: 'Publish At Is Required.',
+  publishAtRequired: 'Publish Date Is Required.',
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   tooManyFiles: 'An Event Holds At Most 20 Gallery Images.',
@@ -121,7 +121,8 @@ export const eventSchema = z
     contactEmail: z.string().trim().refine((value) => value === '' || (value.length <= EVENT_FIELD_LIMITS.contactEmail && z.email().safeParse(value).success), EVENT_MESSAGES.contactEmailInvalid),
     contactPhone: z.string().trim().max(EVENT_FIELD_LIMITS.contactPhone, EVENT_MESSAGES.contactPhoneTooLong).refine((value) => value === '' || PHONE_PATTERN.test(value), EVENT_MESSAGES.contactPhoneInvalid),
     status: z.string().min(1, EVENT_MESSAGES.statusRequired),
-    publishAt: z.string().min(1, EVENT_MESSAGES.publishAtRequired),
+    eventId: z.string(),
+    publishAt: z.string(),
     expiresAt: z.string(),
     isFeatured: z.boolean(),
     allParishes: z.boolean(),
@@ -150,6 +151,8 @@ export const eventSchema = z
         ctx.addIssue({ code: 'custom', path: ['registrationDeadline'], message: EVENT_MESSAGES.registrationDeadlineAfterStart })
       }
     }
+    // A draft needs no Publish Date; a published or archived event does.
+    if (v.status !== EVENT_STATUS.draft && v.publishAt === '') ctx.addIssue({ code: 'custom', path: ['publishAt'], message: EVENT_MESSAGES.publishAtRequired })
     if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: EVENT_MESSAGES.expiresAtBeforePublish })
     if (!v.allParishes && v.parishIds.length === 0) ctx.addIssue({ code: 'custom', path: ['parishIds'], message: EVENT_MESSAGES.parishesRequired })
   })
