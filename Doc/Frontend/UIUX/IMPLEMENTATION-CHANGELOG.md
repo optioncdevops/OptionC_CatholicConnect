@@ -612,3 +612,14 @@ Owner request, starting from Donor Organization Details, where the Address, Coun
 Long free-text columns (Description, Reason, Comments, Answer, Message) now give wide columns in Event and Donor tables. Header cells were already one line. Data, sorting, search, paging, export and row actions are unchanged.
 
 Files: `Source/Frontend/{event,donor}/src/app/components/dataTable/DataTable.tsx` and `types.ts`; `dateCell.ts` removed in both. `npm run check` passes in the four apps. Not browser-verified.
+
+## 2026-12-07: My Giving, recurring lists as titled sections (`donor`)
+
+Owner request: on My Giving, Recurring Transaction tab, the Active Recurring Transactions and Inactive Recurring Transactions lists are titled sections of the page panel.
+
+- `RecurringGivingTable` draws each list in a `FormPanelSection` (outline icon, bold title, rule under it) instead of a `PrimaryCard`, which was a card nested inside the page panel. Icons: Repeat for Active, CirclePause for Inactive; ids `sectionActiveRecurring` and `sectionInactiveRecurring`.
+- Columns, instalment expansion, Edit, Stop, paging, sorting, search, export and the table ids are unchanged.
+
+Files: `Source/Frontend/donor/src/modules/my-activities/giving/pages/partials/RecurringGivingTable.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+Follow-up (same day): the sections had their own inner padding on top of the page panel's, which left an empty band around each list. `FormPanelSection` gained a `flush` prop (no inner padding; default unchanged, so every other section looks the same), and the two recurring lists use it. File added: `Source/Frontend/donor/src/app/components/form/FormPanel.tsx`. `npm run check` passes in `donor`.
