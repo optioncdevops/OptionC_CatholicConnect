@@ -480,3 +480,35 @@ The same now applies to six other Donor dialogs (owner request 2026-12-04):
 - Add Payment Method (`my-activities/giving/components/PaymentMethodModal.tsx`): the box is removed only. Payment Methods already toasts the API's message when a save fails (`notify.failure`), so a second toast would repeat it. The Failed Reason line in the dialog and the clearing of the card numbers and CVV are unchanged.
 
 No Donor dialog now shows a refused save inside its form. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Admin dashboard: chart and Target Exceeded the same height (`donor`)
+
+On the Donor Admin dashboard, "Funds Raised In {year}" (7 columns) and Target Exceeded (5 columns) sit side by side, and each used to be only as tall as its own content. Both cells now use `CardCell stretch`, the option the count cards already use, so both cards fill the row and their tops and bottoms line up.
+
+If one card has more content (for example several events in Target Exceeded), the other grows to match. No content, data or behaviour changed.
+
+File: `Source/Frontend/donor/src/modules/dashboard/pages/partials/AdminDashboardView.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details row actions in the order View, Edit, Delete (`donor`)
+
+On the Donor Event Details table (`/events`), the row actions are now, from left to right: View, Edit, Delete, then Invite Donors (shown only for events that can take invitations). Before, they were Edit, Invite Donors and Delete, with no View.
+
+View (eye icon, `menuItemViewEvent`) is new. It opens the event's page (`/event-details`), as clicking the event name already did. Edit, Delete, its confirmation and Invite Donors are unchanged. The four actions all show as icons: the default limit is four direct actions, so none goes into the "more" menu. The actions column is still shown only to a user with write access.
+
+Only this page changed. File: `Source/Frontend/donor/src/modules/administration/events/pages/EventListPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details view: Back in the title band (`donor`)
+
+On the Donor event view page (`/event-details`, opened from View or the event name), the Cancel button under the details is now a **Back** button on the right of the "Event Details" title band. This follows the existing pattern of Donor Donations (`PageHeader actions`). It still goes back to the page the view was opened from (`navigate(-1)`), and its id is now `btnBackEventDetails` (no test or document used the old id).
+
+A donor's Donate and Add To Wishlist / Remove From Wishlist buttons stay under the details, with their existing rules. When neither applies (the Admin, or an event opened from My Wishlist that cannot take a payment), that bottom row is no longer drawn.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventDetailsPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.
+
+## 2026-12-07: Event Details: a row click opens nothing (`donor`)
+
+On the Donor Event Details table (`/events`), clicking a row (or pressing Enter on a focused row) no longer opens Edit Event. The row has no pointer cursor and no keyboard focus stop. The `onRowClick` and the `handleEdit` handler it used were removed.
+
+An event is opened only from the row's View or Edit icon, or from the event name link, which opens the view page. Delete, Invite Donors, sorting, search and paging are unchanged.
+
+File: `Source/Frontend/donor/src/modules/administration/events/pages/EventListPage.tsx`. `npm run check` passes in `donor`. Not browser-verified.

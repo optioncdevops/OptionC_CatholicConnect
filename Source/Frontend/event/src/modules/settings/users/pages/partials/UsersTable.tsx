@@ -74,9 +74,10 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
       if (!canChange || !row.isHomeOrganization) return [{ key: 'view', id: 'menuItemViewUser', label: 'View', icon: <Icon as={Eye} />, onSelect: open }]
       const items: MenuItemDef[] = [
         { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: open },
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        ...(row.isCurrentUser ? [] : [{ key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]),
         { key: 'password', id: 'menuItemSetUserPassword', label: 'Set Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordFor(row) } },
       ]
-      if (!row.isCurrentUser) items.push({ key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       return items
     }),
   ], [canChange, navigate])

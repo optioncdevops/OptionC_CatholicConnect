@@ -79,6 +79,8 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, page
           ? { key: 'edit', id: 'menuItemEditExpense', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'row', expense: row }) } }
           : { key: 'view', id: 'menuItemViewExpense', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setEditing({ kind: 'row', expense: row }) } },
       ]
+      // Edit, Delete, then the other actions (owner order 2026-12-07).
+      if (canChange) items.push({ key: 'delete', id: 'menuItemDeleteExpense', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       if (row.hasAttachment) {
         items.push({
           key: 'download',
@@ -93,7 +95,6 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, canChange, page
           },
         })
       }
-      if (canChange) items.push({ key: 'delete', id: 'menuItemDeleteExpense', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       return items
     }),
   ], [canChange, eventId, pageTitle, fetchAttachment, currency])
