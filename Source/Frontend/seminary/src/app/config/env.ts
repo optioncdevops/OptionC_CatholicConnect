@@ -10,6 +10,8 @@ export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number]
 
 const schema = z.object({
   VITE_API_BASE_URL: z.string().trim().min(1).default('http://localhost:5080'),
+  /** Where linked documents are opened: the gateway prefix of the Seminary API plus its `/files` path (`{gateway}/seminary/files`). A link is `{this}/{relativePath}?token=...`, answered only while its signed token is valid. */
+  VITE_DOC_BASE_URL: z.string().trim().min(1).default('http://localhost:5080/seminary/files'),
   /** Origin of the public participant portal, for the Preview button of a page that has one (`appConfig.pagePreview`); empty = no Preview button. */
   VITE_PUBLIC_PORTAL_URL: z.string().trim().default(''),
   /** CFR App Switcher widget script (served by CFR). Empty = no switch-app icon: only an app that is launched from the CFR app hub sets it. */
@@ -41,6 +43,7 @@ const environment = APP_ENVIRONMENTS.find((name) => name.toLowerCase() === impor
 export const env = Object.freeze({
   environment,
   apiBaseUrl: parsed.data.VITE_API_BASE_URL,
+  docBaseUrl: withoutTrailingSlash(parsed.data.VITE_DOC_BASE_URL),
   publicPortalUrl: withoutTrailingSlash(parsed.data.VITE_PUBLIC_PORTAL_URL),
   isDev: import.meta.env.DEV,
   cfrSwitcherScriptUrl: parsed.data.VITE_CFR_APP_SWITCHER_SCRIPT_URL,

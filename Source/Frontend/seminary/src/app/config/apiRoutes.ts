@@ -1,8 +1,7 @@
 /**
  * Gateway route prefix of the backend service this app talks to (`Source/Backend`, YARP). This app is the frontend of the
  * Seminary API only, so it knows no other service. `apiPath('seminary', '{Controller}', '{Action}')` gives
- * `/seminary/api/v1/{Controller}/{Action}`. Services never write a URL inline. While the Seminary API is not built, the services answer from
- * the prototype layer (`src/prototype`) instead.
+ * `/seminary/api/v1/{Controller}/{Action}`. Services never write a URL inline.
  */
 export const API_PREFIX = {
   seminary: 'seminary',

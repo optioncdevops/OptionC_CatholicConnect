@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { FileText, GraduationCap } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
+import { FileText, GraduationCap } from '@app/components/icons/fontAwesome'
 import { Alert, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
-import { useAcademicsLookups, useSemesters } from '../hooks/useAcademics'
+import { useAcademicsLookups } from '../hooks/useAcademics'
 import type { AcademicsTab } from '../types/Academics.types'
 import { CoursesTab } from './partials/CoursesTab'
 import { TranscriptsTab } from './partials/TranscriptsTab'
@@ -16,8 +16,7 @@ const PAGE_TITLE = 'Academics'
  */
 export default function AcademicsPage() {
   //#region Hooks
-  const { data: semesters = [], isLoading, error } = useSemesters()
-  const { data: lookups } = useAcademicsLookups()
+  const { data: lookups, isLoading, error } = useAcademicsLookups()
   //#endregion
 
   //#region States
@@ -25,12 +24,21 @@ export default function AcademicsPage() {
   //#endregion
 
   //#region Render
-  const showTranscripts = lookups?.canRelease ?? false
+  const showTranscripts = lookups?.caller.isAdmin ?? false
   return (
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={showTranscripts}>
-        <ButtonNavbar id="navAcademics" ariaLabel="Choose Section" value={tab} onChange={setTab} items={[{ key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades', icon: <Icon as={GraduationCap} /> }, { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts', icon: <Icon as={FileText} /> }]} />
+        <ButtonNavbar
+          id="navAcademics"
+          ariaLabel="Choose Section"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades', icon: <Icon as={GraduationCap} /> },
+            { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts', icon: <Icon as={FileText} /> },
+          ]}
+        />
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -39,7 +47,7 @@ export default function AcademicsPage() {
         <PageSpinner />
       </Show>
       <Show when={!isLoading && (tab === 'courses' || !showTranscripts)}>
-        <CoursesTab semesters={semesters} lookups={lookups} />
+        <CoursesTab lookups={lookups} />
       </Show>
       <Show when={showTranscripts && tab === 'transcripts'}>
         <TranscriptsTab />

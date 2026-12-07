@@ -1,21 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { milestonesService } from '../services/milestonesService'
-import type { CeremonyInput, DecisionInput, MilestoneVote } from '../types/Milestones.types'
+import type { CeremonyInput, DecisionInput, PetitionFactsInput, PetitionQuery, SendToSponsorInput, VoteInput } from '../types/Milestones.types'
 
-/** The person and the seminary are in each key: "View As" shows the votes and buttons of the new person. */
+/** The person and the seminary are in each key: another sign-in shows its own votes and buttons. */
 export const milestonesKeys = {
   all: ['milestones'] as const,
-  list: (userId: string, seminaryId: number) => ['milestones', 'list', userId, seminaryId] as const,
+  list: (userId: string, seminaryId: number, query: PetitionQuery) => ['milestones', 'list', userId, seminaryId, query] as const,
   detail: (userId: string, seminaryId: number, id: number) => ['milestones', 'detail', userId, seminaryId, id] as const,
 }
 
 const useScope = () => ({ userId: useSession((state) => state.user?.id) ?? '', seminaryId: useSession((state) => state.user?.dioceseId) ?? 0 })
 
-export function usePetitions() {
+export function usePetitions(query: PetitionQuery) {
   const { userId, seminaryId } = useScope()
-  return useQuery({ queryKey: milestonesKeys.list(userId, seminaryId), queryFn: () => milestonesService.list(), select: (result) => result.data })
+  return useQuery({ queryKey: milestonesKeys.list(userId, seminaryId, query), queryFn: () => milestonesService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 }
 
 export function usePetition(id: number | undefined) {
@@ -29,9 +29,9 @@ function useMilestoneChange<TInput, TData>(call: (input: TInput) => Promise<ApiR
   return useMutation({ mutationFn: call, onSuccess: async () => { await client.invalidateQueries({ queryKey: milestonesKeys.all }) } })
 }
 
-export const useSetDocument = () => useMilestoneChange(({ id, key, received }: { id: number; key: string; received: boolean }) => milestonesService.setDocument(id, key, received))
-export const useSetVoting = () => useMilestoneChange(({ id, open }: { id: number; open: boolean }) => milestonesService.setVoting(id, open))
-export const useVote = () => useMilestoneChange(({ id, vote, comment }: { id: number; vote: MilestoneVote; comment: string }) => milestonesService.vote(id, vote, comment))
-export const useSendToSponsor = () => useMilestoneChange(({ id, recommendation }: { id: number; recommendation: string }) => milestonesService.sendToSponsor(id, recommendation))
-export const useRecordDecision = () => useMilestoneChange(({ id, input }: { id: number; input: DecisionInput }) => milestonesService.recordDecision(id, input))
-export const useRecordCeremony = () => useMilestoneChange(({ id, input }: { id: number; input: CeremonyInput }) => milestonesService.recordCeremony(id, input))
+export const useSavePetitionFacts = () => useMilestoneChange((input: PetitionFactsInput) => milestonesService.saveFacts(input))
+export const useOpenVoting = () => useMilestoneChange((id: number) => milestonesService.openVoting(id))
+export const useVote = () => useMilestoneChange((input: VoteInput) => milestonesService.vote(input))
+export const useSendToSponsor = () => useMilestoneChange((input: SendToSponsorInput) => milestonesService.sendToSponsor(input))
+export const useRecordDecision = () => useMilestoneChange((input: DecisionInput) => milestonesService.recordDecision(input))
+export const useRecordCeremony = () => useMilestoneChange((input: CeremonyInput) => milestonesService.recordCeremony(input))

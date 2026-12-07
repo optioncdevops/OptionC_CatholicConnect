@@ -1,25 +1,25 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Printer, Send } from '@app/components/icons/fontAwesome'
+import { FileText, Send } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { intToText } from '@app/utilities/valueConvert'
 import { useReleaseTranscript, useTranscripts } from '../../hooks/useAcademics'
 import type { TranscriptRow } from '../../types/Academics.types'
-import { ACADEMICS_PATHS } from '../../utils/academicsUtils'
+import { ACADEMICS_PATHS, creditsText, seminarianStatusLabel, toPageQuery } from '../../utils/academicsUtils'
 
 const TITLE = 'Transcripts'
 
-/** Transcripts (Admin): each seminarian's completed credits and the theology prerequisites; Print Transcript and Release Transcript To Sponsor. */
+/** Transcripts (Admin): each seminarian's completed credits and the theology prerequisites (paged on the server); View Transcript and Release Transcript To Sponsor. */
 export function TranscriptsTab() {
   //#region Hooks
   const navigate = useNavigate()
-  const { data = [], isLoading, isFetching, error, refetch } = useTranscripts(true)
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const { data, isLoading, isFetching, error, refetch } = useTranscripts(toPageQuery(state))
   const release = useReleaseTranscript()
   //#endregion
 
@@ -40,27 +40,29 @@ export function TranscriptsTab() {
   //#region Columns
   const columns = useMemo<ColumnDef<TranscriptRow>[]>(() => [
     {
-      id: 'name',
+      id: 'Name',
       header: 'Seminarian',
       accessorKey: 'name',
-      cell: ({ row }) => <Stack gap={0}><Text weight="semibold">{row.original.name}</Text><Text size="xs" tone="muted">{row.original.stage} · {row.original.yearLevel}</Text></Stack>,
+      cell: ({ row }) => <Stack gap={0}><Text weight="semibold">{row.original.name}</Text><Text size="xs" tone="muted">{[row.original.stageName, row.original.yearLevel].filter(Boolean).join(' · ')}</Text></Stack>,
     },
-    { id: 'status', header: 'Status', accessorKey: 'status' },
-    { id: 'credits', header: 'Credit Hours', accessorKey: 'credits', meta: { align: 'center' } },
+    { id: 'status', header: 'Status', accessorFn: (row) => seminarianStatusLabel(row.status), enableSorting: false },
+    { id: 'Credits', header: 'Credit Hours', accessorFn: (row) => creditsText(row.totalCredits), meta: { align: 'center' } },
     {
       id: 'prerequisites',
       header: 'Theology Prerequisites',
-      accessorFn: (row) => (row.prerequisites.ok ? 'Met' : 'Not Met'),
-      cell: ({ row: { original: { prerequisites } } }) => (
+      enableSorting: false,
+      accessorFn: (row) => (row.prerequisitesMet ? 'Met' : 'Not Met'),
+      cell: ({ row: { original } }) => (
         <Row gap={1} wrap>
-          <Badge tone={prerequisites.philosophy.ok ? 'success' : 'danger'}>Philosophy {intToText(prerequisites.philosophy.have)}/{intToText(prerequisites.philosophy.need)}</Badge>
-          <Badge tone={prerequisites.theology.ok ? 'success' : 'danger'}>Theology {intToText(prerequisites.theology.have)}/{intToText(prerequisites.theology.need)}</Badge>
+          <Badge tone={original.prerequisitesMet ? 'success' : 'danger'}>{original.prerequisitesMet ? 'Met' : 'Not Met'}</Badge>
+          <Badge tone="neutral">Philosophy {creditsText(original.philosophyCredits)}</Badge>
+          <Badge tone="neutral">Theology {creditsText(original.theologyCredits)}</Badge>
         </Row>
       ),
     },
-    { id: 'lastRelease', header: 'Last Released', accessorFn: (row) => row.lastRelease ?? '', cell: ({ row }) => formatDate(row.original.lastRelease) || '-' },
+    { id: 'LastRelease', header: 'Last Released', accessorFn: (row) => row.lastReleasedAt ?? '', cell: ({ row }) => formatDate(row.original.lastReleasedAt) || '-' },
     actionsColumn<TranscriptRow>((row) => [
-      { key: 'print', id: 'menuItemPrintTranscript', label: 'Print Transcript', icon: <Icon as={Printer} />, onSelect: () => { void navigate(ACADEMICS_PATHS.transcript, { state: { seminarianId: row.seminarianId } }) } },
+      { key: 'view', id: 'menuItemViewTranscript', label: 'View Transcript', icon: <Icon as={FileText} />, onSelect: () => { void navigate(ACADEMICS_PATHS.transcript, { state: { seminarianId: row.seminarianId } }) } },
       { key: 'release', id: 'menuItemReleaseTranscript', label: 'Release Transcript To Sponsor', icon: <Icon as={Send} />, onSelect: () => { setToRelease(row) } },
     ], (row) => row.name),
   ], [navigate])
@@ -75,12 +77,13 @@ export function TranscriptsTab() {
       <DataTable
         id="tblTranscripts"
         columns={columns}
-        data={data}
+        data={data?.items ?? []}
         getRowId={(row) => String(row.seminarianId)}
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         exportFileName="transcripts"
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         emptyTitle="No Seminarians"
       />
       <ConfirmDialog

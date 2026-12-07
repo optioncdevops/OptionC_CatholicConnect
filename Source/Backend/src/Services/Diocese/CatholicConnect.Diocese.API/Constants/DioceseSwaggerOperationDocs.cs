@@ -2601,5 +2601,50 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of GetAcknowledgmentReport.</summary>
             public const string GetAcknowledgmentReportDescription = "Returns the acknowledgment counts of a diocese circular and one page of its target parishes with their status (acknowledged, pending, overdue), who acknowledged and when.";
         }
+
+        /// <summary>
+        /// Swagger text of SeminaryController (Seminaries, the Diocese portal's own seminaries).
+        /// </summary>
+        public static class Seminary
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The seminaries of the signed-in user's diocese and those standing in it (read only): Add Seminary with its first Seminary Portal Administrator, Edit and Activate / Deactivate (a seminary is never deleted).";
+
+            /// <summary>Summary of GetSeminaries.</summary>
+            public const string GetSeminariesSummary = "Get Seminaries";
+
+            /// <summary>Description of GetSeminaries.</summary>
+            public const string GetSeminariesDescription = "Returns one page of the seminaries of the signed-in user's diocese and those standing in it (read only), searched and sorted on the server.";
+
+            /// <summary>Summary of GetSeminary.</summary>
+            public const string GetSeminarySummary = "Get Seminary";
+
+            /// <summary>Description of GetSeminary.</summary>
+            public const string GetSeminaryDescription = "Returns one seminary with its stages and its Administrator.";
+
+            /// <summary>Summary of GetSeminaryOptions.</summary>
+            public const string GetSeminaryOptionsSummary = "Get Seminary Options";
+
+            /// <summary>Description of GetSeminaryOptions.</summary>
+            public const string GetSeminaryOptionsDescription = "Returns the dioceses, states and countries of the Add and Edit Seminary form.";
+
+            /// <summary>Summary of SaveSeminary.</summary>
+            public const string SaveSeminarySummary = "Save Seminary";
+
+            /// <summary>Description of SaveSeminary.</summary>
+            public const string SaveSeminaryDescription = "Adds a seminary owned by the signed-in owner and creates its first Seminary Portal Administrator.";
+
+            /// <summary>Summary of UpdateSeminary.</summary>
+            public const string UpdateSeminarySummary = "Update Seminary";
+
+            /// <summary>Description of UpdateSeminary.</summary>
+            public const string UpdateSeminaryDescription = "Changes the details and stages of a seminary the signed-in owner owns.";
+
+            /// <summary>Summary of SetSeminaryStatus.</summary>
+            public const string SetSeminaryStatusSummary = "Set Seminary Status";
+
+            /// <summary>Description of SetSeminaryStatus.</summary>
+            public const string SetSeminaryStatusDescription = "Activates or deactivates a seminary the signed-in owner owns.";
+        }
     }
 }

@@ -8,6 +8,11 @@
     <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application/CatholicConnect.ParishAcutis.Application.csproj" />
     <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Infrastructure/CatholicConnect.ParishAcutis.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Seminary/">
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.API/CatholicConnect.Seminary.API.csproj" />
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.Application/CatholicConnect.Seminary.Application.csproj" />
+    <Project Path="src/Services/Seminary/CatholicConnect.Seminary.Infrastructure/CatholicConnect.Seminary.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/EventAcutis/">
     <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.API/CatholicConnect.EventAcutis.API.csproj" />
     <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Application/CatholicConnect.EventAcutis.Application.csproj" />
@@ -61,6 +66,10 @@
   <Folder Name="/tests/Services/ParishAcutis/">
     <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.API.Tests/CatholicConnect.ParishAcutis.API.Tests.csproj" />
     <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application.Tests/CatholicConnect.ParishAcutis.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Services/Seminary/">
+    <Project Path="tests/Services/Seminary/CatholicConnect.Seminary.API.Tests/CatholicConnect.Seminary.API.Tests.csproj" />
+    <Project Path="tests/Services/Seminary/CatholicConnect.Seminary.Application.Tests/CatholicConnect.Seminary.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/EventAcutis/">
     <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.API.Tests/CatholicConnect.EventAcutis.API.Tests.csproj" />
