@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch, DateRangeField, Select } from '@app/components/formControls'
+import { DateRangeField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
@@ -12,22 +12,28 @@ import { saveFile } from '@app/utilities/fileDownload'
 import { useOrderSummary, useOrders, useOrdersExport } from '../../hooks/useStoreOrders'
 import type { StoreOrderRow } from '../../types/StoreOrders.types'
 import { STORE_FULFILMENT_LABEL, deliveryPlaceText } from '../../utils/storeDeliveryUtils'
-import { STORE_ORDERS_EXPORT_FILE, STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, emptyStoreOrderFilters, heldUntilText, toOrderQuery } from '../../utils/storeOrdersUtils'
+import { STORE_ORDERS_EXPORT_FILE, STORE_ORDER_STATUS_VIEW, STORE_STAFF_ORDER_STATUS_OPTIONS, emptyStoreOrderFilters, heldUntilText, toOrderQuery } from '../../utils/storeOrdersUtils'
 import { orderPaymentLabel } from '../../utils/storePaymentUtils'
+import { STORE_FULFILMENT } from '../../validators/StoreOrders.validator'
 import { moneyText } from '../../utils/storeSalesUtils'
+import { DeliveryDetailModal } from './DeliveryDetailModal'
 import { OrderDetailModal } from './OrderDetailModal'
 
 export interface OrderQueueTabProps {
   pageTitle: string
   /** True with Read/Write on the Store Orders feature (123). */
   canWrite: boolean
+  /** True with Read on the Store Delivery feature (125): a delivery order opens in the delivery dialog. */
+  canOpenDelivery?: boolean
+  /** True with Write on the Store Delivery feature (125). */
+  canWriteDelivery?: boolean
 }
 
 /**
  * The Order Queue (feature 123): the cards by status, the orders of the parish newest first (search by order number or the first letters of the member's name; filters Status, a day range and
  * Expiring Soon), bound on the server, with Export To Excel and the order dialog, where the office confirms, packs, hands over, extends or cancels the order.
  */
-export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
+export function OrderQueueTab({ pageTitle, canWrite, canOpenDelivery = false, canWriteDelivery = false }: OrderQueueTabProps) {
   //#region Hooks
   const exportOrders = useOrdersExport()
   const summary = useOrderSummary()
@@ -37,9 +43,10 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filters, setFilters] = useState(emptyStoreOrderFilters)
   const [orderId, setOrderId] = useState<number>()
+  const [deliveryOrderId, setDeliveryOrderId] = useState<number>()
   const query = toOrderQuery(filters, state)
   const { data, isLoading, isFetching, error } = useOrders(query)
-  const hasFilter = filters.orderStatus !== '' || filters.dateFrom !== '' || filters.dateTo !== '' || filters.expiring
+  const hasFilter = filters.orderStatus !== '' || filters.dateFrom !== '' || filters.dateTo !== ''
   const cards = summary.data
   //#endregion
 
@@ -65,8 +72,8 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
     { id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => row.status, cell: ({ row }) => <Badge tone={STORE_ORDER_STATUS_VIEW[row.original.status]?.tone ?? 'neutral'}>{STORE_ORDER_STATUS_VIEW[row.original.status]?.label ?? '-'}</Badge> },
     { id: 'payment', header: 'Payment', enableSorting: false, accessorFn: (row) => orderPaymentLabel(row.paymentMode, row.paymentStatus) },
     { id: 'expires', header: 'Held Until', accessorFn: (row) => heldUntilText(row.status, row.expiresAt) },
-    actionsColumn<StoreOrderRow>((row) => [{ key: 'view', id: 'menuItemViewOrder', label: 'View Order', icon: <Icon as={Eye} />, onSelect: () => { setOrderId(row.orderId) } }], (row) => row.orderNumber),
-  ], [])
+    actionsColumn<StoreOrderRow>((row) => [{ key: 'view', id: 'menuItemViewOrder', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { if (canOpenDelivery && row.fulfilmentType === STORE_FULFILMENT.delivery) setDeliveryOrderId(row.orderId); else setOrderId(row.orderId) } }], (row) => row.orderNumber),
+  ], [canOpenDelivery])
   //#endregion
 
   //#region Render
@@ -75,22 +82,17 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={6} gap={4}>
-        <StatCard label="New" value={String(cards?.newCount ?? 0)} tone="info" muted={(cards?.newCount ?? 0) === 0} />
-        <StatCard label="Confirmed" value={String(cards?.confirmedCount ?? 0)} tone="primary" muted={(cards?.confirmedCount ?? 0) === 0} />
-        <StatCard label="Packed" value={String(cards?.packedCount ?? 0)} tone="primary" muted={(cards?.packedCount ?? 0) === 0} />
+      <Grid cols={4} gap={4}>
+        <StatCard label="New" value={String((cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0))} tone="info" muted={(cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0) === 0} />
         <StatCard label="Ready For Pickup" value={String(cards?.readyCount ?? 0)} tone="warning" muted={(cards?.readyCount ?? 0) === 0} />
         <StatCard label="Completed" value={String(cards?.completedCount ?? 0)} tone="primary" muted={(cards?.completedCount ?? 0) === 0} />
         <StatCard label="Expiring Within A Day" value={String(cards?.expiringSoonCount ?? 0)} tone="danger" muted={(cards?.expiringSoonCount ?? 0) === 0} />
       </Grid>
-      <FilterBar fit tight>
-        <Select id="filterOrderStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_ORDER_STATUS_OPTIONS} />
+      <FilterBar wide tight>
         <DateRangeField id="filterOrderDate" label="Placed On" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
+        <Select id="filterOrderStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_STAFF_ORDER_STATUS_OPTIONS} />
         <FilterAction>
-          <Row gap={3} wrap>
-            <CommonSwitch name="chkOrderExpiring" label="Expiring Soon" checked={filters.expiring} onCheckedChange={(checked) => { changeFilters({ expiring: checked }) }} />
-            <Button id="btnClearOrderFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreOrderFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
-          </Row>
+          <Button id="btnClearOrderFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreOrderFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
       <DataTable
@@ -109,6 +111,7 @@ export function OrderQueueTab({ pageTitle, canWrite }: OrderQueueTabProps) {
         )}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      <DeliveryDetailModal orderId={deliveryOrderId} pageTitle={pageTitle} canWrite={canWriteDelivery} onClose={() => { setDeliveryOrderId(undefined) }} />
       <OrderDetailModal orderId={orderId} pageTitle={pageTitle} canWrite={canWrite} onClose={() => { setOrderId(undefined) }} />
     </Stack>
   )

@@ -1,16 +1,19 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState } from 'react'
+import { Ban, CircleCheck, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
-import { useDeleteStoreCategory, useStoreCategories } from '../../hooks/useVirtualStore'
+import { useDeleteStoreCategory, useSaveStoreCategory, useStoreCategories } from '../../hooks/useVirtualStore'
 import type { StoreCategory } from '../../types/VirtualStore.types'
+import { toStoreCategoryFormValues, toStoreCategoryInput } from '../../utils/virtualStoreUtils'
 import { StoreCategoryItemsModal } from './StoreCategoryItemsModal'
 import { StoreCategoryModal } from './StoreCategoryModal'
+
+const MAX_DIRECT_ACTIONS = 6
 
 export interface StaffCategoriesTabProps {
   pageTitle: string
@@ -24,7 +27,7 @@ export interface StaffCategoriesTabProps {
  */
 export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCategoriesTabProps) {
   //#region States
-  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, sorting: [{ id: 'order', desc: false }] })
+  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, sorting: [{ id: 'name', desc: false }] })
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<StoreCategory>()
   const [toDelete, setToDelete] = useState<StoreCategory | null>(null)
@@ -38,6 +41,7 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
     sortDescending: state.sorting[0]?.desc,
   })
   const remove = useDeleteStoreCategory()
+  const toggle = useSaveStoreCategory()
   //#endregion
 
   //#region Handlers
@@ -60,22 +64,32 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
     })
   }
+
+  /** Change Status: saves the category as it is with In Use flipped (inactive hides the category and its items from the members); it applies at once, as the Items tab does for an item. */
+  const changeStatus = useCallback((row: StoreCategory) => {
+    const values = { ...toStoreCategoryFormValues(row), isInUse: !row.isInUse }
+    toggle.mutate(toStoreCategoryInput(values, row.id), {
+      onSuccess: (result) => { notify.result(pageTitle, result) },
+      onError: (e) => { notify.failure(pageTitle, e) },
+    })
+  }, [toggle, pageTitle])
   //#endregion
 
   //#region Columns
   const columns = useMemo<ColumnDef<StoreCategory>[]>(() => [
     { id: 'name', header: 'Category Name', accessorKey: 'name' },
     { id: 'description', header: 'Description', accessorFn: (row) => row.description ?? '-', enableSorting: false },
-    { id: 'order', header: 'Display Order', accessorFn: (row) => (row.displayOrder === null ? '-' : String(row.displayOrder)) },
-    { id: 'inUse', header: 'In Use', accessorFn: (row) => (row.isInUse ? 'Yes' : 'No'), cell: ({ row }) => <Badge tone={row.original.isInUse ? 'success' : 'neutral'}>{row.original.isInUse ? 'Yes' : 'No'}</Badge>, enableSorting: false },
-    { id: 'items', header: 'Item Count', accessorFn: (row) => row.totalItems, cell: ({ row }) => <Button id={`btnStoreCategoryItems${String(row.original.id)}`} variant="ghost" size="sm" disabled={row.original.totalItems === 0} onClick={() => { setItemsOf(row.original) }}>{String(row.original.totalItems)}</Button>, enableSorting: false },
+    { id: 'items', header: 'Item Count', accessorFn: (row) => row.totalItems, cell: ({ row }) => <Button id={`btnStoreCategoryItems${String(row.original.id)}`} variant="secondary" size="xs" disabled={row.original.totalItems === 0} onClick={() => { setItemsOf(row.original) }}>{String(row.original.totalItems)}</Button>, enableSorting: false },
     actionsColumn<StoreCategory>((row) => (canWrite
       ? [
           { key: 'edit', id: 'menuItemEditStoreCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row); setDialogOpen(true) } },
+          row.isInUse
+            ? { key: 'deactivate', id: 'menuItemDeactivateStoreCategory', label: 'Change Status', icon: <Icon as={Ban} />, onSelect: () => { changeStatus(row) } }
+            : { key: 'activate', id: 'menuItemActivateStoreCategory', label: 'Change Status', icon: <Icon as={CircleCheck} />, onSelect: () => { changeStatus(row) } },
           { key: 'delete', id: 'menuItemDeleteStoreCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ]
-      : []), (row) => row.name),
-  ], [canWrite])
+      : []), (row) => row.name, MAX_DIRECT_ACTIONS),
+  ], [canWrite, changeStatus])
   //#endregion
 
   //#region Render

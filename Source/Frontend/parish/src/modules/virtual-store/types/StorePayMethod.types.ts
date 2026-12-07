@@ -21,6 +21,8 @@ export interface StorePayMethodFields {
 /** The body of `StoreShop/PayOrder`: the order to pay and the details typed for it (the amount is the API's, never a value of the request). */
 export interface StorePayOrderInput extends StorePayMethodFields {
   orderId: number
+  /** One key for one press of Save: the API answers a repeat of the same key with the first answer, so a double press cannot pay twice. */
+  idempotencyKey: string
 }
 
 //#endregion
@@ -32,7 +34,6 @@ export interface StorePayMethodFormValues {
   methodType: string
   holderFirstName: string
   holderLastName: string
-  cardType: string
   cardNumber: string
   expirationMonth: string
   expirationYear: string

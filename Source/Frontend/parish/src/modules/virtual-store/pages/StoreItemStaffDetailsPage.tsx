@@ -1,7 +1,7 @@
 import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatUsDateTime, formatUtcDateTime } from '@app/utilities/dateFormat'
@@ -60,17 +60,17 @@ export default function StoreItemStaffDetailsPage() {
         )}
       />
       <PrimaryCard id="cardStoreItemStaffDetails" title={detail.name} description={detail.categoryName}>
-        <Grid cols={2} gap={6}>
+        <Stack gap={5}>
           <Stack gap={4}>
             <Show when={images.length > 0}>
-              <Grid cols={images.length > 1 ? 2 : 1}>
+              <Row gap={3} wrap align="start">
                 {images.map((image) => (
-                  <StoreItemImageTile key={image.id} itemId={detail.id} imageId={image.id} name={detail.name} scope="staff" aspect="square" />
+                  <StoreItemImageTile key={image.id} itemId={detail.id} imageId={image.id} name={detail.name} scope="staff" aspect="thumb" />
                 ))}
-              </Grid>
+              </Row>
             </Show>
             <Show when={images.length === 0}>
-              <StoreItemImageTile itemId={detail.id} imageId={null} name={detail.name} scope="staff" aspect="square" />
+              <StoreItemImageTile itemId={detail.id} imageId={null} name={detail.name} scope="staff" aspect="thumb" />
             </Show>
           </Stack>
           <Stack gap={4}>
@@ -92,7 +92,7 @@ export default function StoreItemStaffDetailsPage() {
             <Text id="txtStoreItemStaffUpdated" size="xs" tone="subtle">{`Last Updated ${formatUsDateTime(detail.lastUpdated)}`}</Text>
             <Text id="txtStoreItemStaffCreated" size="xs" tone="subtle">{`Created ${formatUtcDateTime(detail.createdAt)}`}</Text>
           </Stack>
-        </Grid>
+        </Stack>
       </PrimaryCard>
       <StoreItemHistoryCard itemId={detail.id} pageTitle={PAGE_TITLE} />
     </Stack>

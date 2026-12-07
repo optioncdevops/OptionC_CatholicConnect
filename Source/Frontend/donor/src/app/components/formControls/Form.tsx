@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
@@ -16,7 +16,7 @@ import { FormPanel, FormPanelSection } from './FormPanel'
 import { defaultSectionIcon } from './sectionIcon'
 import { FormReadOnlyContext } from './FormReadOnly'
 import { FormRequiredNote } from './FormRequiredNote'
-import { FormStateContext, FormStatus } from './FormStatus'
+import { FormStateContext } from './FormStatus'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -160,7 +160,6 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'inline' }) {
-  const { tracked } = useContext(FormStateContext)
   const inModal = useModalLayout()
   // Inside a dialog's body the row becomes the dialog's footer band, centred (rule F-21; the look of the Event app); elsewhere it is the plain row at the right.
   if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : 'justify-end')}>{inActionOrder(children)}</div>
@@ -172,7 +171,7 @@ export function FormActions({ children, status, variant = 'bar' }: { children: R
     return node.props.size === undefined ? cloneElement(node, { size: 'lg' }) : node
   }
   const buttons = inActionOrder(children).map(large)
-  const shown = status ?? (tracked ? <FormStatus /> : null)
+  const shown = status ?? null
   return (
     <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 sm:flex-row sm:justify-center lg:-mx-4 dark:bg-surface-raised/95">
       {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2 lg:left-4">{shown}</div>}

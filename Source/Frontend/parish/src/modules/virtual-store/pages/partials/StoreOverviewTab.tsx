@@ -13,8 +13,8 @@ import { useStoreOverview, useUpdateStoreItemStatus } from '../../hooks/useVirtu
 import type { StoreOverviewItem, StoreStaffTab } from '../../types/VirtualStore.types'
 import { STORE_PATHS, overviewAvailabilityData, overviewCategoryMax, priceText } from '../../utils/virtualStoreUtils'
 import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualStore.validator'
-import { StoreItemImageTile } from './StoreItemImageTile'
-import { StoreAvailabilityBadge, StorePublishBadge } from './StoreStatusBadges'
+import { StoreItemThumb } from './StoreItemImageTile'
+import { StoreItemStatusBadge } from './StoreStatusBadges'
 
 
 /** How many recently modified items the Dashboard lists. */
@@ -52,12 +52,11 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
   //#region Columns
   const currency = overview.data?.currency ?? null
   const columns = useMemo<ColumnDef<StoreOverviewItem>[]>(() => [
-    { id: 'photo', header: 'Photo', enableSorting: false, cell: ({ row }) => <StoreItemImageTile itemId={row.original.id} imageId={row.original.mainImageId} name={row.original.name} scope="staff" aspect="thumb" /> },
+    { id: 'photo', header: 'Photo', enableSorting: false, cell: ({ row }) => <StoreItemThumb itemId={row.original.id} imageId={row.original.mainImageId} name={row.original.name} /> },
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
     { id: 'price', header: 'Price', accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, currency)) },
-    { id: 'availability', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
-    { id: 'publishStatus', header: 'Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} /> },
+    { id: 'availability', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreItemStatusBadge publishStatus={row.original.publishStatus} availabilityId={row.original.availabilityId} /> },
     { id: 'updated', header: 'Updated On', accessorFn: (row) => formatDate(row.lastUpdated) },
     actionsColumn<StoreOverviewItem>((row) => {
       const published = row.publishStatus === STORE_PUBLISH_STATUS.published
@@ -97,7 +96,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
             </Show>
             <Button id="btnQuickPublishStoreItems" variant="outline" fullWidth startIcon={<Icon as={Eye} />} onClick={() => { onSelectTab('items') }}>Publish / Unpublish</Button>
             <Show when={canOpenSettings}>
-              <Button id="btnQuickStoreSettings" variant="outline" fullWidth startIcon={<Icon as={Settings} />} onClick={() => { onSelectTab('settings') }}>Store Settings</Button>
+              <Button id="btnQuickStoreSettings" variant="outline" fullWidth startIcon={<Icon as={Settings} />} onClick={() => { void navigate(STORE_PATHS.settings) }}>Store Settings</Button>
             </Show>
           </Stack>
         </PrimaryCard>

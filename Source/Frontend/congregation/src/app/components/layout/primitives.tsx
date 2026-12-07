@@ -40,6 +40,7 @@ const COLS = {
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
+  '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
   /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide detail cards side by side (the Donor Details dialog pattern, 2026-12-04). */
   'pair-lg': 'grid-cols-1 lg:grid-cols-2',
   'pair-xl': 'grid-cols-1 xl:grid-cols-2',
