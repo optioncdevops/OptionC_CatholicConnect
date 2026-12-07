@@ -10,6 +10,7 @@ const formPage = async () => ({ Component: (await import('../pages/StoreItemForm
  */
 export const virtualStoreRoutes: RouteObject[] = [
   { path: 'virtual-store', lazy: async () => ({ Component: (await import('../pages/VirtualStorePage')).default }) },
+  { path: 'store-settings', lazy: async () => ({ Component: (await import('../pages/StoreSettingsPage')).default }) },
   { path: 'add-store-item', lazy: formPage },
   { path: 'edit-store-item', lazy: formPage },
   { path: 'store-item-details', lazy: async () => ({ Component: (await import('../pages/StoreItemStaffDetailsPage')).default }) },

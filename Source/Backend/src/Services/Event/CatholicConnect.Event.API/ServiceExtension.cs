@@ -134,6 +134,15 @@ namespace CatholicConnect.Event.API
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
 
+            // Owner decision (D42): when ApplicationFilePath:Doc_BasePath is not set, the Event API stores its files in its own wwwroot (not the gateway's). The folder is not served as static files (the host has no UseStaticFiles); the files go out through the API only.
+            services.AddOptions<ApplicationFilePathSetting>().PostConfigure<IWebHostEnvironment>((setting, environment) =>
+            {
+                if (string.IsNullOrWhiteSpace(setting.DocBasePath))
+                {
+                    setting.DocBasePath = environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot");
+                }
+            });
+
             // Excel workbooks (BSoft.XlsxForge, decision D11): the attendee import template and the import upload
             services.AddExcelWorkbookSetup();
 

@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
 import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
@@ -16,7 +16,7 @@ import { FormPanel, FormPanelSection } from './FormPanel'
 import { defaultSectionIcon } from './sectionIcon'
 import { FormReadOnlyContext } from './FormReadOnly'
 import { FormRequiredNote } from './FormRequiredNote'
-import { FormStateContext, FormStatus } from './FormStatus'
+import { FormStateContext } from './FormStatus'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -182,7 +182,6 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
-  const { tracked } = useContext(FormStateContext)
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
@@ -192,7 +191,7 @@ export function FormActions({ children, status, variant = 'bar' }: { children: R
     return node.props.size === undefined ? cloneElement(node, { size: 'md' }) : node
   }
   const buttons = inActionOrder(children).map(large)
-  const shown = status ?? (tracked ? <FormStatus /> : null)
+  const shown = status ?? null
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') {
     return (

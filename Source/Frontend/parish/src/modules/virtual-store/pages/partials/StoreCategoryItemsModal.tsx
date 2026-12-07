@@ -8,7 +8,7 @@ import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useStoreItems } from '../../hooks/useVirtualStore'
 import type { StoreCategory, StoreItemRow } from '../../types/VirtualStore.types'
 import { priceText, quantityText } from '../../utils/virtualStoreUtils'
-import { StoreAvailabilityBadge, StorePublishBadge } from './StoreStatusBadges'
+import { StoreItemStatusBadge } from './StoreStatusBadges'
 
 export interface StoreCategoryItemsModalProps {
   /** The category whose items are listed; null keeps the dialog closed. */
@@ -42,8 +42,7 @@ function CategoryItemsBody({ category, pageTitle, onClose }: { category: StoreCa
     { id: 'code', header: 'Item Code', accessorFn: (row) => row.code ?? '-' },
     { id: 'quantity', header: 'Quantity Available', accessorFn: (row) => quantityText(row.quantity, row.unitName) },
     { id: 'price', header: 'Price', enableSorting: false, accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, null)) },
-    { id: 'status', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
-    { id: 'publishStatus', header: 'Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} />, enableSorting: false },
+    { id: 'status', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreItemStatusBadge publishStatus={row.original.publishStatus} availabilityId={row.original.availabilityId} /> },
   ], [])
   //#endregion
 

@@ -9,7 +9,7 @@ import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined,
 import type {
   StoreCatalogBanner, StoreCatalogCategory, StoreCatalogQuery, StoreCategory, StoreCategoryFormValues, StoreCategoryInput, StoreChartDatum, StoreHour, StoreHourFormValues, StoreItem, StoreItemFormValues,
   StoreItemInput, StoreItemPrint, StoreItemPrintState, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery, StoreItemRow, StoreLookup, StoreOverview, StoreQuantityFormValues,
-  StoreQuantityGridFormValues, StoreReportHeader, StoreSetting, StoreSettingFormValues, StoreSettingInput, StoreSettingsSubTab, StoreStockFilters,
+  StoreQuantityGridFormValues, StoreReportHeader, StoreSetting, StoreSettingFormValues, StoreSettingInput, StoreStockFilters,
 } from '../types/VirtualStore.types'
 import { STORE_AVAILABILITY, STORE_PUBLISH_STATUS, STORE_QUANTITY_MODE } from '../validators/VirtualStore.validator'
 
@@ -57,15 +57,7 @@ export const STORE_QUANTITY_MODE_OPTIONS: readonly { value: string; label: strin
 export const STORE_CATALOG_PAGE_SIZE = 24
 
 /** The page the print page goes back to, and the path of the list. */
-export const STORE_PATHS = Object.freeze({ list: '/virtual-store', itemDetails: '/store-item-details', print: '/store-item-print', announcement: '/add-announcement', settingsRights: '/virtual-store/settings' } as const)
-
-/** The sub-tabs of the Store Settings tab, in order: the store itself, the orders and delivery, the sales and the online payment with the merchant account. */
-export const STORE_SETTINGS_TABS: readonly { key: StoreSettingsSubTab; id: string; label: string }[] = Object.freeze([
-  { key: 'general', id: 'tabStoreSettingsGeneral', label: 'Store' },
-  { key: 'orders', id: 'tabStoreSettingsOrders', label: 'Orders And Delivery' },
-  { key: 'sales', id: 'tabStoreSettingsSales', label: 'Sales' },
-  { key: 'payments', id: 'tabStoreSettingsPayments', label: 'Online Payment' },
-])
+export const STORE_PATHS = Object.freeze({ list: '/virtual-store', itemDetails: '/store-item-details', print: '/store-item-print', announcement: '/add-announcement', settings: '/store-settings', settingsRights: '/store-settings' } as const)
 
 //#endregion
 

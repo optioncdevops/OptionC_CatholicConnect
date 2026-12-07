@@ -82,10 +82,11 @@ export const STORE_MESSAGES = Object.freeze({
   itemNameTooLong: 'Item Name Must Be 150 Characters Or Fewer.',
   itemCodeTooLong: 'Item Code Must Be 30 Characters Or Fewer.',
   shortDescriptionTooLong: 'Short Description Must Be 250 Characters Or Fewer.',
-  fullDescriptionTooLong: 'Full Description Must Be 2000 Characters Or Fewer.',
+  fullDescriptionTooLong: 'Description Must Be 2000 Characters Or Fewer.',
   quantityRequired: 'Quantity Available Is Required.',
   quantityInvalid: 'Quantity Available Must Be A Whole Number From 0 To 99999.',
   lowStockLevelInvalid: 'Low Stock Level Must Be A Whole Number From 0 To 99998.',
+  priceRequired: 'Price Is Required.',
   priceInvalid: 'Price Must Be An Amount From 0.00 To 999999.99 With Two Decimals At Most.',
   priceNoteTooLong: 'Price Note Must Be 50 Characters Or Fewer.',
   notesTooLong: 'Notes For Office Must Be 1000 Characters Or Fewer.',
@@ -153,7 +154,7 @@ export const storeCategorySchema = z.object({
 })
 
 /**
- * The schema of the item form: the required name, category and quantity, the optional numbers and the lengths. `showPrices` decides whether the price fields
+ * The schema of the item form: the required name, category, quantity and price (an item without a price cannot be ordered), the optional numbers and the lengths. `showPrices` decides whether the price fields
  * are checked (they are not on the form otherwise); `photosAllowed` is the room left for photos on an edit. The server checks the same rules and the rest.
  */
 export const storeItemSchema = (photosAllowed: number) =>
@@ -166,7 +167,7 @@ export const storeItemSchema = (photosAllowed: number) =>
     quantity: z.string().trim().min(1, STORE_MESSAGES.quantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.quantityInvalid),
     unitId: z.string(),
     lowStockLevel: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.lowStockLevelMax), STORE_MESSAGES.lowStockLevelInvalid),
-    price: z.string().trim().refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
+    price: z.string().trim().min(1, STORE_MESSAGES.priceRequired).refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
     priceNote: z.string().trim().max(STORE_FIELD_LIMITS.priceNote, STORE_MESSAGES.priceNoteTooLong),
     isFeatured: z.boolean(),
     newUntil: z.string(),

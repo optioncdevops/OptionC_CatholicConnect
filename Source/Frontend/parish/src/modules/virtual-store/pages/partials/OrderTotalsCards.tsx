@@ -18,7 +18,7 @@ export interface OrderTotalsCardsProps {
 export function OrderTotalsCards({ subtotal, taxRate, taxAmount, deliveryFee, total, currency }: OrderTotalsCardsProps) {
   //#region Render
   return (
-    <Grid cols={deliveryFee === undefined ? 3 : 4} gap={4}>
+    <Grid cols={deliveryFee === undefined ? 3 : 4} gap={3}>
       <StatCard label="Subtotal" value={moneyText(subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
       <StatCard label={`Tax (${String(taxRate)} Percent)`} value={moneyText(taxAmount, currency)} icon={<Icon as={Percent} />} tone="warning" muted={taxAmount === 0} />
       {deliveryFee === undefined ? null : <StatCard label="Delivery Fee" value={moneyText(deliveryFee, currency)} icon={<Icon as={MapPin} />} tone="info" muted={deliveryFee === 0} />}

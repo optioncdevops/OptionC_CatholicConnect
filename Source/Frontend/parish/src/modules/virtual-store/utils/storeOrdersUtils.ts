@@ -28,7 +28,7 @@ export const STORE_SHOP_TABS: readonly { key: StoreShopTab; id: string; label: s
 /** The label and tone of the status of an order. */
 export const STORE_ORDER_STATUS_VIEW: Record<number, { label: string; tone: BadgeTone }> = {
   [STORE_ORDER_STATUS.new]: { label: 'New', tone: 'info' },
-  [STORE_ORDER_STATUS.confirmed]: { label: 'Confirmed', tone: 'primary' },
+  [STORE_ORDER_STATUS.confirmed]: { label: 'New', tone: 'info' },
   [STORE_ORDER_STATUS.packed]: { label: 'Packed', tone: 'primary' },
   [STORE_ORDER_STATUS.ready]: { label: 'Ready For Pickup', tone: 'gold' },
   [STORE_ORDER_STATUS.completed]: { label: 'Completed', tone: 'success' },
@@ -41,11 +41,17 @@ export const STORE_ORDER_STATUS_VIEW: Record<number, { label: string; tone: Badg
   [STORE_ORDER_STATUS.awaitingPayment]: { label: 'Awaiting Payment', tone: 'warning' },
 }
 
-/** The statuses an order list can be filtered by. */
+/** The statuses an order list can be filtered by, in the order an order goes through them. Confirmed is shown as New (one status for the member and the office), so it has no entry of its own. */
 export const STORE_ORDER_STATUS_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(
-  Object.entries(STORE_ORDER_STATUS_VIEW).map(([value, view]) => ({ value, label: view.label })),
+  [STORE_ORDER_STATUS.new, STORE_ORDER_STATUS.awaitingPayment, STORE_ORDER_STATUS.packed, STORE_ORDER_STATUS.ready, STORE_ORDER_STATUS.shipped, STORE_ORDER_STATUS.outForDelivery, STORE_ORDER_STATUS.delivered, STORE_ORDER_STATUS.completed, STORE_ORDER_STATUS.deliveryFailed, STORE_ORDER_STATUS.returned, STORE_ORDER_STATUS.cancelled]
+    .map((status) => ({ value: String(status), label: STORE_ORDER_STATUS_VIEW[status]?.label ?? '' })),
 )
 
+
+/** The statuses of the office grid: the same list without Awaiting Payment (an order appears for the office once the member has paid). */
+export const STORE_STAFF_ORDER_STATUS_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(
+  STORE_ORDER_STATUS_OPTIONS.filter((option) => option.value !== String(STORE_ORDER_STATUS.awaitingPayment)),
+)
 /** The steps the office can move an open order to (the order moves forward only; Complete Order and Cancel Order have their own buttons). */
 export const STORE_ORDER_NEXT_STEPS: readonly { toStatus: number; id: string; label: string }[] = Object.freeze([
   { toStatus: STORE_ORDER_STATUS.confirmed, id: 'btnConfirmOrder', label: 'Confirm Order' },

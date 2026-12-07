@@ -1,20 +1,19 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Archive, ArchiveRestore, ArrowUpDown, Ban, CircleCheck, Eye, Megaphone, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
+import { Archive, ArchiveRestore, Ban, CircleCheck, Eye, Filter, Megaphone, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch, Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack } from '@app/components/layout'
+import { Select } from '@app/components/formControls'
+import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatUsDateTime } from '@app/utilities/dateFormat'
 import { useDeleteStoreItem, useStoreItemAnnouncement, useStoreItemOptions, useStoreItems, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
 import type { StoreItemRow } from '../../types/VirtualStore.types'
 import { STORE_PATHS, announcementState, emptyStoreItemFilters, lookupOptions, priceText, quantityText, toStoreItemQuery } from '../../utils/virtualStoreUtils'
 import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualStore.validator'
-import { StoreQuantityGridModal } from './StoreQuantityGridModal'
-import { StoreAvailabilityBadge, StorePublishBadge } from './StoreStatusBadges'
+import { StoreItemStatusBadge } from './StoreStatusBadges'
 
 export interface StaffItemsTabProps {
   pageTitle: string
@@ -48,9 +47,14 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filters, setFilters] = useState(emptyStoreItemFilters)
-  const [gridRows, setGridRows] = useState<StoreItemRow[]>([])
   const [toArchive, setToArchive] = useState<PendingArchive | null>(null)
   const [toDelete, setToDelete] = useState<StoreItemRow | null>(null)
+  const hasFilter = filters.categoryId !== '' || filters.availabilityId !== '' || filters.publishStatus !== '' || filters.featuredOnly || filters.staleOnly
+  const statusValue = filters.availabilityId !== '' ? `a${filters.availabilityId}` : filters.publishStatus !== '' ? `p${filters.publishStatus}` : ''
+  const statusOptions = [
+    ...(options.data?.availabilities ?? []).map((item) => ({ value: `a${String(item.id)}`, label: item.name })),
+    ...(options.data?.publishStatuses ?? []).filter((item) => item.id !== STORE_PUBLISH_STATUS.published).map((item) => ({ value: `p${String(item.id)}`, label: item.name })),
+  ]
   const query = toStoreItemQuery(filters, state)
   const { data, isLoading, isFetching, error } = useStoreItems(query)
   //#endregion
@@ -59,6 +63,14 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
   const changeFilters = (patch: Partial<typeof filters>) => {
     setFilters((current) => ({ ...current, ...patch }))
     setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  /** One Status filter, like the Status column: an availability (In Stock ...) means a published item with that availability, any other value is a publish status. */
+  const changeStatusFilter = (value: string) => {
+    const id = value.slice(1)
+    if (value.startsWith('a')) changeFilters({ availabilityId: id, publishStatus: String(STORE_PUBLISH_STATUS.published) })
+    else if (value.startsWith('p')) changeFilters({ availabilityId: '', publishStatus: id })
+    else changeFilters({ availabilityId: '', publishStatus: '' })
   }
 
   const runStatus = useCallback((ids: number[], operation: number) => {
@@ -96,13 +108,12 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
     { id: 'quantity', header: 'Quantity Available', accessorFn: (row) => quantityText(row.quantity, row.unitName) },
     { id: 'price', header: 'Price', enableSorting: false, accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, null)) },
-    { id: 'status', header: 'Availability', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
-    { id: 'publishStatus', header: 'Status', accessorFn: (row) => row.publishStatus, cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} />, enableSorting: false },
+    { id: 'status', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreItemStatusBadge publishStatus={row.original.publishStatus} availabilityId={row.original.availabilityId} /> },
     { id: 'updated', header: 'Last Updated', accessorFn: (row) => formatUsDateTime(row.lastUpdated) },
     actionsColumn<StoreItemRow>((row) => {
       const archived = row.publishStatus === STORE_PUBLISH_STATUS.archived
       const published = row.publishStatus === STORE_PUBLISH_STATUS.published
-      const view = { key: 'view', id: 'menuItemViewStoreItem', label: 'View Details', icon: <Icon as={Eye} />, onSelect: () => { void navigate(STORE_PATHS.itemDetails, { state: { id: row.id } }) } }
+      const view = { key: 'view', id: 'menuItemViewStoreItem', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(STORE_PATHS.itemDetails, { state: { id: row.id } }) } }
       if (!canWrite) return [view]
       return [
         view,
@@ -111,8 +122,8 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
           : [
               { key: 'edit', id: 'menuItemEditStoreItem', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-store-item', { state: { id: row.id } }) } },
               published
-                ? { key: 'deactivate', id: 'menuItemDeactivateStoreItem', label: 'Make Inactive', icon: <Icon as={Ban} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.unpublish) } }
-                : { key: 'activate', id: 'menuItemActivateStoreItem', label: 'Make Active', icon: <Icon as={CircleCheck} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.publish) } },
+                ? { key: 'deactivate', id: 'menuItemDeactivateStoreItem', label: 'Change Status', icon: <Icon as={Ban} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.unpublish) } }
+                : { key: 'activate', id: 'menuItemActivateStoreItem', label: 'Change Status', icon: <Icon as={CircleCheck} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.publish) } },
               ...(published ? [{ key: 'announce', id: 'menuItemAnnounceStoreItem', label: 'Announce', icon: <Icon as={Megaphone} />, onSelect: () => { openAnnouncement(row) } }] : []),
               { key: 'archive', id: 'menuItemArchiveStoreItem', label: 'Archive', icon: <Icon as={Archive} />, onSelect: () => { setToArchive({ ids: [row.id], label: row.name }) } },
             ]),
@@ -120,7 +131,7 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
           ? [{ key: 'delete', id: 'menuItemDeleteStoreItem', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
           : []),
       ]
-    }, (row) => row.name, MAX_DIRECT_ACTIONS),
+    }, undefined, MAX_DIRECT_ACTIONS),
   ], [canWrite, navigate, runStatus, openAnnouncement])
   //#endregion
 
@@ -130,11 +141,12 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar fit tight>
         <Select id="filterStoreItemCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
-        <Select id="filterStoreItemAvailability" label="Availability" placeholder="All" value={filters.availabilityId} onChange={(value) => { changeFilters({ availabilityId: value ?? '' }) }} options={lookupOptions(options.data?.availabilities ?? [])} />
-        <Select id="filterStoreItemPublishStatus" label="Status" placeholder="Not Archived" value={filters.publishStatus} onChange={(value) => { changeFilters({ publishStatus: value ?? '' }) }} options={lookupOptions(options.data?.publishStatuses ?? [])} hint="Clear the status to show every item that is not archived." />
-        <CommonSwitch name="chkStoreStaleOnly" label="Not Updated Recently" checked={filters.staleOnly} onCheckedChange={(checked) => { changeFilters({ staleOnly: checked }) }} />
+        <Select id="filterStoreItemStatus" label="Status" placeholder="All Except Archived" value={statusValue} onChange={(value) => { changeStatusFilter(value ?? '') }} options={statusOptions} hint="Clear the status to show every item that is not archived." />
+        <FilterAction>
+          <Button id="btnClearStoreItemFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreItemFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
+        </FilterAction>
       </FilterBar>
       <DataTable
         id="tblStoreItems"
@@ -142,21 +154,11 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        selectable={canWrite}
-        bulkActions={(rows) => (
-          <Row gap={2} wrap>
-            <Button id="btnBulkPublishStoreItems" size="sm" variant="outline" startIcon={<Icon as={CircleCheck} />} loading={statusPending} onClick={() => { runStatus(rows.map((row) => row.id), STORE_OPERATION.publish) }}>Make Active</Button>
-            <Button id="btnBulkUnpublishStoreItems" size="sm" variant="outline" startIcon={<Icon as={Ban} />} loading={statusPending} onClick={() => { runStatus(rows.map((row) => row.id), STORE_OPERATION.unpublish) }}>Make Inactive</Button>
-            <Button id="btnBulkArchiveStoreItems" size="sm" variant="outline" startIcon={<Icon as={Archive} />} onClick={() => { setToArchive({ ids: rows.map((row) => row.id), label: `${String(rows.length)} Selected Items` }) }}>Archive</Button>
-            <Button id="btnBulkQuantitiesStoreItems" size="sm" variant="outline" startIcon={<Icon as={ArrowUpDown} />} onClick={() => { setGridRows(rows) }}>Update Quantities</Button>
-          </Row>
-        )}
         exportFileName="store-items"
         emptyTitle="No Items Found"
         emptyDescription={canWrite ? 'Try a different search or filter, or add the first item.' : 'There is no item to show.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <StoreQuantityGridModal rows={gridRows} pageTitle={pageTitle} onClose={() => { setGridRows([]) }} />
       <ConfirmDialog
         id="dlgArchiveStoreItems"
         open={toArchive !== null}
