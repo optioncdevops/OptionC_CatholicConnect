@@ -26,7 +26,7 @@ export const audienceOptions = (items: AnnouncementLookup[]) => items.map((item)
 /** A new form. */
 export const emptyAnnouncement = (): AnnouncementFormValues => ({ audienceIds: [], title: '', dateFrom: '', dateTo: '', content: '' })
 
-/** A new form filled with the title and the text another page handed over in `location.state` (`{ title, content }`, the Announce button of the Virtual Store); a missing or other state gives the empty form. */
+/** A new form filled with the title and the text another page handed over in `location.state` (`{ title, content }`, the Announce button of the Parish Store); a missing or other state gives the empty form. */
 export const announcementPrefillFromState = (state: unknown): AnnouncementFormValues => {
   if (typeof state !== 'object' || state === null) return emptyAnnouncement()
   const title = 'title' in state && typeof state.title === 'string' ? state.title : ''
