@@ -724,3 +724,21 @@ Files: `Source/Frontend/{parish-acutis,congregation}/src/app/components/ui/{acti
 Owner request: the Filter and Reset buttons sat higher than the From and To date fields. Their `FilterAction` now has `flush` (as on Announcements), so the buttons' edges match the date fields. This supersedes the note above that Pastor Transfer Report keeps its row. The filter and reset work as before.
 
 File: `Source/Frontend/diocese/src/modules/reports/reports/pages/PastorTransferReportPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Save first, Cancel last, in every page bar and dialog footer (all seven apps)
+
+Owner request: footers of dialogs and pages show Save (or the other actions) first and Cancel last, the same in every app. This withdraws the Cancel-first order of 2026-12-07 (entries above) and matches rule F-21 again.
+
+- `ui/actionOrder.tsx` `inActionOrder`: the dismiss button moves to the end; the other buttons keep the order the page writes them. `diocese`, `parish-acutis`, `congregation`, `parish`, `seminary` share one identical copy (id `btnCancel...` with the caption Cancel); `event`, `donor` share theirs (id contains `cancel` or caption Cancel). A button such as "Cancel Order" is an action of its own and keeps its place.
+- `event`, `donor` `form/Form.tsx`: the page bar's own `cancelFirst` is removed; it uses `inActionOrder`.
+- `donor`: Donor Import (Back / Next / Save, then Cancel) and the Share Event social tab (Facebook, Twitter, then Cancel) written by hand in the new order.
+- Comments in `ui/Modal.tsx` (`diocese`, `parish-acutis`, `congregation`, `donor`) and Donor Change Password updated.
+
+Handlers, ids, labels, loading and disabled states and validation are unchanged. Confirmation dialogs keep No on the left and Yes on the right. `npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Add Parish To The Vicariate dialog and Student Search panel (`diocese`; `DataTable` in all apps)
+
+- Shared `DataTable` takes an optional `fitDialog` prop (off by default): inside a dialog the rows scroll in a box that leaves room for the dialog's header and footer, so the dialog body does not scroll too. Add Parish To The Vicariate uses it and is `2xl` wide.
+- Student Search sits in one `PagePanel` with the title band, the search bar and the empty state or a secondary results table.
+
+`npm run check` passes in all seven apps. Not browser-verified.

@@ -113,9 +113,9 @@ function SharePanel({ event, pageTitle, onClose }: { event: DonorEventCard; page
         <Stack gap={3}>
           <Text tone="muted">The share page opens in a new window with a link to this event.</Text>
           <Row gap={3} wrap>
-            <Button id="btnCancelShareSocial" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
             <Button id="btnShareFacebook" variant="primary" loading={pending === SOCIAL_CHANNELS.facebook} disabled={pending !== null} onClick={() => { void handleSocial(SOCIAL_CHANNELS.facebook) }}>Facebook</Button>
             <Button id="btnShareTwitter" variant="info" loading={pending === SOCIAL_CHANNELS.twitter} disabled={pending !== null} onClick={() => { void handleSocial(SOCIAL_CHANNELS.twitter) }}>Twitter</Button>
+            <Button id="btnCancelShareSocial" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
           </Row>
         </Stack>
       </Show>

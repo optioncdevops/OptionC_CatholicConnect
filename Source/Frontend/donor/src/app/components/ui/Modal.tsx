@@ -42,7 +42,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
  *
  * The look (aligned with the Event app, 2026-12-03): a soft blurred backdrop, a large radius and a deep, soft shadow; a slim header on a light tinted band with an optional icon tile, the title, one description line
- * and a bordered Close button; a body with room to breathe; and a slim footer on a quiet grey band with the buttons centred, Cancel before the primary action.
+ * and a bordered Close button; a body with room to breathe; and a slim footer on a quiet grey band with the buttons centred, the primary action first and Cancel last.
  */
 export function Modal({ id, open, onClose, title, description, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
