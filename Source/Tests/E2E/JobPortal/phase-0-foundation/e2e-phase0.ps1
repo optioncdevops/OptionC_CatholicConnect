@@ -36,7 +36,7 @@ function ConvertTo-Base64Url([byte[]]$bytes) { [Convert]::ToBase64String($bytes)
 function New-Token([int]$accountId, [string]$audience) {
     $header = ConvertTo-Base64Url ([Text.Encoding]::UTF8.GetBytes('{"alg":"HS256","typ":"JWT"}'))
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-    $payload = @{ iss = $settings.JWTSetting.Issuer; aud = $audience; exp = $now + 600; nbf = $now; UserId = "$accountId"; Email = 'e2e@example.invalid' } | ConvertTo-Json -Compress
+    $payload = @{ iss = $settings.JWTSetting.Issuer; aud = $audience; exp = $now + 600; nbf = $now; UserId = "$accountId"; Email = 'e2e@example.invalid'; SignInMethod = '1' } | ConvertTo-Json -Compress
     $body = ConvertTo-Base64Url ([Text.Encoding]::UTF8.GetBytes($payload))
     $hmac = New-Object System.Security.Cryptography.HMACSHA256 (, [Text.Encoding]::ASCII.GetBytes($settings.JWTSetting.SecurityKey))
     "$header.$body." + (ConvertTo-Base64Url $hmac.ComputeHash([Text.Encoding]::ASCII.GetBytes("$header.$body")))

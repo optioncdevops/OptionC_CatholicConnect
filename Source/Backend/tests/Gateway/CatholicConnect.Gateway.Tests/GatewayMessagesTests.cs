@@ -20,5 +20,14 @@ namespace CatholicConnect.Gateway.Tests
             Assert.DoesNotContain("{1}", GatewayMessages.ServiceMissingUpstreamOrigin, StringComparison.Ordinal);
             Assert.Contains("UpstreamOrigin", GatewayMessages.ServiceMissingUpstreamOrigin, StringComparison.Ordinal);
         }
+
+        [Fact]
+        public void UploadRouteInvalid_Template_HasOneNumberedPlaceholderAndNamesTheSettings()
+        {
+            Assert.Contains("{0}", GatewayMessages.UploadRouteInvalid, StringComparison.Ordinal);
+            Assert.DoesNotContain("{1}", GatewayMessages.UploadRouteInvalid, StringComparison.Ordinal);
+            Assert.Contains("UploadRoutes", GatewayMessages.UploadRouteInvalid, StringComparison.Ordinal);
+            Assert.Contains("MaxRequestBodySize", GatewayMessages.UploadRouteInvalid, StringComparison.Ordinal);
+        }
     }
 }

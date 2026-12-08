@@ -188,6 +188,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the role of a Congregation portal account (1 Provincial, 2 Local Superior). Only the Congregation service writes it.</summary>
             public const string PortalRole = "PortalRole";
+
+            /// <summary>Claim holding how a Job Portal session was opened (1 CFR launch, 2 password sign-in); a password session reaches only its own account. Only the JobPortal service writes it.</summary>
+            public const string SignInMethod = "SignInMethod";
         }
     }
 }

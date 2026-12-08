@@ -1,0 +1,5 @@
+export { talentRoutes } from './routes'
+export * from './types/Talent.types'
+export * from './services/talentService'
+export * from './utils/talentUtils'
+export * from './validators/Talent.validator'

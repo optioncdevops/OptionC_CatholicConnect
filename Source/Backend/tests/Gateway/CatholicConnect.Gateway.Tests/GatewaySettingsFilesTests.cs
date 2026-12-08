@@ -59,6 +59,18 @@ namespace CatholicConnect.Gateway.Tests
             Assert.EndsWith("://localhost:5090", jobPortal.UpstreamOrigin, StringComparison.Ordinal);
         }
 
+        /// <summary>The Job Portal Apply action (multipart, up to 50 MB) has its own upload route in every environment; nothing else is raised.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RaisesTheBodyLimitOnlyForJobPortalApply(string environment)
+        {
+            var services = GatewayServiceCatalog.Load(Load(environment));
+
+            var upload = Assert.Single(services.SelectMany(service => service.UploadRoutes.Select(route => (service.Name, route.Path, route.MaxRequestBodySize))));
+            Assert.Equal(("job-portal", "/api/v1/Application/Apply", 50L * 1024 * 1024), upload);
+        }
+
         [Theory]
         [MemberData(nameof(Environments))]
         public void EveryEnvironment_RoutesCongregationToPort5087(string environment)

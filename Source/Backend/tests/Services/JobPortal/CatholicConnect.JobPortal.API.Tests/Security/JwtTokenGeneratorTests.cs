@@ -25,13 +25,14 @@ namespace CatholicConnect.JobPortal.API.Tests.Security
         {
             var account = new AccountResult { AccountId = 42, Email = "seeker@example.org", FirstName = "First", LastName = "Last", SourceRoleId = 6, PortalRole = 3, DioceseId = 21, ParishId = 1, SessionStartedAt = DateTime.UtcNow };
 
-            var token = Generator(Key).CreateToken(account);
+            var token = Generator(Key).CreateToken(account, JobPortalSignInMethod.Password);
             Assert.NotNull(token);
             var jwt = new JsonWebTokenHandler().ReadJsonWebToken(token.Token);
 
             Assert.Equal("CatholicConnect.JobPortal", Assert.Single(jwt.Audiences));
             Assert.Equal("42", jwt.GetClaim(SessionField.UserId).Value);
             Assert.Equal("3", jwt.GetClaim(SessionField.PortalRole).Value);
+            Assert.Equal("2", jwt.GetClaim(SessionField.SignInMethod).Value);
             Assert.False(jwt.TryGetClaim(SessionField.RoleId, out _));
             Assert.False(jwt.TryGetClaim(SessionField.DioceseId, out _));
             Assert.False(jwt.TryGetClaim(SessionField.ParishId, out _));
@@ -43,7 +44,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Security
         {
             var started = DateTime.SpecifyKind(DateTime.UtcNow.AddMinutes(-50), DateTimeKind.Unspecified);
 
-            var token = Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org", SessionStartedAt = started });
+            var token = Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org", SessionStartedAt = started }, JobPortalSignInMethod.CfrLaunch);
 
             Assert.NotNull(token);
             Assert.Equal(DateTime.SpecifyKind(started, DateTimeKind.Utc).AddMinutes(Minutes), token.ExpiresAt);
@@ -53,7 +54,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Security
         [Fact]
         public void CreateToken_SessionEnded_ReturnsNoToken()
         {
-            var token = Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org", SessionStartedAt = DateTime.UtcNow.AddMinutes(-Minutes - 1) });
+            var token = Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org", SessionStartedAt = DateTime.UtcNow.AddMinutes(-Minutes - 1) }, JobPortalSignInMethod.CfrLaunch);
 
             Assert.Null(token);
         }
@@ -61,13 +62,13 @@ namespace CatholicConnect.JobPortal.API.Tests.Security
         [Fact]
         public void CreateToken_NoSessionStart_ReturnsNoToken()
         {
-            Assert.Null(Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org" }));
+            Assert.Null(Generator(Key).CreateToken(new AccountResult { AccountId = 1, Email = "seeker@example.org" }, JobPortalSignInMethod.CfrLaunch));
         }
 
         [Fact]
         public void CreateToken_NoKey_Throws()
         {
-            Assert.Throws<InvalidOperationException>(() => Generator(string.Empty).CreateToken(new AccountResult { AccountId = 1 }));
+            Assert.Throws<InvalidOperationException>(() => Generator(string.Empty).CreateToken(new AccountResult { AccountId = 1 }, JobPortalSignInMethod.CfrLaunch));
         }
     }
 }

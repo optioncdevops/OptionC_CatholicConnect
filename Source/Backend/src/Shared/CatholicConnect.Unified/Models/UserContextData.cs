@@ -58,6 +58,11 @@ namespace CatholicConnect.Unified.Models
         public int PortalRole { get; set; }
 
         /// <summary>
+        /// Gets or sets how a Job Portal session was opened (1 CFR launch, 2 password sign-in); 0 when the token is not a Job Portal token.
+        /// </summary>
+        public int SignInMethod { get; set; }
+
+        /// <summary>
         /// Builds the user context of a request from the claims of its validated token.
         /// </summary>
         /// <remarks>
@@ -88,6 +93,7 @@ namespace CatholicConnect.Unified.Models
                 ProvinceId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.ProvinceId)?.Value),
                 HouseId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.HouseId)?.Value),
                 PortalRole = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.PortalRole)?.Value),
+                SignInMethod = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SignInMethod)?.Value),
                 UserDetails =
                 [
                     new UserDetails

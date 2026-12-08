@@ -14,11 +14,13 @@ namespace CatholicConnect.JobPortal.API.Security
         /// switching the account (Choose Your Account) never extends a session; a session that has no start or has already ended gives no token.
         /// Claims: UserId = the Job Portal account id, UserName and Email = the e-mail CFR proved, the names and PortalRole. The source role and the places are
         /// not put in the token (security review of JP0): the services re-read the account by its id (usp_Account_Manage ActionId 2) whenever they need them.
+        /// SignInMethod = how the session was opened (JobPortalSignInMethod): a password session may not switch to the other accounts of the e-mail (JP0b review).
         /// </remarks>
         /// <param name="account">The account the token is issued for.</param>
+        /// <param name="method">How the session was opened (CFR launch or password).</param>
         /// <returns>The token and when it expires (UTC), or null when the session has no start or has ended.</returns>
         /// <exception cref="InvalidOperationException">The JWT security key is not configured.</exception>
-        public TokenResult? CreateToken(AccountResult account)
+        public TokenResult? CreateToken(AccountResult account, JobPortalSignInMethod method)
         {
             ArgumentNullException.ThrowIfNull(account);
             var setting = options.Value;
@@ -51,7 +53,8 @@ namespace CatholicConnect.JobPortal.API.Security
                     new Claim(SessionField.Email, account.Email),
                     new Claim(SessionField.FirstName, account.FirstName),
                     new Claim(SessionField.LastName, account.LastName),
-                    new Claim(SessionField.PortalRole, ConversionHelper.ToText(account.PortalRole))
+                    new Claim(SessionField.PortalRole, ConversionHelper.ToText(account.PortalRole)),
+                    new Claim(SessionField.SignInMethod, ConversionHelper.ToText((int)method))
                 ])
             };
             string token = new JsonWebTokenHandler().CreateToken(descriptor);

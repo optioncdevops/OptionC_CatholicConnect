@@ -194,6 +194,18 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Gives the earliest calendar date in use anywhere at a UTC moment: the date in the zone the given number of hours behind UTC. A date not before it has
+        /// not ended everywhere yet (used for closing dates that must be "today or later" for every user, whatever their time zone).
+        /// </summary>
+        /// <param name="utcNow">The moment, in UTC.</param>
+        /// <param name="utcOffsetHours">How many hours the earliest time zone is behind UTC.</param>
+        /// <returns>The calendar date at midnight, with the Utc kind.</returns>
+        public static DateTime EarliestCalendarDate(DateTime utcNow, int utcOffsetHours)
+        {
+            return ToUtcDate(ToUtc(utcNow).AddHours(-utcOffsetHours));
+        }
+
+        /// <summary>
         /// Formats a date as dd/MM/yyyy.
         /// </summary>
         /// <param name="value">The date and time (UTC when a time zone is given).</param>

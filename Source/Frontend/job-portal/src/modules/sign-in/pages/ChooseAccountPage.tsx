@@ -30,7 +30,7 @@ export default function ChooseAccountPage() {
   const handleChoose = (account: AccountResult) => {
     choose.mutate({ accountId: account.accountId }, {
       onSuccess: (result) => {
-        login(result.data.token, result.data.user)
+        login(result.data.token, result.data.user, [], result.data.menu)
         notify.result(PAGE_TITLE, result)
         void navigate(SIGN_IN_PATHS.home, { replace: true })
       },

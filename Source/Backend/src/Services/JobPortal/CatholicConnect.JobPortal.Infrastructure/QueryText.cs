@@ -27,5 +27,11 @@ namespace CatholicConnect.JobPortal.Infrastructure
             "o.OrganizationName, CAST(CASE WHEN u.DOB IS NOT NULL AND u.DOB > DATEADD(YEAR, -18, CAST(SYSUTCDATETIME() AS date)) THEN 0 ELSE 1 END AS bit) AS IsAdult " +
             "FROM dbo.UserDetails AS u LEFT JOIN dbo.Organizations AS o ON o.OrganizationId = u.OrgId " +
             "WHERE u.Email = @Email AND (u.IsDeleted = 0 OR u.IsDeleted IS NULL) AND (u.IsDMSAccess = 1 OR u.IsEMSAccess = 1)";
+
+        /// <summary>
+        /// The name of the signed-in poster's unit (JobPortal.fn_PosterUnit, the first title line of a report export, phase JP9 D9-12); no row when the account
+        /// is not a current Poster. Read on optionccom_parish.
+        /// </summary>
+        public const string ReportUnitName = "SELECT ISNULL(u.UnitName, N'') AS UnitName FROM JobPortal.fn_PosterUnit(@AccountId) AS u";
     }
 }

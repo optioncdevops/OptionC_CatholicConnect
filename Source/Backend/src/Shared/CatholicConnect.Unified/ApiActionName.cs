@@ -299,6 +299,207 @@ namespace CatholicConnect.Unified
 
             /// <summary>Issues a token for another account of the signed-in person's e-mail (AuthenticationController).</summary>
             public const string ChooseAccount = nameof(ChooseAccount);
+
+            /// <summary>Signs a person in with the e-mail and the password of the parish site; anonymous (AuthenticationController, phase JP0b).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Starts a password reset: mails a one-time link; anonymous, always the same answer (AuthenticationController, phase JP0b).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with the token of the reset link; anonymous (AuthenticationController, phase JP0b).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Returns the options of the job form: the hiring units and the lookups (JobController).</summary>
+            public const string GetJobOptions = nameof(GetJobOptions);
+
+            /// <summary>Returns one page of the jobs of the poster's unit (JobController).</summary>
+            public const string GetMyJobs = nameof(GetMyJobs);
+
+            /// <summary>Returns one job of the poster's unit (JobController).</summary>
+            public const string GetJob = nameof(GetJob);
+
+            /// <summary>Returns the cover photo of a job (JobController).</summary>
+            public const string GetJobCover = nameof(GetJobCover);
+
+            /// <summary>Returns the job-description file of a job (JobController).</summary>
+            public const string GetJobFile = nameof(GetJobFile);
+
+            /// <summary>Saves a new job as a Draft (JobController).</summary>
+            public const string SaveJob = nameof(SaveJob);
+
+            /// <summary>Changes a Draft, Scheduled or Open job (JobController).</summary>
+            public const string UpdateJob = nameof(UpdateJob);
+
+            /// <summary>Publishes a job now or schedules it (JobController).</summary>
+            public const string PublishJob = nameof(PublishJob);
+
+            /// <summary>Closes a Scheduled or Open job (JobController).</summary>
+            public const string CloseJob = nameof(CloseJob);
+
+            /// <summary>Reopens a Closed job with a new closing date (JobController).</summary>
+            public const string ReopenJob = nameof(ReopenJob);
+
+            /// <summary>Duplicates a job as a new Draft (JobController).</summary>
+            public const string DuplicateJob = nameof(DuplicateJob);
+
+            /// <summary>Stores the cover photo of a job (JobController).</summary>
+            public const string SaveJobCover = nameof(SaveJobCover);
+
+            /// <summary>Stores the job-description file of a job (JobController).</summary>
+            public const string SaveJobFile = nameof(SaveJobFile);
+
+            /// <summary>Deletes a Draft and its files (JobController).</summary>
+            public const string DeleteJob = nameof(DeleteJob);
+
+            /// <summary>Removes the cover photo of a job (JobController).</summary>
+            public const string DeleteJobCover = nameof(DeleteJobCover);
+
+            /// <summary>Removes the job-description file of a job (JobController).</summary>
+            public const string DeleteJobFile = nameof(DeleteJobFile);
+
+            /// <summary>Returns the application form of a job: its questions and options and whether it is locked (JobController).</summary>
+            public const string GetJobForm = nameof(GetJobForm);
+
+            /// <summary>Saves the application form of a job, replacing its questions (JobController).</summary>
+            public const string SaveJobForm = nameof(SaveJobForm);
+
+            /// <summary>Returns the audience of a job: who can see it and whether it is also open to movers (JobController).</summary>
+            public const string GetJobAudience = nameof(GetJobAudience);
+
+            /// <summary>Saves the audience of a job, replacing its places (JobController).</summary>
+            public const string SaveJobAudience = nameof(SaveJobAudience);
+
+            /// <summary>Returns one page of the places a poster may choose for an audience (JobController).</summary>
+            public const string GetAudiencePlaces = nameof(GetAudiencePlaces);
+
+            /// <summary>Returns one page of the form templates of the poster's unit (FormTemplateController).</summary>
+            public const string GetFormTemplates = nameof(GetFormTemplates);
+
+            /// <summary>Returns one form template of the poster's unit with its questions (FormTemplateController).</summary>
+            public const string GetFormTemplate = nameof(GetFormTemplate);
+
+            /// <summary>Saves a new form template of the poster's unit (FormTemplateController).</summary>
+            public const string SaveFormTemplate = nameof(SaveFormTemplate);
+
+            /// <summary>Changes a form template of the poster's unit (FormTemplateController).</summary>
+            public const string UpdateFormTemplate = nameof(UpdateFormTemplate);
+
+            /// <summary>Deletes a form template of the poster's unit (FormTemplateController).</summary>
+            public const string DeleteFormTemplate = nameof(DeleteFormTemplate);
+
+            /// <summary>Returns the employer profile of the poster's unit (EmployerController).</summary>
+            public const string GetEmployer = nameof(GetEmployer);
+
+            /// <summary>Returns the logo of the poster's unit (EmployerController).</summary>
+            public const string GetEmployerLogo = nameof(GetEmployerLogo);
+
+            /// <summary>Saves the about text and website of the poster's unit (EmployerController).</summary>
+            public const string SaveEmployer = nameof(SaveEmployer);
+
+            /// <summary>Stores the logo of the poster's unit (EmployerController).</summary>
+            public const string SaveEmployerLogo = nameof(SaveEmployerLogo);
+
+            /// <summary>Removes the logo of the poster's unit (EmployerController).</summary>
+            public const string DeleteEmployerLogo = nameof(DeleteEmployerLogo);
+
+            /// <summary>Returns the profile of the signed-in Job Seeker with its badges and completeness (ProfileController).</summary>
+            public const string GetMyProfile = nameof(GetMyProfile);
+
+            /// <summary>Returns the skills, education levels and language levels of the profile forms (ProfileController).</summary>
+            public const string GetProfileOptions = nameof(GetProfileOptions);
+
+            /// <summary>Saves the headline and about text of the profile (ProfileController).</summary>
+            public const string SaveProfileSummary = nameof(SaveProfileSummary);
+
+            /// <summary>Replaces the experience list of the profile (ProfileController).</summary>
+            public const string SaveExperiences = nameof(SaveExperiences);
+
+            /// <summary>Replaces the education list of the profile (ProfileController).</summary>
+            public const string SaveEducation = nameof(SaveEducation);
+
+            /// <summary>Replaces the certification list of the profile (ProfileController).</summary>
+            public const string SaveCertifications = nameof(SaveCertifications);
+
+            /// <summary>Replaces the skills of the profile (ProfileController).</summary>
+            public const string SaveSkills = nameof(SaveSkills);
+
+            /// <summary>Replaces the languages of the profile (ProfileController).</summary>
+            public const string SaveLanguages = nameof(SaveLanguages);
+
+            /// <summary>Saves which verified badges the profile shows (ProfileController).</summary>
+            public const string SaveBadges = nameof(SaveBadges);
+
+            /// <summary>Returns the résumés of the signed-in Job Seeker (ResumeController).</summary>
+            public const string GetResumes = nameof(GetResumes);
+
+            /// <summary>Returns one résumé file of the signed-in Job Seeker (ResumeController).</summary>
+            public const string GetResumeFile = nameof(GetResumeFile);
+
+            /// <summary>Stores a new résumé (ResumeController).</summary>
+            public const string UploadResume = nameof(UploadResume);
+
+            /// <summary>Changes the display name of a résumé (ResumeController).</summary>
+            public const string RenameResume = nameof(RenameResume);
+
+            /// <summary>Makes a résumé the default one (ResumeController).</summary>
+            public const string SetDefaultResume = nameof(SetDefaultResume);
+
+            /// <summary>Deletes a résumé (ResumeController).</summary>
+            public const string DeleteResume = nameof(DeleteResume);
+
+            /// <summary>Returns the job preferences of the signed-in Job Seeker with the options (PreferenceController).</summary>
+            public const string GetPreferences = nameof(GetPreferences);
+
+            /// <summary>Returns one page of the places a Job Seeker may choose (PreferenceController).</summary>
+            public const string GetPreferencePlaces = nameof(GetPreferencePlaces);
+
+            /// <summary>Replaces the job preferences (PreferenceController).</summary>
+            public const string SavePreferences = nameof(SavePreferences);
+
+            /// <summary>Returns the lists of the Find Jobs filters (JobSearchController).</summary>
+            public const string GetJobFilters = nameof(GetJobFilters);
+
+            /// <summary>Returns one page of the jobs a Job Seeker may see, searched and filtered (JobSearchController).</summary>
+            public const string FindJobs = nameof(FindJobs);
+
+            /// <summary>Returns the job page of a job a Job Seeker may see and records Recently Viewed (JobSearchController).</summary>
+            public const string GetJobDetail = nameof(GetJobDetail);
+
+            /// <summary>Returns the job-description PDF of a job a Job Seeker may see (JobSearchController).</summary>
+            public const string GetJobDescriptionFile = nameof(GetJobDescriptionFile);
+
+            /// <summary>Returns one page of the jobs of an employer a Job Seeker may see (JobSearchController).</summary>
+            public const string GetEmployerJobs = nameof(GetEmployerJobs);
+
+            /// <summary>Removes a job from the Saved Jobs of the signed-in Job Seeker (SavedJobController).</summary>
+            public const string UnsaveJob = nameof(UnsaveJob);
+
+            /// <summary>Returns one page of the Saved Jobs of the signed-in Job Seeker (SavedJobController).</summary>
+            public const string GetSavedJobs = nameof(GetSavedJobs);
+
+            /// <summary>Returns one page of the Recently Viewed jobs of the signed-in Job Seeker (SavedJobController).</summary>
+            public const string GetRecentlyViewed = nameof(GetRecentlyViewed);
+
+            /// <summary>Returns the application form of a job for the signed-in Job Seeker (ApplicationController).</summary>
+            public const string GetApplyForm = nameof(GetApplyForm);
+
+            /// <summary>Sends an application to a job in Job Portal (ApplicationController).</summary>
+            public const string Apply = nameof(Apply);
+
+            /// <summary>Records a click on the employer's link of a job and returns the link (ApplicationController).</summary>
+            public const string OpenExternalLink = nameof(OpenExternalLink);
+
+            /// <summary>Sets or clears "I applied" on a job of the employer's website (ApplicationController).</summary>
+            public const string MarkExternalApplied = nameof(MarkExternalApplied);
+
+            /// <summary>Returns one page of My Applications (ApplicationController).</summary>
+            public const string GetMyApplications = nameof(GetMyApplications);
+
+            /// <summary>Returns one application of the signed-in Job Seeker (ApplicationController).</summary>
+            public const string GetMyApplication = nameof(GetMyApplication);
+
+            /// <summary>Withdraws an application of the signed-in Job Seeker (ApplicationController).</summary>
+            public const string WithdrawApplication = nameof(WithdrawApplication);
         }
 
         /// <summary>

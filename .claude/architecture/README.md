@@ -24,7 +24,7 @@ Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.
     Donor/         {backend,database,frontend}.md     port 5086  /donor
     Congregation/  {backend,database,frontend}.md     port 5087  /congregation   (RC10, 2026-11-23: the Congregation portal API, moved out of Diocese; frontend: the app `congregation` 5187)
     Report/        {backend,database,frontend}.md     port 5088  /report  (code in src/Report and tests/Report, not src/Services; no frontend app)
-    JobPortal/     {backend,database,frontend}.md     port 5090  /job-portal   (skeleton, 2026-12-02; 5089 reserved for the planned Institution service; frontend: the app `job-portal` 5190)
+    JobPortal/     {backend,database,frontend}.md     port 5090  /job-portal   (scaffolded 2026-12-02; JP0 CFR sign-in, JP0b password sign-in, JP1a job post, JP1b application forms, JP1c skill list, JP2 who can see a job, JP3 seeker profile and JP4 find and apply in progress; 5089 reserved for the planned Institution service; frontend: the app `job-portal` 5190)
   skills/                       each skill: SKILL.md (rules and checklist) + references/ (templates and detail, read only when needed)
     backend-api-standards/      coding rules for every backend change
     frontend-standards/         coding rules for the frontend

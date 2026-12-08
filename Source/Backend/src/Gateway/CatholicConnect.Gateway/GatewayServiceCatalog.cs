@@ -8,7 +8,8 @@ namespace CatholicConnect.Gateway
     /// <param name="PathPrefix">Public gateway path prefix (for example "/audit-report").</param>
     /// <param name="UpstreamOrigin">Origin of the service API host (for example "http://localhost:5109").</param>
     /// <param name="DangerousAcceptAnyServerCertificate">True to skip TLS certificate validation towards the service; false by default.</param>
-    internal sealed record GatewayServiceDefinition(string Name, string Label, string PathPrefix, string UpstreamOrigin, bool DangerousAcceptAnyServerCertificate);
+    /// <param name="UploadRoutes">Upload paths of the service whose body limit is above (or below) the gateway default (<c>UploadRoutes</c>); empty when none.</param>
+    internal sealed record GatewayServiceDefinition(string Name, string Label, string PathPrefix, string UpstreamOrigin, bool DangerousAcceptAnyServerCertificate, IReadOnlyList<GatewayUploadRoute> UploadRoutes);
 
     /// <summary>
     /// Binds <c>Gateway:Services</c> from appsettings. Add a new microservice by adding a JSON entry:
@@ -42,6 +43,9 @@ namespace CatholicConnect.Gateway
         /// <summary>
         /// Builds YARP routes and clusters so each service is reached only as <c>/{prefix}/{**catch-all}</c>
         /// (for example <c>/parish/api/v1/Parish/GetParishes</c>). The prefix is stripped before forwarding.
+        /// Each upload path of a service gets one more route on the same cluster, matched on the exact path <c>{prefix}{path}</c>
+        /// with <see cref="GatewayUploadLimits.RouteOrder"/> (chosen before the catch-all) and its body limit in the route metadata
+        /// (<see cref="GatewayUploadLimits.MaxRequestBodySizeKey"/>), read by <see cref="GatewayUploadLimits.ApplyAsync"/>.
         /// </summary>
         /// <param name="services">The enabled gateway services.</param>
         /// <returns>The routes and clusters to load into YARP.</returns>
@@ -61,16 +65,32 @@ namespace CatholicConnect.Gateway
             {
                 string clusterId = $"{service.Name}-cluster";
 
+                var transforms = new List<IReadOnlyDictionary<string, string>>
+                {
+                    new Dictionary<string, string> { ["PathRemovePrefix"] = service.PathPrefix }
+                };
+
                 routes.Add(new RouteConfig
                 {
                     RouteId = $"{service.Name}-route",
                     ClusterId = clusterId,
                     Match = new RouteMatch { Path = $"{service.PathPrefix}/{{**catch-all}}" },
-                    Transforms = new List<IReadOnlyDictionary<string, string>>
-                    {
-                        new Dictionary<string, string> { ["PathRemovePrefix"] = service.PathPrefix }
-                    }
+                    Transforms = transforms
                 });
+
+                for (int index = 0; index < service.UploadRoutes.Count; index++)
+                {
+                    var upload = service.UploadRoutes[index];
+                    routes.Add(new RouteConfig
+                    {
+                        RouteId = $"{service.Name}-upload-route-{index + 1}",
+                        ClusterId = clusterId,
+                        Order = GatewayUploadLimits.RouteOrder,
+                        Match = new RouteMatch { Path = $"{service.PathPrefix}{upload.Path}" },
+                        Transforms = transforms,
+                        Metadata = new Dictionary<string, string> { [GatewayUploadLimits.MaxRequestBodySizeKey] = upload.MaxRequestBodySize.ToString(CultureInfo.InvariantCulture) }
+                    });
+                }
 
                 clusters.Add(new ClusterConfig
                 {
@@ -114,7 +134,8 @@ namespace CatholicConnect.Gateway
                 string.IsNullOrWhiteSpace(label) ? name : label.Trim(),
                 GatewayDocs.NormalizePrefix(section["PathPrefix"], name),
                 origin,
-                section.GetValue<bool?>("DangerousAcceptAnyServerCertificate") ?? false);
+                section.GetValue<bool?>("DangerousAcceptAnyServerCertificate") ?? false,
+                GatewayUploadLimits.BindRoutes(section.GetSection(GatewayUploadLimits.UploadRoutesKey), name));
         }
     }
 }

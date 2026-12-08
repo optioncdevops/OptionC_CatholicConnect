@@ -38,7 +38,7 @@ export default function LaunchPage() {
     mutate(input, {
       onSuccess: ({ data }) => {
         saveCfrSession(data.cfr)
-        login(data.session.token, data.session.user)
+        login(data.session.token, data.session.user, [], data.session.menu)
         void navigate(data.requiresChoice ? SIGN_IN_PATHS.chooseAccount : SIGN_IN_PATHS.home, { replace: true })
       },
       onError: (error) => {
