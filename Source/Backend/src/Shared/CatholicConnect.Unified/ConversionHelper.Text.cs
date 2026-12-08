@@ -23,6 +23,18 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Trims tab, line feed, carriage return and space from both ends of a text: the characters a stored procedure trims with
+        /// TRIM(NCHAR(9) + NCHAR(10) + NCHAR(13) + N' ' FROM ...), so the API and SQL Server agree on what is left (string.Trim also removes other Unicode
+        /// white space, which SQL Server keeps).
+        /// </summary>
+        /// <param name="value">The text, or null.</param>
+        /// <returns>The trimmed text (empty when nothing is left), or null for null.</returns>
+        public static string? TrimSqlWhitespace(string? value)
+        {
+            return value?.Trim('\t', '\n', '\r', ' ');
+        }
+
+        /// <summary>
         /// Joins two optional parts into one line, leaving out a part that is blank.
         /// </summary>
         /// <param name="first">The first part, for example the first address line.</param>

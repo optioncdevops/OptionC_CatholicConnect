@@ -32,5 +32,16 @@ namespace CatholicConnect.Unified.Tests
         {
             Assert.Equal(expected, ConversionHelper.JoinText(first, second, separator));
         }
+
+        [Theory]
+        [InlineData("\t\r\n Why? \n", "Why?")]
+        [InlineData("a b", "a b")]
+        [InlineData(" \t ", "")]
+        [InlineData(" x ", " x ")]
+        [InlineData(null, null)]
+        public void TrimSqlWhitespace_Value_TrimsTabLineFeedCarriageReturnAndSpaceOnly(string? value, string? expected)
+        {
+            Assert.Equal(expected, ConversionHelper.TrimSqlWhitespace(value));
+        }
     }
 }
