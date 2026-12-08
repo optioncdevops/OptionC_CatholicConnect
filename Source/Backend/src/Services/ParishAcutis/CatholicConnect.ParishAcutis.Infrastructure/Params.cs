@@ -716,7 +716,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the InstitutionController procedure (ParishAcutis.usp_Institution_Get, script 738) that no other controller uses (@ActionId, @Id, @DioceseId, @IsActive and the
+        /// Parameters of the InstitutionController procedure (ParishAcutis.usp_Institution_Get, script 835) that no other controller uses (@ActionId, @Id, @DioceseId, @IsActive and the
         /// paging, search and sort parameters are in <see cref="Common"/>).
         /// </summary>
         public static class Institution

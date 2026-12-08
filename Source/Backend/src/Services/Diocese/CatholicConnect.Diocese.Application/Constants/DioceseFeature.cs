@@ -102,7 +102,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The diocese's seminaries (menu "Seminaries", script 626): Add Seminary, Edit, Activate / Deactivate, and the seminaries standing in the diocese (read only).</summary>
         Seminaries = 74,
 
-        /// <summary>The Institutions report (menu "Reports" > "General Reports" > "Institutions", Institutions phase IN4, script 735).</summary>
+        /// <summary>The Institutions report (menu "Reports" > "General Reports" > "Institutions", Institutions phase IN4, script 832).</summary>
         InstitutionReport = 75,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>

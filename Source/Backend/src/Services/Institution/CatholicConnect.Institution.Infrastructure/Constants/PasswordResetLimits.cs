@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
-    /// Limits of the forgot / set password flow of the Institution portal. They are passed to Institution.usp_PasswordReset_Manage (script 723), so each rule is written once, here.
+    /// Limits of the forgot / set password flow of the Institution portal. They are passed to Institution.usp_PasswordReset_Manage (script 820), so each rule is written once, here.
     /// The invitation tokens of the owner portals (DPCommon InstitutionInvitationLimits) use the same byte length and hash length, so both work on the same Set Password page.
     /// </summary>
     public static class PasswordResetLimits

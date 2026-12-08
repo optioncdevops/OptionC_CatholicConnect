@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Output.StaffImport
 {
     /// <summary>
-    /// One finding of Institution.usp_StaffImport_Manage (script 732).
+    /// One finding of Institution.usp_StaffImport_Manage (script 829).
     /// </summary>
     public class StaffImportFindingResult
     {

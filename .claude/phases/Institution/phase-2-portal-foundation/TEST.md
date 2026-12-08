@@ -2,7 +2,7 @@
 
 ## Scope and environment
 
-The Institution service and portal foundation (items of `PHASE.md`): the ninth service `Institution` (port 5089, gateway `/institution`), scripts 718 to 726, the Admin invitation, revoke and replace from the owner portals (DPCommon), and the `institution` app (port 5189). No database is reachable from the build session: every database, API and browser case is **Not Run** until the owner applies 619 to 726 in number order and runs the scripts named here.
+The Institution service and portal foundation (items of `PHASE.md`): the ninth service `Institution` (port 5089, gateway `/institution`), scripts 815 to 823, the Admin invitation, revoke and replace from the owner portals (DPCommon), and the `institution` app (port 5189). No database is reachable from the build session: every database, API and browser case is **Not Run** until the owner applies 619 to 823 in number order and runs the scripts named here.
 
 ## Automated tests (commands, counts)
 
@@ -14,14 +14,14 @@ The Institution service and portal foundation (items of `PHASE.md`): the ninth s
 | Shared files of `institution` against `parish` (F-15) | 208 compared, 0 differ |
 | Host started without a database (Development) | `/swagger/docs.json` = `["Institution"]`, 11 endpoints listed; anonymous `GET Menu/GetMenu` 401 |
 | Security review (security-reviewer agent) | 2 fail (medium), 5 check: fixed 1, 2 (sign-in needs a live link, flag cleared; revoke / replace Admin), 4 (equal sign-in work), 5 (10-minute choice token); 3 (forgot-password timing) and 6 (X-Forwarded-For rate-limit key: a deployment check) reported; 7 (service note) done with the notes |
-| `Source/Tests/Database/Institution/phase-2-portal-foundation/db-test-718-726-portal.sql` | Not Run (scripts not applied) |
+| `Source/Tests/Database/Institution/phase-2-portal-foundation/db-test-815-823-portal.sql` | Not Run (scripts not applied) |
 
 ## Cases
 
 | Id | Required | Area | Case | Steps | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| D1 | Yes | Database | Scripts 718 to 726 apply twice, in order, after 717 | `sqlcmd -C -I -b -i` each, twice | no error, no duplicate seed rows | | Not Run | |
-| D2 | Yes | Database | Accounts, links, menu, rights, sign-in, tokens, profile, invitation, revoke, replace, logins off on close / delete | `db-test-718-726-portal.sql` | every line PASS (49 checks), nothing left (rolled back) | | Not Run | |
+| D1 | Yes | Database | Scripts 815 to 823 apply twice, in order, after 814 | `sqlcmd -C -I -b -i` each, twice | no error, no duplicate seed rows | | Not Run | |
+| D2 | Yes | Database | Accounts, links, menu, rights, sign-in, tokens, profile, invitation, revoke, replace, logins off on close / delete | `db-test-815-823-portal.sql` | every line PASS (49 checks), nothing left (rolled back) | | Not Run | |
 | A1 | Yes | API | Create an institution with an Admin (Diocese portal): account + InstitutionUser + set-password token; an existing account gets access, no second account (IN19) | e2e (to write) / Swagger | as stated | | Not Run | |
 | A2 | Yes | API | Set Password with the token, then Sign In: one institution goes straight in; two institutions answer the choice token (10 minutes) and SelectInstitution | e2e / Swagger | as stated | | Not Run | |
 | A3 | Yes | API | Choice token refused on every call but GetInstitutions / SelectInstitution (401 "Choose Your Institution First."); another institution's id 403 | e2e | as stated | | Not Run | |

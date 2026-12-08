@@ -25,7 +25,7 @@ import type {
   StaffRecognitionQuery,
 } from '../types/StaffTracking.types'
 
-/** The grantable features of the staff tracking without a menu link (script 743): Safe Environment and Licences And Certifications. */
+/** The grantable features of the staff tracking without a menu link (script 840): Safe Environment and Licences And Certifications. */
 export const TRACKING_FEATURE = Object.freeze({ safeEnvironment: 11, credentials: 12 } as const)
 
 /** The credential kinds and their names. */

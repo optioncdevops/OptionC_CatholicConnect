@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.SafeEnvironment
 {
     /// <summary>
-    /// Data access of the Safe Environment tab of Staff Details (Institutions phase IN5): Institution.usp_SafeEnvironment_Manage (script 744). The institution and the user come
+    /// Data access of the Safe Environment tab of Staff Details (Institutions phase IN5): Institution.usp_SafeEnvironment_Manage (script 841). The institution and the user come
     /// from UserContextData.
     /// </summary>
     public interface ISafeEnvironmentRepository

@@ -3,7 +3,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.StaffAccess
     /// <summary>
     /// Dapper (SQL Server) implementation of IStaffAccessRepository for the Institution microservice (Institutions phase IN3, item IN3-6).
     /// Infrastructure Responsibility:
-    /// - Calls Institution.usp_StaffAccess_Manage (script 731) through IDapperHandler; the institution and the caller (the Admin check) come from UserContextData.
+    /// - Calls Institution.usp_StaffAccess_Manage (script 828) through IDapperHandler; the institution and the caller (the Admin check) come from UserContextData.
     /// </summary>
     public class StaffAccessRepository(IDapperHandler dapperHandler, UserContextData userContext): IStaffAccessRepository
     {

@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.InstitutionCompliance
 {
     /// <summary>
-    /// The counts of current persons by safe-environment status (dbo.fn_InstitutionSafeEnvironmentStatus, script 741): the base of a report row and of the totals.
+    /// The counts of current persons by safe-environment status (dbo.fn_InstitutionSafeEnvironmentStatus, script 838): the base of a report row and of the totals.
     /// </summary>
     public class InstitutionComplianceCountsResult
     {

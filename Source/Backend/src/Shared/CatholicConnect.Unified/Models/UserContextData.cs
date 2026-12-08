@@ -65,6 +65,11 @@ namespace CatholicConnect.Unified.Models
         public int InstitutionId { get; set; }
 
         /// <summary>
+        /// Gets or sets how a Job Portal session was opened (1 CFR launch, 2 password sign-in); 0 when the token is not a Job Portal token.
+        /// </summary>
+        public int SignInMethod { get; set; }
+
+        /// <summary>
         /// Gets or sets the seminary a Seminary Portal account has entered; 0 before a seminary is chosen, or when the token is not a Seminary Portal token.
         /// </summary>
         public int SeminaryId { get; set; }
@@ -111,6 +116,7 @@ namespace CatholicConnect.Unified.Models
                 HouseId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.HouseId)?.Value),
                 PortalRole = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.PortalRole)?.Value),
                 InstitutionId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.InstitutionId)?.Value),
+                SignInMethod = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SignInMethod)?.Value),
                 SeminaryId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminaryId)?.Value),
                 StaffId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.StaffId)?.Value),
                 SeminarianId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminarianId)?.Value),

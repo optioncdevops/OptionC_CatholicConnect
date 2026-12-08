@@ -1,7 +1,7 @@
 namespace CatholicConnect.DPCommon.Infrastructure.Constants
 {
     /// <summary>
-    /// Fixed values of the Safe Environment Compliance report of the owner portals (Institutions phase IN5, dbo.usp_InstitutionCompliance_Get, script 750): the sort whitelist
+    /// Fixed values of the Safe Environment Compliance report of the owner portals (Institutions phase IN5, dbo.usp_InstitutionCompliance_Get, script 847): the sort whitelist
     /// of the procedure and the compliance filter. The validator reads them; the frontend of the Diocese, Parish and Congregation apps mirrors them.
     /// </summary>
     public static class InstitutionComplianceLimits

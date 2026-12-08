@@ -181,6 +181,16 @@ namespace CatholicConnect.Unified.Tests.Models
         }
 
         [Fact]
+        public void FromClaims_JobPortalToken_ReadsTheSignInMethod()
+        {
+            Assert.Equal(nameof(UserContextData.SignInMethod), Constant.SessionField.SignInMethod);
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "12"), new Claim(Constant.SessionField.SignInMethod, "2")], "Bearer"));
+
+            Assert.Equal(2, UserContextData.FromClaims(principal).SignInMethod);
+            Assert.Equal(0, UserContextData.FromClaims(new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "12")], "Bearer"))).SignInMethod);
+        }
+
+        [Fact]
         public void FromClaims_NullPrincipal_HasNoCongregationScope()
         {
             var context = UserContextData.FromClaims(null);

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.ComplianceRenewal
 {
     /// <summary>
-    /// Data access of the Compliance Renewals page and dashboard card (Institutions phase IN5): Institution.usp_ComplianceRenewal_Manage (script 748). The institution comes
+    /// Data access of the Compliance Renewals page and dashboard card (Institutions phase IN5): Institution.usp_ComplianceRenewal_Manage (script 845). The institution comes
     /// from UserContextData.
     /// </summary>
     public interface IComplianceRenewalRepository
@@ -25,7 +25,7 @@ namespace CatholicConnect.Institution.Infrastructure.Interfaces.ComplianceRenewa
     }
 
     /// <summary>
-    /// Data access of the daily reminder job (Institutions phase IN5): Institution.usp_ComplianceReminder_Manage (script 749). Runs without a token, across institutions.
+    /// Data access of the daily reminder job (Institutions phase IN5): Institution.usp_ComplianceReminder_Manage (script 846). Runs without a token, across institutions.
     /// </summary>
     public interface IComplianceReminderRepository
     {

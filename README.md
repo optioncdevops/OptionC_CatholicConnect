@@ -10,7 +10,7 @@ Source/
     CatholicConnect.slnx
     src/
       Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5080)
-      Services/{ParishAcutis,Diocese,Parish,Event,Donor,Congregation,Seminary,AIAssistant,Institution}/
+      Services/{ParishAcutis,Diocese,Parish,Event,Donor,Congregation,Seminary,AIAssistant,JobPortal,Institution}/
         CatholicConnect.{S}.API            host: controller, validator, appsettings
         CatholicConnect.{S}.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
@@ -41,9 +41,10 @@ CLAUDE.md                                       working agreements and which sta
 | Report | 5088 | `/report` (in `src/Report`; no frontend app of its own, its reports are shown in `parish-acutis`) |
 | AIAssistant | 5082 | `/ai-assistant` (AI Integration module, 2026-12-07: 7 endpoints, AI Customers for Acutis staff; no frontend app of its own: its pages go into `parish-acutis`, `diocese` and `parish`) |
 | Seminary | 5089 | `/seminary` (the Seminary Portal; frontend app `seminary`, port 5189) |
-| Institution | 5090 | `/institution` (Institutions IN2; on 5089 until 2026-12-07; app `institution`, dev port 5190) |
+| JobPortal | 5090 | `/job-portal` (skeleton; frontend app `job-portal`, 5190) |
+| Institution | 5091 | `/institution` (Institutions IN2; on 5089 until 2026-12-07; app `institution`, dev port 5191) |
 
-Next free port: 5091 (5089 was planned for the Institution service, phase IN2, but the Seminary service uses it; the Institution service uses 5090 since 2026-12-07).
+Next free port: 5092 (5089 was planned for the Institution service, phase IN2, but the Seminary service uses it; JobPortal took 5090 on 2026-12-02; the Institution service uses 5091 since 2026-12-08).
 
 ## Data access
 

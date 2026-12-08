@@ -392,7 +392,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// <summary>The parish still has families or members (a delete answers this; -12 is the save outcome StateRequired).</summary>
         HasRecords = -13,
 
-        /// <summary>The parish owns or houses a live institution of the register (dbo.Institution; script 711), so it cannot be deleted.</summary>
+        /// <summary>The parish owns or houses a live institution of the register (dbo.Institution; script 808), so it cannot be deleted.</summary>
         HasInstitutions = -14,
 
         /// <summary>The parish does not exist (or is a mission parish).</summary>

@@ -129,7 +129,7 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
         /// Purpose: The Add Assignment dialog (a Provincial).
         /// Request Flow: AssignmentService.AddAssignmentAsync() -> AssignmentRepository.AddAsync() -> SQL Server.
         /// Validation Details: None; CongregationAssignmentDTOValidator ran before the action.
-        /// Business Logic: The Diocese rules; kinds 4 and 5, and kind 2 unless the institution is the congregation's own, start Pending (RC19, script 705).
+        /// Business Logic: The Diocese rules; kinds 4 and 5, and kind 2 unless the institution is the congregation's own, start Pending (RC19, script 802).
         /// Repository Interaction: Runs StoredProcedure.AssignmentManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new identifier or a CongregationAssignmentOutcome.
         /// </remarks>

@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits, the file rule and the sort columns of the Documents page (README section 5.2, Institutions phase IN3). The lengths equal dbo.InstitutionDocument (script 622)
-    /// and the parameters of Institution.usp_InstitutionDocument_Manage (script 729); the validators and the repository read them and the frontend validator mirrors them.
+    /// and the parameters of Institution.usp_InstitutionDocument_Manage (script 826); the validators and the repository read them and the frontend validator mirrors them.
     /// </summary>
     public static class InstitutionDocumentLimits
     {
@@ -39,7 +39,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 
     /// <summary>
     /// The Result of the writes of Institution.usp_InstitutionDocument_Manage (ActionIds 1 to 3; a positive insert result is the new identifier). Fixed by the procedure
-    /// (script 729).
+    /// (script 826).
     /// </summary>
     public enum InstitutionDocumentOutcome
     {

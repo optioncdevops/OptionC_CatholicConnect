@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits and formats of the sign-in forms of the Institution portal. The lengths equal the columns of dbo.UserDetails and the parameters of the
-    /// Institution procedures (scripts 722 to 724); the password rule is the rule of every portal. The frontend validator mirrors these values. They live in the
+    /// Institution procedures (scripts 819 to 821); the password rule is the rule of every portal. The frontend validator mirrors these values. They live in the
     /// Infrastructure project because the validators (API) and the parameter sizes of the repositories both use them.
     /// </summary>
     public static class AuthenticationLimits

@@ -5,7 +5,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffImport
     /// InstitutionImportService, decision IN28).
     /// Service Responsibility:
     /// - Builds the template, reads the uploaded workbook in memory, checks the shape of every row in code and the rest in the database (Institution.usp_StaffImport_Manage,
-    ///   script 732), saves the rows without an error and invites the Can Sign In rows through the shared IInstitutionInvitationService. The institution and the user are the token's.
+    ///   script 829), saves the rows without an error and invites the Can Sign In rows through the shared IInstitutionInvitationService. The institution and the user are the token's.
     /// </summary>
     public class StaffImportService(IStaffImportRepository repository, IJobRoleRepository jobRoleRepository, IInstitutionInvitationService invitationService, IExcelWorkbookService excel, UserContextData userContext, ILogger<StaffImportService> logger): IStaffImportService
     {
@@ -343,7 +343,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffImport
         /// database at the moment of saving.
         /// Business Logic: Rows with an error are skipped; the others are saved in one transaction; after the commit each Can Sign In row is invited one by one in this
         /// request (at most StaffImportLimits.MaxSignInRows per file, refused by the check above, so the loop is bounded; each invitation is its own account, token and
-        /// mail, 725 action 1, so one batch call would still send the mails one by one). A failed invitation is logged and never undoes the import; Can Sign In can be
+        /// mail, 822 action 1, so one batch call would still send the mails one by one). A failed invitation is logged and never undoes the import; Can Sign In can be
         /// switched on again from the list. A unique violation while saving (another session) answers Conflict, nothing saved.
         /// Repository Interaction: Calls IStaffImportRepository.CommitRowsAsync() and IInstitutionInvitationService.InviteStaffAsync() per Can Sign In row.
         /// Response Details: Created with "Imported Successfully." and the imported, skipped and invited counts; UnprocessableEntity with the check when no row can be saved;

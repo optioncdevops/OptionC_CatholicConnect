@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Interfaces.StaffCredential
 {
     /// <summary>
     /// Data access of the Licences And Certifications and Catechist Certification tabs of Staff Details (Institutions phase IN5): Institution.usp_StaffCredential_Manage
-    /// (script 745). The institution and the user come from UserContextData.
+    /// (script 842). The institution and the user come from UserContextData.
     /// </summary>
     public interface IStaffCredentialRepository
     {

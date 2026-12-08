@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits and formats of the Institution Profile page (decision IN22, Institutions phase IN3). Each length equals the column of dbo.Institution (script 620) and the
-    /// parameter of Institution.usp_InstitutionProfile_Manage (script 727); the validator and the repository parameter sizes read them and the frontend validator mirrors them.
+    /// parameter of Institution.usp_InstitutionProfile_Manage (script 824); the validator and the repository parameter sizes read them and the frontend validator mirrors them.
     /// </summary>
     public static class InstitutionProfileLimits
     {
@@ -63,7 +63,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of Institution.usp_InstitutionProfile_Manage ActionId 2 (update). The values are fixed by the procedure (script 727).
+    /// The Result of Institution.usp_InstitutionProfile_Manage ActionId 2 (update). The values are fixed by the procedure (script 824).
     /// </summary>
     public enum InstitutionProfileOutcome
     {
