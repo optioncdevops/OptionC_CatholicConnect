@@ -55,8 +55,8 @@ export function AddParishToVicariateModal({ vicariateId, title, onClose }: AddPa
       id="dlgAddParishToVicariate"
       open
       onClose={onClose}
-      title="Add Parish To The Vicariate"
-      description="Tick the parishes to add to this vicariate. Only parishes that have no vicariate are listed."
+      title="Add Parish To The Deanery"
+      description="Tick the parishes to add to this deanery. Only parishes that have no deanery are listed."
       size="2xl"
       footer={(
         <>
@@ -80,7 +80,7 @@ export function AddParishToVicariateModal({ vicariateId, title, onClose }: AddPa
           error={options.error ? errorMessage(options.error) : undefined}
           onRetry={() => { void options.refetch() }}
           emptyTitle="No Parishes To Add"
-          emptyDescription="Every parish of the diocese already belongs to a vicariate."
+          emptyDescription="Every parish of the diocese already belongs to a deanery."
         />
       </Stack>
     </Modal>

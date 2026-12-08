@@ -40,7 +40,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
 
         private void Sheet(params string?[][] rows)
         {
-            _excel.Content = new ExcelSheetContent { Name = "Vicariate", Rows = [Header(), .. rows] };
+            _excel.Content = new ExcelSheetContent { Name = "Deanery", Rows = [Header(), .. rows] };
         }
 
         private async Task<VicariateImportValidationResult> Validate()
@@ -60,7 +60,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var file = Assert.IsType<FileDownloadResult>(result.ResultData);
             Assert.Equal([1, 2, 3], file.Content);
-            Assert.Equal("VicariateTemplate.xlsx", file.FileName);
+            Assert.Equal("DeaneryTemplate.xlsx", file.FileName);
             Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", file.ContentType);
         }
 
@@ -69,7 +69,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
         {
             await Service().GetImportTemplateAsync();
 
-            Assert.Equal(["Vicariate", "Vicar General List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
+            Assert.Equal(["Deanery", "Vicar General List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
             Assert.Equal(VicariateImportLimits.Headings, _excel.CreatedSheets[0].Rows[0]);
             Assert.Equal(["Vicar General"], _excel.CreatedSheets[1].Rows[0]);
             Assert.Equal(["12: Mary Smith"], _excel.CreatedSheets[1].Rows[1]);
@@ -170,7 +170,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
             var result = await Service().ValidateImportAsync(Upload());
 
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal("Heading Of Column B Must Be Vicariate Name *.", result.StatusMessage);
+            Assert.Equal("Heading Of Column B Must Be Deanery Name *.", result.StatusMessage);
         }
 
         [Fact]
@@ -298,7 +298,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
             var validation = await Validate();
 
             var error = Assert.Single(validation.Errors);
-            Assert.Equal((2, "Vicariate Id", DioceseMessages.VicariateCodeRequired), (error.RowNumber, error.Column, error.Message));
+            Assert.Equal((2, "Deanery Id", DioceseMessages.VicariateCodeRequired), (error.RowNumber, error.Column, error.Message));
         }
 
         [Fact]
@@ -316,7 +316,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
 
             var error = Assert.Single((await Validate()).Errors);
 
-            Assert.Equal((3, "Vicariate Id", "Id Is Already Used In Row 2 Of This File."), (error.RowNumber, error.Column, error.Message));
+            Assert.Equal((3, "Deanery Id", "Id Is Already Used In Row 2 Of This File."), (error.RowNumber, error.Column, error.Message));
         }
 
         [Fact]
@@ -468,7 +468,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.VicariateImport
 
             Assert.Equal(4, validation.ErrorRows);
             Assert.Equal(
-                [(2, "Vicariate Id", DioceseMessages.VicariateCodeExists), (3, "Vicariate Name", DioceseMessages.VicariateNameExists), (4, "Email", DioceseMessages.VicariateEmailExists), (5, "Vicar General", DioceseMessages.VicarInvalid)],
+                [(2, "Deanery Id", DioceseMessages.VicariateCodeExists), (3, "Deanery Name", DioceseMessages.VicariateNameExists), (4, "Email", DioceseMessages.VicariateEmailExists), (5, "Vicar General", DioceseMessages.VicarInvalid)],
                 validation.Errors.Select(error => (error.RowNumber, error.Column, error.Message)).ToArray());
         }
 

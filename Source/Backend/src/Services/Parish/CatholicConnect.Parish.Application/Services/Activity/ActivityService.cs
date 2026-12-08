@@ -135,47 +135,6 @@ namespace CatholicConnect.Parish.Application.Services.Activity
             return result;
         }
 
-        /// <summary>
-        /// Returns the activities of every kind of the parish in a date range.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The month calendar of the Activities page (legacy GetActivitiesCalendarAsync, which returned every activity of the parish).
-        /// Request Flow: ActivityController.GetActivityCalendar() -> ActivityService.GetCalendarAsync() -> IActivityRepository.GetCalendarAsync().
-        /// Validation Details: ActivityCalendarQueryDTOValidator ran before the action (at most 62 days); the request must carry a user.
-        /// Business Logic: The activities of a deleted parent are left out.
-        /// Repository Interaction: Calls IActivityRepository.GetCalendarAsync().
-        /// Response Details: Success with the activities; UnAuthorized; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="query">The first and the last day.</param>
-        /// <returns>ResultArgs containing the activities.</returns>
-        public async Task<ResultArgs> GetCalendarAsync(ActivityCalendarQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            var result = new ResultArgs();
-            try
-            {
-                if (userContext.UserId <= 0)
-                {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else
-                {
-                    result.ResultData = await repository.GetCalendarAsync(query);
-                    result.StatusCode = ErrorCodes.Success;
-                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetActivitiesFailed, ActivityParentKind.Church, userContext.ParishId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
         #endregion GET Methods
 
         #region POST Methods

@@ -76,7 +76,7 @@ export default function MemberListPage() {
       { key: 'edit', id: access.canWrite ? 'menuItemEditMember' : 'menuItemViewMember', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-member', { state: { id: row.id } }) } },
       ...(access.canWrite
         ? [
-            { key: 'archive', id: 'menuItemArchiveMember', label: 'Archive', icon: <Icon as={Archive} />, onSelect: () => { setToArchive(row) } },
+            { key: 'archive', id: 'menuItemArchiveMember', label: 'Disable', icon: <Icon as={Archive} />, onSelect: () => { setToArchive(row) } },
             { key: 'delete', id: 'menuItemDeleteMember', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
@@ -114,10 +114,9 @@ export default function MemberListPage() {
       <ConfirmDialog
         id="dlgArchiveMember"
         open={toArchive !== null}
-        title="Archive Member"
-        message="Are you sure to archive this Member? They lose sign-in access."
-        confirmLabel="Archive"
-        tone="warning"
+        title="Disable Member"
+        message={toArchive ? `${toArchive.fullName} Will Be Disabled And Lose Sign-In Access.` : ''}
+        confirmLabel="Disable"
         loading={archive.isPending}
         onConfirm={confirmArchive}
         onCancel={() => { setToArchive(null) }}

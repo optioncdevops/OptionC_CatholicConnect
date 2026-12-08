@@ -6,8 +6,7 @@ import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Skeleton } from '../ui/Skeleton'
 import { addMonths, buildMonthGrid, formatIsoDate, groupByDate, longDate, monthTitle, weekdayNames, type WeekStart } from './calendarDates'
-
-export type CalendarTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
+import { CALENDAR_TONE_CLASS, type CalendarTone } from './calendarTones'
 
 export interface CalendarEvent {
   id: string | number
@@ -36,6 +35,8 @@ export interface MonthCalendarProps {
   weekStartsOn?: WeekStart
   /** Events shown in a day before "+N More" (default 2). */
   maxEventsPerDay?: number
+  /** Draws the calendar without its own card (no shadow, no white surface), a thin outline only: for a calendar inside a card of the page. */
+  embedded?: boolean
   className?: string
 }
 
@@ -46,19 +47,11 @@ const SPAN: Record<'start' | 'middle' | 'end', string> = {
   end: 'rounded-l-none -ml-1.5 w-[calc(100%+0.375rem)]',
 }
 
-const TONE: Record<CalendarTone, string> = {
-  neutral: 'bg-surface-muted text-fg-muted ring-line',
-  primary: 'bg-primary-50 text-primary-700 ring-primary-200 dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-800',
-  success: 'bg-success-50 text-success-700 ring-success-500/30 dark:bg-success-700/20 dark:text-success-400',
-  warning: 'bg-warning-50 text-warning-700 ring-warning-500/30 dark:bg-warning-700/20 dark:text-warning-400',
-  danger: 'bg-danger-50 text-danger-700 ring-danger-500/30 dark:bg-danger-700/20 dark:text-danger-400',
-}
-
 /**
  * A month grid with events. It holds no state: the page owns the shown month and the events (loaded for that month) and
  * reacts to `onMonthChange`, `onEventClick` and `onDayClick`. Dates are plain 'yyyy-MM-dd' text, never shifted by a time zone.
  */
-export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, className }: MonthCalendarProps) {
+export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, embedded = false, className }: MonthCalendarProps) {
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const grid = useMemo(() => buildMonthGrid(new Date(year, monthIndex, 1), weekStartsOn), [year, monthIndex, weekStartsOn])
@@ -69,7 +62,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
   const limit = Math.max(1, maxEventsPerDay)
 
   return (
-    <div id={id} className={cn('rounded-xl border border-line bg-surface shadow-card', className)}>
+    <div id={id} className={cn(embedded ? 'overflow-hidden rounded-lg border border-line' : 'rounded-xl border border-line bg-surface shadow-card', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
         <div className="flex items-center gap-1">
@@ -130,7 +123,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                             aria-label={`${event.title}, ${longDate(event.date)}`}
                             title={event.title}
                             onClick={() => { onEventClick?.(event) }}
-                            className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
+                            className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', CALENDAR_TONE_CLASS[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
                           >
                             {event.span && event.span !== 'start' && day.iso !== week[0]?.iso ? '\u00A0' : event.title}
                           </button>

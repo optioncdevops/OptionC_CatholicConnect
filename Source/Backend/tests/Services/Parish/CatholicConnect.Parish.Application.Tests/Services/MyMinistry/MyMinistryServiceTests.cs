@@ -270,7 +270,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MyMinistry
             Assert.All(results, result => Assert.Equal(ErrorCodes.Forbidden, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ParishMessages.MinistryNotOfficeBearer, result.StatusMessage));
             Assert.All(results, result => Assert.Null(result.ResultData));
-            Assert.Equal("Only An Office Bearer Of This Ministry Can Change It From Groups.", ParishMessages.MinistryNotOfficeBearer);
+            Assert.Equal("Only An Office Bearer Of This Ministry Can Change It From My Ministries.", ParishMessages.MinistryNotOfficeBearer);
             Assert.Equal(Enumerable.Repeat(nameof(IMyMinistryRepository.GetEditRightAsync), 8), _repository.Calls);
             Assert.Empty(_ministry.Calls);
             Assert.Empty(_logger.Entries);

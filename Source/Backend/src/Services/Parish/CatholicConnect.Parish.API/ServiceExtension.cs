@@ -60,6 +60,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMassScheduleRepository, MassScheduleRepository>();
             services.AddScoped<IMassRequestRepository, MassRequestRepository>();
             services.AddScoped<ILiturgyCalendarRepository, LiturgyCalendarRepository>();
+            services.AddScoped<IParishCalendarRepository, ParishCalendarRepository>();
             services.AddScoped<ISacramentMemberRepository, SacramentMemberRepository>();
             services.AddScoped<IWorshipSettingRepository, WorshipSettingRepository>();
             services.AddScoped<IWorshipServiceRepository, WorshipServiceRepository>();
@@ -141,6 +142,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMassScheduleService, MassScheduleService>();
             services.AddScoped<IMassRequestService, MassRequestService>();
             services.AddScoped<ILiturgyCalendarService, LiturgyCalendarService>();
+            services.AddScoped<IParishCalendarService, ParishCalendarService>();
             services.AddScoped<ISacramentMemberService, SacramentMemberService>();
             services.AddScoped<IWorshipSettingService, WorshipSettingService>();
             services.AddScoped<IWorshipServiceService, WorshipServiceService>();

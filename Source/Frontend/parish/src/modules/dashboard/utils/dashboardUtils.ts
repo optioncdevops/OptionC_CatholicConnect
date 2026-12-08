@@ -39,7 +39,7 @@ export const parishAddress = (parish: DashboardParish): string =>
 export const parishFacts = (parish: DashboardParish) => [
   { id: 'txtDashboardPatron', label: 'Patron', value: parish.patron },
   { id: 'txtDashboardDiocese', label: 'Diocese', value: parish.dioceseName },
-  { id: 'txtDashboardVicariate', label: 'Vicariate', value: parish.vicariateName ?? undefined },
+  { id: 'txtDashboardVicariate', label: 'Deanery', value: parish.vicariateName ?? undefined },
   { id: 'txtDashboardStartedOn', label: 'Start Date', value: formatDate(parish.startedOn) },
   { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: formatDate(parish.establishedOn) },
   { id: 'txtDashboardPhone', label: 'Phone', value: parish.mobile },

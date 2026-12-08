@@ -243,7 +243,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     Invoke-Sql "UPDATE dbo.Parish SET VicariateId = NULL WHERE Id = $parishId;" | Out-Null
     $r = Invoke-Api 'GET' 'ChurchProfile' 'GetVicariate' $null $adminToken
     Invoke-Sql "UPDATE dbo.Parish SET VicariateId = $vicariateId WHERE Id = $parishId;" | Out-Null
-    Add-Case 'E2-06' 'GetVicariate when the parish has no vicariate (the legacy threw)' '404 The Parish Has No Vicariate.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'The Parish Has No Vicariate.')
+    Add-Case 'E2-06' 'GetVicariate when the parish has no vicariate (the legacy threw)' '404 The Parish Has No Deanery.' "$($r.Status) $($r.Message)" ($r.Status -eq 404 -and $r.Message -eq 'The Parish Has No Deanery.')
     #endregion
 
     #region Parish profile: read
@@ -303,7 +303,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@VicariateId AS varchar(12))
     Add-Case 'E2-22' 'An inactive pastor; a member as assistant pastor' '422, 422' "$($r.Status), $($w.Status)" ($r.Status -eq 422 -and $w.Status -eq 422)
 
     $r = Invoke-Form 'PUT' 'ParishProfile' 'UpdateParishProfile' (New-ParishForm @{ vicariateId = $foreignVicariateId }) $adminToken
-    Add-Case 'E2-23' 'A vicariate of another diocese' '422 The Selected Vicariate Is Not Valid For This Diocese.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Vicariate Is Not Valid For This Diocese.')
+    Add-Case 'E2-23' 'A vicariate of another diocese' '422 The Selected Deanery Is Not Valid For This Diocese.' "$($r.Status) $($r.Message)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Deanery Is Not Valid For This Diocese.')
 
     $r = Invoke-Form 'PUT' 'ParishProfile' 'UpdateParishProfile' (New-ParishForm @{ countryId = $noStateCountryId; zipCode = 'AB1' }) $adminToken
     $w = Invoke-Form 'PUT' 'ParishProfile' 'UpdateParishProfile' (New-ParishForm @{ stateId = $null }) $adminToken

@@ -1,40 +1,29 @@
-import { parseISO } from 'date-fns'
-import { addMonths, buildMonthGrid, type CalendarEvent, type CalendarTone } from '@app/components/calendar'
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, toInputDateTime, todayIsoDate } from '@app/utilities/dateFormat'
+import { toInputDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  Activity, ActivityBaseInput, ActivityCalendarRow, ActivityFormValues, ActivityInput, ActivityKind, ActivityQuery, ActivityRouteState, ActivityUpdateInput,
+  Activity, ActivityBaseInput, ActivityFormValues, ActivityInput, ActivityKind, ActivityQuery, ActivityRouteState, ActivityUpdateInput,
 } from '../types/Activity.types'
 
-/** What a parent kind fixes: the API controller, its number in the API, the page whose right applies (P44), the words of the titles and the calendar tone. */
+/** What a parent kind fixes: the API controller, its number in the API and the page whose right applies (P44). */
 export interface ActivityParentConfig {
   controller: 'Activity' | 'CouncilActivity' | 'AssociationActivity' | 'CommunityActivity' | 'BaseCommunityActivity' | 'ProgramActivity'
   apiKind: number
   /** The menu route of the parent page: its right governs the activities (and its list is where the parent is chosen). */
   menuPath: string
-  /** The plural shown in the calendar filter ("Councils"). */
-  plural: string
-  tone: CalendarTone
 }
 
 /** The six parents (legacy activity types -1, 2, 1, 4, 5, 6; commission, institute and institution are not offered, decision P43). */
 export const ACTIVITY_PARENTS: Readonly<Record<ActivityKind, ActivityParentConfig>> = Object.freeze({
-  church: { controller: 'Activity', apiKind: 0, menuPath: '/activities', plural: 'Church Activities', tone: 'primary' },
-  association: { controller: 'AssociationActivity', apiKind: 1, menuPath: '/associations', plural: 'Associations', tone: 'success' },
-  council: { controller: 'CouncilActivity', apiKind: 2, menuPath: '/councils', plural: 'Councils', tone: 'warning' },
-  community: { controller: 'CommunityActivity', apiKind: 4, menuPath: '/communities', plural: 'Communities', tone: 'danger' },
-  baseCommunity: { controller: 'BaseCommunityActivity', apiKind: 5, menuPath: '/base-communities', plural: 'Base Communities', tone: 'neutral' },
-  program: { controller: 'ProgramActivity', apiKind: 6, menuPath: '/programs', plural: 'Programs', tone: 'primary' },
+  church: { controller: 'Activity', apiKind: 0, menuPath: '/activities' },
+  association: { controller: 'AssociationActivity', apiKind: 1, menuPath: '/associations' },
+  council: { controller: 'CouncilActivity', apiKind: 2, menuPath: '/councils' },
+  community: { controller: 'CommunityActivity', apiKind: 4, menuPath: '/communities' },
+  baseCommunity: { controller: 'BaseCommunityActivity', apiKind: 5, menuPath: '/base-communities' },
+  program: { controller: 'ProgramActivity', apiKind: 6, menuPath: '/programs' },
 })
 
 const KINDS = Object.keys(ACTIVITY_PARENTS) as ActivityKind[]
-
-/** The kind of an API parent number (`ActivityParentKind`), or `undefined` for a number the app does not know. */
-export const activityKindOf = (apiKind: number): ActivityKind | undefined => KINDS.find((kind) => ACTIVITY_PARENTS[kind].apiKind === apiKind)
-
-/** The kind filter of the calendar: every kind, or one. */
-export const ACTIVITY_KIND_OPTIONS = KINDS.map((kind) => ({ value: kind, label: ACTIVITY_PARENTS[kind].plural }))
 
 const isKind = (value: unknown): value is ActivityKind => typeof value === 'string' && (KINDS as string[]).includes(value)
 const positive = (value: unknown): number | undefined => (typeof value === 'number' ? toPositiveInt(String(value)) : undefined)
@@ -87,22 +76,6 @@ export const activityStatusTone = (status: number | null): 'success' | 'danger' 
     default: return 'neutral'
   }
 }
-
-/** The first day of the current month (the calendar's first view). */
-export const currentMonth = (): Date => addMonths(parseISO(todayIsoDate()), 0)
-
-/** The first and the last day (`yyyy-MM-dd`) the calendar grid of a month shows (the API reads at most 62 days; a grid spans at most 42). */
-export const calendarRange = (month: Date): { fromDate: string; toDate: string } => {
-  const days = buildMonthGrid(month).flat()
-  return { fromDate: days[0]?.iso ?? '', toDate: days[days.length - 1]?.iso ?? '' }
-}
-
-/** The calendar events of the activities, the parent kind as the tone and the parent in the title. */
-export const toCalendarEvents = (rows: ActivityCalendarRow[]): CalendarEvent[] =>
-  rows.map((row) => {
-    const kind = activityKindOf(row.parentKind)
-    return { id: row.id, date: isoDatePart(row.startsAt), title: kind === 'church' ? row.title : `${row.title} (${row.parentName})`, tone: kind ? ACTIVITY_PARENTS[kind].tone : 'neutral' }
-  })
 
 /** A new form: nothing typed, no status ("Yet To Start"). */
 export const emptyActivity = (): ActivityFormValues => ({

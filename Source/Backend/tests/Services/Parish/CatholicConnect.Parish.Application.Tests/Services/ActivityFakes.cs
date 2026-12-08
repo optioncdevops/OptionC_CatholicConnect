@@ -14,9 +14,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the lists answered by GetOptionsAsync (a live parent by default).</summary>
         public ActivityOptionsResult Options { get; set; } = new() { Parent = new ActivityParentResult { Name = "St. Mary", IsActive = true } };
 
-        /// <summary>Gets or sets the activities answered by GetCalendarAsync.</summary>
-        public List<ActivityCalendarResult> Calendar { get; set; } = [];
-
         /// <summary>Gets or sets the outcome answered by the add, update and delete methods.</summary>
         public ActivitySaveResult Outcome { get; set; } = new() { Result = 1 };
 
@@ -60,15 +57,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Record(nameof(GetOptionsAsync), kind, parentId);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Options);
-        }
-
-        /// <summary>Records the range and returns the configured activities.</summary>
-        /// <param name="query">The range.</param>
-        /// <returns>The configured activities.</returns>
-        public Task<List<ActivityCalendarResult>> GetCalendarAsync(ActivityCalendarQueryDTO query)
-        {
-            Record(nameof(GetCalendarAsync), null, query);
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Calendar);
         }
 
         /// <summary>Records the form and returns the configured outcome.</summary>

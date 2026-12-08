@@ -7,7 +7,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
 
-const PAGE_TITLE = 'Vicariate'
+const PAGE_TITLE = 'Deanery'
 
 /**
  * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the counts of
@@ -26,7 +26,7 @@ export default function VicariatePage() {
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <SectionPanel>
-          <Section id="secVicariateNone" title="Vicariate Information" description="The vicariate this parish belongs to" icon={<Icon as={Map} size="lg" />}>
+          <Section id="secVicariateNone" title="Deanery Information" description="The deanery this parish belongs to" icon={<Icon as={Map} size="lg" />}>
             <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
           </Section>
         </SectionPanel>
@@ -41,14 +41,14 @@ export default function VicariatePage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SectionPanel>
-        <Section id="secVicariateGlance" title="Vicariate At A Glance" description="The parishes grouped in this vicariate" icon={<Icon as={Map} size="lg" />}>
+        <Section id="secVicariateGlance" title="Deanery At A Glance" description="The parishes grouped in this deanery" icon={<Icon as={Map} size="lg" />}>
           <Grid cols={2}>
-            <KpiCard label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} tone="primary" icon={<Icon as={Church} size="lg" />} actions={<Text tone="muted" size="sm">Parishes in the vicariate</Text>} />
-            <KpiCard label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" icon={<Icon as={House} size="lg" />} actions={<Text tone="muted" size="sm">Missions served by parishes</Text>} />
+            <FigureTile label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} hint="Parishes in the deanery" icon={<Icon as={Church} size="md" />} />
+            <FigureTile label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" hint="Missions served by parishes" icon={<Icon as={House} size="md" />} />
           </Grid>
         </Section>
 
-        <Section id="secVicariateInformation" title="Vicariate Information" description="Name, vicar and key dates" icon={<Icon as={Map} size="lg" />}>
+        <Section id="secVicariateInformation" title="Deanery Information" description="Name, vicar and key dates" icon={<Icon as={Map} size="lg" />}>
           <TertiaryCard>
             <Grid cols={3}>
               <Fact id="txtVicariateName" label="Name" value={data.name} />
@@ -62,7 +62,7 @@ export default function VicariatePage() {
           </TertiaryCard>
         </Section>
 
-        <Section id="secVicariateContact" title="Contact Details" description="How to reach the vicariate" icon={<Icon as={MapPin} size="lg" />}>
+        <Section id="secVicariateContact" title="Contact Details" description="How to reach the deanery" icon={<Icon as={MapPin} size="lg" />}>
           <TertiaryCard>
             <Grid cols={3}>
               <Fact id="txtVicariateMobile" label="Mobile Number" value={data.mobile} />
