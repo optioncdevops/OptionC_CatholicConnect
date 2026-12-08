@@ -11,5 +11,8 @@ namespace CatholicConnect.Gateway
 
         /// <summary>A Gateway:Services entry has no UpstreamOrigin; {0} is the service key.</summary>
         public const string ServiceMissingUpstreamOrigin = "Gateway service '{0}' is missing UpstreamOrigin.";
+
+        /// <summary>An UploadRoutes entry of a Gateway:Services entry has no Path or no MaxRequestBodySize above zero; {0} is the service key.</summary>
+        public const string UploadRouteInvalid = "Gateway service '{0}' has an UploadRoutes entry without a Path or without a MaxRequestBodySize above zero.";
     }
 }

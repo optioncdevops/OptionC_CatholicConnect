@@ -1,8 +1,8 @@
 namespace CatholicConnect.Gateway.Tests
 {
     /// <summary>
-    /// Tests of the committed gateway settings files (appsettings.{Development,Pilot,Staging,Live}.json of the gateway project): every environment routes the eight services,
-    /// the Congregation service (Religious Congregations RC10) is reached at /congregation on port 5087 and the Report service at /report on port 5088.
+    /// Tests of the committed gateway settings files (appsettings.{Development,Pilot,Staging,Live}.json of the gateway project): every environment routes the nine services,
+    /// the Congregation service (Religious Congregations RC10) is reached at /congregation on port 5087, the Report service at /report on port 5088 and the Job Portal service at /job-portal on port 5090.
     /// </summary>
     public class GatewaySettingsFilesTests
     {
@@ -26,11 +26,11 @@ namespace CatholicConnect.Gateway.Tests
 
         [Theory]
         [MemberData(nameof(Environments))]
-        public void EveryEnvironment_RoutesTheNineServices(string environment)
+        public void EveryEnvironment_RoutesTheTenServices(string environment)
         {
             var services = GatewayServiceCatalog.Load(Load(environment));
 
-            Assert.Equal(["ai-assistant", "congregation", "diocese", "donor", "event", "parish", "parish-acutis", "report", "seminary"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
+            Assert.Equal(["ai-assistant", "congregation", "diocese", "donor", "event", "job-portal", "parish", "parish-acutis", "report", "seminary"], services.Select(service => service.Name).Order(StringComparer.Ordinal));
         }
 
         /// <summary>The AI Assistant service is reached at /ai-assistant on port 5082 in every environment.</summary>
@@ -57,6 +57,31 @@ namespace CatholicConnect.Gateway.Tests
             Assert.Equal("/report", report.PathPrefix);
             Assert.Equal("Report", report.Label);
             Assert.EndsWith("://localhost:5088", report.UpstreamOrigin, StringComparison.Ordinal);
+        }
+
+        /// <summary>The Job Portal service is reached at /job-portal on port 5090 in every environment.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RoutesJobPortalToPort5090(string environment)
+        {
+            var jobPortal = Assert.Single(GatewayServiceCatalog.Load(Load(environment)), service => service.Name == "job-portal");
+
+            Assert.Equal("/job-portal", jobPortal.PathPrefix);
+            Assert.Equal("Job Portal", jobPortal.Label);
+            Assert.EndsWith("://localhost:5090", jobPortal.UpstreamOrigin, StringComparison.Ordinal);
+        }
+
+        /// <summary>The Job Portal Apply action (multipart, up to 50 MB) has its own upload route in every environment; nothing else is raised.</summary>
+        /// <param name="environment">The environment whose settings file is loaded.</param>
+        [Theory]
+        [MemberData(nameof(Environments))]
+        public void EveryEnvironment_RaisesTheBodyLimitOnlyForJobPortalApply(string environment)
+        {
+            var services = GatewayServiceCatalog.Load(Load(environment));
+
+            var upload = Assert.Single(services.SelectMany(service => service.UploadRoutes.Select(route => (service.Name, route.Path, route.MaxRequestBodySize))));
+            Assert.Equal(("job-portal", "/api/v1/Application/Apply", 50L * 1024 * 1024), upload);
         }
 
         [Theory]

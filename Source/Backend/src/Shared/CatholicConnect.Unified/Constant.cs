@@ -108,6 +108,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string JobPortal = "JobPortal";
             public const string AIAssistant = "AIAssistant";
             public const string Seminary = "Seminary";
         }
@@ -125,6 +126,7 @@ namespace CatholicConnect.Unified
             public const string Donor = "Donor";
             public const string Congregation = "Congregation";
             public const string Report = "Report";
+            public const string JobPortal = "JobPortal";
             public const string AIAssistant = "AIAssistant";
             public const string Seminary = "Seminary";
         }
@@ -188,6 +190,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the role of a portal account: Congregation portal 1 Provincial, 2 Local Superior; Seminary Portal 1 Staff, 2 Seminarian. Only the Congregation and Seminary services write it, each in its own tokens.</summary>
             public const string PortalRole = "PortalRole";
+
+            /// <summary>Claim holding how a Job Portal session was opened (1 CFR launch, 2 password sign-in); a password session reaches only its own account. Only the JobPortal service writes it.</summary>
+            public const string SignInMethod = "SignInMethod";
 
             /// <summary>Claim holding the seminary a Seminary Portal account has entered (0 before the person chose one). Only the Seminary service writes it, in its own tokens (audience {Audience}.Seminary); in those tokens UserId is a Seminary.UserAccount id, not a dbo.UserDetails id.</summary>
             public const string SeminaryId = "SeminaryId";
