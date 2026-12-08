@@ -1777,6 +1777,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the current pastors of the parish (ParishProfileController).</summary>
             public const string GetPastors = nameof(GetPastors);
 
+            /// <summary>Returns one page of the pastor history of the parish (ParishProfileController).</summary>
+            public const string GetPastorHistory = nameof(GetPastorHistory);
+
             /// <summary>Saves the parish profile (ParishProfileController).</summary>
             public const string UpdateParishProfile = nameof(UpdateParishProfile);
 
@@ -2389,9 +2392,6 @@ namespace CatholicConnect.Unified
             /// <summary>Reads the parent and the Headed By choices of the activity form.</summary>
             public const string GetActivityOptions = nameof(GetActivityOptions);
 
-            /// <summary>Lists the activities of every kind of a date range (the calendar).</summary>
-            public const string GetActivityCalendar = nameof(GetActivityCalendar);
-
             /// <summary>Adds an activity.</summary>
             public const string SaveActivity = nameof(SaveActivity);
 
@@ -2577,6 +2577,24 @@ namespace CatholicConnect.Unified
 
             /// <summary>Lists the liturgy readings of a date range.</summary>
             public const string GetLiturgyCalendar = nameof(GetLiturgyCalendar);
+
+            /// <summary>Lists every entry of the Parish Calendar in a date range.</summary>
+            public const string GetParishCalendar = nameof(GetParishCalendar);
+
+            /// <summary>Reads the active categories of the Parish Calendar.</summary>
+            public const string GetParishCalendarOptions = nameof(GetParishCalendarOptions);
+
+            /// <summary>Reads one item of the Parish Calendar.</summary>
+            public const string GetCalendarItem = nameof(GetCalendarItem);
+
+            /// <summary>Adds an item to the Parish Calendar.</summary>
+            public const string SaveCalendarItem = nameof(SaveCalendarItem);
+
+            /// <summary>Updates an item of the Parish Calendar.</summary>
+            public const string UpdateCalendarItem = nameof(UpdateCalendarItem);
+
+            /// <summary>Deletes an item of the Parish Calendar.</summary>
+            public const string DeleteCalendarItem = nameof(DeleteCalendarItem);
 
             /// <summary>Lists one page of the worship services.</summary>
             public const string GetWorshipServices = nameof(GetWorshipServices);

@@ -84,7 +84,7 @@ export const parishPastorName = (parish: VicariateParishOption): string => joinF
 export const VICARIATE_IMPORT_STEPS = Object.freeze(['Download Template', 'Upload Data', 'Validate Data', 'Save Data'] as const)
 
 /** The name the downloaded import template is saved under. */
-export const VICARIATE_IMPORT_TEMPLATE_FILE_NAME = 'VicariateTemplate.xlsx'
+export const VICARIATE_IMPORT_TEMPLATE_FILE_NAME = 'DeaneryTemplate.xlsx'
 
 /** The validation result a refused import answer carries (a 422 holds the same shape as the validation in its `resultData`), or `undefined` when the failure holds none. */
 export const importResultFromError = (error: unknown): VicariateImportResult | undefined => {

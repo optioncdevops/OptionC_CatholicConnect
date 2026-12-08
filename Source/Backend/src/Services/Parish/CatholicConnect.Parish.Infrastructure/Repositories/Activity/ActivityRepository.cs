@@ -102,29 +102,6 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Activity
             return options;
         }
 
-        /// <summary>
-        /// Reads the activities of every kind of the signed-in user's parish in a date range.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the month calendar of the Activities page.
-        /// Request Flow: IActivityService.GetCalendarAsync() -> IActivityRepository.GetCalendarAsync() -> SQL Server.
-        /// Validation Details: None; ActivityCalendarQueryDTOValidator limited the span.
-        /// Business Logic: The activities of a deleted parent are left out by the procedure.
-        /// Repository Interaction: Runs StoredProcedure.ActivityManage with ActionId DefaultNumber.Seven (calendar) through IDapperHandler.QueryAsync.
-        /// Response Details: The activities by start.
-        /// </remarks>
-        /// <param name="query">The first and the last day.</param>
-        /// <returns>The activities.</returns>
-        public async Task<List<ActivityCalendarResult>> GetCalendarAsync(ActivityCalendarQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            var parameters = Scope(DefaultNumber.Seven, ActivityParentKind.Church);
-            parameters.Add(Params.Activity.FromDate, query.FromDate, DbType.Date);
-            parameters.Add(Params.Activity.ToDate, query.ToDate, DbType.Date);
-            var activities = await dapperHandler.QueryAsync<ActivityCalendarResult>(StoredProcedure.ActivityManage, parameters, CommandType.StoredProcedure);
-            return [.. activities];
-        }
-
         #endregion GET Methods
 
         #region POST Methods

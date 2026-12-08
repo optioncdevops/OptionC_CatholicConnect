@@ -314,7 +314,7 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         public const string DioceseNameExists = "A Diocese With This Name Already Exists.";
 
         /// <summary>A diocese with parishes, vicariates or other users cannot be deleted.</summary>
-        public const string DioceseInUse = "This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.";
+        public const string DioceseInUse = "This Diocese Cannot Be Deleted Because It Still Has Parishes, Deaneries, Mission Parishes Or Users.";
 
         /// <summary>Validation: the parish code is missing.</summary>
         public const string ParishCodeRequired = "Parish Code Is Required.";

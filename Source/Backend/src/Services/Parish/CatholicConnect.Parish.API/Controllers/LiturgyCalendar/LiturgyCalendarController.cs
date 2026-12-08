@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.API.Controllers.LiturgyCalendar
     /// - ILiturgyCalendarService returns ResultArgs.
     /// </summary>
     [Authorize]
-    [FeatureAccess(ParishFeature.LiturgyCalendar)]
+    [FeatureAccess(ParishFeature.ParishCalendar)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Parish)]
     [SwaggerTag(ParishSwaggerOperationDocs.LiturgyCalendar.ControllerDescription)]
     public class LiturgyCalendarController(ILiturgyCalendarService service): BaseController

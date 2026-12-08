@@ -79,13 +79,13 @@ export default function GeneralSettingPage() {
       <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionPrefixSettings" title="Prefix Settings">
           <Alert tone="info" title="Id Format">
-            Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a vicariate, parish, cluster or staff member is created. Choose Enter Manually to type every id yourself.
+            Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a deanery, parish, cluster or staff member is created. Choose Enter Manually to type every id yourself.
           </Alert>
           <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
           <Show when={automatic}>
             <FormRequiredNote id="txtRequiredNote" />
             <FormGrid cols={2}>
-              <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Vicariate Id Prefix" required placeholder="Enter vicariate id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+              <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Deanery Id Prefix" required placeholder="Enter deanery id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
               <FormTextField id="txtParishPrefix" control={control} name="parishPrefix" label="Parish Id Prefix" required placeholder="Enter parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
               <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Cluster Id Prefix" required placeholder="Enter cluster id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
               <FormTextField id="txtStaffPrefix" control={control} name="staffPrefix" label="Staff Id Prefix" required placeholder="Enter staff id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />

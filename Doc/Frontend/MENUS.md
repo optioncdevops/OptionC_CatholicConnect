@@ -30,6 +30,8 @@
 
 > **Seminaries added to the Acutis portal (2026-12-01, owner decision "Add + oversight"; scripts `636_Seminary_AcutisSeminary_Manage.sql` and `637_ParishAcutis_ModuleFeature_Seminaries.sql`, applied 2026-12-01).** `ParishAcutis.ModuleFeature` 18 "Seminaries" (`/seminaries`, a top item of Administration, icon `GraduationCap`), Read/Write for role 1 Acutis Admin: every seminary of every owner, Add, Edit, Activate / Deactivate, Transfer Ownership (section 5).
 
+> **Parish Calendar replaces the Liturgy Calendar (2026-12-07, owner request; script `Source/Database/2.Script/753_Parish_ParishCalendar.sql`, applied to the development database).** `Parish.ModuleFeature` 58 "Liturgy Calendar" `/liturgy-calendar` becomes "Parish Calendar" `/parish-calendar` (id and rights unchanged; re-running 054 or 148 restores the old title, so 753 runs again after them). The page (`parish/src/modules/worship-and-scheduling/parish-calendar`) shows the parish's own calendar items (Add Item) together with its activities, meetings, worship services, rehearsals, mass schedule and the Acutis readings, colour coded by category, as a Month View or a List View with category filter chips (card 58 in Appendix B). The Acutis portal's own Liturgy Calendar (feature 9) is unchanged. 2026-12-08 (owner requests): Add Item offers only the categories the Activities page does not fill (script `754_Parish_ParishCalendar_ActivityCategories.sql`, applied to the development database), and the Activities page (98) has no calendar of its own any more: every activity is shown here.
+
 ## Contents
 
 1. [Summary](#1-summary)
@@ -137,7 +139,7 @@ SETTINGS
 | 5 | Administration | Communication | Announcements | `/announcements` | Developed | Post To, Announcement Title, Date From, Date To |
 | 6 | Administration | Communication | Bishop's Message | `/bishop-message` | Developed | - |
 | 8 | Church Profile | Diocese |  | `/diocese` | Developed | - |
-| 9 | Church Profile | Vicariate |  | `/vicariates` | Developed | Id, Name, Vicar General, Establishment Date, Email |
+| 9 | Church Profile | Deanery (was Vicariate, 2026-12-07) |  | `/vicariates` | Developed | Id, Name, Vicar General, Establishment Date, Email |
 | 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Parish Priest, Address, City, State, Zip Code, Mobile Number |
 | 11 | Church Profile | Mission Parish |  | `/mission-parishes` | Developed | Id, Name, Parish, Patron, Establishment Date, Mobile Number |
 | 12 | Church Profile | Institutes |  | `/institutes` | Developed | Institute Id, Institute Name, Manage By, Status |
@@ -172,7 +174,7 @@ SETTINGS
 
 App `Source/Frontend/parish`, API `/parish`, table `Parish.ModuleFeature`. Each page is described in detail in Appendices B and C.
 
-**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Vicariate, Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar, Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications; every right stays editable on User Rights.
+**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Vicariate, Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar (58, "Parish Calendar" since 2026-12-07), Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications; every right stays editable on User Rights.
 
 ```
 Dashboard
@@ -187,7 +189,7 @@ PARISH                              (30, header, was Parish Profile)
   Ministries (39, now a group) > Council, Associations, Communities, Groups, Base Community,
                                  Programs, Activities
 WORSHIP & SCHEDULING
-  Mass Schedule, Liturgy Calendar, Worship Services, Song Library,
+  Mass Schedule, Liturgy Calendar (58, Parish Calendar since 2026-12-07), Worship Services, Song Library,
   Mass Requests (62, back, /mass-requests), Daily Reading, Templates, Teams And Roles,
   Worship Settings (89, was Settings)
 ADMINISTRATION
@@ -245,7 +247,7 @@ REPORTS
 | 36 | Administration | People | Religious Men | `/religious-men` | Developed | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
 | 37 | Administration | People | Religious Women | `/religious-women` | Developed | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
 | 7 | Administration | People | Staff | `/staff` | Developed | Id, Name, Mobile Number, Email, Primary Role, Created Date, Status |
-| 86 | Administration | People | Archive Users | `/archived-members` | Developed | Members tab: Id, Name, Family Id, Family Name, Role, Date Of Birth, Mobile Number, Archived At. Staff tab: Id, Name, Role, Mobile Number, Archived At |
+| 86 | Administration | People | Disabled Users (was Archive Users, 2026-12-07) | `/archived-members` | Developed | Members tab: Id, Name, Family Id, Family Name, Role, Date Of Birth, Mobile Number, Archived At. Staff tab: Id, Name, Role, Mobile Number, Archived At |
 | 9 | Administration | Sacramental Register | Baptism | `/baptism` | Developed | Baptism Id, Family Name, Member, Date Of Baptism, Baptism Name, God Parents, Minister |
 | 10 | Administration | Sacramental Register | Holy Eucharist | `/eucharist` | Developed | Eucharist Id, Family Name, Member, Date Of Holy Eucharist, Date Of Reconciliation, Minister |
 | 11 | Administration | Sacramental Register | Confirmation | `/confirmation` | Developed | Confirmation Id, Family Name, Member, Date Of Confirmation, Confirmation Name, Sponsor, Minister |
@@ -261,7 +263,7 @@ REPORTS
 | 109 | Administration | Communication | Blogs | `/blogs` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
 | 110 | Administration | Communication | Forums | `/forums` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
 | 31 | Parish Profile | Diocese |  | `/diocese` | Developed | none. Stat cards: Parishes, Mission Parishes, Vicariates. Diocese Information: Name, Id, Motto, Bishop, Bishop Email, Start Date, Establishment Date. Contact Details: Address, Email, Mobile Number, Phone, Fax, Website. History |
-| 32 | Parish Profile | Vicariate |  | `/vicariate` | Developed | none. Stat cards: Parishes, Mission Parishes. Vicariate Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
+| 32 | Parish Profile | Deanery (was Vicariate, 2026-12-07) |  | `/vicariate` | Developed | none. Stat cards: Parishes, Mission Parishes. Vicariate Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
 | 33 | Parish Profile | Parish |  | `/parish` | Developed | none. Parish Information: Patron, Diocese, Vicariate, Parish Priest, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Parish Priest And Clergy. Mission Parishes. History. Notes |
 | 34 | Parish Profile | Mission Parishes |  | `/mission-parishes` | Developed | Id, Mission Parish, Patron, Establishment Date, City, Mobile Number |
 | 101 | Parish Profile | Our Pastors |  | `/our-pastors` | Developed | Name, Role, Email |
@@ -271,12 +273,12 @@ REPORTS
 | 40 | Ministries | Council |  | `/councils` | Developed | Council Name, Establishment Date, Director, Active Members, Status |
 | 42 | Ministries | Associations |  | `/associations` | Developed | Association Name, Establishment Date, Director, Active Members, Status |
 | 43 | Ministries | Communities |  | `/communities` | Developed | Community Name, Establishment Date, Director, Active Members, Status |
-| 102 | Ministries | Groups |  | `/ministry-groups` | Developed | Cards (no grid): ministry name, kind, my roles, status, Members / Activities / Meetings counts; detail tables Members, Activities, Minutes Of Meeting |
+| 102 | Ministries | My Ministries (was Groups, 2026-12-07) |  | `/ministry-groups` | Developed | Cards (no grid): ministry name, kind, my roles, status, Members / Activities / Meetings counts; detail tables Members, Activities, Minutes Of Meeting |
 | 44 | Ministries | Base Community |  | `/base-communities` | Developed | Community Name, Area Covered, President Name, Date Established, Families, Status |
 | 106 | Ministries | Programs |  | `/programs` | Developed | Name, Establishment Date, Vision, Mission, Status |
-| 98 | Ministries | Activities |  | `/activities` | Developed | Church Activities: Title, Date And Start Time, Headed By, Status |
+| 98 | Ministries | Activities |  | `/activities` | Developed | Church Activities: Title, Date And Start Time, Headed By, Status (no calendar since 2026-12-08: the activities are on 58 Parish Calendar) |
 | 57 | Worship & Scheduling | Mass Schedule |  | `/mass-schedule` | Developed | Church list: Church, City, Kind, Schedules. Schedule grid: Type, Days Or Date, Description, Time, Place, Language, Note. Places: Place Name, In Use |
-| 58 | Worship & Scheduling | Liturgy Calendar |  | `/liturgy-calendar` | Developed | Calendar events (max 2 per day); dialog lines: Day Of Special, First Reading, Psalms, Second Reading, Alleluia, Gospel, Notes |
+| 58 | Worship & Scheduling | Parish Calendar (was Liturgy Calendar `/liturgy-calendar`, 2026-12-07) |  | `/parish-calendar` | Developed | Month View: entries colour coded by category (max 3 per day); List View: the month by day; category filter chips with counts; item dialog (Edit, Delete for own items; reading texts for a reading) |
 | 92 | Worship & Scheduling | Planning And Setup | Worship Services | `/worship-services` | Developed | Service Title, Date Of Service, Time, Place, Template |
 | 93 | Worship & Scheduling | Planning And Setup | Templates | `/worship-templates` | Developed | Template Name, Date Of Service, Created At |
 | 89 | Worship & Scheduling | Planning And Setup | Settings | `/worship-settings` | Developed | n/a |
@@ -405,7 +407,7 @@ The three portals show the same kinds of data, under different names and routes.
 | Programs | Programs `/programs` | Programs `/programs` | - | |
 | Announcements | Communication > Announcements | Communication > Announcements | - | same columns |
 | Leader's message | Bishop's Message `/bishop-message` | Pastor Message `/pastor-message` | - | one-field pages |
-| Calendar and readings | Diocese Calendar (Coming Soon) | Liturgy Calendar (read only) and Daily Reading | Settings > Liturgy Calendar (maintained here) | three reading displays to reconcile |
+| Calendar and readings | Diocese Calendar (Coming Soon) | Liturgy Calendar (read only; since 2026-12-07 the Parish Calendar, which shows the readings among the parish's own entries) and Daily Reading | Settings > Liturgy Calendar (maintained here) | three reading displays to reconcile |
 | Sacramental reports | 6 reports (Coming Soon) | 5 reports (developed) | - | Parish has no Anointing report |
 | Custom reports | General Reports > Custom Report `/reports/custom` | General Reports > Custom Reports `/custom-reports`, plus a group "Custom Report" with two fixed reports | - | |
 | User rights | Administration > User Rights | Administration > User Rights | Settings > User Rights (edits all three portals) | the same right can be changed from two places; decided 2026-11-18: Acutis only (8.5) |
@@ -497,9 +499,9 @@ Approved by the owner on 2026-11-18, with User Rights removed from the Diocese a
 | | Institutions | gains an Institute type, or an institute select from the diocese list | 100, 38 |
 | Ministries | Ministries | tabs Councils, Associations, Communities, Base Communities, My Ministries | 40, 42, 43, 44, 102 |
 | | Programs | unchanged | 106 |
-| | Activities | calendar and list; the per-ministry activity pages become a filter | 98 |
+| | Activities | calendar and list; the per-ministry activity pages become a filter (2026-12-08, owner request: the calendar was removed from the Activities page; every activity is on 58 Parish Calendar, so the page is the list only) | 98 |
 | Worship | Mass Schedule | unchanged | 57 |
-| | Readings | tabs Liturgy Calendar (from Acutis), Parish Readings | 58, 63 |
+| | Readings | tabs Liturgy Calendar (from Acutis), Parish Readings (58 is the Parish Calendar since 2026-12-07) | 58, 63 |
 | | Worship Planner | tabs Services, Templates, Teams And Roles, Settings | 92, 93, 60, 89 |
 | | Song Library | unchanged | 61 |
 | Reports | People Reports | report picker: Member List, Member Directory, Birthdays, Member Notes, Mailing Labels, Family Statistics, Parish Member | 74, 76, 72, 77, 71, 73, 96 |
@@ -569,7 +571,7 @@ The Acutis menu is already short. The real simplification there is outside the m
 | 4 | Who edits the diocese and parish records | **Both**: the Acutis portal and the Diocese portal keep editing them | No field becomes read only. The same record has two editors, so both portals must apply the same field rules on the server, and a save must not silently overwrite a newer change from the other portal (show "Last Updated By / At" on both forms) |
 | 5 | Where user rights are edited | **Acutis only**, for all three portals | See the follow-ups below |
 | 6 | Diocese Calendar (D4) and Alerts (P55) | Open; hidden until decided (part of the approved menus) | |
-| 7 | Readings: one source (Acutis Liturgy Calendar vs Parish Daily Reading) | Open | The approved Parish menu shows both as tabs of one Readings page |
+| 7 | Readings: one source (Acutis Liturgy Calendar vs Parish Daily Reading) | Open | The approved Parish menu shows both as tabs of one Readings page. Since 2026-12-07 Parish feature 58 is the Parish Calendar, which shows the Acutis readings as Liturgical Celebrations; Daily Reading 63 is unchanged |
 
 **Follow-ups of decision 5 (rights only in Acutis).** The Acutis User Rights page already edits the Diocese portal per diocese and the Parish portal per parish (Portal, Diocese, Parish and Role selectors; `ParishAcutis.usp_UserRight_Manage`, script 068). Before the Diocese and Parish User Rights pages are removed:
 
@@ -1724,15 +1726,15 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 |---|---|
 | Route | `/activities` |
 | Status | Developed |
-| Page type | Tabs: Calendar (month calendar) + Church Activities (list + Add/Edit form) |
+| Page type | List (Church Activities + Add/Edit form); the Calendar tab was removed on 2026-12-08 (owner request "Remove the calendar view from the activities page"): every activity is shown on 58 Parish Calendar |
 | Main columns | Church Activities: Title, Date And Start Time, Headed By, Status |
-| Search and filters | Calendar: Category select (All, Church Activities, Associations, Councils, Communities, Base Communities, Programs). List: Search by title |
-| Actions | Add Activity, CSV export; row Edit (View), Delete; calendar event opens `/edit-activity` |
+| Search and filters | Search by title (the Category select of the removed calendar is now the category chips of 58 Parish Calendar) |
+| Actions | Add Activity, CSV export; row Edit (View), Delete |
 | Form (main fields) | Title, Date And Start Time, Status (Planned / Pending / Completed / Postponed / Cancelled), Headed By (ministries of the parish, one row each), Sponsored By, Expenses, Participants Men / Women / Children, Scope Or Objective, Results Achieved |
 | Sub-pages | `/add-activity`, `/edit-activity`, `/parent-activities` (the same table for one council/association/community/base community/program) |
-| API | `Activity/GetActivities, GetActivity, GetActivityCalendar, GetActivityOptions, SaveActivity, UpdateActivity, DeleteActivity` (church); the same actions on `CouncilActivity`, `AssociationActivity`, `CommunityActivity`, `BaseCommunityActivity`, `ProgramActivity` |
+| API | `Activity/GetActivities, GetActivity, GetActivityOptions, SaveActivity, UpdateActivity, DeleteActivity` (church); the same actions on `CouncilActivity`, `AssociationActivity`, `CommunityActivity`, `BaseCommunityActivity`, `ProgramActivity` |
 | Legacy | `parish-activities` (calendar and grid), `add-parish-activities/:activityType/:ministryId/:activitiesId` and the Activities tab of each ministry form; MAPPING 7.9 |
-| Notes | Right of the parent page (P44): 98 for church activities and calendar, 40/42/43/44/106 for parent activities. P43: no Ministry Type/Ministry selects; commission/institute/institution kinds not offered |
+| Notes | Right of the parent page (P44): 98 for church activities, 40/42/43/44/106 for parent activities. P43: no Ministry Type/Ministry selects; commission/institute/institution kinds not offered |
 
 ### Worship & Scheduling
 
@@ -1751,20 +1753,20 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Legacy | `mass-schedule`, `view-mass-schedule/:parishId`, `add-mass-schedule-details/:parishId`; MAPPING 8.1 |
 | Notes | Churches = the parish and its mission parishes. Legacy controller was anonymous; now authorized |
 
-#### 58. Worship & Scheduling > Liturgy Calendar
+#### 58. Worship & Scheduling > Parish Calendar (was Liturgy Calendar until 2026-12-07)
 | Item | Detail |
 |---|---|
-| Route | `/liturgy-calendar` |
-| Status | Developed |
-| Page type | Calendar (month, read only) + reading dialog |
-| Main columns | Calendar events (max 2 per day); dialog lines: Day Of Special, First Reading, Psalms, Second Reading, Alleluia, Gospel, Notes |
-| Search and filters | Month navigation only (range at most 62 days) |
-| Actions | Click a reading -> dialog; Cancel/close |
-| Form (main fields) | None (read only) |
-| Sub-pages | None |
-| API | `LiturgyCalendar/GetLiturgyCalendar` (`Parish.usp_LiturgyCalendar_Get`) |
+| Route | `/parish-calendar` (was `/liturgy-calendar`; script 753) |
+| Status | Developed (2026-12-07) |
+| Page type | Calendar (Month View / List View) + day dialog + entry dialog |
+| Main columns | Month View: entries colour coded by category (max 3 per day, "+N More"); List View: the month grouped by day (time, title, second line, category). Entries: the parish's own calendar items, activities, meetings, worship services, rehearsals, mass schedule (parish and mission parishes), liturgy readings (from Acutis) |
+| Search and filters | Month navigation (Previous / Today / Next; the grid range, at most 62 days); category filter chips with colour dot and count, and All |
+| Actions | Add Item (Read/Write); a day -> the day's entries and Add Item for that day; an entry -> details: Edit and Delete (confirm) for an own item (Read/Write), the page where another entry is changed, the texts of a reading |
+| Form (main fields) | Title, Category (since 2026-12-08 without the six activity categories Parish Activities, Ministry Activities, Association Activities, Community Activities, Base Community Activities, Parish Programs, which come from the Activities pages; the API refuses them with 422), Location / Venue, Celebrant / Coordinator, Target Audience, Status, Description; All Day, Start Date, Start Time, End Date, End Time, Recurrence (Does Not Repeat, Daily, Weekly, Monthly, Yearly), Repeat Until, Reminder (15 Minutes, 1 Hour, 1 Day or 1 Week Before) |
+| Sub-pages | `/add-calendar-item` (optional day), `/edit-calendar-item` |
+| API | `ParishCalendar/GetParishCalendar, GetParishCalendarOptions, GetCalendarItem, SaveCalendarItem, UpdateCalendarItem, DeleteCalendarItem` (`Parish.usp_ParishCalendar_Manage`); `LiturgyCalendar/GetLiturgyCalendar` (`Parish.usp_LiturgyCalendar_Get`) for a reading's texts |
 | Legacy | `liturgy-calender`; MAPPING 8.2 |
-| Notes | Data maintained in the Acutis portal (`parish-acutis` app `/liturgy-calendar`, `ParishAcutis` `LiturgyReading/*`, P46); the Parish page is a read-only view of the same readings. Saints from another database: Deferred |
+| Notes | Owner request 2026-12-07 (document "Parish Calendar"). The readings are still maintained in the Acutis portal (`parish-acutis` app `/liturgy-calendar`, P46) and shown here as Liturgical Celebrations. A save is refused when another single item of the parish uses the same location at the same time (409). Deferred: Week and Day views, sending reminders, export (ICS, Google, Outlook), print, visibility per category by role, an upcoming-events widget; the category Parish Events is inactive. Saints from another database: Deferred |
 
 #### 92. Worship & Scheduling > Planning And Setup > Worship Services
 | Item | Detail |
@@ -1854,7 +1856,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Sub-pages | `/add-daily-reading`, `/edit-daily-reading` |
 | API | `DailyReading/GetDailyReadings, GetDailyReading, SaveDailyReading, UpdateDailyReading, DeleteDailyReading` |
 | Legacy | `daily-reading`, `add-daily-reading[/:ReadingId]`; MAPPING 8.11 |
-| Notes | Parish's own readings; overlaps conceptually with 58 Liturgy Calendar (Acutis readings) |
+| Notes | Parish's own readings; overlaps conceptually with the Acutis readings that 58 Parish Calendar shows (was Liturgy Calendar) |
 
 ### General
 
@@ -2154,9 +2156,9 @@ Seed state = `IsActive` written by `054_Parish_ModuleFeature.sql` (MERGE) and th
 
 - **Five ministry menu entries, three modules.** 40 Council, 42 Associations, 43 Communities are already one module (`modules/ministries/ministries`, `MINISTRY_KINDS`, identical columns `{Kind} Name / Establishment Date / Director / Active Members / Status`, identical form and Members card); only the backend tables differ (P63). They could be one "Ministries" page with a Council / Association / Community tab or type filter (the Parish Ministries report 97 and the Tags report 95 already use a Ministry Type select across the three). 44 Base Community and 106 Programs use the same list/form shape (name, date, status, Activities row action) without members.
 - **102 "Groups" is mislabelled:** the page is "My Ministries" (cards of the user's own councils/associations/communities, `modules/ministries/my-ministries`) and reuses the ministry form at `/edit-my-ministry`. A rename (or a "My Ministries" tab on the Ministries page) would remove confusion with "Groups And Associations" (legacy name of 42).
-- **Activities in two places:** 98 Activities (Calendar + Church Activities tabs) and the Activities row action of 40/42/43/44/106 (`/parent-activities`) share `ActivitiesTable` and `ActivityFormPage`; the calendar already filters by category, so the per-parent pages could become a filter of 98. Meetings (`/ministry-meetings`) are only reachable from row actions of 40/42/43 and Groups.
+- **Activities in two places:** 98 Activities (the Church Activities list; its Calendar tab was removed on 2026-12-08, owner request, and every activity is on 58 Parish Calendar, which filters by category) and the Activities row action of 40/42/43/44/106 (`/parent-activities`) share `ActivitiesTable` and `ActivityFormPage`; the per-parent pages could become a filter of 98. Meetings (`/ministry-meetings`) are only reachable from row actions of 40/42/43 and Groups.
 - **59 Planning And Setup group:** 92 Worship Services, 93 Templates and 89 Settings are one module (`worship-planner`); Templates is a filter of services flagged `Use As A Template`, Settings is 12 default times. 60 Teams And Roles is also the same module (the service form has its own Teams And Roles tab). Could collapse to one "Worship Planner" entry with tabs Services / Templates / Teams And Roles / Settings.
-- **Three reading sources:** 58 Liturgy Calendar (Acutis readings, read only, also maintained in the `parish-acutis` app) and 63 Daily Reading (parish's own readings) are separate entries with overlapping meaning; one "Readings" page with a calendar and a "Parish Readings" tab would do.
+- **Three reading sources:** 58 Liturgy Calendar (Acutis readings, read only, also maintained in the `parish-acutis` app; since 2026-12-07 the Parish Calendar, which shows them among the parish's other entries) and 63 Daily Reading (parish's own readings) are separate entries with overlapping meaning; one "Readings" page with a calendar and a "Parish Readings" tab would do.
 - **Church Health group (67) mixes three things:** 87 Survey (authoring + results), 90 Survey Form (answering the same surveys) and 88 Audit Report (a statistics report). Survey and Survey Form could be one page with author/respondent views by right; Audit Report belongs under Reports.
 - **General (64) entries:** 66 Data Acquisition is seven lookup lists in tabs (Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag); Song Category is also editable inline from 61 and the Blogs lists belong to the Blogs/Forums pages. 65 General Settings registration-link switch is also on `/registrations`.
 - **Three "custom report" entries:** 70 Custom Reports (real builder, `modules/custom-reports`) sits under General Reports, while group 84 "Custom Report" holds two fixed reports (96 Parish Member, 97 Parish Ministries) that are not custom at all. Moving 96/97 into General Reports and dropping group 84 removes the naming clash.
@@ -2273,7 +2275,7 @@ App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/p
 | Sub-pages | `/add-liturgy-calendar`, `/edit-liturgy-calendar`, `/import-reading` |
 | API | `LiturgyReading/GetCalendar`, `GetReadings`, `GetReading`, `SaveReading`, `UpdateReading`, `DeleteReading`, `GetTemplate`, `ImportValidate`, `ImportCommit` |
 | Legacy | `/liturgy-calendar`, `/add-liturgy-calendar[/:liturgyId]`, `/import-reading` (routed in the legacy but **not** in the legacy Acutis menu; added to the menu as feature 9 by script 020); MAPPING 6.1 to 6.6 |
-| Notes | Content, not a setting: it sits under "Settings" only because it was appended to the menu. The Parish portal shows the same readings read-only (`parish/src/modules/worship-and-scheduling/liturgy-calendar`, menu feature 58, `LiturgyCalendar/GetLiturgyCalendar`, "the readings the Acutis portal publishes"), and the Parish portal also has a separate `daily-readings` module. Saint of the day (6.7) Deferred |
+| Notes | Content, not a setting: it sits under "Settings" only because it was appended to the menu. The Parish portal shows the same readings read-only (since 2026-12-07 in its Parish Calendar, `parish/src/modules/worship-and-scheduling/parish-calendar`, menu feature 58, `ParishCalendar/GetParishCalendar` and `LiturgyCalendar/GetLiturgyCalendar`; before in `liturgy-calendar`), and the Parish portal also has a separate `daily-readings` module. Saint of the day (6.7) Deferred |
 
 ### Legacy Acutis menus not in the new portal
 
@@ -2319,7 +2321,7 @@ All 8 rows of the legacy menu (`acutis.ModuleFeatures`: Dashboard, Administratio
 - **Three user lists with near-identical grids.** `/diocese-users` and `/parish-users` have the identical columns (Name, Role, Email, Active, Locked, Administrator) and are read-only; `/user-details` (Name, Email, Phone, Role, Status) is the editable Acutis staff list. The two read-only pages could be one "Users" tab inside the diocese / parish record (or one users page with a Diocese / Parish scope), and the parish-name link in the Parish list duplicates the "Users" row action.
 - **Administrator account is edited inside the organisation form.** The User Account sections of the Diocese and Parish forms are a second user editor (with its own password rules) next to User Details; the diocese / parish users pages cannot edit anyone. Consider moving the administrator to the users tab (Add / Reset Password there) so there is one way to manage an account.
 - **Overlap with the Diocese portal.** `dbo.Diocese` is also edited by the Diocese portal's "Diocese Details" page, and parishes are listed, created, imported and profiled in the Diocese portal (`diocese/src/modules/diocese/parishes`), with pastor and clergy changeable only there (the Acutis edit form shows them read-only). Decide which portal owns each field (e.g. Acutis = create / close / delete / administrator, Diocese portal = profile and clergy) and make the other read-only.
-- **Liturgy Calendar is content filed under Settings.** It was not in the legacy menu and was appended as feature 9 after User Rights and Data Acquisition. Move it to its own "Content" (or "Liturgy") section; the Parish portal already consumes it read-only (`parish/.../liturgy-calendar`, "the readings the Acutis portal publishes") and also has a separate `daily-readings` module, so the platform has two reading displays to reconcile. Saint of the day (deferred) would belong in the same section.
+- **Liturgy Calendar is content filed under Settings.** It was not in the legacy menu and was appended as feature 9 after User Rights and Data Acquisition. Move it to its own "Content" (or "Liturgy") section; the Parish portal already consumes it read-only (`parish/.../parish-calendar` since 2026-12-07, before `liturgy-calendar`) and also has a separate `daily-readings` module, so the platform has two reading displays to reconcile. Saint of the day (deferred) would belong in the same section.
 - **User Rights edits three portals.** The Acutis page manages Acutis, Diocese and Parish rights, while the Diocese and Parish portals each have their own User Rights page over the same tables. Either keep Acutis as the only cross-portal editor (and limit the portal pages to their own diocese / parish) or drop the Diocese / Parish options here; today the same right can be changed from two places.
 - **Data Acquisition roles overlap with the Diocese and Parish portals.** The Diocese Role / Parish Role tabs edit the global `dbo.Role` rows that the Diocese portal's "User Role" tab lists read-only beside its own diocese roles (and the Parish portal adds parish roles). Country and State are platform-wide lists. Acutis roles (`ParishAcutis.Role`, used by User Details and User Rights) had no maintenance tab; since 2026-12-02 the Acutis Role tab here closes that gap (beside Role Details, so two screens edit the Acutis roles).
 - **Dashboard is empty.** Only a welcome banner, a "No Data Yet" card and a `My Profile` button that duplicates the header's Profile entry. Either give it counts (dioceses, parishes, Acutis users, readings this month) or drop it and land on Diocese.

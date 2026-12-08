@@ -81,6 +81,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetPastorsAsync));
         }
 
+        /// <summary>Records GetPastorHistoryAsync.</summary>
+        /// <param name="query">The paging values.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            return Record(nameof(GetPastorHistoryAsync), query);
+        }
+
         /// <summary>Records UpdateParishAsync.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The configured answer.</returns>

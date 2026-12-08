@@ -16,7 +16,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string PatronColumnName = "Patron";
 
         /// <summary>The name of the vicariate column in an error.</summary>
-        public const string VicariateColumnName = "Vicariate Name";
+        public const string VicariateColumnName = "Deanery Name";
 
         /// <summary>The name of the establishment date column in an error.</summary>
         public const string EstablishmentDateColumnName = "Establishment Date";
@@ -61,7 +61,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string AdminPasswordColumnName = "Administrator Password";
 
         /// <summary>The heading of the list of vicariates in the template.</summary>
-        public const string VicariateListHeading = "Vicariate";
+        public const string VicariateListHeading = "Deanery";
 
         /// <summary>The heading of the list of pastors in the template.</summary>
         public const string PastorListHeading = "Pastor";
@@ -80,7 +80,7 @@ namespace CatholicConnect.Diocese.Application.Constants
             ["A heading marked with * is required: Parish Name *, Patron *, Establishment Date * (a parish cannot be established in the future), Address Line 1 *, City *, State *, Country *, Zip Code *, Mobile Number *, Email * and the four Administrator columns."],
             [$"Parish Id: needed only when your diocese types its ids by hand (General Settings, Id Format); at most {ParishLimits.CodeMaxLength} characters. When the diocese generates its ids, leave the column empty: any value is ignored and the ids follow the prefix of General Settings in row order."],
             [$"Parish Name and Patron: at most {ParishLimits.NameMaxLength} characters."],
-            ["Vicariate Name: optional. Copy a line of the worksheet Vicariate List, for example 4: Central Vicariate (the number before the colon is what counts), or type the exact vicariate name."],
+            ["Deanery Name: optional. Copy a line of the worksheet Deanery List, for example 4: Central Deanery (the number before the colon is what counts), or type the exact deanery name."],
             ["Pastor: optional. Copy a line of the worksheet Pastor List, for example 12: Mary Smith. Only an active pastor of the diocese who has no parish yet is accepted, and a pastor can lead one parish only. Associate and assistant pastors are set later, through Pastor Transfer."],
             [$"Establishment Date: an Excel date, or text in the format {ParishImportLimits.DateFormat} (for example 1998-04-23); it is also the start date of the parish."],
             ["Country and State: type the names as written in the worksheets Country List and State List; the state must belong to the country."],

@@ -6,8 +6,7 @@ import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Skeleton } from '../ui/Skeleton'
 import { addMonths, buildMonthGrid, formatIsoDate, groupByDate, longDate, monthTitle, weekdayNames, type WeekStart } from './calendarDates'
-
-export type CalendarTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
+import { CALENDAR_TONE_CLASS, type CalendarTone } from './calendarTones'
 
 export interface CalendarEvent {
   id: string | number
@@ -46,14 +45,6 @@ const SPAN: Record<'start' | 'middle' | 'end', string> = {
   start: 'rounded-r-none -mr-1.5 w-[calc(100%+0.375rem)]',
   middle: 'rounded-none -mx-1.5 w-[calc(100%+0.75rem)]',
   end: 'rounded-l-none -ml-1.5 w-[calc(100%+0.375rem)]',
-}
-
-const TONE: Record<CalendarTone, string> = {
-  neutral: 'bg-surface-muted text-fg-muted ring-line',
-  primary: 'bg-primary-50 text-primary-700 ring-primary-200 dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-800',
-  success: 'bg-success-50 text-success-700 ring-success-500/30 dark:bg-success-700/20 dark:text-success-400',
-  warning: 'bg-warning-50 text-warning-700 ring-warning-500/30 dark:bg-warning-700/20 dark:text-warning-400',
-  danger: 'bg-danger-50 text-danger-700 ring-danger-500/30 dark:bg-danger-700/20 dark:text-danger-400',
 }
 
 /**
@@ -132,7 +123,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                             aria-label={`${event.title}, ${longDate(event.date)}`}
                             title={event.title}
                             onClick={() => { onEventClick?.(event) }}
-                            className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
+                            className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', CALENDAR_TONE_CLASS[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
                           >
                             {event.span && event.span !== 'start' && day.iso !== week[0]?.iso ? '\u00A0' : event.title}
                           </button>

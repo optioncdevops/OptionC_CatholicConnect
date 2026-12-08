@@ -31,8 +31,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.LiturgyCalendar
 
             Assert.NotNull(controller.GetCustomAttribute<AuthorizeAttribute>());
             Assert.Null(controller.GetCustomAttribute<AllowAnonymousAttribute>());
-            Assert.Equal(ParishFeature.LiturgyCalendar, controller.GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
-            Assert.Equal(58, (int)ParishFeature.LiturgyCalendar);
+            Assert.Equal(ParishFeature.ParishCalendar, controller.GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            Assert.Equal(58, (int)ParishFeature.ParishCalendar);
         }
 
         /// <summary>The controller declares the calendar read only, a GET that keeps the class feature and is not anonymous.</summary>

@@ -17,7 +17,7 @@ const NO_FIGURE = '-'
 const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'parishes', label: 'Parishes' },
   { key: 'missionParishes', label: 'Clusters' },
-  { key: 'vicariates', label: 'Vicariates' },
+  { key: 'vicariates', label: 'Deaneries' },
   { key: 'pastors', label: 'Pastors' },
   { key: 'staff', label: 'Staff' },
   { key: 'religiousMen', label: 'Religious Men' },
@@ -114,7 +114,7 @@ export const toDashboardSchools = (data: LegacyDashboardSchools | null | undefin
 
 /** The steps of the setup card, from the real counts: a step is done once its first record exists. */
 export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
-  { key: 'Vicariates', label: 'Create A Vicariate', action: 'Add Vicariate', to: '/add-vicariate', done: counts.vicariates > 0 },
+  { key: 'Vicariates', label: 'Create A Deanery', action: 'Add Deanery', to: '/add-vicariate', done: counts.vicariates > 0 },
   { key: 'Parishes', label: 'Register A Parish', action: 'Add Parish', to: '/add-parish', done: counts.parishes > 0 },
   { key: 'Pastors', label: 'Add A Pastor', action: 'Add Pastor', to: '/add-priest', done: counts.pastors > 0 },
   { key: 'Institutes', label: 'Add An Institute', action: 'Add Institute', to: '/add-institute', done: counts.institutes > 0 },
