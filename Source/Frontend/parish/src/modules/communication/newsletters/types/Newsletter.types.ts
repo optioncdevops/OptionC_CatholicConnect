@@ -115,6 +115,9 @@ export interface NewsletterFormValues {
   externalUrl: string
   isCurrent: boolean
   status: string
+  /** The id of a saved newsletter, shown read only on an edit; empty on an add. */
+  newsletterId: string
+  /** Optional for a draft. */
   publishAt: string
   expiresAt: string
   isFeatured: boolean

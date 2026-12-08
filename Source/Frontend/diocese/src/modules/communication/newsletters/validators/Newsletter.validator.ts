@@ -43,7 +43,7 @@ export const NEWSLETTER_MESSAGES = Object.freeze({
   externalUrlRequired: 'External Link Is Required For An External Link Newsletter.',
   externalUrlInvalid: 'External Link Must Be A Valid Http Or Https Link Of At Most 500 Characters.',
   statusInvalid: 'Status Is Not Valid.',
-  publishAtRequired: 'Publish At Is Required.',
+  publishAtRequired: 'Publish Date Is Required.',
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   issueFileTooLarge: 'Newsletter File Must Be 10 MB Or Smaller.',
@@ -105,7 +105,8 @@ export const newsletterSchema = (hasIssueFile: boolean) => z
     externalUrl: z.string().trim(),
     isCurrent: z.boolean(),
     status: z.string().min(1, NEWSLETTER_MESSAGES.statusInvalid),
-    publishAt: z.string().min(1, NEWSLETTER_MESSAGES.publishAtRequired),
+    newsletterId: z.string(),
+    publishAt: z.string(),
     expiresAt: z.string(),
     isFeatured: z.boolean(),
     allParishes: z.boolean(),
@@ -119,6 +120,8 @@ export const newsletterSchema = (hasIssueFile: boolean) => z
       if (v.externalUrl === '') ctx.addIssue({ code: 'custom', path: ['externalUrl'], message: NEWSLETTER_MESSAGES.externalUrlRequired })
       else if (v.externalUrl.length > NEWSLETTER_FIELD_LIMITS.url || !WEB_ADDRESS.test(v.externalUrl)) ctx.addIssue({ code: 'custom', path: ['externalUrl'], message: NEWSLETTER_MESSAGES.externalUrlInvalid })
     }
+    // A draft needs no Publish Date; a published or archived newsletter does.
+    if (v.status !== NEWSLETTER_STATUS.draft && v.publishAt === '') ctx.addIssue({ code: 'custom', path: ['publishAt'], message: NEWSLETTER_MESSAGES.publishAtRequired })
     if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWSLETTER_MESSAGES.expiresAtBeforePublishAt })
     if (!v.allParishes && v.parishIds.length === 0) ctx.addIssue({ code: 'custom', path: ['parishIds'], message: NEWSLETTER_MESSAGES.parishesRequired })
     if (isFileRequiredToPublish(v.status, v.sourceType) && !hasIssueFile && v.issueFile.length === 0) ctx.addIssue({ code: 'custom', path: ['issueFile'], message: NEWSLETTER_MESSAGES.fileRequiredToPublish })

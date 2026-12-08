@@ -15,7 +15,7 @@ Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decision
 |---|---|
 | Backend code: layers, one-line rules, `ResultArgs`, validators, XML comments, tests, messages, `UserContextData`, build rules | `.claude/skills/backend-api-standards/SKILL.md` (rules 0.1 to 0.28, section 19 decisions) |
 | New service skeleton | `.claude/skills/microservice-scaffold/SKILL.md` |
-| Frontend code: structure, data layer, forms, tables, loaders, labels, messages, shared code in six apps | `.claude/skills/frontend-standards/SKILL.md` (F-1 to F-27: feature module layout with its own services, types and validators, shared converters, stable ids, form pages, `location.state` routes) |
+| Frontend code: structure, data layer, forms, tables, loaders, labels, messages, shared code in the apps of the F-15 set | `.claude/skills/frontend-standards/SKILL.md` (F-1 to F-27: feature module layout with its own services, types and validators, shared converters, stable ids, form pages, `location.state` routes) |
 | Tables, procedures, scripts, `ActionId`, paging, indexes | `Source/Database/README.md`, `.claude/architecture/Platform/database.md`, the service's `database.md` |
 | Where notes go and what changes together | `.claude/architecture/README.md` ("Updating together") |
 

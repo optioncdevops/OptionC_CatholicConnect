@@ -14,8 +14,14 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution
         /// <summary>Gets or sets the institution type (dbo.InstitutionType.Id).</summary>
         public int InstitutionTypeId { get; set; }
 
-        /// <summary>Gets or sets the owner kind: 1 Diocese or 4 Independent Catholic (InstitutionSponsorKind).</summary>
+        /// <summary>Gets or sets the owner kind (InstitutionSponsorKind): 1 Diocese or 4 Independent Catholic from the Diocese portal, 2 Parish from the Parish portal, 3 Congregation from the Congregation portal.</summary>
         public byte SponsorKind { get; set; }
+
+        /// <summary>Gets or sets the owner parish of kind 2: the signed-in parish or one of its mission parishes (decision IN24); null for the other kinds.</summary>
+        public int? SponsorParishId { get; set; }
+
+        /// <summary>Gets or sets the owner presence of kind 3: an active presence of the signed-in congregation (dbo.CongregationPresence.Id, decision IN23); null for the other kinds.</summary>
+        public int? SponsorPresenceId { get; set; }
 
         /// <summary>Gets or sets the parish the institution is located in, or null.</summary>
         public int? LocatedInParishId { get; set; }
@@ -52,7 +58,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution
     }
 
     /// <summary>
-    /// The list query of the Institutions page: paging, search (prefix of the name or the code), sort and the owner kind, type and status filters.
+    /// The list query of the Institutions page: paging, search (prefix of the name or the code), sort and the owner kind, type, status and owning presence filters.
     /// </summary>
     public class InstitutionQueryDTO: PagedQueryDTO
     {
@@ -64,6 +70,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution
 
         /// <summary>Gets or sets the status filter: true open, false closed, null all.</summary>
         public bool? IsActive { get; set; }
+
+        /// <summary>Gets or sets the tab of the Parish portal list (1 owned by the parish or its missions, 2 located in it, 3 supported by it), or null for all it reads; ignored for the Diocese and Congregation portals.</summary>
+        public byte? ParishRelation { get; set; }
+
+        /// <summary>Gets or sets the owning presence filter (dbo.CongregationPresence.Id): only the kind 3 institutions of that presence (the Institutions tab of the Diocese Congregation Details page), or null for all.</summary>
+        public int? SponsorPresenceId { get; set; }
     }
 
     /// <summary>
@@ -76,6 +88,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution
 
         /// <summary>Gets or sets the institution being edited (left out of the answer), or null on add.</summary>
         public int? Id { get; set; }
+
+        /// <summary>Gets or sets the owner presence chosen on the Congregation portal form (its diocese is searched); null on the Diocese and Parish portals.</summary>
+        public int? SponsorPresenceId { get; set; }
     }
 
     /// <summary>

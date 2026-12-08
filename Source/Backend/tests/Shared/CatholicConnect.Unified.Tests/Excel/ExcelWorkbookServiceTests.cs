@@ -183,6 +183,38 @@ namespace CatholicConnect.Unified.Tests.Excel
         }
 
         [Fact]
+        public void ReadFirstSheet_PartsLargerThanTheLimitOnceExpanded_ThrowsInvalidData()
+        {
+            using var memory = new MemoryStream();
+            using (var zip = new System.IO.Compression.ZipArchive(memory, System.IO.Compression.ZipArchiveMode.Create, true))
+            {
+                var entry = zip.CreateEntry("xl/bomb.xml", System.IO.Compression.CompressionLevel.SmallestSize);
+                using var part = entry.Open();
+                byte[] block = new byte[1024 * 1024];
+                for (long written = 0; written <= ExcelWorkbookHelper.MaxUncompressedBytes; written += block.Length)
+                {
+                    part.Write(block, 0, block.Length);
+                }
+            }
+
+            memory.Position = 0;
+
+            var error = Assert.Throws<InvalidDataException>(() => _service.ReadFirstSheet(memory, 5, 5));
+            Assert.Contains("uncompressed size", error.InnerException?.Message, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ReadFirstSheet_WorkbookUnderTheLimit_RestoresThePositionAndReads()
+        {
+            byte[] bytes = _service.CreateWorkbook([new ExcelSheetData { Name = "Sheet", Rows = [["A"]] }]);
+            using var memory = new MemoryStream(bytes);
+
+            var content = _service.ReadFirstSheet(memory, 5, 5);
+
+            Assert.Equal("A", Assert.Single(content.Rows)[0]);
+        }
+
+        [Fact]
         public void ReadFirstSheet_NullStream_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => _service.ReadFirstSheet(null!, 5, 5));

@@ -106,7 +106,7 @@ Tailwind defaults: sm 640, md 768, lg 1024, xl 1280, 2xl 1536. Sidebar fixed fro
 - **Sticky action bar (in the card footer since 2026-12-01; no bar outside a card, second change the same day):** the bar goes to the footer of the card that holds the form, whatever the card is (form panel, primary or secondary card, page panel, data table or the last section); a Back-only page puts Back in the title band.  Save and Cancel centred, drawn by `Form` as the footer of the form card (inside the container, sticky to the bottom of the window while the card is on screen); the page keeps `scroll-padding-bottom: 6rem` so a focused field is never covered.
 
 ## Icons
-Font Awesome Free icons through `Icon` (`event-acutis` still lucide-react) (`xs` 14, `sm` 16, `md` 20, `lg` 24, `xl` 32). Navigation 20 px, inline 16 px. Icons are hidden from screen readers unless they carry meaning alone. One icon per concept across the app (**Proposed:** fix the dashboard repeats).
+Font Awesome Free icons through `Icon` (`xs` 14, `sm` 16, `md` 20, `lg` 24, `xl` 32). Navigation 20 px, inline 16 px. Icons are hidden from screen readers unless they carry meaning alone. One icon per concept across the app (**Proposed:** fix the dashboard repeats).
 
 ## Dropdown with inline create
 

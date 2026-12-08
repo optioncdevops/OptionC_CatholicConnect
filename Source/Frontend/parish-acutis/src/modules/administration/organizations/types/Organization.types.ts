@@ -185,7 +185,18 @@ export interface CfrSyncAuditRow {
 
 /** The CFR sync status of one organisation (`OrganizationCfrSync/GetCfrSyncStatus`). `status` is the API's text: Success, Failed or Not Synced. */
 export interface CfrSyncOverview {
+  /** True when at least one product (Event or Donor) is enabled for the organisation. */
   isEnabled: boolean
+  /** Each product is enabled on its own (script Optionccom_ed/080). */
+  isEventEnabled: boolean
+  isDonorEnabled: boolean
+  /** The access of the organisation: Event CFR needs Event access, Donor CFR needs DMS access (script Optionccom_ed/081). */
+  hasEventAccess: boolean
+  hasDonorAccess: boolean
+  /** True once the product accepted the organisation: its switch cannot be turned off then. */
+  eventMigrated: boolean
+  donorMigrated: boolean
+  /** True when every enabled product accepted the organisation. */
   hasBeenMigrated: boolean
   hasPrimaryAdmin: boolean
   adminName: string | null
@@ -233,4 +244,19 @@ export interface CfrRunInput {
 export interface CfrEnableInput {
   organizationId: number
   isEnabled: boolean
+  /** The product the switch is for: 1 Event, 2 Donor (the API's EDApp values). */
+  productId: number
+}
+
+/** The Enable CFR switch of one product, as the tab shows it. */
+export interface CfrProductSwitch {
+  /** The product id the API takes (1 Event, 2 Donor). */
+  productId: number
+  /** The product name, used in the label and the helper text. */
+  name: string
+  enabled: boolean
+  /** True once the product accepted the organisation (it cannot be switched off then). */
+  migrated: boolean
+  /** True when the organisation has the access the product needs; without it the product cannot be switched on. */
+  hasAccess: boolean
 }

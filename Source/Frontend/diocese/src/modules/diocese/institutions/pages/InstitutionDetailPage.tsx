@@ -3,7 +3,7 @@ import { ArrowLeft, Ban, Church, IdCard, Pencil, RotateCcw, ShieldCheck } from '
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useInstitution, useReopenInstitution } from '../hooks/useInstitutions'
@@ -73,19 +73,21 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
           </Row>
         )}
       />
-      <Show when={!data.canEdit}>
-        <Alert tone="info" title="Owned By A Parish Or Congregation">The owner keeps this institution in its own portal; the diocese reads it here.</Alert>
-      </Show>
-      <ButtonNavbar id="navInstitutionDetails" ariaLabel="Choose Section" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
-      <Show when={tab === 'profile'}>
-        <InstitutionProfileTab institution={data} />
-      </Show>
-      <Show when={tab === 'parishes'}>
-        <SupportingParishesTab institutionId={id} pageTitle={PAGE_TITLE} canWrite={canWrite} />
-      </Show>
-      <Show when={tab === 'administrators'}>
-        <AdministratorsTab institutionId={id} pageTitle={PAGE_TITLE} />
-      </Show>
+      <PagePanel>
+        <Show when={!data.canEdit}>
+          <Alert tone="info" title="Owned By A Parish Or Congregation">The owner keeps this institution in its own portal; the diocese reads it here.</Alert>
+        </Show>
+        <ButtonNavbar id="navInstitutionDetails" ariaLabel="Choose Section" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        <Show when={tab === 'profile'}>
+          <InstitutionProfileTab institution={data} />
+        </Show>
+        <Show when={tab === 'parishes'}>
+          <SupportingParishesTab institutionId={id} pageTitle={PAGE_TITLE} canWrite={canWrite} />
+        </Show>
+        <Show when={tab === 'administrators'}>
+          <AdministratorsTab institutionId={id} pageTitle={PAGE_TITLE} />
+        </Show>
+      </PagePanel>
       <Show when={closing}>
         <CloseInstitutionModal institution={data} pageTitle={PAGE_TITLE} onClose={() => { setClosing(false) }} />
       </Show>
@@ -93,7 +95,8 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         id="dlgReopenInstitution"
         open={reopening}
         title="Reopen Institution"
-        message={`Reopen ${data.name}?`}
+        message="Are you sure to reopen this Institution?"
+        recordName={data.name}
         confirmLabel="Reopen"
         loading={reopen.isPending}
         onConfirm={handleConfirmReopen}

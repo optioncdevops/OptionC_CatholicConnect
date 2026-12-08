@@ -1,0 +1,5 @@
+export { documentRoutes } from './routes'
+export * from './services/documentService'
+export * from './types/Document.types'
+export * from './utils/documentUtils'
+export * from './validators/Document.validator'

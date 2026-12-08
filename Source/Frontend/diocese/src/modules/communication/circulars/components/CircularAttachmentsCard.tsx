@@ -117,7 +117,8 @@ export function CircularAttachmentsCard({ circularId, attachments, canWrite, pag
         id="dlgDeleteCircularAttachment"
         open={toDelete !== null}
         title="Delete Attachment"
-        message={toDelete ? `${toDelete.originalName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Attachment? This cannot be undone."
+        recordName={toDelete?.originalName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

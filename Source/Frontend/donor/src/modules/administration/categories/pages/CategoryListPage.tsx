@@ -84,11 +84,12 @@ export default function CategoryListPage() {
           const items: RowActionItem[] = []
           if (!canChangeCategory(row)) return items
           items.push({ key: 'edit', id: 'menuItemEditCategory', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ open: true, category: row }) } })
+          // Edit, Delete, then the other actions (owner order 2026-12-07).
+          items.push({ key: 'delete', id: 'menuItemDeleteCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
           // The icon shows the row's status (Active: a check, Inactive: a ban sign; owner request 2026-12-04); the label and tooltip name the action.
           items.push(row.isActive
             ? { key: 'deactivate', id: 'menuItemDeactivateCategory', label: 'Deactivate', icon: <Icon as={CircleCheck} />, onSelect: () => { setToChange({ category: row, isActive: false }) } }
             : { key: 'activate', id: 'menuItemActivateCategory', label: 'Activate', icon: <Icon as={Ban} />, onSelect: () => { setToChange({ category: row, isActive: true }) } })
-          items.push({ key: 'delete', id: 'menuItemDeleteCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
           return items
         })]
       : []),

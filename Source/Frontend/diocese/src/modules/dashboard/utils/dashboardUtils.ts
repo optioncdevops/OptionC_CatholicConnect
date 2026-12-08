@@ -1,6 +1,6 @@
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { formatDate, isoDatePart, isoYear, monthName } from '@app/utilities/dateFormat'
-import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
+import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardInstitutionFigure, DashboardInstitutions, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
 
 const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
@@ -176,3 +176,21 @@ export const formatPostedDate = (iso: string): string => {
   const month = monthName(toNumberOrUndefined(part.slice(5, 7)) ?? 0, 'short')
   return part === '' || year === undefined || month === '' ? '-' : `${month} ${String(toNumberOrUndefined(part.slice(8, 10)) ?? 0)}, ${String(year)}`
 }
+
+/** The route of the Institution Report (menu feature 75): the Institutions card opens it and shows only to a role that may read it. */
+export const INSTITUTION_REPORT_PATH = '/reports/institutions'
+
+/** The status and owner figures of the Institutions card (from the API only; nothing is computed but the labels). */
+export const toInstitutionFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] => [
+  { key: 'total', label: 'Institutions', value: data.total },
+  { key: 'active', label: 'Active', value: data.active },
+  { key: 'closed', label: 'Closed', value: data.closed },
+  { key: 'dioceseOwned', label: 'Diocese Owned', value: data.dioceseOwned },
+  { key: 'parishOwned', label: 'Parish Owned', value: data.parishOwned },
+  { key: 'congregationOwned', label: 'Congregation Owned', value: data.congregationOwned },
+  { key: 'independentOwned', label: 'Independent Catholic', value: data.independentOwned },
+]
+
+/** The type figures of the Institutions card: the top types of the API, then "Other". */
+export const toInstitutionTypeFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] =>
+  data.types.map((type) => ({ key: type.institutionTypeId === null ? 'other' : `type${String(type.institutionTypeId)}`, label: type.institutionTypeName, value: type.institutionCount }))

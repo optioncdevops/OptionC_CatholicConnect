@@ -89,7 +89,7 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ParishProfileManage = "Parish.usp_ParishProfile_Manage";
 
         /// <summary>
-        /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default (script 752).
+        /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default (script 850).
         /// Parameters: @ParishId, @PageNumber, @PageSize, @Search, @SortBy ('pastor', 'role', 'dateTo'; otherwise the start date), @SortDescending. Result sets: the page, the total count.
         /// </summary>
         public const string ParishProfilePastorHistory = "Parish.usp_ParishProfile_PastorHistory";
@@ -155,20 +155,6 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @ParishId, @StaffId, @Id, @NoteDate, @Title, @Notes, @CreatedBy, @UpdatedBy.
         /// </summary>
         public const string StaffNoteManage = "Parish.usp_StaffNote_Manage";
-
-        /// <summary>
-        /// Institution operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete with the office bearers, 4 get by id, 5 get list,
-        /// 6 options: countries, states, management roles, person types, the parish's country and state).
-        /// Parameters: @ActionId, @ParishId, @Id, @Code, @Name, @IsManagedByParish, @StartedOn, @EstablishedOn, @Motto, @Vision, @Mission, the place columns, @Notes,
-        /// @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string InstitutionManage = "Parish.usp_Institution_Manage";
-
-        /// <summary>
-        /// Institution office bearer operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the office bearers of an
-        /// institution). Parameters: @ActionId, @ParishId, @InstitutionId, @Id, @PersonType, @PersonId, @ManagementRoleId, @DateFrom, @DateTo, @IsActive, @CreatedBy, @UpdatedBy.
-        /// </summary>
-        public const string InstitutionMemberManage = "Parish.usp_InstitutionMember_Manage";
 
         /// <summary>
         /// One page of the people of one type the signed-in user's parish may choose (10 members, 8 and 9 religious people of the parish, 6 pastors of the diocese),
@@ -400,7 +386,7 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string LiturgyCalendarGet = "Parish.usp_LiturgyCalendar_Get";
 
         /// <summary>
-        /// The Parish Calendar (script 753) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the entries of a date range, 6 the active
+        /// The Parish Calendar (script 851) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the entries of a date range, 6 the active
         /// categories). Parameters: @ActionId, @ParishId, @Id, the item columns, @FromDate, @ToDate, @CreatedBy, @UpdatedBy.
         /// </summary>
         public const string ParishCalendarManage = "Parish.usp_ParishCalendar_Manage";

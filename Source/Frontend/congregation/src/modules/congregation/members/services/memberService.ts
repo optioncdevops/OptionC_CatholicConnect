@@ -96,6 +96,10 @@ export const memberService = {
   assignmentOptions: async (presenceId: number, assignmentKind: number, search: string | undefined): Promise<ApiResult<AssignmentOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<AssignmentOptions>>(route('Assignment', 'GetTargetOptions'), { params: { presenceId, assignmentKind, search } })),
 
+  /** The active job roles of an institution of the presence's diocese, for an assignment of kind 2 Institution. */
+  assignmentJobRoles: async (presenceId: number, institutionId: number): Promise<ApiResult<LookupOption[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<LookupOption[]>>(route('Assignment', 'GetJobRoleOptions'), { params: { presenceId, institutionId } })),
+
   /** Adds an assignment to a member (kinds 3 to 5 start Pending); the answer's data is the new id. */
   createAssignment: async (memberId: number, fields: AssignmentFields): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('Assignment', 'SaveAssignment'), { ...fields, memberId })),

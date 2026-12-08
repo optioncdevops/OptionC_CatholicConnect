@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.ParishCalendar
 {
     /// <summary>
-    /// API controller for the Parish Calendar of the Parish microservice (menu "Parish Calendar", feature 58, "Liturgy Calendar" until script 753): every entry
+    /// API controller for the Parish Calendar of the Parish microservice (menu "Parish Calendar", feature 58, "Liturgy Calendar" until script 851): every entry
     /// of the parish in a date range by category, and the calendar items added from the calendar. The readings of one day are read through
     /// LiturgyCalendarController.
     /// Service Responsibility:

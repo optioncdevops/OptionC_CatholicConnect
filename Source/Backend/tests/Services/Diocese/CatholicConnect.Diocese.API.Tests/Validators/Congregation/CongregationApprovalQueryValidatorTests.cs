@@ -14,6 +14,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Congregation
         {
             Assert.True(_validator.Validate(new CongregationApprovalQueryDTO()).IsValid);
             Assert.True(_validator.Validate(new CongregationApprovalQueryDTO { PresenceId = 3, ItemKind = 2, ApprovalStatus = 3, AssignmentKind = 5, Search = "Zz", SortBy = "status" }).IsValid);
+            Assert.True(_validator.Validate(new CongregationApprovalQueryDTO { AssignmentKind = (byte)CongregationAssignmentKind.Institution }).IsValid);
         }
 
         /// <summary>Each invalid filter fails with its catalog message.</summary>
@@ -29,6 +30,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Congregation
         [InlineData(null, null, 0, null, DPCommonMessages.ApprovalStatusInvalid)]
         [InlineData(null, null, null, 1, DPCommonMessages.ApprovalAssignmentKindInvalid)]
         [InlineData(null, null, null, 6, DPCommonMessages.ApprovalAssignmentKindInvalid)]
+        [InlineData(null, null, null, 3, DPCommonMessages.ApprovalAssignmentKindInvalid)]
         public void InvalidFilters_Fail(int? presenceId, int? itemKind, int? status, int? assignmentKind, string message)
         {
             var query = new CongregationApprovalQueryDTO

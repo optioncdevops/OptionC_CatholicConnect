@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
+import { FileDropzone, FormActions } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton, ImagePreview } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon, IconButton, ImagePreview, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useBannerImage, useDeleteBanner, useUploadBanner } from '../../hooks/useGeneralSettings'
 import type { BannerImage } from '../../types/GeneralSetting.types'
@@ -86,7 +86,15 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
 
   //#region Render
   return (
-    <PrimaryCard title="Banner Images" description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages; ${String(room)} more can be added.`}>
+    <SecondaryCard
+      title="Banner Images"
+      description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages; ${String(room)} more can be added.`}
+      footer={canWrite && room > 0 && files.length > 0 ? (
+        <FormActions variant="inline">
+          <Button id="btnUploadBanners" startIcon={<Icon as={UploadCloud} />} size="md" loading={upload.isPending} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} Image${files.length === 1 ? '' : 's'}`}</Button>
+        </FormActions>
+      ) : undefined}
+    >
       <Stack gap={4}>
         <Show when={banners.length === 0}>
           <Text id="txtNoBanners" tone="muted">No Banner Images Yet.</Text>
@@ -107,23 +115,21 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
             maxSizeMb={BANNER_FILE_LIMITS.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
           />
-          <Show when={files.length > 0}>
-            <Button id="btnUploadBanners" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} Image${files.length === 1 ? '' : 's'}`}</Button>
-          </Show>
         </Show>
       </Stack>
       <ConfirmDialog
         id="dlgDeleteBanner"
         open={toDelete !== null}
         title="Delete Banner Image"
-        message={toDelete ? `${toDelete.originalFileName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Banner Image? This cannot be undone."
+        recordName={toDelete?.originalFileName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

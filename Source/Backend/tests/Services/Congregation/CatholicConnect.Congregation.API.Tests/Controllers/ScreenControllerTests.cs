@@ -2,8 +2,8 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
 {
     /// <summary>
     /// Tests for the RC7 controllers of the Congregation portal (<see cref="HouseController"/>, <see cref="MemberController"/>, <see cref="FormationController"/>,
-    /// <see cref="AssignmentController"/>, <see cref="AbsenceController"/>, <see cref="WorkController"/>, <see cref="ParishController"/>): every class names its menu
-    /// feature (Congregation.ModuleFeature), the Provincial-only actions (README 10.1: only the Provincial adds, transfers and assigns; works and parishes) carry the access
+    /// <see cref="AssignmentController"/>, <see cref="AbsenceController"/>, <see cref="ParishController"/>): every class names its menu
+    /// feature (Congregation.ModuleFeature), the Provincial-only actions (README 10.1: only the Provincial adds, transfers and assigns; parishes) carry the access
     /// check, every action has its verb, name and binding, no request carries a scope, and every action calls its service method once with its argument and maps
     /// the status.
     /// </summary>
@@ -12,7 +12,7 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
         private readonly FakePortalScreenService _service = new();
 
         /// <summary>Gets the RC7 controllers.</summary>
-        public static TheoryData<Type> Controllers { get; } = new() { typeof(HouseController), typeof(MemberController), typeof(FormationController), typeof(AssignmentController), typeof(AbsenceController), typeof(WorkController), typeof(ParishController) };
+        public static TheoryData<Type> Controllers { get; } = new() { typeof(HouseController), typeof(MemberController), typeof(FormationController), typeof(AssignmentController), typeof(AbsenceController), typeof(ParishController) };
 
         private static readonly Dictionary<string, Type> _expectedVerb = new()
         {
@@ -37,6 +37,7 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             [nameof(AssignmentController.GetAssignments)] = typeof(HttpGetAttribute),
             [nameof(AssignmentController.GetAssignment)] = typeof(HttpGetAttribute),
             [nameof(AssignmentController.GetTargetOptions)] = typeof(HttpGetAttribute),
+            [nameof(AssignmentController.GetJobRoleOptions)] = typeof(HttpGetAttribute),
             [nameof(AssignmentController.SaveAssignment)] = typeof(HttpPostAttribute),
             [nameof(AssignmentController.UpdateAssignment)] = typeof(HttpPutAttribute),
             [nameof(AssignmentController.EndAssignment)] = typeof(HttpPutAttribute),
@@ -48,12 +49,6 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             [nameof(AbsenceController.UpdateAbsence)] = typeof(HttpPutAttribute),
             [nameof(AbsenceController.RecordReturn)] = typeof(HttpPutAttribute),
             [nameof(AbsenceController.DeleteAbsence)] = typeof(HttpDeleteAttribute),
-            [nameof(WorkController.GetWorks)] = typeof(HttpGetAttribute),
-            [nameof(WorkController.GetWork)] = typeof(HttpGetAttribute),
-            [nameof(WorkController.GetWorkOptions)] = typeof(HttpGetAttribute),
-            [nameof(WorkController.SaveWork)] = typeof(HttpPostAttribute),
-            [nameof(WorkController.UpdateWork)] = typeof(HttpPutAttribute),
-            [nameof(WorkController.DeleteWork)] = typeof(HttpDeleteAttribute),
             [nameof(ParishController.GetParishes)] = typeof(HttpGetAttribute),
             [nameof(ParishController.ProposeParish)] = typeof(HttpPostAttribute)
         };
@@ -65,7 +60,6 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             [typeof(FormationController)] = CongregationFeature.Formation,
             [typeof(AssignmentController)] = CongregationFeature.Assignments,
             [typeof(AbsenceController)] = CongregationFeature.AwayAndAbroad,
-            [typeof(WorkController)] = CongregationFeature.Works,
             [typeof(ParishController)] = CongregationFeature.Parishes
         };
 
@@ -77,6 +71,7 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             nameof(MemberController.TransferMember),
             nameof(MemberController.DeleteMember),
             nameof(AssignmentController.GetTargetOptions),
+            nameof(AssignmentController.GetJobRoleOptions),
             nameof(AssignmentController.SaveAssignment),
             nameof(AssignmentController.UpdateAssignment),
             nameof(AssignmentController.EndAssignment),
@@ -102,7 +97,7 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             ArgumentNullException.ThrowIfNull(controller);
             var authorize = controller.GetCustomAttribute<AuthorizeAttribute>();
             var access = controller.GetCustomAttribute<FeatureAccessAttribute>();
-            bool provincialOnly = controller == typeof(WorkController) || controller == typeof(ParishController);
+            bool provincialOnly = controller == typeof(ParishController);
 
             Assert.NotNull(authorize);
             Assert.Null(authorize.AuthenticationSchemes);
@@ -143,7 +138,7 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
         [Fact]
         public void EveryExpectedAction_Exists()
         {
-            Type[] controllers = [typeof(HouseController), typeof(MemberController), typeof(FormationController), typeof(AssignmentController), typeof(AbsenceController), typeof(WorkController), typeof(ParishController)];
+            Type[] controllers = [typeof(HouseController), typeof(MemberController), typeof(FormationController), typeof(AssignmentController), typeof(AbsenceController), typeof(ParishController)];
             string[] actions = controllers.SelectMany(ActionsOf).Select(action => action.Name).ToArray();
 
             Assert.Equal(_expectedVerb.Keys.OrderBy(name => name, StringComparer.Ordinal), actions.OrderBy(name => name, StringComparer.Ordinal));
@@ -194,8 +189,8 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             Type[] requests =
             [
                 typeof(HouseQueryDTO), typeof(MemberQueryDTO), typeof(MemberDTO), typeof(MemberUpdateDTO), typeof(MemberTransferDTO), typeof(FormationQueryDTO),
-                typeof(FormationRowDTO), typeof(AssignmentQueryDTO), typeof(AbsenceQueryDTO), typeof(AbsenceOptionQueryDTO), typeof(WorkQueryDTO),
-                typeof(WorkOptionQueryDTO), typeof(ParishQueryDTO), typeof(ParishProposeDTO)
+                typeof(FormationRowDTO), typeof(AssignmentQueryDTO), typeof(AbsenceQueryDTO), typeof(AbsenceOptionQueryDTO), typeof(ParishQueryDTO),
+                typeof(ParishProposeDTO)
             ];
             foreach (var type in requests)
             {

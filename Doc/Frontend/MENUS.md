@@ -4,7 +4,7 @@
 >
 > **Sources:** the live menu tables of the development database `optionccom_parish` (`Diocese.ModuleFeature`, `Parish.ModuleFeature`, `ParishAcutis.ModuleFeature` and their `ModuleRight` tables, read on 2026-11-18), the seed scripts `Source/Database/2.Script/008`, `020`, `054` and `096`, the routes and pages of the apps `Source/Frontend/{diocese,parish,parish-acutis}`, and the migration checklists `Doc/Migration/{DiocesePortal,ParishPortal,ParishAcutis}/MAPPING.md` with their `Inventory/` files (for the pages not built yet). Column headers, buttons and form labels are copied from the code.
 >
-> **Scope:** the Event, Donor and EventAcutis portals are not covered. When this document and the code disagree, the code wins.
+> **Scope:** the Event and Donor portals are not covered. When this document and the code disagree, the code wins.
 >
 > **Superseded for the Diocese portal (2026-11-19).** The owner gave a new Diocese menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1), built by script `Source/Database/2.Script/142_Diocese_ModuleFeature_SchoolMenu.sql`: sections Diocese, Communication, Administration and Reports, 14 new rows 45 to 58 for the legacy school system pages and an all-ministries page (`Diocese.ModuleFeature` 57 rows on the development database). Of the 13 new routes, 11 are developed (Diocese phase 11, 2026-11-19; `.claude/architecture/Diocese/pages.md`): Ministries (`/ministries`, the Diocese API), and, from the legacy school system through the Diocese API, Diocese Directory (`/diocese-directory`), Catholic Schools (`/catholic-schools`, with `/catholic-school-details`), Catholic School Directory (`/catholic-school-directory`), Student Search (`/student-search`), School Group List (`/school-groups`), Notification (`/notifications`, Schools and Parishes tabs; the parish notifications are the Diocese API's), Data Request (`/data-requests`), File Library (`/file-library`), Training (`/training`) and School Reports (`/school-reports`). Support (`/support`, row 57) was built too and removed at the owner's request on 2026-12-04: its page and route are gone and script `674_Diocese_ModuleFeature_RemoveSupport.sql` (written, not applied) deletes the row and its rights. Scholarships (`/scholarships`) is left out by the owner (decision O11): its row 56 is hidden by script 144 and the route shows "Coming Soon". It replaces the Diocese target menu of section 8.3 and, for the Diocese portal, decision 5: **User Rights stays in the Diocese and Parish menus**. The Diocese tables of sections 1, 3 and 6 and Appendix A still show the menu of 2026-11-18. The Parish menu change of that plan (section 4.2) is not built yet, so the Parish sections here are unchanged.
 >
@@ -30,7 +30,7 @@
 
 > **Seminaries added to the Acutis portal (2026-12-01, owner decision "Add + oversight"; scripts `636_Seminary_AcutisSeminary_Manage.sql` and `637_ParishAcutis_ModuleFeature_Seminaries.sql`, applied 2026-12-01).** `ParishAcutis.ModuleFeature` 18 "Seminaries" (`/seminaries`, a top item of Administration, icon `GraduationCap`), Read/Write for role 1 Acutis Admin: every seminary of every owner, Add, Edit, Activate / Deactivate, Transfer Ownership (section 5).
 
-> **Parish Calendar replaces the Liturgy Calendar (2026-12-07, owner request; script `Source/Database/2.Script/753_Parish_ParishCalendar.sql`, applied to the development database).** `Parish.ModuleFeature` 58 "Liturgy Calendar" `/liturgy-calendar` becomes "Parish Calendar" `/parish-calendar` (id and rights unchanged; re-running 054 or 148 restores the old title, so 753 runs again after them). The page (`parish/src/modules/worship-and-scheduling/parish-calendar`) shows the parish's own calendar items (Add Item) together with its activities, meetings, worship services, rehearsals, mass schedule and the Acutis readings, colour coded by category, as a Month View or a List View with category filter chips (card 58 in Appendix B). The Acutis portal's own Liturgy Calendar (feature 9) is unchanged. 2026-12-08 (owner requests): Add Item offers only the categories the Activities page does not fill (script `754_Parish_ParishCalendar_ActivityCategories.sql`, applied to the development database), and the Activities page (98) has no calendar of its own any more: every activity is shown here.
+> **Parish Calendar replaces the Liturgy Calendar (2026-12-07, owner request; script `Source/Database/2.Script/851_Parish_ParishCalendar.sql`, applied to the development database).** `Parish.ModuleFeature` 58 "Liturgy Calendar" `/liturgy-calendar` becomes "Parish Calendar" `/parish-calendar` (id and rights unchanged; re-running 054 or 148 restores the old title, so 851 runs again after them). The page (`parish/src/modules/worship-and-scheduling/parish-calendar`) shows the parish's own calendar items (Add Item) together with its activities, meetings, worship services, rehearsals, mass schedule and the Acutis readings, colour coded by category, as a Month View or a List View with category filter chips (card 58 in Appendix B). The Acutis portal's own Liturgy Calendar (feature 9) is unchanged. 2026-12-08 (owner requests): Add Item offers only the categories the Activities page does not fill (script `852_Parish_ParishCalendar_ActivityCategories.sql`, applied to the development database), and the Activities page (98) has no calendar of its own any more: every activity is shown here.
 
 ## Contents
 
@@ -38,7 +38,7 @@
 2. [How the menu works](#2-how-the-menu-works)
 3. [Diocese portal menu](#3-diocese-portal-menu)
 4. [Parish portal menu](#4-parish-portal-menu)
-5. [Acutis portal menu](#5-acutis-portal-menu)
+5. [Acutis portal menu](#5-acutis-portal-menu) (and 5A, the Institution portal menu)
 6. [Pages not developed](#6-pages-not-developed)
 7. [The same feature in several portals](#7-the-same-feature-in-several-portals)
 8. [How the menus can be simplified](#8-how-the-menus-can-be-simplified)
@@ -54,7 +54,10 @@
 | Diocese | `diocese` (5183) | `Diocese.ModuleFeature` | 43 | 5 | 4 | 34 | 27 | 7 | 0 |
 | Parish | `parish` (5184) | `Parish.ModuleFeature` | 79 shown (106 in the seed) | 6 | 8 | 65 | 63 | 2 | 27 (inactive or dropped) |
 | Acutis | `parish-acutis` (5181) | `ParishAcutis.ModuleFeature` | 9 | 2 | 0 | 7 | 7 | 0 | 0 |
+| Institution (Institutions IN2, 2026-12-02; IN5 2026-12-04; not in the totals below) | `institution` (5191) | `Institution.ModuleFeature` | 12 (10 + 11 and 12 of IN5, no route) | 2 | 0 | 8 | 8 | 0 | 0 |
 | **Total** | | | **131 shown** | **13** | **12** | **106** | **97** | **9** | **27** |
+
+**Institutions IN4 / IN5 (2026-12-02 to 04, scripts written, not applied; not in the counts above):** Diocese row **75** Institution Report `/reports/institutions` (under 31 General Reports, script 832), Parish row **128** Institution Report `/institution-report` (under 69 General Reports, script 833), Acutis row **23** Institutions `/institutions` (Administration, script 836); the Congregation portal adds no row (its report opens from the Institutions page, feature 8). Each is described in its portal's section below.
 
 - **Developed** = the route opens a real page (list, form, report or calendar) backed by the API. Most of these are "Tested" in the migration checklists (built, unit-tested, checked end to end); the owner's browser click-through is still open for nearly all of them.
 - **Coming Soon** = the menu row is shown, but the route opens the shared "Coming Soon" placeholder (`modules/placeholder/routes.tsx`, list `PENDING_PATHS`). Diocese: the six Sacramental Reports (and `/scholarships`, whose menu row is hidden since 2026-11-19); Diocese Calendar was one until 2026-11-24, when it became the Events Month view. Parish: Alerts and Institute.
@@ -89,6 +92,7 @@ Each portal has its own pair of tables in its own schema. The menu is not hard-c
 | Diocese | per diocese and role (`DioceseId`, `RoleId`, `FeatureId`) | 68: role 1 Admin, 34 features, in 2 dioceses; all Read/Write |
 | Parish | per parish and role; `ParishId NULL` = the default of a role in every parish, a parish row overrides it | 325 default rows for roles 1 Admin, 6 Pastor, 7 Staff, 11 Associate Pastor, 12 Assistant Pastor (65 features; 4 Read Only); no parish-specific row yet |
 | Acutis | per role (`ParishAcutis.Role`) | 7: role 1 Acutis Admin, all Read/Write |
+| Institution (IN2, script 817, not applied) | per portal role (1 Institution Admin, 2 Staff); `InstitutionId NULL` = the default, an institution row overrides it; plus `Institution.UserModuleAccess`, the View / Manage the Admin gives one staff member on a grantable feature (the better of the two counts) | 14 default rows: Admin Read/Write on all 10; Staff Read/Write on 10 My Account, 7 My Profile, 8 Change Password and Read Only on the header 9 Institution (dropped while no child is visible) |
 
 The API checks the right on every action (`FeatureAccessFilter`: read needs 1 or 2, a change needs 1), so hiding a menu link is never the only protection.
 
@@ -109,6 +113,8 @@ App `Source/Frontend/diocese`, API `/diocese`, table `Diocese.ModuleFeature`. Ea
 **2026-11-19:** the table below is the menu of 2026-11-18; the current Diocese menu is the owner's menu of 2026-11-19 (script 142, see the note at the top).
 
 **2026-11-27:** row 73 Institutions `/institutions` (Institutions phase IN0, script `626_Diocese_ModuleFeature_Institution.sql`, written, not applied) is a top-level entry at the place of row 12 Institutes, which is hidden since script 470 (Religious Congregations RC10). It is the institution register (schools, hospitals, charities), not the religious institutes; pages in `.claude/architecture/Diocese/pages.md`.
+
+**2026-12-04:** row **75** Institution Report `/reports/institutions` (Institutions phase IN4, script `832_Diocese_ModuleFeature_InstitutionReport.sql`, written, not applied) is a child of 31 General Reports with the sort place of 44 Pastor Transfer (it shows after it); Admin Read/Write in every diocese and in the new-diocese template, other roles on User Rights. The page has a **Safe Environment Compliance** button that opens `/reports/institution-compliance` (Institutions IN5, same right, no menu row). The old Institutions tab of the Institute Report (`Report/GetInstitutionReport`) is no longer linked and is to be removed.
 
 **Tree (as shown in the sidebar):**
 
@@ -165,6 +171,7 @@ SETTINGS
 | 32 | Reports | General Reports | Parish Details | `/reports/directory` | Developed | Parishes: Name, Code, City, State, Phone, Email, Vicariate, Pastors. Mission Parishes: Name, Code, Parish, City. Associations: Name, Office Bearers, Active Members. Communities: Name, President, Active Members |
 | 37 | Reports | General Reports | Institute Report | `/reports/institutes` | Developed | Institutes: Institute Name, Code, Managed By, Status, Members. Members: Name, Role, Institute, Parish, Mobile, Email. Institutions: Institution Name, Code, Parish, City, Managed By Parish, Mobile, Members |
 | 44 | Reports | General Reports | Pastor Transfer | `/reports/pastor-transfer` | Developed | Pastor, Role ("Parish Priest" for a posting as parish priest), Parish, Date From, Date To ("Present" when open) |
+| 75 | Reports | General Reports | Institution Report | `/reports/institutions` | Developed (Institutions IN4, 2026-12-04; script 832 not applied, not clicked through) | Institution, Code, Type, Owner, Located In Parish, Head, Current Staff, Staff Who Can Sign In, Established On, Closed On, Status. Filters Owner, Type, Located In Parish, Status; export and print of the whole list. Button Safe Environment Compliance -> `/reports/institution-compliance` (IN5): Institution, Code, Type, Owner, Current Staff, Compliant, Due Soon, Expired, Not Cleared, Compliant % (counts only). Dashboard card "Institutions" with the same right |
 | 35 | Settings | General Settings |  | `/settings` | Developed | Banner Images card (thumbnails with Delete) |
 | 36 | Settings | Data Acquisition |  | `/data-acquisition` | Developed | {tab name} (e.g. User Role), System, In Use (editable tab); Program tab: Program, Education Level |
 
@@ -269,7 +276,7 @@ REPORTS
 | 101 | Parish Profile | Our Pastors |  | `/our-pastors` | Developed | Name, Role, Email |
 | 105 | Parish Profile | Seminarian |  | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | 38 | Parish Profile | Institute |  | `/institutes` | Coming Soon | (legacy) Institute Id, Institute Name, Manage By, Start Date, Establishment Date, City, Mobile Number |
-| 100 | Parish Profile | Institutions |  | `/institutions` | Developed | Institution Id, Institution Name, Managed By, Establishment Date, Mobile Number, City, Active Members |
+| 100 | Parish Profile | Institutions |  | `/institutions` | Developed (rebuilt on the institution register in Institutions IN1, 2026-12-01) | Tabs Owned, Lies In, Supported: Institution, Type, Owner, Lies In Parish, Staff, Admin, Status |
 | 40 | Ministries | Council |  | `/councils` | Developed | Council Name, Establishment Date, Director, Active Members, Status |
 | 42 | Ministries | Associations |  | `/associations` | Developed | Association Name, Establishment Date, Director, Active Members, Status |
 | 43 | Ministries | Communities |  | `/communities` | Developed | Community Name, Establishment Date, Director, Active Members, Status |
@@ -298,6 +305,7 @@ REPORTS
 | 76 | Reports | General Reports | Member Directories | `/member-directory` | Developed | Tabs: Members (Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Email, Date Of Birth, Status), Religious, Clergy, Families |
 | 77 | Reports | General Reports | Member Notes | `/member-notes-report` | Developed | Id, Member Name, Mobile Number, Note Date, Title, Notes |
 | 95 | Reports | General Reports | Tags | `/tags` | Developed | Ministry Name, Name, Person Type, Role, Date Of Joining, Date Of Exit, Status |
+| 128 | Reports | General Reports | Institution Report | `/institution-report` | Developed (Institutions IN4, 2026-12-04; script 672 not applied, not clicked through; last in General Reports, 127 is Report Settings on `dev`) | Institution, Code, Type, Relation (Owned / Located In / Supported), Owner, Located In Parish, Head, Current Staff, Staff Who Can Sign In, Established On, Closed On, Status. Filters Relation, Owner, Type, Located In Parish, Status; export of every row. Button Safe Environment Compliance -> `/institution-compliance` (IN5, same right; counts only). Dashboard card "Institutions" with the same right. Admin Read/Write by default |
 | 79 | Reports | Sacramental Reports | Baptism | `/baptism-report` | Developed | Baptism Id, Name, Family Name, Baptism Name, Father Name, Mother Name, Godparents, Date Of Birth, Baptism Date, Place, Minister, Register |
 | 80 | Reports | Sacramental Reports | Holy Eucharist | `/eucharist-report` | Developed | Holy Eucharist Id, Name, Family Name, Father Name, Mother Name, Holy Eucharist Date, First Reconciliation Date, Place, Minister, Register |
 | 81 | Reports | Sacramental Reports | Confirmation | `/confirmation-report` | Developed | Confirmation Id, Name, Family Name, Confirmation Name, Sponsor Name, Confirmation Date, Place, Minister, Register |
@@ -317,7 +325,7 @@ App `Source/Frontend/parish-acutis`, API `/parish-acutis`, table `ParishAcutis.M
 ```
 Dashboard
 ADMINISTRATION
-  Diocese, Parish, User Details
+  Diocese, Parish, User Details, Institutions      [Institutions since IN4, 2026-12-04]
 SETTINGS
   User Rights, Data Acquisition, Liturgy Calendar
 ```
@@ -337,10 +345,45 @@ SETTINGS
 | 15 | - | Organization Rights |  | `/organization-access-rights` | Developed (2026-11-26, phase 11 step 3; script `579`; owner renamed it from "Organization Access Rights") | Org ID, Organization Name, Start Date, End Date, DMS Access, Event Access (only a toggle in each cell, the header names it); the organisations whose licence has not ended; changes kept across pages, Save and Cancel centred below the table |
 | 16 | - | CFR Sync Queue |  | (inactive) | Inactive since 2026-11-30 | No menu entry or route; the queue API and worker are unchanged. The background queue behind a saved parish (2026-11-26): rows of parishes waiting to be pushed to CFR or given up after 6 tries. Columns: Parish, Diocese, Status (Waiting / Given Up), Attempts, Next Attempt, Last Error; filter Status and search; Queue Parish, Queue Pending Parishes (Read/Write), retry of a given-up row. Menu id 16 (script 601).|
 | 18 | Administration | Seminaries |  | `/seminaries` | Developed, scripts `636` and `637` applied 2026-12-01 (owner decision "Add + oversight"; menu row Id 18, SortOrder 4, role 1 Read/Write; id 17 is the Role Details row, created on the development database before its script; `dev`'s script `636_ParishAcutis_Role_Manage.sql` adds it) | Seminary Name, Type, Owner Type, Owner, Located In Diocese, Seminarians, Administrator, Status. Add Seminary (`/add-seminary`, with the Owner section and the first Seminary Portal Administrator), Edit (`/edit-seminary`, with the ownership history: Effective Date, From, To, Reason, Recorded On), Activate / Deactivate, Transfer Ownership dialog. Icon `GraduationCap`, SortOrder of Parish |
+| 23 | Administration | Institutions |  | `/institutions` | Developed (Institutions IN4, 2026-12-04; script `836`, not applied; menu id 23 since the merge of `dev` of 2026-12-07 (17 Role Details, 18 Seminaries, 18 to 22 AI Integration on `dev`); not clicked through; icon `School`) | Read only, every diocese: Name, Code, Diocese, Type, Owned By, Located In, Head, Staff, Established On, Status; filters Diocese, Owned By, Type, Status; export. View -> `/view-institution` (owner and own fields, Head, Current Staff, Documents, Supporting Parishes). Dashboard card "Institutions" (totals, per owner kind, top dioceses) with the same right. Role 1 Acutis Admin Read/Write |
 
 Rows 14 and 15 replace the Donor app's SuperAdmin menu entries "Organization Access Rights" (`Donor.Menu_List` 104) and "Organizations" (109), which are hidden in Donor (owner decision 2026-11-26, menu only, no script: the Donor API leaves them out of the menu it sends, `DonorMenu.HiddenFeatureIds`; the `Donor.Menu_List` rows, the Donor pages, routes and API stay).
 
 All 8 rows of the legacy Acutis menu are kept. Liturgy Calendar was added: the legacy app had its routes but no menu entry. The legacy features that are not a menu page any more (moved, deferred or dropped) are listed in Appendix D.
+
+---
+
+## 5A. Institution portal menu
+
+App `Source/Frontend/institution`, API `/institution`, table `Institution.ModuleFeature` (Institutions phase IN2, script `817_Institution_ModuleFeature.sql`, written, not applied; decision D7 of `.claude/phases/Institution/phase-2-portal-foundation/PHASE.md`). The portal of one institution of the register (a school, hospital, charity) for its Admin and its staff; the institution is chosen at sign-in. Pages: `.claude/architecture/Institution/pages.md`.
+
+**Tree (as shown in the sidebar):**
+
+```
+Dashboard
+INSTITUTION
+  Institution Profile, Staff, Documents, Job Roles, Compliance Renewals
+  (11 Safe Environment and 12 Licences And Certifications: grantable, no sidebar entry; Staff Details tabs)
+MY ACCOUNT
+  My Profile, Change Password
+```
+
+| Id | Section | Menu | Route | Icon | Status | Admin | Staff |
+|---|---|---|---|---|---|---|---|
+| 1 | - | Dashboard | `/` | `LayoutDashboard` | Developed (welcome strip, institution card; counts since IN3; Compliance Renewals card since IN5 with the right on 6) | Read/Write | - (grantable) |
+| 9 | Institution (header) | | | | - | Read/Write | Read Only (hidden while no child is visible) |
+| 2 | Institution | Institution Profile | `/institution-profile` | `Building2` | Developed (IN3, 2026-12-02; not clicked through) | Read/Write | - (grantable) |
+| 3 | Institution | Staff | `/staff` | `Users` | Developed (IN3, 2026-12-02; not clicked through) | Read/Write | - (grantable) |
+| 4 | Institution | Documents | `/documents` | `FileText` | Developed (IN3, 2026-12-02; not clicked through) | Read/Write | - (grantable) |
+| 5 | Institution | Job Roles | `/job-roles` | `Briefcase` | Developed (IN3, 2026-12-02; not clicked through) | Read/Write | - (grantable) |
+| 6 | Institution | Compliance Renewals | `/compliance-renewals` | `ShieldCheck` | Developed (IN5, 2026-12-04; not clicked through): Name, Item, Kind, Due On, Days Left, Status; filters Window, Kind | Read/Write | - (grantable) |
+| 11 | Institution (under Staff) | Safe Environment | (none) | - | Developed (IN5): the Safe Environment tab of Staff Details; no sidebar entry (Kind 2, no route, script 840) | Read/Write | - (grantable) |
+| 12 | Institution (under Staff) | Licences And Certifications | (none) | - | Developed (IN5): the Licences And Certifications and Catechist Certification tabs of Staff Details; no sidebar entry | Read/Write | - (grantable) |
+| 10 | My Account (header) | | | | - | Read/Write | Read/Write |
+| 7 | My Account | My Profile | `/profile` | `IdCard` | Developed | Read/Write | Read/Write |
+| 8 | My Account | Change Password | `/change-password` | `Settings` | Developed | Read/Write | Read/Write |
+
+Rights: the **Admin has every entry**; **Staff has only My Account** (My Profile and Change Password) until the Admin gives a staff member View or Manage on a grantable entry (1 to 6, and 11 and 12 since IN5; the Access tab of Staff Details, IN3). Role History, Recognition and Exit follow Staff (3). Owner check open: Compliance Renewals (6) lists the Safe Environment and credential items whatever the person's right on 11 and 12. The API checks the right on every action. The icons are names the shared `navIcons.ts` knows (`Briefcase`, `Settings`; the first design named `BriefcaseBusiness` and `KeyRound`, which it lacks). Pages outside the menu: Sign In `/login`, Choose Your Institution `/choose-institution`, Forgot Password `/forgot-password`, Set Password `/set-password` (the invitation and forgot-password link), the CFR launch `/sso/authorization`.
 
 ---
 
@@ -1583,13 +1626,13 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 |---|---|
 | Route | `/institutions` |
 | Status | Developed |
-| Page type | List + Add/Edit form with Institution Members card |
-| Main columns | Institution Id, Institution Name, Managed By, Establishment Date, Mobile Number, City, Active Members |
+| Page type | List (tabs Owned / Lies In / Supported) + Add/Edit form + Institution Details (tabs Profile, Supporting Parishes, Administrators); since Institutions IN1 (2026-12-01), on the shared register; the Institution Members card is removed |
+| Main columns | Institution, Type, Owner, Lies In Parish, Staff, Admin, Status (before IN1: Institution Id, Institution Name, Managed By, Establishment Date, Mobile Number, City, Active Members) |
 | Search and filters | "Search by name or id" |
-| Actions | Toolbar: Add Institution. Row: Edit / View, Delete. Members card: Add Member, Edit, Delete |
+| Actions | Toolbar: Add Institution. Row: View; Edit and Delete on the parish's own rows. Details: Close, Reopen, Delete (own rows, Read/Write); supporting parishes Add, End, Delete (before IN1: Members card Add Member, Edit, Delete) |
 | Form (main fields) | Basic Information: Institution Id, Institution Name, Motto, Start Date, Establishment Date, Is Managed By Parish, Vision, Mission. Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website, Additional Notes. Institution Members (edit only, dialog): Member Type, Member (server search), Role, Date From, Date To, Active |
-| Sub-pages | `/add-institution`, `/edit-institution` |
-| API | `Institution/*` (GetInstitutions, GetInstitution, GetInstitutionOptions, SaveInstitution, UpdateInstitution, DeleteInstitution), `InstitutionMember/*` (GetInstitutionMembers, GetInstitutionMember, SearchPeople, SaveInstitutionMember, UpdateInstitutionMember, DeleteInstitutionMember) |
+| Sub-pages | `/add-institution`, `/edit-institution`, `/institution` (since IN1) |
+| API | since IN1: `Institution/*` (GetInstitutions, GetInstitution, GetInstitutionOptions, GetSimilarInstitutions, GetInstitutionAdministrators, SaveInstitution, UpdateInstitution, CloseInstitution, ReopenInstitution, DeleteInstitution), `InstitutionParish/*` (GetSupportingParishes, SaveSupportingParish, EndSupportingParish, DeleteSupportingParish); `InstitutionMember/*` removed |
 | Legacy | `institutions`, `add-institutions[/:id]`; MAPPING 4.9, 4.10 Tested |
 | Notes | The legacy Institute Name field / column is not offered yet (the institute link is optional and gets its select when institutes exist, P23). Also a Dashboard figure and list card. |
 
@@ -1756,7 +1799,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 #### 58. Worship & Scheduling > Parish Calendar (was Liturgy Calendar until 2026-12-07)
 | Item | Detail |
 |---|---|
-| Route | `/parish-calendar` (was `/liturgy-calendar`; script 753) |
+| Route | `/parish-calendar` (was `/liturgy-calendar`; script 851) |
 | Status | Developed (2026-12-07) |
 | Page type | Calendar (Month View / List View) + day dialog + entry dialog |
 | Main columns | Month View: entries colour coded by category (max 3 per day, "+N More"); List View: the month grouped by day (time, title, second line, category). Entries: the parish's own calendar items, activities, meetings, worship services, rehearsals, mass schedule (parish and mission parishes), liturgy readings (from Acutis) |

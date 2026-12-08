@@ -22,10 +22,10 @@ import { StoreReturnsTab } from './partials/StoreReturnsTab'
 import { StoreSalesTab } from './partials/StoreSalesTab'
 import { StoreShopView } from './partials/StoreShopView'
 
-const PAGE_TITLE = 'Virtual Store'
+const PAGE_TITLE = 'Parish Store'
 
 /**
- * Virtual Store (menu feature 117, `/virtual-store`): the parish store, one page for every role. A Read Only role (the Member among them) sees the card catalogue of the items the
+ * Parish Store (menu feature 117, `/virtual-store`): the parish store, one page for every role. A Read Only role (the Member among them) sees the card catalogue of the items the
  * parish has and the quantity available. A Read/Write role (Admin, Pastor, Staff) sees an Add Item button on the Items tab (the Dashboard has Add New Item in Quick Actions) and the tabs Dashboard, Items, Categories, Inventory (the stock ledger,
  * feature 119), Receipts (feature 120), Orders (feature 123), Delivery (feature 125), Payments (feature 126: payment queue and report), Returns (feature 121), Reports (feature 122) and Store Settings (feature 118, its own page since 2026-12-04: /store-settings): a tab appears only when the role has its right. `location.state` can open a tab (`{ tab, inventoryTab, itemId }`).
  */

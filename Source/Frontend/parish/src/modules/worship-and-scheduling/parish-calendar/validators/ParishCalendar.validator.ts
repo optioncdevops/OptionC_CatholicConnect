@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { shiftIsoDate } from '@app/utilities/dateFormat'
 
-/** The column sizes of Parish.CalendarItem (script 753) and the rules of the API validators (`ParishCalendarLimits`, `CalendarItemBaseDTOValidator`). */
+/** The column sizes of Parish.CalendarItem (script 851) and the rules of the API validators (`ParishCalendarLimits`, `CalendarItemBaseDTOValidator`). */
 export const CALENDAR_ITEM_LIMITS = Object.freeze({ title: 150, description: 2000, location: 150, coordinator: 100, audience: 100, spanDays: 31 } as const)
 
 /** The recurrences of the API (`CalendarRecurrence`): once, daily, weekly, monthly, yearly. */

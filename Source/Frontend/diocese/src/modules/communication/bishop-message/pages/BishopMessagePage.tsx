@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
+import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { formatUtcInstantInZone } from '@app/utilities/timeZone'
@@ -94,10 +94,12 @@ export default function BishopMessagePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
-        <PrimaryCard title="Message To The Diocese" description={lastUpdated}>
-          <RichTextView id="txtBishopMessage" value={current.data?.message} emptyText="No message has been posted yet." />
-        </PrimaryCard>
-        <BishopMessageHistoryCard canRestore={false} currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
+        <PagePanel>
+          <SecondaryCard title="Message To The Diocese" description={lastUpdated}>
+            <RichTextView id="txtBishopMessage" value={current.data?.message} emptyText="No message has been posted yet." />
+          </SecondaryCard>
+          <BishopMessageHistoryCard canRestore={false} currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
+        </PagePanel>
       </Stack>
     )
   }
@@ -105,24 +107,28 @@ export default function BishopMessagePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
-      <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
-        <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBishopMessage" title="Message To The Diocese">
-          <Show when={draft !== undefined}>
-            <Alert tone="info" title="Your Unsaved Changes">
-              The latest version has been loaded. Your unsaved text was kept. Choose Use My Text to put it back in the editor, then review it before saving.
-            </Alert>
-            <Button startIcon={<Icon as={RotateCcw} />} id="btnUseMyBishopMessageText" variant="outline" onClick={handleUseMyText}>Use My Text</Button>
-          </Show>
-          <Show when={lastUpdated}><Text id="txtBishopMessageUpdated" tone="muted">{lastUpdated}</Text></Show>
-          <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} />
-        </FormSection>
+      {/* One panel for the page (the title band at its top): the message form with its Save bar right under the editor, then Message History. */}
+      <PagePanel>
+        <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
+          <FormRequiredNote id="txtRequiredNote" />
+          <FormSection id="sectionBishopMessage" level="secondary" title="Message To The Diocese">
+            <Show when={draft !== undefined}>
+              <Alert tone="info" title="Your Unsaved Changes">
+                The latest version has been loaded. Your unsaved text was kept. Choose Use My Text to put it back in the editor, then review it before saving.
+              </Alert>
+              <Button startIcon={<Icon as={RotateCcw} />} id="btnUseMyBishopMessageText" variant="outline" onClick={handleUseMyText}>Use My Text</Button>
+            </Show>
+            <Show when={lastUpdated}><Text id="txtBishopMessageUpdated" tone="muted">{lastUpdated}</Text></Show>
+            <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} />
+          </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveBishopMessage" type="submit" variant="primary" loading={save.isPending} disabled={!isDirty}>Save</Button>
-          <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
-        </FormActions>
-      </Form>
+          <FormActions variant="footer">
+            <Button startIcon={<Icon as={Save} />} id="btnSaveBishopMessage" type="submit" variant="primary" loading={save.isPending} disabled={!isDirty}>Save</Button>
+            <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
+          </FormActions>
+        </Form>
+        <BishopMessageHistoryCard canRestore currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
+      </PagePanel>
       <ConfirmDialog
         id="dlgBishopMessageConflict"
         open={conflict}
@@ -136,7 +142,6 @@ export default function BishopMessagePage() {
         onConfirm={() => { void handleReload() }}
         onCancel={handleContinueEditing}
       />
-      <BishopMessageHistoryCard canRestore currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
     </Stack>
   )
   //#endregion

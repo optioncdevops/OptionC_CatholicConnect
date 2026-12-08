@@ -19,7 +19,7 @@ The graph is built on your own computer, offline, with no API key and no model c
 
 ## What is indexed (`.graphifyignore`)
 
-Indexed: `Source/Backend/src` (C#), `Source/Frontend/*/src` (TypeScript, TSX; the shared `src/app` once, from `parish`, plus the copies in `donor` and `event-acutis`), `Source/Database` (T-SQL scripts, except `1.GoLiveScript`).
+Indexed: `Source/Backend/src` (C#), `Source/Frontend/*/src` (TypeScript, TSX; the shared `src/app` once, from `parish`, plus the copy in `donor`), `Source/Database` (T-SQL scripts, except `1.GoLiveScript`).
 
 Not indexed, on purpose: backend tests and `Source/Tests/` (a third of all nodes; they flood every answer), Markdown and `Doc/`, `.claude/`, configuration that holds passwords or keys (`appsettings*.json`, `.env*`, `launchSettings.json`, `.pubxml`), `.github/`, `deployment/`, `scripts/`, build output.
 
@@ -54,7 +54,7 @@ Exit code 3 means the name is ambiguous. Why: a C# type used in other files is a
 
 - **No runtime wiring.** `Program.cs` and `GlobalUsings.cs` (194 files in all) produce no symbols: DI registration, middleware order, YARP routes and filters are not in the graph. Two Event repositories (`AttendeeRepository.cs`, `BookingRepository.cs`) hit parser errors and are only partly indexed.
 - **SQL is partial.** T-SQL procedures, tables, views and indexes are nodes, and `reads_from`, `writes_to` and `indexes` edges exist, but columns are not nodes, some procedure labels contain the parameter list text, and an object redefined in several numbered scripts (220 labels) appears once per script with nothing that says which is current. Read the highest numbered script, and `Source/Database/README.md`, for the truth. A C# repository links to the `StoredProcedure.cs` name, not to the SQL body.
-- **Frontend copies.** The shared code is indexed from `parish` only (and `donor`, `event-acutis`).
+- **Frontend copies.** The shared code is indexed from `parish` only (and `donor`).
 - **It can be behind.** Check with `-Status`.
 - Tests are not in the graph: tests mirror the source folders, so find them by path.
 

@@ -22,6 +22,8 @@ interface DonorProfileFieldsProps {
   /** The account fields as content, used when Add/Edit Donor places every section in one page panel. */
   accountContent?: ReactNode
   singlePanel?: boolean
+  /** With `singlePanel`: sections of the page after Background in the same panel (`FormPanelSection`; My Profile: My History, owner request 2026-12-07). */
+  extraSections?: ReactNode
   /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
   footer?: ReactNode
 }
@@ -38,7 +40,7 @@ function DonorProfileSection({ singlePanel, id, title, icon, actions, children }
  * with Same As Physical Address and the server copies the physical address) and the background fields. The
  * e-mail, password and photo are placed by the page, because they differ between the screens.
  */
-export function DonorProfileFields({ control, stateOptions, countryOptions, today, account, accountContent, singlePanel = false, footer }: DonorProfileFieldsProps) {
+export function DonorProfileFields({ control, stateOptions, countryOptions, today, account, accountContent, singlePanel = false, extraSections, footer }: DonorProfileFieldsProps) {
   const sameAsPhysical = useWatch({ control, name: 'sameAsPhysicalAddress' })
   const sections = (
     <>
@@ -93,6 +95,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         </FormGrid>
         <FormTextarea id="txtInterests" control={control} name="interests" label="Interests" placeholder="Enter interests" maxLength={DONOR_FIELD_LIMITS.interests} />
       </DonorProfileSection>
+      {singlePanel ? extraSections : null}
     </>
   )
   return singlePanel ? <FormPanel footer={footer}>{sections}</FormPanel> : sections

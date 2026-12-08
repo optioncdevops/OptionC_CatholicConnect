@@ -127,6 +127,7 @@ namespace CatholicConnect.Core
                 StatusCodes.Status408RequestTimeout => StatusCode(StatusCodes.Status408RequestTimeout, resultArgs),
                 StatusCodes.Status409Conflict => Conflict(resultArgs),
                 StatusCodes.Status412PreconditionFailed => StatusCode(StatusCodes.Status412PreconditionFailed, resultArgs),
+                StatusCodes.Status413PayloadTooLarge => StatusCode(StatusCodes.Status413PayloadTooLarge, resultArgs),
                 StatusCodes.Status415UnsupportedMediaType => StatusCode(StatusCodes.Status415UnsupportedMediaType, resultArgs),
                 StatusCodes.Status422UnprocessableEntity => UnprocessableEntity(resultArgs),
                 StatusCodes.Status500InternalServerError => StatusCode(StatusCodes.Status500InternalServerError, resultArgs),

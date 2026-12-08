@@ -24,7 +24,7 @@ export const TICKET_MESSAGES = Object.freeze({
   ticketNameRequired: 'Ticket name is required.',
   ticketNameTooLong: 'Ticket name must be at most 50 characters.',
   priceRequired: 'Ticket price is required.',
-  priceRange: 'Ticket Price Must Be Greater Than 0 And At Most 999,999.99.',
+  priceRange: 'Ticket price must be greater than 0 and at most 999,999.99.',
   quantityRequired: 'Available quantity is required.',
   quantityRange: 'Available quantity must be between 0 and 99,999.',
   descriptionTooLong: 'Ticket description must be at most 500 characters.',

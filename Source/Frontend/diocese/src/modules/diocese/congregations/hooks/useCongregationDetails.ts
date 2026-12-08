@@ -16,8 +16,7 @@ import type {
   CongregationAbsenceQuery,
   CongregationAssignmentFields,
   CongregationAssignmentQuery,
-  CongregationWorkFields,
-  CongregationWorkQuery,
+  CongregationInstitutionQuery,
 } from '../types/Congregation.types'
 import type { CongregationKindConfig } from '../utils/congregationUtils'
 import { congregationKeys } from './useCongregations'
@@ -46,11 +45,10 @@ export const congregationDetailKeys = {
   formationStages: (kind: CongregationKindConfig) => ['congregations', kind.key, 'formationStages'] as const,
   assignmentList: (kind: CongregationKindConfig, query: CongregationAssignmentQuery) => ['congregations', kind.key, 'assignments', query] as const,
   assignmentOptions: (kind: CongregationKindConfig, presenceId: number, assignmentKind: number, search: string) => ['congregations', kind.key, 'assignmentOptions', presenceId, assignmentKind, search] as const,
+  assignmentJobRoles: (kind: CongregationKindConfig, presenceId: number, institutionId: number) => ['congregations', kind.key, 'assignmentJobRoles', presenceId, institutionId] as const,
   absenceList: (kind: CongregationKindConfig, query: CongregationAbsenceQuery) => ['congregations', kind.key, 'absences', query] as const,
   absenceOptions: (kind: CongregationKindConfig) => ['congregations', kind.key, 'absenceOptions'] as const,
-  workList: (kind: CongregationKindConfig, query: CongregationWorkQuery) => ['congregations', kind.key, 'works', query.presenceId, 'list', query] as const,
-  work: (kind: CongregationKindConfig, id: number) => ['congregations', kind.key, 'work', id] as const,
-  workOptions: (kind: CongregationKindConfig, search: string) => ['congregations', kind.key, 'workOptions', search] as const,
+  institutionList: (kind: CongregationKindConfig, query: CongregationInstitutionQuery) => ['congregations', kind.key, 'institutions', query.sponsorPresenceId, 'list', query] as const,
 }
 
 /** One presence; nothing is read without an id. */
@@ -227,6 +225,15 @@ export const useCongregationAssignmentOptions = (kind: CongregationKindConfig, p
     enabled: assignmentKind > 0,
   })
 
+/** The active job roles of the chosen institution (kind 2 Institution); nothing is read before an institution is chosen. */
+export const useCongregationAssignmentJobRoles = (kind: CongregationKindConfig, presenceId: number, institutionId: number) =>
+  useQuery({
+    queryKey: congregationDetailKeys.assignmentJobRoles(kind, presenceId, institutionId),
+    queryFn: () => congregationService.assignmentJobRoles(kind, presenceId, institutionId),
+    select: (result) => result.data,
+    enabled: institutionId > 0,
+  })
+
 /** Adds (`id` undefined, with the member) or updates an assignment; a write invalidates the kind's root key (the Members tab's House column, the Houses tab's Residents). */
 export function useSaveCongregationAssignment(kind: CongregationKindConfig, id: number | undefined) {
   const client = useQueryClient()
@@ -287,31 +294,6 @@ export function useDeleteCongregationAbsence(kind: CongregationKindConfig) {
   })
 }
 
-export const useCongregationWorks = (kind: CongregationKindConfig, query: CongregationWorkQuery) =>
-  useQuery({ queryKey: congregationDetailKeys.workList(kind, query), queryFn: () => congregationService.works(kind, query), select: (result) => result.data, placeholderData: keepPreviousData })
-
-/** One work for the edit dialog; nothing is read for a new work. */
-export const useCongregationWork = (kind: CongregationKindConfig, id: number | undefined) =>
-  useQuery({ queryKey: congregationDetailKeys.work(kind, id ?? 0), queryFn: () => congregationService.work(kind, id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
-
-/** The work types (work dialog and Type filter) and the works of the diocese by name prefix. */
-export const useCongregationWorkOptions = (kind: CongregationKindConfig, search = '') =>
-  useQuery({ queryKey: congregationDetailKeys.workOptions(kind, search), queryFn: () => congregationService.workOptions(kind, search || undefined), select: (result) => result.data })
-
-/** Adds (`id` undefined) or updates a work; the answer carries the API message. */
-export function useSaveCongregationWork(kind: CongregationKindConfig, presenceId: number, id: number | undefined) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (fields: CongregationWorkFields): Promise<ApiResult<number | null>> =>
-      id === undefined ? congregationService.createWork(kind, presenceId, fields) : congregationService.updateWork(kind, id, fields),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all(kind) }),
-  })
-}
-
-export function useDeleteCongregationWork(kind: CongregationKindConfig) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: number) => congregationService.removeWork(kind, id),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all(kind) }),
-  })
-}
+/** One page of the institutions of a presence (IN1, the Institutions tab, read only). */
+export const useCongregationInstitutions = (kind: CongregationKindConfig, query: CongregationInstitutionQuery) =>
+  useQuery({ queryKey: congregationDetailKeys.institutionList(kind, query), queryFn: () => congregationService.institutions(query), select: (result) => result.data, placeholderData: keepPreviousData })

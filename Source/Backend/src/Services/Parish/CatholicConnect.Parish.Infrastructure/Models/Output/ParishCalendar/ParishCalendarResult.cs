@@ -122,7 +122,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishCalendar
         /// <summary>Another single item of the parish at the same location overlaps the time.</summary>
         Conflict = -98,
 
-        /// <summary>The category is one of the activity categories, filled from the Activities page only (script 754).</summary>
+        /// <summary>The category is one of the activity categories, filled from the Activities page only (script 852).</summary>
         ActivityCategory = -6,
 
         /// <summary>The category is not an active one.</summary>

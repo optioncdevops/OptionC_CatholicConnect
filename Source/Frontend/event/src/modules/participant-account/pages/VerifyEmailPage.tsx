@@ -63,7 +63,7 @@ export default function VerifyEmailPage() {
     <NarrowColumn>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={user?.emailVerified}>
-        <Alert tone="success" title={PAGE_TITLE}>This Email Address Is Already Verified.</Alert>
+        <Alert tone="success" title={PAGE_TITLE}>This email address is already verified.</Alert>
       </Show>
       <Show when={!user?.emailVerified}>
         <Form id="formVerifyEmail" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>

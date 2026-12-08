@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Constants
 {
     /// <summary>
-    /// The limits of the Parish Calendar (the columns of Parish.CalendarItem, script 753, and the request rules).
+    /// The limits of the Parish Calendar (the columns of Parish.CalendarItem, script 851, and the request rules).
     /// </summary>
     public static class ParishCalendarLimits
     {
@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest span of one calendar read, in days (a month view with the days of the weeks around it).</summary>
         public const int CalendarMaxDays = 62;
 
-        /// <summary>The highest category id (the 16 categories of script 753; the procedure checks that the category is active).</summary>
+        /// <summary>The highest category id (the 16 categories of script 851; the procedure checks that the category is active).</summary>
         public const byte CategoryMax = 16;
 
         /// <summary>The reminders a person can choose, in minutes before the start (15 minutes, 1 hour, 1 day, 1 week; CK_CalendarItem_Reminder).</summary>

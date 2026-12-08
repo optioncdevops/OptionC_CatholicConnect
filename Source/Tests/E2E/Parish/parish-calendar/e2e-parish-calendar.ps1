@@ -1,4 +1,4 @@
-# End-to-end checks of the Parish Calendar (menu feature 58, script 753, ParishCalendarController) against a running Parish API and the development database.
+# End-to-end checks of the Parish Calendar (menu feature 58, script 851, ParishCalendarController) against a running Parish API and the development database.
 # Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-parish-calendar.ps1 [-BaseUrl http://localhost:5084] [-SqlServer 'np:\\host\pipe\MSSQL$INSTANCE\sql\query']
 # The connection string is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString); nothing secret is printed or written.
@@ -148,7 +148,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id);
     $hasParishEvents = @($categories | Where-Object { $_.id -eq 1 }).Count
     $withTone = @($categories | Where-Object { $_.tone }).Count
     $fromActivities = (@($categories | Where-Object { $_.isFromActivities } | ForEach-Object { $_.id }) | Sort-Object { [int]$_ }) -join ','
-    Add-Case 'EPC-03' 'Categories: the active ones with a tone, Parish Events (1) left out, the activity categories flagged (script 754)' '200; 15 categories, 15 with a tone, no id 1; from Activities 2,7,9,10,11,12' "$($o.Status); $($categories.Count) categories, $withTone with a tone, $(if ($hasParishEvents) { 'id 1 present' } else { 'no id 1' }); from Activities $fromActivities" ($o.Status -eq 200 -and $categories.Count -eq 15 -and $withTone -eq 15 -and $hasParishEvents -eq 0 -and $fromActivities -eq '2,7,9,10,11,12')
+    Add-Case 'EPC-03' 'Categories: the active ones with a tone, Parish Events (1) left out, the activity categories flagged (script 852)' '200; 15 categories, 15 with a tone, no id 1; from Activities 2,7,9,10,11,12' "$($o.Status); $($categories.Count) categories, $withTone with a tone, $(if ($hasParishEvents) { 'id 1 present' } else { 'no id 1' }); from Activities $fromActivities" ($o.Status -eq 200 -and $categories.Count -eq 15 -and $withTone -eq 15 -and $hasParishEvents -eq 0 -and $fromActivities -eq '2,7,9,10,11,12')
     #endregion
 
     #region EPC-04 add and read

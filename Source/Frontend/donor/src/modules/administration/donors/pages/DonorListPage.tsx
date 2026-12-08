@@ -24,7 +24,7 @@ const PAGE_TITLE = 'Donor Details'
 
 type DonorTab = 'individual' | 'group'
 
-/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). */
+/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). A click on the row opens nothing: View is the eye icon (owner request 2026-12-07). */
 const MAX_DIRECT_ACTIONS = 8
 
 /** The Joined Date filter starts with no From date (every earlier donor is listed) and To = today (owner 2026-12-03); Clear Filters returns to it. */
@@ -143,12 +143,18 @@ export default function DonorListPage() {
       accessorFn: (row) => statusLabel(row.isActive),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'}>{statusLabel(row.original.isActive)}</Badge>,
     },
+    // Edit, Delete, then the other actions (owner order 2026-12-07).
     actionsColumn<DonorSummary>((row) => [
+      ...(access.canWrite
+        ? [
+            { key: 'edit', id: 'menuItemEditDonor', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DONOR_PATHS.edit, { state: { id: row.userId } }) } },
+            ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
+          ]
+        : []),
       { key: 'view', id: 'menuItemViewDonor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(row.userId) } },
       { key: 'donations', id: 'menuItemDonorDonations', label: 'Donations', icon: <Icon as={HandCoins} />, onSelect: () => { void navigate(DONOR_PATHS.donations, { state: { donorId: row.userId } }) } },
       ...(access.canWrite
         ? [
-            { key: 'edit', id: 'menuItemEditDonor', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DONOR_PATHS.edit, { state: { id: row.userId } }) } },
             ...(canPromoteDonor(row) ? [{ key: 'promote', id: 'menuItemPromoteDonor', label: 'Promote To Admin', icon: <Icon as={ArrowUpCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.admin }) } }] : []),
             ...(canDemoteDonor(row, currentUserId) ? [{ key: 'demote', id: 'menuItemDemoteDonor', label: 'Demote To Donor', icon: <Icon as={ArrowDownCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.donor }) } }] : []),
             ...(canChangeDonorStatus(row)
@@ -156,7 +162,6 @@ export default function DonorListPage() {
                   ? { key: 'deactivate', id: 'menuItemDeactivateDonor', label: 'Deactivate', icon: <Icon as={UserMinus} />, tone: 'danger' as const, onSelect: () => { setStatusChange({ donor: row, isActive: false }) } }
                   : { key: 'activate', id: 'menuItemActivateDonor', label: 'Activate', icon: <Icon as={UserCheck} />, onSelect: () => { setStatusChange({ donor: row, isActive: true }) } }]
               : []),
-            ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
           ]
         : []),
     ], MAX_DIRECT_ACTIONS),
@@ -195,7 +200,6 @@ export default function DonorListPage() {
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
           exportFileName="donors"
-          onRowClick={(row) => { setViewId(row.userId) }}
           emptyTitle="No Donors Found"
           emptyDescription={access.canWrite ? 'Try a different search or dates, or add the first donor.' : 'Try a different search or dates.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

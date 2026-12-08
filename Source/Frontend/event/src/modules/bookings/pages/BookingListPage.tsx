@@ -43,8 +43,9 @@ export default function BookingListPage() {
       const edit = { key: 'edit', id: 'menuItemEditMyDetails', label: 'Edit My Details', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-my-details', { state: bookingState }) } }
       const tickets = { key: 'tickets', id: 'menuItemMyTickets', label: 'Tickets', icon: <Icon as={Ticket} />, onSelect: () => { void navigate('/booking-tickets', { state: bookingState }) } }
       const surveys = { key: 'surveys', id: 'menuItemMySurveys', label: 'Surveys', icon: <Icon as={ClipboardList} />, onSelect: () => { void navigate('/my-surveys', { state: { bookingId: row.id } }) } }
+      // Edit first, then the rest (owner order 2026-12-07: Edit, Delete, then the other actions).
       const viewed = hasTickets(row) ? [view, tickets] : [view]
-      const items = canEditDetails(row) ? [...viewed, edit] : viewed
+      const items = canEditDetails(row) ? [edit, ...viewed] : viewed
       return hasSurveys(row) ? [...items, surveys] : items
     }),
   ], [navigate])

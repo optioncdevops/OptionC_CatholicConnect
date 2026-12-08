@@ -27,7 +27,7 @@ export const PORTAL_PATHS = Object.freeze({
   formation: '/formation',
   assignments: '/assignments',
   absences: '/away-and-abroad',
-  works: '/works',
+  institutions: '/institutions',
   parishes: '/parishes',
   users: '/users',
   profile: '/profile',
@@ -38,4 +38,6 @@ export const PORTAL_PATHS = Object.freeze({
  * the route of the menu link, the value the routes of those pages (a page under a listed route counts too). Add / edit pages named after their
  * feature (`/edit-speaker` for `/speakers`) are found by name and need no entry here.
  */
-export const NAV_ACTIVE_FOR: NavActiveFor = {}
+export const NAV_ACTIVE_FOR: NavActiveFor = {
+  [PORTAL_PATHS.institutions]: ['/institution-report', '/institution-compliance'],
+}

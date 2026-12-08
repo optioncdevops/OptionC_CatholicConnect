@@ -27,7 +27,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.SacramentMember
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
-            parameters.Add(Params.InstitutionMember.PersonType, InstitutionPersonType.Member, DbType.Int32);
+            parameters.Add(Params.Common.PersonType, PersonSearchType.Member, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);

@@ -1,125 +1,96 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
-/** The column sizes of Parish.Institution (script 074) and the rules of the API validators (`InstitutionLimits`, `InstitutionDTOValidator`); the API is authoritative. */
-export const INSTITUTION_FIELD_LIMITS = Object.freeze({
-  code: 20, name: 200, motto: 200, statement: 500, address: 255, city: 100, zip: 20, phone: 20, phoneMinDigits: 10, email: 255, website: 255, notes: 4000,
-} as const)
+/*
+ * Form rules of the Institutions screens of the Parish portal (phase IN1): a preview of the DPCommon validators (`InstitutionDTOValidator`, `InstitutionUpdateDTOValidator`,
+ * `InstitutionCloseDTOValidator`, `InstitutionParishDTOValidator`, `InstitutionParishEndDTOValidator`, all authoritative). Whether the owner is the parish or one of its missions, the
+ * type is active, the parish of the diocese and the name free is decided by the server.
+ */
 
-/** The page size of the person picker (one search returns at most this many people). */
-export const PERSON_SEARCH_PAGE_SIZE = 20
+/** Column sizes of dbo.Institution, dbo.InstitutionParish and dbo.InstitutionStaff (scripts 620 and 622; `InstitutionRegisterLimits` on the server). */
+export const INSTITUTION_FIELD_LIMITS = Object.freeze({ name: 200, code: 20, closedReason: 500, notes: 500, personName: 100, email: 255 } as const)
 
-/** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text; the legacy forced the format for every country). */
-export const INSTITUTION_UNITED_STATES_ID = '1'
+/** The shortest name the similar-name check is asked for. */
+export const INSTITUTION_SIMILAR_MIN_LENGTH = 3
 
-/** The texts of the form rules (the same as the API validators, `ParishMessages`). */
+/** The owner kind the parish writes (decisions IN3, IN24): Parish, owned by the parish itself or one of its mission parishes. */
+export const OWNER_PARISH = 2
+
+/** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const INSTITUTION_MESSAGES = Object.freeze({
-  codeRequired: 'Institution Id Is Required.',
-  codeTooLong: 'Institution Id Must Be 20 Characters Or Fewer.',
-  nameRequired: 'Institution Name Is Required.',
-  nameTooLong: 'Institution Name Must Be 200 Characters Or Fewer.',
-  startDateRequired: 'Start Date Is Required.',
-  startDateInFuture: 'Start Date Cannot Be In The Future.',
-  establishmentDateRequired: 'Establishment Date Is Required.',
-  establishmentDateInFuture: 'Establishment Date Cannot Be In The Future.',
-  establishmentBeforeStart: 'Establishment Date Cannot Be Before The Start Date.',
-  mottoTooLong: 'Motto Must Be 200 Characters Or Fewer.',
-  visionTooLong: 'Vision Must Be 500 Characters Or Fewer.',
-  missionTooLong: 'Mission Must Be 500 Characters Or Fewer.',
-  address1Required: 'Address Line 1 Is Required.',
-  addressTooLong: 'An Address Line Must Be 255 Characters Or Fewer.',
-  cityRequired: 'City Is Required.',
-  cityTooLong: 'City Must Be 100 Characters Or Fewer.',
-  countryRequired: 'Country Is Required.',
-  stateRequired: 'State Is Required For The Selected Country.',
-  zipRequired: 'Zip Code Is Required.',
-  zipTooLong: 'Zip Code Must Be 20 Characters Or Fewer.',
-  zipInvalid: 'Enter A Valid Zip Code.',
-  mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
-  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
-  emailRequired: 'Email Is Required.',
+  ownerRequired: 'Owned By Is Required.',
+  nameRequired: 'Name Is Required.',
+  nameTooLong: 'Name Must Be 200 Characters Or Fewer.',
+  codeTooLong: 'Code Must Be 20 Characters Or Fewer.',
+  typeRequired: 'Type Is Required.',
+  establishedOnInFuture: 'Established On Cannot Be In The Future.',
+  adminNameRequired: 'Admin First Name And Last Name Are Required When An Admin Email Is Given.',
+  adminNameTooLong: 'Admin Name Must Be 100 Characters Or Fewer.',
   emailInvalid: 'Enter A Valid Email Address.',
-  websiteInvalid: 'Enter A Valid Website Address Starting With http:// Or https://.',
-  notesTooLong: 'Additional Notes Must Be 4000 Characters Or Fewer.',
-  personTypeRequired: 'The Selected Member Type Is Not Valid.',
-  personRequired: 'Member Is Required.',
-  roleRequired: 'Role Is Required.',
-  dateFromRequired: 'Date From Is Required.',
-  dateFromInFuture: 'Date From Cannot Be In The Future.',
-  dateFromBeforeEstablishment: 'Date From Cannot Be Before The Establishment Date Of The Institution.',
-  dateToInFuture: 'Date To Cannot Be In The Future.',
-  dateToBeforeDateFrom: 'Date To Cannot Be Before Date From.',
+  closedOnRequired: 'Closed On Is Required.',
+  closedOnInFuture: 'Closed On Cannot Be In The Future.',
+  closedBeforeEstablished: 'Closed On Cannot Be Before Established On.',
+  closedReasonTooLong: 'Reason Must Be 500 Characters Or Fewer.',
+  parishRequired: 'Parish Is Required.',
+  startedOnRequired: 'Started On Is Required.',
+  startedOnInFuture: 'Started On Cannot Be In The Future.',
+  endedOnRequired: 'Ended On Is Required.',
+  endedOnInFuture: 'Ended On Cannot Be In The Future.',
+  endedBeforeStarted: 'Ended On Cannot Be Before Started On.',
+  notesTooLong: 'Notes Must Be 500 Characters Or Fewer.',
 } as const)
 
-/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
-const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
-const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
-
-
-const isHttpUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
-const text = (max: number, message: string) => z.string().trim().max(max, message)
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const notFuture = (message: string) => z.string().refine((value) => value === '' || !isFutureIsoDate(value), message)
+const inOrder = (earlier: string, later: string) => earlier === '' || later === '' || later >= earlier
 
 /**
- * The schema of the institution form: a preview of the API validator with the same texts. `stateRequired(countryId)` says whether the chosen country has
- * states. The server checks everything again, and also that the code and the e-mail are free in the parish.
+ * The Add Institution (`isNew` true) and Edit Institution page: the owner (one of `ownerIds`, the parish and its missions), the owner fields and, on add, the optional first Admin (both
+ * names when an e-mail is given).
  */
-export const institutionSchema = (stateRequired: (countryId: string) => boolean) =>
-  z
-    .object({
-      code: text(INSTITUTION_FIELD_LIMITS.code, INSTITUTION_MESSAGES.codeTooLong).min(1, INSTITUTION_MESSAGES.codeRequired),
-      name: text(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong).min(1, INSTITUTION_MESSAGES.nameRequired),
-      isManagedByParish: z.boolean(),
-      startedOn: z.string().min(1, INSTITUTION_MESSAGES.startDateRequired),
-      establishedOn: z.string().min(1, INSTITUTION_MESSAGES.establishmentDateRequired),
-      motto: text(INSTITUTION_FIELD_LIMITS.motto, INSTITUTION_MESSAGES.mottoTooLong),
-      vision: text(INSTITUTION_FIELD_LIMITS.statement, INSTITUTION_MESSAGES.visionTooLong),
-      mission: text(INSTITUTION_FIELD_LIMITS.statement, INSTITUTION_MESSAGES.missionTooLong),
-      addressLine1: text(INSTITUTION_FIELD_LIMITS.address, INSTITUTION_MESSAGES.addressTooLong).min(1, INSTITUTION_MESSAGES.address1Required),
-      addressLine2: text(INSTITUTION_FIELD_LIMITS.address, INSTITUTION_MESSAGES.addressTooLong),
-      city: text(INSTITUTION_FIELD_LIMITS.city, INSTITUTION_MESSAGES.cityTooLong).min(1, INSTITUTION_MESSAGES.cityRequired),
-      countryId: z.string().min(1, INSTITUTION_MESSAGES.countryRequired),
-      stateId: z.string(),
-      zipCode: text(INSTITUTION_FIELD_LIMITS.zip, INSTITUTION_MESSAGES.zipTooLong).min(1, INSTITUTION_MESSAGES.zipRequired).regex(ZIP_PATTERN, INSTITUTION_MESSAGES.zipInvalid),
-      mobile: z.string().trim().min(1, INSTITUTION_MESSAGES.mobileRequired).regex(PHONE_PATTERN, INSTITUTION_MESSAGES.mobileInvalid),
-      landline: z.string().trim().refine((value) => value === '' || PHONE_PATTERN.test(value), INSTITUTION_MESSAGES.landlineInvalid),
-      email: z.string().trim().min(1, INSTITUTION_MESSAGES.emailRequired).max(INSTITUTION_FIELD_LIMITS.email, INSTITUTION_MESSAGES.emailInvalid).pipe(z.email(INSTITUTION_MESSAGES.emailInvalid)),
-      website: z.string().trim().refine((value) => value === '' || (value.length <= INSTITUTION_FIELD_LIMITS.website && isHttpUrl(value)), INSTITUTION_MESSAGES.websiteInvalid),
-      notes: text(INSTITUTION_FIELD_LIMITS.notes, INSTITUTION_MESSAGES.notesTooLong),
-    })
-    .superRefine((v, ctx) => {
-      if (isFutureIsoDate(v.startedOn)) ctx.addIssue({ code: 'custom', path: ['startedOn'], message: INSTITUTION_MESSAGES.startDateInFuture })
-      if (isFutureIsoDate(v.establishedOn)) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: INSTITUTION_MESSAGES.establishmentDateInFuture })
-      else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: INSTITUTION_MESSAGES.establishmentBeforeStart })
-      if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: INSTITUTION_MESSAGES.stateRequired })
-    })
+export const institutionSchema = (isNew: boolean, ownerIds: readonly string[]) => z
+  .object({
+    sponsorParishId: z.string().min(1, INSTITUTION_MESSAGES.ownerRequired).refine((value) => ownerIds.length === 0 || ownerIds.includes(value), INSTITUTION_MESSAGES.ownerRequired),
+    name: z.string().trim().min(1, INSTITUTION_MESSAGES.nameRequired).max(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong),
+    code: z.string().trim().max(INSTITUTION_FIELD_LIMITS.code, INSTITUTION_MESSAGES.codeTooLong),
+    institutionTypeId: z.string().min(1, INSTITUTION_MESSAGES.typeRequired),
+    locatedInParishId: z.string(),
+    establishedOn: notFuture(INSTITUTION_MESSAGES.establishedOnInFuture),
+    adminFirstName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong),
+    adminLastName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong),
+    adminEmail: z.string().trim().max(INSTITUTION_FIELD_LIMITS.email, INSTITUTION_MESSAGES.emailInvalid).refine((value) => value === '' || EMAIL_PATTERN.test(value), INSTITUTION_MESSAGES.emailInvalid),
+  })
+  .superRefine((values, ctx) => {
+    if (isNew && values.adminEmail.trim() !== '') {
+      if (values.adminFirstName.trim() === '') ctx.addIssue({ code: 'custom', path: ['adminFirstName'], message: INSTITUTION_MESSAGES.adminNameRequired })
+      if (values.adminLastName.trim() === '') ctx.addIssue({ code: 'custom', path: ['adminLastName'], message: INSTITUTION_MESSAGES.adminNameRequired })
+    }
+  })
 
-/**
- * The schema of the office bearer dialog: a member type, a person, a role, Date From (required, not before the establishment date of the institution, not in
- * the future) and Date To (not before Date From, not in the future). The server checks again that the person is of the type in the parish and the office is free.
- */
-export const institutionMemberSchema = (establishedOn: string) =>
-  z
-    .object({
-      personType: z.string().min(1, INSTITUTION_MESSAGES.personTypeRequired),
-      personId: z.string().min(1, INSTITUTION_MESSAGES.personRequired),
-      managementRoleId: z.string().min(1, INSTITUTION_MESSAGES.roleRequired),
-      dateFrom: z.string().min(1, INSTITUTION_MESSAGES.dateFromRequired),
-      dateTo: z.string(),
-      isActive: z.boolean(),
-    })
-    .superRefine((v, ctx) => {
-      if (isFutureIsoDate(v.dateFrom)) ctx.addIssue({ code: 'custom', path: ['dateFrom'], message: INSTITUTION_MESSAGES.dateFromInFuture })
-      else if (establishedOn !== '' && v.dateFrom !== '' && v.dateFrom < establishedOn) ctx.addIssue({ code: 'custom', path: ['dateFrom'], message: INSTITUTION_MESSAGES.dateFromBeforeEstablishment })
-      if (v.dateTo === '') return
-      if (isFutureIsoDate(v.dateTo)) ctx.addIssue({ code: 'custom', path: ['dateTo'], message: INSTITUTION_MESSAGES.dateToInFuture })
-      else if (v.dateFrom !== '' && v.dateTo < v.dateFrom) ctx.addIssue({ code: 'custom', path: ['dateTo'], message: INSTITUTION_MESSAGES.dateToBeforeDateFrom })
-    })
+/** The Close Institution dialog: the closing date (not in the future, not before `establishedOn`) and a reason that fits its column. */
+export const institutionCloseSchema = (establishedOn: string) =>
+  z.object({
+    closedOn: z
+      .string()
+      .min(1, INSTITUTION_MESSAGES.closedOnRequired)
+      .refine((value) => !isFutureIsoDate(value), INSTITUTION_MESSAGES.closedOnInFuture)
+      .refine((value) => inOrder(establishedOn, value), INSTITUTION_MESSAGES.closedBeforeEstablished),
+    closedReason: z.string().trim().max(INSTITUTION_FIELD_LIMITS.closedReason, INSTITUTION_MESSAGES.closedReasonTooLong),
+  })
+
+/** The Add Supporting Parish dialog. */
+export const institutionParishSchema = z.object({
+  parishId: z.string().min(1, INSTITUTION_MESSAGES.parishRequired),
+  startedOn: z.string().min(1, INSTITUTION_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), INSTITUTION_MESSAGES.startedOnInFuture),
+  notes: z.string().trim().max(INSTITUTION_FIELD_LIMITS.notes, INSTITUTION_MESSAGES.notesTooLong),
+})
+
+/** The End Support dialog: the end date, not in the future and not before `startedOn`. */
+export const institutionParishEndSchema = (startedOn: string) =>
+  z.object({
+    endedOn: z
+      .string()
+      .min(1, INSTITUTION_MESSAGES.endedOnRequired)
+      .refine((value) => !isFutureIsoDate(value), INSTITUTION_MESSAGES.endedOnInFuture)
+      .refine((value) => inOrder(startedOn, value), INSTITUTION_MESSAGES.endedBeforeStarted),
+  })

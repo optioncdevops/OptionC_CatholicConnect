@@ -306,6 +306,66 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
 
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_EventWithoutEventAccess_IsRefusedAndNothingIsSaved()
+        {
+            _repository.Overview!.HasEventAccess = false;
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true, ProductId = (int)EDApp.Event });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(EDCommonMessages.CfrSyncEventAccessRequired, result.StatusMessage);
+            Assert.Empty(_repository.Saved);
+            Assert.Empty(_client.Requests);
+        }
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_DonorWithoutDmsAccess_IsRefusedAndNothingIsSaved()
+        {
+            _repository.Overview!.HasDonorAccess = false;
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true, ProductId = (int)EDApp.Donor });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(EDCommonMessages.CfrSyncDonorAccessRequired, result.StatusMessage);
+            Assert.Empty(_repository.Saved);
+            Assert.Empty(_client.Requests);
+        }
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_BothProductsAndOneAccessMissing_IsRefused()
+        {
+            _repository.Overview!.HasDonorAccess = false;
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(EDCommonMessages.CfrSyncDonorAccessRequired, result.StatusMessage);
+            Assert.Empty(_repository.Saved);
+        }
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_EventWithEventAccessAndNoDmsAccess_IsAllowed()
+        {
+            _repository.Overview!.HasDonorAccess = false;
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true, ProductId = (int)EDApp.Event });
+
+            Assert.NotEqual(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Single(_repository.Saved);
+        }
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_TurnedOffWithoutAccess_IsAllowed()
+        {
+            _repository.Overview!.HasEventAccess = false;
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = false, ProductId = (int)EDApp.Event });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+        }
+
         #endregion UpdateCfrEnabledAsync
 
         #region RunCfrSyncAsync
@@ -617,5 +677,105 @@ namespace CatholicConnect.EDCommon.Application.Tests.Services.CfrSync
         }
 
         #endregion SyncSavedUserAsync
+
+        #region Per product (script Optionccom_ed/080)
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_EnablingOnlyDonor_SendsTheOrganizationAndTheAdminToDonorOnly()
+        {
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true, ProductId = (int)EDApp.Donor });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([(CfrSyncConstants.UpsertOrganizationPath, EDApp.Donor), (CfrSyncConstants.CreateUserPath, EDApp.Donor)], _client.Requests.Select(request => (request.Path, request.Product)));
+            Assert.Equal([(int)EDApp.Donor], _repository.Audit.Select(audit => audit.ProductId).Distinct());
+            Assert.Equal((int)EDApp.Donor, _repository.Saved.Single().ProductId);
+        }
+
+        [Fact]
+        public async Task UpdateCfrEnabledAsync_EnablingEventAfterDonor_SendsOnlyToEventAndNotAgainToDonor()
+        {
+            _repository.Overview!.IsDonorEnabled = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Users = [new CfrUserSourceResult { UserId = 34, OrganizationId = 12, FirstName = "Ann", LastName = "Lee", LoginEmail = "ann@example.org", IsPrimaryAdmin = true, DonorSynced = true }];
+            _repository.Overview.Audit = [Row(CfrSyncConstants.UserEntity, true, EDApp.Donor)];
+
+            var result = await Service().UpdateCfrEnabledAsync(new CfrEnableDTO { OrganizationId = 12, IsEnabled = true, ProductId = (int)EDApp.Event });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([(CfrSyncConstants.UpsertOrganizationPath, EDApp.Event), (CfrSyncConstants.CreateUserPath, EDApp.Event)], _client.Requests.Select(request => (request.Path, request.Product)));
+        }
+
+        [Fact]
+        public async Task RunCfrSyncAsync_BothEnabled_SendsEachUserOnlyToTheProductsItIsNotSyncedTo()
+        {
+            _repository.Overview!.IsEventEnabled = true;
+            _repository.Overview.IsDonorEnabled = true;
+            _repository.Overview.IsEnabled = true;
+            _repository.Overview.EventMigrated = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Overview.HasBeenMigrated = true;
+            _repository.Users = [new CfrUserSourceResult { UserId = 1, OrganizationId = 12, FirstName = "A", LastName = "One", LoginEmail = "a@example.org", DonorSynced = true }, new CfrUserSourceResult { UserId = 2, OrganizationId = 12, FirstName = "B", LastName = "Two", LoginEmail = "b@example.org", EventSynced = true, DonorSynced = true }];
+
+            var result = await Service().RunCfrSyncAsync(new CfrSyncRunDTO { OrganizationId = 12 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([(CfrSyncConstants.CreateUserPath, EDApp.Event)], _client.Requests.Select(request => (request.Path, request.Product)));
+        }
+
+        [Fact]
+        public async Task RunCfrSyncAsync_ChosenUser_IsSentToEveryEnabledProduct()
+        {
+            _repository.Overview!.IsDonorEnabled = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Overview.IsEnabled = true;
+            _repository.Overview.HasBeenMigrated = true;
+            _repository.Users = [User(2)];
+
+            var result = await Service().RunCfrSyncAsync(new CfrSyncRunDTO { OrganizationId = 12, UserIds = [2] });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([EDApp.Donor], _client.Requests.Select(request => request.Product));
+        }
+
+        [Fact]
+        public async Task SyncSavedUserAsync_OnlyDonorEnabledAndMigrated_SendsTheUserToDonorOnly()
+        {
+            _repository.Overview!.IsDonorEnabled = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Users = [User(34)];
+
+            var result = await Service().SyncSavedUserAsync(12, 34);
+
+            Assert.True(Assert.IsType<bool>(result.ResultData));
+            Assert.Equal([EDApp.Donor], _client.Requests.Select(request => request.Product));
+        }
+
+        [Fact]
+        public async Task SyncSavedUserAsync_EventEnabledButNotYetMigrated_SendsNothingToEvent()
+        {
+            _repository.Overview!.IsEventEnabled = true;
+            _repository.Overview.IsDonorEnabled = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Users = [User(34)];
+
+            await Service().SyncSavedUserAsync(12, 34);
+
+            Assert.Equal([EDApp.Donor], _client.Requests.Select(request => request.Product));
+        }
+
+        [Fact]
+        public async Task GetCfrSyncStatusAsync_OnlyDonorEnabledAndItsAdminSynced_ReturnsSuccess()
+        {
+            _repository.Overview!.IsDonorEnabled = true;
+            _repository.Overview.DonorMigrated = true;
+            _repository.Overview.HasBeenMigrated = true;
+            _repository.Overview.Audit = [Row(CfrSyncConstants.UserEntity, true, EDApp.Donor)];
+
+            var result = await Service().GetCfrSyncStatusAsync(new CfrOrganizationDTO { OrganizationId = 12 });
+
+            Assert.Equal(CfrSyncConstants.SuccessStatus, Assert.IsType<CfrSyncOverviewResult>(result.ResultData).Status);
+        }
+
+        #endregion Per product (script Optionccom_ed/080)
     }
 }

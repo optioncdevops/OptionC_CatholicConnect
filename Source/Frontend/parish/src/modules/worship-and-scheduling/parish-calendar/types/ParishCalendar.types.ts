@@ -1,9 +1,9 @@
-/** One category of the calendar (`CalendarCategoryResult`, Parish.CalendarCategory, script 753): its name and the colour tone of its entries. */
+/** One category of the calendar (`CalendarCategoryResult`, Parish.CalendarCategory, script 851): its name and the colour tone of its entries. */
 export interface CalendarCategory {
   id: number
   name: string
   tone: string
-  /** The category is filled from the Activities page only (script 754): the calendar shows and filters it, Add Item does not offer it. */
+  /** The category is filled from the Activities page only (script 852): the calendar shows and filters it, Add Item does not offer it. */
   isFromActivities: boolean
 }
 

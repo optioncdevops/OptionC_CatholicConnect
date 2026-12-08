@@ -28,7 +28,7 @@ export function DashboardCommunity({ metrics, wide }: DashboardCommunityProps) {
     to: metric.to,
   }))
   return (
-    <CardCell span={wide ? '12' : '7'}>
+    <CardCell span={wide ? '12' : '7'} stretch>
       <Card id="crdDashboardCommunity" title="Community and operations">
         <MetricList id="lstDashboardCommunity" items={items} note={allZero ? 'No community records added yet' : undefined} />
       </Card>

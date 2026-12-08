@@ -14,6 +14,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Congregation
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Dashboard;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LegacySync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReading;
@@ -36,6 +37,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
@@ -54,6 +56,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Congregat
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Dashboard;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LegacySync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReading;

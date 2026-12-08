@@ -11,7 +11,7 @@ const PAGE_TITLE = 'Store Settings'
 
 /**
  * Store Settings (menu feature 118, `/store-settings`, the Administration section of the menu): the store on or off, its name, about text, location, contact and opening hours, and the Online
- * Payment Enabled switch (Store Online Payment right, feature 126). It was a tab of the Virtual Store page until 2026-12-04; the Online Payment section with the hold minutes was removed the same day
+ * Payment Enabled switch (Store Online Payment right, feature 126). It was a tab of the Parish Store page until 2026-12-04; the Online Payment section with the hold minutes was removed the same day
  * and the MattMoney form is on General Settings.
  */
 export default function StoreSettingsPage() {

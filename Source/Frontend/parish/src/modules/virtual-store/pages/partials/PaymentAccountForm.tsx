@@ -70,8 +70,8 @@ export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAcco
         <Stack gap={4}>
           <Grid cols={3} gap={4}>
             <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="MattMoney Organization Id" required autoFocus placeholder="Enter mattmoney organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
-            <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Organization Key" type="password" placeholder="Enter organization key" hint={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
-            <FormTextField control={control} id="txtPaymentAppKey" name="appKey" label="Application Key" type="password" placeholder="Enter application key" hint={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.appKey} autoComplete="new-password" />
+            <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Organization Key" type="password" placeholder={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keyMask : 'Enter organization key'} hint={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
+            <FormTextField control={control} id="txtPaymentAppKey" name="appKey" label="Application Key" type="password" placeholder={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keyMask : 'Enter application key'} hint={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.appKey} autoComplete="new-password" />
           </Grid>
           <Grid cols={3} gap={4}>
             <FormSwitch fieldAligned control={control} id="chkAcceptCreditCards" name="isCardEnabled" label="Accept Credit Cards" description={switchStateText(isCardEnabled)} />

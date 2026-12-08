@@ -13,7 +13,7 @@ const returnRoute = (action: string) => apiPath('parish', 'StoreReturn', action)
 const reportRoute = (action: string) => apiPath('parish', 'StoreSalesReport', action)
 
 /**
- * The physical sales of the Virtual Store (Parish API, Phase B): `StoreSaleController` (feature 120: New Sale, the sales history, the receipt), `StoreSaleSettingController`
+ * The physical sales of the Parish Store (Parish API, Phase B): `StoreSaleController` (feature 120: New Sale, the sales history, the receipt), `StoreSaleSettingController`
  * (feature 118: tax, receipt and discount settings), `StoreReturnController` (feature 121: returns and refunds, Admin and Pastor by default) and `StoreSalesReportController`
  * (feature 122: the sales reports). The parish and the user are the token's, never sent; the price of a line is the item's current price on the server; a write carries an
  * idempotency key so a retry cannot record a sale or a return twice. Every list is bound on the server; an export answers the `.xlsx` file.

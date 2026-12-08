@@ -64,7 +64,7 @@ export const issueFileOf = (files: NewsletterFile[]): NewsletterFile | undefined
 /** A new form: a file newsletter, a draft, not current, not featured, every role, no file queued. */
 export const emptyNewsletter = (): NewsletterFormValues => ({
   publicationId: '', title: '', issuePeriod: '', issueDate: '', shortDescription: '', sourceType: NEWSLETTER_SOURCE_TYPE.file, externalUrl: '', isCurrent: false,
-  status: NEWSLETTER_STATUS.draft, publishAt: '', expiresAt: '', isFeatured: false, roleIds: [],
+  status: NEWSLETTER_STATUS.draft, newsletterId: '', publishAt: '', expiresAt: '', isFeatured: false, roleIds: [],
   cover: [], issueFile: [],
 })
 
@@ -81,6 +81,7 @@ export const toNewsletterFormValues = (detail: NewsletterDetail): NewsletterForm
     externalUrl: item.externalUrl ?? '',
     isCurrent: item.isCurrent,
     status: idToText(item.status),
+    newsletterId: idToText(item.id),
     publishAt: utcInstantToLocal(item.publishAt),
     expiresAt: utcInstantToLocal(item.expiresAt),
     isFeatured: item.isFeatured,
@@ -104,7 +105,8 @@ export const toNewsletterInput = (v: NewsletterFormValues): NewsletterInput => (
   externalUrl: v.sourceType === NEWSLETTER_SOURCE_TYPE.link ? textOrNull(v.externalUrl) : null,
   isCurrent: v.isCurrent,
   status: toPositiveInt(v.status) ?? 0,
-  publishAt: localToUtcInstant(v.publishAt) ?? '',
+  // The API needs a publish moment, so a draft saved without a Publish Date takes the moment it was saved.
+  publishAt: localToUtcInstant(v.publishAt) ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
   expiresAt: localToUtcInstant(v.expiresAt) ?? null,
   isFeatured: v.isFeatured,
   allParishes: false,

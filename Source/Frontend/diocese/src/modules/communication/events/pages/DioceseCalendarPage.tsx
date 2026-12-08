@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { EventMonthView } from '../components/EventMonthView'
 
 const PAGE_TITLE = 'Diocese Calendar'
@@ -12,7 +12,9 @@ export default function DioceseCalendarPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <EventMonthView pageTitle={PAGE_TITLE} />
+      <PagePanel>
+        <EventMonthView pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion
