@@ -813,3 +813,111 @@ Owner request: the large count boxes of Parish 360 View look like the dashboard 
 The counts, the links and their ids, and the rights that show View All are unchanged. `FigureTile` is no longer used by any page.
 
 Files: `Source/Frontend/parish/src/modules/parish-360/pages/Parish360Page.tsx`, `parish/church-profile/pages/{DiocesePage,VicariatePage}.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish tab menus follow the other apps (`parish`)
+
+Owner request: the tab menus are consistent with the other apps. `diocese`, `parish-acutis` and `congregation` draw every page-level tab strip as `ButtonNavbar` in the page panel. Parish had five strips that did not:
+
+| Page | Before | Now |
+|---|---|---|
+| Institutions list | Folder `Tabs` | `ButtonNavbar` in the panel |
+| Institution Details | Folder `Tabs` in a panel, with the tab bodies outside it | The Diocese layout: owner notice, `ButtonNavbar` with tab icons and the tab body in one panel. The Profile cards are now `SecondaryCard`, and the Supporting Parishes and Administrators tables are at the secondary level |
+| Report Settings | Folder `Tabs` with a tab panel | `ButtonNavbar` and the template card (`SecondaryCard`) in one panel |
+| Virtual Store, Worship Service | `ButtonNavbar` outside any panel | `ButtonNavbar` in a panel |
+
+Unchanged:
+- The tab button ids.
+- Which tab opens first and how a link opens a tab.
+- The rights that show a tab.
+- Every tab body.
+
+The underline sub-tabs inside a Virtual Store section stay; they are a second level.
+
+Files are in `Source/Frontend/parish/src/modules/`:
+- `parish/institutions/pages/{InstitutionListPage,InstitutionDetailPage}.tsx` and `partials/{InstitutionProfileTab,SupportingParishesTab,AdministratorsTab}.tsx`
+- `administration/report-settings/pages/ReportSettingsPage.tsx` and `partials/CertificateTemplateList.tsx`
+- `virtual-store/pages/VirtualStorePage.tsx`
+- `worship-and-scheduling/worship-planner/pages/WorshipServiceFormPage.tsx`
+
+`npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish General Settings section titles follow Diocese (`parish`)
+
+Owner request: the Prefix Settings section title follows the other apps' section titles, with a light rule. The cause: Parish drew its sections as primary panel sections, with a bold title over a 2 px strong rule. Diocese draws them as secondary sections inside the page panel, with a medium title over a thin light rule.
+
+The page now follows the Diocese General Settings:
+- One page panel under the title band.
+- Prefix Settings and Registration Link are secondary sections.
+- Save and Cancel are in the form's footer band.
+- Banner Images is a secondary card, with Upload N Images centred in its footer.
+- The MattMoney form is a secondary section with footer actions, in the same panel.
+
+Unchanged:
+- The fields, the validation and the ids.
+- The Id Format switch.
+- Saving, the uploads and the banner delete.
+
+Files are in `Source/Frontend/parish/src/modules/`:
+- `administration/general-settings/pages/GeneralSettingPage.tsx`
+- `administration/general-settings/pages/partials/BannerImagesCard.tsx`
+- `virtual-store/pages/partials/PaymentAccountForm.tsx`
+
+`npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Announcement form, four fields in one row (`parish`)
+
+Owner request: Post To, Announcement Title, Date From and Date To sit in one row. The Announcement section grid is `FormGrid cols={4}`: four per row on a wide screen, three or two on a narrower one, one on a phone. The editor stays full width under them. Fields, validation and saving are unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/announcements/pages/AnnouncementFormPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Connect Card form, three fields in one row (`parish`)
+
+Owner request: Card Type, Card Name and Show To sit in one row. They fill the row in three equal columns (the layout `Grid cols={3}`, which stays at three on a very wide screen instead of growing to four, so there is no empty space at the right); Show To no longer spans the full width. Date From and Date To sit under the first two in the same three columns, and the fields that depend on the card type follow in the form grid. The fields, the type-driven fields, validation and saving are unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/connect-cards/pages/ConnectCardFormPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Circulars filters, the switch in line with the dropdowns (`parish`)
+
+Owner request: bring the Pending Acknowledgment switch down so it lines up with the Source and Status dropdowns. A `FilterAction` normally lifts its content by the 26 px line a field reserves for its message. A `Select` reserves no such line when it has no helper text or error, so the switch sat about 26 px too high. It is now `FilterAction flush`: no lift, and as high as an input box, so the switch is centred on the dropdowns. Filtering is unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/circulars/pages/CircularListPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Audit Report, Show Report on the filter row (`parish`)
+
+Owner request: Show Report sits after Category, on the same row as the filters. The filter row is now `FilterBar wide`: one row from a large screen, with From Year and Category wide, To Year narrower and the button at its own width. The button is in `FilterAction flush`, so it lines up with the input boxes, as on the other report filters (`RangeFilterForm`). On a medium screen the row wraps to two per row, and on a phone to one. Validation, the report and its table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/church-health/audit-report/pages/AuditReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified (the browser pane has no Parish sign-in).
+
+## 2026-12-08: Mailing Labels in a page panel, Generate Labels in line (`parish`)
+
+Owner request: put the page in a page panel, and line Generate Labels up with the filters on one row.
+
+- The Target and Label Format filters, Generate Labels and the error message now sit in one page panel, with the title band on top.
+- Generate Labels is in `FilterAction flush`, so it is level with the dropdowns. A `Select` reserves no message line, so the default lift had put the button about 26 px too high.
+- The label sheet stays under the panel, outside it. Its print shows only the `.print-area`, placed absolutely at the top of the sheet, and a panel around it could shift or clip that print.
+
+Generating and printing the labels are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/MailingLabelsPage.tsx`. `npm run check` passes in `parish`. Not browser-verified (the browser pane has no Parish sign-in).
+
+## 2026-12-08: Mass Request Report, Show Report on the filter row (`parish`)
+
+Owner request: Show Report sits after Status, on the same row as the filters. The change is the same as on the Audit Report:
+- `FilterBar wide`: one row from a large screen, Date From and Status wide, Date To narrower, and the button at its own width.
+- The button is in `FilterAction flush`, so it is level with the input boxes.
+
+Filtering, validation and the report table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/MassRequestReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish Member Report, Show Report after Marital Status (`parish`)
+
+Owner request: Show Report sits after Marital Status and lines up with the controls. The six filters and the button are now in four columns from a large screen:
+- First row: Registered From, Registered To, Date Of Birth From and Date Of Birth To.
+- Second row: Gender, Marital Status and Show Report.
+
+Show Report is level with the input boxes (`FilterAction flush`). On a small screen the filters wrap two per row, and on a phone one.
+
+The four columns are a layout `Grid cols={4} align="end"` in a full-width `FormSpan` inside the `FilterBar`. The filter bar still appears inside the table panel, as before. Filtering, the dates and the report table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/ParishMemberReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.

@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { ArrowLeft, Ban, Pencil, RotateCcw } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { ArrowLeft, Ban, Church, IdCard, Pencil, RotateCcw, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useInstitution, useReopenInstitution } from '../hooks/useInstitutions'
 import type { InstitutionDetailTabKey } from '../types/Institution.types'
@@ -15,6 +15,9 @@ import { InstitutionProfileTab } from './partials/InstitutionProfileTab'
 import { SupportingParishesTab } from './partials/SupportingParishesTab'
 
 const PAGE_TITLE = 'Institution Details'
+
+/** The icon at the end of each tab button, by tab key. */
+const TAB_ICONS: Record<InstitutionDetailTabKey, ReactNode> = { profile: <Icon as={IdCard} />, parishes: <Icon as={Church} />, administrators: <Icon as={ShieldCheck} /> }
 
 /**
  * Institution Details (phase IN1): the tabs Profile (the owner fields and the institution's own fields, read only), Supporting Parishes and Administrators; Edit,
@@ -70,21 +73,21 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
           </Row>
         )}
       />
-      <Show when={!data.canEdit}>
-        <Alert tone="info" title="Owned By Another Owner">The owner keeps this institution in its own portal; the parish reads it here.</Alert>
-      </Show>
       <PagePanel>
-        <Tabs id="tabsInstitutionDetails" items={[...INSTITUTION_DETAIL_TABS]} value={tab} onChange={setTab} />
+        <Show when={!data.canEdit}>
+          <Alert tone="info" title="Owned By Another Owner">The owner keeps this institution in its own portal; the parish reads it here.</Alert>
+        </Show>
+        <ButtonNavbar id="navInstitutionDetails" ariaLabel="Choose Section" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        <Show when={tab === 'profile'}>
+          <InstitutionProfileTab institution={data} />
+        </Show>
+        <Show when={tab === 'parishes'}>
+          <SupportingParishesTab institutionId={id} pageTitle={PAGE_TITLE} canWrite={canWrite} />
+        </Show>
+        <Show when={tab === 'administrators'}>
+          <AdministratorsTab institutionId={id} pageTitle={PAGE_TITLE} />
+        </Show>
       </PagePanel>
-      <Show when={tab === 'profile'}>
-        <InstitutionProfileTab institution={data} />
-      </Show>
-      <Show when={tab === 'parishes'}>
-        <SupportingParishesTab institutionId={id} pageTitle={PAGE_TITLE} canWrite={canWrite} />
-      </Show>
-      <Show when={tab === 'administrators'}>
-        <AdministratorsTab institutionId={id} pageTitle={PAGE_TITLE} />
-      </Show>
       <Show when={closing}>
         <CloseInstitutionModal institution={data} pageTitle={PAGE_TITLE} onClose={() => { setClosing(false) }} />
       </Show>

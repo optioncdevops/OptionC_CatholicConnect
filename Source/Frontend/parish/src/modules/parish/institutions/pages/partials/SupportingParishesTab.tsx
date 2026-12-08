@@ -80,6 +80,7 @@ export function SupportingParishesTab({ institutionId, pageTitle, canWrite }: Su
       </Show>
       <DataTable
         id="tblSupportingParishes"
+        level="secondary"
         columns={columns}
         data={data ?? []}
         getRowId={(row) => String(row.id)}
