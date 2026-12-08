@@ -10,7 +10,7 @@ import { Alert, Badge, ConfirmDialog, Icon, type MenuItemDef } from '@app/compon
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteUser, useUserList } from '../../hooks/useUsers'
 import type { StaffUser, UserFormState } from '../../types/User.types'
-import { toUserQuery, userName } from '../../utils/userUtils'
+import { toUserQuery } from '../../utils/userUtils'
 import { SetPasswordModal } from './SetPasswordModal'
 
 export interface UsersTableProps {
@@ -74,9 +74,10 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
       if (!canChange || !row.isHomeOrganization) return [{ key: 'view', id: 'menuItemViewUser', label: 'View', icon: <Icon as={Eye} />, onSelect: open }]
       const items: MenuItemDef[] = [
         { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: open },
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        ...(row.isCurrentUser ? [] : [{ key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]),
         { key: 'password', id: 'menuItemSetUserPassword', label: 'Set Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordFor(row) } },
       ]
-      if (!row.isCurrentUser) items.push({ key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       return items
     }),
   ], [canChange, navigate])
@@ -103,7 +104,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
         id="dlgDeleteUser"
         open={toDelete !== null}
         title="Delete User"
-        message={toDelete ? `The user ${userName(toDelete)} will be deleted and can no longer sign in. This cannot be undone.` : ''}
+        message="Are you sure to delete this User? The user can no longer sign in. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

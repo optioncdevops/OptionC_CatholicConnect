@@ -66,7 +66,7 @@ export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventS
     >
       <Stack gap={3}>
         <Show when={moves.length === 0}>
-          <Text id="txtEventNoStatusMoves" tone="muted">No Status Change Is Available.</Text>
+          <Text id="txtEventNoStatusMoves" tone="muted">No status change is available.</Text>
         </Show>
         <Stack gap={2}>
           {options.map((option) => (

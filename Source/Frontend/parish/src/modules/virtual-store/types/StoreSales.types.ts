@@ -2,6 +2,19 @@ import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
 //#region Options and settings
 
+/** What the New Sale form needs from the store (`GetSaleOptions`): the tax, the currency and the discount limit of the signed-in role. */
+export interface StoreSaleOptions {
+  taxRate: number
+  currency: string | null
+  receiptPrefix: string
+  /** True for the roles that may give any discount (the Admin and the Pastor); the others are held to `maxDiscountPercent`. */
+  canDiscountAny: boolean
+  maxDiscountPercent: number
+  returnPeriodDays: number | null
+  storeName: string | null
+  isEnabled: boolean
+}
+
 /** The sales settings of the parish (`GetSalesSettings`). */
 export interface StoreSalesSetting {
   taxRate: number
@@ -43,6 +56,25 @@ export interface StoreSaleItemOption {
   price: number
   quantity: number
   unitName: string | null
+}
+
+/** The search of the item select of the New Sale (at most 30 answers, unpaged). */
+export interface StoreSaleItemSearchQuery {
+  search?: string
+  categoryId?: number
+}
+
+/** One member the New Sale offers (`SearchSaleMembers`). */
+export interface StoreSaleMemberOption {
+  memberId: number
+  fullName: string
+  mobile: string | null
+  email: string | null
+}
+
+/** The search of the member select of the New Sale (at most 20 answers, unpaged). */
+export interface StoreSaleMemberSearchQuery {
+  search?: string
 }
 
 /** One row of the sales history (`GetSales`). */
@@ -187,6 +219,17 @@ export interface StoreSaleInput {
   idempotencyKey: string
   lines: StoreSaleLineInput[]
   payments: StoreSalePaymentInput[]
+}
+
+/** The outcome of `SaveSale`. */
+export interface StoreSalePost {
+  result: number
+  saleId: number | null
+  receiptNumber: string | null
+  total: number | null
+  changeDue: number | null
+  replayed: boolean
+  failedItemId: number | null
 }
 
 /** One line of the New Sale form: the item as the select showed it and the quantity as typed. */
@@ -380,7 +423,7 @@ export interface StoreReturnFilters {
 //#region Reports
 
 /** The tabs of the Sales tab. */
-export type StoreSalesSubTab = 'newSale' | 'history'
+export type StoreSalesSubTab = 'newSale' | 'history' | 'settings'
 
 /** The tabs of the Returns tab. */
 export type StoreReturnsSubTab = 'list' | 'newReturn'

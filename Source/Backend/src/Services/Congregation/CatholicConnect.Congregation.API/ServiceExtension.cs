@@ -47,9 +47,11 @@ namespace CatholicConnect.Congregation.API
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IReportService, ReportService>();
 
-            // Shared library (CatholicConnect.DPCommon): only what the Congregation API uses, the report procedure caller (ReportService) and the shared validators of the
+            // Shared library (CatholicConnect.DPCommon): only what the Congregation API uses, the report procedure caller (ReportService), the Seminaries page (OwnerSeminary) and the shared validators of the
             // DTOs its controllers bind; the library's other repositories and services belong to the Diocese and Parish services (AddDPCommonSetup)
             services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
+            services.AddScoped<IOwnerSeminaryRepository, OwnerSeminaryRepository>();
+            services.AddScoped<IOwnerSeminaryService, OwnerSeminaryService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             // Security: the Congregation service issues the portal's tokens (JWTSetting, its own audience) and checks the account and the menu right before every guarded action
@@ -67,7 +69,7 @@ namespace CatholicConnect.Congregation.API
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.Congregation);
 
             return services;
         }

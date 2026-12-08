@@ -158,7 +158,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
           </Grid>
         ) : null}
         <Show when={!canChange && !survey?.hasImage}>
-          <Text id="txtNoSurveyImage" tone="muted">No Cover Image Yet.</Text>
+          <Text id="txtNoSurveyImage" tone="muted">No cover image yet.</Text>
         </Show>
         <Show when={canChange}>
           <FileUpload
@@ -204,7 +204,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         id="dlgRemoveSurveyImage"
         open={confirmRemoveImage}
         title="Remove Image"
-        message="The cover image of this survey will be removed. This cannot be undone."
+        message="Are you sure to remove the Cover Image of this survey? This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={removeImage.isPending}

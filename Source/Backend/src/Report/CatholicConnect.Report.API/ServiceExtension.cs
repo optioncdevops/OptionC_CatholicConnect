@@ -6,7 +6,7 @@ namespace CatholicConnect.Report.API
     public static class ServiceExtension
     {
         /// <summary>
-        /// Registers the Dapper handler (SQL Server), repositories, services and validators used by the Report API.
+        /// Registers the Dapper handler (SQL Server), repositories, the read-only reader of the Diocese/Parish portal folder ({ApplicationFilePath:Doc_BasePath}\DPCommon), services and validators used by the Report API.
         /// </summary>
         /// <param name="services">The service collection to register into.</param>
         /// <param name="configuration">Application configuration (connection string, mail and file settings).</param>
@@ -22,7 +22,12 @@ namespace CatholicConnect.Report.API
             // Infrastructure
             services.AddScoped<IReportRepository, ReportRepository>();
 
+            // The Diocese/Parish portal folder under the common document folder ({ApplicationFilePath:Doc_BasePath}\DPCommon), read-only: the parish logo and the parish priest's signature of the certificates
+            services.Configure<ApplicationFilePathSetting>(configuration.GetSection(ApplicationFilePathSetting.SectionName));
+            services.AddSingleton<ISharedFileReader, SharedFileReader>();
+
             // Application
+            services.AddScoped<ICertificateImageService, CertificateImageService>();
             services.AddScoped<IReportService, ReportService>();
 
             // FluentValidation - validators run before controller actions

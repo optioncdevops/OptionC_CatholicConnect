@@ -33,7 +33,7 @@ export default function PromotionsPage() {
       ) : (
         <EventBand id="txtPromotionEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Promotions Are Not Available For A Completed Event.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Promotions are not available for a completed event.</Alert>}
           {!sections.isPending && sections.paths.includes('/marketing') && <PromotionLinksPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/send-invitations') && <InvitationsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
         </EventBand>

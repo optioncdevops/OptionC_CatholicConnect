@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Mail, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Mail, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -21,10 +21,14 @@ import { InviteDonorsModal } from './partials/InviteDonorsModal'
 
 const PAGE_TITLE = 'Event Details'
 
+/** Every data cell of the events table stays on one line: each column takes the width of its longest value and the table scrolls sideways (owner request 2026-12-04). */
+const oneLine = (columns: ColumnDef<EventSummary>[]): ColumnDef<EventSummary>[] => columns.map((column) => ({ ...column, meta: { ...column.meta, nowrap: true } }))
+
 /**
  * Event Details (`/events`, Admin; legacy EMS event grid): the not-deleted events of the signed-in Admin's organisation, paged, sorted
  * (`start`, the default newest first, `name`, `status`), searched (event name) and filtered (shown status, start-date range) on the server.
  * An Active event whose end date has passed is shown as Completed. Edit opens the form; Delete (confirmed) removes the event, donations keep it.
+ * A click on a row opens nothing (owner request 2026-12-07): the event is opened from the View / Edit icons or its name.
  */
 export default function EventListPage() {
   //#region Hooks
@@ -53,8 +57,6 @@ export default function EventListPage() {
   //#endregion
 
   //#region Handlers
-  const handleEdit = (event: EventSummary) => { void navigate(EVENT_PATHS.edit, { state: { id: event.eventId } }) }
-
   const handleStatus = (value: string) => {
     setStatus(value)
     setState((current) => ({ ...current, pageIndex: 0 }))
@@ -81,6 +83,7 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventSummary>[]>(() => [
+    ...oneLine([
     {
       id: 'name',
       header: 'Event Name',
@@ -110,11 +113,14 @@ export default function EventListPage() {
     },
     { id: 'items', header: 'Items', accessorKey: 'itemCount', enableSorting: false, meta: { align: 'right' } },
     { id: 'images', header: 'Images', accessorKey: 'imageCount', enableSorting: false, meta: { align: 'right' } },
+    ]),
     ...(access.canWrite
+      // View, Edit, Delete, then the other actions (owner request 2026-12-07). View opens the event's page, as the event name does.
       ? [actionsColumn<EventSummary>((row) => [
+          { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(DONOR_EVENT_PATHS.details, { state: { eventId: row.eventId } }) } },
           { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(EVENT_PATHS.edit, { state: { id: row.eventId } }) } },
-          ...(canInviteDonors(row) ? [{ key: 'invite', id: 'menuItemInviteDonors', label: 'Invite Donors', icon: <Icon as={Mail} />, onSelect: () => { setToInvite(row) } }] : []),
           { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+          ...(canInviteDonors(row) ? [{ key: 'invite', id: 'menuItemInviteDonors', label: 'Invite Donors', icon: <Icon as={Mail} />, onSelect: () => { setToInvite(row) } }] : []),
         ])]
       : []),
   ], [navigate, access.canWrite])
@@ -166,7 +172,6 @@ export default function EventListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.eventId)}
         loading={isLoading || isFetching}
-        onRowClick={access.canWrite ? handleEdit : undefined}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different search, status or dates, or add the first event.' : 'Try a different search, status or dates.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -176,7 +181,8 @@ export default function EventListPage() {
         id="dlgDeleteEvent"
         open={toDelete !== null}
         title="Delete Event"
-        message="Are You Sure To Delete This Event?"
+        message="Are you sure to delete this Event? This cannot be undone."
+        recordName={toDelete?.eventName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

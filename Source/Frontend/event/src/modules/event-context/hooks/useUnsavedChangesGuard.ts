@@ -7,6 +7,8 @@ export interface UnsavedChangesDialogProps {
   message: string
   confirmLabel: string
   cancelLabel: string
+  /** The answers are Keep Editing and Discard, not No and Yes (a choice between two ways, not a plain yes / no). */
+  answers: 'labels'
   onConfirm: () => void
   onCancel: () => void
 }
@@ -27,6 +29,7 @@ export function useUnsavedChangesGuard(isDirty: boolean, leave: () => void): { r
     message: 'You have unsaved changes. If you leave now, they will be lost.',
     confirmLabel: 'Discard',
     cancelLabel: 'Keep Editing',
+    answers: 'labels',
     onConfirm: () => { setAsking(false); leave() },
     onCancel: () => { setAsking(false) },
   }), [asking, leave])

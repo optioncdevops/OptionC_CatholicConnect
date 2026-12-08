@@ -50,7 +50,7 @@ export default function StoreItemDetailsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={back} />
       <PrimaryCard id="cardStoreItemDetails" title={detail.name} description={detail.categoryName}>
-        <Grid cols={2} gap={6}>
+        <Grid cols="1-2" gap={6}>
           <Stack gap={4}>
             <Show when={images.length > 0}>
               <Grid cols={images.length > 1 ? 2 : 1}>

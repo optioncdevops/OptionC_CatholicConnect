@@ -1,56 +1,142 @@
+import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
-import { PPF_STAGES, TODAY } from '@prototype'
-import type {
-  AcceptInput, AcceptValues, AdmissionsTab, ApplicationDetail, ApplicationFormValues, ApplicationInput, ApplicationRow, ApplicationStatus, ChecklistStatus, FormationPath, FormationStage,
-} from '../types/Admissions.types'
-
-/** The prototype's "today": decides whether an applicant is under 18. */
-export const ADMISSIONS_TODAY = TODAY
+import { todayIsoDate } from '@app/utilities/dateFormat'
+import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
+import { emptyToUndefined, intToText, toPositiveInt } from '@app/utilities/valueConvert'
+import type { AcceptInput, AcceptValues, AdmissionLookups, AdmissionsTab, Application, ApplicationCounts, ApplicationFormValues, ApplicationInput, ApplicationQuery } from '../types/Admissions.types'
+import { PATHS, PATH_MINOR, STAGES, STAGE_MINOR_PATHWAY, STAGE_PROPAEDEUTIC, UNITED_STATES_COUNTRY_ID } from '../validators/Admissions.validator'
 
 export const ADMISSIONS_PATHS = { list: '/admissions', add: '/add-application', review: '/review-application' } as const
 
-export const ADMISSIONS_TABS: readonly AdmissionsTab[] = ['All', 'New', 'Missing Items', 'Ready', 'Accepted', 'Returned']
+/** Application status (backend byte): 1 New, 2 Missing Items, 3 Ready, 4 Accepted, 5 Returned. */
+const STATUS_LABEL: Record<number, string> = { 1: 'New', 2: 'Missing Items', 3: 'Ready', 4: 'Accepted', 5: 'Returned' }
+const STATUS_TONE: Record<number, BadgeTone> = { 1: 'neutral', 2: 'warning', 3: 'info', 4: 'success', 5: 'danger' }
+export const statusLabel = (status: number): string => STATUS_LABEL[status] ?? ''
+export const statusTone = (status: number): BadgeTone => STATUS_TONE[status] ?? 'neutral'
 
-/** Status colours shared by every module: grey new, amber waiting, blue in progress, green done, red returned. */
-export const STATUS_TONE: Record<ApplicationStatus, BadgeTone> = { New: 'neutral', 'Missing Items': 'warning', Ready: 'info', Accepted: 'success', Returned: 'danger' }
+export const ADMISSIONS_TABS: readonly { key: AdmissionsTab; label: string }[] = [
+  { key: 'all', label: 'All' }, ...(['1', '2', '3', '4', '5'] as const).map((key) => ({ key, label: statusLabel(Number(key)) })),
+]
 
-export const CHECKLIST_TONE: Record<ChecklistStatus, BadgeTone> = { Received: 'success', Missing: 'warning', Waived: 'neutral' }
-
-export const PATH_OPTIONS: FieldOption[] = (['Minor Seminary', 'College', 'Pre-Theology', 'Theology'] satisfies FormationPath[]).map((path) => ({ value: path, label: path }))
-
-export const START_YEAR_OPTIONS: FieldOption[] = ['2026-2027', '2027-2028', '2028-2029'].map((year) => ({ value: year, label: year }))
-
-/** The stages an accepted man can start in: Propaedeutic by default, the Minor Seminary pathway for a minor seminarian, another stage only with a reason. */
-export function stageOptions(application: Pick<ApplicationDetail, 'path' | 'startingStageOther'>): FieldOption[] {
-  if (application.path === 'Minor Seminary') return [{ value: 'Minor Seminary Pathway', label: 'Minor Seminary Pathway' }]
-  return (application.startingStageOther ? PPF_STAGES : PPF_STAGES.slice(0, 1)).map((stage) => ({ value: stage, label: stage }))
+/** The field of `ApplicationCounts` each tab shows beside its label. */
+export const TAB_COUNT: Record<AdmissionsTab, keyof ApplicationCounts> = {
+  all: 'allCount', 1: 'newCount', 2: 'missingItemsCount', 3: 'readyCount', 4: 'acceptedCount', 5: 'returnedCount',
 }
 
-export const toAcceptValues = (application: ApplicationDetail | undefined): AcceptValues => ({
-  startDate: application ? `${application.startYear.slice(0, 4)}-08-16` : '', stage: application?.path === 'Minor Seminary' ? 'Minor Seminary Pathway' : 'Propaedeutic', yearLevel: '', formatorId: '',
+/** The label of a tab with its count in brackets ("Ready (3)"); the plain label until the counts arrive. */
+export const tabLabelWithCount = (label: string, count: number | undefined): string => (count === undefined ? label : `${label} (${intToText(count)})`)
+
+/** Checklist row status: 1 Missing, 2 Received, 3 Waived. */
+const CHECKLIST_LABEL: Record<number, string> = { 1: 'Missing', 2: 'Received', 3: 'Waived' }
+const CHECKLIST_TONE: Record<number, BadgeTone> = { 1: 'warning', 2: 'success', 3: 'neutral' }
+export const checklistLabel = (status: number): string => CHECKLIST_LABEL[status] ?? ''
+export const checklistTone = (status: number): BadgeTone => CHECKLIST_TONE[status] ?? 'neutral'
+
+/** Sponsor type: 1 Diocese, 2 Congregation. */
+export const sponsorTypeLabel = (type: number): string => (type === 2 ? 'Congregation' : 'Diocese')
+export const sponsorTypeTone = (type: number): BadgeTone => (type === 2 ? 'gold' : 'primary')
+
+/** Source: 1 Sent From Sponsor, 2 Paper Application. */
+export const isSentFromSponsor = (source: number): boolean => source === 1
+export const sourceLabel = (source: number): string => (isSentFromSponsor(source) ? 'Sent From Sponsor' : 'Paper Application')
+
+/** Duplicate kind: 1 Seminarian, 2 Application. */
+export const duplicateKindLabel = (kind: number): string => (kind === 1 ? 'Seminarian' : 'Application')
+
+export const pathLabel = (path: number): string => PATHS.find((item) => item.id === path)?.name ?? ''
+export const stageLabel = (stageId: number | null): string => STAGES.find((item) => item.id === stageId)?.name ?? ''
+
+export const PATH_OPTIONS: FieldOption[] = PATHS.map((path) => ({ value: String(path.id), label: path.name }))
+
+/** The stages other than Propaedeutic an applicant may ask to start in (with a written reason). */
+export const OTHER_STAGE_OPTIONS: FieldOption[] = STAGES.filter((stage) => stage.id !== STAGE_PROPAEDEUTIC && stage.id !== STAGE_MINOR_PATHWAY).map((stage) => ({ value: String(stage.id), label: stage.name }))
+
+/** The start years offered: the current academic year of the seminary (else this year) and the two after it. */
+export function startYearOptions(currentAcademicYear: string | null | undefined): FieldOption[] {
+  const first = Number((currentAcademicYear ?? todayIsoDate()).slice(0, 4))
+  return [0, 1, 2].map((offset) => `${String(first + offset)}-${String(first + offset + 1)}`).map((year) => ({ value: year, label: year }))
+}
+
+/** The option value of a sponsor: its type and id (`1:12`), since a diocese and a congregation may share an id. */
+const sponsorValue = (sponsor: { sponsorType: number; id: number }): string => `${String(sponsor.sponsorType)}:${String(sponsor.id)}`
+
+/** A sponsor option: the value holds the sponsor type and id (`1:12`). */
+export const sponsorOptions = (lookups: AdmissionLookups | undefined): FieldOption[] =>
+  (lookups?.sponsors ?? []).map((sponsor) => ({ value: sponsorValue(sponsor), label: sponsor.name, description: sponsorTypeLabel(sponsor.sponsorType) }))
+
+/** The sponsor Add Application starts with: the diocese or congregation that owns this seminary, or undefined when it is not in the list. */
+export const ownerSponsorValue = (lookups: AdmissionLookups | undefined): string | undefined => {
+  const owner = lookups?.sponsors.find((sponsor) => sponsor.isOwner)
+  return owner ? sponsorValue(owner) : undefined
+}
+
+/** The default Sponsor Contact of a sponsor option value, its parts separated by commas; a part of ten digits is shown as a phone `(999) 999-9999`. '' when the sponsor has none or none is chosen. */
+export const sponsorContactOf = (lookups: AdmissionLookups | undefined, value: string): string =>
+  (lookups?.sponsors.find((sponsor) => sponsorValue(sponsor) === value)?.contact ?? '')
+    .split(', ')
+    .map((part) => (!part.includes('@') && digitsOnly(part).length === 10 ? formatUsPhone(part) : part))
+    .join(', ')
+
+/** The country options of the address. */
+export const countryOptions = (lookups: AdmissionLookups | undefined): FieldOption[] => (lookups?.countries ?? []).map((country) => ({ value: String(country.id), label: country.name }))
+
+/** The states of the chosen country (none until a country is chosen). */
+export const statesOfCountry = (lookups: AdmissionLookups | undefined, countryId: string): FieldOption[] =>
+  (lookups?.states ?? []).filter((state) => String(state.countryId) === countryId).map((state) => ({ value: String(state.id), label: state.name }))
+
+/** True when the application asks to start in a PPF stage after Propaedeutic. */
+export const asksOtherStage = (application: Pick<Application, 'path' | 'intendedStageId'>): boolean =>
+  application.path !== PATH_MINOR && application.intendedStageId !== null && application.intendedStageId > STAGE_PROPAEDEUTIC && application.intendedStageId < STAGE_MINOR_PATHWAY
+
+/** The stages an accepted man can start in: Propaedeutic by default, the Minor Seminary pathway for a minor seminarian, another PPF stage only when the application asked with a reason. */
+export function stageOptions(application: Pick<Application, 'path' | 'intendedStageId'>): FieldOption[] {
+  if (application.path === PATH_MINOR) return [{ value: String(STAGE_MINOR_PATHWAY), label: stageLabel(STAGE_MINOR_PATHWAY) }]
+  return STAGES.filter((stage) => stage.id === STAGE_PROPAEDEUTIC || (asksOtherStage(application) && stage.id !== STAGE_MINOR_PATHWAY)).map((stage) => ({ value: String(stage.id), label: stage.name }))
+}
+
+export const toAcceptValues = (application: Application | undefined): AcceptValues => ({
+  startDate: todayIsoDate(),
+  stage: String(application?.path === PATH_MINOR ? STAGE_MINOR_PATHWAY : application && asksOtherStage(application) ? application.intendedStageId : STAGE_PROPAEDEUTIC),
+  yearLevel: '',
+  formatorId: '',
 })
 
-export const toAcceptInput = (values: AcceptValues, formatorId: (text: string) => number | undefined): AcceptInput => ({
-  startDate: values.startDate, stage: values.stage as FormationStage, yearLevel: values.yearLevel, formatorId: formatorId(values.formatorId) ?? null,
+export const toAcceptInput = (id: number, values: AcceptValues): AcceptInput => ({
+  id, startDate: values.startDate, stageId: Number(values.stage), yearLevelId: toPositiveInt(values.yearLevel), formatorStaffId: toPositiveInt(values.formatorId),
 })
 
 export const EMPTY_APPLICATION_VALUES: ApplicationFormValues = {
-  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', state: 'Ohio', parish: '', guardianName: '', guardianEmail: '', guardianPhone: '',
-  sponsorId: '', sponsorContact: '', path: '', startYear: '2027-2028', education: [{ school: '', program: '', years: '' }], priorFormation: '', startingStageOther: false, startingStageReason: '',
+  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', countryId: UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '', parish: '', guardianName: '', guardianEmail: '', guardianPhone: '',
+  sponsorId: '', sponsorContact: '', path: '', startYear: '', education: [{ school: '', program: '', years: '' }], priorFormation: '', startingStageOther: false, startingStage: '',
+  startingStageReason: '',
 }
 
-export function toApplicationInput(values: ApplicationFormValues, minor: boolean, sponsorId: (text: string) => number | undefined): ApplicationInput {
+export function toApplicationInput(values: ApplicationFormValues, minor: boolean): ApplicationInput {
+  const [sponsorType, sponsorId] = values.sponsorId.split(':').map(Number)
+  const otherStage = values.path !== String(PATH_MINOR) && values.priorFormation.trim() !== '' && values.startingStageOther
   return {
-    firstName: values.firstName.trim(), lastName: values.lastName.trim(), dateOfBirth: values.dateOfBirth, email: values.email.trim(), phone: values.phone.trim(), address: values.address.trim(),
-    city: values.city.trim(), state: values.state.trim(), parish: values.parish.trim(), sponsorId: sponsorId(values.sponsorId) ?? 0, sponsorContact: values.sponsorContact.trim(),
-    path: values.path as FormationPath, startYear: values.startYear, education: values.education.map((row) => ({ school: row.school.trim(), program: row.program.trim(), years: row.years.trim() })),
-    priorFormation: values.priorFormation.trim(), startingStageOther: values.priorFormation.trim() !== '' && values.startingStageOther,
-    startingStageReason: values.startingStageOther ? values.startingStageReason.trim() : '',
-    guardian: minor ? { name: values.guardianName.trim(), email: values.guardianEmail.trim(), phone: values.guardianPhone.trim() } : null,
+    firstName: values.firstName.trim(), lastName: values.lastName.trim(), dateOfBirth: values.dateOfBirth, email: emptyToUndefined(values.email.trim()), mobile: emptyToUndefined(values.phone.trim()),
+    addressLine: emptyToUndefined(values.address.trim()), city: emptyToUndefined(values.city.trim()),
+    countryId: Number(values.countryId), stateId: Number(values.stateId), zipCode: values.zipCode.trim(), homeParish: emptyToUndefined(values.parish.trim()),
+    sponsorType: sponsorType ?? 0, sponsorId: sponsorId ?? 0, sponsorContact: emptyToUndefined(values.sponsorContact.trim()), path: Number(values.path), startYear: values.startYear,
+    stageId: otherStage ? toPositiveInt(values.startingStage) : undefined, startStageReason: otherStage ? values.startingStageReason.trim() : undefined,
+    priorFormation: emptyToUndefined(values.priorFormation.trim()),
+    education: values.education.map((row) => ({ school: row.school.trim(), program: row.program.trim(), years: row.years.trim() })),
+    guardianName: minor ? values.guardianName.trim() : undefined, guardianEmail: minor ? emptyToUndefined(values.guardianEmail.trim()) : undefined,
+    guardianPhone: minor ? emptyToUndefined(values.guardianPhone.trim()) : undefined,
   }
 }
 
-/** The rows of a tab and the count of each tab. */
-export const rowsOfTab = (rows: readonly ApplicationRow[], tab: AdmissionsTab): ApplicationRow[] => (tab === 'All' ? [...rows] : rows.filter((row) => row.status === tab))
-export const countOfTab = (rows: readonly ApplicationRow[], tab: AdmissionsTab): number => rowsOfTab(rows, tab).length
+/** The list's sortable columns and the API's sort names. */
+const SORT_BY: Record<string, string> = { applicant: 'Applicant', receivedOn: 'ReceivedOn', status: 'Status' }
+
+/** The list query from the table state and the status tab. */
+export const toApplicationQuery = (state: TableState, tab: AdmissionsTab): ApplicationQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0] ? SORT_BY[state.sorting[0].id] : undefined,
+  sortDescending: state.sorting[0]?.desc,
+  status: tab === 'all' ? undefined : Number(tab),
+})

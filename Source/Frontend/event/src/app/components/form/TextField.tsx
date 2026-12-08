@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
-import { formatDate } from '@app/utilities/dateFormat'
+import { toUsDate } from '@app/utilities/dateFormat'
 import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
 import { DatePickerPopup } from './DatePickerPopup'
 import { TimePickerPopup } from './TimePickerPopup'
@@ -65,9 +65,9 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   const isDate = type === 'date'
   const isTime = type === 'time'
   const locked = Boolean(rest.readOnly) || Boolean(rest.disabled)
-  /** A date field shows the one app-wide form (`1 Dec 2026`, never the browser's `12/01/2026`); the value it holds stays `yyyy-MM-dd`. */
+  /** A date field shows the US form `MM/dd/yyyy` (`12/01/2026`, owner request 2026-12-04), the same in every browser; the value it holds stays `yyyy-MM-dd`. */
   const isoValue = typeof value === 'string' ? value : ''
-  const shownValue = isDate ? (isoValue === '' ? '' : formatDate(isoValue)) : value
+  const shownValue = isDate ? toUsDate(isoValue) : value
   const [times, setTimes] = useState<{ value: string; min?: string; max?: string; step?: number; up: boolean } | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const inputEl = useRef<HTMLInputElement | null>(null)

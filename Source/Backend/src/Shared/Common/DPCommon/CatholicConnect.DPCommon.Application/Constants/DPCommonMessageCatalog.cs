@@ -13,6 +13,69 @@ namespace CatholicConnect.DPCommon.Application.Constants
     /// </summary>
     public static class DPCommonMessages
     {
+        /// <summary>A seminary with this name is already active.</summary>
+        public const string SeminaryNameExists = "A Seminary With This Name Already Exists.";
+
+        /// <summary>The Administrator e-mail is used by another Seminary Portal account.</summary>
+        public const string SeminaryAdminEmailExists = "This Administrator Email Is Already Used By A Seminary Account.";
+
+        /// <summary>The stages do not fit the seminary type.</summary>
+        public const string SeminaryStagesInvalid = "A Minor Seminary Offers Only The Minor Seminary Pathway; Any Other Seminary Offers One Or More Of The Four Formation Stages.";
+
+        /// <summary>Validation: the seminary name is empty.</summary>
+        public const string SeminaryNameRequired = "Seminary Name Is Required.";
+
+        /// <summary>Validation: the seminary name is too long.</summary>
+        public const string SeminaryNameTooLong = "Seminary Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Validation: the abbreviation is too long.</summary>
+        public const string SeminaryAbbreviationTooLong = "Abbreviation Must Be 30 Characters Or Fewer.";
+
+        /// <summary>Validation: no valid seminary type.</summary>
+        public const string SeminaryTypeRequired = "Seminary Type Is Required.";
+
+        /// <summary>Validation: a Religious Seminary is owned only by a Congregation (a Diocese portal user adds or edits a Minor or a Major Seminary only).</summary>
+        public const string SeminaryReligiousOwner = "A Religious Seminary Must Be Owned By A Congregation.";
+
+        /// <summary>Validation: no stage offered.</summary>
+        public const string SeminaryStagesRequired = "Select At Least One Formation Stage.";
+
+        /// <summary>Validation: no diocese where the seminary stands.</summary>
+        public const string SeminaryLocatedInRequired = "Located In Diocese Is Required.";
+
+        /// <summary>Validation: the city is empty.</summary>
+        public const string SeminaryCityRequired = "City Is Required.";
+
+        /// <summary>Validation: no country.</summary>
+        public const string SeminaryCountryRequired = "Country Is Required.";
+
+        /// <summary>Validation: the seminary e-mail is empty.</summary>
+        public const string SeminaryEmailRequired = "Email Is Required.";
+
+        /// <summary>Validation: the establishment date is in the future.</summary>
+        public const string SeminaryEstablishedInFuture = "Established On Cannot Be In The Future.";
+
+        /// <summary>Validation: a text field is longer than its column.</summary>
+        public const string SeminaryFieldTooLong = "A Field Is Longer Than Allowed.";
+
+        /// <summary>Validation: the Administrator first name is empty.</summary>
+        public const string SeminaryAdminFirstNameRequired = "Administrator First Name Is Required.";
+
+        /// <summary>Validation: the Administrator last name is empty.</summary>
+        public const string SeminaryAdminLastNameRequired = "Administrator Last Name Is Required.";
+
+        /// <summary>Validation: the Administrator sign-in e-mail is empty.</summary>
+        public const string SeminaryAdminEmailRequired = "Sign-In Email Is Required.";
+
+        /// <summary>Validation: the Administrator sign-in e-mail is too long or not an e-mail.</summary>
+        public const string SeminaryAdminEmailInvalid = "Enter A Valid Sign-In Email Address.";
+
+        /// <summary>Validation: the seminary phone has fewer than 10 digits or other characters.</summary>
+        public const string SeminaryPhoneInvalid = "Enter A Valid Phone Number With At Least 10 Digits.";
+
+        /// <summary>Validation: the seminary fax has fewer than 10 digits or other characters.</summary>
+        public const string SeminaryFaxInvalid = "Enter A Valid Fax Number With At Least 10 Digits.";
+
         /// <summary>The type of the page is not 8, 9 or 35.</summary>
         public const string ReligiousTypeInvalid = "The Selected Type Is Not Valid.";
 
@@ -198,6 +261,27 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>The person identifier is missing.</summary>
         public const string PersonInvalid = "The Selected Person Is Not Valid.";
+
+        /// <summary>The signature was stored.</summary>
+        public const string SignatureUploaded = "Signature Uploaded Successfully.";
+
+        /// <summary>The signature was removed.</summary>
+        public const string SignatureRemoved = "Signature Removed Successfully.";
+
+        /// <summary>The signature upload has no file.</summary>
+        public const string SignatureRequired = "A Signature Image Is Required.";
+
+        /// <summary>The signature image is larger than the limit.</summary>
+        public const string SignatureTooLarge = "Signature Must Be 1 MB Or Smaller.";
+
+        /// <summary>The signature image is not a PNG or JPEG image.</summary>
+        public const string SignatureInvalidType = "Signature Must Be A PNG Or JPEG Image.";
+
+        /// <summary>A Member (role 10) asked for an own signature; members never have one.</summary>
+        public const string SignatureNotForMembers = "A Member Cannot Have A Signature.";
+
+        /// <summary>The account identifier of a signature upload is missing.</summary>
+        public const string SignatureUserInvalid = "The Selected User Is Not Valid.";
 
         /// <summary>Congregations: the congregation of the Add Congregation dialog is missing.</summary>
         public const string CongregationRequired = "Congregation Is Required.";
@@ -1108,6 +1192,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
     /// </summary>
     public static class DPCommonLogMessages
     {
+        /// <summary>A Seminaries page operation failed with an exception.</summary>
+        public const string OwnerSeminaryFailed = "Seminaries {Operation} failed for user {UserId}";
+
         /// <summary>The legacy sync of a diocese, parish or account (owner decisions O16 to O18) failed with an exception.</summary>
         public const string LegacySyncFailed = "Legacy sync {Operation} of {Id} failed";
 
@@ -1200,6 +1287,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a stale photo file could not be removed.</summary>
         public const string ReligiousPhotoCleanupFailed = "The religious person photo file {FileName} could not be removed";
+
+        /// <summary>Log text: a signature could not be read.</summary>
+        public const string GetUserSignatureFailed = "Error while reading the signature of account {Id} (scope {Scope}) for user {UserId}";
+
+        /// <summary>Log text: the stored signature file is missing.</summary>
+        public const string UserSignatureMissing = "The signature file {FileName} of account {Id} is missing from the file folder";
+
+        /// <summary>Log text: a signature could not be stored.</summary>
+        public const string SaveUserSignatureFailed = "Error while uploading the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a signature could not be removed.</summary>
+        public const string RemoveUserSignatureFailed = "Error while removing the signature of account {Id} (scope {Scope}) by user {UserId}";
+
+        /// <summary>Log text: a stale signature file could not be removed.</summary>
+        public const string UserSignatureCleanupFailed = "The signature file {FileName} could not be removed";
 
         /// <summary>Log text: the congregations of a diocese could not be read.</summary>
         public const string GetCongregationsFailed = "Error while reading the congregations of type {CongregationType} of diocese {DioceseId}";
@@ -1624,6 +1726,10 @@ namespace CatholicConnect.DPCommon.Application.Constants
     {
         /// <summary>The photos of the religious people (server-chosen file names).</summary>
         public const string PeoplePhotoFolder = "People/Photos";
+
+        /// <summary>The signatures of the sign-in accounts (dbo.UserDetails.SignatureFileName, script 691; server-chosen file names). The Parish API reads them for the
+        /// certificates and the Report API reads them through its read-only access to this folder.</summary>
+        public const string UserSignatureFolder = "Users/Signatures";
 
         /// <summary>The documents of the congregations present in a diocese (server-chosen file names; README 5.3).</summary>
         public const string CongregationDocumentFolder = "Congregations/Documents";

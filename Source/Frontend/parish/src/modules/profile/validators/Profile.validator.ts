@@ -7,6 +7,9 @@ export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 1
 /** The photo rules of the API (`ProfilePhotoDTOValidator`): PNG or JPEG, at most 1 MB. */
 export const PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/** The signature rules of the API (the same image rules as the photo): PNG or JPEG, at most 1 MB. */
+export const PROFILE_SIGNATURE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
+
 /** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text). */
 export const PROFILE_UNITED_STATES_ID = '1'
 
@@ -25,6 +28,8 @@ export const PROFILE_MESSAGES = Object.freeze({
   zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
   photoType: 'Photo Must Be A PNG Or JPEG Image.',
   photoSize: 'Photo Must Be 1 MB Or Smaller.',
+  signatureType: 'Signature Must Be A PNG Or JPEG Image.',
+  signatureSize: 'Signature Must Be 1 MB Or Smaller.',
   currentPasswordRequired: 'Current Password Is Required.',
   currentPasswordTooLong: 'Current Password Is Too Long.',
   newPasswordRequired: 'New Password Is Required.',
@@ -54,6 +59,14 @@ export const validatePhoto = (file: File): string | undefined => {
   const allowed: readonly string[] = PROFILE_FILE_LIMITS.extensions
   if (!allowed.includes(extensionOf(file.name))) return PROFILE_MESSAGES.photoType
   if (file.size > megabytesToBytes(PROFILE_FILE_LIMITS.maxSizeMb)) return PROFILE_MESSAGES.photoSize
+  return undefined
+}
+
+/** The problem with a signature file (wrong type, or larger than the limit), or `undefined` when it is acceptable. The API checks the content too. */
+export const validateSignature = (file: File): string | undefined => {
+  const allowed: readonly string[] = PROFILE_SIGNATURE_LIMITS.extensions
+  if (!allowed.includes(extensionOf(file.name))) return PROFILE_MESSAGES.signatureType
+  if (file.size > megabytesToBytes(PROFILE_SIGNATURE_LIMITS.maxSizeMb)) return PROFILE_MESSAGES.signatureSize
   return undefined
 }
 

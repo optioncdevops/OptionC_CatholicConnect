@@ -33,7 +33,6 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
   //#endregion
 
   //#region States
-  const [formError, setFormError] = useState<string>()
   const groups = picker.data?.groups ?? []
   //#endregion
 
@@ -43,12 +42,11 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
 
   //#region Handlers
   const handleValid = async (values: ShareGroupFormValues) => {
-    setFormError(undefined)
     try {
       notify.result(pageTitle, await share.mutateAsync(toShareGroupsInput(eventId, values)))
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -60,7 +58,7 @@ function ShareGroupForm({ eventId, pageTitle, onClose }: { eventId: number; page
   if (picker.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(picker.error)}</Alert>
 
   return (
-    <Form id="formShareGroups" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formShareGroups" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtShareGroupsRequiredNote" placement="inline" />
       <FormMultiSelect id="ddlShareGroups" control={control} name="groupIds" label="Group" required placeholder="Select group" options={shareGroupOptions(groups)} />
       <Show when={groups.length === 0}>
@@ -115,9 +113,9 @@ function SharePanel({ event, pageTitle, onClose }: { event: DonorEventCard; page
         <Stack gap={3}>
           <Text tone="muted">The share page opens in a new window with a link to this event.</Text>
           <Row gap={3} wrap>
+            <Button id="btnCancelShareSocial" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
             <Button id="btnShareFacebook" variant="primary" loading={pending === SOCIAL_CHANNELS.facebook} disabled={pending !== null} onClick={() => { void handleSocial(SOCIAL_CHANNELS.facebook) }}>Facebook</Button>
             <Button id="btnShareTwitter" variant="info" loading={pending === SOCIAL_CHANNELS.twitter} disabled={pending !== null} onClick={() => { void handleSocial(SOCIAL_CHANNELS.twitter) }}>Twitter</Button>
-            <Button id="btnCancelShareSocial" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
           </Row>
         </Stack>
       </Show>

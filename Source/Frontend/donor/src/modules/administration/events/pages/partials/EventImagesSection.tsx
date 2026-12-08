@@ -100,7 +100,7 @@ export function EventImagesSection({ eventId, images, canWrite, pageTitle }: Eve
         id="dlgDeleteEventImage"
         open={toDelete !== null}
         title="Delete Image"
-        message="Are You Sure To Delete This Image?"
+        message="Are you sure to delete this Image? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

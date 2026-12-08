@@ -4,7 +4,7 @@ import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   StoreDailySalesQuery, StoreItemSalesQuery, StoreReceiptPrintState, StoreSalesReportFilters, StoreReturnFilters, StoreReturnFormValues, StoreReturnInput, StoreReturnQuery, StoreSale, StoreSaleFilters,
-  StoreSaleFormValues, StoreSaleItemOption, StoreSaleLineFormValues, StoreSalePaymentFormValues, StoreSaleQuery, StoreSalesSetting, StoreSalesSettingFormValues,
+  StoreSaleFormValues, StoreSaleInput, StoreSaleItemOption, StoreSaleLineFormValues, StoreSalePaymentFormValues, StoreSaleQuery, StoreSalesSetting, StoreSalesSettingFormValues,
   StoreSalesSettingInput, StoreSalesSubTab, StoreSaleTotals, StorePeriodQuery,
 } from '../types/StoreSales.types'
 import { STORE_DISCOUNT_TYPE, STORE_PAYMENT_METHOD, STORE_SALE_STATUS } from '../validators/StoreSales.validator'
@@ -123,6 +123,24 @@ export const calculateSale = (v: Pick<StoreSaleFormValues, 'lines' | 'discountTy
 
 /** The change to give back: what was paid above the total (never below 0). */
 export const changeDue = (paid: number, total: number): number => Math.max(roundCents(paid - total), 0)
+
+/** What the payments of the form add up to. */
+export const paymentsTotal = (payments: readonly StoreSalePaymentFormValues[]): number => roundCents(payments.reduce((sum, payment) => sum + (toNumberOrUndefined(payment.amount) ?? 0), 0))
+
+/** What is still to pay (never below 0). */
+export const balanceDue = (paid: number, total: number): number => Math.max(roundCents(total - paid), 0)
+
+/** The body of a sale: the price of a line is not sent, the server uses the item's current price. */
+export const toSaleInput = (v: StoreSaleFormValues, idempotencyKey: string): StoreSaleInput => ({
+  memberId: toPositiveInt(v.memberId),
+  customerName: toPositiveInt(v.memberId) === undefined ? emptyToUndefined(v.customerName) : undefined,
+  discountType: toPositiveInt(v.discountType),
+  discountValue: v.discountType === '' ? undefined : toNumberOrUndefined(v.discountValue),
+  notes: emptyToUndefined(v.notes),
+  idempotencyKey,
+  lines: v.lines.map((line) => ({ itemId: line.itemId, quantity: quantityOf(line.quantity) })),
+  payments: v.payments.map((payment) => ({ method: toPositiveInt(payment.method) ?? 0, amount: toNumberOrUndefined(payment.amount) ?? 0, reference: emptyToUndefined(payment.reference) })),
+})
 
 //#endregion
 

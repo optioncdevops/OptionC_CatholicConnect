@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormTextField, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
@@ -84,20 +84,22 @@ export default function DioceseFormPage() {
 
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={access.canWrite ? <><ProfileCompleteness values={allValues} /><Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates A Required Field</Text></> : <ProfileCompleteness values={allValues} />} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={access.canWrite ? <><ProfileCompleteness values={allValues} /><Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates a required field</Text></> : <ProfileCompleteness values={allValues} />} />
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormPanel>
           <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
             <FormGrid>
-              <FormTextField id="txtCode" control={control} name="code" label="Id" placeholder="Assigned By The System" disabled />
+              <FormTextField id="txtCode" control={control} name="code" label="ID" placeholder="Assigned By The System" disabled />
               <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
-              <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
+              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormSpan span={2}>
+                <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
+              </FormSpan>
               <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" placeholder="Select bishop" options={toSelectOptions(bishops)} />
               <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" label="Bishop's Secretary" placeholder="Select priest" options={toSelectOptions(priests)} />
               <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" label="Vicar General" placeholder="Select priest" options={toSelectOptions(priests)} />
               <FormSelect id="ddlAdministrator" control={control} name="administratorId" label="Administrator" placeholder="Select administrator" options={toSelectOptions(bishops)} />
-              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" hint="Format: MM/DD/YYYY" max={today} />
             </FormGrid>
           </FormPanelSection>
 

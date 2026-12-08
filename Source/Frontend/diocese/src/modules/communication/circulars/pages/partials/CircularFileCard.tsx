@@ -97,7 +97,7 @@ export function CircularFileCard({ circularId, circularFile, canWrite, isPublish
         id="dlgRemoveCircularFile"
         open={confirmRemove}
         title="Remove Circular File"
-        message="The Circular File Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Circular File? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

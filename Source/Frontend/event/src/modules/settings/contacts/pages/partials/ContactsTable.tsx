@@ -76,10 +76,10 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
       }
       const items: MenuItemDef[] = [
         { key: 'edit', id: 'menuItemEditContact', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-contact', { state: formState }) } },
+        { key: 'delete', id: 'menuItemDeleteContact', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
         row.isFavourite
           ? { key: 'unfavourite', id: 'menuItemUnfavouriteContact', label: 'Remove From Favorites', icon: <Icon as={StarOff} />, onSelect: toggle }
           : { key: 'favourite', id: 'menuItemFavouriteContact', label: 'Add To Favorites', icon: <Icon as={Star} />, onSelect: toggle },
-        { key: 'delete', id: 'menuItemDeleteContact', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
       ]
       return items
     }),
@@ -107,7 +107,7 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
         id="dlgDeleteContact"
         open={toDelete !== null}
         title="Delete Contact"
-        message={toDelete ? `The contact ${contactName(toDelete)} will be deleted. This cannot be undone.` : ''}
+        message="Are you sure to delete this Contact? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -4,6 +4,7 @@ import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { StoreCatalogItem } from '../../types/VirtualStore.types'
 import { priceText, quantityText } from '../../utils/virtualStoreUtils'
+import { STORE_AVAILABILITY } from '../../validators/VirtualStore.validator'
 import { StoreItemImageTile } from './StoreItemImageTile'
 import { StoreAvailabilityBadge } from './StoreStatusBadges'
 
@@ -14,7 +15,7 @@ export interface StoreItemCardProps {
   /** `grid` stacks the photo above the text (a card of the grid); `list` puts a small photo beside the text (a row of the list view). */
   layout?: 'grid' | 'list'
   onOpen: (item: StoreCatalogItem) => void
-  /** When ordering is on for the signed-in member: adds one unit of the item to the cart. Without it the card has no Add To Cart button. */
+  /** When ordering is on for the signed-in member: adds one unit of the item to the cart. Without it, or when the item is out of stock, the card has no Add To Cart button (the member list hides the price when the store does not show prices, so the price cannot decide). */
   onAddToCart?: (item: StoreCatalogItem) => void
   /** True while a cart change is being saved. */
   addingToCart?: boolean
@@ -56,7 +57,7 @@ export function StoreItemCard({ item, currency, layout = 'grid', onOpen, onAddTo
       <Text size="xs" tone="subtle">{`Last Updated ${formatDate(item.lastUpdated)}`}</Text>
       <Row gap={2} wrap>
         <Button id={`btnViewStoreItem${String(item.id)}`} variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { onOpen(item) }}>View Details</Button>
-        <Show when={onAddToCart}>
+        <Show when={onAddToCart && item.availabilityId !== STORE_AVAILABILITY.outOfStock}>
           <Button id={`btnAddStoreItemToCart${String(item.id)}`} variant="primary" size="sm" startIcon={<Icon as={Plus} />} loading={addingToCart} onClick={() => { onAddToCart?.(item) }}>Add To Cart</Button>
         </Show>
       </Row>

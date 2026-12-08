@@ -31,6 +31,7 @@ import { Tooltip } from '@app/components/ui/Tooltip'
 import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
+import { printTable } from './exportPrint'
 import type { ExportAllConfig, ServerSideConfig } from './types'
 import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
@@ -240,7 +241,7 @@ export function DataTable<T>({
             {exportFileName && (
               <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
                 <span className="mr-1 text-sm font-medium text-fg-muted" aria-hidden>Export:</span>
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { void exportAs(printTable) }} />}
                 <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
                 <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileText className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
@@ -317,7 +318,7 @@ export function DataTable<T>({
                     className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], !cell.column.columnDef.meta?.wrap && 'whitespace-nowrap print:whitespace-normal', cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}

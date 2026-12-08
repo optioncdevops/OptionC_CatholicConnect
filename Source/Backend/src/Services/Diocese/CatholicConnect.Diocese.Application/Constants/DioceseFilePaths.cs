@@ -9,7 +9,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The folder of the diocese banner images (General Settings), relative to the service file root.</summary>
         public const string BannerFolder = "Dioceses/Banners";
 
-        /// <summary>The folder of the diocese logos (General Settings), relative to the service file root.</summary>
+        /// <summary>The folder of the diocese logos (General Settings and the Parish Acutis Diocese form, dbo.Diocese.LogoFileName), relative to the service file root.</summary>
         public const string LogoFolder = "Dioceses/Logos";
 
         /// <summary>The folder of the digital signatures (General Settings), relative to the service file root.</summary>
@@ -18,8 +18,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The folder of the pastor photos, relative to the service file root.</summary>
         public const string PriestPhotoFolder = "Priests/Photos";
 
-        /// <summary>The folder of the pastor signatures, relative to the service file root.</summary>
-        public const string PriestSignatureFolder = "Priests/Signatures";
+        /// <summary>The folder of the parish logos, relative to the service file root (the folder the Parish portal and Parish Acutis use for dbo.Parish.LogoFileName).</summary>
+        public const string ParishLogoFolder = "Parishes/Logos";
 
         /// <summary>The folder of the staff photos, relative to the service file root.</summary>
         public const string StaffPhotoFolder = "Staff/Photos";

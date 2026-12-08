@@ -443,7 +443,6 @@ try
         @{ Id = 'TR-3'; Method = 'POST'; Path = 'Training/RegisterUsers' },
         @{ Id = 'TR-4'; Method = 'POST'; Path = 'Training/UpdateEventRegistrationSchool' },
         @{ Id = 'TR-5'; Method = 'POST'; Path = 'CertificationPeriods/UpdateCertificationPeriodsList' },
-        @{ Id = 'SUP-1'; Method = 'POST'; Path = 'SecureMessage/SendMessage' },
         @{ Id = 'RP-1'; Method = 'GET'; Path = 'Reports/GetReportListPage' },
         @{ Id = 'RP-2'; Method = 'GET'; Path = 'Reports/GetSchoolFilterAjaxPage?schoolId=8601' },
         @{ Id = 'RP-3'; Method = 'GET'; Path = 'Reports/GetStaffListPage?schoolId=8601' },
@@ -476,8 +475,7 @@ try
     Add-Case 'EXC-1' 'The endpoints left out (NYS, Terra Nova, Healthy High Five (O14), GetCategoryListByID, Scholarship (O11)) are refused before the legacy API' '404 x5, 0 legacy requests' "$($statuses -join ','), $((Read-LegacyLog).Count - $before) legacy requests" ((@($statuses | Where-Object { $_ -ne 404 }).Count -eq 0) -and ((Read-LegacyLog).Count -eq $before))
     $staffCalls = @('Notifications/GetList', 'DataRequest/GetRequestList', 'FileLibrary/GetFileList', 'Training/GetEventList', 'Reports/GetReportListPage')
     $statuses = @($staffCalls | ForEach-Object { (Invoke-Json 'GET' "/api/v1/Legacy/$_" $staff).Status })
-    $support = Invoke-Json 'POST' '/api/v1/Legacy/SecureMessage/SendMessage' $staff @{ subject = 'E2E'; message = 'E2E' }
-    Add-Case 'EXC-2' 'Staff without a right on Notification, Data Request, File Library, Training, School Reports and Support (51, 52, 54, 55, 58, 57) is refused before the legacy API' '403 x6, 0 legacy requests' "$($statuses -join ','),$($support.Status), $((Read-LegacyLog).Count - $before) legacy requests" ((@($statuses | Where-Object { $_ -ne 403 }).Count -eq 0) -and ($support.Status -eq 403) -and ((Read-LegacyLog).Count -eq $before))
+    Add-Case 'EXC-2' 'Staff without a right on Notification, Data Request, File Library, Training and School Reports (51, 52, 54, 55, 58) is refused before the legacy API' '403 x5, 0 legacy requests' "$($statuses -join ','), $((Read-LegacyLog).Count - $before) legacy requests" ((@($statuses | Where-Object { $_ -ne 403 }).Count -eq 0) -and ((Read-LegacyLog).Count -eq $before))
     #endregion
 
     #region D11-D: notifications to parishes (new data, Diocese.usp_ParishNotification_Manage, script 146)

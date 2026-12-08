@@ -91,8 +91,8 @@ namespace CatholicConnect.JobPortal.API
             // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
-            // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            // Uploaded files ({ApplicationFilePath:Doc_BasePath}\JobPortal)
+            services.AddFileHandlerSetup(configuration, JobPortalFilePaths.PortalFolder);
 
             // The background worker of phase JP6 (BackgroundJob: the job alerts, the clean-up of old read notices; NoticeMail: the digest mail). Both are off in
             // every committed settings file; with BackgroundJob:Enabled false the worker returns at once

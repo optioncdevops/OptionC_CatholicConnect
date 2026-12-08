@@ -6,6 +6,10 @@ namespace CatholicConnect.JobPortal.Application.Constants
     /// </summary>
     public static class JobPortalFilePaths
     {
+        /// <summary>The portal folder of the Job Portal API under the common document folder, passed to ServicesExtension.AddFileHandlerSetup, so every Job Portal
+        /// file lives in {Doc_BasePath}\JobPortal. Kept in this service rather than in the shared FilePortalFolder (no shared-project change).</summary>
+        public const string PortalFolder = "JobPortal";
+
         /// <summary>The logos of the posting units (JobPortal.Employer.LogoFileName).</summary>
         public const string EmployerLogoFolder = "Employers";
 

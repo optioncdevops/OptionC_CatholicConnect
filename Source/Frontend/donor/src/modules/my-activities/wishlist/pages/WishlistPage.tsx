@@ -185,7 +185,8 @@ export default function WishlistPage() {
         open={toRemove !== null}
         title="Remove Event"
         message={WISHLIST_MESSAGES.removeQuestion}
-        confirmLabel="Yes"
+        recordName={toRemove?.eventName}
+        confirmLabel="Remove"
         cancelLabel="No"
         tone="danger"
         loading={remove.isPending}

@@ -98,9 +98,10 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
         id={`dlgWithdraw${kind.label}CongregationRequest`}
         open={toWithdraw !== null}
         title="Withdraw Request"
-        message={`Withdraw The Request For ${toWithdraw?.name ?? 'This Congregation'}?`}
+        message="Are you sure to withdraw this Request?"
+        recordName={toWithdraw?.name}
         confirmLabel="Withdraw"
-        tone="danger"
+        tone="warning"
         loading={withdraw.isPending}
         onConfirm={handleConfirmWithdraw}
         onCancel={() => { setToWithdraw(null) }}

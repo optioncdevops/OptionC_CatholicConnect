@@ -24,7 +24,7 @@ const PAGE_TITLE = 'Donor Details'
 
 type DonorTab = 'individual' | 'group'
 
-/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). */
+/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). A click on the row opens nothing: View is the eye icon (owner request 2026-12-07). */
 const MAX_DIRECT_ACTIONS = 8
 
 /** The Joined Date filter starts with no From date (every earlier donor is listed) and To = today (owner 2026-12-03); Clear Filters returns to it. */
@@ -143,12 +143,18 @@ export default function DonorListPage() {
       accessorFn: (row) => statusLabel(row.isActive),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'}>{statusLabel(row.original.isActive)}</Badge>,
     },
+    // Edit, Delete, then the other actions (owner order 2026-12-07).
     actionsColumn<DonorSummary>((row) => [
+      ...(access.canWrite
+        ? [
+            { key: 'edit', id: 'menuItemEditDonor', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DONOR_PATHS.edit, { state: { id: row.userId } }) } },
+            ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
+          ]
+        : []),
       { key: 'view', id: 'menuItemViewDonor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(row.userId) } },
       { key: 'donations', id: 'menuItemDonorDonations', label: 'Donations', icon: <Icon as={HandCoins} />, onSelect: () => { void navigate(DONOR_PATHS.donations, { state: { donorId: row.userId } }) } },
       ...(access.canWrite
         ? [
-            { key: 'edit', id: 'menuItemEditDonor', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DONOR_PATHS.edit, { state: { id: row.userId } }) } },
             ...(canPromoteDonor(row) ? [{ key: 'promote', id: 'menuItemPromoteDonor', label: 'Promote To Admin', icon: <Icon as={ArrowUpCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.admin }) } }] : []),
             ...(canDemoteDonor(row, currentUserId) ? [{ key: 'demote', id: 'menuItemDemoteDonor', label: 'Demote To Donor', icon: <Icon as={ArrowDownCircle} />, onSelect: () => { setRoleChange({ donor: row, roleId: DONOR_ROLE.donor }) } }] : []),
             ...(canChangeDonorStatus(row)
@@ -156,10 +162,9 @@ export default function DonorListPage() {
                   ? { key: 'deactivate', id: 'menuItemDeactivateDonor', label: 'Deactivate', icon: <Icon as={UserMinus} />, tone: 'danger' as const, onSelect: () => { setStatusChange({ donor: row, isActive: false }) } }
                   : { key: 'activate', id: 'menuItemActivateDonor', label: 'Activate', icon: <Icon as={UserCheck} />, onSelect: () => { setStatusChange({ donor: row, isActive: true }) } }]
               : []),
-            ...(canDeleteDonor(row) ? [{ key: 'delete', id: 'menuItemDeleteDonor', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
           ]
         : []),
-    ], MAX_DIRECT_ACTIONS, 'Action'),
+    ], MAX_DIRECT_ACTIONS),
   ], [navigate, access.canWrite, currentUserId])
   //#endregion
 
@@ -195,7 +200,6 @@ export default function DonorListPage() {
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
           exportFileName="donors"
-          onRowClick={(row) => { setViewId(row.userId) }}
           emptyTitle="No Donors Found"
           emptyDescription={access.canWrite ? 'Try a different search or dates, or add the first donor.' : 'Try a different search or dates.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -207,7 +211,7 @@ export default function DonorListPage() {
         id="dlgDeleteDonor"
         open={toDelete !== null}
         title="Delete Donor"
-        message="This Donor Will Be Removed From The Organization."
+        message="Are you sure to delete this Donor from the organization?"
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
@@ -218,9 +222,9 @@ export default function DonorListPage() {
         id="dlgChangeDonorStatus"
         open={statusChange !== null}
         title={statusChange?.isActive ? 'Activate Donor' : 'Deactivate Donor'}
-        message={statusChange?.isActive ? 'This Donor Will Be Able To Sign In To The Organization Again.' : 'This Donor Will Not Be Able To Sign In To The Organization.'}
+        message={statusChange?.isActive ? 'Are you sure to activate this Donor? The donor can sign in to the organization again.' : 'Are you sure to deactivate this Donor? The donor can no longer sign in to the organization.'}
         confirmLabel={statusChange?.isActive ? 'Activate' : 'Deactivate'}
-        tone={statusChange?.isActive ? undefined : 'danger'}
+        tone={statusChange?.isActive ? 'success' : 'warning'}
         loading={changeStatus.isPending}
         onConfirm={confirmStatusChange}
         onCancel={() => { setStatusChange(null) }}
@@ -229,7 +233,8 @@ export default function DonorListPage() {
         id="dlgChangeDonorRole"
         open={roleChange !== null}
         title={roleChange?.roleId === DONOR_ROLE.admin ? 'Promote To Admin' : 'Demote To Donor'}
-        message={roleChange?.roleId === DONOR_ROLE.admin ? 'This Donor Will Become An Admin Of The Organization.' : 'This Admin Will Become A Donor Of The Organization.'}
+        message={roleChange?.roleId === DONOR_ROLE.admin ? 'Are you sure to promote this Donor? The donor becomes an admin of the organization.' : 'Are you sure to demote this Admin? The admin becomes a donor of the organization.'}
+        tone={roleChange?.roleId === DONOR_ROLE.admin ? 'primary' : 'warning'}
         confirmLabel={roleChange?.roleId === DONOR_ROLE.admin ? 'Promote' : 'Demote'}
         loading={changeRole.isPending}
         onConfirm={confirmRoleChange}

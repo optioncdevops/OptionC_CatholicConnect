@@ -60,7 +60,7 @@ export default function CatholicSchoolListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <PagePanel>
-        <SecondaryCard id="sectionCatholicSchoolSummary" title="Summary">
+        <SecondaryCard id="sectionCatholicSchoolSummary" title="Summary" printHidden>
           {isLoading || !summary ? <Skeleton height="md" /> : <MetricList id="lstCatholicSchoolSummary" items={metrics} />}
         </SecondaryCard>
         <DataTable

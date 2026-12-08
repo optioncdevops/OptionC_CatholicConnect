@@ -48,6 +48,19 @@ namespace CatholicConnect.DPCommon.Application.Tests
         }
 
         [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheUserSignatureRepositoryServiceAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IUserSignatureRepository) && descriptor.ImplementationType == typeof(UserSignatureRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IUserSignatureService) && descriptor.ImplementationType == typeof(UserSignatureService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<UserSignatureImageDTO>) && descriptor.ImplementationType == typeof(UserSignatureImageDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<UserSignatureDTO>) && descriptor.ImplementationType == typeof(UserSignatureDTOValidator));
+        }
+
+        [Fact]
         public void AddDPCommonSetup_Services_RegistersTheCongregationRepositoriesServicesAndValidators()
         {
             var services = new ServiceCollection();

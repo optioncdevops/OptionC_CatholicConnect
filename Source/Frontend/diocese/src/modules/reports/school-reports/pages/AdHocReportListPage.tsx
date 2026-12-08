@@ -90,7 +90,8 @@ export default function AdHocReportListPage() {
         id="dlgDeleteAdHocReport"
         open={toDelete !== null}
         title="Delete Ad Hoc Report"
-        message={`Delete ${toDelete?.name ?? 'This Ad Hoc Report'}?`}
+        message="Are you sure to delete this Ad Hoc Report?"
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

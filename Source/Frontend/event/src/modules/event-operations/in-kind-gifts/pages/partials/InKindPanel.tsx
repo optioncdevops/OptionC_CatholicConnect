@@ -82,6 +82,8 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
         canChange
           ? { key: 'edit', id: 'menuItemEditInKindItem', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'row', item: row }) } }
           : { key: 'view', id: 'menuItemViewInKindItem', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setEditing({ kind: 'row', item: row }) } },
+        // Edit, Delete, then the other actions (owner order 2026-12-07).
+        ...(canChange ? [{ key: 'delete', id: 'menuItemDeleteInKindItem', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
         { key: 'gifts', id: 'menuItemViewInKindGifts', label: 'View Gifts', icon: <Icon as={Gift} />, onSelect: () => { setViewing(row) } },
       ]
       if (canChange) {
@@ -92,7 +94,6 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           icon: <Icon as={row.isActive ? PowerOff : Power} />,
           onSelect: () => { setToToggle(row) },
         })
-        items.push({ key: 'delete', id: 'menuItemDeleteInKindItem', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
       }
       return items
     }),
@@ -159,9 +160,10 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           id="dlgToggleInKindItem"
           open={toToggle !== null}
           title={toToggle?.isActive ? 'Deactivate Item' : 'Activate Item'}
-          message={toToggle ? (toToggle.isActive ? `The item ${toToggle.name} will take no new gifts.` : `The item ${toToggle.name} will take new gifts again.`) : ''}
+          message={toToggle?.isActive ? 'Are you sure to deactivate this Item? It takes no new gifts.' : 'Are you sure to activate this Item? It takes new gifts again.'}
+          recordName={toToggle?.name}
           confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
-          tone={toToggle?.isActive ? 'danger' : 'primary'}
+          tone={toToggle?.isActive ? 'warning' : 'success'}
           loading={toggle.isPending}
           onConfirm={confirmToggle}
           onCancel={() => { setToToggle(null) }}
@@ -170,7 +172,8 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           id="dlgDeleteInKindItem"
           open={toDelete !== null}
           title="Delete Item"
-          message={toDelete ? `The item ${toDelete.name} will be deleted. This cannot be undone. An item that already has gifts cannot be deleted: deactivate it instead.` : ''}
+          message="Are you sure to delete this Item? This cannot be undone. An item that already has gifts cannot be deleted: deactivate it instead."
+          recordName={toDelete?.name}
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

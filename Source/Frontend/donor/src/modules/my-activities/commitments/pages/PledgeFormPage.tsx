@@ -7,8 +7,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection } from '@app/components/form'
 import { FormRadioGroup, FormSelect, Select } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -87,8 +87,10 @@ export default function PledgeFormPage() {
   if (events.isLoading) return <PageSpinner />
 
   return (
-    <Stack gap={4}>
+    <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      {/* One page panel under the title band (owner request 2026-12-07, the pattern of Survey Response): the event picker, then the form with secondary blocks and the Save bar at the panel's bottom edge. */}
+      <PagePanel>
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
@@ -116,7 +118,7 @@ export default function PledgeFormPage() {
             <FormRequiredNote id="txtRequiredNote" />
             {/* Event Info and Committed As side by side (owner, 2026-11-25: both panels in one row). */}
             <Grid cols={2}>
-              <PrimaryCard title="Event Info">
+              <SecondaryCard id="cardPledgeEventInfo" title="Event Info">
                 <Grid cols={3}>
                   <Fact id="txtEventName" label="Event Name" value={loaded.event.eventName} />
                   <Fact id="txtOrganizationName" label="Organization" value={orDash(loaded.event.organizationName)} />
@@ -124,8 +126,8 @@ export default function PledgeFormPage() {
                   <Fact id="txtEventStartDate" label="Start Date" value={formatDate(loaded.event.startDate)} />
                   <Fact id="txtEventEndDate" label="End Date" value={formatDate(loaded.event.endDate)} />
                 </Grid>
-              </PrimaryCard>
-              <FormSection id="sectionCommittedAs" icon={<Icon as={UserRound} />} title="Committed As">
+              </SecondaryCard>
+              <FormSection id="sectionCommittedAs" level="secondary" icon={<Icon as={UserRound} />} title="Committed As">
                 <FormRadioGroup id="rdoCommittedAs" control={control} name="donorTypeId" legend="Committed As" inline options={[...DONOR_TYPE_OPTIONS]} />
                 <Show when={isGroup}>
                   <Show when={groups.length > 0} fallback={<Text id="txtNoGroups" tone="muted">{COMMITMENT_MESSAGES.noGroups}</Text>}>
@@ -136,7 +138,7 @@ export default function PledgeFormPage() {
                 </Show>
               </FormSection>
             </Grid>
-            <FormSection id="sectionPledgeItems" icon={<Icon as={ListChecks} />} title="Items">
+            <FormSection id="sectionPledgeItems" level="secondary" icon={<Icon as={ListChecks} />} title="Items">
               <PledgeItemsTable control={control} fields={fields} today={today} />
             </FormSection>
             <FormActions>
@@ -148,6 +150,7 @@ export default function PledgeFormPage() {
           </Form>
         </>
       )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

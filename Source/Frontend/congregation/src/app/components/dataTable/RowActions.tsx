@@ -14,8 +14,11 @@ export interface RowActionItem extends MenuItemDef {
   disabledReason?: string
 }
 
-/** The icon button tone of a menu item: a destructive item is red, every other one takes the brand colour. */
-const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
+/** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
+const ROW_ACTION_TONE: NonNullable<IconButtonProps['tone']> = 'primary'
+
+/** A row action shows the hand cursor on hover, as a link (owner request 2026-12-07); a disabled one gets none (`pointer-events-none`). */
+const ROW_ACTION_CURSOR = 'cursor-pointer'
 
 /**
  * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
@@ -23,7 +26,7 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  * `{id}Row{rowId}Actions` and the open menu `{id}Row{rowId}Menu`; every icon button and menu item carries the id of its definition followed by the row id
  * (`menuItemEditPriest` becomes `menuItemEditPriest12`), so the ids are unique in the table.
  *
- * `rowLabel` names the row for a screen reader: the button label becomes "Edit Fr. John Smith" instead of "Edit" (the tooltip shows the same text).
+ * `rowLabel` names the row for a screen reader: the button label becomes "Edit Fr. John Smith" instead of "Edit" (the tooltip shows the action only: "Edit").
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
  */
@@ -47,14 +50,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={[item.label, reason].filter(Boolean).join(', ')} tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} content={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} tip="More Actions" tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

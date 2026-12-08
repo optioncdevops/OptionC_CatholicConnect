@@ -11,17 +11,17 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSettingsChange } from '../../hooks/useSettings'
 import { settingsService } from '../../services/settingsService'
-import type { GradeScaleRow, GradeValues } from '../../types/Settings.types'
-import { toGrade, toGradeValues } from '../../utils/settingsUtils'
+import type { GradeScaleInput, GradeScaleRow, GradeValues } from '../../types/Settings.types'
+import { toGradeInput, toGradeValues } from '../../utils/settingsUtils'
 import { SETTINGS_FIELD_LIMITS, gradeSchema } from '../../validators/Settings.validator'
 import { SettingsFormModal } from './SettingsFormModal'
 
 const TITLE = 'Grade Scale'
 
-/** The seminary's grade scale: the letter grades (and P for a Pass/Fail course), each marked passing or not. Only the grade is recorded; there is no GPA. */
+/** The seminary's grade scale: the letter grades (and P for a Pass/Fail course), each marked passing or not. Only the grade is recorded; there is no GPA (`Settings/SaveGrade`, `DeleteGrade`). */
 export function GradeScaleTab({ rows }: { rows: GradeScaleRow[] }) {
   //#region Hooks
-  const save = useSettingsChange((row: GradeScaleRow) => settingsService.saveGrade(row))
+  const save = useSettingsChange((input: GradeScaleInput) => settingsService.saveGrade(input))
   const remove = useSettingsChange((id: number) => settingsService.deleteGrade(id))
   //#endregion
 
@@ -41,7 +41,7 @@ export function GradeScaleTab({ rows }: { rows: GradeScaleRow[] }) {
 
   //#region Handlers
   const submit = handleSubmit((values) => {
-    save.mutate(toGrade(editing, values), {
+    save.mutate(toGradeInput(editing, values), {
       onSuccess: (result) => { notify.result(TITLE, result); setOpen(false) },
       onError: (e) => { notify.failure(TITLE, e) },
     })
@@ -58,10 +58,10 @@ export function GradeScaleTab({ rows }: { rows: GradeScaleRow[] }) {
 
   //#region Columns
   const columns = useMemo<ColumnDef<GradeScaleRow>[]>(() => [
-    { id: 'order', header: 'Order', accessorKey: 'order' },
+    { id: 'order', header: 'Order', accessorKey: 'sortOrder' },
     { id: 'grade', header: 'Grade', accessorKey: 'grade' },
-    { id: 'description', header: 'Description', accessorKey: 'description' },
-    { id: 'passing', header: 'Passing', accessorFn: (row) => (row.passing ? 'Yes' : 'No'), cell: ({ row }) => <Badge tone={row.original.passing ? 'success' : 'danger'} dot>{row.original.passing ? 'Yes' : 'No'}</Badge> },
+    { id: 'description', header: 'Description', accessorFn: (row) => row.description ?? '' },
+    { id: 'passing', header: 'Passing', accessorFn: (row) => (row.isPassing ? 'Yes' : 'No'), cell: ({ row }) => <Badge tone={row.original.isPassing ? 'success' : 'danger'} dot>{row.original.isPassing ? 'Yes' : 'No'}</Badge> },
     actionsColumn<GradeScaleRow>((grade) => [
       { key: 'edit', id: 'menuItemEditGrade', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(grade); setOpen(true) } },
       { key: 'delete', id: 'menuItemDeleteGrade', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(grade) } },
@@ -88,7 +88,7 @@ export function GradeScaleTab({ rows }: { rows: GradeScaleRow[] }) {
           <FormRequiredNote placement="inline" />
           <FormGrid cols={1}>
             <FormTextField control={control} id="txtGrade" name="grade" label="Grade" placeholder="Enter grade" maxLength={SETTINGS_FIELD_LIMITS.grade} autoFocus required />
-            <FormTextField control={control} id="txtGradeDescription" name="description" label="Description" placeholder="Enter description" maxLength={SETTINGS_FIELD_LIMITS.description} required />
+            <FormTextField control={control} id="txtGradeDescription" name="description" label="Description" placeholder="Enter description" maxLength={SETTINGS_FIELD_LIMITS.description} />
             <FormSwitch control={control} id="chkGradePassing" name="passing" label="Passing" description="A course with this grade counts as completed." />
           </FormGrid>
         </Form>

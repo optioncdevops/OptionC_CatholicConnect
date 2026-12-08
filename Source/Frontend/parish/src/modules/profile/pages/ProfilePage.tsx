@@ -6,17 +6,20 @@ import { FileDropzone } from '@app/components/formControls'
 import { Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
+import { useSession } from '@app/stores/sessionStore'
 import { useProfile, useProfilePhoto, useRemovePhoto, useUploadPhoto } from '../hooks/useProfile'
-import { addressLine, profileFullName } from '../utils/profileUtils'
+import { PROFILE_MEMBER_ROLE_ID, addressLine, profileFullName } from '../utils/profileUtils'
 import { PROFILE_FILE_LIMITS } from '../validators/Profile.validator'
 import { ChangePasswordCard } from './partials/ChangePasswordCard'
 import { ContactDetailsModal } from './partials/ContactDetailsModal'
+import { SignatureCard } from './partials/SignatureCard'
 
 const PAGE_TITLE = 'My Profile'
 
 /**
  * My Profile (legacy `user-profile`, the account menu's "Profile"): the photo with upload and remove, the account (name, e-mail, role, parish; read
- * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, and the change password card. The legacy
+ * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, the signature card (uploaded and removed by
+ * its own calls, printed on certificates; hidden for a member, whom the API refuses) and the change password card. The legacy
  * Donation / Event / Award figures were constants and are dropped; the date of birth comes with the member record of phase 3.
  */
 export default function ProfilePage() {
@@ -26,6 +29,7 @@ export default function ProfilePage() {
   const photoUrl = useObjectUrl(photo.data)
   const upload = useUploadPhoto()
   const remove = useRemovePhoto()
+  const roleId = useSession((state) => state.user?.roleId)
   //#endregion
 
   //#region States
@@ -106,6 +110,9 @@ export default function ProfilePage() {
             </Stack>
           </Grid>
         </SecondaryCard>
+        <Show when={roleId !== PROFILE_MEMBER_ROLE_ID}>
+          <SignatureCard pageTitle={PAGE_TITLE} />
+        </Show>
         <ChangePasswordCard pageTitle={PAGE_TITLE} />
         <ContactDetailsModal profile={data} open={editing} pageTitle={PAGE_TITLE} onClose={() => { setEditing(false) }} />
         <ConfirmDialog

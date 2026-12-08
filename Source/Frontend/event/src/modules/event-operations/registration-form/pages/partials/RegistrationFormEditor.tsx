@@ -44,8 +44,7 @@ interface PendingDelete {
 
 /** The text of the delete confirmation: a saved question is deleted at once, a new row (not saved yet) is only taken out of the form; a row without a text is named as the new question. */
 const deleteMessage = (pending: PendingDelete): string => {
-  const name = pending.label === '' ? 'The new question' : `The question "${pending.label}"`
-  return pending.questionId > 0 ? `${name} will be deleted now. This cannot be undone.` : `${name} has not been saved yet and will be removed from the form. This cannot be undone.`
+  return pending.questionId > 0 ? 'Are you sure to delete this Question? This cannot be undone.' : 'Are you sure to delete this Question? It is not saved yet and is removed from the form.'
 }
 
 /**
@@ -141,9 +140,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
     ...(canEditQuestions
       ? [actionsColumn<{ index: number; question: RegistrationQuestionFormValues }>((row) => [
         { key: 'edit', id: 'menuItemEditQuestion', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing({ kind: 'edit', index: row.index }) } },
+        { key: 'delete', id: 'menuItemDeleteQuestion', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { askRemove(row.index) } },
         { key: 'up', id: 'menuItemMoveQuestionUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: row.index === 0, onSelect: () => { move(row.index, row.index - 1) } },
         { key: 'down', id: 'menuItemMoveQuestionDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: row.index === questions.length - 1, onSelect: () => { move(row.index, row.index + 1) } },
-        { key: 'delete', id: 'menuItemDeleteQuestion', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { askRemove(row.index) } },
       ])]
       : []),
     { id: 'label', header: 'Field Name', accessorFn: (row) => row.question.label, enableSorting: false },
@@ -218,6 +217,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         open={toDelete !== null}
         title="Delete Question"
         message={toDelete ? deleteMessage(toDelete) : ''}
+        recordName={toDelete ? toDelete.label || 'New Question' : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

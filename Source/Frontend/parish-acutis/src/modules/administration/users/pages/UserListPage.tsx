@@ -79,9 +79,10 @@ export default function UserListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<UserSummary>[]>(() => {
     const rowActions: ColumnDef<UserSummary> = actionsColumn<UserSummary>((user) => [
+      // Edit, Delete, then the other actions (owner order 2026-12-07).
       { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(USER_PATHS.edit, { state: { id: user.userId } }) } },
-      { key: 'password', id: 'menuItemChangeUserPassword', label: 'Change Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordUser(user) } },
       { key: 'delete', id: 'menuItemDeleteUser', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(user) } },
+      { key: 'password', id: 'menuItemChangeUserPassword', label: 'Change Password', icon: <Icon as={KeyRound} />, onSelect: () => { setPasswordUser(user) } },
     ])
     // The active state is a switch in the Actions column (no column of its own): it asks before it flips and is off for the signed-in user's own row.
     const actionsWithStatusSwitch: ColumnDef<UserSummary> = {
@@ -146,9 +147,9 @@ export default function UserListPage() {
         id="dlgToggleUserStatus"
         open={toToggle !== null}
         title={toToggle?.isActive ? 'Deactivate User' : 'Activate User'}
-        message={toToggle?.isActive ? 'This User Will Not Be Able To Sign In Until The Account Is Activated Again.' : 'This User Will Be Able To Sign In Again.'}
+        message={toToggle?.isActive ? 'Are you sure to deactivate this User? The user cannot sign in until the account is activated again.' : 'Are you sure to activate this User? The user can sign in again.'}
         confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
-        tone={toToggle?.isActive ? 'danger' : 'primary'}
+        tone={toToggle?.isActive ? 'warning' : 'success'}
         loading={setStatus.isPending}
         onConfirm={handleConfirmToggle}
         onCancel={() => { setToToggle(null) }}
@@ -158,7 +159,7 @@ export default function UserListPage() {
         id="dlgDeleteUser"
         open={toDelete !== null}
         title="Delete User"
-        message="This User Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this User? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

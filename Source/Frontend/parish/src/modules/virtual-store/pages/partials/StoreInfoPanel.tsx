@@ -49,9 +49,6 @@ export function StoreInfoPanel({ banner, orderingEnabled = false, deliveryEnable
             <Stack gap={1}>
               <Text size="xs" tone="muted" weight="semibold">Store Hours</Text>
               {hoursLines.map((line, index) => <Text key={line} id={`txtStorePanelHours${String(index + 1)}`}>{line}</Text>)}
-              <Show when={banner.hoursNote}>
-                <Text tone="muted">{banner.hoursNote}</Text>
-              </Show>
             </Stack>
           </Row>
           <Show when={banner.location}>

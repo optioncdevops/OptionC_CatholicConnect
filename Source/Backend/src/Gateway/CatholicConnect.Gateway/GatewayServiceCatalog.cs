@@ -19,6 +19,13 @@ namespace CatholicConnect.Gateway
     internal static class GatewayServiceCatalog
     {
         /// <summary>
+        /// The longest a call may stay idle on the way to a service before the gateway answers 504, in seconds. YARP's default is 100; the
+        /// Diocese school reports build a whole Excel file in the legacy system and need more. It equals the frontend report timeout (300 s);
+        /// a service that forwards to another system sets its own, shorter limit so its own message is the one the user sees.
+        /// </summary>
+        private const int UpstreamActivityTimeoutSeconds = 300;
+
+        /// <summary>
         /// Loads the enabled gateway services from <c>Gateway:Services</c>.
         /// </summary>
         /// <param name="configuration">Application configuration.</param>
@@ -102,7 +109,8 @@ namespace CatholicConnect.Gateway
                     HttpClient = new HttpClientConfig
                     {
                         DangerousAcceptAnyServerCertificate = service.DangerousAcceptAnyServerCertificate
-                    }
+                    },
+                    HttpRequest = new ForwarderRequestConfig { ActivityTimeout = TimeSpan.FromSeconds(UpstreamActivityTimeoutSeconds) }
                 });
             }
 

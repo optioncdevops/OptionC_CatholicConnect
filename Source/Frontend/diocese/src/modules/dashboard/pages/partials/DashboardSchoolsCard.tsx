@@ -26,7 +26,7 @@ export function DashboardSchoolsCard({ schools }: DashboardSchoolsCardProps) {
       ]
     : []
   return (
-    <CardCell span="5">
+    <CardCell span="5" stretch>
       <Card id="crdDashboardSchools" title="Schools">
         {schools.error ? <Alert tone="danger" title={DASHBOARD_TITLE}>{errorMessage(schools.error)}</Alert> : null}
         {schools.isLoading ? (

@@ -1,5 +1,0 @@
-export { seminariansRoutes } from './routes'
-export * from './types/Seminarians.types'
-export * from './services/seminariansService'
-export * from './utils/seminariansUtils'
-export * from './validators/Seminarians.validator'

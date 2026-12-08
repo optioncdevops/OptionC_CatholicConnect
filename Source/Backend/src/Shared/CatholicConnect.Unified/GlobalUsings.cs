@@ -15,6 +15,7 @@ global using System.Text.RegularExpressions;
 global using BSoft.XlsxForge.WorkbookObjectModel;
 
 global using Microsoft.AspNetCore.Builder;
+global using Microsoft.AspNetCore.DataProtection;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;

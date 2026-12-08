@@ -105,7 +105,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           id="dlgDeletePledge"
           open={toDelete !== null}
           title="Delete Pledge"
-          message={toDelete ? `The pledge of ${pledgeName(toDelete)} will be deleted. This cannot be undone.` : ''}
+          message="Are you sure to delete this Pledge? This cannot be undone."
           confirmLabel="Delete"
           tone="danger"
           loading={remove.isPending}

@@ -110,7 +110,7 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
         id="dlgDeletePerson"
         open={toDelete !== null}
         title={`Delete ${config.singular}`}
-        message={toDelete ? `${joinFilled([toDelete.firstName, toDelete.lastName], ' ')} Will Be Deleted With The Sign-In Account And The Photo. This Cannot Be Undone.` : ''}
+        message={`Are you sure to delete this ${config.singular}? The sign-in account and the photo are deleted as well. This cannot be undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

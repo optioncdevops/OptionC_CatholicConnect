@@ -94,7 +94,8 @@ export default function InstituteListPage() {
         id="dlgDeleteInstitute"
         open={toDelete !== null}
         title="Delete Institute"
-        message={`Delete ${toDelete?.name ?? 'This Institute'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Institute? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

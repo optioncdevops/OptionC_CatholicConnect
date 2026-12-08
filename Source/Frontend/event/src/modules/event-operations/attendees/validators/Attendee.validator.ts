@@ -93,7 +93,7 @@ export const attendeeSchema = (questions: readonly AttendeeQuestion[], isNew: bo
         } else if (question.inputType === ATTENDEE_QUESTION_TYPE.date && !DATE_PATTERN.test(answer)) {
           ctx.addIssue({ code: 'custom', path, message: `${question.label} must be a valid date.` })
         } else if (!isValidTypedAnswer(question.inputType, answer)) {
-          ctx.addIssue({ code: 'custom', path, message: `${question.label} Must Be A Valid ${typedAnswerKind(question.inputType) ?? 'Answer'}.` })
+          ctx.addIssue({ code: 'custom', path, message: `${question.label} must be a valid ${typedAnswerKind(question.inputType) ?? 'Answer'}.` })
         }
       })
     })

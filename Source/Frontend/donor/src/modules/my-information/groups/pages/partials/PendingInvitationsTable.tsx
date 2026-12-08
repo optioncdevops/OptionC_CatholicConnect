@@ -67,7 +67,7 @@ export function PendingInvitationsTable({ groupId, pageTitle }: PendingInvitatio
         id="dlgDeletePendingInvitation"
         open={toDelete !== null}
         title="Delete Invitation"
-        message="Do You Want To Delete This Invitation?"
+        message="Are you sure to delete this Invitation? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

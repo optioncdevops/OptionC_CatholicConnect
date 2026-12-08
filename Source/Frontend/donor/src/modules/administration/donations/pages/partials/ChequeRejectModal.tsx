@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Ban, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -25,22 +24,17 @@ function ChequeRejectForm({ cheque, pageTitle, onClose }: { cheque: Cheque; page
   const setStatus = useSetChequeStatus()
   //#endregion
 
-  //#region States
-  const [formError, setFormError] = useState<string>()
-  //#endregion
-
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<ChequeRejectFormValues>({ resolver: zodResolver(chequeRejectSchema), defaultValues: { reason: '' } })
   //#endregion
 
   //#region Handlers
   const handleValid = async (values: ChequeRejectFormValues) => {
-    setFormError(undefined)
     try {
       notify.result(pageTitle, await setStatus.mutateAsync({ chequeId: cheque.chequeId, approve: false, reason: values.reason.trim() }))
       onClose()
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(pageTitle, errorMessage(e))
     }
   }
 
@@ -49,7 +43,7 @@ function ChequeRejectForm({ cheque, pageTitle, onClose }: { cheque: Cheque; page
 
   //#region Render
   return (
-    <Form id="formChequeReject" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formChequeReject" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtChequeRejectRequiredNote" placement="inline" />
       <FormTextarea id="txtaRejectReason" control={control} name="reason" label="Reason" required autoFocus placeholder="Enter reason" maxLength={DONATION_FIELD_LIMITS.reason} showCount />
       <FormActions variant="inline">

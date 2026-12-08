@@ -136,8 +136,10 @@ export default function DashboardPage() {
         id="dlgCompleteTask"
         open={taskToComplete !== null}
         title="Complete Task"
-        message={taskToComplete ? `${taskToComplete.title} will be marked as completed.` : ''}
+        message="Are you sure to mark this Task as completed?"
+        recordName={taskToComplete?.title}
         confirmLabel="Complete"
+        tone="success"
         loading={completeTask.isPending}
         onConfirm={confirmComplete}
         onCancel={() => { setTaskToComplete(null) }}

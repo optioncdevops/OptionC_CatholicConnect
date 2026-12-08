@@ -38,7 +38,7 @@ export default function PhotoLiveStreamPage() {
       ) : (
         <EventBand id="txtPhotoLiveStreamEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={pageTitle}>Photo Gallery & Live Streaming Are Not Available For This Event.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={pageTitle}>Photo gallery & live streaming are not available for this event.</Alert>}
           {!sections.isPending && sections.paths.includes('/photo-gallery') && <PhotoGalleryPanel eventId={eventId} pageTitle={pageTitle} />}
           {!sections.isPending && sections.paths.includes('/live-streaming') && <LiveStreamsPanel eventId={eventId} pageTitle={pageTitle} />}
         </EventBand>

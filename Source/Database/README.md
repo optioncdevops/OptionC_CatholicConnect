@@ -1,11 +1,12 @@
 # Database scripts
 
-All SQL of the system is kept here, in **two folders**, and **not** inside the backend projects (`QueryText.cs` holds query text, `StoredProcedure.cs` holds procedure names, never DDL). The database is **SQL Server**, managed with SQL Server Management Studio.
+All SQL of the system is kept here, in **the folders below**, and **not** inside the backend projects (`QueryText.cs` holds query text, `StoredProcedure.cs` holds procedure names, never DDL). The database is **SQL Server**, managed with SQL Server Management Studio.
 
 | Folder | What it holds | Run against |
 |---|---|---|
 | `1.GoLiveScript/` | One-time go-live scripts, run by hand on the target database after a backup, never as part of a deployment | `CatholicConnect` |
 | `2.Script/` | Every table, schema, index, constraint, view, function, stored procedure and seed row, as numbered, re-runnable T-SQL scripts applied in number order (except the Religious Congregations scripts: their own order, applied by `ReligiousCongregation-RunScripts.ps1`, see `2.Script/README.md`) | `CatholicConnect` |
+| `AIAssistant/` | The scripts of the AI Integration module (schema `AIAssistant`, Acutis menu rows 18 to 22), **own number sequence from `001`**, own index in `AIAssistant/README.md` (owner decision 2026-12-08); applied **after** `2.Script/`, same database. Not yet applied to the shared development database | `CatholicConnect` (`optionccom_parish`) |
 
 Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `CatholicConnect` has scripts: the audit tables (`{Name}_audit_log`, `_error_logs`, `_warning_logs`, `_debug_logs`) are created by Serilog at start-up.
 
@@ -13,7 +14,7 @@ Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `
 
 ## Rules (starting set, refine as the schema is designed)
 
-1. One flat number sequence for the whole database: `{NNN}_{Schema}_{Topic}.sql`, where `{Schema}` is `dbo` (objects common to all services) or the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`, `JobPortal`; the schema of a later service is created by its own script, `440_Congregation_Schema.sql`, `672_JobPortal_Schema.sql`), for example `001_dbo_Schemas.sql`, `002_Diocese_Deanery.sql`.
+1. One flat number sequence for the whole database: `{NNN}_{Schema}_{Topic}.sql`, where `{Schema}` is `dbo` (objects common to all services) or the owning service (`ParishAcutis`, `Diocese`, `Parish`, `Event`, `Donor`, `Congregation`, `Report`, `Seminary`, `AIAssistant`, `JobPortal`; the `EventAcutis` schema exists from script 001 and has no service now; the schema of a later service is created by its own script, `440_Congregation_Schema.sql`, `612_Seminary_Schema.sql`, `672_JobPortal_Schema.sql`, and `AIAssistant` by `AIAssistant/001_AIAssistant_Schema.sql` in its own folder), for example `001_dbo_Schemas.sql`, `002_Diocese_Deanery.sql`.
 2. Every script is re-runnable: `IF NOT EXISTS` / `CREATE OR ALTER` for procedures, views and functions, guarded `ALTER TABLE`, `MERGE` or `IF NOT EXISTS` for seed rows.
 3. Never edit an applied script; a change is a new, higher-numbered script. A stored procedure change is a new script with `CREATE OR ALTER PROCEDURE`.
 4. Schema and names: an object common to all applications is created in `dbo`, any other object in the schema named after the owning service; never without its schema name. Tables `{Schema}.{Feature}` (singular), views `{Schema}.vw_{Name}`, functions `{Schema}.fn_{Name}`, procedures `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; keys and indexes `PK_`, `FK_`, `UX_`, `IX_`, `DF_` + table (+ columns). One exception to the singular name: the sign-in accounts table is `dbo.UserDetails` (owner decision 2026-11-11; named `dbo.UserAccount` before, renamed by the first batches of script `005`). Never the `sp_` prefix. Procedures are listed in the owning service's `StoredProcedure.cs` and their parameters in its `Params.cs`.

@@ -60,6 +60,7 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
   return (
     <Modal id="dlgEducation" open={open} onClose={onClose} title={row ? 'Edit Education' : 'Add Education'}>
       <Form id="formEducation" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
+        <FormRequiredNote id="txtEducationRequiredNote" placement="inline" />
         <FormSelect control={control} id="ddlEducationLevel" name="educationLevelId" label="Education Level" required placeholder="Select education level" options={options.educationLevels.map((level) => ({ value: idToText(level.id), label: level.name }))} />
         <Show when={programShown}>
           <FormSelect control={control} id="ddlEducationProgram" name="educationProgramId" label="Program" required placeholder="Select program" options={programs.map((program) => ({ value: idToText(program.id), label: program.name }))} />
@@ -67,7 +68,6 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
         <FormTextField control={control} id="txtEducationInstitution" name="institution" label="Institution" required placeholder="Enter institution" maxLength={RELIGIOUS_FIELD_LIMITS.institution} />
         <FormTextField control={control} id="txtYearOfPassing" name="yearOfPassing" label="Year Of Passing" type="number" required placeholder="Enter year of passing" min={RELIGIOUS_FIELD_LIMITS.earliestYear} max={currentYear()} />
         <FormTextarea control={control} id="txtaEducationNotes" name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} maxLength={RELIGIOUS_FIELD_LIMITS.educationNotes} />
-        <FormRequiredNote id="txtEducationRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveEducation" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelEducation" variant="outline" onClick={onClose}>Cancel</Button>

@@ -113,6 +113,9 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The file, or NULL for the banner (file info).</summary>
             public const string FileId = "@FileId";
 
+            /// <summary>The server-chosen stored file name (a congregation document, a user signature).</summary>
+            public const string FileName = "@FileName";
+
             /// <summary>The original file name.</summary>
             public const string OriginalName = "@OriginalName";
 
@@ -651,9 +654,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The last valid day, or NULL.</summary>
             public const string ValidTo = "@ValidTo";
 
-            /// <summary>The server-chosen stored file name.</summary>
-            public const string FileName = "@FileName";
-
             /// <summary>The client's file name.</summary>
             public const string OriginalFileName = "@OriginalFileName";
 
@@ -820,6 +820,60 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>Whether a failed queue row is given up.</summary>
             public const string GiveUp = "@GiveUp";
+        }
+
+        /// <summary>
+        /// Parameters of Seminary.usp_OwnerSeminary_Manage (the Seminaries page of the Diocese and Congregation portals) that no other procedure of the library takes.
+        /// </summary>
+        public static class OwnerSeminary
+        {
+            /// <summary>The owner type of the caller: 1 Diocese, 2 Congregation (from the token).</summary>
+            public const string OwnerType = "@OwnerType";
+
+            /// <summary>The diocese of a diocese caller (from the token).</summary>
+            public const string OwnerDioceseId = "@OwnerDioceseId";
+
+            /// <summary>The congregation of a congregation caller (from the token).</summary>
+            public const string OwnerCongregationId = "@OwnerCongregationId";
+
+            /// <summary>The province of a congregation caller, or NULL (from the token).</summary>
+            public const string OwnerProvinceId = "@OwnerProvinceId";
+
+            /// <summary>The seminary abbreviation.</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>The seminary type: 1 Minor, 2 Major, 3 Religious.</summary>
+            public const string SeminaryType = "@SeminaryType";
+
+            /// <summary>The stages offered, comma separated ("1,2,3").</summary>
+            public const string StageIds = "@StageIds";
+
+            /// <summary>The diocese where the seminary stands.</summary>
+            public const string LocatedInDioceseId = "@LocatedInDioceseId";
+
+            /// <summary>The date the seminary was established.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The county of the seminary.</summary>
+            public const string County = "@County";
+
+            /// <summary>The first name of the first Administrator.</summary>
+            public const string AdminFirstName = "@AdminFirstName";
+
+            /// <summary>The last name of the first Administrator.</summary>
+            public const string AdminLastName = "@AdminLastName";
+
+            /// <summary>The sign-in e-mail of the first Administrator.</summary>
+            public const string AdminEmail = "@AdminEmail";
+
+            /// <summary>The mobile number of the first Administrator.</summary>
+            public const string AdminMobile = "@AdminMobile";
+
+            /// <summary>The fax number of the seminary, or NULL.</summary>
+            public const string Fax = "@Fax";
+
+            /// <summary>The first password of the Administrator; encrypted in SQL Server, never returned.</summary>
+            public const string AdminPassword = "@AdminPassword";
         }
 
         /// <summary>

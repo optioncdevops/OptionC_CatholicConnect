@@ -42,6 +42,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<ISeminaryRepository, SeminaryRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
@@ -70,6 +71,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IRoleService, RoleService>();
+            services.AddScoped<ISeminaryService, SeminaryService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();
@@ -124,7 +126,10 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IOrganizationPaymentService, OrganizationPaymentService>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
-            services.AddFileHandlerSetup(configuration);
+            services.AddFileHandlerSetup(configuration, FilePortalFolder.ParishAcutis);
+
+            // The diocese and parish logos, kept in the Diocese/Parish portal folder ({Doc_BasePath}\DPCommon; one logo per organisation, owner decision 2026-12-02)
+            services.AddDPCommonFileHandlerSetup();
 
             // Excel templates and uploads (BSoft.XlsxForge, in memory: no file is stored)
             services.AddExcelWorkbookSetup();

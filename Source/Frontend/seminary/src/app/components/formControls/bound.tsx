@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
-import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
+import { Search } from '@app/components/icons/fontAwesome'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
 import { CheckboxGroup } from './CheckboxGroup'
@@ -56,15 +56,9 @@ function Lockable({ locked, children }: { locked: boolean; children: ReactNode }
 
 const INPUT_RULES: Record<InputFormat, InputValidationRule> = { phone: 'phone', zip: 'zip', digits: 'digitsOnly' }
 
-/** The icon a field type shows at its start when the page gives none. */
+/** The icon a field type shows at its start when the page gives none: only a search box has one. Email, phone, link and number fields carry no icon (the date and time pickers draw their own calendar and clock), so form controls look alike. */
 const TYPE_ICON: Partial<Record<string, ReactNode>> = {
-  email: <Mail className="size-4" />,
-  tel: <Phone className="size-4" />,
-  url: <LinkIcon className="size-4" />,
   search: <Search className="size-4" />,
-  number: <Hash className="size-4" />,
-  time: <Clock className="size-4" />,
-  date: <CalendarDays className="size-4" />,
 }
 
 //#region Text
@@ -84,13 +78,15 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   endSymbol?: string
   min?: string | number
   max?: string | number
+  /** 	ype="date" only: false hides the clear button of the calendar picker (default true). */
+  clearable?: boolean
 }
 
 /**
  * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, clearable = true, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <>
@@ -101,7 +97,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" clearable={clearable}
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }

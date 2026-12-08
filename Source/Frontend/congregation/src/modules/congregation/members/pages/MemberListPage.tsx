@@ -21,7 +21,6 @@ import {
   MEMBER_PATHS,
   MEMBER_STATUS_OPTIONS,
   memberListName,
-  memberName,
   memberStatusTone,
   statusText,
   toLookupOptions,
@@ -109,16 +108,17 @@ export default function MemberListPage() {
     { id: 'entryDate', header: 'Entry Date', accessorFn: (row) => formatDate(row.entryDate) },
     { id: 'firstProfessionDate', header: 'First Profession', accessorFn: (row) => formatDate(row.firstProfessionDate) },
     { id: 'perpetualProfessionDate', header: 'Perpetual Profession', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
+    // Edit, Delete, then the other actions (owner order 2026-12-07).
     actionsColumn<MemberSummary>((row) => [
-      { key: 'view', id: 'menuItemViewMember', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(MEMBER_PATHS.details, { state: { id: row.id } }) } },
       ...(access.canWrite
         ? [{ key: 'edit', id: 'menuItemEditMember', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(MEMBER_PATHS.edit, { state: { id: row.id } }) } }]
         : []),
       ...(canManage
-        ? [
-            { key: 'transfer', id: 'menuItemTransferMember', label: 'Transfer', icon: <Icon as={ArrowRightLeft} />, onSelect: () => { setToTransfer(row) } },
-            { key: 'delete', id: 'menuItemDeleteMember', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-          ]
+        ? [{ key: 'delete', id: 'menuItemDeleteMember', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
+        : []),
+      { key: 'view', id: 'menuItemViewMember', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(MEMBER_PATHS.details, { state: { id: row.id } }) } },
+      ...(canManage
+        ? [{ key: 'transfer', id: 'menuItemTransferMember', label: 'Transfer', icon: <Icon as={ArrowRightLeft} />, onSelect: () => { setToTransfer(row) } }]
         : []),
     ]),
   ], [access.canWrite, canManage, navigate])
@@ -157,7 +157,7 @@ export default function MemberListPage() {
         id="dlgDeleteMember"
         open={toDelete !== null}
         title="Delete Member"
-        message={`Remove ${toDelete ? memberName(toDelete) : 'This Member'} From The Congregation?`}
+        message="Are you sure to delete this Member from the congregation?"
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

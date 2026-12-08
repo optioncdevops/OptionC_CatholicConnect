@@ -72,8 +72,8 @@ export default function CircularListPage() {
   const columns = useMemo<ColumnDef<CircularRow>[]>(() => [
     { id: 'number', header: 'Number', accessorKey: 'circularNumber' },
     { id: 'title', header: 'Title', accessorKey: 'title' },
-    { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName', enableSorting: false },
+    { id: 'category', header: 'Category', accessorKey: 'categoryName' },
+    { id: 'issuedBy', header: 'Issued By', accessorKey: 'issuedByName' },
     { id: 'issueDate', header: 'Issue Date', accessorFn: (row) => formatDate(row.issueDate) },
     {
       id: 'status',
@@ -142,7 +142,8 @@ export default function CircularListPage() {
         id="dlgDeleteCircular"
         open={toDelete !== null}
         title="Delete Circular"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Circular? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

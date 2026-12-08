@@ -237,5 +237,18 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
         /// <summary>Legacy sync queue: records a failed attempt (@Id, @Version, @Reason, @DelayMinutes, @GiveUp); RowsAffected.</summary>
         public const string LegacySyncQueueFail = "dbo.usp_LegacySyncQueue_Fail";
+
+        /// <summary>
+        /// The Seminaries page of the Diocese and Congregation portals (script 625, Seminary schema), selected by @ActionId: 1 add (with the first Administrator), 2 update,
+        /// 3 set status, 4 get, 5 list (paged, total count in a second result set).
+        /// </summary>
+        public const string OwnerSeminaryManage = "Seminary.usp_OwnerSeminary_Manage";
+
+        /// <summary>
+        /// The signature of one sign-in account (dbo.UserDetails.SignatureFileName, script 691), selected by @ActionId (1 get the file name, 2 set, 3 clear), limited to a
+        /// live account that is not a Member and to the scope the API passes: @ParishId (the account belongs to the parish), else @DioceseId (the account belongs to the
+        /// diocese), else the account @UserId itself (My Profile). Parameters: @ActionId, @UserId, @DioceseId, @ParishId, @FileName, @UpdatedBy.
+        /// </summary>
+        public const string UserSignatureManage = "dbo.usp_UserSignature_Manage";
     }
 }

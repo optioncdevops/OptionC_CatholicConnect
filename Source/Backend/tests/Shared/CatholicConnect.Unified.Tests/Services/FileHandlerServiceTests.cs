@@ -572,6 +572,30 @@ namespace CatholicConnect.Unified.Tests.Services
             Assert.Equal(expected, (await Assert.ThrowsAsync<InvalidOperationException>(() => service.SaveFileAsAsync(CreateFile(content, "u.bin"), "docs", "a.txt"))).Message);
         }
 
+        [Fact]
+        public async Task SaveFileAsAsync_PortalFolderSet_StoresUnderThePortalFolderOfTheCommonFolder()
+        {
+            var service = new FileHandlerService(Options.Create(new ApplicationFilePathSetting { DocBasePath = _root, PortalFolder = "Portal" }));
+            using var content = Bytes("abc");
+
+            _ = await service.SaveFileAsAsync(CreateFile(content, "u.txt"), "docs", "a.txt");
+
+            Assert.True(File.Exists(Path.Combine(_root, "Portal", "docs", "a.txt")));
+            Assert.Equal("abc", Encoding.UTF8.GetString(await service.GetFileAsync("docs", "a.txt") ?? []));
+            Assert.False(File.Exists(Path.Combine(_root, "docs", "a.txt")));
+        }
+
+        [Theory]
+        [InlineData("..")]
+        [InlineData("a\\b")]
+        [InlineData("a/b")]
+        public void AnyOperation_PortalFolderNotASingleName_ThrowsInvalidOperationException(string portalFolder)
+        {
+            var service = new FileHandlerService(Options.Create(new ApplicationFilePathSetting { DocBasePath = _root, PortalFolder = portalFolder }));
+
+            Assert.Equal(ExceptionMessages.PortalFolderInvalid, Assert.Throws<InvalidOperationException>(() => service.DeleteFile("a.txt")).Message);
+        }
+
         private static FileHandlerService CreateService(string docBasePath)
         {
             return new FileHandlerService(Options.Create(new ApplicationFilePathSetting { DocBasePath = docBasePath }));

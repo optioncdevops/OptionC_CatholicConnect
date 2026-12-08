@@ -1,8 +1,8 @@
 import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -44,49 +44,51 @@ export default function ParishProfilePage() {
           </Row>
         }
       />
-      <Grid cols="2-1">
-        <PrimaryCard title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
-          <Grid cols={3}>
-            <Fact id="factPatron" label="Patron" value={parish.patron} />
-            <Fact id="factVicariateName" label="Vicariate Name" value={parish.vicariateName} />
-            <Fact id="factPastor" label="Parish Priest" value={parish.pastorName} />
-            <Fact id="factStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
-            <Fact id="factEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
-            <Fact id="factMobileNumber" label="Mobile Number" value={parish.mobile} />
-            <Fact id="factPhone" label="Phone (Landline)" value={parish.landline} />
-            <Fact id="factEmail" label="Email" value={parish.email} />
-            <Fact id="factWebsite" label="Website" value={parish.website} />
-          </Grid>
-        </PrimaryCard>
-        <Stack gap={6}>
-          <PrimaryCard title="Clergy">
-            <Stack gap={4}>
-              <Fact id="factClergyPastor" label="Parish Priest" value={parish.pastorName} />
-              <Fact id="factPastors" label="Pastors" value={clergyNames(clergy, CLERGY_ROLE.pastor)} />
-              <Fact id="factAssociatePastors" label="Associate Pastors" value={clergyNames(clergy, CLERGY_ROLE.associatePastor)} />
-              <Fact id="factAssistantPastors" label="Assistant Pastors" value={clergyNames(clergy, CLERGY_ROLE.assistantPastor)} />
-            </Stack>
-          </PrimaryCard>
-          <PrimaryCard title="User Account">
-            <Stack gap={4}>
-              <Fact id="factAdminName" label="Name" value={administrator ? joinFilled([administrator.firstName, administrator.lastName], ' ') : null} />
-              <Fact id="factAdminEmail" label="Email" value={administrator?.email} />
-            </Stack>
-          </PrimaryCard>
-        </Stack>
-      </Grid>
-      <PrimaryCard title="Address">
-        <Grid cols={2}>
-          <Fact id="factAddress" label="Address" value={parishAddress(data)} />
-          <Fact id="factLandmark" label="Landmark" value={parish.landmark} />
+      <PagePanel>
+        <Grid cols="2-1">
+          <SecondaryCard title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
+            <Grid cols={3}>
+              <Fact id="factPatron" label="Patron" value={parish.patron} />
+              <Fact id="factVicariateName" label="Vicariate Name" value={parish.vicariateName} />
+              <Fact id="factPastor" label="Parish Priest" value={parish.pastorName} />
+              <Fact id="factStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
+              <Fact id="factEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
+              <Fact id="factMobileNumber" label="Mobile Number" value={parish.mobile} />
+              <Fact id="factPhone" label="Phone (Landline)" value={parish.landline} />
+              <Fact id="factEmail" label="Email" value={parish.email} />
+              <Fact id="factWebsite" label="Website" value={parish.website} />
+            </Grid>
+          </SecondaryCard>
+          <Stack gap={6}>
+            <SecondaryCard title="Clergy">
+              <Stack gap={4}>
+                <Fact id="factClergyPastor" label="Parish Priest" value={parish.pastorName} />
+                <Fact id="factPastors" label="Pastors" value={clergyNames(clergy, CLERGY_ROLE.pastor)} />
+                <Fact id="factAssociatePastors" label="Associate Pastors" value={clergyNames(clergy, CLERGY_ROLE.associatePastor)} />
+                <Fact id="factAssistantPastors" label="Assistant Pastors" value={clergyNames(clergy, CLERGY_ROLE.assistantPastor)} />
+              </Stack>
+            </SecondaryCard>
+            <SecondaryCard title="User Account">
+              <Stack gap={4}>
+                <Fact id="factAdminName" label="Name" value={administrator ? joinFilled([administrator.firstName, administrator.lastName], ' ') : null} />
+                <Fact id="factAdminEmail" label="Email" value={administrator?.email} />
+              </Stack>
+            </SecondaryCard>
+          </Stack>
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard title="History">
-        <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
-      </PrimaryCard>
-      <PrimaryCard title="Cluster Details" flush>
-        <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
-      </PrimaryCard>
+        <SecondaryCard title="Address">
+          <Grid cols={2}>
+            <Fact id="factAddress" label="Address" value={parishAddress(data)} />
+            <Fact id="factLandmark" label="Landmark" value={parish.landmark} />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard title="History">
+          <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
+        </SecondaryCard>
+        <SecondaryCard title="Cluster Details" flush>
+          <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
+        </SecondaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

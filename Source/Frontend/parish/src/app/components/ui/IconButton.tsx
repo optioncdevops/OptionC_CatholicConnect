@@ -5,6 +5,8 @@ import { Tooltip } from './Tooltip'
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Accessible name: an icon-only control must have one. */
   label: string
+  /** The text of the tooltip when it should be shorter than the accessible name (a table row's action shows "Edit", the name says "Edit Fr. John Smith"); defaults to `label`. */
+  tip?: string
   icon: ReactNode
   size?: 'xs' | 'sm' | 'md' | 'lg'
   tone?: 'neutral' | 'danger' | 'primary' | 'success' | 'warning' | 'info'
@@ -33,9 +35,9 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
   lg: 'size-10',
 }
 
-export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
+export function IconButton({ label, tip, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <Tooltip content={label}>
+    <Tooltip content={tip ?? label}>
       <button
         ref={ref}
         type={type}

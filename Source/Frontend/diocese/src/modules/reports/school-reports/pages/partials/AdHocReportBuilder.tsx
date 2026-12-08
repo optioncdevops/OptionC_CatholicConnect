@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, EmptyState, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, EmptyState, Icon, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { ReportTableCard } from '../../components/ReportTableCard'
 import { useAdHocResults, useDeleteAdHocReport, useSaveAdHocReport } from '../../hooks/useAdHocReports'
@@ -97,25 +97,27 @@ export function AdHocReportBuilder({ type, id, definition, canWrite, pageTitle }
   return (
     <Form id="formAdHocReport" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtRequiredNote" />
-      <FormSection id="sectionReportFilters" title="Report Filters">
+      <FormSection id="sectionReportFilters" title="Report Filters" level="secondary">
         <AdHocFilterFields control={control} type={type} definition={definition} />
       </FormSection>
-      <FormSection id="sectionReportColumns" title="Report Columns">
+      <FormSection id="sectionReportColumns" title="Report Columns" level="secondary">
         <Controller
           control={control}
           name="columns"
           render={({ field, fieldState }) => <AdHocColumnPicker groups={definition.columnGroups} selected={field.value} onChange={field.onChange} error={fieldState.error?.message} />}
         />
-      </FormSection>
-      <Stack gap={4}>
         <Row justify="end">
           <Button id="btnRunAdHocReport" startIcon={<Icon as={Play} />} loading={results.isFetching} onClick={handleRun}>Run Report</Button>
         </Row>
+      </FormSection>
+      <Stack gap={6}>
         <Show when={results.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(results.error)}</Alert>
         </Show>
         {submitted === undefined ? (
-          <EmptyState title="Run The Report" description="Choose the filters and the columns, then select Run Report." />
+          <SecondaryCard id="sectionAdHocResults" title="Report Data">
+            <EmptyState title="Run The Report" description="Choose the filters and the columns, then select Run Report." />
+          </SecondaryCard>
         ) : (
           <ReportTableCard
             id="adHocResults"
@@ -124,10 +126,11 @@ export function AdHocReportBuilder({ type, id, definition, canWrite, pageTitle }
             rows={results.data?.rows ?? []}
             loading={results.isLoading || results.isFetching}
             exportFileName={`${type}-ad-hoc-report`}
+            nested
           />
         )}
       </Stack>
-      <FormSection id="sectionSaveReportTemplate" title="Save Report Template">
+      <FormSection id="sectionSaveReportTemplate" title="Save Report Template" level="secondary">
         <FormGrid cols={3}>
           <FormTextField id="txtReportName" control={control} name="name" label="Report Name" placeholder="Enter report name" required maxLength={AD_HOC_FIELD_LIMITS.name} autoComplete="off" />
           <FormSelect id="ddlReportCategory" control={control} name="category" label="Category" placeholder="Select category" required clearable={false} options={definition.categoryOptions} />
@@ -148,7 +151,8 @@ export function AdHocReportBuilder({ type, id, definition, canWrite, pageTitle }
         id="dlgDeleteAdHocReport"
         open={confirmDelete}
         title="Delete Ad Hoc Report"
-        message={`Delete ${definition.name || 'This Ad Hoc Report'}?`}
+        message="Are you sure to delete this Ad Hoc Report?"
+        recordName={definition.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

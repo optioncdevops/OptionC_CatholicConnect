@@ -18,6 +18,12 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(expected, ConversionHelper.ToText(value));
         }
 
+        [Fact]
+        public void ToDateOnly_DateTime_DropsTheTime()
+        {
+            Assert.Equal(new DateOnly(2008, 2, 29), ConversionHelper.ToDateOnly(new DateTime(2008, 2, 29, 23, 15, 0, DateTimeKind.Utc)));
+        }
+
         [Theory]
         [InlineData("00:00", 0, 0)]
         [InlineData("09:30", 9, 30)]
