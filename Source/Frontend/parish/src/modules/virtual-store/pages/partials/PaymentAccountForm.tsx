@@ -66,7 +66,7 @@ export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAcco
   //#region Render
   return (
     <Form id="formPaymentAccount" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
-      <FormSection id="sectionPaymentAccount" icon={<Icon as={CreditCard} />} title="MattMoney" description="The account of the parish with MattMoney. The keys are never shown again after you save them.">
+      <FormSection id="sectionPaymentAccount" level="secondary" icon={<Icon as={CreditCard} />} title="MattMoney" description="The account of the parish with MattMoney. The keys are never shown again after you save them.">
         <Stack gap={4}>
           <Grid cols={3} gap={4}>
             <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="MattMoney Organization Id" required autoFocus placeholder="Enter mattmoney organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
@@ -83,7 +83,7 @@ export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAcco
         </Stack>
       </FormSection>
       <Show when={canWrite}>
-        <FormActions variant="inline">
+        <FormActions variant="footer">
           <Button startIcon={<Icon as={Save} />} id="btnSavePaymentAccount" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPaymentAccount" variant="outline" onClick={cancel} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

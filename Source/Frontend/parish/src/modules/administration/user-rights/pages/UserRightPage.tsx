@@ -189,7 +189,7 @@ export default function UserRightPage() {
         id="dlgChangeRole"
         open={nextRole !== null}
         title="Discard Changes"
-        message="The Unsaved Access Changes Of This Role Will Be Lost."
+        message="Are you sure to discard the unsaved access changes of this Role?"
         confirmLabel="Discard"
         tone="warning"
         onConfirm={() => { applyRole(nextRole); setNextRole(null) }}

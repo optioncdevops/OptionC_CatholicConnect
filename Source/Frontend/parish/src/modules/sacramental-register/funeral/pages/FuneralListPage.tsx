@@ -110,7 +110,8 @@ export default function FuneralListPage() {
         id="dlgDeleteFuneral"
         open={toDelete !== null}
         title="Delete Funeral"
-        message={toDelete ? `The Funeral Entry ${toDelete.code} Of ${funeralPersonName(toDelete)} Will Be Deleted And A Linked Member Will Be Active Again.` : ''}
+        message="Are you sure to delete this Funeral Entry? A linked member will be active again."
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

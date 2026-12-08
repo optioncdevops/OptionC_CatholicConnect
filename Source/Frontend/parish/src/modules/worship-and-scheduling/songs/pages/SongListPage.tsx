@@ -109,7 +109,8 @@ export default function SongListPage() {
         id="dlgDeleteSong"
         open={toDelete !== null}
         title="Delete Song"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Song? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

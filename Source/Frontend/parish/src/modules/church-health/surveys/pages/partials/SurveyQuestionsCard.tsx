@@ -88,7 +88,8 @@ export function SurveyQuestionsCard({ surveyId, canWrite, pageTitle }: SurveyQue
         id="dlgDeleteQuestion"
         open={toDelete !== null}
         title="Delete Question"
-        message={toDelete ? `${toDelete.questionText} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Question?"
+        recordName={toDelete?.questionText}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

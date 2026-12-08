@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormSection } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteMassSchedule, useMassChurches, useMassScheduleRows } from '../hooks/useMassSchedule'
@@ -70,24 +70,25 @@ export default function MassScheduleManagePage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FormSection id="sectionMassSchedule" title="Schedule">
-        <MassScheduleTable
-          id="tblMassSchedule"
-          rows={rows.data ?? []}
-          loading={rows.isLoading || rows.isFetching}
-          onEdit={edit}
-          onDelete={askDelete}
-          emptyDescription="Add the first schedule of this church."
-        />
-      </FormSection>
-      <FormSection id="sectionMassPlaces" title="Places">
+      <PagePanel>
+        <FormSection id="sectionMassSchedule" title="Schedule" level="secondary">
+          <MassScheduleTable
+            id="tblMassSchedule"
+            rows={rows.data ?? []}
+            loading={rows.isLoading || rows.isFetching}
+            onEdit={edit}
+            onDelete={askDelete}
+            emptyDescription="Add the first schedule of this church."
+          />
+        </FormSection>
         <MassPlacesCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
-      </FormSection>
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteMassSchedule"
         open={toDelete !== null}
         title="Delete Schedule"
-        message={toDelete ? `The ${toDelete.typeName} Schedule And All Its Times Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Schedule? All its times are deleted too. This cannot be undone."
+        recordName={toDelete?.typeName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

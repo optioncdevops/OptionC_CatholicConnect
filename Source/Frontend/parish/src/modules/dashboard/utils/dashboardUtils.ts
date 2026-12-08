@@ -9,13 +9,13 @@ export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
 
 /** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
 export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
-  { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes' },
-  { featureId: 5, label: 'Families', path: '/families' },
-  { featureId: 6, label: 'Members', path: '/members' },
-  { featureId: 40, label: 'Councils', path: '/councils' },
-  { featureId: 42, label: 'Associations', path: '/associations' },
-  { featureId: 43, label: 'Communities', path: '/communities' },
-  { featureId: 100, label: 'Institutions', path: '/institutions' },
+  { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes', tone: 'primary' },
+  { featureId: 5, label: 'Families', path: '/families', tone: 'warning' },
+  { featureId: 6, label: 'Members', path: '/members', tone: 'info' },
+  { featureId: 40, label: 'Councils', path: '/councils', tone: 'success' },
+  { featureId: 42, label: 'Associations', path: '/associations', tone: 'warning' },
+  { featureId: 43, label: 'Communities', path: '/communities', tone: 'success' },
+  { featureId: 100, label: 'Institutions', path: '/institutions', tone: 'info' },
 ])
 
 /** The pages a section's View All opens. */

@@ -2,7 +2,7 @@ import { Church, House, Map, MapPin, NotebookPen } from '@app/components/icons/f
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
-import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
+import { KpiCard, Section, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
@@ -12,7 +12,7 @@ const PAGE_TITLE = 'Deanery'
 /**
  * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the counts of
  * parishes and mission parishes. A parish without a vicariate sees the API's message as an empty state (the legacy page threw).
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the two counts as `FigureTile`s.
+ * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the two counts as dashboard `KpiCard`s (soft tone, the line under the bottom hairline).
  */
 export default function VicariatePage() {
   //#region Hooks

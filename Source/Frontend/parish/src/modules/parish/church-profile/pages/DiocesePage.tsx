@@ -1,8 +1,8 @@
 import { Church, History, House, Landmark, Map, MapPin } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Icon, PageSpinner, RichTextView, TertiaryCard } from '@app/components/ui'
-import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
+import { KpiCard, Section, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDiocese } from '../hooks/useChurchProfile'
 import { dioceseAddressLine } from '../utils/churchProfileUtils'
@@ -12,7 +12,7 @@ const PAGE_TITLE = 'Diocese'
 /**
  * Diocese (legacy `diocese-details`, read only): the diocese the parish belongs to, with the bishop, the contact details, the history and the
  * counts of parishes, mission parishes and vicariates. The legacy member, council and group counters were wrong and come back with their phases.
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as `FigureTile`s.
+ * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as dashboard `KpiCard`s (soft tone, the line under the bottom hairline).
  */
 export default function DiocesePage() {
   //#region Hooks

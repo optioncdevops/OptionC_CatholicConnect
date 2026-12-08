@@ -108,7 +108,8 @@ export default function ConnectCardListPage() {
         id="dlgDeleteConnectCard"
         open={toDelete !== null}
         title="Delete Connect Card"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Connect Card? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -82,7 +82,8 @@ export function MassPlacesCard({ canWrite, pageTitle }: MassPlacesCardProps) {
         id="dlgDeleteMassPlace"
         open={toDelete !== null}
         title="Delete Place"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Place? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -85,13 +85,9 @@ export default function AnnouncementFormPage() {
       <Form id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAnnouncement" title="Announcement">
-          <FormGrid cols={2}>
-            <FormSpan>
-              <FormMultiSelect control={control} id="ddlPostTo" name="audienceIds" label="Post To" required placeholder="Select post to" options={audiences} disabled={!canWrite} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextField control={control} id="txtAnnouncementTitle" name="title" label="Announcement Title" required autoFocus placeholder="Enter announcement title" maxLength={ANNOUNCEMENT_FIELD_LIMITS.title} disabled={!canWrite} />
-            </FormSpan>
+          <FormGrid cols={4}>
+            <FormMultiSelect control={control} id="ddlPostTo" name="audienceIds" label="Post To" required placeholder="Select post to" options={audiences} disabled={!canWrite} />
+            <FormTextField control={control} id="txtAnnouncementTitle" name="title" label="Announcement Title" required autoFocus placeholder="Enter announcement title" maxLength={ANNOUNCEMENT_FIELD_LIMITS.title} disabled={!canWrite} />
             <FormTextField control={control} id="dtpDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" disabled={!canWrite} />
             <FormTextField control={control} id="dtpDateTo" name="dateTo" label="Date To" type="date" placeholder="Select date to" disabled={!canWrite} />
             <FormSpan>

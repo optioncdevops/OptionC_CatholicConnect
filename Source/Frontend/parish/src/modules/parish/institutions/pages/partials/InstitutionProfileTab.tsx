@@ -1,5 +1,5 @@
 import { Fact, Grid, Stack } from '@app/components/layout'
-import { Badge, PrimaryCard } from '@app/components/ui'
+import { Badge, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { InstitutionDetail } from '../../types/Institution.types'
@@ -17,7 +17,7 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
   //#region Render
   return (
     <Stack gap={6}>
-      <PrimaryCard id="cardInstitutionOwnerFields" title="Owner Fields">
+      <SecondaryCard id="cardInstitutionOwnerFields" title="Owner Fields">
         <Grid cols={3}>
           <Fact id="txtInstitutionName" label="Institution Name" value={institution.name} />
           <Fact id="txtInstitutionCode" label="Code" value={institution.code} />
@@ -29,8 +29,8 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
           <Fact id="txtInstitutionStatus" label="Status" value={<Badge tone={institution.isActive ? 'success' : 'neutral'} dot>{statusLabel(institution.isActive, institution.closedOn)}</Badge>} />
           <Fact id="txtInstitutionClosedReason" label="Closed Reason" value={institution.closedReason} multiline />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardInstitutionOwnFields" title="Kept By The Institution">
+      </SecondaryCard>
+      <SecondaryCard id="cardInstitutionOwnFields" title="Kept By The Institution">
         <Grid cols={3}>
           <Fact id="txtInstitutionAddress" label="Address" value={joinFilled([institution.addressLine1, institution.addressLine2, institution.city, institution.stateName, institution.zipCode, institution.countryName])} />
           <Fact id="txtInstitutionPhone" label="Phone" value={institution.phone} />
@@ -42,7 +42,7 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
           <Fact id="txtInstitutionVision" label="Vision" value={institution.vision} multiline />
           <Fact id="txtInstitutionMission" label="Mission" value={institution.mission} multiline />
         </Grid>
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion
