@@ -1,5 +1,8 @@
-import { formatDate } from '@app/utilities/dateFormat'
-import { joinFilled } from '@app/utilities/valueConvert'
+import { BookOpenText, CalendarClock, CalendarDays, ChartColumn, Church, Cross, HandHeart, Home, Music, UserPlus, Users } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
+import type { MenuEntry } from '@app/types/session'
+import { joinFilled, shortenText } from '@app/utilities/valueConvert'
+import { usDate } from './dashboardContentUtils'
 import type { DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
 
 const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -40,8 +43,8 @@ export const parishFacts = (parish: DashboardParish) => [
   { id: 'txtDashboardPatron', label: 'Patron', value: parish.patron },
   { id: 'txtDashboardDiocese', label: 'Diocese', value: parish.dioceseName },
   { id: 'txtDashboardVicariate', label: 'Vicariate', value: parish.vicariateName ?? undefined },
-  { id: 'txtDashboardStartedOn', label: 'Start Date', value: formatDate(parish.startedOn) },
-  { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: formatDate(parish.establishedOn) },
+  { id: 'txtDashboardStartedOn', label: 'Start Date', value: usDate(parish.startedOn) },
+  { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: usDate(parish.establishedOn) },
   { id: 'txtDashboardPhone', label: 'Phone', value: parish.mobile },
   { id: 'txtDashboardEmail', label: 'Email', value: parish.email },
 ]
@@ -51,4 +54,44 @@ export const ministriesOfKind = (ministries: readonly DashboardMinistry[], kind:
   ministries.filter((ministry) => ministry.kind === kind)
 
 /** The date range of a connect card, for its line. */
-export const cardDates = (dateFrom: string, dateTo: string): string => `${formatDate(dateFrom)} To ${formatDate(dateTo)}`
+export const cardDates = (dateFrom: string, dateTo: string): string => `${usDate(dateFrom)} To ${usDate(dateTo)}`
+
+/** One quick-access shortcut: the menu page it opens (matched by its route in the menu the API sent, so the role's rights decide), its label and icon. */
+export interface DashboardShortcutDefinition {
+  id: string
+  label: string
+  path: string
+  icon: AppIconComponent
+}
+
+/** The shortcuts in the order shown; one the role's menu does not hold is left out. */
+export const DASHBOARD_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.freeze([
+  { id: 'Registrations', label: 'New Registrations', path: '/registrations', icon: UserPlus },
+  { id: 'Parish360', label: 'Parish 360 View', path: '/parish-360', icon: Church },
+  { id: 'Families', label: 'Families', path: '/families', icon: Home },
+  { id: 'Members', label: 'Members', path: '/members', icon: Users },
+  { id: 'SacramentalRegister', label: 'Sacramental Register', path: '/baptism', icon: Cross },
+  { id: 'MassSchedule', label: 'Mass Schedule', path: '/mass-schedule', icon: CalendarClock },
+  { id: 'MassRequests', label: 'Mass Requests', path: '/mass-requests', icon: HandHeart },
+  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/events', icon: CalendarDays },
+  { id: 'DailyReading', label: 'Daily Reading', path: '/daily-readings', icon: BookOpenText },
+  { id: 'WorshipServices', label: 'Worship Services', path: '/worship-services', icon: Music },
+  { id: 'Ministries', label: 'Ministries', path: '/ministry-groups', icon: Users },
+  { id: 'Reports', label: 'Reports', path: '/custom-reports', icon: ChartColumn },
+])
+
+/** The shortcuts the role's menu holds, in the order of `DASHBOARD_SHORTCUTS`. An empty menu (prototype mode) gives them all, as `featureAccess` does. */
+export const visibleShortcuts = (menu: readonly MenuEntry[]): DashboardShortcutDefinition[] =>
+  DASHBOARD_SHORTCUTS.filter((shortcut) => menu.length === 0 || menu.some((entry) => entry.routePath === shortcut.path))
+
+/** The line under the parish name: a short welcome with the user's first name, or the welcome alone when the name is not known. Neutral on purpose: no time-of-day greeting while no parish time zone is available. */
+export const welcomeLine = (fullName: string | null | undefined): string => {
+  const first = (fullName ?? '').trim().split(/\s+/)[0] ?? ''
+  return first === '' ? 'Welcome. Peace be with you.' : `Welcome, ${first}. Peace be with you.`
+}
+
+/** The short preview of the pastor message and whether there is more to read. */
+export const pastorPreview = (message: string, maxLength: number): { preview: string; hasMore: boolean } => {
+  const preview = shortenText(message, maxLength)
+  return { preview, hasMore: preview.endsWith('…') }
+}

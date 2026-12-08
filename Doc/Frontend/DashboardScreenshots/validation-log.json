@@ -1,0 +1,431 @@
+[
+  {
+    "scenario": "populated-light-1920",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-light-1280",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-light-1024",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-light-768",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-light-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-1920",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-1280",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-1024",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-768",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "populated-dark-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-light-768",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-light-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-dark-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-dark-768",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "empty-dark-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "loading-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": false,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false
+    }
+  },
+  {
+    "scenario": "apifail-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "restricted-noliturgy-nopastor-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": false,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "restricted-readonly-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "restricted-nocontent-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": false,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "nowidget-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": true,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "longpastor-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "dialog-pastor-light-1440",
+    "action": "#btnDashboardPastorReadMore",
+    "found": true
+  },
+  {
+    "scenario": "dialog-pastor-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "dialog-gospel-light-1440",
+    "action": "#btnDashboardGospelReadFull",
+    "found": true
+  },
+  {
+    "scenario": "dialog-gospel-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "dialog-gospel-dark-390",
+    "action": "#btnDashboardGospelReadFull",
+    "found": true
+  },
+  {
+    "scenario": "dialog-gospel-dark-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "prayer-expanded-light-1440",
+    "action": ".ccw-toggle",
+    "found": true
+  },
+  {
+    "scenario": "prayer-expanded-light-1440",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "prayer-expanded-dark-390",
+    "action": ".ccw-toggle",
+    "found": true
+  },
+  {
+    "scenario": "prayer-expanded-dark-390",
+    "checks": {
+      "expiredNewsShown": false,
+      "seasonAsCelebration": false,
+      "hasGospel": true,
+      "hasReadings": false,
+      "hasFeast": false,
+      "hasPastor": false,
+      "hasSaint": false,
+      "consoleSerifTitle": "\"Source Sans 3 Variable\", ui-sans-serif,"
+    }
+  },
+  {
+    "scenario": "nav-quick-access-members",
+    "found": true,
+    "path": "/members"
+  },
+  {
+    "scenario": "nav-metric-families",
+    "found": true,
+    "path": "/families"
+  },
+  {
+    "scenario": "nav-feed-view-all-events",
+    "found": true,
+    "path": "/events"
+  }
+]

@@ -1,141 +1,51 @@
-import { Building2, Church, Home, Landmark, Network, School, Users, UsersRound } from '@app/components/icons/fontAwesome'
-import type { AppIconComponent } from '@app/components/icons/fontAwesome'
-import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
-import { Alert, Avatar, Icon, PageSpinner } from '@app/components/ui'
-import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
+import { Fragment, type ReactNode } from 'react'
+import { Stack } from '@app/components/layout'
 import { usePageTitle } from '@app/hooks/usePageTitle'
-import { formatDate, formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { toImageDataUrl } from '@app/utilities/imageData'
-import { intToText } from '@app/utilities/valueConvert'
+import { useSession } from '@app/stores/sessionStore'
 import { useDashboard } from '../hooks/useDashboard'
-import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, ministriesOfKind, parishAddress, parishFacts } from '../utils/dashboardUtils'
-import { DashboardBannerTile } from './partials/DashboardBannerTile'
-import { DashboardListCard } from './partials/DashboardListCard'
+import { DASHBOARD_SECTION_ORDER, type DashboardSectionKey } from '../utils/dashboardSections'
+import { DashboardAdministration } from './partials/DashboardAdministration'
+import { DashboardParishLife } from './partials/DashboardParishLife'
+import { DashboardQuickAccess } from './partials/DashboardQuickAccess'
+import { DashboardSpiritual } from './partials/DashboardSpiritual'
+import { DashboardWelcome } from './partials/DashboardWelcome'
 
 const PAGE_TITLE = 'Dashboard'
 
-/** The icon of each figure, by the menu feature it counts. */
-const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
-
 /**
- * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date and the parish name; My Profile is in the header's account menu), one
- * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
- * institutions as cards of equal height. The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
+ * The Home Dashboard of the Parish app (legacy `dashboard`, P76), in four sections drawn in the order of `DASHBOARD_SECTION_ORDER` after a compact welcome: the Spiritual Dashboard, Parish Life, Parish
+ * Administration and Quick Access (the supplementary navigation, last, just above the footer). The order is the application's; what each part shows follows the role's menu and rights, the parish's data and the content that is available. Each part loads and
+ * fails on its own (its own request, skeleton and alert), so a failure of one never hides another: the administrative request is the existing `Dashboard/GetDashboard`,
+ * unchanged. The welcome row is neutral (no time-of-day greeting) because the Parish API sends no parish time zone to the browser.
  */
 export default function DashboardPage() {
   //#region Hooks
   usePageTitle(PAGE_TITLE)
   const dashboard = useDashboard()
+  const user = useSession((state) => state.user)
   //#endregion
 
   //#region Render
-  if (dashboard.isLoading) return <PageSpinner />
-  if (dashboard.error || !dashboard.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dashboard.error)}</Alert>
+  const parish = dashboard.data?.parish
+  const announcementsAllowed = dashboard.data?.access.canReadAnnouncements === true
 
-  const { parish, access, tiles, banners, announcements, connectCards, ministries, institutions } = dashboard.data
-  const figures = dashboardTiles(tiles)
+  const sections: Record<DashboardSectionKey, ReactNode> = {
+    spiritual: <DashboardSpiritual pastorName={parish?.pastorName} />,
+    parishLife: (
+      <DashboardParishLife
+        announcements={announcementsAllowed ? dashboard.data?.announcements : undefined}
+        announcementsLoading={dashboard.isLoading}
+        announcementsError={dashboard.error}
+      />
+    ),
+    quickAccess: <DashboardQuickAccess />,
+    administration: <DashboardAdministration data={dashboard.data} isLoading={dashboard.isLoading} error={dashboard.error} />,
+  }
 
   return (
     <Stack gap={5}>
-      <PageToolbar
-        id="txtPageTitle"
-        caption={formatLongDate(todayIsoDate())}
-        title={parish.parishName}
-      />
-      <CardGrid>
-        {figures.map((figure) => (
-          <CardCell key={figure.featureId} span="3" stretch>
-            <KpiCard
-              id={`crdDashboardFigure${String(figure.featureId)}`}
-              label={figure.label}
-              value={formatCount(figure.total)}
-              zero={figure.total === 0}
-              icon={<Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="lg" />}
-              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
-            />
-          </CardCell>
-        ))}
-        <Show when={catholicContentWidgetEnabled}>
-          <CardCell span="12">
-            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
-          </CardCell>
-        </Show>
-        <CardCell span="12">
-          <Card id="cardDashboardParish" title="Parish Details">
-            <Stack gap={4}>
-              <Row gap={4}>
-                <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
-                <Stack gap={0}>
-                  <Text id="txtDashboardParishName" size="lg" weight="semibold">{parish.parishName}</Text>
-                  <Text id="txtDashboardAddress" tone="muted">{parishAddress(parish)}</Text>
-                </Stack>
-              </Row>
-              <Grid cols={4}>
-                {parishFacts(parish).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
-              </Grid>
-              <Grid cols={4}>
-                <Fact id="txtDashboardPastor" label="Parish Priest" value={parish.pastorName ?? undefined} />
-                <Fact id="txtDashboardPastorEmail" label="Parish Priest Email" value={parish.pastorEmail ?? undefined} />
-                <Fact id="txtDashboardPastorPhone" label="Parish Priest Phone" value={parish.pastorMobile ?? undefined} />
-              </Grid>
-            </Stack>
-          </Card>
-        </CardCell>
-        <Show when={banners.length > 0}>
-          <CardCell span="12">
-            <Grid cols={3}>
-              {banners.map((banner) => <DashboardBannerTile key={banner.id} banner={banner} />)}
-            </Grid>
-          </CardCell>
-        </Show>
-        <Show when={access.canReadAnnouncements}>
-          <DashboardListCard
-            id="cardDashboardAnnouncements"
-            title="Announcements"
-            emptyText="No current announcements."
-            viewAllPath={DASHBOARD_PATHS.announcements}
-            items={announcements.map((item) => ({ id: intToText(item.id), primary: item.title, secondary: formatDate(item.dateFrom) }))}
-          />
-        </Show>
-        <Show when={access.canReadConnectCards}>
-          <DashboardListCard
-            id="cardDashboardConnectCards"
-            title="Connect Cards"
-            emptyText="No current connect cards."
-            viewAllPath={DASHBOARD_PATHS.connectCards}
-            items={connectCards.map((card) => ({ id: intToText(card.id), primary: card.name, secondary: cardDates(card.dateFrom, card.dateTo) }))}
-          />
-        </Show>
-        <Show when={access.canReadCouncils}>
-          <DashboardListCard
-            id="cardDashboardCouncils"
-            title="Councils"
-            emptyText="No councils."
-            viewAllPath={DASHBOARD_PATHS.councils}
-            items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.council).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}
-          />
-        </Show>
-        <Show when={access.canReadAssociations}>
-          <DashboardListCard
-            id="cardDashboardAssociations"
-            title="Groups And Associations"
-            emptyText="No associations."
-            viewAllPath={DASHBOARD_PATHS.associations}
-            items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}
-          />
-        </Show>
-        <Show when={access.canReadInstitutions}>
-          <DashboardListCard
-            id="cardDashboardInstitutions"
-            title="Institutions"
-            emptyText="No institutions."
-            viewAllPath={DASHBOARD_PATHS.institutions}
-            items={institutions.map((item) => ({ id: intToText(item.id), primary: item.name, secondary: `Established On ${formatDate(item.establishedOn)}` }))}
-          />
-        </Show>
-      </CardGrid>
+      <DashboardWelcome parishName={parish?.parishName ?? user?.parishName ?? PAGE_TITLE} userName={user?.name} />
+      {DASHBOARD_SECTION_ORDER.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}
     </Stack>
   )
   //#endregion
