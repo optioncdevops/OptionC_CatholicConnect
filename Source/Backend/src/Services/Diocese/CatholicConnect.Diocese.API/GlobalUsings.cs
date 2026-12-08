@@ -34,7 +34,6 @@ global using CatholicConnect.DPCommon.Application.Contracts.CongregationMember;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationRequest;
-global using CatholicConnect.DPCommon.Application.Contracts.CongregationWork;
 global using CatholicConnect.DPCommon.Application.Contracts.Institution;
 global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.DPCommon.Application.Contracts.News;
@@ -56,7 +55,6 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationPa
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationRequest;
-global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationWork;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.News;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.Newsletter;
@@ -240,3 +238,10 @@ global using Swashbuckle.AspNetCore.SwaggerGen;
 global using Yarp.ReverseProxy.Forwarder;
 
 global using static CatholicConnect.Unified.Constant;
+global using CatholicConnect.DPCommon.Application.Contracts.InstitutionInvitation;
+global using CatholicConnect.DPCommon.Application.Contracts.InstitutionReport;
+global using CatholicConnect.DPCommon.Application.Contracts.InstitutionCompliance;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.InstitutionReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.InstitutionCompliance;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.InstitutionInvitation;
+global using CatholicConnect.Unified.InstitutionPortal;

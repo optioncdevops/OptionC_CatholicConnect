@@ -1,3 +1,5 @@
+import type { KpiTone } from '@app/components/workspace'
+
 /** The parish header of the dashboard (`DashboardParishResult`): the letterhead, the patron, the vicariate, the dates and the pastor. */
 export interface DashboardParish {
   parishName: string
@@ -96,6 +98,40 @@ export interface DashboardTileDefinition {
   featureId: number
   label: string
   path: string
+  /** The soft colour of its card, chosen for what it counts (the Event and Donor KPI cards). */
+  tone: KpiTone
+}
+
+/** One type of the Institutions card (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */
+export interface DashboardInstitutionType {
+  institutionTypeId: number | null
+  institutionTypeName: string
+  institutionCount: number
+}
+
+/**
+ * The Institutions card (`InstitutionReport/GetInstitutionReportSummary`, Institutions phase IN4): the institutions the parish and its missions own, are located in or support,
+ * active and closed, by owner kind, by relation and by type.
+ */
+export interface DashboardInstitutions {
+  total: number
+  active: number
+  closed: number
+  dioceseOwned: number
+  parishOwned: number
+  congregationOwned: number
+  independentOwned: number
+  owned: number
+  locatedIn: number
+  supported: number
+  types: DashboardInstitutionType[]
+}
+
+/** One figure of the Institutions card. */
+export interface DashboardInstitutionFigure {
+  key: string
+  label: string
+  value: number
 }
 
 

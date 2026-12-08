@@ -30,8 +30,6 @@ namespace CatholicConnect.Diocese.API.Tests.Security
             (typeof(WomenCongregationAssignmentController), DioceseFeature.ReligiousWomenCongregations),
             (typeof(MenCongregationAbsenceController), DioceseFeature.ReligiousMenCongregations),
             (typeof(WomenCongregationAbsenceController), DioceseFeature.ReligiousWomenCongregations),
-            (typeof(MenCongregationWorkController), DioceseFeature.ReligiousMenCongregations),
-            (typeof(WomenCongregationWorkController), DioceseFeature.ReligiousWomenCongregations),
             (typeof(MenCongregationApprovalController), DioceseFeature.ReligiousMenCongregations),
             (typeof(WomenCongregationApprovalController), DioceseFeature.ReligiousWomenCongregations)
         ];
@@ -60,22 +58,19 @@ namespace CatholicConnect.Diocese.API.Tests.Security
                 [nameof(CongregationFormationControllerBase.GetFormation), nameof(CongregationFormationControllerBase.GetMemberFormation), nameof(CongregationFormationControllerBase.GetFormationStageOptions)],
                 []),
             (typeof(CongregationAssignmentControllerBase),
-                [nameof(CongregationAssignmentControllerBase.GetAssignments), nameof(CongregationAssignmentControllerBase.GetAssignment), nameof(CongregationAssignmentControllerBase.GetTargetOptions)],
+                [nameof(CongregationAssignmentControllerBase.GetAssignments), nameof(CongregationAssignmentControllerBase.GetAssignment), nameof(CongregationAssignmentControllerBase.GetTargetOptions), nameof(CongregationAssignmentControllerBase.GetJobRoleOptions)],
                 [nameof(CongregationAssignmentControllerBase.SaveAssignment), nameof(CongregationAssignmentControllerBase.UpdateAssignment), nameof(CongregationAssignmentControllerBase.EndAssignment), nameof(CongregationAssignmentControllerBase.DeleteAssignment)]),
             (typeof(CongregationAbsenceControllerBase),
                 [nameof(CongregationAbsenceControllerBase.GetAbsences), nameof(CongregationAbsenceControllerBase.GetAbsence), nameof(CongregationAbsenceControllerBase.GetAbsenceOptions)],
                 [nameof(CongregationAbsenceControllerBase.SaveAbsence), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationAbsenceControllerBase.DeleteAbsence)]),
-            (typeof(CongregationWorkControllerBase),
-                [nameof(CongregationWorkControllerBase.GetWorks), nameof(CongregationWorkControllerBase.GetWork), nameof(CongregationWorkControllerBase.GetWorkOptions)],
-                [nameof(CongregationWorkControllerBase.SaveWork), nameof(CongregationWorkControllerBase.UpdateWork), nameof(CongregationWorkControllerBase.DeleteWork)]),
             (typeof(CongregationApprovalControllerBase),
                 [nameof(CongregationApprovalControllerBase.GetApprovals), nameof(CongregationApprovalControllerBase.GetApproval), nameof(CongregationApprovalControllerBase.GetPendingCounts), nameof(CongregationApprovalControllerBase.GetPortalManaged)],
                 [nameof(CongregationApprovalControllerBase.ApproveItem), nameof(CongregationApprovalControllerBase.DeclineItem)])
         ];
 
-        private static readonly string[] _deleteActions = [nameof(CongregationControllerBase.DeleteCongregation), nameof(CongregationHouseControllerBase.DeleteHouse), nameof(CongregationParishControllerBase.DeleteParish), nameof(CongregationDocumentControllerBase.DeleteDocument), nameof(CongregationMemberControllerBase.DeleteMember), nameof(CongregationAssignmentControllerBase.DeleteAssignment), nameof(CongregationAbsenceControllerBase.DeleteAbsence), nameof(CongregationWorkControllerBase.DeleteWork)];
+        private static readonly string[] _deleteActions = [nameof(CongregationControllerBase.DeleteCongregation), nameof(CongregationHouseControllerBase.DeleteHouse), nameof(CongregationParishControllerBase.DeleteParish), nameof(CongregationDocumentControllerBase.DeleteDocument), nameof(CongregationMemberControllerBase.DeleteMember), nameof(CongregationAssignmentControllerBase.DeleteAssignment), nameof(CongregationAbsenceControllerBase.DeleteAbsence)];
 
-        private static readonly string[] _putActions = [nameof(CongregationRequestControllerBase.WithdrawRequest), nameof(CongregationControllerBase.UpdateCongregation), nameof(CongregationHouseControllerBase.UpdateHouse), nameof(CongregationParishControllerBase.UpdateParish), nameof(CongregationParishControllerBase.EndParish), nameof(CongregationMemberControllerBase.UpdateMember), nameof(CongregationAssignmentControllerBase.UpdateAssignment), nameof(CongregationAssignmentControllerBase.EndAssignment), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationWorkControllerBase.UpdateWork), nameof(CongregationApprovalControllerBase.ApproveItem), nameof(CongregationApprovalControllerBase.DeclineItem)];
+        private static readonly string[] _putActions = [nameof(CongregationRequestControllerBase.WithdrawRequest), nameof(CongregationControllerBase.UpdateCongregation), nameof(CongregationHouseControllerBase.UpdateHouse), nameof(CongregationParishControllerBase.UpdateParish), nameof(CongregationParishControllerBase.EndParish), nameof(CongregationMemberControllerBase.UpdateMember), nameof(CongregationAssignmentControllerBase.UpdateAssignment), nameof(CongregationAssignmentControllerBase.EndAssignment), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationApprovalControllerBase.ApproveItem), nameof(CongregationApprovalControllerBase.DeclineItem)];
 
         private static readonly Lazy<IReadOnlyList<ControllerActionDescriptor>> _descriptors = new(Discover);
 

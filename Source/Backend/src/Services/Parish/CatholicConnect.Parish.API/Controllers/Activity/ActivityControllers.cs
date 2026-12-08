@@ -1,8 +1,8 @@
 namespace CatholicConnect.Parish.API.Controllers.Activity
 {
     /// <summary>
-    /// API controller for the church activities and the calendar of the Parish microservice (menu Activities, feature 98): the actions of ActivityControllerBase
-    /// with the church kind, and the month calendar of the activities of every kind.
+    /// API controller for the church activities of the Parish microservice (menu Activities, feature 98): the actions of ActivityControllerBase with the
+    /// church kind. Every activity of the parish is read by month through the Parish Calendar (ParishCalendarController).
     /// </summary>
     /// <param name="service">The activity service.</param>
     [Authorize]
@@ -11,30 +11,6 @@ namespace CatholicConnect.Parish.API.Controllers.Activity
     [SwaggerTag(ParishSwaggerOperationDocs.Activity.ChurchDescription)]
     public class ActivityController(IActivityService service): ActivityControllerBase(service, ActivityParentKind.Church)
     {
-        /// <summary>
-        /// Returns the activities of every kind of the parish in a date range.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The month calendar of the Activities page.
-        /// Request Flow: Client API GET -> ActivityController.GetActivityCalendar() -> IActivityService.GetCalendarAsync() -> Database.
-        /// Validation Details: ActivityCalendarQueryDTOValidator runs before the action (at most 62 days); FeatureAccessFilter checks the right on Activities.
-        /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IActivityService.GetCalendarAsync().
-        /// Response Details: Standard ResultArgs holding a list of ActivityCalendarResult with status 200, or 400, 401, 403, 500.
-        /// </remarks>
-        /// <param name="query">The first and the last day.</param>
-        /// <returns>The activities.</returns>
-        /// <response code="200">The activities.</response>
-        /// <response code="400">The range is invalid.</response>
-        /// <response code="403">No right on Activities.</response>
-        /// <response code="500">Internal server error occurred.</response>
-        [HttpGet]
-        [ActionName(ApiActionName.Parish.GetActivityCalendar)]
-        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Activity.GetActivityCalendarSummary, Description = ParishSwaggerOperationDocs.Activity.GetActivityCalendarDescription)]
-        public async Task<IActionResult> GetActivityCalendar([FromQuery] ActivityCalendarQueryDTO query)
-        {
-            return ApiResultArgs(await Service.GetCalendarAsync(query), APIHttpType.HttpGet);
-        }
     }
 
     /// <summary>

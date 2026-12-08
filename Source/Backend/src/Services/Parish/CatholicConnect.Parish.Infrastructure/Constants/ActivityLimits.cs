@@ -22,9 +22,6 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The most organisers one activity may have.</summary>
         public const int OrganizersMax = 50;
-
-        /// <summary>The longest span of one calendar read, in days (a month view with the days of the weeks around it).</summary>
-        public const int CalendarMaxDays = 62;
     }
 
     /// <summary>

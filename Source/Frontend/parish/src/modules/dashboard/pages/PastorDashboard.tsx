@@ -10,8 +10,10 @@ import { formatDate, formatLongDate, todayIsoDate } from '@app/utilities/dateFor
 import { toImageDataUrl } from '@app/utilities/imageData'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
+import { useDashboardInstitutionsCard } from '../hooks/useDashboardInstitutionsCard'
 import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, ministriesOfKind, parishAddress, parishFacts } from '../utils/dashboardUtils'
 import { DashboardBannerTile } from './partials/DashboardBannerTile'
+import { DashboardInstitutionsCard } from './partials/DashboardInstitutionsCard'
 import { DashboardListCard } from './partials/DashboardListCard'
 
 const PAGE_TITLE = 'Dashboard'
@@ -22,12 +24,13 @@ const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: 
 /**
  * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date and the parish name; My Profile is in the header's account menu), one
  * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
- * institutions as cards of equal height. The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
+ * institutions as cards of equal height, and the Institutions counts card (IN4, only for a role that may read the Institution Report). The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
  */
 export function PastorDashboard() {
   //#region Hooks
   usePageTitle(PAGE_TITLE)
   const dashboard = useDashboard()
+  const institutionsCard = useDashboardInstitutionsCard()
   //#endregion
 
   //#region Render
@@ -52,8 +55,9 @@ export function PastorDashboard() {
               label={figure.label}
               value={formatCount(figure.total)}
               zero={figure.total === 0}
+              tone={figure.tone}
               icon={<Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="lg" />}
-              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
+              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow outline description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
             />
           </CardCell>
         ))}
@@ -134,6 +138,9 @@ export function PastorDashboard() {
             viewAllPath={DASHBOARD_PATHS.institutions}
             items={institutions.map((item) => ({ id: intToText(item.id), primary: item.name, secondary: `Established On ${formatDate(item.establishedOn)}` }))}
           />
+        </Show>
+        <Show when={institutionsCard.visible}>
+          <DashboardInstitutionsCard institutions={institutionsCard.institutions} />
         </Show>
       </CardGrid>
     </Stack>

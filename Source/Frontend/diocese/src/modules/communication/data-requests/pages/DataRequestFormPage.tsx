@@ -102,7 +102,7 @@ export default function DataRequestFormPage() {
             <FormSelect id="ddlDataRequestType" control={control} name="typeId" label="Type Of Data Requested" required placeholder="Select type of data requested" options={options.data?.types ?? []} loading={options.isLoading} />
             <FormSelect id="ddlDataRequestSchoolType" control={control} name="schoolType" label="Type Of Schools" required placeholder="Select type of schools" options={options.data?.schoolTypes ?? []} loading={options.isLoading} />
             <FormTextField id="dtpDataRequestDueDate" control={control} name="dueDate" label="Due Date" type="date" required placeholder="Select due date" min={savedDueDate !== '' && savedDueDate < today ? savedDueDate : today} />
-            <FormCheckbox id="chkDataRequestMandatory" control={control} name="isMandatory" label="Mandatory Submission" />
+            <FormCheckbox fieldAligned id="chkDataRequestMandatory" control={control} name="isMandatory" label="Mandatory Submission" />
             <FormSpan>
               <FormTextarea id="txtaDataRequestDescription" control={control} name="description" label="Description" required placeholder="Enter description" rows={6} maxLength={DATA_REQUEST_FIELD_LIMITS.description} showCount />
             </FormSpan>

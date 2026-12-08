@@ -104,7 +104,8 @@ function MinistryList({ kind }: { kind: MinistryKind }) {
         id={`dlgDelete${config.idPart}`}
         open={toDelete !== null}
         title={`Delete ${config.singular}`}
-        message={toDelete ? `${toDelete.name} Will Be Deleted With Its Members. This Cannot Be Undone.` : ''}
+        message={`Are you sure to delete this ${config.singular}? Its members are deleted too. This cannot be undone.`}
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

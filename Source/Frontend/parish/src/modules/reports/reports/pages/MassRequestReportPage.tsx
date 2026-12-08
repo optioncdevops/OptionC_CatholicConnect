@@ -66,11 +66,11 @@ export default function MassRequestReportPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formMassRequestReport" onSubmit={(e) => { void handleSubmit(apply, onInvalid)(e) }}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FilterBar>
+        <FilterBar wide>
           <FormTextField control={control} id="dtpFromDate" name="fromDate" label="Date From" type="date" required autoFocus placeholder="Select date from" />
           <FormTextField control={control} id="dtpToDate" name="toDate" label="Date To" type="date" required placeholder="Select date to" />
           <FormSelect control={control} id="ddlStatus" name="status" label="Status" placeholder="All" options={[...MASS_REQUEST_STATUS_FILTER_OPTIONS]} />
-          <FilterAction>
+          <FilterAction flush>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
           </FilterAction>
         </FilterBar>

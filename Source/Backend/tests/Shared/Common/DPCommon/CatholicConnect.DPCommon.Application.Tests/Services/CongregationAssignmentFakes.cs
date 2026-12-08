@@ -44,6 +44,19 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
             return Task.FromResult(Options);
         }
 
+        /// <summary>Gets or sets the answer of GetJobRoleOptionsAsync.</summary>
+        public IReadOnlyList<CongregationLookupOptionResult> JobRoles { get; set; } = [];
+
+        /// <summary>Records GetJobRoleOptionsAsync.</summary>
+        /// <param name="type">The type.</param>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured job roles.</returns>
+        public Task<IReadOnlyList<CongregationLookupOptionResult>> GetJobRoleOptionsAsync(CongregationType type, CongregationAssignmentJobRoleQueryDTO query)
+        {
+            Record(type, query);
+            return Task.FromResult(JobRoles);
+        }
+
         /// <summary>Records AddAsync.</summary>
         /// <param name="type">The type.</param>
         /// <param name="input">The form.</param>

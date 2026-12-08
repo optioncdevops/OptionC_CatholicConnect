@@ -70,4 +70,18 @@ namespace CatholicConnect.Parish.API.Validators.ParishProfile
             }).WithMessage(ParishMessages.LogoInvalidType).When(input => input.Logo is not null);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for PastorHistoryQueryDTO (the Pastor History grid of the Parish page): the shared paging, search and sort rules.
+    /// </summary>
+    public class PastorHistoryQueryDTOValidator: AbstractValidator<PastorHistoryQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the list query.
+        /// </summary>
+        public PastorHistoryQueryDTOValidator()
+        {
+            Include(new PagedQueryDTOValidator());
+        }
+    }
 }

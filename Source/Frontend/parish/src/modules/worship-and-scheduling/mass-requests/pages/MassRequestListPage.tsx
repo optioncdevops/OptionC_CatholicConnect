@@ -166,7 +166,8 @@ export default function MassRequestListPage() {
         id="dlgDeleteMassRequest"
         open={toDelete !== null}
         title="Delete Mass Request"
-        message={toDelete ? `The Mass Request Of ${toDelete.requesterName} For ${formatDate(toDelete.firstChoiceDate)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Mass Request?"
+        recordName={toDelete ? formatDate(toDelete.firstChoiceDate) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

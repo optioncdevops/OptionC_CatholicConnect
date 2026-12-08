@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChartColumn, CreditCard, FileText, LayoutDashboard, Layers, Plus, RotateCcw, Tag, Tags } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
 import { Button, ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { StoreInventoryTab as StoreInventorySubTab, StoreStaffTab } from '../types/VirtualStore.types'
@@ -124,7 +124,9 @@ export default function VirtualStorePage() {
           </>
         )}
       />
-      <ButtonNavbar id="navVirtualStore" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={changeTab} />
+      <PagePanel>
+        <ButtonNavbar id="navVirtualStore" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={changeTab} />
+      </PagePanel>
       <TabPanel tabsId="tabsVirtualStore" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenSettings={settingsAccess.canRead} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}
         {activeTab === 'items' ? <StaffItemsTab pageTitle={PAGE_TITLE} canWrite /> : null}

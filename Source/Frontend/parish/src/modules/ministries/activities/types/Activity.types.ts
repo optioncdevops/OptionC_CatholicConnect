@@ -24,7 +24,7 @@ export interface ActivityRow {
   headedBy: string | null
 }
 
-/** One activity of the calendar (`ActivityCalendarResult`); the parent kind is the API number (0 church, 1 association, 2 council, 4 community, 5 base community, 6 program). */
+/** The columns every activity row shares (`ActivityCalendarResult`, the base of `Activity`); the parent kind is the API number (0 church, 1 association, 2 council, 4 community, 5 base community, 6 program). */
 export interface ActivityCalendarRow {
   id: number
   title: string

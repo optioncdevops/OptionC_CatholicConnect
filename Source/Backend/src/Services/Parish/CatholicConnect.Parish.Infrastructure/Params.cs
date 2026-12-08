@@ -156,6 +156,9 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>A member of the parish (Parish.Member.Id): the member of a note, of a register entry or of the register member look-up.</summary>
             public const string MemberId = "@MemberId";
+
+            /// <summary>The kind of person: 6 pastor, 8 religious man, 9 religious woman, 10 member (PersonSearchType; Parish.usp_Person_Search and the ministry members).</summary>
+            public const string PersonType = "@PersonType";
         }
 
         /// <summary>
@@ -569,48 +572,6 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the InstitutionController procedure (Parish.usp_Institution_Manage); the place columns are those of <see cref="Common"/>.
-        /// </summary>
-        public static class Institution
-        {
-            /// <summary>1 when the parish manages the institution.</summary>
-            public const string IsManagedByParish = "@IsManagedByParish";
-
-            /// <summary>The motto (nvarchar(200)), or NULL.</summary>
-            public const string Motto = "@Motto";
-
-            /// <summary>The vision (nvarchar(500)), or NULL.</summary>
-            public const string Vision = "@Vision";
-
-            /// <summary>The mission (nvarchar(500)), or NULL.</summary>
-            public const string Mission = "@Mission";
-        }
-
-        /// <summary>
-        /// Parameters of the InstitutionMemberController procedures (Parish.usp_InstitutionMember_Manage, Parish.usp_Person_Search).
-        /// </summary>
-        public static class InstitutionMember
-        {
-            /// <summary>The institution of the office bearer (Parish.Institution.Id).</summary>
-            public const string InstitutionId = "@InstitutionId";
-
-            /// <summary>The kind of person: 6 pastor, 8 religious man, 9 religious woman, 10 member.</summary>
-            public const string PersonType = "@PersonType";
-
-            /// <summary>The person of the kind (Parish.Member.Id, dbo.UserDetails.Id or dbo.ReligiousPerson.Id).</summary>
-            public const string PersonId = "@PersonId";
-
-            /// <summary>The office held (dbo.ManagementRole.Id).</summary>
-            public const string ManagementRoleId = "@ManagementRoleId";
-
-            /// <summary>The first day of the office.</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day of the office, or NULL.</summary>
-            public const string DateTo = "@DateTo";
-        }
-
-        /// <summary>
         /// Parameters of the StaffImportController procedure (Parish.usp_StaffImport_Manage).
         /// </summary>
         public static class StaffImport
@@ -928,9 +889,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The description (nvarchar(500)).</summary>
             public const string Description = "@Description";
 
-            /// <summary>The kind of person of a member (6, 8, 9, 10).</summary>
-            public const string PersonType = "@PersonType";
-
             /// <summary>The person of that kind.</summary>
             public const string PersonId = "@PersonId";
 
@@ -1005,12 +963,6 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The organisers: a table-valued parameter of the table type Parish.IdType.</summary>
             public const string Organizers = "@Organizers";
-
-            /// <summary>The first day of the calendar.</summary>
-            public const string FromDate = "@FromDate";
-
-            /// <summary>The last day of the calendar.</summary>
-            public const string ToDate = "@ToDate";
         }
 
         /// <summary>
@@ -1194,6 +1146,57 @@ namespace CatholicConnect.Parish.Infrastructure
             public const string FromDate = "@FromDate";
 
             /// <summary>The last day.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
+        /// Parameters of ParishCalendarController's procedure (Parish.usp_ParishCalendar_Manage).
+        /// </summary>
+        public static class ParishCalendar
+        {
+            /// <summary>The category.</summary>
+            public const string CategoryId = "@CategoryId";
+
+            /// <summary>The title.</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The description.</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The location or venue.</summary>
+            public const string Location = "@Location";
+
+            /// <summary>The celebrant or coordinator.</summary>
+            public const string Coordinator = "@Coordinator";
+
+            /// <summary>The target audience.</summary>
+            public const string TargetAudience = "@TargetAudience";
+
+            /// <summary>Whether the item lasts all day.</summary>
+            public const string IsAllDay = "@IsAllDay";
+
+            /// <summary>The start.</summary>
+            public const string StartsAt = "@StartsAt";
+
+            /// <summary>The end.</summary>
+            public const string EndsAt = "@EndsAt";
+
+            /// <summary>The recurrence.</summary>
+            public const string Recurrence = "@Recurrence";
+
+            /// <summary>The last day of a recurrence.</summary>
+            public const string RecursUntil = "@RecursUntil";
+
+            /// <summary>The reminder, in minutes before the start.</summary>
+            public const string ReminderMinutes = "@ReminderMinutes";
+
+            /// <summary>The status.</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The first day of the range.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day of the range.</summary>
             public const string ToDate = "@ToDate";
         }
 

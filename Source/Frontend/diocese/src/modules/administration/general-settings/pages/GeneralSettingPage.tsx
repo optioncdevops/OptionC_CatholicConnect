@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -76,59 +76,62 @@ export default function GeneralSettingPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
-        <FormSection id="sectionPrefixSettings" title="Prefix Settings">
-          <Alert tone="info" title="Id Format">
-            Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a vicariate, parish, cluster or staff member is created. Choose Enter Manually to type every id yourself.
-          </Alert>
-          <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
-          <Show when={automatic}>
-            <FormRequiredNote id="txtRequiredNote" />
+      {/* One panel for the page (the title band at its top): the settings form with Save and Cancel right under it, then Time Zone, the logo and signature side by side and the banners, each an inner card with its action centred in its footer. */}
+      <PagePanel>
+        <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+          <FormSection id="sectionPrefixSettings" level="secondary" title="Prefix Settings">
+            <Alert tone="info" title="Id Format">
+              Enter the prefix of each id, for example VIC for ids like VIC00001: the number is added when a deanery, parish, cluster or staff member is created. Choose Enter Manually to type every id yourself.
+            </Alert>
+            <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
+            <Show when={automatic}>
+              <FormRequiredNote id="txtRequiredNote" />
+              <FormGrid cols={2}>
+                <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Deanery Id Prefix" required placeholder="Enter deanery id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+                <FormTextField id="txtParishPrefix" control={control} name="parishPrefix" label="Parish Id Prefix" required placeholder="Enter parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+                <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Cluster Id Prefix" required placeholder="Enter cluster id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+                <FormTextField id="txtStaffPrefix" control={control} name="staffPrefix" label="Staff Id Prefix" required placeholder="Enter staff id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+              </FormGrid>
+            </Show>
+          </FormSection>
+          <FormSection id="sectionGoogleCalendar" level="secondary" title="Google Calendar" description="Saved and shown here; the connection to Google Calendar is not available yet.">
             <FormGrid cols={2}>
-              <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Vicariate Id Prefix" required placeholder="Enter vicariate id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
-              <FormTextField id="txtParishPrefix" control={control} name="parishPrefix" label="Parish Id Prefix" required placeholder="Enter parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
-              <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Cluster Id Prefix" required placeholder="Enter cluster id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
-              <FormTextField id="txtStaffPrefix" control={control} name="staffPrefix" label="Staff Id Prefix" required placeholder="Enter staff id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
+              <FormTextField id="txtGoogleCalendarId" control={control} name="googleCalendarId" label="Google Calendar Id" placeholder="Enter google calendar id" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarId} disabled={!access.canWrite} />
+              <FormTextField id="txtGoogleCalendarUrl" control={control} name="googleCalendarUrl" label="Google Calendar Url" placeholder="Enter google calendar url" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarUrl} disabled={!access.canWrite} />
             </FormGrid>
+          </FormSection>
+          <Show when={access.canWrite}>
+            <FormActions variant="footer">
+              <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+              <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
+            </FormActions>
           </Show>
-        </FormSection>
-        <FormSection id="sectionGoogleCalendar" title="Google Calendar" description="Saved and shown here; the connection to Google Calendar is not available yet.">
-          <FormGrid cols={2}>
-            <FormTextField id="txtGoogleCalendarId" control={control} name="googleCalendarId" label="Google Calendar Id" placeholder="Enter google calendar id" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarId} disabled={!access.canWrite} />
-            <FormTextField id="txtGoogleCalendarUrl" control={control} name="googleCalendarUrl" label="Google Calendar Url" placeholder="Enter google calendar url" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarUrl} disabled={!access.canWrite} />
-          </FormGrid>
-        </FormSection>
-        <Show when={access.canWrite}>
-          <FormActions>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-            <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
-          </FormActions>
-        </Show>
-      </Form>
-      <TimeZoneCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
-      <Grid cols={2}>
-        <DioceseImageCard
-          title="Diocese Logo"
-          idStem="Logo"
-          image={logo.data}
-          loading={logo.isLoading}
-          canWrite={access.canWrite}
-          uploading={uploadLogo.isPending}
-          onUpload={(file) => uploadLogo.mutateAsync(file)}
-          pageTitle={PAGE_TITLE}
-        />
-        <DioceseImageCard
-          title="Digital Signature"
-          idStem="Signature"
-          image={signature.data}
-          loading={signature.isLoading}
-          canWrite={access.canWrite}
-          uploading={uploadSignature.isPending}
-          onUpload={(file) => uploadSignature.mutateAsync(file)}
-          pageTitle={PAGE_TITLE}
-        />
-      </Grid>
-      <BannerImagesCard banners={detail.data?.banners ?? []} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+        </Form>
+        <TimeZoneCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+        <Grid cols={2}>
+          <DioceseImageCard
+            title="Diocese Logo"
+            idStem="Logo"
+            image={logo.data}
+            loading={logo.isLoading}
+            canWrite={access.canWrite}
+            uploading={uploadLogo.isPending}
+            onUpload={(file) => uploadLogo.mutateAsync(file)}
+            pageTitle={PAGE_TITLE}
+          />
+          <DioceseImageCard
+            title="Digital Signature"
+            idStem="Signature"
+            image={signature.data}
+            loading={signature.isLoading}
+            canWrite={access.canWrite}
+            uploading={uploadSignature.isPending}
+            onUpload={(file) => uploadSignature.mutateAsync(file)}
+            pageTitle={PAGE_TITLE}
+          />
+        </Grid>
+        <BannerImagesCard banners={detail.data?.banners ?? []} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

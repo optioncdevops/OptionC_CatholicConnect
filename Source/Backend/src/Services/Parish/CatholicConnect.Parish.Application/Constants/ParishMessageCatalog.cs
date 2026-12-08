@@ -259,7 +259,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StateRequired = "State Is Required For The Selected Country.";
 
         /// <summary>The parish has no vicariate (the Vicariate page shows an empty state).</summary>
-        public const string NoVicariate = "The Parish Has No Vicariate.";
+        public const string NoVicariate = "The Parish Has No Deanery.";
 
         /// <summary>Validation: the name of a parish or mission parish is missing.</summary>
         public const string ParishNameRequired = "Name Is Required.";
@@ -349,7 +349,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string ParishCodeRequired = "Id Is Required.";
 
         /// <summary>The vicariate is not one of the parish's diocese.</summary>
-        public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
+        public const string ParishVicariateInvalid = "The Selected Deanery Is Not Valid For This Diocese.";
 
         /// <summary>The parish priest, a pastor or a clergy member is not a valid priest of the diocese, or the parish priest or a pastor serves another parish.</summary>
         public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
@@ -362,6 +362,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Live families point at the mission parish.</summary>
         public const string MissionParishHasFamilies = "This Mission Parish Has Families And Cannot Be Deleted.";
+
+        /// <summary>The mission parish owns or houses an institution of the register.</summary>
+        public const string MissionParishHasInstitutions = "This Mission Parish Has Institutions And Cannot Be Deleted.";
 
         /// <summary>The family name of the family form is empty.</summary>
         public const string FamilyNameRequired = "Family Name Is Required.";
@@ -481,10 +484,10 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string ConfirmPasswordMismatch = "Password And Confirm Password Do Not Match.";
 
         /// <summary>The member is the head of a live family.</summary>
-        public const string MemberIsHead = "The Head Of A Family Cannot Be Deleted Or Archived.";
+        public const string MemberIsHead = "The Head Of A Family Cannot Be Deleted Or Disabled.";
 
         /// <summary>A member was archived.</summary>
-        public const string ArchivedSuccessfully = "Archived Successfully.";
+        public const string ArchivedSuccessfully = "Disabled Successfully.";
 
         /// <summary>A member was restored from the archive.</summary>
         public const string RestoredSuccessfully = "Restored Successfully.";
@@ -502,7 +505,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StaffRoleNotAllowed = "One Or More Of The Selected Roles Cannot Be Given.";
 
         /// <summary>A staff change is refused: the signed-in user's own roles or status cannot change, and the own account cannot be deleted or archived.</summary>
-        public const string StaffOwnAccount = "You Cannot Change The Roles Or Status Of Your Own Account, Or Delete Or Archive It.";
+        public const string StaffOwnAccount = "You Cannot Change The Roles Or Status Of Your Own Account, Or Delete Or Disable It.";
 
         /// <summary>A staff change is refused: an Admin account is changed by a user who is not Admin.</summary>
         public const string StaffAdminProtected = "Only An Administrator Can Change An Administrator Account.";
@@ -573,41 +576,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The same note already exists on the same date.</summary>
         public const string NoteDuplicate = "The Same Note Already Exists On This Date.";
 
-        /// <summary>The institution code is empty.</summary>
-        public const string InstitutionCodeRequired = "Institution Id Is Required.";
-
-        /// <summary>The institution code is longer than its column.</summary>
-        public const string InstitutionCodeTooLong = "Institution Id Must Be 20 Characters Or Fewer.";
-
-        /// <summary>The institution name is empty.</summary>
-        public const string InstitutionNameRequired = "Institution Name Is Required.";
-
-        /// <summary>The institution name is longer than its column.</summary>
-        public const string InstitutionNameTooLong = "Institution Name Must Be 200 Characters Or Fewer.";
-
-        /// <summary>The motto is longer than its column.</summary>
-        public const string MottoTooLong = "Motto Must Be 200 Characters Or Fewer.";
-
         /// <summary>The vision is longer than its column.</summary>
         public const string VisionTooLong = "Vision Must Be 500 Characters Or Fewer.";
 
         /// <summary>The mission is longer than its column.</summary>
         public const string MissionTooLong = "Mission Must Be 500 Characters Or Fewer.";
-
-        /// <summary>The additional notes are longer than the validator allows.</summary>
-        public const string InstitutionNotesTooLong = "Additional Notes Must Be 4000 Characters Or Fewer.";
-
-        /// <summary>The institution code is used by another live institution of the parish.</summary>
-        public const string InstitutionCodeExists = "An Institution With This Id Already Exists.";
-
-        /// <summary>The institution e-mail is used by another live institution of the parish.</summary>
-        public const string InstitutionEmailExists = "An Institution With This Email Already Exists.";
-
-        /// <summary>The institution identifier is missing or not of the parish.</summary>
-        public const string InstitutionInvalid = "The Selected Institution Is Not Valid.";
-
-        /// <summary>The office bearer identifier is missing.</summary>
-        public const string InstitutionMemberInvalid = "The Selected Office Bearer Is Not Valid.";
 
         /// <summary>The member type is not one of pastor, religious man, religious woman or member.</summary>
         public const string PersonTypeInvalid = "The Selected Member Type Is Not Valid.";
@@ -623,15 +596,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The office is not an active management role.</summary>
         public const string ManagementRoleInvalid = "The Selected Role Is Not Valid.";
-
-        /// <summary>Date From is empty.</summary>
-        public const string DateFromRequired = "Date From Is Required.";
-
-        /// <summary>Date From is in the future.</summary>
-        public const string DateFromInFuture = "Date From Cannot Be In The Future.";
-
-        /// <summary>Date To is in the future.</summary>
-        public const string DateToInFuture = "Date To Cannot Be In The Future.";
 
         /// <summary>Date To is before Date From.</summary>
         public const string DateToBeforeDateFrom = "Date To Cannot Be Before Date From.";
@@ -1212,9 +1176,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The activity identifier is not valid.</summary>
         public const string ActivityInvalid = "The Selected Activity Is Not Valid.";
 
-        /// <summary>The calendar range is missing, reversed or too long.</summary>
-        public const string ActivityCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
-
         /// <summary>The meeting name is missing.</summary>
         public const string MeetingNameRequired = "Meeting Name Is Required.";
 
@@ -1306,7 +1267,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string MyMinistryInvalid = "The Selected Group Is Not Valid.";
 
         /// <summary>A change made from Groups by a caller who is not an active office bearer of the ministry (P64).</summary>
-        public const string MinistryNotOfficeBearer = "Only An Office Bearer Of This Ministry Can Change It From Groups.";
+        public const string MinistryNotOfficeBearer = "Only An Office Bearer Of This Ministry Can Change It From My Ministries.";
 
         /// <summary>The title of a daily reading is missing.</summary>
         public const string DailyReadingTitleRequired = "Title Is Required.";
@@ -1523,6 +1484,69 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The liturgy calendar range is missing, reversed or too long.</summary>
         public const string LiturgyCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
+
+        /// <summary>The Parish Calendar range is missing, reversed or longer than 62 days.</summary>
+        public const string ParishCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
+
+        /// <summary>The calendar item identifier is not positive.</summary>
+        public const string CalendarItemInvalid = "The Calendar Item Is Not Valid.";
+
+        /// <summary>The title of a calendar item is empty.</summary>
+        public const string CalendarItemTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of a calendar item is longer than its column.</summary>
+        public const string CalendarItemTitleTooLong = "Title Must Be At Most 150 Characters.";
+
+        /// <summary>No category was chosen.</summary>
+        public const string CalendarItemCategoryRequired = "Category Is Required.";
+
+        /// <summary>The category is not an active one (validator: not a known id; procedure: inactive).</summary>
+        public const string CalendarItemCategoryInvalid = "Choose An Active Category.";
+
+        /// <summary>The category is one of the activity categories, which the Activities page fills (procedure result -6).</summary>
+        public const string CalendarItemActivityCategory = "Activities Are Added On The Activities Page.";
+
+        /// <summary>The description is longer than its column.</summary>
+        public const string CalendarItemDescriptionTooLong = "Description Must Be At Most 2000 Characters.";
+
+        /// <summary>The location is longer than its column.</summary>
+        public const string CalendarItemLocationTooLong = "Location / Venue Must Be At Most 150 Characters.";
+
+        /// <summary>The celebrant or coordinator is longer than its column.</summary>
+        public const string CalendarItemCoordinatorTooLong = "Celebrant / Coordinator Must Be At Most 100 Characters.";
+
+        /// <summary>The target audience is longer than its column.</summary>
+        public const string CalendarItemAudienceTooLong = "Target Audience Must Be At Most 100 Characters.";
+
+        /// <summary>The start is missing.</summary>
+        public const string CalendarItemStartRequired = "Start Date And Time Is Required.";
+
+        /// <summary>The end is missing.</summary>
+        public const string CalendarItemEndRequired = "End Date And Time Is Required.";
+
+        /// <summary>The end is before the start (or not after it for a timed item).</summary>
+        public const string CalendarItemEndBeforeStart = "End Must Be After The Start.";
+
+        /// <summary>A single item spans more than 31 days.</summary>
+        public const string CalendarItemSpanTooLong = "An Item Can Span At Most 31 Days.";
+
+        /// <summary>A recurring item does not start and end on the same day.</summary>
+        public const string CalendarItemRecurringSameDay = "A Recurring Item Must Start And End On The Same Day.";
+
+        /// <summary>The recurrence is not one of the five choices.</summary>
+        public const string CalendarItemRecurrenceInvalid = "Choose A Valid Recurrence.";
+
+        /// <summary>The last day of a recurrence is before the first day.</summary>
+        public const string CalendarItemRecursUntilInvalid = "Repeat Until Must Not Be Before The Start Date.";
+
+        /// <summary>The reminder is not one of the choices.</summary>
+        public const string CalendarItemReminderInvalid = "Choose A Valid Reminder.";
+
+        /// <summary>The status is not one of the six statuses.</summary>
+        public const string CalendarItemStatusInvalid = "Choose A Valid Status.";
+
+        /// <summary>Another single item of the parish at the same location overlaps the time.</summary>
+        public const string CalendarItemConflict = "Another Calendar Item Uses This Location At The Same Time.";
 
         /// <summary>The end time of a service, a rehearsal or a pair of default times is not after the start.</summary>
         public const string WorshipEndTimeInvalid = "End Time Must Be After Start Time.";
@@ -2784,6 +2808,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Reading the pastors failed with an exception.</summary>
         public const string GetPastorsFailed = "Error while reading the pastors of parish {ParishId}";
 
+        /// <summary>Reading the pastor history failed with an exception.</summary>
+        public const string GetPastorHistoryFailed = "Error while reading the pastor history of parish {ParishId}";
+
         /// <summary>Saving the parish profile failed with an exception.</summary>
         public const string UpdateParishProfileFailed = "Error while saving the profile of parish {ParishId} by user {UserId}";
 
@@ -2940,41 +2967,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A note could not be deleted.</summary>
         public const string DeleteNoteFailed = "Error while deleting note {Id} by user {UserId}";
 
-        /// <summary>Log text: the institutions could not be read.</summary>
-        public const string GetInstitutionsFailed = "Error while reading the institutions of parish {ParishId}";
-
-        /// <summary>Log text: an institution could not be read.</summary>
-        public const string GetInstitutionFailed = "Error while reading institution {Id} of parish {ParishId}";
-
-        /// <summary>Log text: the institution options could not be read.</summary>
-        public const string GetInstitutionOptionsFailed = "Error while reading the institution options of parish {ParishId}";
-
-        /// <summary>Log text: an institution could not be added.</summary>
-        public const string SaveInstitutionFailed = "Error while adding an institution to parish {ParishId} by user {UserId}";
-
-        /// <summary>Log text: an institution could not be updated.</summary>
-        public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
-
-        /// <summary>Log text: an institution could not be deleted.</summary>
-        public const string DeleteInstitutionFailed = "Error while deleting institution {Id} by user {UserId}";
-
-        /// <summary>Log text: the office bearers could not be read.</summary>
-        public const string GetInstitutionMembersFailed = "Error while reading the office bearers of institution {InstitutionId} of parish {ParishId}";
-
-        /// <summary>Log text: an office bearer could not be read.</summary>
-        public const string GetInstitutionMemberFailed = "Error while reading office bearer {Id} of parish {ParishId}";
-
         /// <summary>Log text: the person picker could not be read.</summary>
         public const string SearchPeopleFailed = "Error while searching people of type {PersonType} of parish {ParishId}";
-
-        /// <summary>Log text: an office bearer could not be added.</summary>
-        public const string SaveInstitutionMemberFailed = "Error while adding an office bearer to institution {InstitutionId} by user {UserId}";
-
-        /// <summary>Log text: an office bearer could not be updated.</summary>
-        public const string UpdateInstitutionMemberFailed = "Error while updating office bearer {Id} by user {UserId}";
-
-        /// <summary>Log text: an office bearer could not be removed.</summary>
-        public const string DeleteInstitutionMemberFailed = "Error while removing office bearer {Id} by user {UserId}";
 
         /// <summary>Log text: an import template could not be built.</summary>
         public const string ImportTemplateFailed = "Error while building the {Import} import template of parish {ParishId}";
@@ -3278,6 +3272,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: the liturgy calendar could not be read.</summary>
         public const string GetLiturgyCalendarFailed = "Error while reading the liturgy calendar for parish {ParishId}";
+
+        /// <summary>Log text: the Parish Calendar, a calendar item or the categories could not be read.</summary>
+        public const string GetParishCalendarFailed = "Error while reading the parish calendar of parish {ParishId}";
+
+        /// <summary>Log text: a calendar item could not be saved.</summary>
+        public const string SaveCalendarItemFailed = "Error while saving a calendar item of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a calendar item could not be deleted.</summary>
+        public const string DeleteCalendarItemFailed = "Error while deleting calendar item {Id} of parish {ParishId} by user {UserId}";
 
         /// <summary>Log text: a list, a row or the options of the worship planner (services, templates, settings, items, rehearsals, teams, roles) could not be read.</summary>
         public const string GetWorshipPlannerFailed = "Error while reading the worship planner of parish {ParishId}";

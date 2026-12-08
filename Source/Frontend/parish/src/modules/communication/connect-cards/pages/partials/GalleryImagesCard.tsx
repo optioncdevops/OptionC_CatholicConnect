@@ -95,7 +95,8 @@ export function GalleryImagesCard({ cardId, images, canWrite, pageTitle }: Galle
         id="dlgDeleteGalleryImage"
         open={toDelete !== null}
         title="Delete Gallery Image"
-        message={toDelete ? `${toDelete.originalFileName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Gallery Image? This cannot be undone."
+        recordName={toDelete?.originalFileName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

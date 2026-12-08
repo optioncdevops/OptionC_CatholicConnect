@@ -99,7 +99,7 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
         id="dlgDeleteMember"
         open={toDelete !== null}
         title="Delete Member"
-        message={toDelete ? `${toDelete.personName} Will Be Removed From ${toDelete.managementRoleName}.` : ''}
+        message={toDelete ? `Are you sure to remove this Member from ${toDelete.managementRoleName}?` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

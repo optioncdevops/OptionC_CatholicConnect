@@ -714,5 +714,21 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>Whether the organisation takes eCheck (ACH).</summary>
             public const string IsAchEnabled = "@IsAchEnabled";
         }
+
+        /// <summary>
+        /// Parameters of the InstitutionController procedure (ParishAcutis.usp_Institution_Get, script 835) that no other controller uses (@ActionId, @Id, @DioceseId, @IsActive and the
+        /// paging, search and sort parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>The owner kind filter (tinyint): 1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic, or NULL.</summary>
+            public const string SponsorKind = "@SponsorKind";
+
+            /// <summary>The institution type filter (dbo.InstitutionType.Id), or NULL.</summary>
+            public const string InstitutionTypeId = "@InstitutionTypeId";
+
+            /// <summary>The number of dioceses the summary lists (int, 1 to 50).</summary>
+            public const string TopCount = "@TopCount";
+        }
     }
 }

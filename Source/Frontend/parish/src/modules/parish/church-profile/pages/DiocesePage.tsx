@@ -12,7 +12,7 @@ const PAGE_TITLE = 'Diocese'
 /**
  * Diocese (legacy `diocese-details`, read only): the diocese the parish belongs to, with the bishop, the contact details, the history and the
  * counts of parishes, mission parishes and vicariates. The legacy member, council and group counters were wrong and come back with their phases.
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as `FigureTile`s.
+ * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as dashboard `KpiCard`s (soft tone, the line under the bottom hairline).
  */
 export default function DiocesePage() {
   //#region Hooks
@@ -29,11 +29,11 @@ export default function DiocesePage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SectionPanel>
-        <Section id="secDioceseGlance" title="Diocese At A Glance" description="The parishes and vicariates of the diocese" icon={<Icon as={Landmark} size="lg" />}>
+        <Section id="secDioceseGlance" title="Diocese At A Glance" description="The parishes and deaneries of the diocese" icon={<Icon as={Landmark} size="lg" />}>
           <Grid cols={3}>
             <FigureTile label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} hint="Parishes in the diocese" icon={<Icon as={Church} size="md" />} />
             <FigureTile label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" hint="Missions served by parishes" icon={<Icon as={House} size="md" />} />
-            <FigureTile label="Vicariates" value={String(data.vicariateCount)} zero={data.vicariateCount === 0} tone="gold" hint="Groups of neighbouring parishes" icon={<Icon as={Map} size="md" />} />
+            <FigureTile label="Deaneries" value={String(data.vicariateCount)} zero={data.vicariateCount === 0} tone="gold" hint="Groups of neighbouring parishes" icon={<Icon as={Map} size="md" />} />
           </Grid>
         </Section>
 

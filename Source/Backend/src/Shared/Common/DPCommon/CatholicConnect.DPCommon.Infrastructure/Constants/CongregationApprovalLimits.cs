@@ -42,6 +42,10 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     /// </summary>
     public enum CongregationApprovalOutcome
     {
+        /// <summary>Approving a kind 2 Institution assignment would give the member a second current staff row with the same job role in the institution (-3, version 5 of the
+        /// procedure, script 642).</summary>
+        JobRoleHeld = -3,
+
         /// <summary>The decline note is missing (-2).</summary>
         NoteRequired = -2,
 
@@ -75,7 +79,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>An absence (dbo.CongregationAbsence.Id).</summary>
         Absence = 5,
 
-        /// <summary>A work (dbo.CongregationWork.Id).</summary>
+        /// <summary>A work: a live kind 3 institution of the register (dbo.Institution.Id, script 812; before IN1 a dbo.CongregationWork row).</summary>
         Work = 6
     }
 }

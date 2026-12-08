@@ -28,6 +28,7 @@ global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationProv
 global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationUser;
 global using CatholicConnect.ParishAcutis.Application.Contracts.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Dashboard;
+global using CatholicConnect.ParishAcutis.Application.Contracts.Institution;
 global using CatholicConnect.ParishAcutis.Application.Contracts.Diocese;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LegacySync;
 global using CatholicConnect.ParishAcutis.Application.Contracts.LiturgyReading;
@@ -51,6 +52,7 @@ global using CatholicConnect.ParishAcutis.Application.Services.CongregationProvi
 global using CatholicConnect.ParishAcutis.Application.Services.CongregationUser;
 global using CatholicConnect.ParishAcutis.Application.Services.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Application.Services.Dashboard;
+global using CatholicConnect.ParishAcutis.Application.Services.Institution;
 global using CatholicConnect.ParishAcutis.Application.Services.Diocese;
 global using CatholicConnect.ParishAcutis.Application.Services.LegacySync;
 global using CatholicConnect.ParishAcutis.Application.Services.LiturgyReading;
@@ -75,6 +77,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Congregation
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Dashboard;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LegacySync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReading;
@@ -97,6 +100,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationProvince;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CongregationRequest;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
@@ -118,6 +122,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Congregati
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.CongregationUser;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.CongregationRequest;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Dashboard;
+global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Institution;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.LegacySync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Repositories.LiturgyReading;

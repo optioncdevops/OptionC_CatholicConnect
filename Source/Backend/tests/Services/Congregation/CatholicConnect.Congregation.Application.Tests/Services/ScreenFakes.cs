@@ -4,7 +4,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
     /// Hand-written fake of the seven repositories of the RC7 portal screens (houses, members, formation, assignments, absences, works, parishes): every write answers
     /// <see cref="Outcome"/>, every get answers <see cref="Found"/> when it has the type asked for (otherwise null), every list an empty page; each call is recorded by name.
     /// </summary>
-    public sealed class FakePortalScreenRepository: IHouseRepository, IMemberRepository, IFormationRepository, IAssignmentRepository, IAbsenceRepository, IWorkRepository, IParishRepository
+    public sealed class FakePortalScreenRepository: IHouseRepository, IMemberRepository, IFormationRepository, IAssignmentRepository, IAbsenceRepository, IParishRepository
     {
         /// <summary>Gets or sets the result of every write (an id, 1 done, 0 not found or a negative outcome).</summary>
         public int Outcome { get; set; } = 1;
@@ -335,6 +335,21 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
             return Task.FromResult(new CongregationAssignmentOptionsResult());
         }
 
+        /// <summary>Records a call of IAssignmentRepository.GetJobRoleOptionsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>An empty list.</returns>
+        Task<IReadOnlyList<CongregationLookupOptionResult>> IAssignmentRepository.GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query)
+        {
+            Calls.Add("IAssignmentRepository.GetJobRoleOptionsAsync");
+            LastArgument = query;
+            if (Throws)
+            {
+                throw new InvalidOperationException("test");
+            }
+
+            return Task.FromResult<IReadOnlyList<CongregationLookupOptionResult>>([]);
+        }
+
         /// <summary>Records a call of IAssignmentRepository.AddAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
@@ -491,96 +506,6 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
         Task<int> IAbsenceRepository.DeleteAsync(int id)
         {
             Calls.Add("IAbsenceRepository.DeleteAsync");
-            LastArgument = id;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(Outcome);
-        }
-
-        /// <summary>Records a call of IWorkRepository.GetListAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<PagedResult<WorkListResult>> IWorkRepository.GetListAsync(WorkQueryDTO query)
-        {
-            Calls.Add("IWorkRepository.GetListAsync");
-            LastArgument = query;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(new PagedResult<WorkListResult> { Items = [], TotalCount = 0, PageNumber = 1, PageSize = 10 });
-        }
-
-        /// <summary>Records a call of IWorkRepository.GetByIdAsync.</summary>
-        /// <param name="id">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<CongregationWorkDetailResult?> IWorkRepository.GetByIdAsync(int id)
-        {
-            Calls.Add("IWorkRepository.GetByIdAsync");
-            LastArgument = id;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(Found as CongregationWorkDetailResult);
-        }
-
-        /// <summary>Records a call of IWorkRepository.GetOptionsAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<WorkOptionsResult> IWorkRepository.GetOptionsAsync(WorkOptionQueryDTO query)
-        {
-            Calls.Add("IWorkRepository.GetOptionsAsync");
-            LastArgument = query;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(new WorkOptionsResult());
-        }
-
-        /// <summary>Records a call of IWorkRepository.AddAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<int> IWorkRepository.AddAsync(CongregationWorkDTO input)
-        {
-            Calls.Add("IWorkRepository.AddAsync");
-            LastArgument = input;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(Outcome);
-        }
-
-        /// <summary>Records a call of IWorkRepository.UpdateAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<int> IWorkRepository.UpdateAsync(CongregationWorkUpdateDTO input)
-        {
-            Calls.Add("IWorkRepository.UpdateAsync");
-            LastArgument = input;
-            if (Throws)
-            {
-                throw new InvalidOperationException("test");
-            }
-
-            return Task.FromResult(Outcome);
-        }
-
-        /// <summary>Records a call of IWorkRepository.DeleteAsync.</summary>
-        /// <param name="id">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        Task<int> IWorkRepository.DeleteAsync(int id)
-        {
-            Calls.Add("IWorkRepository.DeleteAsync");
             LastArgument = id;
             if (Throws)
             {

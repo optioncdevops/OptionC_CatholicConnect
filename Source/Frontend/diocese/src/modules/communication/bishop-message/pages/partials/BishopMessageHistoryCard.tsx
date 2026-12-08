@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker } from '@app/components/formControls'
-import { FilterAction, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { browserTimeZoneId, formatUtcInstantInZone, timeZoneLabel } from '@app/utilities/timeZone'
 import { useBishopMessageHistory, useRestoreBishopMessageVersion } from '../../hooks/useBishopMessage'
 import type { BishopMessageVersionRow } from '../../types/BishopMessage.types'
@@ -96,17 +96,24 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
 
   //#region Render
   return (
-    <PrimaryCard
+    <SecondaryCard
       id="cardBishopMessageHistory"
-      flush
       title="Message History"
       description="View previous updates, compare changes, and track the history of the Bishop's message."
       actions={<Badge tone="primary">{`${String(history.data?.totalCount ?? 0)} ${history.data?.totalCount === 1 ? 'Version' : 'Versions'}`}</Badge>}
     >
-      <Stack gap={0}>
+      {/* The note, the date filters and the table start at the same edge: the card keeps its padding and the table is embedded in it. */}
+      <Stack gap={3}>
         <Show when={timeZoneId}><Text id="txtBishopMessageTimeZone" tone="subtle">{`Dates and times are shown in ${timeZoneLabel(timeZoneId)}.`}</Text></Show>
         <Show when={!timeZoneId}><Alert tone="info" title="Time Zone">{`No diocese time zone is set, so dates follow your browser (${browserTimeZoneId()}). An administrator can set it in General Settings.`}</Alert></Show>
         <Show when={history.error}><Alert tone="danger" title="Message History">{errorMessage(history.error)}</Alert></Show>
+        <FilterBar>
+          <DatePicker name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
+          <DatePicker name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
+          <Show when={range.from !== '' || range.to !== ''}>
+            <FilterAction flush><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange({ from: '', to: '' }) }}>Reset</Button></FilterAction>
+          </Show>
+        </FilterBar>
         <DataTable
           id="tblBishopMessageHistory"
           embedded
@@ -118,15 +125,6 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
           emptyTitle={hasFilters ? 'No Matching Updates' : 'No History Available'}
           emptyDescription={hasFilters ? 'No message updates match the selected filters.' : 'Message history will appear here after the first message is saved.'}
           server={{ total: history.data?.totalCount ?? 0, state, onStateChange: setState }}
-          filters={(
-            <>
-              <DatePicker name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
-              <DatePicker name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
-              <Show when={range.from !== '' || range.to !== ''}>
-                <FilterAction flush><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange({ from: '', to: '' }) }}>Reset</Button></FilterAction>
-              </Show>
-            </>
-          )}
         />
       </Stack>
       <BishopMessageVersionDrawer versionNo={viewing} timeZoneId={timeZoneId} onClose={() => { setViewing(undefined) }} />
@@ -143,7 +141,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
         onConfirm={handleConfirmRestore}
         onCancel={() => { setRestoring(undefined) }}
       />
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

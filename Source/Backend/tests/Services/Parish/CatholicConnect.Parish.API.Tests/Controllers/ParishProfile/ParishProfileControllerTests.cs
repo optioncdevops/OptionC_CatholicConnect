@@ -114,6 +114,27 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.ParishProfile
         }
 
         [Fact]
+        public async Task GetPastorHistory_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
+        {
+            var query = new PastorHistoryQueryDTO { PageNumber = 2, PageSize = 10 };
+
+            var result = await Controller().GetPastorHistory(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParishProfileService.GetPastorHistoryAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public void GetPastorHistory_IsAGetUnderTheParishRightAndReadsTheQueryString()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetPastorHistory)));
+            Assert.Empty(ActionResults.AttributesOf<FeatureAccessAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetPastorHistory)));
+            var parameter = typeof(ParishProfileController).GetMethod(nameof(ParishProfileController.GetPastorHistory))!.GetParameters().Single();
+            Assert.NotNull(parameter.GetCustomAttribute<FromQueryAttribute>());
+        }
+
+        [Fact]
         public async Task UpdateParish_ServiceSucceeds_ReturnsOkAndPassesTheBody()
         {
             var input = new ParishProfileUpdateDTO { Name = "St. Mary" };

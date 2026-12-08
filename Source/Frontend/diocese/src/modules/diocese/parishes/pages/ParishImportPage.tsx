@@ -136,7 +136,7 @@ export default function ParishImportPage() {
       >
         <Stepper steps={[...PARISH_IMPORT_STEPS]} current={step} />
         <Show when={step === STEP_DOWNLOAD}>
-          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one parish per row with the login of its parish administrator, and keep the columns marked with * filled. The list worksheets show the vicariates, pastors, countries and states you can choose from.</Text>
+          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one parish per row with the login of its parish administrator, and keep the columns marked with * filled. The list worksheets show the deaneries, pastors, countries and states you can choose from.</Text>
           <Row>
             <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
           </Row>

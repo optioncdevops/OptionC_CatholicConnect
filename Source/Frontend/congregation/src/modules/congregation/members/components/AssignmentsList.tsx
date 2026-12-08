@@ -44,7 +44,7 @@ export interface AssignmentsListProps {
 
 /**
  * The assignments of the scope or of one member: Kind, Place, Role, Temporary, Start, Expected End, End, the status chip the API derives (Current, Ending Soon,
- * Overdue, Ended) and the approval chip of a kind 3 to 5 proposal (Pending, Approved, Declined, RC19), paged, sorted and searched on the server, with the Kind,
+ * Overdue, Ended) and the approval chip of a proposal that needs the diocese (kinds 4 and 5, and kind 2 at another owner's institution: Pending, Approved, Declined, RC19), paged, sorted and searched on the server, with the Kind,
  * Status and Approval filters, Add Assignment, Edit, End Assignment (a current one) and Delete.
  */
 export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsListProps) {

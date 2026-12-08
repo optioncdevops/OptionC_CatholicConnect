@@ -5,7 +5,7 @@ import { Alert, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useMyMinistries } from '../hooks/useMyMinistries'
 import { MyMinistryCardView } from './partials/MyMinistryCardView'
 
-const PAGE_TITLE = 'Groups'
+const PAGE_TITLE = 'My Ministries'
 
 /**
  * The Groups page (`/ministry-groups`, menu feature 102; legacy `minitries-groups`): a card for each council, association and community of the parish in
@@ -24,7 +24,7 @@ export default function MyMinistriesPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={cards.data.length === 0}>
-        <EmptyState icon={<Icon as={Users} size="lg" />} title="No Groups Yet" description="You are not an active member of any council, association or community." />
+        <EmptyState icon={<Icon as={Users} size="lg" />} title="No Ministries Yet" description="You are not an active member of any council, association or community." />
       </Show>
       <Show when={cards.data.length > 0}>
         <Grid cols={3}>

@@ -76,7 +76,8 @@ export function WorshipTeamsTable({ serviceId, canWrite, pageTitle }: WorshipTea
         id="dlgDeleteWorshipTeam"
         open={toDelete !== null}
         title="Delete Team"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Team? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

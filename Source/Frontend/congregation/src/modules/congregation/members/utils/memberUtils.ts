@@ -265,20 +265,18 @@ export const toFormationStageInput = (memberId: number, id: number | null, value
 
 //#region Assignments
 
-/** The assignment kinds (`dbo.CongregationAssignment.AssignmentKind`). */
+/** The assignment kinds (`dbo.CongregationAssignment.AssignmentKind`; 3 Parish Institution is retired, IN1). */
 export const ASSIGNMENT_KIND_OPTIONS = Object.freeze([
   { value: '1', label: 'Residence' },
-  { value: '2', label: 'Congregation Work' },
-  { value: '3', label: 'Parish Institution' },
+  { value: '2', label: 'Institution' },
   { value: '4', label: 'Parish Ministry' },
   { value: '5', label: 'Diocesan Institution Or Office' },
   { value: '6', label: 'Other / External' },
 ] as const)
 
-/** The kinds whose place is chosen from a list (house, work, parish institution, parish). */
+/** The kinds whose place is chosen from a list (house, institution of the register, parish). */
 export const ASSIGNMENT_KIND_RESIDENCE = '1'
-export const ASSIGNMENT_KIND_WORK = '2'
-export const ASSIGNMENT_KIND_INSTITUTION = '3'
+export const ASSIGNMENT_KIND_INSTITUTION = '2'
 export const ASSIGNMENT_KIND_PARISH = '4'
 
 /** The kinds whose place is free text (5 Diocesan Institution Or Office, 6 Other / External); only kind 6 has a country. */
@@ -286,19 +284,19 @@ export const ASSIGNMENT_KIND_OFFICE = '5'
 export const ASSIGNMENT_KIND_EXTERNAL = '6'
 
 /** True when the place of the kind is chosen from the target list. */
-export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_WORK || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
+export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
 
 /** True when the place of the kind is a typed name. */
 export const isPlaceKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_OFFICE || kind === ASSIGNMENT_KIND_EXTERNAL
 
-/** True when the target list of the kind is searched on the server (parish institutions and parishes; houses and works are few). */
+/** True when the target list of the kind is searched on the server (the institution picker and parishes; the houses of a presence are few). */
 export const isSearchedKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
 
-/** True when a proposal of the kind waits for the diocese (RC19: 3 Parish Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office). */
-export const needsApproval = (kind: string): boolean => kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH || kind === ASSIGNMENT_KIND_OFFICE
+/** True when a proposal of the kind always waits for the diocese (RC19: 4 Parish Ministry, 5 Diocesan Institution Or Office; kind 2 only at another owner's institution). */
+export const needsApproval = (kind: string): boolean => kind === ASSIGNMENT_KIND_PARISH || kind === ASSIGNMENT_KIND_OFFICE
 
 /** The label of the place select of a list kind. */
-export const targetLabel = (kind: string): string => (kind === ASSIGNMENT_KIND_RESIDENCE ? 'House' : kind === ASSIGNMENT_KIND_WORK ? 'Work' : kind === ASSIGNMENT_KIND_INSTITUTION ? 'Institution' : 'Parish')
+export const targetLabel = (kind: string): string => (kind === ASSIGNMENT_KIND_RESIDENCE ? 'House' : kind === ASSIGNMENT_KIND_INSTITUTION ? 'Institution' : 'Parish')
 
 /** The role Other (`dbo.CongregationRole.Id` 19): it needs a role note. */
 export const ROLE_OTHER_VALUE = '19'
@@ -361,7 +359,7 @@ export const EMPTY_ASSIGNMENT: AssignmentFormValues = Object.freeze({
 
 /** The target id of a row for the form's place select. */
 export const targetIdOf = (row: Assignment): number | null =>
-  row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.workId : row.assignmentKind === 3 ? row.parishInstitutionId : row.assignmentKind === 4 ? row.parishId : null
+  row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.institutionId : row.assignmentKind === 4 ? row.parishId : null
 
 /** The assignment form from the list row. */
 export const toAssignmentFormValues = (row: Assignment): AssignmentFormValues => ({
@@ -371,7 +369,7 @@ export const toAssignmentFormValues = (row: Assignment): AssignmentFormValues =>
   placeName: row.placeName ?? '',
   placeCity: row.placeCity ?? '',
   placeCountryId: idToText(row.placeCountryId),
-  roleId: String(row.roleId),
+  roleId: row.assignmentKind === 2 ? idToText(row.institutionJobRoleId) : String(row.roleId),
   roleNote: row.roleNote ?? '',
   isTemporary: row.isTemporary,
   expectedEndDate: toInputDate(row.expectedEndDate),
@@ -379,20 +377,20 @@ export const toAssignmentFormValues = (row: Assignment): AssignmentFormValues =>
   notes: row.notes ?? '',
 })
 
-/** The fields of an assignment save: only the target columns of the kind, the expected end only when temporary, the role note only when given. */
+/** The fields of an assignment save: only the target columns of the kind, the expected end only when temporary, the role note only when given; kind 2 sends the job role. */
 export const toAssignmentFields = (values: AssignmentFormValues): AssignmentFields => {
   const kind = values.assignmentKind
   const target = toPositiveInt(values.targetId) ?? null
   return {
     assignmentKind: toPositiveInt(kind) ?? 1,
     houseId: kind === ASSIGNMENT_KIND_RESIDENCE ? target : null,
-    workId: kind === ASSIGNMENT_KIND_WORK ? target : null,
-    parishInstitutionId: kind === ASSIGNMENT_KIND_INSTITUTION ? target : null,
+    institutionId: kind === ASSIGNMENT_KIND_INSTITUTION ? target : null,
+    institutionJobRoleId: kind === ASSIGNMENT_KIND_INSTITUTION ? toPositiveInt(values.roleId) ?? null : null,
     parishId: kind === ASSIGNMENT_KIND_PARISH ? target : null,
     placeName: isPlaceKind(kind) ? emptyToUndefined(values.placeName) ?? null : null,
     placeCity: isPlaceKind(kind) ? emptyToUndefined(values.placeCity) ?? null : null,
     placeCountryId: kind === ASSIGNMENT_KIND_EXTERNAL ? toPositiveInt(values.placeCountryId) ?? null : null,
-    roleId: toPositiveInt(values.roleId) ?? 0,
+    roleId: kind === ASSIGNMENT_KIND_INSTITUTION ? 0 : toPositiveInt(values.roleId) ?? 0,
     roleNote: emptyToUndefined(values.roleNote) ?? null,
     isTemporary: values.isTemporary,
     expectedEndDate: values.isTemporary ? emptyToUndefined(values.expectedEndDate) ?? null : null,

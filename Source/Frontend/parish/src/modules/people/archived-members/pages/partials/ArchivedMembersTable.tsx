@@ -12,7 +12,7 @@ import type { ArchivedMemberRow } from '../../types/ArchivedMember.types'
 import { toArchivedMemberQuery } from '../../utils/archivedMemberUtils'
 
 export interface ArchivedMembersTableProps {
-  /** True when the signed-in role may restore (Read/Write on Archive Users). */
+  /** True when the signed-in role may restore (Read/Write on Disabled Users). */
   canWrite: boolean
   pageTitle: string
 }
@@ -57,7 +57,7 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
     { id: 'roleName', header: 'Role', accessorKey: 'roleName', enableSorting: false },
     { id: 'dateOfBirth', header: 'Date Of Birth', accessorFn: (row) => formatDate(row.dateOfBirth), enableSorting: false },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
-    { id: 'archivedOn', header: 'Archived At', accessorFn: (row) => formatDateTime(row.archivedAt) },
+    { id: 'archivedOn', header: 'Disabled At', accessorFn: (row) => formatDateTime(row.archivedAt) },
     actionsColumn<ArchivedMemberRow>((row) => [
       ...(canWrite
         ? [{ key: 'restore', id: 'menuItemRestoreMember', label: 'Restore', icon: <Icon as={ArchiveRestore} />, onSelect: () => { setToRestore(row) } }]
@@ -79,8 +79,8 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        exportFileName="archived-members"
-        emptyTitle="No Archived Users Found"
+        exportFileName="disabled-members"
+        emptyTitle="No Disabled Users Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
@@ -88,8 +88,9 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
         id="dlgRestoreMember"
         open={toRestore !== null}
         title="Restore Member"
-        message={toRestore ? `${toRestore.firstName} ${toRestore.lastName} Will Be Restored To The Members Screen.` : ''}
+        message="Are you sure to restore this Member to the Members screen?"
         confirmLabel="Restore"
+        tone="success"
         loading={restore.isPending}
         onConfirm={confirmRestore}
         onCancel={() => { setToRestore(null) }}

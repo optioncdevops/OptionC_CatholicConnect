@@ -108,7 +108,7 @@ export default function ParishFormPage() {
             <InputField id="txtDiocese" label="Diocese" value={parish.dioceseName} readOnly disabled placeholder="Enter diocese" helperText="The diocese cannot be changed." />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required autoFocus placeholder="Enter parish name" maxLength={PARISH_PROFILE_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtPatron" name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_PROFILE_FIELD_LIMITS.patron} />
-            <FormSelect control={control} id="ddlVicariate" name="vicariateId" label="Vicariate" placeholder="Select vicariate" options={vicariates} />
+            <FormSelect control={control} id="ddlVicariate" name="vicariateId" label="Deanery" placeholder="Select deanery" options={vicariates} />
             <FormSelect control={control} id="ddlPastor" name="pastorId" label="Parish Priest" placeholder="Select parish priest" options={pastors} />
             <FormTextField control={control} id="dtpStartDate" name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />

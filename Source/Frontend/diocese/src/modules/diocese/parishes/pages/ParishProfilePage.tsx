@@ -49,7 +49,7 @@ export default function ParishProfilePage() {
           <SecondaryCard title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
             <Grid cols={3}>
               <Fact id="factPatron" label="Patron" value={parish.patron} />
-              <Fact id="factVicariateName" label="Vicariate Name" value={parish.vicariateName} />
+              <Fact id="factVicariateName" label="Deanery Name" value={parish.vicariateName} />
               <Fact id="factPastor" label="Parish Priest" value={parish.pastorName} />
               <Fact id="factStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
               <Fact id="factEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />

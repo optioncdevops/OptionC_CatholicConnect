@@ -98,7 +98,8 @@ export function DeliveryZonesTab({ pageTitle, canWrite, addRequest }: DeliveryZo
         id="dlgDeleteDeliveryZone"
         open={toDelete !== null}
         title="Delete Zone"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Zone? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

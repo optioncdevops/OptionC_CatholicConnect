@@ -55,9 +55,9 @@ export function AddParishToVicariateModal({ vicariateId, title, onClose }: AddPa
       id="dlgAddParishToVicariate"
       open
       onClose={onClose}
-      title="Add Parish To The Vicariate"
-      description="Tick the parishes to add to this vicariate. Only parishes that have no vicariate are listed."
-      size="xl"
+      title="Add Parish To The Deanery"
+      description="Tick the parishes to add to this deanery. Only parishes that have no deanery are listed."
+      size="2xl"
       footer={(
         <>
           <Button id="btnSaveVicariateParishes" variant="primary" startIcon={<Icon as={Save} />} loading={save.isPending} disabled={chosen.length === 0} onClick={handleSave}>Save</Button>
@@ -76,10 +76,11 @@ export function AddParishToVicariateModal({ vicariateId, title, onClose }: AddPa
           selectable
           onSelectionChange={setChosen}
           columnMenu={false}
+          fitDialog
           error={options.error ? errorMessage(options.error) : undefined}
           onRetry={() => { void options.refetch() }}
           emptyTitle="No Parishes To Add"
-          emptyDescription="Every parish of the diocese already belongs to a vicariate."
+          emptyDescription="Every parish of the diocese already belongs to a deanery."
         />
       </Stack>
     </Modal>

@@ -6,11 +6,12 @@ namespace CatholicConnect.Diocese.API.Controllers.Institution
     /// - IInstitutionService (DPCommon) applies the business rules and returns ResultArgs; the diocese and the user are the token's, never a value of the request.
     /// </summary>
     /// <param name="service">The service of the controller.</param>
+    /// <param name="invitationService">The service of the Institution portal access of the Admin (DPCommon, security review IN2).</param>
     [Authorize]
     [FeatureAccess(DioceseFeature.Institutions)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Diocese)]
     [SwaggerTag(DioceseSwaggerOperationDocs.Institution.ControllerDescription)]
-    public class InstitutionController(IInstitutionService service): BaseController
+    public class InstitutionController(IInstitutionService service, IInstitutionInvitationService invitationService): BaseController
     {
         #region GET Methods
 
@@ -253,6 +254,60 @@ namespace CatholicConnect.Diocese.API.Controllers.Institution
         public async Task<IActionResult> ReopenInstitution([FromQuery] int id)
         {
             return ApiResultArgs(await service.ReopenAsync(id), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Revokes the Institution portal access of the current administrators (no staffId) or of one staff member of an institution the signed-in user's diocese owns.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Revoke Access action of the Administrators tab of the Institution Details page (security review, IN2).
+        /// Request Flow: Client API PUT -> InstitutionController.RevokeInstitutionAdministrator() -> IInstitutionInvitationService.RevokeAdminAsync() -> Database.
+        /// Validation Details: The validator of the input runs before the action; FeatureAccessFilter checks the right on the Institutions menu entry.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IInstitutionInvitationService.RevokeAdminAsync().
+        /// Response Details: Standard ResultArgs with status 200, 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">The institution and the optional staff row.</param>
+        /// <returns>The outcome of the action.</returns>
+        /// <response code="200">Revoked.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The institution belongs to another owner, or no Read/Write right on the menu entry.</response>
+        /// <response code="404">No such institution.</response>
+        /// <response code="409">The person has no Institution portal access.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Diocese.RevokeInstitutionAdministrator)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Institution.RevokeInstitutionAdministratorSummary, Description = DioceseSwaggerOperationDocs.Institution.RevokeInstitutionAdministratorDescription)]
+        public async Task<IActionResult> RevokeInstitutionAdministrator([FromBody] InstitutionAdministratorRevokeDTO input)
+        {
+            return ApiResultArgs(await invitationService.RevokeAdminAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Names a new administrator of an open institution the signed-in user's diocese owns: the current administrators lose the access and are ended, the new one is added and invited.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Replace Admin action of the Administrators tab of the Institution Details page (security review, IN2).
+        /// Request Flow: Client API PUT -> InstitutionController.ReplaceInstitutionAdministrator() -> IInstitutionInvitationService.ReplaceAdminAsync() -> Database.
+        /// Validation Details: The validator of the input runs before the action; FeatureAccessFilter checks the right on the Institutions menu entry.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IInstitutionInvitationService.ReplaceAdminAsync().
+        /// Response Details: Standard ResultArgs with status 200, 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">The institution and the new administrator.</param>
+        /// <returns>The outcome of the action.</returns>
+        /// <response code="200">Updated; the new administrator is invited.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The institution belongs to another owner, or no Read/Write right on the menu entry.</response>
+        /// <response code="404">No such institution.</response>
+        /// <response code="409">The institution is closed, or the person already holds the job role there.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Diocese.ReplaceInstitutionAdministrator)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Institution.ReplaceInstitutionAdministratorSummary, Description = DioceseSwaggerOperationDocs.Institution.ReplaceInstitutionAdministratorDescription)]
+        public async Task<IActionResult> ReplaceInstitutionAdministrator([FromBody] InstitutionAdministratorReplaceDTO input)
+        {
+            return ApiResultArgs(await invitationService.ReplaceAdminAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

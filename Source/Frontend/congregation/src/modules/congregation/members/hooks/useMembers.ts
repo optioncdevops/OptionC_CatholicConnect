@@ -29,6 +29,7 @@ export const memberKeys = {
   formationStages: ['portal-members', 'formationStages'] as const,
   assignmentList: (query: AssignmentQuery) => ['portal-members', 'assignments', query] as const,
   assignmentOptions: (presenceId: number, assignmentKind: number, search: string) => ['portal-members', 'assignmentOptions', presenceId, assignmentKind, search] as const,
+  assignmentJobRoles: (presenceId: number, institutionId: number) => ['portal-members', 'assignmentJobRoles', presenceId, institutionId] as const,
   absenceList: (query: AbsenceQuery) => ['portal-members', 'absences', query] as const,
   absenceOptions: (presenceId: number | undefined) => ['portal-members', 'absenceOptions', presenceId ?? 0] as const,
 }
@@ -96,6 +97,15 @@ export const useAssignmentOptions = (presenceId: number, assignmentKind: number,
     select: (result) => result.data,
     placeholderData: keepPreviousData,
     enabled: presenceId > 0 && assignmentKind > 0,
+  })
+
+/** The active job roles of the chosen institution (kind 2 Institution); nothing is read before a presence and an institution are known. */
+export const useAssignmentJobRoles = (presenceId: number, institutionId: number) =>
+  useQuery({
+    queryKey: memberKeys.assignmentJobRoles(presenceId, institutionId),
+    queryFn: () => memberService.assignmentJobRoles(presenceId, institutionId),
+    select: (result) => result.data,
+    enabled: presenceId > 0 && institutionId > 0,
   })
 
 /** Adds (`id` undefined, with the member) or updates an assignment. */

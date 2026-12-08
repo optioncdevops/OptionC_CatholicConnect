@@ -192,6 +192,47 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
             return result;
         }
 
+        /// <summary>
+        /// Returns one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: ParishProfileController.GetPastorHistory() -> ParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync().
+        /// Validation Details: PastorHistoryQueryDTOValidator ran before the action; a request without a user is refused.
+        /// Business Logic: Passes the paging values on as they arrive (the validator owns the ranges); the parish is UserContextData.ParishId.
+        /// Repository Interaction: Calls IParishProfileRepository.GetPastorHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>ResultArgs containing a PagedResult of PastorHistoryResult.</returns>
+        public async Task<ResultArgs> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetPastorHistoryAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetPastorHistoryFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region PUT Methods

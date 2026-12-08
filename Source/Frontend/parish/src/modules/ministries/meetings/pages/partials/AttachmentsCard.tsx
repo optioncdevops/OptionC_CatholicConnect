@@ -101,7 +101,8 @@ export function AttachmentsCard({ kind, meetingId, attachments, files, onFilesCh
         id="dlgDeleteAttachment"
         open={toRemove !== null}
         title="Delete Attachment"
-        message={toRemove ? `${toRemove.originalFileName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Attachment? This cannot be undone."
+        recordName={toRemove?.originalFileName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
