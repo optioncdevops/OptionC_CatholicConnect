@@ -66,6 +66,21 @@ namespace CatholicConnect.Parish.Application.Contracts.ParishProfile
         /// <returns>ResultArgs containing the clergy.</returns>
         Task<ResultArgs> GetPastorsAsync();
 
+        /// <summary>
+        /// Returns one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: ParishProfileController.GetPastorHistory() -> IParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync().
+        /// Validation Details: PastorHistoryQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The postings of priests to the parish, paged, searched and sorted on the server, newest first by default.
+        /// Repository Interaction: Calls IParishProfileRepository.GetPastorHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>ResultArgs containing a PagedResult of PastorHistoryResult.</returns>
+        Task<ResultArgs> GetPastorHistoryAsync(PastorHistoryQueryDTO query);
+
         #endregion GET Methods
 
         #region PUT Methods

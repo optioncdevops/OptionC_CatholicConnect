@@ -68,13 +68,13 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string StateNotInCountry = "The Selected State Does Not Belong To The Selected Country.";
 
         /// <summary>A vicariate with the same code exists in the diocese.</summary>
-        public const string VicariateCodeExists = "A Vicariate With This Id Already Exists.";
+        public const string VicariateCodeExists = "A Deanery With This Id Already Exists.";
 
         /// <summary>A vicariate with the same name exists in the diocese.</summary>
-        public const string VicariateNameExists = "A Vicariate With This Name Already Exists.";
+        public const string VicariateNameExists = "A Deanery With This Name Already Exists.";
 
         /// <summary>A vicariate with the same e-mail exists in the diocese.</summary>
-        public const string VicariateEmailExists = "A Vicariate With This Email Already Exists.";
+        public const string VicariateEmailExists = "A Deanery With This Email Already Exists.";
 
         /// <summary>The vicar chosen is not an active pastor of the diocese.</summary>
         public const string VicarInvalid = "The Selected Vicar General Is Not An Active Pastor Of This Diocese.";
@@ -191,10 +191,10 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string VicarRequired = "Vicar General Is Required.";
 
         /// <summary>Validation: vicariate identifier missing.</summary>
-        public const string VicariateIdRequired = "Vicariate Is Required.";
+        public const string VicariateIdRequired = "Deanery Is Required.";
 
         /// <summary>A vicariate used by parishes cannot be deleted (the legacy "Record referred").</summary>
-        public const string VicariateInUse = "This Vicariate Is Used By Parishes And Cannot Be Deleted.";
+        public const string VicariateInUse = "This Deanery Is Used By Parishes And Cannot Be Deleted.";
 
         /// <summary>Validation: Add Parish To The Vicariate was sent without a parish.</summary>
         public const string VicariateParishesRequired = "Select At Least One Parish.";
@@ -206,7 +206,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string VicariateParishInvalid = "A Selected Parish Is Not A Parish Of This Diocese.";
 
         /// <summary>Add Parish To The Vicariate: a chosen parish already belongs to another vicariate and is not moved (procedure result -6).</summary>
-        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Vicariate.";
+        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Deanery.";
 
         /// <summary>An institute with the same code exists in the diocese.</summary>
         public const string InstituteCodeExists = "Institute Id Already Exists.";
@@ -245,7 +245,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ParishAdminEmailExists = "An Account With This Login Email Already Exists.";
 
         /// <summary>The vicariate is not one of the diocese.</summary>
-        public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
+        public const string ParishVicariateInvalid = "The Selected Deanery Is Not Valid For This Diocese.";
 
         /// <summary>The parish of a mission parish is not one of the diocese.</summary>
         public const string MainParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
@@ -413,7 +413,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ImportVicarUnknown = "Vicar General Must Be A Pastor Of The Vicar General List Worksheet.";
 
         /// <summary>Import Parish: the vicariate is not one of the Vicariate List worksheet.</summary>
-        public const string ImportParishVicariateUnknown = "Vicariate Must Be One Of The Vicariate List Worksheet.";
+        public const string ImportParishVicariateUnknown = "Deanery Must Be One Of The Deanery List Worksheet.";
 
         /// <summary>Import Parish: the pastor is not one of the Pastor List worksheet.</summary>
         public const string ImportParishPastorUnknown = "Pastor Must Be One Of The Pastor List Worksheet.";
@@ -464,7 +464,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string PriestPasswordNeeded = "A Password Is Required For Sign-In Access.";
 
         /// <summary>The person is the pastor or clergy of a parish or the vicar of a vicariate.</summary>
-        public const string PriestReferred = "This Person Is Assigned To A Parish Or A Vicariate And Cannot Be Deleted.";
+        public const string PriestReferred = "This Person Is Assigned To A Parish Or A Deanery And Cannot Be Deleted.";
 
         /// <summary>The pastor id is missing.</summary>
         public const string PriestIdRequired = "Pastor Is Required.";
@@ -1354,7 +1354,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string LegacyUserNotLinked = "Your Account Could Not Be Linked To The School System. Please Try Again Later.";
 
         /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
-        public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";
+        public const string ParishNotificationVicariateInvalid = "The Deanery Is Not One Of The Diocese's.";
 
         /// <summary>Parish notifications: a chosen parish is not a live parish of the signed-in user's diocese.</summary>
         public const string ParishNotificationParishInvalid = "A Parish Is Not One Of The Diocese's.";

@@ -93,8 +93,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The mass schedule (menu "Mass Schedule").</summary>
         MassSchedule = 57,
 
-        /// <summary>The liturgy calendar (menu "Liturgy Calendar").</summary>
-        LiturgyCalendar = 58,
+        /// <summary>The parish calendar (menu "Parish Calendar", "Liturgy Calendar" until script 851): the calendar items and the readings.</summary>
+        ParishCalendar = 58,
 
         /// <summary>The teams and roles of the worship services (menu "Teams And Roles").</summary>
         TeamsAndRoles = 60,

@@ -25,7 +25,7 @@ export function DirectoryParishesTab({ onPrintChange }: ReportTabProps) {
     { id: 'stateName', header: 'State', accessorFn: (parish) => parish.stateName ?? '-', enableSorting: false },
     { id: 'phone', header: 'Phone', accessorFn: (parish) => parish.phone ?? '-', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (parish) => parish.email ?? '-', enableSorting: false },
-    { id: 'vicariate', header: 'Vicariate', accessorFn: (parish) => parish.vicariateName ?? '-' },
+    { id: 'vicariate', header: 'Deanery', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'pastors', header: 'Pastors', accessorFn: (parish) => parish.pastors ?? '-', enableSorting: false },
   ], [])
   //#endregion

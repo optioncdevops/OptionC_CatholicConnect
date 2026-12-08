@@ -96,55 +96,55 @@ namespace CatholicConnect.Diocese.API.Constants
         public static class Vicariate
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The vicariates of the signed-in user's diocese.";
+            public const string ControllerDescription = "The deaneries of the signed-in user's diocese.";
 
             /// <summary>Summary of GetVicariates.</summary>
-            public const string GetVicariatesSummary = "List vicariates";
+            public const string GetVicariatesSummary = "List deaneries";
 
             /// <summary>Description of GetVicariates.</summary>
-            public const string GetVicariatesDescription = "Returns one page of the diocese's vicariates, searched and sorted on the server, with the total count.";
+            public const string GetVicariatesDescription = "Returns one page of the diocese's deaneries, searched and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetVicariate.</summary>
-            public const string GetVicariateSummary = "Get vicariate";
+            public const string GetVicariateSummary = "Get deanery";
 
             /// <summary>Description of GetVicariate.</summary>
-            public const string GetVicariateDescription = "Returns one vicariate of the diocese.";
+            public const string GetVicariateDescription = "Returns one deanery of the diocese.";
 
             /// <summary>Summary of GetVicariateOptions.</summary>
-            public const string GetVicariateOptionsSummary = "Get vicariate form lists";
+            public const string GetVicariateOptionsSummary = "Get deanery form lists";
 
             /// <summary>Description of GetVicariateOptions.</summary>
-            public const string GetVicariateOptionsDescription = "Returns the pastors who can be vicar and whether the diocese generates vicariate ids.";
+            public const string GetVicariateOptionsDescription = "Returns the pastors who can be vicar and whether the diocese generates deanery ids.";
 
             /// <summary>Summary of SaveVicariate.</summary>
-            public const string SaveVicariateSummary = "Add vicariate";
+            public const string SaveVicariateSummary = "Add deanery";
 
             /// <summary>Description of SaveVicariate.</summary>
-            public const string SaveVicariateDescription = "Adds a vicariate to the diocese.";
+            public const string SaveVicariateDescription = "Adds a deanery to the diocese.";
 
             /// <summary>Summary of UpdateVicariate.</summary>
-            public const string UpdateVicariateSummary = "Update vicariate";
+            public const string UpdateVicariateSummary = "Update deanery";
 
             /// <summary>Description of UpdateVicariate.</summary>
-            public const string UpdateVicariateDescription = "Saves the changes to a vicariate of the diocese.";
+            public const string UpdateVicariateDescription = "Saves the changes to a deanery of the diocese.";
 
             /// <summary>Summary of DeleteVicariate.</summary>
-            public const string DeleteVicariateSummary = "Delete vicariate";
+            public const string DeleteVicariateSummary = "Delete deanery";
 
             /// <summary>Description of DeleteVicariate.</summary>
-            public const string DeleteVicariateDescription = "Deletes a vicariate of the diocese.";
+            public const string DeleteVicariateDescription = "Deletes a deanery of the diocese.";
 
             /// <summary>Summary of GetVicariateParishOptions.</summary>
-            public const string GetVicariateParishOptionsSummary = "List parishes to add to a vicariate";
+            public const string GetVicariateParishOptionsSummary = "List parishes to add to a deanery";
 
             /// <summary>Description of GetVicariateParishOptions.</summary>
-            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no vicariate yet, with their pastor and city; a parish already in another vicariate is not offered.";
+            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no deanery yet, with their pastor and city; a parish already in another deanery is not offered.";
 
             /// <summary>Summary of AddParishesToVicariate.</summary>
-            public const string AddParishesToVicariateSummary = "Add parishes to a vicariate";
+            public const string AddParishesToVicariateSummary = "Add parishes to a deanery";
 
             /// <summary>Description of AddParishesToVicariate.</summary>
-            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the vicariate.";
+            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the deanery.";
         }
 
         /// <summary>
@@ -403,7 +403,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishesSummary = "List parishes";
 
             /// <summary>Description of GetParishes.</summary>
-            public const string GetParishesDescription = "Returns one page of the diocese's parishes, searched, sorted and optionally filtered by vicariate on the server, with the total count.";
+            public const string GetParishesDescription = "Returns one page of the diocese's parishes, searched, sorted and optionally filtered by deanery on the server, with the total count.";
 
             /// <summary>Summary of GetParish.</summary>
             public const string GetParishSummary = "Get parish";
@@ -415,7 +415,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishOptionsSummary = "Get parish form lists";
 
             /// <summary>Description of GetParishOptions.</summary>
-            public const string GetParishOptionsDescription = "Returns the vicariates, the free pastors (for the Parish Priest and the Pastors lists), the possible clergy, the countries, the states and whether the diocese generates parish ids.";
+            public const string GetParishOptionsDescription = "Returns the deaneries, the free pastors (for the Parish Priest and the Pastors lists), the possible clergy, the countries, the states and whether the diocese generates parish ids.";
 
             /// <summary>Summary of SaveParish.</summary>
             public const string SaveParishSummary = "Add parish";
@@ -579,25 +579,25 @@ namespace CatholicConnect.Diocese.API.Constants
         public static class VicariateImport
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The Import Vicariate page: an Excel template, the validation of an uploaded workbook of vicariates and its saving, all rows or none.";
+            public const string ControllerDescription = "The Import Deanery page: an Excel template, the validation of an uploaded workbook of deaneries and its saving, all rows or none.";
 
             /// <summary>Summary of GetVicariateTemplate.</summary>
-            public const string GetVicariateTemplateSummary = "Download the vicariate template";
+            public const string GetVicariateTemplateSummary = "Download the deanery template";
 
             /// <summary>Description of GetVicariateTemplate.</summary>
-            public const string GetVicariateTemplateDescription = "Returns an Excel workbook with the Vicariate headings, the list of vicars the diocese may choose from and the instructions; nothing is stored.";
+            public const string GetVicariateTemplateDescription = "Returns an Excel workbook with the Deanery headings, the list of vicars the diocese may choose from and the instructions; nothing is stored.";
 
             /// <summary>Summary of ValidateVicariateImport.</summary>
-            public const string ValidateVicariateImportSummary = "Validate a vicariate workbook";
+            public const string ValidateVicariateImportSummary = "Validate a deanery workbook";
 
             /// <summary>Description of ValidateVicariateImport.</summary>
             public const string ValidateVicariateImportDescription = "Reads an uploaded .xlsx (at most 2 MB and 1,000 rows) in memory and reports the errors of every row; nothing is saved.";
 
             /// <summary>Summary of CommitVicariateImport.</summary>
-            public const string CommitVicariateImportSummary = "Import a vicariate workbook";
+            public const string CommitVicariateImportSummary = "Import a deanery workbook";
 
             /// <summary>Description of CommitVicariateImport.</summary>
-            public const string CommitVicariateImportDescription = "Validates the uploaded workbook again and saves all its rows as vicariates in one transaction, or none when any row has an error.";
+            public const string CommitVicariateImportDescription = "Validates the uploaded workbook again and saves all its rows as deaneries in one transaction, or none when any row has an error.";
         }
 
         /// <summary>
@@ -612,7 +612,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishTemplateSummary = "Download the parish template";
 
             /// <summary>Description of GetParishTemplate.</summary>
-            public const string GetParishTemplateDescription = "Returns an Excel workbook with the Parish headings, the lists of vicariates, free pastors, countries and states and the instructions; nothing is stored.";
+            public const string GetParishTemplateDescription = "Returns an Excel workbook with the Parish headings, the lists of deaneries, free pastors, countries and states and the instructions; nothing is stored.";
 
             /// <summary>Summary of ValidateParishImport.</summary>
             public const string ValidateParishImportSummary = "Validate a parish workbook";
@@ -695,7 +695,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string DeletePriestSummary = "Delete pastor";
 
             /// <summary>Description of DeletePriest.</summary>
-            public const string DeletePriestDescription = "Deletes a pastor that is not the pastor or clergy of a parish or the vicar of a vicariate.";
+            public const string DeletePriestDescription = "Deletes a pastor that is not the pastor or clergy of a parish or the vicar of a deanery.";
 
             /// <summary>Summary of GetPriestPhoto.</summary>
             public const string GetPriestPhotoSummary = "Get pastor photo";
@@ -1342,7 +1342,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetDirectoryParishesSummary = "Directory: parishes";
 
             /// <summary>Description of GetDirectoryParishes.</summary>
-            public const string GetDirectoryParishesDescription = "Returns one page of the parishes of the diocese with their city, state, phone, e-mail, vicariate and pastors, searched (prefix of the name) and sorted on the server, with the total count.";
+            public const string GetDirectoryParishesDescription = "Returns one page of the parishes of the diocese with their city, state, phone, e-mail, deanery and pastors, searched (prefix of the name) and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetDirectoryMissionParishes.</summary>
             public const string GetDirectoryMissionParishesSummary = "Directory: mission parishes";
@@ -2194,16 +2194,16 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishNotificationDescription = "Returns one notification the diocese sent to parishes, with its text and the parishes it was sent to.";
 
             /// <summary>Summary of GetParishNotificationOptions.</summary>
-            public const string GetParishNotificationOptionsSummary = "List vicariates and parishes";
+            public const string GetParishNotificationOptionsSummary = "List deaneries and parishes";
 
             /// <summary>Description of GetParishNotificationOptions.</summary>
-            public const string GetParishNotificationOptionsDescription = "Returns the vicariates and the parishes of the diocese a notification can be sent to.";
+            public const string GetParishNotificationOptionsDescription = "Returns the deaneries and the parishes of the diocese a notification can be sent to.";
 
             /// <summary>Summary of SaveParishNotification.</summary>
             public const string SaveParishNotificationSummary = "Send parish notification";
 
             /// <summary>Description of SaveParishNotification.</summary>
-            public const string SaveParishNotificationDescription = "Sends a notification to every parish, the parishes of one vicariate or chosen parishes of the diocese; each active administrator or staff member chosen receives it.";
+            public const string SaveParishNotificationDescription = "Sends a notification to every parish, the parishes of one deanery or chosen parishes of the diocese; each active administrator or staff member chosen receives it.";
 
             /// <summary>Summary of CancelParishNotification.</summary>
             public const string CancelParishNotificationSummary = "Cancel parish notification";

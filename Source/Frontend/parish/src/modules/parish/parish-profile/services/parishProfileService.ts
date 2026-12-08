@@ -1,8 +1,8 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ParishProfileDetail, ParishProfileOptions, ParishProfileUpdateInput } from '../types/ParishProfile.types'
+import type { ParishProfileDetail, ParishProfileOptions, ParishProfileUpdateInput, PastorHistoryQuery, PastorHistoryRow } from '../types/ParishProfile.types'
 
 const route = (action: string) => apiPath('parish', 'ParishProfile', action)
 
@@ -21,6 +21,10 @@ export const parishProfileService = {
   /** The logo as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a parish without a logo is a 404. */
   logo: async (): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetParishLogo'), { responseType: 'blob' }),
+
+  /** One page of the pastor history of the parish (paged, searched and sorted on the server). */
+  pastorHistory: async (query: PastorHistoryQuery): Promise<ApiResult<PagedResult<PastorHistoryRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<PastorHistoryRow>>>(route('GetPastorHistory'), { params: query })),
 
   /** Saves the profile as a multipart form (the clergy lists as repeated fields, the logo as a file part). */
   update: async (input: ParishProfileUpdateInput): Promise<ApiResult<null>> =>

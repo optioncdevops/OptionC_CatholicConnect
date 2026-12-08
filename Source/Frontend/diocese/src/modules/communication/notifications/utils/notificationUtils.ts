@@ -137,7 +137,7 @@ export const parishScopeText = (notification: Pick<ParishNotificationSummary, 's
     case PARISH_NOTIFICATION_SCOPES.everyParish:
       return 'Every Parish'
     case PARISH_NOTIFICATION_SCOPES.vicariate:
-      return notification.vicariateName ?? 'One Vicariate'
+      return notification.vicariateName ?? 'One Deanery'
     case PARISH_NOTIFICATION_SCOPES.chosenParishes:
       return notification.parishCount === 1 ? '1 Parish' : `${String(notification.parishCount)} Parishes`
   }
