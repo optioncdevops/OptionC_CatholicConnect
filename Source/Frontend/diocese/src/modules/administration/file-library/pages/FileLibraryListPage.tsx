@@ -96,7 +96,8 @@ export default function FileLibraryListPage() {
         id="dlgDeleteFile"
         open={toDelete !== null}
         title="Delete File"
-        message={`Delete ${toDelete?.title ?? 'This File'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this File? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

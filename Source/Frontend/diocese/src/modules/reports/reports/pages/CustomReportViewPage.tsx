@@ -3,8 +3,8 @@ import { ArrowLeft, Pencil, Printer } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { CustomReportResultTable } from '../components/CustomReportResultTable'
 import { useCustomReport, useCustomReportRun } from '../hooks/useCustomReports'
@@ -48,30 +48,32 @@ function CustomReportView({ id, typeId }: { id: number; typeId: number | undefin
           </>
         )}
       />
-      <Show when={report.error}>
-        <Alert tone="danger" title={CUSTOM_REPORT_TITLE}>{errorMessage(report.error)}</Alert>
-      </Show>
-      <PrimaryCard title={data?.name ?? CUSTOM_REPORT_TITLE}>
-        <Grid cols={2}>
-          <Fact id="txtViewCustomReportCode" label="Code" value={data?.code} />
-          <Fact id="txtViewCustomReportType" label="Report Type" value={data?.typeName ?? customReportTypeName(typeId)} />
-          <Fact id="txtViewCustomReportName" label="Report Name" value={data?.name} />
-          <Fact id="txtViewCustomReportDescription" label="Report Description" value={data?.description} multiline />
-        </Grid>
-      </PrimaryCard>
-      <CustomReportResultTable
-        id="tblCustomReportResult"
-        result={run.data}
-        loading={run.isLoading || run.isFetching}
-        error={run.error}
-        state={state}
-        onStateChange={setState}
-        loadAll={loadAll}
-        exportFileName={customReportFileName(data?.code)}
-        printTitle={data?.name}
-        printSubtitle={customReportPrintLines(data?.code, data?.typeName ?? customReportTypeName(typeId))}
-        onPrintChange={setPrinter}
-      />
+      <PagePanel>
+        <Show when={report.error}>
+          <Alert tone="danger" title={CUSTOM_REPORT_TITLE}>{errorMessage(report.error)}</Alert>
+        </Show>
+        <SecondaryCard title={data?.name ?? CUSTOM_REPORT_TITLE}>
+          <Grid cols={2}>
+            <Fact id="txtViewCustomReportCode" label="Code" value={data?.code} />
+            <Fact id="txtViewCustomReportType" label="Report Type" value={data?.typeName ?? customReportTypeName(typeId)} />
+            <Fact id="txtViewCustomReportName" label="Report Name" value={data?.name} />
+            <Fact id="txtViewCustomReportDescription" label="Report Description" value={data?.description} multiline />
+          </Grid>
+        </SecondaryCard>
+        <CustomReportResultTable
+          id="tblCustomReportResult"
+          result={run.data}
+          loading={run.isLoading || run.isFetching}
+          error={run.error}
+          state={state}
+          onStateChange={setState}
+          loadAll={loadAll}
+          exportFileName={customReportFileName(data?.code)}
+          printTitle={data?.name}
+          printSubtitle={customReportPrintLines(data?.code, data?.typeName ?? customReportTypeName(typeId))}
+          onPrintChange={setPrinter}
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

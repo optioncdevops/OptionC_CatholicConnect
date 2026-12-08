@@ -43,7 +43,7 @@ export const BADGE_MESSAGES = Object.freeze({
   titleRequired: 'Template title is required and must be at most 100 characters.',
   bodyTextRequired: 'Badge text is required and must be at most 500 characters.',
   colorRequired: 'Text color is required.',
-  colorInvalid: 'Text Color Must Be A Color Like #1A2B3C.',
+  colorInvalid: 'Text color must be a color like #1A2B3C.',
   fontSizeRequired: 'Font size is required.',
   fontSizeRange: 'Font size must be between 12 and 48.',
   alignmentInvalid: 'Alignment must be left, center or right.',

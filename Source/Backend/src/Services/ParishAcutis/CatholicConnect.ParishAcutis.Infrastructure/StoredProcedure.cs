@@ -99,7 +99,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>
         /// The platform admin's read-only view of the institution register (dbo.Institution) across every diocese, selected by @ActionId (1 paged list: page + total count,
-        /// 2 get by id: the institution then its supporting parishes, 3 options: dioceses, types, owner kinds, 4 summary: totals, per owner kind, top dioceses), script 735.
+        /// 2 get by id: the institution then its supporting parishes, 3 options: dioceses, types, owner kinds, 4 summary: totals, per owner kind, top dioceses), script 738.
         /// Parameters: @ActionId, @Id, @DioceseId, @SponsorKind, @InstitutionTypeId, @IsActive, @TopCount and the paging, search and sort parameters.
         /// </summary>
         public const string InstitutionGet = "ParishAcutis.usp_Institution_Get";

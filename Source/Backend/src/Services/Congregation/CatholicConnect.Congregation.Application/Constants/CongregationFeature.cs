@@ -28,7 +28,7 @@ namespace CatholicConnect.Congregation.Application.Constants
         /// <summary>The away and abroad records (menu "Away &amp; Abroad", AbsenceController).</summary>
         AwayAndAbroad = 7,
 
-        /// <summary>The institutions the congregation owns through its presences (menu "Institutions", formerly "Works"; the same id, so its rights stay; script 700).</summary>
+        /// <summary>The institutions the congregation owns through its presences (menu "Institutions", formerly "Works"; the same id, so its rights stay; script 701).</summary>
         Institutions = 8,
 
         /// <summary>The parish links (menu "Parishes").</summary>

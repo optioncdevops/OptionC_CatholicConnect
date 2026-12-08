@@ -3,8 +3,8 @@ namespace CatholicConnect.Institution.Application.Services.StaffAccess
     /// <summary>
     /// Business-logic implementation of IStaffAccessService for the Institution microservice (the Access tab, Institutions phase IN3 item IN3-6).
     /// Service Responsibility:
-    /// - Reads and saves Institution.UserModuleAccess of a staff person's login through IStaffAccessRepository (script 730); Admin only. The rights are read on every request
-    ///   by Institution.usp_ModuleRight_Manage (720), so FeatureAccessFilter and the menu follow the change without any other code.
+    /// - Reads and saves Institution.UserModuleAccess of a staff person's login through IStaffAccessRepository (script 731); Admin only. The rights are read on every request
+    ///   by Institution.usp_ModuleRight_Manage (721), so FeatureAccessFilter and the menu follow the change without any other code.
     /// </summary>
     public class StaffAccessService(IStaffAccessRepository repository, UserContextData userContext, ILogger<StaffAccessService> logger): IStaffAccessService
     {

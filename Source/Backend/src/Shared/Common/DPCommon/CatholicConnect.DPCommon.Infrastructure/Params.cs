@@ -218,7 +218,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The parish the institution is located in; NULL for no filter on the institution report (institution register, institution report).</summary>
             public const string LocatedInParishId = "@LocatedInParishId";
 
-            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 698, institution report script 733).</summary>
+            /// <summary>The Parish portal list tab: 1 owned, 2 located in, 3 supported; NULL for all the parish reads (institution register script 699, institution report script 734).</summary>
             public const string ParishRelation = "@ParishRelation";
         }
 
@@ -916,7 +916,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 749, phase IN5).
+        /// Parameters of dbo.usp_InstitutionCompliance_Get (the Safe Environment Compliance report of the owner portals, script 750, phase IN5).
         /// </summary>
         public static class InstitutionCompliance
         {
@@ -925,7 +925,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 699).
+        /// Parameters of dbo.usp_InstitutionParish_Manage (the supporting parishes of an institution, scripts 624 and 700).
         /// </summary>
         public static class InstitutionParish
         {
@@ -946,7 +946,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 724).
+        /// Parameters of Institution.usp_Invitation_Manage (the account and access of an institution's Admin or staff member, Institutions phase IN2, script 725).
         /// </summary>
         public static class InstitutionInvitation
         {

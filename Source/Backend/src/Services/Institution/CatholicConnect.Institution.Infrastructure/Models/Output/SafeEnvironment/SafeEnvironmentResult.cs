@@ -47,7 +47,7 @@ namespace CatholicConnect.Institution.Infrastructure.Models.Output.SafeEnvironme
     }
 
     /// <summary>
-    /// The answer of an update or a delete of a staff tracking record that may carry a copy (743 ActionIds 2 and 3, 744 ActionIds 2 and 3): the outcome and the stored name of
+    /// The answer of an update or a delete of a staff tracking record that may carry a copy (744 ActionIds 2 and 3, 745 ActionIds 2 and 3): the outcome and the stored name of
     /// the replaced, removed or deleted copy, which the service removes.
     /// </summary>
     public class StaffTrackingWriteResult
@@ -60,7 +60,7 @@ namespace CatholicConnect.Institution.Infrastructure.Models.Output.SafeEnvironme
     }
 
     /// <summary>
-    /// The stored copy of a staff tracking record (743 ActionId 5, 744 ActionId 6). Used by the services only; never answered as JSON.
+    /// The stored copy of a staff tracking record (744 ActionId 5, 745 ActionId 6). Used by the services only; never answered as JSON.
     /// </summary>
     public class StaffTrackingFileResult
     {

@@ -2,7 +2,7 @@
 
 ## Scope and environment
 
-The switch-over (items IN1-1 to IN1-8 of `PHASE.md`): scripts 698 to 716, the DPCommon institution and congregation-assignment changes, the Parish and Congregation API institution controllers, the Diocese congregation changes, and the `parish`, `congregation` and `diocese` pages. No database is reachable from the build session: every database and API case below is **Not Run** until the owner applies 619 to 716 to the development database (in number order, 716 last) and runs the scripts named here.
+The switch-over (items IN1-1 to IN1-8 of `PHASE.md`): scripts 699 to 717, the DPCommon institution and congregation-assignment changes, the Parish and Congregation API institution controllers, the Diocese congregation changes, and the `parish`, `congregation` and `diocese` pages. No database is reachable from the build session: every database and API case below is **Not Run** until the owner applies 619 to 717 to the development database (in number order, 717 last) and runs the scripts named here.
 
 ## Automated tests (commands, counts)
 
@@ -15,22 +15,22 @@ The switch-over (items IN1-1 to IN1-8 of `PHASE.md`): scripts 698 to 716, the DP
 | After the review fixes: Congregation.API.Tests / Congregation.Application.Tests | 174 passed / 110 passed, 0 failed |
 | Diocese.Application.Tests, Parish.Application.Tests, ParishAcutis API / Application, Unified (full run) | 1304, 2669, 1478 / 898, 860 passed |
 | `npm run check` in `Source/Frontend/diocese`, `parish`, `congregation` | typecheck, ESLint (0 warnings), build: pass (parish after installing the DevExpress packages its `package.json` already listed) |
-| Standards review (standards-reviewer agent) | 10 findings; 1 to 4, 6, 7, 10 fixed, 8 and 9 recorded in the 698 header, 5 left to the owner (`LOG.md`) |
-| `db-test-698-699-scope.sql` | Not Run (scripts not applied) |
-| `db-test-701-705-assignments.sql` | Not Run |
-| `db-test-706-715-procedures.sql` | Not Run (part 2 prints EXPECT lines to compare by eye: multi-result procedures) |
+| Standards review (standards-reviewer agent) | 10 findings; 1 to 4, 6, 7, 10 fixed, 8 and 9 recorded in the 699 header, 5 left to the owner (`LOG.md`) |
+| `db-test-699-700-scope.sql` | Not Run (scripts not applied) |
+| `db-test-702-706-assignments.sql` | Not Run |
+| `db-test-707-716-procedures.sql` | Not Run (part 2 prints EXPECT lines to compare by eye: multi-result procedures) |
 | `e2e-in1.ps1` | Not written yet |
 
 ## Cases
 
 | Id | Required | Area | Case | Steps | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| D1 | Yes | Database | Scripts 698 to 716 apply twice, in order, after 619 to 626 | `sqlcmd -C -I -b -i` each, twice | no error; 716 drops the old tables once and is a no-op the second time | | Not Run | |
-| D2 | Yes | Database | Portal scope of the register (diocese, parish with missions, congregation with its province) | `db-test-698-699-scope.sql` | every line PASS (31 checks), nothing left (rolled back) | | Not Run | |
-| D3 | Yes | Database | Assignments kind 2 Institution: staff row added, ended, replaced on a role change, kind 3 refused, wrong job role refused, pending until approved | `db-test-701-705-assignments.sql` | every line PASS | | Not Run | |
-| D4 | Yes | Database | Counts, dashboard, delete guards, report, parish view, presence, report procedures on the register | `db-test-706-715-procedures.sql` | part 1 PASS; part 2 matches the printed EXPECT lines | | Not Run | |
-| D5 | Yes | Database | Parish-caller list plan on 100,000 rolled-back rows (OR of three index paths, 698 header) | extend `db-plan-623-institution.sql` with a parish caller | seeks on the three indexes, no scan of dbo.Institution | | Not Run | |
-| D6 | Yes | Database | Nothing reads the dropped objects after 716 | `SELECT` from `sys.sql_modules` for `CongregationWork`, `Parish.Institution`, `WorkId`, `ParishInstitutionId` | no row | | Not Run | |
+| D1 | Yes | Database | Scripts 699 to 717 apply twice, in order, after 619 to 626 | `sqlcmd -C -I -b -i` each, twice | no error; 717 drops the old tables once and is a no-op the second time | | Not Run | |
+| D2 | Yes | Database | Portal scope of the register (diocese, parish with missions, congregation with its province) | `db-test-699-700-scope.sql` | every line PASS (31 checks), nothing left (rolled back) | | Not Run | |
+| D3 | Yes | Database | Assignments kind 2 Institution: staff row added, ended, replaced on a role change, kind 3 refused, wrong job role refused, pending until approved | `db-test-702-706-assignments.sql` | every line PASS | | Not Run | |
+| D4 | Yes | Database | Counts, dashboard, delete guards, report, parish view, presence, report procedures on the register | `db-test-707-716-procedures.sql` | part 1 PASS; part 2 matches the printed EXPECT lines | | Not Run | |
+| D5 | Yes | Database | Parish-caller list plan on 100,000 rolled-back rows (OR of three index paths, 699 header) | extend `db-plan-623-institution.sql` with a parish caller | seeks on the three indexes, no scan of dbo.Institution | | Not Run | |
+| D6 | Yes | Database | Nothing reads the dropped objects after 717 | `SELECT` from `sys.sql_modules` for `CongregationWork`, `Parish.Institution`, `WorkId`, `ParishInstitutionId` | no row | | Not Run | |
 | A1 | Yes | API | Parish portal: list per tab (Owned, Lies In, Supported), add with a mission as owner, a diocese institution located in the parish is read only (403 on update) | e2e (to write) | as stated | | Not Run | |
 | A2 | Yes | API | Congregation portal (Provincial): add in a diocese of its presence; -11 (422) for a withdrawn presence; another province's institution not found | e2e (to write) | as stated | | Not Run | |
 | A3 | Yes | API | Diocese: a parish- or congregation-owned institution is read only (403); congregation details Institutions tab lists kind 3 of the presence | e2e (to write) | as stated | | Not Run | |

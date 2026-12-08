@@ -114,7 +114,7 @@ export default function StaffListPage() {
         id="dlgDeleteStaff"
         open={toDelete !== null}
         title="Delete Staff"
-        message={`Delete ${toDelete?.firstName ?? 'This Staff Member'} ${toDelete?.lastName ?? ''}? This Cannot Be Undone.`.replace(' ?', '?')}
+        message="Are you sure to delete this Staff Member? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -6,7 +6,7 @@
 
 **Folders (F-30):** the pages under the "Institution" header are `src/modules/institution/{institution-profile, job-roles, documents, staff}` (IN3) and `src/modules/institution/compliance-renewals` (IN5); `authentication`, `dashboard`, `profile` and `placeholder` sit at the root.
 
-Every module follows the F-1 layout (`hooks`, `pages`, `routes`, `services`, `types`, `utils`, `validators` where it has a form). Every service calls `apiPath('institution', '{Controller}', '{Action}')` (`endpoints.md`). The menu entries come from the server (`Institution.ModuleFeature`, ids 1 to 10 of script 719); the route constants of the menu pages are `PORTAL_PATHS` in `src/app/components/layout/nav.ts`.
+Every module follows the F-1 layout (`hooks`, `pages`, `routes`, `services`, `types`, `utils`, `validators` where it has a form). Every service calls `apiPath('institution', '{Controller}', '{Action}')` (`endpoints.md`). The menu entries come from the server (`Institution.ModuleFeature`, ids 1 to 10 of script 720); the route constants of the menu pages are `PORTAL_PATHS` in `src/app/components/layout/nav.ts`.
 
 | Module | Routes | Pages and partials | API calls | Notes |
 |---|---|---|---|---|

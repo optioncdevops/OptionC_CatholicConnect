@@ -3,7 +3,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.StaffImport
     /// <summary>
     /// Dapper (SQL Server) implementation of IStaffImportRepository for the Institution microservice (Institutions phase IN3, item IN3-5).
     /// Infrastructure Responsibility:
-    /// - Calls Institution.usp_StaffImport_Manage (script 731) through IDapperHandler with the rows as one JSON array; the institution and the caller come from UserContextData.
+    /// - Calls Institution.usp_StaffImport_Manage (script 732) through IDapperHandler with the rows as one JSON array; the institution and the caller come from UserContextData.
     /// </summary>
     public class StaffImportRepository(IDapperHandler dapperHandler, UserContextData userContext): IStaffImportRepository
     {

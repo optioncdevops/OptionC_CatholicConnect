@@ -28,6 +28,24 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Organization
             Assert.Equal([EdCommonMessages.CfrSyncOrganizationInvalid], new OrganizationCfrEnableDTOValidator().Validate(new EdCfrEnableDTO()).Errors.Select(error => error.ErrorMessage));
         }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void Enable_EventDonorOrNoProduct_IsValid(int? productId)
+        {
+            Assert.True(new OrganizationCfrEnableDTOValidator().Validate(new EdCfrEnableDTO { OrganizationId = 1040, IsEnabled = true, ProductId = productId }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(3)]
+        [InlineData(-1)]
+        public void Enable_UnknownProduct_FailsWithItsMessage(int productId)
+        {
+            Assert.Equal([EdCommonMessages.CfrSyncProductInvalid], new OrganizationCfrEnableDTOValidator().Validate(new EdCfrEnableDTO { OrganizationId = 1040, IsEnabled = true, ProductId = productId }).Errors.Select(error => error.ErrorMessage));
+        }
+
         [Fact]
         public void Run_NoUserList_IsValid()
         {

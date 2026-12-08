@@ -28,6 +28,7 @@ Source/Backend/
                           (since 2026-12-03 Event and Donor are two CFR products sharing optionccom_ed: every push goes to both, Event then Donor, each with its own client;
                            settings EDCfrSyncSetting, CfrSync:{BaseUrl, Event:{ClientId,ClientSecret}, Donor:{ClientId,ClientSecret}} (ParishAcutis: section EventDonorCfrSync, same shape),
                            secrets from user secrets or CfrSync__Event__ClientSecret / CfrSync__Donor__ClientSecret only; audit per product, script Optionccom_ed/079;
+                           since 2026-12-07 Enable CFR is per product per organisation (CfrEnableDTO.ProductId, null = both; only enabled products are pushed to; script Optionccom_ed/080, not yet applied);
                            see .claude/architecture/Platform/backend.md section 7, "Two CFR products")
                           (CFR app-hub launch sign-in: Event and Donor each have an anonymous Authentication/AuthenticateLaunch { code };
                            ICfrLaunchClient in EDCommon exchanges the code at CFR with the client of the app's own product (CfrSync:Event or CfrSync:Donor); ICfrLaunchRouter sends a launch to the app signed in to last, or to the other app when the person has no access here, through a single-use hand-over,

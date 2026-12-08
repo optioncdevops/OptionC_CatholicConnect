@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Church, Plus, School } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { NotificationRecipientKind } from '../types/Notification.types'
@@ -37,9 +37,11 @@ export default function NotificationListPage() {
           <Button id="btnAddNotification" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(NOTIFICATION_PATHS.add, { state: { tab } }) }}>Add Notification</Button>
         ) : undefined}
       />
-      <ButtonNavbar id="navNotifications" ariaLabel="Choose Recipient Type" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label, icon: <Icon as={kind.key === 'schools' ? School : Church} /> }))} value={tab} onChange={setTab} />
-      <Show when={tab === 'schools'}><SchoolNotificationsTab canWrite={access.canWrite} /></Show>
-      <Show when={tab === 'parishes'}><ParishNotificationsTab canWrite={access.canWrite} /></Show>
+      <PagePanel>
+        <ButtonNavbar id="navNotifications" ariaLabel="Choose Recipient Type" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label, icon: <Icon as={kind.key === 'schools' ? School : Church} /> }))} value={tab} onChange={setTab} />
+        <Show when={tab === 'schools'}><SchoolNotificationsTab canWrite={access.canWrite} /></Show>
+        <Show when={tab === 'parishes'}><ParishNotificationsTab canWrite={access.canWrite} /></Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

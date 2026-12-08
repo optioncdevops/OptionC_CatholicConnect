@@ -20,6 +20,11 @@ namespace CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync
         /// Gets or sets a value indicating whether CFR is on for the organisation.
         /// </summary>
         public bool IsEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CFR product the switch is for: 1 Event, 2 Donor (the EDApp value); null means both products.
+        /// </summary>
+        public int? ProductId { get; set; }
     }
 
     /// <summary>

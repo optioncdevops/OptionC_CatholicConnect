@@ -79,7 +79,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>An absence (dbo.CongregationAbsence.Id).</summary>
         Absence = 5,
 
-        /// <summary>A work: a live kind 3 institution of the register (dbo.Institution.Id, script 714; before IN1 a dbo.CongregationWork row).</summary>
+        /// <summary>A work: a live kind 3 institution of the register (dbo.Institution.Id, script 715; before IN1 a dbo.CongregationWork row).</summary>
         Work = 6
     }
 }

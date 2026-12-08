@@ -103,7 +103,7 @@ export default function AnnouncementListPage() {
           </FilterAction>
           <Show when={showPrevious}>
             <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
-            <FilterAction>
+            <FilterAction flush>
               <Button id="btnFilterAnnouncements" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
             </FilterAction>
           </Show>
@@ -131,7 +131,8 @@ export default function AnnouncementListPage() {
         id="dlgDeleteAnnouncement"
         open={toDelete !== null}
         title="Delete Announcement"
-        message={`Delete ${toDelete?.title ?? 'This Announcement'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Announcement? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

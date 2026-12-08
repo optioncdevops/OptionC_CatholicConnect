@@ -210,7 +210,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffController procedure (Institution.usp_Staff_Manage, script 729) that no other controller uses. The person's names, e-mail, phone, address
+        /// Parameters of the StaffController procedure (Institution.usp_Staff_Manage, script 730) that no other controller uses. The person's names, e-mail, phone, address
         /// and notes are in Common (shared with the Profile, Institution Profile and Documents controllers).
         /// </summary>
         public static class Staff
@@ -241,7 +241,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffAccessController procedure (Institution.usp_StaffAccess_Manage, script 730).
+        /// Parameters of the StaffAccessController procedure (Institution.usp_StaffAccess_Manage, script 731).
         /// </summary>
         public static class StaffAccess
         {
@@ -253,7 +253,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffImportController procedure (Institution.usp_StaffImport_Manage, script 731).
+        /// Parameters of the StaffImportController procedure (Institution.usp_StaffImport_Manage, script 732).
         /// </summary>
         public static class StaffImport
         {
@@ -262,7 +262,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the SafeEnvironmentController procedure (Institution.usp_SafeEnvironment_Manage, script 743, phase IN5) that no other controller uses. The staff row
+        /// Parameters of the SafeEnvironmentController procedure (Institution.usp_SafeEnvironment_Manage, script 744, phase IN5) that no other controller uses. The staff row
         /// is Params.StaffAccess.StaffId and the copy columns are Params.InstitutionDocument.FileName / OriginalFileName / ContentType / SizeBytes (declared once, rule 0.4).
         /// </summary>
         public static class SafeEnvironment
@@ -284,7 +284,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffCredentialController procedure (Institution.usp_StaffCredential_Manage, script 744, phase IN5) that no other controller uses.
+        /// Parameters of the StaffCredentialController procedure (Institution.usp_StaffCredential_Manage, script 745, phase IN5) that no other controller uses.
         /// </summary>
         public static class StaffCredential
         {
@@ -314,7 +314,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffRecognitionController procedure (Institution.usp_StaffRecognition_Manage, script 745, phase IN5) that no other controller uses. The title
+        /// Parameters of the StaffRecognitionController procedure (Institution.usp_StaffRecognition_Manage, script 746, phase IN5) that no other controller uses. The title
         /// is Params.InstitutionDocument.Title (declared once).
         /// </summary>
         public static class StaffRecognition
@@ -333,7 +333,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the ComplianceRenewalController procedure (Institution.usp_ComplianceRenewal_Manage, script 747, phase IN5).
+        /// Parameters of the ComplianceRenewalController procedure (Institution.usp_ComplianceRenewal_Manage, script 748, phase IN5).
         /// </summary>
         public static class ComplianceRenewal
         {
@@ -345,7 +345,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the reminder job's procedure (Institution.usp_ComplianceReminder_Manage, script 748, phase IN5; no controller).
+        /// Parameters of the reminder job's procedure (Institution.usp_ComplianceReminder_Manage, script 749, phase IN5; no controller).
         /// </summary>
         public static class ComplianceReminder
         {
@@ -357,7 +357,7 @@ namespace CatholicConnect.Institution.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the StaffExitController procedure (Institution.usp_StaffExit_Manage, script 746, phase IN5). The note is Params.StaffRecognition.Note.
+        /// Parameters of the StaffExitController procedure (Institution.usp_StaffExit_Manage, script 747, phase IN5). The note is Params.StaffRecognition.Note.
         /// </summary>
         public static class StaffExit
         {

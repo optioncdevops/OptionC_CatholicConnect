@@ -35,7 +35,7 @@ export default function MoneyPage() {
       ) : (
         <EventBand id="txtMoneyEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Budgets, Donations And In-Kind Gifts Are Switched Off For This Event In Event Settings.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Budgets, donations and in-kind gifts are switched off for this event in Event Settings.</Alert>}
           {!sections.isPending && sections.paths.includes('/budgets') && <BudgetsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/donations') && <DonationsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/in-kind-gifts') && <InKindPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

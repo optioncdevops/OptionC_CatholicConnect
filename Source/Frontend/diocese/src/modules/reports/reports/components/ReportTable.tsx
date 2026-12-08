@@ -67,6 +67,7 @@ export function ReportTable<T>({
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id={id}
         columns={columns}
         data={page?.items ?? []}

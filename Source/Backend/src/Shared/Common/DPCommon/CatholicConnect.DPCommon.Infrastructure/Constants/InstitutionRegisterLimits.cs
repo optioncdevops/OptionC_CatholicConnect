@@ -251,7 +251,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The tabs of the Parish portal Institutions list (InstitutionQueryDTO.ParishRelation, @ParishRelation of dbo.usp_Institution_Manage action 5, script 698).
+    /// The tabs of the Parish portal Institutions list (InstitutionQueryDTO.ParishRelation, @ParishRelation of dbo.usp_Institution_Manage action 5, script 699).
     /// </summary>
     public enum InstitutionParishRelation: byte
     {

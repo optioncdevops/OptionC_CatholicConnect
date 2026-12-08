@@ -5,9 +5,9 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormGrid, FormRequiredNote, FormTextField } from '@app/components/formControls'
-import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon, Skeleton, Stepper } from '@app/components/ui'
+import { FileDropzone, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/formControls'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -132,70 +132,69 @@ export default function StaffImportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Stepper steps={[...STAFF_IMPORT_STEPS]} current={step} />
-      <PrimaryCard>
-        <Stack gap={4}>
-          <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one staff member per row and keep the columns marked with * filled. The list worksheets show the roles, blood groups, parishes, countries and states you can choose from. The file has no password column.</Text>
-            <Row>
-              <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
-            </Row>
-          </Show>
-          <Show when={step === STEP_UPLOAD}>
-            <FileDropzone
-              id="fileStaffImport"
-              label="Upload Staff Excel File"
-              required
-              value={files}
-              onChange={handleFilesChange}
-              extensions={STAFF_IMPORT_LIMITS.extensions}
-              maxSizeMb={STAFF_IMPORT_LIMITS.maxSizeMb}
-              hint={`XLSX up to ${String(STAFF_IMPORT_LIMITS.maxSizeMb)} MB and ${String(STAFF_IMPORT_LIMITS.maxRows)} rows`}
-              error={fileError}
-            />
-          </Show>
-          <Show when={step === STEP_VALIDATE}>
-            <Show when={validate.isPending}>
-              <Stack gap={3}>
-                <Skeleton height="md" />
-                <Skeleton height="lg" />
-                <Skeleton height="lg" />
-              </Stack>
+      <PagePanel
+        footer={(
+          <FormActions variant="footer">
+            <Show when={step > STEP_DOWNLOAD}>
+              <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
             </Show>
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step < STEP_SAVE}>
+              <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
             </Show>
-            {result ? <StaffImportResultView result={result} /> : null}
-          </Show>
-          <Show when={step === STEP_SAVE}>
-            <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
-            <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
-            <Alert tone="warning" title="Default Password">Every imported person signs in with this one password. Share it only with them and ask them to change it after they first sign in. It is never stored in the file or shown again.</Alert>
-            <FormGrid>
-              <FormTextField id="txtDefaultPassword" control={control} name="defaultPassword" label="Default Password" type="password" required autoFocus placeholder="Enter default password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-              <FormTextField id="txtConfirmDefaultPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter default password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            </FormGrid>
-            <FormRequiredNote />
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step === STEP_SAVE}>
+              <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={() => { void submit() }}>Save</Button>
             </Show>
+            <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(STAFF_PATHS.list) }}>Cancel</Button>
+          </FormActions>
+        )}
+      >
+        <Stepper steps={[...STAFF_IMPORT_STEPS]} current={step} />
+        <Show when={step === STEP_DOWNLOAD}>
+          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one staff member per row and keep the columns marked with * filled. The list worksheets show the roles, blood groups, parishes, countries and states you can choose from. The file has no password column.</Text>
+          <Row>
+            <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
+          </Row>
+        </Show>
+        <Show when={step === STEP_UPLOAD}>
+          <FileDropzone
+            id="fileStaffImport"
+            label="Upload Staff Excel File"
+            required
+            value={files}
+            onChange={handleFilesChange}
+            extensions={STAFF_IMPORT_LIMITS.extensions}
+            maxSizeMb={STAFF_IMPORT_LIMITS.maxSizeMb}
+            hint={`XLSX up to ${String(STAFF_IMPORT_LIMITS.maxSizeMb)} MB and ${String(STAFF_IMPORT_LIMITS.maxRows)} rows`}
+            error={fileError}
+          />
+        </Show>
+        <Show when={step === STEP_VALIDATE}>
+          <Show when={validate.isPending}>
+            <Stack gap={3}>
+              <Skeleton height="md" />
+              <Skeleton height="lg" />
+              <Skeleton height="lg" />
+            </Stack>
           </Show>
-        </Stack>
-      </PrimaryCard>
-      <Row justify="center" wrap>
-        <Row>
-          <Show when={step > STEP_DOWNLOAD}>
-            <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step < STEP_SAVE}>
-            <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
+          {result ? <StaffImportResultView result={result} /> : null}
+        </Show>
+        <Show when={step === STEP_SAVE}>
+          <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
+          <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
+          <Alert tone="warning" title="Default Password">Every imported person signs in with this one password. Share it only with them and ask them to change it after they first sign in. It is never stored in the file or shown again.</Alert>
+          <FormGrid>
+            <FormTextField id="txtDefaultPassword" control={control} name="defaultPassword" label="Default Password" type="password" required autoFocus placeholder="Enter default password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+            <FormTextField id="txtConfirmDefaultPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Re-enter default password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+          </FormGrid>
+          <FormRequiredNote />
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step === STEP_SAVE}>
-            <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={() => { void submit() }}>Save</Button>
-          </Show>
-        </Row>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(STAFF_PATHS.list) }}>Cancel</Button>
-      </Row>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -73,6 +73,7 @@ export function SchoolNotificationsTab({ canWrite }: SchoolNotificationsTabProps
       </Show>
       <DataTable
         id="tblNotifications"
+        level="secondary"
         columns={columns}
         data={data ?? []}
         getRowId={(row) => String(row.id)}
@@ -85,7 +86,8 @@ export function SchoolNotificationsTab({ canWrite }: SchoolNotificationsTabProps
         id="dlgCancelNotification"
         open={toCancel !== null}
         title="Cancel Notification"
-        message={`Are you sure that you want to cancel ${toCancel?.subject ?? 'this notification'}?`}
+        message="Are you sure to cancel this Notification?"
+        recordName={toCancel?.subject}
         confirmLabel="Cancel Notification"
         confirmIcon={<Icon as={Ban} />}
         tone="danger"

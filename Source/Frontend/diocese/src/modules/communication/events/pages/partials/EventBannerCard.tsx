@@ -80,7 +80,7 @@ export function EventBannerCard({ eventId, hasBanner, bannerName, canWrite, page
         id="dlgRemoveEventBanner"
         open={confirmRemove}
         title="Remove Banner"
-        message="The Banner Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Banner? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

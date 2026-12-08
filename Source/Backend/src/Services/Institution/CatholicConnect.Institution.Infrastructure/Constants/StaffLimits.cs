@@ -2,7 +2,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
 {
     /// <summary>
     /// Field limits and sort columns of the Staff page (decisions IN10, IN25, Institutions phase IN3). The lengths equal dbo.InstitutionStaff (script 622) and the parameters of
-    /// Institution.usp_Staff_Manage (script 729); the validators and the repository read them and the frontend validator mirrors them.
+    /// Institution.usp_Staff_Manage (script 730); the validators and the repository read them and the frontend validator mirrors them.
     /// </summary>
     public static class StaffLimits
     {
@@ -53,7 +53,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Where a staff person comes from (computed by Institution.usp_Staff_Manage, script 729; the values are fixed). 1 is a person entered by the institution, 3 to 5 a person
+    /// Where a staff person comes from (computed by Institution.usp_Staff_Manage, script 730; the values are fixed). 1 is a person entered by the institution, 3 to 5 a person
     /// picked from the diocese, 2 a row added by a congregation assignment (IN25, never chosen on the form).
     /// </summary>
     public enum StaffSource
@@ -87,7 +87,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of the writes of Institution.usp_Staff_Manage (script 729; a positive result is a staff id or 1). Fixed by the procedure.
+    /// The Result of the writes of Institution.usp_Staff_Manage (script 730; a positive result is a staff id or 1). Fixed by the procedure.
     /// </summary>
     public enum StaffOutcome
     {
@@ -141,7 +141,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The access the Admin gives a staff person on one feature (the Access tab, IN9): stored as Institution.UserModuleAccess CanView / CanManage (script 730).
+    /// The access the Admin gives a staff person on one feature (the Access tab, IN9): stored as Institution.UserModuleAccess CanView / CanManage (script 731).
     /// </summary>
     public enum StaffAccessLevel
     {
@@ -156,7 +156,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of Institution.usp_StaffAccess_Manage (script 730). Fixed by the procedure.
+    /// The Result of Institution.usp_StaffAccess_Manage (script 731). Fixed by the procedure.
     /// </summary>
     public enum StaffAccessOutcome
     {
@@ -177,7 +177,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits and layout of the Import Staff template (decision IN28, script 731). The headings are fixed: the upload is refused when one differs.
+    /// Limits and layout of the Import Staff template (decision IN28, script 732). The headings are fixed: the upload is refused when one differs.
     /// </summary>
     public static class StaffImportLimits
     {
@@ -222,7 +222,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
         /// </summary>
         public const int MaxSignInRows = 50;
 
-        /// <summary>The ImportedRows of the commit when a unique violation stopped it (nothing saved; script 731).</summary>
+        /// <summary>The ImportedRows of the commit when a unique violation stopped it (nothing saved; script 732).</summary>
         public const int CommitConflict = -1;
 
         /// <summary>The file extension accepted.</summary>
@@ -278,7 +278,7 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The ResultCode of a finding of Institution.usp_StaffImport_Manage (script 731). Fixed by the procedure.
+    /// The ResultCode of a finding of Institution.usp_StaffImport_Manage (script 732). Fixed by the procedure.
     /// </summary>
     public enum StaffImportCode
     {

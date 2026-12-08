@@ -3,9 +3,9 @@ import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
-import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon, Skeleton, Stepper } from '@app/components/ui'
+import { FileDropzone, FormActions } from '@app/components/formControls'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useCommitParishImport, useDownloadParishTemplate, useValidateParishImport } from '../hooks/useParishes'
@@ -118,65 +118,64 @@ export default function ParishImportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Stepper steps={[...PARISH_IMPORT_STEPS]} current={step} />
-      <PrimaryCard>
-        <Stack gap={4}>
-          <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one parish per row with the login of its parish administrator, and keep the columns marked with * filled. The list worksheets show the vicariates, pastors, countries and states you can choose from.</Text>
-            <Row>
-              <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
-            </Row>
-          </Show>
-          <Show when={step === STEP_UPLOAD}>
-            <Alert tone="warning" title="Administrator Passwords">The file holds the passwords of the parish administrators. It is read on the server and never stored; delete your copy as soon as the import is done.</Alert>
-            <FileDropzone
-              id="fileParishImport"
-              label="Upload Parish Excel File"
-              required
-              value={files}
-              onChange={handleFilesChange}
-              extensions={PARISH_IMPORT_LIMITS.extensions}
-              maxSizeMb={PARISH_IMPORT_LIMITS.maxSizeMb}
-              hint={`XLSX up to ${String(PARISH_IMPORT_LIMITS.maxSizeMb)} MB and ${String(PARISH_IMPORT_LIMITS.maxRows)} rows`}
-              error={fileError}
-            />
-          </Show>
-          <Show when={step === STEP_VALIDATE}>
-            <Show when={validate.isPending}>
-              <Stack gap={3}>
-                <Skeleton height="md" />
-                <Skeleton height="lg" />
-                <Skeleton height="lg" />
-              </Stack>
+      <PagePanel
+        footer={(
+          <FormActions variant="footer">
+            <Show when={step > STEP_DOWNLOAD}>
+              <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
             </Show>
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step < STEP_SAVE}>
+              <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
             </Show>
-            {result ? <ParishImportResultView result={result} /> : null}
-          </Show>
-          <Show when={step === STEP_SAVE}>
-            <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
-            <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step === STEP_SAVE}>
+              <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={handleSave}>Save</Button>
             </Show>
+            <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(PARISH_PATHS.list) }}>Cancel</Button>
+          </FormActions>
+        )}
+      >
+        <Stepper steps={[...PARISH_IMPORT_STEPS]} current={step} />
+        <Show when={step === STEP_DOWNLOAD}>
+          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one parish per row with the login of its parish administrator, and keep the columns marked with * filled. The list worksheets show the vicariates, pastors, countries and states you can choose from.</Text>
+          <Row>
+            <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
+          </Row>
+        </Show>
+        <Show when={step === STEP_UPLOAD}>
+          <Alert tone="warning" title="Administrator Passwords">The file holds the passwords of the parish administrators. It is read on the server and never stored; delete your copy as soon as the import is done.</Alert>
+          <FileDropzone
+            id="fileParishImport"
+            label="Upload Parish Excel File"
+            required
+            value={files}
+            onChange={handleFilesChange}
+            extensions={PARISH_IMPORT_LIMITS.extensions}
+            maxSizeMb={PARISH_IMPORT_LIMITS.maxSizeMb}
+            hint={`XLSX up to ${String(PARISH_IMPORT_LIMITS.maxSizeMb)} MB and ${String(PARISH_IMPORT_LIMITS.maxRows)} rows`}
+            error={fileError}
+          />
+        </Show>
+        <Show when={step === STEP_VALIDATE}>
+          <Show when={validate.isPending}>
+            <Stack gap={3}>
+              <Skeleton height="md" />
+              <Skeleton height="lg" />
+              <Skeleton height="lg" />
+            </Stack>
           </Show>
-        </Stack>
-      </PrimaryCard>
-      <Row justify="center" wrap>
-        <Row>
-          <Show when={step > STEP_DOWNLOAD}>
-            <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step < STEP_SAVE}>
-            <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
+          {result ? <ParishImportResultView result={result} /> : null}
+        </Show>
+        <Show when={step === STEP_SAVE}>
+          <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
+          <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step === STEP_SAVE}>
-            <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={handleSave}>Save</Button>
-          </Show>
-        </Row>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(PARISH_PATHS.list) }}>Cancel</Button>
-      </Row>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

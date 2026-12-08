@@ -112,7 +112,8 @@ export function AssociationProcessTab({ associationId, pageTitle, canWrite }: As
         id="dlgDeleteProcess"
         open={toDelete !== null}
         title="Delete Process"
-        message={`Delete ${toDelete?.title ?? 'This Process'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Process? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={isChanging}

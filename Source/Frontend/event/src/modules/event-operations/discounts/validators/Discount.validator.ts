@@ -46,7 +46,7 @@ export const DISCOUNT_MESSAGES = Object.freeze({
   ticketNumbersRequired: 'Ticket numbers is required.',
   ticketRangeRequired: 'Ticket range is required.',
   quantitiesRange: 'Quantity to buy and quantity to get must be between 1 and 99.',
-  reductionRange: 'Discount Value Must Be Greater Than 0 And At Most 999,999.99.',
+  reductionRange: 'Discount value must be greater than 0 and at most 999,999.99.',
   percentageRange: 'Discount percentage must be greater than 0 and at most 100.',
   appliesToInvalid: 'Applies to must be all tickets, specific tickets or a ticket range.',
   ticketNumbersInvalid: 'Ticket numbers must be numbers above 0 separated by commas, like 1,2,5.',

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Interfaces.StaffImport
 {
     /// <summary>
-    /// Data access of Import Staff (decision IN28, Institutions phase IN3 item IN3-5) through Institution.usp_StaffImport_Manage (script 731). The institution and the caller come
+    /// Data access of Import Staff (decision IN28, Institutions phase IN3 item IN3-5) through Institution.usp_StaffImport_Manage (script 732). The institution and the caller come
     /// from UserContextData; the rows travel as one JSON array (no staging table).
     /// </summary>
     public interface IStaffImportRepository

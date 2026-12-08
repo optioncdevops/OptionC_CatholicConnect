@@ -34,7 +34,7 @@ export default function RegistrationsPage() {
       ) : (
         <EventBand id="txtRegistrationsEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>No Registration Page Is Available For This Event With Your Role.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>No registration page is available for this event with your role.</Alert>}
           {!sections.isPending && sections.paths.includes('/orders') && <OrdersPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/check-in') && <CheckInPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/badges') && <BadgesPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

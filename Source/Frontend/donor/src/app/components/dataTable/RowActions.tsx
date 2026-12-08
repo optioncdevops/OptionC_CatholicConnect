@@ -17,6 +17,9 @@ export interface RowActionItem extends MenuItemDef {
 /** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
 const ROW_ACTION_TONE: NonNullable<IconButtonProps['tone']> = 'primary'
 
+/** A row action shows the hand cursor on hover, as a link (owner request 2026-12-07); a disabled one gets none (`pointer-events-none`). */
+const ROW_ACTION_CURSOR = 'cursor-pointer'
+
 /**
  * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
  * four, open from a "..." menu instead. Excluded from the column menu and the CSV. When the table has an `id` (`tblUsers`) the "..." trigger is
@@ -48,14 +51,14 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: 
             const reason = item.disabled ? item.disabledReason : undefined
             // Only the action's own name (View, Edit, Delete): owner rule 2026-11-25, as the menu items.
             const name = [item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={ROW_ACTION_TONE} size="xs" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={ROW_ACTION_TONE} size="xs" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" tone={ROW_ACTION_TONE} size="xs" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" tone={ROW_ACTION_TONE} size="xs" className={ROW_ACTION_CURSOR} icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>
