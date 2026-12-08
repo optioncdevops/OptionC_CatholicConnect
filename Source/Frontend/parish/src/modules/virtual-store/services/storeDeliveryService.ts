@@ -11,7 +11,7 @@ const deliveryRoute = (action: string) => apiPath('parish', 'StoreDelivery', act
 const shopRoute = (action: string) => apiPath('parish', 'StoreShop', action)
 
 /**
- * The delivery of the Virtual Store (Parish API, Phase E): `StoreDeliveryController` (feature 125: the zones, the delivery queue and the steps Pack, Ship, Out For Delivery, Delivered,
+ * The delivery of the Parish Store (Parish API, Phase E): `StoreDeliveryController` (feature 125: the zones, the delivery queue and the steps Pack, Ship, Out For Delivery, Delivered,
  * Delivery Failed and Return To Parish) and the two delivery calls of `StoreShopController` for the member (feature 124: the fee for a ZIP and the zones). Marking an order delivered
  * carries an idempotency key, so a retry cannot create the sale twice.
  */

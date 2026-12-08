@@ -416,7 +416,7 @@ export interface StoreOverviewItem {
   lastUpdated: string
 }
 
-/** The Virtual Store dashboard (`StoreOverviewResult`). */
+/** The Parish Store dashboard (`StoreOverviewResult`). */
 export interface StoreOverview extends StoreOverviewCounts {
   showPrices: boolean
   currency: string | null
