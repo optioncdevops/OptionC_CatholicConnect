@@ -1,109 +1,144 @@
 import type { TableState } from '@app/components/dataTable'
-import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
-import { isoDatePart } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import type { BadgeTone } from '@app/components/ui'
+import { isoYear, toInputDate } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  Institution, InstitutionFormValues, InstitutionInput, InstitutionMember, InstitutionMemberFormValues, InstitutionMemberInput, InstitutionMemberUpdateInput,
-  InstitutionOptions, InstitutionQuery, InstitutionUpdateInput,
+  InstitutionDetail,
+  InstitutionDetailTabKey,
+  InstitutionFormValues,
+  InstitutionInput,
+  InstitutionLookupOption,
+  InstitutionOwnerFields,
+  InstitutionParishOption,
+  InstitutionParishRelation,
+  InstitutionQuery,
+  InstitutionSponsorKind,
 } from '../types/Institution.types'
+import { OWNER_PARISH } from '../validators/Institution.validator'
 
-/** The id the edit screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
-export const institutionIdFromState = (state: unknown): number | undefined => {
-  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
-  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+/** The routes of the module (F-22: two segments, the id in `location.state`). */
+export const INSTITUTION_PATHS = Object.freeze({
+  list: '/institutions',
+  add: '/add-institution',
+  edit: '/edit-institution',
+  detail: '/institution',
+} as const)
+
+/** The title of the list page (the menu entry). */
+export const INSTITUTIONS_TITLE = 'Institutions'
+
+/** The owner kinds as the list shows and filters them. */
+export const OWNER_KIND_OPTIONS = Object.freeze([
+  { value: '1', label: 'Diocese' },
+  { value: '2', label: 'Parish' },
+  { value: '3', label: 'Congregation' },
+  { value: '4', label: 'Independent Catholic' },
+] as const)
+
+/** The tabs of the list (`ParishRelation` of the query), in order: owned by the parish or a mission, located in it, supported by it. */
+export const INSTITUTION_LIST_TABS: readonly { key: string; id: string; label: string; relation: InstitutionParishRelation }[] = Object.freeze([
+  { key: 'owned', id: 'tabInstitutionsOwned', label: 'Owned', relation: 1 },
+  { key: 'liesIn', id: 'tabInstitutionsLiesIn', label: 'Lies In', relation: 2 },
+  { key: 'supported', id: 'tabInstitutionsSupported', label: 'Supported', relation: 3 },
+])
+
+/** The tab the list opens with. */
+export const DEFAULT_LIST_TAB = 'owned'
+
+/** The `ParishRelation` of a list tab (Owned when the key is unknown). */
+export const relationOfTab = (key: string): InstitutionParishRelation => INSTITUTION_LIST_TABS.find((tab) => tab.key === key)?.relation ?? 1
+
+/** The status filter of the list. */
+export const STATUS_OPTIONS = Object.freeze([{ value: 'true', label: 'Active' }, { value: 'false', label: 'Closed' }] as const)
+
+/** The status the list opens with (the prototype: "Status: Active"). */
+export const DEFAULT_STATUS = 'true'
+
+/** The tabs of the Institution Details page, in order. */
+export const INSTITUTION_DETAIL_TABS: readonly { key: InstitutionDetailTabKey; id: string; label: string }[] = Object.freeze([
+  { key: 'profile', id: 'tabInstitutionProfile', label: 'Profile' },
+  { key: 'parishes', id: 'tabInstitutionSupportingParishes', label: 'Supporting Parishes' },
+  { key: 'administrators', id: 'tabInstitutionAdministrators', label: 'Administrators' },
+])
+
+/** The badge tone of each owner kind. */
+const OWNER_TONE: Readonly<Record<InstitutionSponsorKind, BadgeTone>> = { 1: 'primary', 2: 'info', 3: 'warning', 4: 'neutral' }
+
+/** The badge tone of an owner kind. */
+export const ownerTone = (kind: InstitutionSponsorKind): BadgeTone => OWNER_TONE[kind]
+
+/** The label of an owner kind ("Parish · St. Joseph" for a parish or congregation owner). */
+export const ownerLabel = (kind: InstitutionSponsorKind, ownerName: string | null): string => {
+  const label = OWNER_KIND_OPTIONS.find((option) => option.value === String(kind))?.label ?? ''
+  return kind === 2 || kind === 3 ? joinFilled([label, ownerName], ' · ') : label
 }
 
-/** The query of the grid from the table state: the page, the sort and the search. */
-export const toInstitutionQuery = (state: TableState): InstitutionQuery => ({
+/** The status text of a row: Active, or "Closed" with the year it closed. */
+export const statusLabel = (isActive: boolean, closedOn: string | null): string => (isActive ? 'Active' : joinFilled(['Closed', idToText(isoYear(closedOn))], ' '))
+
+/** The list query from the table state and the filters. */
+export const toInstitutionQuery = (state: TableState, relation: InstitutionParishRelation, type: string | null, status: string | null): InstitutionQuery => ({
   pageNumber: state.pageIndex + 1,
   pageSize: state.pageSize,
   search: emptyToUndefined(state.search),
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
+  parishRelation: relation,
+  institutionTypeId: toPositiveInt(type),
+  isActive: status === null ? undefined : status === 'true',
 })
 
-/** The text of the Managed By column (legacy "Managed By"). */
-export const managedByText = (isManagedByParish: boolean): string => (isManagedByParish ? 'Parish' : 'Institute')
+/** Lookup rows as select options. */
+export const toLookupOptions = (rows: readonly InstitutionLookupOption[]) => rows.map((row) => ({ value: String(row.id), label: row.name }))
 
-/** A new form: nothing typed, managed by the parish, the parish's country and state chosen; the dates stay empty. */
-export const emptyInstitution = (options?: InstitutionOptions): InstitutionFormValues => ({
-  code: '', name: '', isManagedByParish: true, startedOn: '', establishedOn: '', motto: '', vision: '', mission: '', addressLine1: '', addressLine2: '', city: '',
-  countryId: idToText(options?.defaults.parishCountryId), stateId: idToText(options?.defaults.parishStateId), zipCode: '', mobile: '', landline: '', email: '', website: '', notes: '',
+/** Parishes as select options ("Mission, Main Parish" for a mission parish). */
+export const toParishOptions = (rows: readonly InstitutionParishOption[]) => rows.map((row) => ({ value: String(row.id), label: joinFilled([row.name, row.detail]) }))
+
+/** The empty Add Institution form; the owner is preset when the parish has no mission (one owner to choose). */
+export const emptyInstitution = (owners: readonly InstitutionLookupOption[]): InstitutionFormValues => ({
+  sponsorParishId: owners.length === 1 ? idToText(owners[0]?.id) : '', name: '', code: '', institutionTypeId: '', locatedInParishId: '', establishedOn: '', adminFirstName: '', adminLastName: '', adminEmail: '',
 })
 
-/** Fills the edit form from the API row: a missing text is an empty field, the ids become text for the selects, the dates `yyyy-MM-dd`. */
-export const toInstitutionFormValues = (institution: Institution): InstitutionFormValues => ({
-  code: institution.code,
+/** The edit form from the API row. */
+export const toInstitutionFormValues = (institution: InstitutionDetail): InstitutionFormValues => ({
+  sponsorParishId: idToText(institution.sponsorParishId),
   name: institution.name,
-  isManagedByParish: institution.isManagedByParish,
-  startedOn: isoDatePart(institution.startedOn),
-  establishedOn: isoDatePart(institution.establishedOn),
-  motto: institution.motto ?? '',
-  vision: institution.vision ?? '',
-  mission: institution.mission ?? '',
-  addressLine1: institution.addressLine1,
-  addressLine2: institution.addressLine2 ?? '',
-  city: institution.city,
-  countryId: idToText(institution.countryId),
-  stateId: idToText(institution.stateId),
-  zipCode: formatUsZip(institution.zipCode),
-  mobile: formatUsPhone(institution.mobile),
-  landline: formatUsPhone(institution.landline),
-  email: institution.email,
-  website: institution.website ?? '',
-  notes: institution.notes ?? '',
+  code: institution.code ?? '',
+  institutionTypeId: idToText(institution.institutionTypeId),
+  locatedInParishId: idToText(institution.locatedInParishId),
+  establishedOn: toInputDate(institution.establishedOn),
+  adminFirstName: '',
+  adminLastName: '',
+  adminEmail: '',
 })
 
-/** The JSON body of an add: the trimmed texts (a blank optional one left out), the selects as numbers. */
-export const toInstitutionInput = (v: InstitutionFormValues): InstitutionInput => ({
-  code: v.code.trim(),
-  name: v.name.trim(),
-  isManagedByParish: v.isManagedByParish,
-  startedOn: v.startedOn,
-  establishedOn: v.establishedOn,
-  motto: emptyToUndefined(v.motto),
-  vision: emptyToUndefined(v.vision),
-  mission: emptyToUndefined(v.mission),
-  addressLine1: v.addressLine1.trim(),
-  addressLine2: emptyToUndefined(v.addressLine2),
-  city: v.city.trim(),
-  stateId: toPositiveInt(v.stateId),
-  zipCode: v.zipCode.trim(),
-  countryId: toPositiveInt(v.countryId) ?? 0,
-  mobile: v.mobile.trim(),
-  landline: emptyToUndefined(v.landline),
-  email: v.email.trim(),
-  website: emptyToUndefined(v.website),
-  notes: emptyToUndefined(v.notes),
+/** The owner fields the API saves. */
+export const toOwnerFields = (values: InstitutionFormValues): InstitutionOwnerFields => ({
+  name: values.name.trim(),
+  code: emptyToUndefined(values.code) ?? null,
+  institutionTypeId: toPositiveInt(values.institutionTypeId) ?? 0,
+  sponsorKind: OWNER_PARISH,
+  sponsorParishId: toPositiveInt(values.sponsorParishId) ?? null,
+  locatedInParishId: toPositiveInt(values.locatedInParishId) ?? null,
+  establishedOn: emptyToUndefined(values.establishedOn) ?? null,
 })
 
-/** The JSON body of an update: the add body plus the id. */
-export const toInstitutionUpdateInput = (id: number, v: InstitutionFormValues): InstitutionUpdateInput => ({ ...toInstitutionInput(v), id })
-
-/** A new office bearer dialog: a parish member, active, nothing else chosen. */
-export const emptyInstitutionMember = (): InstitutionMemberFormValues => ({ personType: '10', personId: '', managementRoleId: '', dateFrom: '', dateTo: '', isActive: true })
-
-/** Fills the edit dialog from the API row. */
-export const toInstitutionMemberFormValues = (member: InstitutionMember): InstitutionMemberFormValues => ({
-  personType: idToText(member.personType),
-  personId: idToText(member.personId),
-  managementRoleId: idToText(member.managementRoleId),
-  dateFrom: isoDatePart(member.dateFrom),
-  dateTo: isoDatePart(member.dateTo),
-  isActive: member.isActive,
+/** The Add Institution body: the owner fields and the first Admin. */
+export const toInstitutionInput = (values: InstitutionFormValues): InstitutionInput => ({
+  ...toOwnerFields(values),
+  adminFirstName: emptyToUndefined(values.adminFirstName) ?? null,
+  adminLastName: emptyToUndefined(values.adminLastName) ?? null,
+  adminEmail: emptyToUndefined(values.adminEmail) ?? null,
 })
 
-const toMemberBase = (v: InstitutionMemberFormValues) => ({
-  personType: toPositiveInt(v.personType) ?? 0,
-  personId: toPositiveInt(v.personId) ?? 0,
-  managementRoleId: toPositiveInt(v.managementRoleId) ?? 0,
-  dateFrom: v.dateFrom,
-  dateTo: emptyToUndefined(v.dateTo),
-  isActive: v.isActive,
-})
+/** The institution id a page received in `location.state`, or `undefined`. */
+export const institutionIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state) || typeof state.id !== 'number') return undefined
+  return toPositiveInt(String(state.id))
+}
 
-/** The JSON body of an add: the dialog values and the institution of the form. */
-export const toInstitutionMemberInput = (institutionId: number, v: InstitutionMemberFormValues): InstitutionMemberInput => ({ ...toMemberBase(v), institutionId })
-
-/** The JSON body of an update: the dialog values and the id (the institution of the row never changes). */
-export const toInstitutionMemberUpdateInput = (id: number, v: InstitutionMemberFormValues): InstitutionMemberUpdateInput => ({ ...toMemberBase(v), id })
+/** The detail tab a page received in `location.state.tab`, or `undefined`. */
+export const detailTabFromState = (state: unknown): InstitutionDetailTabKey | undefined => {
+  if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
+  return INSTITUTION_DETAIL_TABS.find((tab) => tab.key === state.tab)?.key
+}

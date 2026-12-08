@@ -1,6 +1,6 @@
 # Frontend architecture
 
-The architecture of the frontend (one app per API: six app folders; all of them are in the byte-identical set of rule F-15; the participant portal of the Event API, `event-acutis`, was removed on 2026-12-07) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (in the app's `.env.*` files; the optional CFR App Switcher and Catholic Content widget keys are listed in `Doc/Frontend/README.md`) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
+The architecture of the frontend (one app per API: seven app folders since Institutions IN2, 2026-12-02, when `institution` was added; all of them are in the byte-identical set of rule F-15; the participant portal of the Event API, `event-acutis`, was removed on 2026-12-07) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (in the app's `.env.*` files; the optional CFR App Switcher and Catholic Content widget keys are listed in `Doc/Frontend/README.md`) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
 
 ## Page width and cards
 

@@ -103,6 +103,20 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Congregation
 
         [Theory]
         [MemberData(nameof(Controllers))]
+        public async Task GetJobRoleOptions_PassesTheTypeAndQuery(string name, CongregationType type)
+        {
+            var query = new CongregationAssignmentJobRoleQueryDTO { PresenceId = 3, InstitutionId = 2 };
+
+            var result = await Controller(name).GetJobRoleOptions(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICongregationAssignmentService.GetJobRoleOptionsAsync)], _service.Calls);
+            Assert.Equal(type, _service.LastKind);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Theory]
+        [MemberData(nameof(Controllers))]
         public async Task SaveAssignment_Created_Returns201(string name, CongregationType type)
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 9 };
@@ -127,13 +141,23 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Congregation
         }
 
         [Fact]
-        public async Task SaveAssignment_WorkOfAnotherDiocese_Returns422()
+        public async Task SaveAssignment_InstitutionOfAnotherDiocese_Returns422()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DPCommonMessages.AssignmentPlaceInvalid };
 
-            var result = await Controller(nameof(WomenCongregationAssignmentController)).SaveAssignment(new CongregationAssignmentDTO { AssignmentKind = 2, WorkId = 3 });
+            var result = await Controller(nameof(WomenCongregationAssignmentController)).SaveAssignment(new CongregationAssignmentDTO { AssignmentKind = 2, InstitutionId = 3, InstitutionJobRoleId = 11 });
 
             Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveAssignment_JobRoleAlreadyHeld_Returns409()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = DPCommonMessages.AssignmentStaffExists };
+
+            var result = await Controller(nameof(MenCongregationAssignmentController)).SaveAssignment(new CongregationAssignmentDTO { AssignmentKind = 2, InstitutionId = 3, InstitutionJobRoleId = 11 });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
         }
 
         [Theory]

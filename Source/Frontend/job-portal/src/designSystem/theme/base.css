@@ -1,0 +1,84 @@
+@layer base {
+  html { color-scheme: light; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-page font-sans text-fg antialiased; margin: 0; min-height: 100dvh; }
+  h1, h2, h3, h4, h5, h6 { @apply font-heading; }
+  /* Figures line up in a column (counts, dates, phone numbers in a table). */
+  table { font-variant-numeric: tabular-nums; }
+  /* Browser autofill keeps the field's own colours instead of the browser's yellow or blue. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+    -webkit-text-fill-color: var(--fg);
+    caret-color: var(--fg);
+    transition: background-color 9999s ease-in-out 0s;
+  }
+  *:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  /* A field that takes focus scrolls clear of the sticky Save / Cancel bar at the bottom of a form page. */
+  html { scroll-padding-bottom: 6rem; }
+  /* The sidebar menu scrolls with a slim, quiet scrollbar. */
+  nav[aria-label='Main'] { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  nav[aria-label='Main']::-webkit-scrollbar { width: 6px; }
+  nav[aria-label='Main']::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9999px; }
+  nav[aria-label='Main']::-webkit-scrollbar-track { background: transparent; }
+  ::selection { background: var(--color-primary-200); color: var(--color-primary-950); }
+  .dark ::selection { background: var(--color-primary-700); color: #fff; }
+  /* Reduced motion: no loop (spinner, shimmer, pulse) keeps running, no smooth scroll, every transition ends at once. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  /* A table prints whole: nothing clipped by a scroll box, the header row repeats on each sheet, a row is not split between two sheets. */
+  table { overflow: visible !important; }
+  thead { display: table-header-group; position: static !important; }
+  tr { break-inside: avoid; }
+  th { white-space: normal !important; }
+  /* A page with a .print-area (a certificate) prints that area only, from the top of the sheet, without the app shell. */
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }
+  body:has(.print-area) .print-area { position: absolute; top: 0; left: 0; width: 100%; }
+  /* A label sheet (LabelSheet) prints on Letter pages with no browser margin: the sheet places the labels itself (Avery 5160). */
+  .label-sheet { page: labels; }
+  @page labels { size: letter; margin: 0; }
+}
+
+/* The timeline of a toast (`ToastCard`): it shrinks from full width to nothing over the life of the toast and waits while the pointer is on the card. */
+@keyframes toast-timeline { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-timeline { animation-name: toast-timeline; animation-timing-function: linear; animation-fill-mode: forwards; }
+.toast-card:hover .toast-timeline { animation-play-state: paused; }
+
+/* One-time entrance: a short rise and fade. Reduced motion is already handled by the global rule above (durations drop to 0.01 ms). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Type: Source Sans 3 at 17 px for the interface (the client site), Source Serif 4 at weight 500 for headings (editorial, as on the client site). */
+html { font-size: 100%; }
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
+
+@keyframes popup { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes popup-top { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.animate-popup { animation: popup 120ms ease-out; }
+.animate-popup-top { animation: popup-top 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .animate-popup, .animate-popup-top { animation: none; } }
+
+/* A loader that stays invisible for a moment: a fast load shows nothing, a slow one fades in (no flicker for a 100 ms wait). */
+@keyframes loader-in { to { opacity: 1; } }
+.loader-delay { opacity: 0; animation: loader-in 200ms ease-out 250ms forwards; }
+@keyframes loader-slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.loader-slide { animation: loader-slide 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .loader-delay { animation: none; opacity: 1; } .loader-slide { animation: none; } }
+
+/* The common loader: a thin arc that turns (and fades along its tail) in the current text colour. Reduced motion shows it still. */
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+.loader-ring { border-radius: 9999px; background: conic-gradient(from 0deg, transparent 0 30%, currentColor 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: loader-spin 0.9s linear infinite; }
+@keyframes loader-pulse { 50% { opacity: 0.6; transform: scale(0.94); } }
+.loader-pulse { animation: loader-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .loader-ring, .loader-pulse { animation: none; } }

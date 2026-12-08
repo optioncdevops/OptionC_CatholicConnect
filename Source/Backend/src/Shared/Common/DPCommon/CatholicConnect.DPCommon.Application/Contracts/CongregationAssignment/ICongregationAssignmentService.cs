@@ -31,6 +31,14 @@ namespace CatholicConnect.DPCommon.Application.Contracts.CongregationAssignment
         Task<ResultArgs> GetTargetOptionsAsync(CongregationType type, CongregationAssignmentTargetQueryDTO query);
 
         /// <summary>
+        /// Returns the active job roles of one institution of the diocese for the Job Role select of the assignment dialog (kind 2 Institution).
+        /// </summary>
+        /// <param name="type">The type of the menu.</param>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>ResultArgs containing the job roles.</returns>
+        Task<ResultArgs> GetJobRoleOptionsAsync(CongregationType type, CongregationAssignmentJobRoleQueryDTO query);
+
+        /// <summary>
         /// Adds an assignment to a member.
         /// </summary>
         /// <param name="type">The type of the menu.</param>

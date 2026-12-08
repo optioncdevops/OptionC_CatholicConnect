@@ -73,7 +73,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Ministry
     /// </summary>
     public class MinistryMemberBaseDTO
     {
-        /// <summary>Gets or sets the kind of person (InstitutionPersonType: 6 pastor, 8 religious man, 9 religious woman, 10 member).</summary>
+        /// <summary>Gets or sets the kind of person (PersonSearchType: 6 pastor, 8 religious man, 9 religious woman, 10 member).</summary>
         public int PersonType { get; set; }
 
         /// <summary>Gets or sets the person of that kind (Parish.Member.Id, dbo.UserDetails.Id or dbo.ReligiousPerson.Id).</summary>

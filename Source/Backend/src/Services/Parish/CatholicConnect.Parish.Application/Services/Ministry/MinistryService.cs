@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Services.Ministry
     ///   explicit status codes, and logs failures; the parish and the user are the token's, the kind the controller's (the legacy took the parish and the user
     ///   from the browser and read and deleted by bare id).
     /// </summary>
-    public class MinistryService(IMinistryRepository repository, IInstitutionMemberRepository people, UserContextData userContext, ILogger<MinistryService> logger): IMinistryService
+    public class MinistryService(IMinistryRepository repository, IPersonSearchRepository people, UserContextData userContext, ILogger<MinistryService> logger): IMinistryService
     {
         #region GET Methods
 
@@ -222,10 +222,10 @@ namespace CatholicConnect.Parish.Application.Services.Ministry
         /// </summary>
         /// <remarks>
         /// Purpose: The person picker of the member dialog (server-side search).
-        /// Request Flow: {Kind}Controller.SearchMinistryPeople() -> MinistryService.SearchPeopleAsync() -> IInstitutionMemberRepository.SearchPeopleAsync().
+        /// Request Flow: {Kind}Controller.SearchMinistryPeople() -> MinistryService.SearchPeopleAsync() -> IPersonSearchRepository.SearchPeopleAsync().
         /// Validation Details: PersonSearchQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The search of the institution office bearers (P41): members and religious people of the parish, pastors of its diocese.
-        /// Repository Interaction: Calls IInstitutionMemberRepository.SearchPeopleAsync() (Parish.usp_Person_Search).
+        /// Business Logic: The shared person search (Parish.usp_Person_Search): members and religious people of the parish, pastors of its diocese.
+        /// Repository Interaction: Calls IPersonSearchRepository.SearchPeopleAsync() (Parish.usp_Person_Search).
         /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The kind of person, the paging and the search.</param>

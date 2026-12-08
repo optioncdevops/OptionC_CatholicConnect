@@ -20,7 +20,7 @@ export interface StoreShopViewProps {
 }
 
 /**
- * The member page of the Virtual Store when the role holds the Store Shopping right (feature 124): Shop (the catalogue, with Add To Cart while ordering is on), My Cart, My Orders, My Receipts
+ * The member page of the Parish Store when the role holds the Store Shopping right (feature 124): Shop (the catalogue, with Add To Cart while ordering is on), My Cart, My Orders, My Receipts
  * and My Returns. My Cart is shown only while the parish takes orders and the signed-in user is a member; the other tabs only read the member's own rows. `location.state` can open a tab (`{ tab }`).
  */
 export function StoreShopView({ pageTitle }: StoreShopViewProps) {

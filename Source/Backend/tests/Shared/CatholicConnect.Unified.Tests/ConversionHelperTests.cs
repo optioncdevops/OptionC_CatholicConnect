@@ -118,6 +118,16 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Theory]
+        [InlineData(7, 7)]
+        [InlineData(1, 1)]
+        [InlineData(0, null)]
+        [InlineData(-3, null)]
+        public void ToPositiveIdOrNull_Value_ReturnsIdOrNull(int value, int? expected)
+        {
+            Assert.Equal(expected, ConversionHelper.ToPositiveIdOrNull(value));
+        }
+
+        [Theory]
         [InlineData("9223372036854775807", long.MaxValue)]
         [InlineData("2147483648", 2147483648L)]
         [InlineData("-9", -9L)]
@@ -313,6 +323,40 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(new DateTime(2024, 5, 6, 0, 0, 0, DateTimeKind.Utc), result);
             Assert.Equal(DateTimeKind.Utc, result.Kind);
             Assert.Equal(TimeSpan.Zero, result.TimeOfDay);
+        }
+
+        [Fact]
+        public void ToUtc_UnspecifiedDatabaseValue_KeepsTheTimeAndMarksItUtc()
+        {
+            var value = new DateTime(2026, 12, 3, 10, 15, 30, DateTimeKind.Unspecified);
+
+            var result = ConversionHelper.ToUtc(value);
+
+            Assert.Equal(DateTimeKind.Utc, result.Kind);
+            Assert.Equal(value.Ticks, result.Ticks);
+        }
+
+        [Fact]
+        public void ToUtc_LocalValue_ConvertsToUtc()
+        {
+            var value = new DateTime(2026, 12, 3, 10, 15, 30, DateTimeKind.Local);
+
+            var result = ConversionHelper.ToUtc(value);
+
+            Assert.Equal(DateTimeKind.Utc, result.Kind);
+            Assert.Equal(value.ToUniversalTime(), result);
+        }
+
+        [Theory]
+        [InlineData(2026, 12, 4, 11, 59, 3)]
+        [InlineData(2026, 12, 4, 12, 0, 4)]
+        [InlineData(2026, 12, 4, 23, 30, 4)]
+        public void EarliestCalendarDate_TwelveHoursBehind_ReturnsThatZonesDate(int year, int month, int day, int hour, int minute, int expectedDay)
+        {
+            var result = ConversionHelper.EarliestCalendarDate(new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Utc), 12);
+
+            Assert.Equal(new DateTime(2026, 12, expectedDay, 0, 0, 0, DateTimeKind.Utc), result);
+            Assert.Equal(DateTimeKind.Utc, result.Kind);
         }
 
         [Fact]

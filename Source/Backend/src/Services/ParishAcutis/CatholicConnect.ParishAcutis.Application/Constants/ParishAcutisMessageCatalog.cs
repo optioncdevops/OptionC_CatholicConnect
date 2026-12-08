@@ -382,6 +382,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A parish that still has families or members cannot be deleted.</summary>
         public const string ParishHasRecords = "This Parish Still Has Families Or Members And Cannot Be Deleted.";
 
+        /// <summary>A parish that owns or houses an institution of the register cannot be deleted.</summary>
+        public const string ParishHasInstitutions = "This Parish Has Institutions And Cannot Be Deleted.";
+
         /// <summary>The new password given for a change equals the current password.</summary>
         public const string NewPasswordSameAsCurrent = "The New Password Must Be Different From The Current Password.";
 
@@ -799,6 +802,14 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>CFR sync queue: the short reason stored with a row whose push failed (no personal data; the details are in the audit).</summary>
         public const string CfrSyncQueueFailedReason = "A Row Was Not Accepted By CFR. See The CFR Sync Page For Details.";
 
+        /// <summary>Institutions (all dioceses): the owner kind filter is not 1 Diocese, 2 Parish, 3 Congregation or 4 Independent Catholic.</summary>
+        public const string InstitutionOwnerKindInvalid = "Owner Kind Is Not Valid.";
+
+        /// <summary>Institutions (all dioceses): the institution type filter is not a positive whole number.</summary>
+        public const string InstitutionTypeIdInvalid = "Institution Type Must Be A Positive Number.";
+
+        /// <summary>Institutions (all dioceses): the diocese filter is not a positive whole number.</summary>
+        public const string InstitutionDioceseIdInvalid = "Diocese Must Be A Positive Number.";
         /// <summary>Seminaries: the name is used by another active seminary (procedure result -1; the wording of the Diocese and Congregation portals).</summary>
         public const string SeminaryNameExists = "A Seminary With This Name Already Exists.";
 
@@ -1249,6 +1260,17 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Saving the organisation access rights (optionccom_ed) failed with an exception.</summary>
         public const string SaveOrganizationAccessRightsFailed = "Error while saving the organization access rights for user {UserId}";
 
+        /// <summary>Reading the institutions of every diocese failed with an exception.</summary>
+        public const string GetInstitutionsFailed = "Error while reading the institutions of every diocese for user {UserId}";
+
+        /// <summary>Reading one institution failed with an exception.</summary>
+        public const string GetInstitutionFailed = "Error while reading institution {Id}";
+
+        /// <summary>Reading the filter choices of the institution list failed with an exception.</summary>
+        public const string GetInstitutionOptionsFailed = "Error while reading the institution options for user {UserId}";
+
+        /// <summary>Reading the institution summary of the dashboard failed with an exception.</summary>
+        public const string GetInstitutionSummaryFailed = "Error while reading the institution summary for user {UserId}";
         /// <summary>Reading the seminary list (Seminary.usp_AcutisSeminary_Manage) failed with an exception.</summary>
         public const string GetSeminariesFailed = "Error while reading the seminaries for user {UserId}";
 

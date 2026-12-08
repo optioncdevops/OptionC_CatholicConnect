@@ -13,7 +13,7 @@ const orderRoute = (action: string) => apiPath('parish', 'StoreOrder', action)
 const orderSettingRoute = (action: string) => apiPath('parish', 'StoreOrderSetting', action)
 
 /**
- * The orders of the Virtual Store (Parish API, Phase C): `StoreShopController` (feature 124: the cart, placing an order, My Orders, My Receipts, My Returns; the member is the signed-in
+ * The orders of the Parish Store (Parish API, Phase C): `StoreShopController` (feature 124: the cart, placing an order, My Orders, My Receipts, My Returns; the member is the signed-in
  * user and is never sent), `StoreOrderController` (feature 123: the order queue and its steps, the completion at pickup) and `StoreOrderSettingController` (feature 118). Placing and
  * completing an order carry an idempotency key, so a retry cannot place or complete it twice.
  */
