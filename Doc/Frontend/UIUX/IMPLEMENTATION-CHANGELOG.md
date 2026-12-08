@@ -724,3 +724,61 @@ Files: `Source/Frontend/{parish-acutis,congregation}/src/app/components/ui/{acti
 Owner request: the Filter and Reset buttons sat higher than the From and To date fields. Their `FilterAction` now has `flush` (as on Announcements), so the buttons' edges match the date fields. This supersedes the note above that Pastor Transfer Report keeps its row. The filter and reset work as before.
 
 File: `Source/Frontend/diocese/src/modules/reports/reports/pages/PastorTransferReportPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Save first, Cancel last, in every page bar and dialog footer (all seven apps)
+
+Owner request: footers of dialogs and pages show Save (or the other actions) first and Cancel last, the same in every app. This withdraws the Cancel-first order of 2026-12-07 (entries above) and matches rule F-21 again.
+
+- `ui/actionOrder.tsx` `inActionOrder`: the dismiss button moves to the end; the other buttons keep the order the page writes them. `diocese`, `parish-acutis`, `congregation`, `parish`, `seminary` share one identical copy (id `btnCancel...` with the caption Cancel); `event`, `donor` share theirs (id contains `cancel` or caption Cancel). A button such as "Cancel Order" is an action of its own and keeps its place.
+- `event`, `donor` `form/Form.tsx`: the page bar's own `cancelFirst` is removed; it uses `inActionOrder`.
+- `donor`: Donor Import (Back / Next / Save, then Cancel) and the Share Event social tab (Facebook, Twitter, then Cancel) written by hand in the new order.
+- Comments in `ui/Modal.tsx` (`diocese`, `parish-acutis`, `congregation`, `donor`) and Donor Change Password updated.
+
+Handlers, ids, labels, loading and disabled states and validation are unchanged. Confirmation dialogs keep No on the left and Yes on the right. `npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Add Parish To The Vicariate dialog and Student Search panel (`diocese`; `DataTable` in all apps)
+
+- Shared `DataTable` takes an optional `fitDialog` prop (off by default): inside a dialog the rows scroll in a box that leaves room for the dialog's header and footer, so the dialog body does not scroll too. Add Parish To The Vicariate uses it and is `2xl` wide.
+- Student Search sits in one `PagePanel` with the title band, the search bar and the empty state or a secondary results table.
+
+`npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Date and time fields use the app's own picker (`diocese`, `parish`, `parish-acutis`, `congregation`, `seminary`, `donor`)
+
+Owner request: the Expires At field opened the browser's own calendar and clock, unlike the app's date and time pickers. `FormTextField` with `type="datetime-local"` now shows the shared `DateTimePicker` (the app's calendar with hour, minute and AM/PM lists, Clear and Today, shown as `MM/dd/yyyy hh:mm a`). The value the form keeps and sends is unchanged (`yyyy-MM-ddTHH:mm`, an empty string when cleared); `min` and `max` still limit the days, and the validators still check the times.
+
+Pages: Diocese Events, News, Newsletters, Circulars, Training sessions; Parish Events, News, Newsletters, Circulars, Activities, Meetings. File: `src/app/components/formControls/bound.tsx` in each app. `npm run check` passes in the six apps. Not browser-verified.
+
+## 2026-12-08: Checkbox rows line up with radio rows (`diocese`, `parish-acutis`, `congregation`, `donor`)
+
+Owner request: on the Parish Notification form the Parish Users checkboxes sat higher than the Send To radios beside them. A horizontal radio group sits centred in a row the height of a text field; a horizontal checkbox group now does the same (`CheckboxGroup.tsx`, identical in the four apps whose radio group has that row). Checking, values, labels, required marks and errors are unchanged. `parish`, `seminary`, `job-portal` and `institution` are not changed: their radio and checkbox rows are both plain and already line up. `npm run check` passes in the four apps. Not browser-verified.
+
+## 2026-12-08: Data Request form, Mandatory Submission in line with Due Date (`diocese`)
+
+Owner request: the Mandatory Submission checkbox sat on the label line above the Due Date field. It now uses `FormCheckbox fieldAligned` (as on File Library, Priest and Staff forms): an empty label row, then the checkbox centred in a row of the input height. Its value, default and saving are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/communication/data-requests/pages/DataRequestFormPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Bishop's Message, Message History inside the page panel (`diocese`)
+
+Owner request: Message History sat in its own card under the message form, and its time-zone note, date filters and table did not line up. The page is now one `PagePanel`, as other diocese pages with several blocks: the title band at the top, the message form (a secondary section) with Save and Cancel right under the editor, then Message History as a secondary card. In that card the note, the Updated From / Updated To filters (moved from the table's filter slot to a `FilterBar` above the table) and the table now start at the same edge. The view-only layout follows the same panel. Saving, the unsaved-changes guard, the conflict dialog, Use My Text, the history filters, paging, view, compare and restore are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/communication/bishop-message/pages/BishopMessagePage.tsx`, `partials/BishopMessageHistoryCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings, Time Zone card button and field width (`diocese`)
+
+Owner request: the Save Time Zone button stretched across the whole card under a full-width dropdown. The Diocese Time Zone dropdown now takes half the row, the same width as the two-per-row fields above it, and Save Time Zone is a normal-size button centred in the card's footer band, like the page's own Save bar. The warning, the saved-zone hint, who may save, when the button is enabled and what is saved are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/partials/TimeZoneCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings in one page panel (`diocese`)
+
+Owner request: align General Settings and make it easier to use, following the other pages changed today. The page is one `PagePanel` with the title band at the top:
+
+- the settings form (Prefix Settings and Google Calendar as sections of the panel) with Save and Cancel centred right under it;
+- Time Zone, then Diocese Logo and Digital Signature side by side, then Banner Images, each an inner card of the panel;
+- every card action is a normal-size button centred in that card's footer band: Save Time Zone, Upload Diocese Logo / Upload Digital Signature (once a file is chosen) and Upload N Images (once files are chosen and there is room). Before, the upload buttons sat under the drop zone at the width of their text, and Save Time Zone was a full-width bar.
+
+Saving the settings, the Id Format switch, the required prefixes, the time zone save, the uploads, the banner delete confirmation and the view-only mode are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/GeneralSettingPage.tsx`, `partials/{TimeZoneCard,DioceseImageCard,BannerImagesCard}.tsx`. `npm run check` passes in `diocese`. Not browser-verified.

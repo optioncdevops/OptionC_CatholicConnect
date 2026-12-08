@@ -57,7 +57,7 @@ export default function ChangePasswordPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
-      {/* The standard form page (owner request 2026-12-07, as Survey Settings and Edit Event): one section in the page panel and the Save bar as the panel's footer (centred, Cancel first, a rule above it). */}
+      {/* The standard form page (owner request 2026-12-07, as Survey Settings and Edit Event): one section in the page panel and the Save bar as the panel's footer (centred, Save first and Cancel last, a rule above it). */}
       <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtPasswordRequiredNote" />
         <FormSection id="sectionChangePassword" icon={<Icon as={KeyRound} />} title="Password" description={PASSWORD_HINT}>
