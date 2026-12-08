@@ -758,3 +758,27 @@ Owner request: on the Parish Notification form the Parish Users checkboxes sat h
 Owner request: the Mandatory Submission checkbox sat on the label line above the Due Date field. It now uses `FormCheckbox fieldAligned` (as on File Library, Priest and Staff forms): an empty label row, then the checkbox centred in a row of the input height. Its value, default and saving are unchanged.
 
 File: `Source/Frontend/diocese/src/modules/communication/data-requests/pages/DataRequestFormPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Bishop's Message, Message History inside the page panel (`diocese`)
+
+Owner request: Message History sat in its own card under the message form, and its time-zone note, date filters and table did not line up. The page is now one `PagePanel`, as other diocese pages with several blocks: the title band at the top, the message form (a secondary section) with Save and Cancel right under the editor, then Message History as a secondary card. In that card the note, the Updated From / Updated To filters (moved from the table's filter slot to a `FilterBar` above the table) and the table now start at the same edge. The view-only layout follows the same panel. Saving, the unsaved-changes guard, the conflict dialog, Use My Text, the history filters, paging, view, compare and restore are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/communication/bishop-message/pages/BishopMessagePage.tsx`, `partials/BishopMessageHistoryCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings, Time Zone card button and field width (`diocese`)
+
+Owner request: the Save Time Zone button stretched across the whole card under a full-width dropdown. The Diocese Time Zone dropdown now takes half the row, the same width as the two-per-row fields above it, and Save Time Zone is a normal-size button centred in the card's footer band, like the page's own Save bar. The warning, the saved-zone hint, who may save, when the button is enabled and what is saved are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/partials/TimeZoneCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings in one page panel (`diocese`)
+
+Owner request: align General Settings and make it easier to use, following the other pages changed today. The page is one `PagePanel` with the title band at the top:
+
+- the settings form (Prefix Settings and Google Calendar as sections of the panel) with Save and Cancel centred right under it;
+- Time Zone, then Diocese Logo and Digital Signature side by side, then Banner Images, each an inner card of the panel;
+- every card action is a normal-size button centred in that card's footer band: Save Time Zone, Upload Diocese Logo / Upload Digital Signature (once a file is chosen) and Upload N Images (once files are chosen and there is room). Before, the upload buttons sat under the drop zone at the width of their text, and Save Time Zone was a full-width bar.
+
+Saving the settings, the Id Format switch, the required prefixes, the time zone save, the uploads, the banner delete confirmation and the view-only mode are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/GeneralSettingPage.tsx`, `partials/{TimeZoneCard,DioceseImageCard,BannerImagesCard}.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
