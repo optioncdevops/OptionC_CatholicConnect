@@ -7,7 +7,7 @@ import type {
   StoreBulkStockInInput, StoreStockItemOptionsQuery, StoreStockMovementQuery, StoreStockPost,
 } from '../types/VirtualStore.types'
 
-/** Query keys of the Virtual Store module; a list key holds the whole query. */
+/** Query keys of the Parish Store module; a list key holds the whole query. */
 export const virtualStoreKeys = {
   all: ['virtual-store'] as const,
   catalogBanner: ['virtual-store', 'catalog-banner'] as const,
@@ -91,7 +91,7 @@ export const useStoreItem = (id: number | undefined) =>
 export const useStoreItemOptions = () =>
   useQuery({ queryKey: virtualStoreKeys.itemOptions, queryFn: () => virtualStoreService.itemOptions(), select: (result) => result.data })
 
-/** The figures of the Virtual Store dashboard tab (every change of the module refetches them). */
+/** The figures of the Parish Store dashboard tab (every change of the module refetches them). */
 export const useStoreOverview = () =>
   useQuery({ queryKey: virtualStoreKeys.overview, queryFn: () => virtualStoreService.overview(), select: (result) => result.data })
 

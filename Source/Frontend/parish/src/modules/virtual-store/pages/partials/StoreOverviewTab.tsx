@@ -30,7 +30,7 @@ export interface StoreOverviewTabProps {
 }
 
 /**
- * The Virtual Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
+ * The Parish Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
  * Availability (the donut with its legend), Items By Category (the bars) and the five Recently Modified Items (a click opens the item details) with a row menu (Edit, Publish or Unpublish).
  */
 export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory, onSelectTab }: StoreOverviewTabProps) {

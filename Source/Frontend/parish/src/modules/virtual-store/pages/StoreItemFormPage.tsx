@@ -20,7 +20,7 @@ import { StoreItemPhotoPicker } from './partials/StoreItemPhotoPicker'
 const PAGE_TITLE = 'Item Details'
 
 /**
- * Add (`/add-store-item`) and edit (`/edit-store-item`, the id in `location.state`) an item of the Virtual Store: the category, name, code, descriptions, quantity with its
+ * Add (`/add-store-item`) and edit (`/edit-store-item`, the id in `location.state`) an item of the Parish Store: the category, name, code, descriptions, quantity with its
  * unit and low stock level, the price when the store shows prices (Featured, New Until, Short Description and the office notes are not asked; an edit keeps the values the item has). An add can send photos with the
  * save, chosen with drag and drop and shown as thumbnails that can be previewed, reordered and removed, and opens the Item Details page of the new item; an edit keeps its photos and its History beneath the form. Save keeps the item as it is; Save And Publish also shows it to the members. A second person's change
  * made after the form was read is refused by the API (409) and shown in the form. An archived item is restored from the list before it can be changed.
