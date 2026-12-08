@@ -8,7 +8,7 @@ import { useParticipantSession } from '@modules/participant-session'
 import { notify } from '@app/components/feedback'
 import { usePublicEvent, usePublicRegistrationForm, usePublicTickets, useResolvePublicLink } from '../hooks/usePublicEvents'
 import type { CheckoutLine } from '../types/PublicEvent.types'
-import { linkTokenFromQuery, rememberLandingToken, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
+import { linkTokenFromQuery, isEntryOfPageLoad, isFirstOpenOfLink, rememberLandingToken, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
 import { EventDetailsCard } from './partials/EventDetailsCard'
 import { EventHeroBand } from './partials/EventHeroBand'
 import { EventSectionTabs } from './partials/EventSectionTabs'
@@ -27,6 +27,7 @@ export default function EventLandingPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const sessionToken = useParticipantSession((s) => s.token)
+  const signOutMember = useParticipantSession((s) => s.logout)
   //#endregion
 
   //#region States
@@ -48,6 +49,10 @@ export default function EventLandingPage() {
   //#endregion
 
   //#region Effects
+  // Opening the event by its link starts a clean visit: the participant who registered here before is signed out, so a new person can register. Coming back from the checkout (Cancel) and opening the event from Find Events (View Details) are not a new visit.
+  useEffect(() => {
+    if (token !== undefined && isFirstOpenOfLink(token) && isEntryOfPageLoad()) signOutMember()
+  }, [token, signOutMember])
   useEffect(() => {
     if (eventId !== undefined && token !== undefined) rememberLandingToken(eventId, token)
   }, [eventId, token])

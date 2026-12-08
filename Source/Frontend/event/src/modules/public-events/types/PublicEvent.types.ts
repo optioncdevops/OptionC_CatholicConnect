@@ -101,6 +101,8 @@ export interface PublicTicketPage {
   eventName: string
   currencyCode: string
   registrationOpen: boolean
+  /** The organization of the event holds a payment key: a paid ticket can be checked out only then (the API checks it again when booking). */
+  paymentReady: boolean
   tickets: PublicTicket[]
 }
 

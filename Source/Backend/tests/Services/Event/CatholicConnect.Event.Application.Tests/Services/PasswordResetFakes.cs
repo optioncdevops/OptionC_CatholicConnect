@@ -100,6 +100,15 @@ namespace CatholicConnect.Event.Application.Tests.Services
 namespace CatholicConnect.Event.Application.Tests.Services
 {
     /// <summary>
+    /// Hand-written fake of IRequestOrigin: answers the origin a test sets.
+    /// </summary>
+    public sealed class FakeRequestOrigin: IRequestOrigin
+    {
+        /// <summary>Gets or sets the origin of the request.</summary>
+        public string Origin { get; set; } = string.Empty;
+    }
+
+    /// <summary>
     /// Hand-written fake of IBackgroundMailOutbox: keeps the queued mails so a test can read them; never sends anything.
     /// </summary>
     public sealed class FakeBackgroundMailOutbox: IBackgroundMailOutbox

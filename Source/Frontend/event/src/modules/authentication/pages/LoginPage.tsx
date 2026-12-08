@@ -47,7 +47,8 @@ export default function LoginPage() {
     try {
       const result = await authService.login(email, password)
       login(result.data.token, result.data.user, result.data.roles, result.data.menu)
-      void navigate(from ?? '/', { replace: true })
+      // A member page (the checkout) is closed to staff, so an organizer who came from an event link lands on the Dashboard instead of looping back to the sign-in screen.
+      void navigate(isMemberPage(from) ? '/' : (from ?? '/'), { replace: true })
     } catch (staffError) {
       try {
         const answer = await accountService.signIn({ email, password })

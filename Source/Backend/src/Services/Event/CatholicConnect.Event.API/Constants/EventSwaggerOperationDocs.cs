@@ -774,17 +774,11 @@ namespace CatholicConnect.Event.API.Constants
             /// <summary>Description of UpdateAttendees.</summary>
             public const string UpdateAttendeesDescription = "Replaces the names and answers of the attendees of a booking of the signed-in participant.";
 
-            /// <summary>Summary of StartPayment.</summary>
-            public const string StartPaymentSummary = "Pay a booking";
+            /// <summary>Summary of PayBooking.</summary>
+            public const string PayBookingSummary = "Pay a booking";
 
-            /// <summary>Description of StartPayment.</summary>
-            public const string StartPaymentDescription = "Starts the online payment of a booking that waits for payment and answers the address of the payment provider's page (409 while no provider is set up).";
-
-            /// <summary>Summary of CompletePayment.</summary>
-            public const string CompletePaymentSummary = "Finish a payment";
-
-            /// <summary>Description of CompletePayment.</summary>
-            public const string CompletePaymentDescription = "Takes the result the payment provider sent back and confirms the booking only when the participant's own started payment was paid with the stored amount.";
+            /// <summary>Description of PayBooking.</summary>
+            public const string PayBookingDescription = "Charges the card of the participant for a booking that waits for payment and confirms the booking when the payment provider approves (409 when the card is declined or no card key is set up, 503 while the provider is not available). The card is never stored.";
 
             /// <summary>Summary of GetMyLiveStreams.</summary>
             public const string GetMyLiveStreamsSummary = "Get my live streams";

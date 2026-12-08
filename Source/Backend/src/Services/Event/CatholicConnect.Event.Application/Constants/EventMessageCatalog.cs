@@ -5,6 +5,8 @@ namespace CatholicConnect.Event.Application.Constants
     /// </summary>
     public static class EventErrorCodes
     {
+        /// <summary>The payment provider cannot be reached or answered an error: the request can be tried again later.</summary>
+        public const int ServiceUnavailable = 503;
     }
 
     /// <summary>
@@ -744,6 +746,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The attendees do not match the tickets of the booking.</summary>
         public const string AttendeesMismatch = "Enter one attendee for each ticket of the booking.";
 
+        /// <summary>A paid ticket was booked for an event whose organisation has no payment key in its payment settings.</summary>
+        public const string PaidTicketNotPayable = "Online payment is not set up for this event, so paid tickets cannot be booked.";
+
         /// <summary>The setting EventPortal:RequireVerifiedEmail is on and the e-mail address is not verified.</summary>
         public const string EmailNotVerified = "Please verify your email address before booking.";
 
@@ -771,17 +776,41 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The payment was received, but the booking was Cancelled or its event is Completed, so it is not confirmed.</summary>
         public const string PaymentBookingClosed = "Payment received, but this booking is no longer open. Please contact the organizer.";
 
-        /// <summary>Validation: the payment is missing or not a number above 0.</summary>
-        public const string PaymentIdInvalid = "Payment is not valid.";
+        /// <summary>The booking is paid with a card; the organisation takes no card payments online (no active payment key or cards not enabled).</summary>
+        public const string PaymentCardNotAccepted = "This organization does not accept card payments online. The booking stays pending payment.";
 
-        /// <summary>Validation: the provider reference is too long.</summary>
-        public const string PaymentReferenceTooLong = "Payment reference must be at most 100 characters.";
+        /// <summary>The payment provider declined the card.</summary>
+        public const string CardDeclined = "The card was declined. Check the card details or use another card.";
 
-        /// <summary>Validation: the provider result text is too long.</summary>
-        public const string PaymentDetailsTooLong = "Payment details must be at most 500 characters.";
+        /// <summary>The payment provider cannot be reached or answered an error.</summary>
+        public const string PaymentProviderUnavailable = "The payment provider is not available. Please try again later.";
 
-        /// <summary>Validation: the amount reported is below 0.</summary>
-        public const string PaymentAmountInvalid = "Amount paid is not valid.";
+        /// <summary>Validation: the first name on the card is missing.</summary>
+        public const string CardHolderFirstNameRequired = "First name on the card is required.";
+
+        /// <summary>Validation: the last name on the card is missing.</summary>
+        public const string CardHolderLastNameRequired = "Last name on the card is required.";
+
+        /// <summary>Validation: a name on the card is too long or holds a character that is not a letter, a space, an apostrophe or a hyphen.</summary>
+        public const string CardHolderNameInvalid = "Name on the card must be at most 32 letters.";
+
+        /// <summary>Validation: the card type is not Amex, Discover, MasterCard or Visa.</summary>
+        public const string CardTypeInvalid = "Select a valid card type.";
+
+        /// <summary>Validation: the card number is missing, not digits, of the wrong length or fails the check digit.</summary>
+        public const string CardNumberInvalid = "Enter a valid card number.";
+
+        /// <summary>Validation: the card number does not start like the card type.</summary>
+        public const string CardNumberTypeMismatch = "The card number does not match the card type.";
+
+        /// <summary>Validation: the expiry month or year is missing or out of range.</summary>
+        public const string CardExpiryInvalid = "Enter a valid expiry date.";
+
+        /// <summary>Validation: the card expired before this month.</summary>
+        public const string CardExpired = "The card has expired.";
+
+        /// <summary>Validation: the security code is not 3 or 4 digits.</summary>
+        public const string CardCvvInvalid = "Security code must be 3 or 4 digits.";
 
         /// <summary>Validation: e-mail missing.</summary>
         public const string ParticipantEmailRequired = "Email is required.";
@@ -1485,8 +1514,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The forgot-password flow failed with an exception.</summary>
         public const string ForgotPasswordFailed = "The Event forgot-password request failed.";
 
-        /// <summary>The reset URL setting is empty, so no link can be built.</summary>
-        public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not configured; no reset link was built.";
+        /// <summary>The request came from no site or from a site that is not on the Cors:AllowOrigin list, so no reset link was built.</summary>
+        public const string PasswordResetOriginRefused = "The forgot-password request came from no origin or from an origin that is not trusted (Cors:AllowOrigin); no reset link was built.";
 
         /// <summary>A queued mail was not sent (mail is off or not configured).</summary>
         public const string QueuedMailNotSent = "A queued mail was not sent: mail is off or the send was refused.";
@@ -1800,14 +1829,17 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A payment was asked for but no payment provider is set up.</summary>
         public const string PaymentNotConfigured = "Payment of booking {BookingId} asked for, but no payment provider is set up";
 
-        /// <summary>The payment provider refused the access token call.</summary>
-        public const string PaymentTokenRefused = "The payment provider refused the access token of payment {PaymentId} (HTTP {StatusCode})";
+        /// <summary>The organisation has no payment key stored (or it cannot be decrypted with the configured key).</summary>
+        public const string MattMoneyKeyMissing = "No payment key is stored for organization {OrganizationId}";
 
-        /// <summary>The call to the payment provider failed.</summary>
-        public const string PaymentTokenFailed = "The call to the payment provider for payment {PaymentId} failed";
+        /// <summary>The payment provider answered an HTTP error or could not be reached.</summary>
+        public const string MattMoneyCallFailed = "The call to {Path} of the payment provider for organization {OrganizationId} failed (HTTP {StatusCode})";
 
-        /// <summary>The payment provider gave no payment page for a started payment.</summary>
-        public const string PaymentPageNotOpened = "The payment provider gave no payment page for payment {PaymentId} of booking {BookingId}";
+        /// <summary>The payment provider refused a call (a decline or an invalid request).</summary>
+        public const string MattMoneyRefused = "The payment provider refused {Path} for organization {OrganizationId}: code {ProviderCode}, {ProviderMessage}";
+
+        /// <summary>The payment of a booking could not be charged because the payment provider is unavailable.</summary>
+        public const string PaymentProviderFailed = "The payment provider failed for payment {PaymentId} of booking {BookingId}";
 
         /// <summary>The orders list failed with an exception.</summary>
         public const string GetOrdersFailed = "Error while reading the orders of event {EventId} for user {UserId}";

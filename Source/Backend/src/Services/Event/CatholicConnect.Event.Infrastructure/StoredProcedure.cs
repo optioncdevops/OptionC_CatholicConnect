@@ -105,6 +105,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Online payment of a booking selected by @ActionId (1 start, 2 complete). Parameters: @ActionId, @ParticipantId, @BookingId, @PaymentId, @ProviderReference, @ResultCode, @ResultDetails, @Amount.</summary>
         public const string PaymentManage = "Event.usp_Payment_Manage";
 
+        /// <summary>The MattMoney keys of an organisation (shared with the Donor service), selected by @ActionId (1 read the decrypted keys). Parameters: @ActionId, @OrganizationId, @EncryptionKey.</summary>
+        public const string OrganizationPaymentManage = "dbo.usp_OrganizationPayment_Manage";
+
         /// <summary>Attendee operations selected by @ActionId (1 list with the event header, 2 by id with the form, 3 add, 4 update, 5 delete, 6 import, 7 check in, 8 undo check-in, 9 import template). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @TicketId, @FirstName, @LastName, @Email, @Code, @Answers, @Rows, @IsPaid, @CheckedIn, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string AttendeeManage = "Event.usp_Attendee_Manage";
 

@@ -275,6 +275,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the outcome answered by AddBookingAsync and UpdateAttendeesAsync.</summary>
         public TicketingSaveResult Outcome { get; set; } = new() { Result = 11 };
 
+        /// <summary>Gets or sets a value indicating whether HasUnpayableTicketAsync answers that a paid ticket cannot be paid online.</summary>
+        public bool Unpayable { get; set; }
+
         /// <summary>Gets or sets the row answered by StartPaymentAsync.</summary>
         public PaymentStartResult PaymentStart { get; set; } = new() { Result = 5, Amount = 75, OrgId = 3, BookingCode = "BK0123456789" };
 
@@ -333,6 +336,16 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedId = eventId;
             ReceivedArgument = input;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the call and returns the configured answer.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<bool> HasUnpayableTicketAsync(int eventId, BookingDTO input)
+        {
+            CallNames.Add(nameof(HasUnpayableTicketAsync));
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Unpayable);
         }
 
         /// <summary>Records the booking and returns the configured start row.</summary>

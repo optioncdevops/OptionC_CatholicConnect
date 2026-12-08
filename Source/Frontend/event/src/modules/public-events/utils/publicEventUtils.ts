@@ -104,6 +104,19 @@ export const sectionTabs = (event: PublicEventDetail): TabItem<EventSection>[] =
 ]
 
 
+/** The links opened since this page was loaded: a full load (the link typed, pasted or clicked) starts empty, a move inside the app (Cancel on the checkout) keeps it. */
+const openedLinks = new Set<string>()
+
+/** True the first time a link is opened since the page was loaded, so a visit by the link starts clean and the way back from the checkout does not. */
+export const isFirstOpenOfLink = (token: string): boolean => {
+  if (openedLinks.has(token)) return false
+  openedLinks.add(token)
+  return true
+}
+
+/** True when the page now shown is the first entry of this browser tab (the link was typed, pasted or clicked), not one reached by a click inside the app such as View Details of Find Events. */
+export const isEntryOfPageLoad = (): boolean => ((window.history.state as { idx?: number } | null)?.idx ?? 0) === 0
+
 const LANDING_TOKEN_KEY = 'public-event-link'
 
 /** Remembers the encrypted token of the event being registered for, so Cancel on the checkout can return to its landing page (the page itself never knows the token again). */

@@ -4046,11 +4046,8 @@ namespace CatholicConnect.Unified
             /// <summary>Replaces the names and answers of the attendees of a booking (ParticipantBookingController).</summary>
             public const string UpdateAttendees = nameof(UpdateAttendees);
 
-            /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
-            public const string StartPayment = nameof(StartPayment);
-
-            /// <summary>Takes the result the payment provider sent back (ParticipantBookingController).</summary>
-            public const string CompletePayment = nameof(CompletePayment);
+            /// <summary>Pays a booking that waits for payment with a card (ParticipantBookingController).</summary>
+            public const string PayBooking = nameof(PayBooking);
 
             /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
             public const string GetNotifications = nameof(GetNotifications);

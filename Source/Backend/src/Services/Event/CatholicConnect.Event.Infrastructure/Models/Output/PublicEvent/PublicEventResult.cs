@@ -258,6 +258,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.PublicEvent
         public bool RegistrationOpen { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the organisation of the event can take online payments (its payment settings hold a key); a paid ticket can be checked out only then.
+        /// </summary>
+        public bool PaymentReady { get; set; }
+
+        /// <summary>
         /// Gets or sets the tickets with their offers.
         /// </summary>
         public List<PublicTicketResult> Tickets { get; set; } = [];

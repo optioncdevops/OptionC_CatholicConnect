@@ -149,7 +149,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
         /// Validation Details: BookingDTOValidator ran before the action; the request must carry a participant.
         /// Business Logic: The participant of the token must still exist: the profile is read first and a token of a deleted or inactive account answers
         /// UnAuthorized with nothing booked (the order would otherwise fail on the foreign key to the participant). When EventPortal:RequireVerifiedEmail is on, an
-        /// unverified participant answers Forbidden "Please verify your email address before booking."; the procedure checks the sale rules, prices and numbers the order; the saved booking is read back and its mail (EventMailContents.BookingBody,
+        /// unverified participant answers Forbidden "Please verify your email address before booking."; a paid ticket of an event whose organisation has no active payment key (dbo.OrganizationPayment) answers Conflict "Online payment is not set up for this event, so paid tickets cannot be booked." with nothing booked; the procedure checks the sale rules, prices and numbers the order; the saved booking is read back and its mail (EventMailContents.BookingBody,
         /// values HTML-encoded) is handed to the mail service, a mail not sent is logged. The codes of the procedure map to: 0 NotFound; -6 Conflict (Completed);
         /// -15 Conflict (registration closed); -17 Conflict (sold out); -14, -16, -18, -19, -20 UnprocessableEntity with their messages.
         /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync(), IBookingRepository.AddBookingAsync() and GetMyBookingAsync().
@@ -175,6 +175,11 @@ namespace CatholicConnect.Event.Application.Services.Booking
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = EventMessages.EmailNotVerified;
+                }
+                else if (await repository.HasUnpayableTicketAsync(eventId, input))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = EventMessages.PaidTicketNotPayable;
                 }
                 else
                 {
@@ -224,27 +229,36 @@ namespace CatholicConnect.Event.Application.Services.Booking
         }
 
         /// <summary>
-        /// Starts the payment of a booking of the participant that waits for payment.
+        /// Charges the card the participant typed for a booking that waits for payment and confirms the booking when the provider approves.
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
-        /// Request Flow: ParticipantBookingController.StartPayment() -> BookingService.StartPaymentAsync() -> IBookingRepository.GetMyBookingAsync(), IPaymentGateway.
-        /// Validation Details: The request must carry a participant.
-        /// Business Logic: Without a provider (IPaymentGateway.IsConfigured false) the request is logged and answers Conflict "Online Payment Is Not Available Yet. The
-        /// Booking Stays Pending Payment." with nothing written; otherwise the procedure writes a Started payment of the stored total (0 NotFound for a booking of another
-        /// participant; -6 Conflict, the event is Completed; -21 Conflict "This booking does not wait for payment.") and the provider's payment page address is returned;
-        /// when the provider gives no address the request answers the same Conflict as without a provider. The booking is never confirmed here (legacy defect C2).
-        /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync().
-        /// Response Details: Success with the payment page address; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Request Flow: ParticipantBookingController.PayBooking() -> BookingService.PayBookingAsync() -> IBookingRepository.StartPaymentAsync(), IPaymentGateway.ChargeCardAsync(),
+        /// IBookingRepository.CompletePaymentAsync(), GetMyBookingAsync().
+        /// Validation Details: CardPaymentDTOValidator ran before the action; the request must carry a participant who still exists (the profile is read first, a deleted or inactive
+        /// account answers UnAuthorized).
+        /// Business Logic: Without a provider (IPaymentGateway.IsConfigured false) the request is logged and answers Conflict "Online payment is not available yet. The booking
+        /// stays pending payment." with nothing written. Otherwise the procedure writes a Started payment of the stored total (0 NotFound for a booking of another participant; -6
+        /// Conflict, the event is Completed; -21 Conflict "This booking does not wait for payment."), the gateway charges the card with that amount and the payer's e-mail, and the
+        /// server completes the payment from the provider's answer: Approved passes result code 0 and the provider's reference (the procedure confirms the booking and checks the
+        /// stored amount), every other outcome passes a non-zero code so the payment is closed as failed and the booking stays Pending Payment (Declined and NotAccepted answer
+        /// Conflict with their own message, Unavailable answers ServiceUnavailable). A provider that cannot be reached (HttpRequestException, TaskCanceledException) is logged
+        /// without its text and answered as Unavailable after the payment is closed. The card and the provider's text are never logged or returned.
+        /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync(), CompletePaymentAsync() and GetMyBookingAsync().
+        /// Response Details: Success with the refreshed BookingDetailResult and "Payment received. Your booking is confirmed."; UnAuthorized; NotFound; Conflict;
+        /// ServiceUnavailable; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
+        /// <param name="input">The card.</param>
         /// <returns>ResultArgs with the outcome.</returns>
-        public async Task<ResultArgs> StartPaymentAsync(int id)
+        public async Task<ResultArgs> PayBookingAsync(int id, CardPaymentDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0)
+                var profile = userContext.UserId > 0 ? await participantRepository.GetProfileAsync() : null;
+                if (userContext.UserId <= 0 || profile is null)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -258,20 +272,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
                 else
                 {
                     var start = await repository.StartPaymentAsync(id);
-                    string? paymentUrl = start.Result > 0 ? await paymentGateway.CreatePaymentUrlAsync(start) : null;
-                    if (start.Result > 0 && paymentUrl is not null)
-                    {
-                        result.StatusCode = ErrorCodes.Success;
-                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-                        result.ResultData = paymentUrl;
-                    }
-                    else if (start.Result > 0)
-                    {
-                        AppLogger.LogWarning(logger, null, EventLogMessages.PaymentPageNotOpened, start.Result, id);
-                        result.StatusCode = ErrorCodes.Conflict;
-                        result.StatusMessage = EventMessages.PaymentNotAvailable;
-                    }
-                    else
+                    if (start.Result <= 0)
                     {
                         (result.StatusCode, result.StatusMessage) = (PaymentStartStatus)start.Result switch
                         {
@@ -281,65 +282,37 @@ namespace CatholicConnect.Event.Application.Services.Booking
                             _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                         };
                     }
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, EventLogMessages.BookingFailed, nameof(StartPaymentAsync), id, 0, userContext.UserId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Takes the result the payment provider sent back and confirms the booking when it was paid.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The payment return page of the portal.
-        /// Request Flow: ParticipantBookingController.CompletePayment() -> BookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync().
-        /// Validation Details: PaymentReturnDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: The procedure confirms the booking only for the participant's own started payment with result 0 and the stored amount (1 Success "Payment Received.
-        /// Your booking is confirmed."; 2 Success, already paid; 0 NotFound; -22 Conflict "Payment was not completed. The booking still waits for payment."; -23 Conflict, the
-        /// payment was already closed; -24 Conflict, the amount is not the stored one). A repeated return changes nothing. The booking identifier is the result data of every
-        /// answer that found the payment.
-        /// Repository Interaction: Calls IBookingRepository.CompletePaymentAsync().
-        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="input">What the provider sent back.</param>
-        /// <returns>ResultArgs with the outcome.</returns>
-        public async Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input)
-        {
-            ArgumentNullException.ThrowIfNull(input);
-            var result = new ResultArgs();
-            try
-            {
-                if (userContext.UserId <= 0)
-                {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else
-                {
-                    var completed = await repository.CompletePaymentAsync(input);
-                    (result.StatusCode, result.StatusMessage) = (PaymentCompleteStatus)completed.Result switch
+                    else
                     {
-                        PaymentCompleteStatus.Paid => (ErrorCodes.Success, EventMessages.PaymentConfirmed),
-                        PaymentCompleteStatus.AlreadyPaid => (ErrorCodes.Success, EventMessages.PaymentConfirmed),
-                        PaymentCompleteStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        PaymentCompleteStatus.Failed => (ErrorCodes.Conflict, EventMessages.PaymentFailed),
-                        PaymentCompleteStatus.AlreadyClosed => (ErrorCodes.Conflict, EventMessages.PaymentClosed),
-                        PaymentCompleteStatus.AmountMismatch => (ErrorCodes.Conflict, EventMessages.PaymentAmountMismatch),
-                        PaymentCompleteStatus.BookingClosed => (ErrorCodes.Conflict, EventMessages.PaymentBookingClosed),
-                        _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
-                    };
-                    result.ResultData = completed.BookingId > 0 ? completed.BookingId : null;
+                        var charge = new CardChargeDTO { Card = input, PaymentId = start.Result, Amount = start.Amount, OrganizationId = start.OrgId, Email = profile.Email };
+                        CardChargeResult charged;
+                        try
+                        {
+                            charged = await paymentGateway.ChargeCardAsync(charge);
+                        }
+                        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                        {
+                            AppLogger.LogError(logger, null, EventLogMessages.PaymentProviderFailed, start.Result, id);
+                            charged = new CardChargeResult { Status = CardChargeStatus.Unavailable };
+                        }
+
+                        var completed = await repository.CompletePaymentAsync(new PaymentReturnDTO { PaymentId = start.Result, ProviderReference = charged.ProviderReference, ResultCode = charged.Status == CardChargeStatus.Approved ? PaymentLimits.ResultCodeApproved : (int)charged.Status, ResultDetails = charged.Details, Amount = start.Amount });
+                        bool paid = completed.Result is (int)PaymentCompleteStatus.Paid or (int)PaymentCompleteStatus.AlreadyPaid;
+                        (result.StatusCode, result.StatusMessage) = paid ? (ErrorCodes.Success, EventMessages.PaymentConfirmed) : charged.Status switch
+                        {
+                            CardChargeStatus.NotAccepted => (ErrorCodes.Conflict, EventMessages.PaymentCardNotAccepted),
+                            CardChargeStatus.Unavailable => (EventErrorCodes.ServiceUnavailable, EventMessages.PaymentProviderUnavailable),
+                            CardChargeStatus.Declined => (ErrorCodes.Conflict, EventMessages.CardDeclined),
+                            CardChargeStatus.Approved => (ErrorCodes.Conflict, EventMessages.PaymentFailed),
+                            _ => (ErrorCodes.Conflict, EventMessages.PaymentFailed)
+                        };
+                        result.ResultData = paid ? await repository.GetMyBookingAsync(completed.BookingId) : null;
+                    }
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, EventLogMessages.BookingFailed, nameof(CompletePaymentAsync), 0, 0, userContext.UserId);
+                AppLogger.LogError(logger, ex, EventLogMessages.BookingFailed, nameof(PayBookingAsync), id, 0, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

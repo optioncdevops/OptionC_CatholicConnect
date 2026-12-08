@@ -107,13 +107,26 @@ namespace CatholicConnect.Event.Application.Tests.Services.Booking
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(EventMessages.BookingPendingPayment, result.StatusMessage);
             Assert.Same(_repository.Booking, result.ResultData);
-            Assert.Equal([nameof(IBookingRepository.AddBookingAsync), nameof(IBookingRepository.GetMyBookingAsync)], _repository.CallNames);
+            Assert.Equal([nameof(IBookingRepository.HasUnpayableTicketAsync), nameof(IBookingRepository.AddBookingAsync), nameof(IBookingRepository.GetMyBookingAsync)], _repository.CallNames);
             Assert.Equal(11, _repository.ReceivedId);
             Assert.Equal(["ann@x.org"], _mail.Asked);
             Assert.Contains("Feast &lt;i&gt;", _mail.LastBody, StringComparison.Ordinal);
             Assert.Contains("75.00", _mail.LastBody, StringComparison.Ordinal);
             Assert.Contains(EventMailContents.BookingStatusPending, _mail.LastBody, StringComparison.Ordinal);
             Assert.Equal([nameof(IParticipantRepository.GetProfileAsync)], _participants.CallNames);
+        }
+
+        [Fact]
+        public async Task SaveBookingAsync_PaidTicketAndOrganisationHasNoPaymentKey_ReturnsConflictAndBooksNothing()
+        {
+            _repository.Unpayable = true;
+
+            var result = await Service().SaveBookingAsync(5, Booking());
+
+            Assert.Equal((ErrorCodes.Conflict, EventMessages.PaidTicketNotPayable), (result.StatusCode, result.StatusMessage));
+            Assert.Null(result.ResultData);
+            Assert.Equal([nameof(IBookingRepository.HasUnpayableTicketAsync)], _repository.CallNames);
+            Assert.Empty(_mail.Asked);
         }
 
         [Fact]
