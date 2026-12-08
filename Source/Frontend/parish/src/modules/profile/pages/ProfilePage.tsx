@@ -119,7 +119,7 @@ export default function ProfilePage() {
           id="dlgRemovePhoto"
           open={confirmRemove}
           title="Remove Photo"
-          message="Your Photo Will Be Removed. This Cannot Be Undone."
+          message="Are you sure to remove your Photo? This cannot be undone."
           confirmLabel="Remove"
           tone="danger"
           loading={remove.isPending}

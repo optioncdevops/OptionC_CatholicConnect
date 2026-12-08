@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteComment, usePost, useReact } from '../hooks/usePosts'
 import type { PostComment, PostKind } from '../types/Post.types'
@@ -84,37 +84,39 @@ function PostView({ kind, id }: { kind: PostKind; id: number }) {
         description={`${data.categoryName}, ${formatDate(data.postDate)}, by ${data.authorName ?? '-'}${data.isActive ? '' : ' (Inactive)'}`}
         actions={<Button id="btnBackToPosts" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>}
       />
-      <Show when={data.hasImage}>
-        <PostImage kind={kind} postId={data.id} name={data.imageOriginalName ?? data.title} />
-      </Show>
-      <PrimaryCard title={config.single}>
-        <Stack gap={3}>
-          <RichTextView id="txtPostContent" value={data.content} />
-          <Show when={data.tags.length > 0}>
-            <Text id="txtPostTags" tone="muted">{`Tags: ${data.tags.map((tag) => tag.name).join(', ')}`}</Text>
-          </Show>
-          <Show when={data.mediaLink}>
-            <Button id="btnOpenMediaLink" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { window.open(data.mediaLink ?? '', '_blank', 'noopener,noreferrer') }}>Open Media Link</Button>
-          </Show>
-          <Row gap={2}>
-            <Button id="btnLikePost" variant={data.myReaction === 1 ? 'primary' : 'outline'} startIcon={<Icon as={ThumbsUp} />} loading={react.isPending} onClick={() => { choose(true) }}>{`Like (${String(data.likeCount)})`}</Button>
-            <Button id="btnDislikePost" variant={data.myReaction === 0 ? 'primary' : 'outline'} startIcon={<Icon as={ThumbsDown} />} loading={react.isPending} onClick={() => { choose(false) }}>{`Dislike (${String(data.dislikeCount)})`}</Button>
-          </Row>
-        </Stack>
-      </PrimaryCard>
-      <PrimaryCard title="Comments">
-        <DataTable level="secondary"
-          id="tblPostComments"
-          columns={columns}
-          data={data.comments}
-          getRowId={(row) => String(row.id)}
-          searchable={false}
-          columnMenu={false}
-          emptyTitle="No Comments Yet"
-          emptyDescription="Be the first to comment."
-          toolbarActions={<Button id="btnAddComment" startIcon={<Icon as={MessageSquarePlus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Comment</Button>}
-        />
-      </PrimaryCard>
+      <PagePanel>
+        <Show when={data.hasImage}>
+          <PostImage kind={kind} postId={data.id} name={data.imageOriginalName ?? data.title} />
+        </Show>
+        <SecondaryCard title={config.single}>
+          <Stack gap={3}>
+            <RichTextView id="txtPostContent" value={data.content} />
+            <Show when={data.tags.length > 0}>
+              <Text id="txtPostTags" tone="muted">{`Tags: ${data.tags.map((tag) => tag.name).join(', ')}`}</Text>
+            </Show>
+            <Show when={data.mediaLink}>
+              <Button id="btnOpenMediaLink" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { window.open(data.mediaLink ?? '', '_blank', 'noopener,noreferrer') }}>Open Media Link</Button>
+            </Show>
+            <Row gap={2}>
+              <Button id="btnLikePost" variant={data.myReaction === 1 ? 'primary' : 'outline'} startIcon={<Icon as={ThumbsUp} />} loading={react.isPending} onClick={() => { choose(true) }}>{`Like (${String(data.likeCount)})`}</Button>
+              <Button id="btnDislikePost" variant={data.myReaction === 0 ? 'primary' : 'outline'} startIcon={<Icon as={ThumbsDown} />} loading={react.isPending} onClick={() => { choose(false) }}>{`Dislike (${String(data.dislikeCount)})`}</Button>
+            </Row>
+          </Stack>
+        </SecondaryCard>
+        <SecondaryCard title="Comments">
+          <DataTable level="tertiary"
+            id="tblPostComments"
+            columns={columns}
+            data={data.comments}
+            getRowId={(row) => String(row.id)}
+            searchable={false}
+            columnMenu={false}
+            emptyTitle="No Comments Yet"
+            emptyDescription="Be the first to comment."
+            toolbarActions={<Button id="btnAddComment" startIcon={<Icon as={MessageSquarePlus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Comment</Button>}
+          />
+        </SecondaryCard>
+      </PagePanel>
       <Show when={dialogOpen}>
         <CommentDialog kind={kind} postId={data.id} comment={editing} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditing(undefined) }} />
       </Show>
@@ -122,7 +124,7 @@ function PostView({ kind, id }: { kind: PostKind; id: number }) {
         id="dlgDeleteComment"
         open={toDelete !== null}
         title="Delete Comment"
-        message="The Comment Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Comment? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={removeComment.isPending}

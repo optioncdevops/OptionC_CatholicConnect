@@ -782,3 +782,34 @@ Owner request: align General Settings and make it easier to use, following the o
 Saving the settings, the Id Format switch, the required prefixes, the time zone save, the uploads, the banner delete confirmation and the view-only mode are unchanged.
 
 Files: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/GeneralSettingPage.tsx`, `partials/{TimeZoneCard,DioceseImageCard,BannerImagesCard}.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Parish brought to the Diocese / Parish-Acutis / Congregation look (`parish`)
+
+Owner brief: full UI/UX standardization of the Parish app against EventGive, Donor, Parish-Acutis, Congregation and Diocese. Full report with the page coverage table: `PARISH-UIUX-REPORT.md`.
+
+| Area | Change |
+|---|---|
+| Shared code | 29 files of `parish/src/app` (table, pagination, row actions, form controls, date picker, layout, title band, page panel, cards, alerts, buttons, dialogs, compact modal `modalLayout.ts`, tooltip, unsaved-changes guard, date formats) copied from `diocese`, the standard of its family; every Parish-only line was checked first and was an older version |
+| Confirmation dialogs | All 84: a sentence-case question "Are you sure to <verb> this <Record>?" keeping the old consequences, the record in `recordName`, no person names, tone by action; titles, labels and handlers unchanged |
+| Page panels | News, Newsletter and Post view and Mass Schedule Manage in one `PagePanel` with secondary cards (the duplicate Places wrapper removed) |
+| Footer order | Save, Cancel kept (owner decision; the brief's Cancel, Save not applied) |
+
+`npm run check` passes in `parish`. Not browser-verified (no Parish test sign-in). Nothing committed.
+
+## 2026-12-08: Parish dashboard KPI cards in the Event / Donor look (`parish`)
+
+Owner request: the Parish dashboard KPI boxes follow the other apps in style, design and height. The Parish cards were the tall Diocese version (a 2.4 rem figure, a 44 px icon tile, neutral colour, a text View All). They now use the compact card of Event and Donor: smaller padding, a 1.75 rem figure, a 36 px icon tile, a soft tone per card (Mission Parishes primary, Families warning, Members info, Councils success, Associations warning, Communities success, Institutions info; only tones of the theme, which has no secondary scale, each with its dark-theme counterpart) and View All as a small outline button. The figures, which cards a role sees, their links and their order are unchanged.
+
+Files: `Source/Frontend/parish/src/app/components/workspace/{KpiCard,CardLink}.tsx` (copied from `donor` / `event`), `src/modules/dashboard/{types/Dashboard.types.ts,utils/dashboardUtils.ts,pages/DashboardPage.tsx}`. `npm run check` passes in `parish`. Not browser-verified (no Parish test sign-in). The same day `diocese` took the same two files (byte-identical again) and toned its four KPI cards (Parishes primary, Pastors info, Vicariates warning, Institutes success; View All outline, Add `xs`, `DashboardKpis.tsx`); `npm run check` passes in `diocese`.
+
+## 2026-12-08: Overview counts in the dashboard KPI card (`parish`)
+
+Owner request: the large count boxes of Parish 360 View look like the dashboard KPI boxes, and every page with such boxes follows. Three pages used the large `FigureTile`: Parish 360 View (Families, Members, Cluster), Diocese (Parishes, Mission Parishes, Vicariates) and Vicariate (Parishes, Mission Parishes). Each count is now a `KpiCard`, the same card as the dashboard:
+- the soft tone and thin border (primary, info, warning);
+- the compact figure and icon tile;
+- its old hint line ("Households of this parish") on the left of the bottom row;
+- on Parish 360, where the role may open the list, View All as an outline button on the right.
+
+The counts, the links and their ids, and the rights that show View All are unchanged. `FigureTile` is no longer used by any page.
+
+Files: `Source/Frontend/parish/src/modules/parish-360/pages/Parish360Page.tsx`, `parish/church-profile/pages/{DiocesePage,VicariatePage}.tsx`. `npm run check` passes in `parish`. Not browser-verified.

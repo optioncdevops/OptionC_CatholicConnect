@@ -72,7 +72,8 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         id="dlgDeleteTemplate"
         open={toDelete !== null}
         title="Delete Template"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. Where It Is Chosen, The Default Template Is Printed Again. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Template? Where it is chosen, the default template is printed again. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

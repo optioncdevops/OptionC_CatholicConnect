@@ -92,8 +92,10 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         id="dlgReopenInstitution"
         open={reopening}
         title="Reopen Institution"
-        message={`Reopen ${data.name}?`}
+        message="Are you sure to reopen this Institution?"
+        recordName={data.name}
         confirmLabel="Reopen"
+        tone="success"
         loading={reopen.isPending}
         onConfirm={handleConfirmReopen}
         onCancel={() => { setReopening(false) }}

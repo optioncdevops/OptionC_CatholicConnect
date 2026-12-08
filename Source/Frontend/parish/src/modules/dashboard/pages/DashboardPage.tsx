@@ -55,8 +55,9 @@ export default function DashboardPage() {
               label={figure.label}
               value={formatCount(figure.total)}
               zero={figure.total === 0}
+              tone={figure.tone}
               icon={<Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="lg" />}
-              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
+              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow outline description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
             />
           </CardCell>
         ))}

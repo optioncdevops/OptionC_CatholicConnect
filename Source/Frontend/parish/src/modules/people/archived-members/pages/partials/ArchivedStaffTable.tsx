@@ -86,8 +86,9 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
         id="dlgRestoreStaff"
         open={toRestore !== null}
         title="Restore Staff"
-        message={toRestore ? `${joinFilled([toRestore.firstName, toRestore.lastName], ' ')} Will Be Restored To The Staff Screen With The Account Active.` : ''}
+        message="Are you sure to restore this Staff Member to the Staff screen? Their account is made active."
         confirmLabel="Restore"
+        tone="success"
         loading={restore.isPending}
         onConfirm={confirmRestore}
         onCancel={() => { setToRestore(null) }}

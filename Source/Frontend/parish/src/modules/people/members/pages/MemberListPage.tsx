@@ -115,8 +115,9 @@ export default function MemberListPage() {
         id="dlgArchiveMember"
         open={toArchive !== null}
         title="Archive Member"
-        message={toArchive ? `${toArchive.fullName} Will Be Archived And Lose Sign-In Access.` : ''}
+        message="Are you sure to archive this Member? They lose sign-in access."
         confirmLabel="Archive"
+        tone="warning"
         loading={archive.isPending}
         onConfirm={confirmArchive}
         onCancel={() => { setToArchive(null) }}
@@ -125,7 +126,7 @@ export default function MemberListPage() {
         id="dlgDeleteMember"
         open={toDelete !== null}
         title="Delete Member"
-        message={toDelete ? `${toDelete.fullName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Member? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

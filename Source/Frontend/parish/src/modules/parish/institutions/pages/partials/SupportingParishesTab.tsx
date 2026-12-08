@@ -96,7 +96,8 @@ export function SupportingParishesTab({ institutionId, pageTitle, canWrite }: Su
         id="dlgDeleteSupportingParish"
         open={toDelete !== null}
         title="Delete Supporting Parish"
-        message={`Delete ${toDelete?.parishName ?? 'This Parish'} From The Supporting Parishes? This Cannot Be Undone.`}
+        message="Are you sure to delete this Supporting Parish? This cannot be undone."
+        recordName={toDelete?.parishName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

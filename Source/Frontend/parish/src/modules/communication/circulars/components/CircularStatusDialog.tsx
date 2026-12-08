@@ -47,7 +47,8 @@ export function CircularStatusDialog({ target, pageTitle, onClose }: CircularSta
       id={republish ? 'dlgRepublishCircular' : 'dlgWithdrawCircular'}
       open={target !== null}
       title={republish ? 'Republish Circular' : 'Withdraw Circular'}
-      message={target ? `${target.title} Will Be ${republish ? 'Published Again' : 'Withdrawn'}.` : ''}
+      message={republish ? 'Are you sure to publish this Circular again?' : 'Are you sure to withdraw this Circular?'}
+      recordName={target?.title}
       confirmLabel={republish ? 'Republish' : 'Withdraw'}
       confirmIcon={<Icon as={republish ? RotateCcw : Ban} />}
       tone={republish ? 'primary' : 'warning'}

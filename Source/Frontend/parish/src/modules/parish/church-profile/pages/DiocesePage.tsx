@@ -1,8 +1,8 @@
 import { Church, History, House, Landmark, Map, MapPin } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Icon, PageSpinner, RichTextView, TertiaryCard } from '@app/components/ui'
-import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
+import { KpiCard, Section, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDiocese } from '../hooks/useChurchProfile'
 import { dioceseAddressLine } from '../utils/churchProfileUtils'
@@ -12,7 +12,7 @@ const PAGE_TITLE = 'Diocese'
 /**
  * Diocese (legacy `diocese-details`, read only): the diocese the parish belongs to, with the bishop, the contact details, the history and the
  * counts of parishes, mission parishes and vicariates. The legacy member, council and group counters were wrong and come back with their phases.
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as `FigureTile`s.
+ * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s (soft icon tile, bold title, description line), the three counts as dashboard `KpiCard`s (soft tone, the line under the bottom hairline).
  */
 export default function DiocesePage() {
   //#region Hooks
@@ -31,9 +31,9 @@ export default function DiocesePage() {
       <SectionPanel>
         <Section id="secDioceseGlance" title="Diocese At A Glance" description="The parishes and vicariates of the diocese" icon={<Icon as={Landmark} size="lg" />}>
           <Grid cols={3}>
-            <FigureTile label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} hint="Parishes in the diocese" icon={<Icon as={Church} size="md" />} />
-            <FigureTile label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" hint="Missions served by parishes" icon={<Icon as={House} size="md" />} />
-            <FigureTile label="Vicariates" value={String(data.vicariateCount)} zero={data.vicariateCount === 0} tone="gold" hint="Groups of neighbouring parishes" icon={<Icon as={Map} size="md" />} />
+            <KpiCard label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} tone="primary" icon={<Icon as={Church} size="lg" />} actions={<Text tone="muted" size="sm">Parishes in the diocese</Text>} />
+            <KpiCard label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" icon={<Icon as={House} size="lg" />} actions={<Text tone="muted" size="sm">Missions served by parishes</Text>} />
+            <KpiCard label="Vicariates" value={String(data.vicariateCount)} zero={data.vicariateCount === 0} tone="warning" icon={<Icon as={Map} size="lg" />} actions={<Text tone="muted" size="sm">Groups of neighbouring parishes</Text>} />
           </Grid>
         </Section>
 

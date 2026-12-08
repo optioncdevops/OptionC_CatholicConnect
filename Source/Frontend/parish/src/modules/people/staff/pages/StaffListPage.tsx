@@ -119,8 +119,9 @@ export default function StaffListPage() {
         id="dlgArchiveStaff"
         open={toArchive !== null}
         title="Archive Staff"
-        message={toArchive ? `${joinFilled([toArchive.firstName, toArchive.lastName], ' ')} Will Be Archived And Lose Sign-In Access.` : ''}
+        message="Are you sure to archive this Staff Member? They lose sign-in access."
         confirmLabel="Archive"
+        tone="warning"
         loading={archive.isPending}
         onConfirm={confirmArchive}
         onCancel={() => { setToArchive(null) }}
@@ -129,7 +130,7 @@ export default function StaffListPage() {
         id="dlgDeleteStaff"
         open={toDelete !== null}
         title="Delete Staff"
-        message={toDelete ? `${joinFilled([toDelete.firstName, toDelete.lastName], ' ')} Will Be Deleted With The Sign-In Account. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Staff Member? Their sign-in account is deleted too. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

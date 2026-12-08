@@ -166,7 +166,8 @@ export default function CircularListPage() {
         id="dlgDeleteCircular"
         open={toDelete !== null}
         title="Delete Circular"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Circular? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
