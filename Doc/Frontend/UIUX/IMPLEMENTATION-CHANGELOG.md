@@ -748,3 +748,13 @@ Handlers, ids, labels, loading and disabled states and validation are unchanged.
 Owner request: the Expires At field opened the browser's own calendar and clock, unlike the app's date and time pickers. `FormTextField` with `type="datetime-local"` now shows the shared `DateTimePicker` (the app's calendar with hour, minute and AM/PM lists, Clear and Today, shown as `MM/dd/yyyy hh:mm a`). The value the form keeps and sends is unchanged (`yyyy-MM-ddTHH:mm`, an empty string when cleared); `min` and `max` still limit the days, and the validators still check the times.
 
 Pages: Diocese Events, News, Newsletters, Circulars, Training sessions; Parish Events, News, Newsletters, Circulars, Activities, Meetings. File: `src/app/components/formControls/bound.tsx` in each app. `npm run check` passes in the six apps. Not browser-verified.
+
+## 2026-12-08: Checkbox rows line up with radio rows (`diocese`, `parish-acutis`, `congregation`, `donor`)
+
+Owner request: on the Parish Notification form the Parish Users checkboxes sat higher than the Send To radios beside them. A horizontal radio group sits centred in a row the height of a text field; a horizontal checkbox group now does the same (`CheckboxGroup.tsx`, identical in the four apps whose radio group has that row). Checking, values, labels, required marks and errors are unchanged. `parish`, `seminary`, `job-portal` and `institution` are not changed: their radio and checkbox rows are both plain and already line up. `npm run check` passes in the four apps. Not browser-verified.
+
+## 2026-12-08: Data Request form, Mandatory Submission in line with Due Date (`diocese`)
+
+Owner request: the Mandatory Submission checkbox sat on the label line above the Due Date field. It now uses `FormCheckbox fieldAligned` (as on File Library, Priest and Staff forms): an empty label row, then the checkbox centred in a row of the input height. Its value, default and saving are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/communication/data-requests/pages/DataRequestFormPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.

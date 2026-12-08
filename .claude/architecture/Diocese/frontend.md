@@ -249,3 +249,5 @@ User Rights (2026-12-01): a system role is read only: the role select shows "Sys
 
 - 2026-12-08: Add Parish To The Vicariate dialog is `2xl` wide and its table uses `DataTable` `fitDialog` (only the rows scroll, not the dialog body). Student Search (`catholic-schools/pages/StudentSearchPage.tsx`) sits in one `PagePanel` (title band, search bar, empty state or a `level="secondary"` results table), as Catholic School Directory. Page bars and dialog footers show Save first and Cancel last (Platform note, 2026-12-08). `npm run check` passes. Not browser-verified.
 - 2026-12-08: date and time fields (Publish Date, Expires At and the others) use the shared date and time picker instead of the browser's popup (Platform note, same date). Saved values unchanged. Not browser-verified.
+- 2026-12-08: Parish Notification form, Send To: the Send To radios and the Parish Users checkboxes now sit on one line (shared `CheckboxGroup`, Platform note, same date).
+- 2026-12-08: Data Request form, the Mandatory Submission checkbox uses `fieldAligned` (as File Library, Priest and Staff forms), so it sits on the same line as the Due Date field. Not browser-verified.
