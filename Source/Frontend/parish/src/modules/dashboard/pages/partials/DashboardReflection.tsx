@@ -1,4 +1,5 @@
-import { Stack, Text } from '@app/components/layout'
+import { Text } from '@app/components/layout'
+import { SubSection } from '@app/components/workspace'
 
 /**
  * The daily reflection. No verified source exists yet (not the liturgy calendar row, not the Catholic Content widget, not the Parish API), so nothing is written here: the part says briefly that no
@@ -7,10 +8,9 @@ import { Stack, Text } from '@app/components/layout'
 export function DashboardReflection() {
   //#region Render
   return (
-    <Stack as="section" id="blockDashboardReflection" aria-label="Daily reflection" gap={1}>
-      <Text weight="semibold">Daily Reflection</Text>
+    <SubSection id="blockDashboardReflection" title="Daily Reflection">
       <Text id="txtDashboardReflectionEmpty" tone="muted">No daily reflection is available yet.</Text>
-    </Stack>
+    </SubSection>
   )
   //#endregion
 }

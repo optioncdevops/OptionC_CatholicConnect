@@ -1,7 +1,7 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Skeleton } from '@app/components/ui'
-import { CardLink } from '@app/components/workspace'
+import { CardLink, SubSection } from '@app/components/workspace'
 import type { DashboardLiturgyDay } from '../../types/Dashboard.types'
 import { seasonToday } from '../../utils/dashboardContentUtils'
 import { liturgicalPeriodOf, SEASON_NOTES } from '../../utils/liturgicalPeriod'
@@ -34,13 +34,16 @@ export function DashboardLiturgyToday({ day, isLoading, error, canOpenCalendar }
       ? "Holy Thursday: the Sacred Paschal Triduum begins with the evening Mass of the Lord's Supper."
       : note.description
   const special = (day?.dayOfSpecial ?? '').trim()
+  /* The fields share the width equally: the count of the fields drawn picks the column set (2 to 5). */
+  const fields = 2 + (period.weekLabel !== '' ? 1 : 0) + (!inTriduum && period.triduum === '' ? 1 : 0) + (canOpenCalendar ? 1 : 0)
+  const columns = fields >= 5 ? 5 : fields === 4 ? 4 : fields === 3 ? 3 : 2
   return (
-    <Stack as="section" id="blockDashboardLiturgyToday" aria-label="Liturgical overview" gap={2}>
-    <Row gap={6} wrap justify="between">
-      <Row gap={6} wrap align="start">
+    <SubSection id="blockDashboardLiturgyToday" title="Liturgical Overview" actions={canOpenCalendar ? <CardLink id="lnkDashboardLiturgyCalendar" to={DASHBOARD_CONTENT_PATHS.liturgy} arrow>Liturgical Calendar</CardLink> : undefined}>
+    <Stack gap={2}>
+    <Grid cols={columns} gap={4}>
         <Stack gap={1}>
           <Text tone="muted" size="xs" weight="semibold">Liturgical Season</Text>
-          <Row gap={2}><Badge tone={season.tone} dot>{seasonName}</Badge></Row>
+          <Text id="txtDashboardSeason" size="md" weight="semibold">{seasonName}</Text>
         </Stack>
         <Show when={period.weekLabel !== ''}>
           <Stack gap={0}>
@@ -76,13 +79,10 @@ export function DashboardLiturgyToday({ day, isLoading, error, canOpenCalendar }
             </Show>
           </Stack>
         </Show>
-      </Row>
-      <Show when={canOpenCalendar}>
-        <CardLink id="lnkDashboardLiturgyCalendar" to={DASHBOARD_CONTENT_PATHS.liturgy} arrow>Liturgical Calendar</CardLink>
-      </Show>
-    </Row>
+    </Grid>
     <Text id="txtDashboardSeasonDescription" tone="muted">{description}</Text>
     </Stack>
+    </SubSection>
   )
   //#endregion
 }

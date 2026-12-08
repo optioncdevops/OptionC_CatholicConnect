@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
-import { Divider, Grid, Row, Stack } from '@app/components/layout'
+import { Grid, Row, Stack } from '@app/components/layout'
 import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
-import { Card, CardLink } from '@app/components/workspace'
+import { Card, CardLink, WidgetFrame } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useTheme } from '@app/stores/themeStore'
 import { useDashboardLiturgy } from '../../hooks/useDashboardContent'
@@ -45,12 +45,8 @@ export function DashboardSpiritual({ pastorName }: DashboardSpiritualProps) {
   const accent = theme === 'dark' ? WIDGET_ACCENT.dark : WIDGET_ACCENT.light
 
   /* The scripture row with the existing Daily Reading page link for a role whose menu holds it. */
-  const ScriptureRow = ({ children }: { children: ReactNode }) => (
-    <Stack gap={3}>
-      {children}
-      {readingsAccess.canRead ? <Row justify="end"><CardLink id="lnkDashboardDailyReading" to={DASHBOARD_CONTENT_PATHS.dailyReadings} arrow>View Daily Reading</CardLink></Row> : null}
-    </Stack>
-  )
+  const dailyReadingLink = readingsAccess.canRead ? <Row justify="end"><CardLink id="lnkDashboardDailyReading" to={DASHBOARD_CONTENT_PATHS.dailyReadings} arrow>View Daily Reading</CardLink></Row> : null
+  const ScriptureRow = ({ children }: { children: ReactNode }) => <Stack gap={2}>{children}</Stack>
 
   const rows: { key: string; node: ReactNode }[] = [
     { key: 'overview', node: <DashboardLiturgyToday day={today} isLoading={liturgy.isLoading} error={liturgy.error} canOpenCalendar={liturgyAccess.canRead} /> },
@@ -60,12 +56,13 @@ export function DashboardSpiritual({ pastorName }: DashboardSpiritualProps) {
   /* Row 3, daily scripture. The Gospel is the Gospel field of today's Acutis calendar row, drawn for every role that may read the calendar (with its own compact unavailable line when the row has none); the readings widget sits beside it, or takes the full width for a role without the calendar. The page cannot see what the sealed widget holds, so the Acutis readings are not mixed into it: they are one View Daily Reading link away. */
   const separateGospel = liturgyAccess.canRead
   if (catholicContentWidgetEnabled) {
-    const readings = <CatholicContentWidget id="widgetReadingsOfTheDay" sections={['reading']} layout="compact" headingLevel={3} showDate={false} accent={accent} />
-    rows.push({ key: 'scripture', node: <ScriptureRow>{separateGospel ? <Grid cols={2} gap={6}><DashboardGospel day={today} {...calendar} />{readings}</Grid> : readings}</ScriptureRow> })
+    const readings = <WidgetFrame><CatholicContentWidget id="widgetReadingsOfTheDay" sections={['reading']} layout="compact" headingLevel={3} showDate={false} accent={accent} /></WidgetFrame>
+    const readingsWithLink = <Stack gap={1}>{readings}{dailyReadingLink}</Stack>
+    rows.push({ key: 'scripture', node: <ScriptureRow>{separateGospel ? <Grid cols={2} gap={4}><DashboardGospel day={today} {...calendar} />{readingsWithLink}</Grid> : readingsWithLink}</ScriptureRow> })
   } else if (liturgyAccess.canRead) {
-    rows.push({ key: 'scripture', node: <ScriptureRow><Grid cols={2} gap={6}><DashboardGospel day={today} {...calendar} /><DashboardReadings day={today} {...calendar} /></Grid></ScriptureRow> })
+    rows.push({ key: 'scripture', node: <ScriptureRow><Grid cols={2} gap={4}><DashboardGospel day={today} {...calendar} /><Stack gap={2}><DashboardReadings day={today} {...calendar} />{dailyReadingLink}</Stack></Grid></ScriptureRow> })
   } else if (readingsAccess.canRead) {
-    rows.push({ key: 'scripture', node: <ScriptureRow>{null}</ScriptureRow> })
+    rows.push({ key: 'scripture', node: <ScriptureRow>{dailyReadingLink}</ScriptureRow> })
   }
 
   /* Row 4, daily devotions: saint, reflection, prayer. The reflection has no verified source, so it is one compact line and the saint and the prayer keep the two balanced columns. */
@@ -74,9 +71,9 @@ export function DashboardSpiritual({ pastorName }: DashboardSpiritualProps) {
     node: (
       <Stack gap={4}>
         {catholicContentWidgetEnabled ? (
-          <Grid cols={2} gap={6}>
-            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" headingLevel={3} showDate={false} accent={accent} />
-            <CatholicContentWidget id="widgetPrayerOfTheDay" sections={['prayer']} layout="compact" headingLevel={3} showDate={false} accent={accent} />
+          <Grid cols={2} gap={4}>
+            <WidgetFrame><CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" headingLevel={3} showDate={false} accent={accent} /></WidgetFrame>
+            <WidgetFrame><CatholicContentWidget id="widgetPrayerOfTheDay" sections={['prayer']} layout="compact" headingLevel={3} showDate={false} accent={accent} /></WidgetFrame>
           </Grid>
         ) : null}
         <DashboardReflection />
@@ -88,11 +85,10 @@ export function DashboardSpiritual({ pastorName }: DashboardSpiritualProps) {
   }
 
   return (
-    <Card id="cardDashboardSpiritual" title="Spiritual Dashboard">
-      <Stack gap={4}>
-        {rows.map((row, index) => (
+    <Card id="cardDashboardSpiritual" title="Spiritual Dashboard" header="band">
+      <Stack gap={5}>
+        {rows.map((row) => (
           <Fragment key={row.key}>
-            {index > 0 ? <Divider /> : null}
             {row.node}
           </Fragment>
         ))}

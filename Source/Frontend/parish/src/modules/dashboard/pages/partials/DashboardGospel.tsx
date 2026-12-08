@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Row, Stack, Text } from '@app/components/layout'
 import { Button, Modal, Skeleton } from '@app/components/ui'
+import { SubSection } from '@app/components/workspace'
 import { shortenText } from '@app/utilities/valueConvert'
 import type { DashboardLiturgyDay } from '../../types/Dashboard.types'
 import { fullReadingLines, gospelText } from '../../utils/dashboardContentUtils'
@@ -26,16 +27,15 @@ export function DashboardGospel({ day, isLoading, error }: DashboardGospelProps)
 
   //#region Render
   const gospel = gospelText(day)
-  const heading = <Text weight="semibold">Today&apos;s Gospel</Text>
-  if (isLoading) return <Stack gap={2} id="blockDashboardGospel">{heading}<Skeleton height="lg" /></Stack>
-  if (error) return <Stack gap={1} id="blockDashboardGospel">{heading}<Text tone="danger">{errorMessage(error)}</Text></Stack>
-  if (!day || gospel === '') return <Stack gap={1} id="blockDashboardGospel">{heading}<Text id="txtDashboardGospelEmpty" tone="muted">The liturgy calendar lists no Gospel for today.</Text></Stack>
+  const wrap = (content: ReactNode) => <SubSection id="blockDashboardGospel" title="Today's Gospel">{content}</SubSection>
+  if (isLoading) return wrap(<Skeleton height="lg" />)
+  if (error) return wrap(<Text tone="danger">{errorMessage(error)}</Text>)
+  if (!day || gospel === '') return wrap(<Text id="txtDashboardGospelEmpty" tone="muted">The liturgy calendar lists no Gospel for today.</Text>)
   const preview = shortenText(gospel, DASHBOARD_LIMITS.gospelPreview)
   const lines = fullReadingLines(day)
 
   return (
-    <Stack as="section" id="blockDashboardGospel" aria-label="Today's gospel" gap={2}>
-      {heading}
+    <SubSection id="blockDashboardGospel" title="Today's Gospel">
       <Text id="txtDashboardGospel" size="md">{preview}</Text>
       <Row gap={3} wrap>
         <Button id="btnDashboardGospelReadFull" variant="secondary" size="xs" onClick={() => { setOpen(true) }}>Read Full Gospel</Button>
@@ -51,7 +51,7 @@ export function DashboardGospel({ day, isLoading, error }: DashboardGospelProps)
           ))}
         </Stack>
       </Modal>
-    </Stack>
+    </SubSection>
   )
   //#endregion
 }

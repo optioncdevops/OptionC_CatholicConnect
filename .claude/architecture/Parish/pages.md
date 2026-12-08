@@ -133,3 +133,5 @@ Virtual Store rework (2026-12-03): new route `/store-item-details` (`pages/Store
 **Completion pass (2026-12-08, fifth task, not committed).** The overview adds Liturgical Week and Liturgical Year (`utils/liturgicalPeriod.ts`, rule-computed, parish-only) and the Feast Days link reads View Calendar. Requirement traceability and the unchanged provider findings: `Doc/Frontend/DashboardSpiritualPhase2.md` section 15.
 
 **Existing-functionality pass (2026-12-08, sixth task, not committed).** The overview adds the season description, Liturgical Week, Sunday Reading Cycle and Traditional Season Color from `utils/liturgicalPeriod.ts`; the Gospel shows for every role with the liturgy menu entry; a View Daily Reading link; the feast list is titled Upcoming Liturgical Celebrations. Traceability, calendar findings, provider support request and authorization design: `Doc/Frontend/DashboardSpiritualPhase2.md` sections 15 to 21.
+
+**Dashboard split (2026-12-08, not committed).** `/` renders the Member Dashboard (welcome, spiritual, parish life, parishioner Quick Access) for role 10 and the restored Pastor Dashboard for every other role.

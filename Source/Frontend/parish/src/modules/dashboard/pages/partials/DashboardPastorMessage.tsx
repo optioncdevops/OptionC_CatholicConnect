@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Avatar, Button, Modal, Skeleton } from '@app/components/ui'
-import { CardLink } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { SubSection } from '@app/components/workspace'
 import { toUsDate } from '@app/utilities/dateFormat'
 import { richTextToParagraphs } from '@app/utilities/richText'
 import { useDashboardPastorMessage } from '../../hooks/useDashboardContent'
@@ -20,7 +20,7 @@ interface DashboardPastorMessageProps {
 /**
  * The pastor's message in the spiritual panel, set like an editorial note: the pastor's initials, name and the date it was last saved, then a short preview and Read More for the full text in a dialog.
  * Only the saved message is shown: the page keeps one plain-text message with no title, status or photograph, so nothing else is invented (an initials avatar stands in for the photograph, which the
- * parish record does not carry). A role without the Pastor Message page does not call the API; a role with it and no saved message sees one muted line, not an empty box.
+ * parish record does not carry). A role without the Pastor Message page does not call the API; a role with it and no saved message sees one muted line, not an empty box. The block is read-only on the Member dashboard: it has no write, edit or publish control (the Pastor Message page is where staff write).
  */
 export function DashboardPastorMessage({ pastorName }: DashboardPastorMessageProps) {
   //#region Hooks
@@ -34,26 +34,21 @@ export function DashboardPastorMessage({ pastorName }: DashboardPastorMessagePro
 
   //#region Render
   if (!access.canRead) return null
-  if (message.isLoading) return <Stack id="blockDashboardPastor" gap={2}><Skeleton height="md" /><Skeleton height="lg" /></Stack>
-  if (message.error) return <Stack gap={1} id="blockDashboardPastor"><Text weight="semibold">{TITLE}</Text><Text tone="danger">{errorMessage(message.error)}</Text></Stack>
+  if (message.isLoading) return <SubSection id="blockDashboardPastor" title={TITLE}><Skeleton height="md" /><Skeleton height="lg" /></SubSection>
+  if (message.error) return <SubSection id="blockDashboardPastor" title={TITLE}><Text tone="danger">{errorMessage(message.error)}</Text></SubSection>
   const text = message.data?.message ?? ''
   if (text.trim() === '') {
     return (
-      <Stack as="section" id="blockDashboardPastor" aria-label={TITLE} gap={1}>
-        <Text weight="semibold">{TITLE}</Text>
+      <SubSection id="blockDashboardPastor" title={TITLE}>
         <Text id="txtDashboardPastorEmpty" tone="muted">No message from the pastor has been saved yet.</Text>
-        <Show when={access.canWrite}>
-          <CardLink id="lnkDashboardPastorWrite" to={DASHBOARD_CONTENT_PATHS.pastorMessage} arrow>Write A Message</CardLink>
-        </Show>
-      </Stack>
+      </SubSection>
     )
   }
   const { preview, hasMore } = pastorPreview(text, DASHBOARD_LIMITS.pastorPreview)
   const changed = toUsDate(message.data?.changedAt)
 
   return (
-    <Stack as="section" id="blockDashboardPastor" aria-label={TITLE} gap={2}>
-      <Text weight="semibold">{TITLE}</Text>
+    <SubSection id="blockDashboardPastor" title={TITLE}>
       <Row gap={3} align="start">
         <Avatar name={pastorName ?? 'Parish Priest'} size="md" />
         <Stack gap={1}>
@@ -74,7 +69,7 @@ export function DashboardPastorMessage({ pastorName }: DashboardPastorMessagePro
           {richTextToParagraphs(text).map((paragraph, index) => <Text key={`${String(index)}${paragraph}`}>{paragraph}</Text>)}
         </Stack>
       </Modal>
-    </Stack>
+    </SubSection>
   )
   //#endregion
 }

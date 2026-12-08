@@ -18,7 +18,7 @@ export function DashboardQuickAccess() {
   if (shortcuts.length === 0) return null
 
   return (
-    <Card id="cardDashboardQuickAccess" title="Quick Access">
+    <Card id="cardDashboardQuickAccess" title="Quick Access" header="band">
       <ShortcutGrid id="gridDashboardShortcuts" items={shortcuts.map((shortcut) => ({ id: shortcut.id, label: shortcut.label, icon: <Icon as={shortcut.icon} size="sm" />, to: shortcut.path }))} />
     </Card>
   )

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Alert, Skeleton } from '@app/components/ui'
-import { Row, Stack, Text } from '@app/components/layout'
-import { CardLink, RowList, type RowListItem } from '@app/components/workspace'
+import { Stack, Text } from '@app/components/layout'
+import { CardLink, RowList, SubSection, type RowListItem } from '@app/components/workspace'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 
 interface DashboardBlockProps {
@@ -27,11 +27,7 @@ interface DashboardBlockProps {
 export function DashboardBlock({ id, title, viewAllPath, viewAllLabel = 'View All', isLoading, error, items, emptyText, children }: DashboardBlockProps) {
   //#region Render
   return (
-    <Stack as="section" id={id} aria-label={title} gap={2}>
-      <Row justify="between" wrap gap={2}>
-        <Text weight="semibold">{title}</Text>
-        {viewAllPath ? <CardLink id={`lnk${id}ViewAll`} to={viewAllPath} arrow description={`View all ${title.toLowerCase()}`}>{viewAllLabel}</CardLink> : null}
-      </Row>
+    <SubSection id={id} title={title} actions={viewAllPath ? <CardLink id={`lnk${id}ViewAll`} to={viewAllPath} arrow description={`View all ${title.toLowerCase()}`}>{viewAllLabel}</CardLink> : undefined}>
       {isLoading ? (
         <Stack gap={2}>
           <Skeleton height="md" />
@@ -45,7 +41,7 @@ export function DashboardBlock({ id, title, viewAllPath, viewAllLabel = 'View Al
         <RowList id={id} items={items} />
       )}
       {children}
-    </Stack>
+    </SubSection>
   )
   //#endregion
 }

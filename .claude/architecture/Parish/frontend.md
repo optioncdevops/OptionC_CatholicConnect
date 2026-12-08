@@ -180,3 +180,7 @@ Update (2026-12-04, later): the Orders and Delivery tabs of the Virtual Store pa
 - **Dashboard section order (2026-12-08, not committed):** Welcome, Spiritual Dashboard, Parish Life, Parish Administration, Quick Access; layout rows in `Doc/Frontend/DashboardSpiritualPhase2.md` section 14.
 - **Liturgical week and year (2026-12-08, not committed):** computed by `modules/dashboard/utils/liturgicalPeriod.ts` from the shared season function; no rank, colour or holy-day data (see `Doc/Frontend/DashboardSpiritualPhase2.md` section 15).
 - **Overview and Gospel (2026-12-08, not committed):** season notes and color in `utils/liturgicalPeriod.ts`; deferred items in `Doc/Frontend/DashboardSpiritualPhase2.md` section 21.
+
+- **Parish dashboard split (2026-12-08, not committed):** `DashboardPage` picks `MemberDashboard` for system role 10 (`utils/dashboardRole.ts`), else `PastorDashboard` (baseline restored). See `Doc/Frontend/DashboardSpiritualPhase2.md` section 23.
+
+- **Card header variant (2026-12-08, not committed):** shared `Card` has an opt-in `header="band"` (all six apps); parish-only `InsetPanel`. See `Doc/Frontend/DashboardSpiritualPhase2.md` section 24.

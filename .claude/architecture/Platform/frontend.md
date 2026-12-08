@@ -477,3 +477,7 @@ Shared utility (2026-12-03): `formatUsDateTime` (MM/dd/yyyy hh:mm AM/PM) added t
 - **Parish dashboard order (2026-12-08, not committed):** Quick Access moved last through `DASHBOARD_SECTION_ORDER`; no shared file changed.
 - **Parish dashboard (2026-12-08, not committed):** liturgical week and year computed inside the dashboard module; no shared file changed.
 - **Parish dashboard spiritual pass (2026-12-08, not committed):** no shared file changed; findings and deferred list in `Doc/Frontend/DashboardSpiritualPhase2.md` sections 15 to 21.
+
+- **Parish dashboard role split (2026-12-08, not committed):** Parish app only, no shared file changed; see `Doc/Frontend/DashboardSpiritualPhase2.md` section 23.
+
+- **Card header variant (2026-12-08, not committed):** shared `Card` has an opt-in `header="band"` (all six apps); parish-only `InsetPanel`. See `Doc/Frontend/DashboardSpiritualPhase2.md` section 24.

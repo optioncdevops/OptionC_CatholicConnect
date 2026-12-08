@@ -1,4 +1,4 @@
-import { BookOpenText, CalendarClock, CalendarDays, ChartColumn, Church, Cross, HandHeart, Home, Music, UserPlus, Users } from '@app/components/icons/fontAwesome'
+import { Bell, BookOpenText, CalendarClock, CalendarDays, Church, ClipboardCheck, ClipboardList, HandHeart, Store, UserRound, Users } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { MenuEntry } from '@app/types/session'
 import { joinFilled, shortenText } from '@app/utilities/valueConvert'
@@ -64,25 +64,24 @@ export interface DashboardShortcutDefinition {
   icon: AppIconComponent
 }
 
-/** The shortcuts in the order shown; one the role's menu does not hold is left out. */
-export const DASHBOARD_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.freeze([
-  { id: 'Registrations', label: 'New Registrations', path: '/registrations', icon: UserPlus },
+/** The parishioner shortcuts in the order shown: only pages the app has a route for, and only those the member's menu holds (the menu the API sent decides, so the rights do); administrative pages are not listed. */
+export const MEMBER_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.freeze([
+  { id: 'Profile', label: 'My Profile', path: '/profile', icon: UserRound },
   { id: 'Parish360', label: 'Parish 360 View', path: '/parish-360', icon: Church },
-  { id: 'Families', label: 'Families', path: '/families', icon: Home },
-  { id: 'Members', label: 'Members', path: '/members', icon: Users },
-  { id: 'SacramentalRegister', label: 'Sacramental Register', path: '/baptism', icon: Cross },
+  { id: 'MyRequests', label: 'My Requests', path: '/my-requests', icon: ClipboardCheck },
   { id: 'MassSchedule', label: 'Mass Schedule', path: '/mass-schedule', icon: CalendarClock },
   { id: 'MassRequests', label: 'Mass Requests', path: '/mass-requests', icon: HandHeart },
   { id: 'ParishCalendar', label: 'Parish Calendar', path: '/events', icon: CalendarDays },
   { id: 'DailyReading', label: 'Daily Reading', path: '/daily-readings', icon: BookOpenText },
-  { id: 'WorshipServices', label: 'Worship Services', path: '/worship-services', icon: Music },
   { id: 'Ministries', label: 'Ministries', path: '/ministry-groups', icon: Users },
-  { id: 'Reports', label: 'Reports', path: '/custom-reports', icon: ChartColumn },
+  { id: 'ParishStore', label: 'Parish Store', path: '/virtual-store', icon: Store },
+  { id: 'Notifications', label: 'Notifications', path: '/notifications', icon: Bell },
+  { id: 'SurveyForm', label: 'Survey Form', path: '/survey-form', icon: ClipboardList },
 ])
 
-/** The shortcuts the role's menu holds, in the order of `DASHBOARD_SHORTCUTS`. An empty menu (prototype mode) gives them all, as `featureAccess` does. */
+/** The member shortcuts the role's menu holds, in the order of `MEMBER_SHORTCUTS`. An empty menu (prototype mode) gives them all, as `useFeatureAccess` does. */
 export const visibleShortcuts = (menu: readonly MenuEntry[]): DashboardShortcutDefinition[] =>
-  DASHBOARD_SHORTCUTS.filter((shortcut) => menu.length === 0 || menu.some((entry) => entry.routePath === shortcut.path))
+  MEMBER_SHORTCUTS.filter((shortcut) => menu.length === 0 || menu.some((entry) => entry.routePath === shortcut.path))
 
 /** The line under the parish name: a short welcome with the user's first name, or the welcome alone when the name is not known. Neutral on purpose: no time-of-day greeting while no parish time zone is available. */
 export const welcomeLine = (fullName: string | null | undefined): string => {

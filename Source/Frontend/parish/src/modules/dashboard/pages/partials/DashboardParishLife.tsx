@@ -52,7 +52,7 @@ export function DashboardParishLife({ announcements, announcementsLoading, annou
   const visible = [eventsAccess.canRead, showAnnouncements, newsAccess.canRead].filter(Boolean).length
 
   return (
-    <Card id="cardDashboardParishLife" title="Parish Life">
+    <Card id="cardDashboardParishLife" title="Parish Life" header="band">
       <FeedColumns id="feedDashboardParishLife" count={visible}>
         {eventsAccess.canRead ? (
           <DashboardBlock id="blockDashboardEvents" title="Upcoming Events" viewAllPath={DASHBOARD_CONTENT_PATHS.events} isLoading={events.isLoading} error={events.error} items={eventItems} emptyText="No upcoming events." />
