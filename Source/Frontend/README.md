@@ -12,6 +12,7 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | `congregation/` | Congregation (the Congregation portal for Provincials and Local Superiors; in rule F-15 since RC10, 2026-11-23) | `/congregation` | 5187 |
 | `seminary/` | Seminary (the Seminary Portal; a prototype on the mock data of `src/prototype`, not yet connected to the API; copied from `diocese`, outside rule F-15) | `/seminary` | 5189 |
 | `job-portal/` | JobPortal (placeholder pages until the API has endpoints; in rule F-15) | `/job-portal` | 5190 |
+| `institution/` | Institution (the Institution portal for Institution Admins and staff: sign-in with Choose Your Institution, CFR launch, My Profile, Change Password; in rule F-15 since Institutions IN2, 2026-12-02) | `/institution` | 5191 |
 
 ```powershell
 cd Source/Frontend/{app folder}

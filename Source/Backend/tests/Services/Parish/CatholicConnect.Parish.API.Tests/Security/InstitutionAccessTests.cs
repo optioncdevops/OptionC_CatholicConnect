@@ -1,9 +1,9 @@
 namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
-    /// End-to-end tests of the server-side rights of the institution controllers of phase 4 (step C): the real FeatureAccessFilter and AuthenticationService run
-    /// against the attributes of the real InstitutionController and InstitutionMemberController actions. A role without the right gets 403, Read Only can read
-    /// but not write, Read/Write can do everything, and a request without a user gets 401 (the legacy InstitutionController was anonymous).
+    /// End-to-end tests of the server-side rights of the institution register controllers of the Parish portal (phase IN1, feature 100): the real FeatureAccessFilter and
+    /// AuthenticationService run against the attributes of the real InstitutionController and InstitutionParishController actions. A role without the right gets 403, Read
+    /// Only can read but not write, Read/Write can do everything, and a request without a user (anonymous) gets 401.
     /// </summary>
     public class InstitutionAccessTests
     {
@@ -12,19 +12,23 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(InstitutionController), nameof(InstitutionController.GetInstitutions)),
             (typeof(InstitutionController), nameof(InstitutionController.GetInstitution)),
             (typeof(InstitutionController), nameof(InstitutionController.GetInstitutionOptions)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.GetInstitutionMembers)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.GetInstitutionMember)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.SearchPeople))
+            (typeof(InstitutionController), nameof(InstitutionController.GetSimilarInstitutions)),
+            (typeof(InstitutionController), nameof(InstitutionController.GetInstitutionAdministrators)),
+            (typeof(InstitutionParishController), nameof(InstitutionParishController.GetSupportingParishes))
         ];
 
         private static readonly (Type Controller, string Action)[] _writeActions =
         [
             (typeof(InstitutionController), nameof(InstitutionController.SaveInstitution)),
             (typeof(InstitutionController), nameof(InstitutionController.UpdateInstitution)),
+            (typeof(InstitutionController), nameof(InstitutionController.CloseInstitution)),
+            (typeof(InstitutionController), nameof(InstitutionController.ReopenInstitution)),
+            (typeof(InstitutionController), nameof(InstitutionController.RevokeInstitutionAdministrator)),
+            (typeof(InstitutionController), nameof(InstitutionController.ReplaceInstitutionAdministrator)),
             (typeof(InstitutionController), nameof(InstitutionController.DeleteInstitution)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.SaveInstitutionMember)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.UpdateInstitutionMember)),
-            (typeof(InstitutionMemberController), nameof(InstitutionMemberController.DeleteInstitutionMember))
+            (typeof(InstitutionParishController), nameof(InstitutionParishController.SaveSupportingParish)),
+            (typeof(InstitutionParishController), nameof(InstitutionParishController.EndSupportingParish)),
+            (typeof(InstitutionParishController), nameof(InstitutionParishController.DeleteSupportingParish))
         ];
 
         /// <summary>Gets every read action as controller name and action name.</summary>
@@ -125,7 +129,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         [Theory]
         [InlineData(nameof(InstitutionController))]
-        [InlineData(nameof(InstitutionMemberController))]
+        [InlineData(nameof(InstitutionParishController))]
         public void Controller_EveryPublicActionIsCoveredAndNoneIsAnonymous(string controllerName)
         {
             var controller = ControllerOf(controllerName);

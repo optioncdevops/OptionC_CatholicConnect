@@ -7,12 +7,12 @@ import { authenticationRoutes } from '@modules/authentication'
 import { dashboardRoutes } from '@modules/dashboard'
 import { dioceseRoutes } from '@modules/congregation/dioceses'
 import { houseRoutes } from '@modules/congregation/houses'
+import { institutionRoutes } from '@modules/congregation/institutions'
 import { memberRoutes } from '@modules/congregation/members'
 import { parishRoutes } from '@modules/congregation/parishes'
 import { profileRoutes } from '@modules/profile'
 import { seminaryRoutes } from '@modules/seminaries'
 import { userRoutes } from '@modules/users'
-import { workRoutes } from '@modules/congregation/works'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes`) and lazy-loads its pages. */
 export const router = createBrowserRouter([
@@ -29,7 +29,7 @@ export const router = createBrowserRouter([
           ...dioceseRoutes,
           ...houseRoutes,
           ...memberRoutes,
-          ...workRoutes,
+          ...institutionRoutes,
           ...parishRoutes,
           ...seminaryRoutes,
           ...userRoutes,

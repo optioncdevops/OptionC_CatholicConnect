@@ -38,4 +38,5 @@ export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/staff': ['/import-staff'],
   '/catholic-schools': ['/catholic-school-details'],
   '/circulars': ['/circular-acknowledgments'],
+  '/reports/institutions': ['/reports/institution-compliance'],
 }

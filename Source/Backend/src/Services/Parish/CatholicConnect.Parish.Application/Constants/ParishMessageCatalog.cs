@@ -363,6 +363,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Live families point at the mission parish.</summary>
         public const string MissionParishHasFamilies = "This Mission Parish Has Families And Cannot Be Deleted.";
 
+        /// <summary>The mission parish owns or houses an institution of the register.</summary>
+        public const string MissionParishHasInstitutions = "This Mission Parish Has Institutions And Cannot Be Deleted.";
+
         /// <summary>The family name of the family form is empty.</summary>
         public const string FamilyNameRequired = "Family Name Is Required.";
 
@@ -573,41 +576,11 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The same note already exists on the same date.</summary>
         public const string NoteDuplicate = "The Same Note Already Exists On This Date.";
 
-        /// <summary>The institution code is empty.</summary>
-        public const string InstitutionCodeRequired = "Institution Id Is Required.";
-
-        /// <summary>The institution code is longer than its column.</summary>
-        public const string InstitutionCodeTooLong = "Institution Id Must Be 20 Characters Or Fewer.";
-
-        /// <summary>The institution name is empty.</summary>
-        public const string InstitutionNameRequired = "Institution Name Is Required.";
-
-        /// <summary>The institution name is longer than its column.</summary>
-        public const string InstitutionNameTooLong = "Institution Name Must Be 200 Characters Or Fewer.";
-
-        /// <summary>The motto is longer than its column.</summary>
-        public const string MottoTooLong = "Motto Must Be 200 Characters Or Fewer.";
-
         /// <summary>The vision is longer than its column.</summary>
         public const string VisionTooLong = "Vision Must Be 500 Characters Or Fewer.";
 
         /// <summary>The mission is longer than its column.</summary>
         public const string MissionTooLong = "Mission Must Be 500 Characters Or Fewer.";
-
-        /// <summary>The additional notes are longer than the validator allows.</summary>
-        public const string InstitutionNotesTooLong = "Additional Notes Must Be 4000 Characters Or Fewer.";
-
-        /// <summary>The institution code is used by another live institution of the parish.</summary>
-        public const string InstitutionCodeExists = "An Institution With This Id Already Exists.";
-
-        /// <summary>The institution e-mail is used by another live institution of the parish.</summary>
-        public const string InstitutionEmailExists = "An Institution With This Email Already Exists.";
-
-        /// <summary>The institution identifier is missing or not of the parish.</summary>
-        public const string InstitutionInvalid = "The Selected Institution Is Not Valid.";
-
-        /// <summary>The office bearer identifier is missing.</summary>
-        public const string InstitutionMemberInvalid = "The Selected Office Bearer Is Not Valid.";
 
         /// <summary>The member type is not one of pastor, religious man, religious woman or member.</summary>
         public const string PersonTypeInvalid = "The Selected Member Type Is Not Valid.";
@@ -623,15 +596,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The office is not an active management role.</summary>
         public const string ManagementRoleInvalid = "The Selected Role Is Not Valid.";
-
-        /// <summary>Date From is empty.</summary>
-        public const string DateFromRequired = "Date From Is Required.";
-
-        /// <summary>Date From is in the future.</summary>
-        public const string DateFromInFuture = "Date From Cannot Be In The Future.";
-
-        /// <summary>Date To is in the future.</summary>
-        public const string DateToInFuture = "Date To Cannot Be In The Future.";
 
         /// <summary>Date To is before Date From.</summary>
         public const string DateToBeforeDateFrom = "Date To Cannot Be Before Date From.";
@@ -2940,41 +2904,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A note could not be deleted.</summary>
         public const string DeleteNoteFailed = "Error while deleting note {Id} by user {UserId}";
 
-        /// <summary>Log text: the institutions could not be read.</summary>
-        public const string GetInstitutionsFailed = "Error while reading the institutions of parish {ParishId}";
-
-        /// <summary>Log text: an institution could not be read.</summary>
-        public const string GetInstitutionFailed = "Error while reading institution {Id} of parish {ParishId}";
-
-        /// <summary>Log text: the institution options could not be read.</summary>
-        public const string GetInstitutionOptionsFailed = "Error while reading the institution options of parish {ParishId}";
-
-        /// <summary>Log text: an institution could not be added.</summary>
-        public const string SaveInstitutionFailed = "Error while adding an institution to parish {ParishId} by user {UserId}";
-
-        /// <summary>Log text: an institution could not be updated.</summary>
-        public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
-
-        /// <summary>Log text: an institution could not be deleted.</summary>
-        public const string DeleteInstitutionFailed = "Error while deleting institution {Id} by user {UserId}";
-
-        /// <summary>Log text: the office bearers could not be read.</summary>
-        public const string GetInstitutionMembersFailed = "Error while reading the office bearers of institution {InstitutionId} of parish {ParishId}";
-
-        /// <summary>Log text: an office bearer could not be read.</summary>
-        public const string GetInstitutionMemberFailed = "Error while reading office bearer {Id} of parish {ParishId}";
-
         /// <summary>Log text: the person picker could not be read.</summary>
         public const string SearchPeopleFailed = "Error while searching people of type {PersonType} of parish {ParishId}";
-
-        /// <summary>Log text: an office bearer could not be added.</summary>
-        public const string SaveInstitutionMemberFailed = "Error while adding an office bearer to institution {InstitutionId} by user {UserId}";
-
-        /// <summary>Log text: an office bearer could not be updated.</summary>
-        public const string UpdateInstitutionMemberFailed = "Error while updating office bearer {Id} by user {UserId}";
-
-        /// <summary>Log text: an office bearer could not be removed.</summary>
-        public const string DeleteInstitutionMemberFailed = "Error while removing office bearer {Id} by user {UserId}";
 
         /// <summary>Log text: an import template could not be built.</summary>
         public const string ImportTemplateFailed = "Error while building the {Import} import template of parish {ParishId}";

@@ -1,0 +1,5 @@
+export { institutionProfileRoutes } from './routes'
+export * from './services/institutionProfileService'
+export * from './types/InstitutionProfile.types'
+export * from './utils/institutionProfileUtils'
+export * from './validators/InstitutionProfile.validator'

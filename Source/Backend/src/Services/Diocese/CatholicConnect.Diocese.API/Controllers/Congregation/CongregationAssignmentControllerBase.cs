@@ -87,6 +87,31 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
             return ApiResultArgs(await service.GetTargetOptionsAsync(type, query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the active job roles of one institution of the signed-in user's diocese for an assignment of kind Institution.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select of the assignment dialog, filled when an institution is chosen (IN32).
+        /// Request Flow: Client API GET -> {Men|Women}CongregationAssignmentController.GetJobRoleOptions() -> ICongregationAssignmentService.GetJobRoleOptionsAsync() -> Database.
+        /// Validation Details: CongregationAssignmentJobRoleQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the menu entry of the type.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICongregationAssignmentService.GetJobRoleOptionsAsync() with the type.
+        /// Response Details: Standard ResultArgs holding a list of CongregationLookupOptionResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>The job roles.</returns>
+        /// <response code="200">The job roles.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the menu entry.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Diocese.GetJobRoleOptions)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.CongregationAssignment.GetJobRoleOptionsSummary, Description = DioceseSwaggerOperationDocs.CongregationAssignment.GetJobRoleOptionsDescription)]
+        public async Task<IActionResult> GetJobRoleOptions([FromQuery] CongregationAssignmentJobRoleQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetJobRoleOptionsAsync(type, query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -108,8 +133,8 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
         /// <response code="400">A value is invalid.</response>
         /// <response code="403">No right to change the menu entry.</response>
         /// <response code="404">No such member of the type in the diocese.</response>
-        /// <response code="409">The member already has a current residence.</response>
-        /// <response code="422">The place or the role is not valid.</response>
+        /// <response code="409">The member already has a current residence, or already holds the job role in the institution.</response>
+        /// <response code="422">The place, the role or the job role is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.Diocese.SaveAssignment)]
@@ -140,8 +165,8 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
         /// <response code="400">A value is invalid.</response>
         /// <response code="403">No right to change the menu entry.</response>
         /// <response code="404">No such assignment of the type in the diocese.</response>
-        /// <response code="409">The member already has a current residence.</response>
-        /// <response code="422">The place or the role is not valid.</response>
+        /// <response code="409">The member already has a current residence, or already holds the job role in the institution.</response>
+        /// <response code="422">The place, the role or the job role is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Diocese.UpdateAssignment)]

@@ -2,7 +2,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
 {
     /// <summary>
     /// Tests for <see cref="InstitutionParishService"/>: every outcome of the list, the add, the end and the delete with its exact status code and message, the refusal of
-    /// a request without a user or a diocese, and the exception path.
+    /// a request without a user or without a diocese and a congregation, the acceptance of a congregation-only user (phase IN1), and the exception path.
     /// </summary>
     public class InstitutionParishServiceTests
     {
@@ -31,6 +31,25 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
             Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task EveryMethod_NeitherDioceseNorCongregation_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var results = await CallEveryMethodAsync(Service(new UserContextData { UserId = 7, DioceseId = 0, CongregationId = 0 }));
+
+            Assert.All(results, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
+            Assert.All(results, result => Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage));
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task EveryMethod_CongregationOnlyUser_IsAcceptedAndReadsData()
+        {
+            var results = await CallEveryMethodAsync(Service(new UserContextData { UserId = 7, DioceseId = 0, CongregationId = 3 }));
+
+            Assert.All(results, result => Assert.NotEqual(ErrorCodes.UnAuthorized, result.StatusCode));
+            Assert.Equal(results.Length, _repository.Calls);
         }
 
         [Fact]

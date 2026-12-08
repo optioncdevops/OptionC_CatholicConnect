@@ -15,15 +15,16 @@ import { CongregationAssignmentsTab } from './partials/AssignmentsTab'
 import { CongregationDocumentsTab } from './partials/CongregationDocumentsTab'
 import { CongregationFormationTab } from './partials/CongregationFormationTab'
 import { CongregationHousesTab } from './partials/CongregationHousesTab'
+import { CongregationInstitutionsTab } from './partials/CongregationInstitutionsTab'
 import { CongregationMembersTab } from './partials/CongregationMembersTab'
 import { CongregationParishesTab } from './partials/CongregationParishesTab'
 import { CongregationProfileTab } from './partials/CongregationProfileTab'
-import { CongregationWorksTab } from './partials/CongregationWorksTab'
 
 const PAGE_TITLE = 'Congregation Details'
 
 /**
- * The tabs of the page, in order (README 7.1). RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad, RC5 Works (before Parishes, the design's order), RC8 Approvals.
+ * The tabs of the page, in order (README 7.1). RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad, RC5 Works (before Parishes, the design's order; IN1 made it
+ * Institutions, the presence's institutions of the register, read only), RC8 Approvals.
  */
 const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'profile', label: 'Profile', icon: <Icon as={UserRound} />, render: (props) => <CongregationProfileTab presence={props.presence} /> },
@@ -32,13 +33,13 @@ const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'formation', label: 'Formation', icon: <Icon as={GraduationCap} />, render: (props) => <CongregationFormationTab {...props} /> },
   { key: 'assignments', label: 'Assignments', icon: <Icon as={ClipboardList} />, render: (props) => <CongregationAssignmentsTab {...props} /> },
   { key: 'absences', label: 'Away & Abroad', icon: <Icon as={Globe} />, render: (props) => <CongregationAbsencesTab {...props} /> },
-  { key: 'works', label: 'Works', icon: <Icon as={Briefcase} />, render: (props) => <CongregationWorksTab {...props} /> },
+  { key: 'institutions', label: 'Institutions', icon: <Icon as={Briefcase} />, render: (props) => <CongregationInstitutionsTab kind={props.kind} presence={props.presence} /> },
   { key: 'parishes', label: 'Parishes', icon: <Icon as={Church} />, render: (props) => <CongregationParishesTab {...props} /> },
   { key: 'documents', label: 'Documents', icon: <Icon as={FileText} />, render: (props) => <CongregationDocumentsTab {...props} /> },
   { key: 'approvals', label: 'Approvals', icon: <Icon as={CircleCheck} />, render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
 ]
 
-/** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, works, parish links and documents in the diocese. */
+/** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, institutions, parish links and documents in the diocese. */
 function CongregationDetail({ kind, id, initialTab }: { kind: CongregationKindConfig; id: number; initialTab: CongregationDetailTabKey }) {
   //#region Hooks
   const navigate = useNavigate()
@@ -56,7 +57,7 @@ function CongregationDetail({ kind, id, initialTab }: { kind: CongregationKindCo
   if (presence.error || !presence.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(presence.error)}</Alert>
   const data = presence.data
   const active = DETAIL_TABS.find((item) => item.key === tab) ?? DETAIL_TABS[0]
-  // RC20: once the congregation has an active portal user, its houses, members, formation, assignments, absences and works are read only here (the server refuses the writes, 409).
+  // RC20: once the congregation has an active portal user, its houses, members, formation, assignments and absences are read only here (the server refuses the writes, 409).
   // Until the answer arrives (or when it fails) those tabs offer no write, so an Add or Edit is never shown and then refused.
   const managedTab = PORTAL_MANAGED_TABS.includes(tab)
   const readOnlyHere = portalManaged.data === true && managedTab

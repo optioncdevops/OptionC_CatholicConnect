@@ -22,3 +22,25 @@ export interface DashboardTile {
   icon: AppIconComponent
   tone: 'primary' | 'info' | 'warning' | 'danger'
 }
+
+/** One type of the Institutions tiles (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */
+export interface PortalInstitutionType {
+  institutionTypeId: number | null
+  institutionTypeName: string
+  institutionCount: number
+}
+
+/** The Institutions tiles (`InstitutionReport/GetInstitutionReportSummary`, Institutions phase IN4): the institutions the congregation owns in the token's scope, active and closed, by type. */
+export interface PortalInstitutions {
+  total: number
+  active: number
+  closed: number
+  types: PortalInstitutionType[]
+}
+
+/** One Institutions tile. */
+export interface PortalInstitutionTile {
+  key: string
+  label: string
+  value: number
+}

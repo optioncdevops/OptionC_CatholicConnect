@@ -349,7 +349,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Ministry
         {
             ArgumentNullException.ThrowIfNull(parameters);
             ArgumentNullException.ThrowIfNull(input);
-            parameters.Add(Params.Ministry.PersonType, input.PersonType, DbType.Int32);
+            parameters.Add(Params.Common.PersonType, input.PersonType, DbType.Int32);
             parameters.Add(Params.Ministry.PersonId, input.PersonId, DbType.Int32);
             parameters.Add(Params.Ministry.ManagementRoleId, input.ManagementRoleId, DbType.Int32);
             parameters.Add(Params.Ministry.DateFrom, input.DateFrom, DbType.Date);

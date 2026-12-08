@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Dashboard } from '../types/Dashboard.types'
+import type { Dashboard, DashboardInstitutions } from '../types/Dashboard.types'
 
 const route = (action: string) => apiPath('parish', 'Dashboard', action)
 
@@ -16,4 +16,8 @@ export const dashboardService = {
   /** A banner as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a banner of another parish is a 404. */
   banner: async (id: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetDashboardBanner'), { params: { id }, responseType: 'blob' }),
+
+  /** The counts of the Institutions card (`InstitutionReport/GetInstitutionReportSummary`, feature 128 Institution Report; the parish comes from the token). */
+  institutions: async (): Promise<ApiResult<DashboardInstitutions>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DashboardInstitutions>>(apiPath('parish', 'InstitutionReport', 'GetInstitutionReportSummary'))),
 }

@@ -2,8 +2,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
 {
     /// <summary>
     /// Tests for <see cref="CongregationAssignmentService"/>: every outcome of the list, the get, the target options, the add, the update, the end and the delete with its
-    /// exact status code and message, kind 2 Congregation Work passed to the procedure (since RC5), the refusal of a request without a user or a diocese, and the exception
-    /// path.
+    /// exact status code and message, kind 2 Institution passed to the procedure (phase IN1) with its refusals (-8, -96), the job role options, the refusal of a request
+    /// without a user or a diocese, and the exception path.
     /// </summary>
     public class CongregationAssignmentServiceTests
     {
@@ -31,6 +31,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
                 await service.GetListAsync(CongregationType.Men, new CongregationAssignmentQueryDTO { PresenceId = 3 }),
                 await service.GetByIdAsync(CongregationType.Men, 5),
                 await service.GetTargetOptionsAsync(CongregationType.Men, new CongregationAssignmentTargetQueryDTO { PresenceId = 3, AssignmentKind = 1 }),
+                await service.GetJobRoleOptionsAsync(CongregationType.Men, new CongregationAssignmentJobRoleQueryDTO { PresenceId = 3, InstitutionId = 2 }),
                 await service.AddAsync(CongregationType.Men, NewAssignment()),
                 await service.UpdateAsync(CongregationType.Men, new CongregationAssignmentUpdateDTO { Id = 5, AssignmentKind = 4 }),
                 await service.EndAsync(CongregationType.Men, new CongregationAssignmentEndDTO { Id = 5, EndDate = DateTime.UtcNow.Date }),
@@ -64,6 +65,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetListAsync(CongregationType.Men, null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetTargetOptionsAsync(CongregationType.Men, null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetJobRoleOptionsAsync(CongregationType.Men, null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddAsync(CongregationType.Men, null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateAsync(CongregationType.Men, null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().EndAsync(CongregationType.Men, null!));
@@ -134,10 +136,25 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         }
 
         [Fact]
-        public async Task AddAsync_CongregationWork_IsPassedToTheProcedure()
+        public async Task GetJobRoleOptionsAsync_ReturnsTheJobRolesAndPassesTheTypeAndQuery()
+        {
+            _repository.JobRoles = [new CongregationLookupOptionResult { Id = 11, Name = "Principal" }];
+            var query = new CongregationAssignmentJobRoleQueryDTO { PresenceId = 3, InstitutionId = 2 };
+
+            var result = await Service().GetJobRoleOptionsAsync(CongregationType.Women, query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.JobRoles, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+            Assert.Equal(CongregationType.Women, _repository.ReceivedType);
+        }
+
+        [Fact]
+        public async Task AddAsync_Institution_IsPassedToTheProcedure()
         {
             _repository.Outcome = 72;
-            var input = NewAssignment(CongregationAssignmentKind.CongregationWork);
+            var input = new CongregationAssignmentDTO { MemberId = 4, AssignmentKind = (byte)CongregationAssignmentKind.Institution, InstitutionId = 2, InstitutionJobRoleId = 11, StartDate = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
 
             var result = await Service().AddAsync(CongregationType.Men, input);
 
@@ -148,9 +165,9 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         }
 
         [Fact]
-        public async Task UpdateAsync_CongregationWork_IsPassedToTheProcedure()
+        public async Task UpdateAsync_Institution_IsPassedToTheProcedure()
         {
-            var result = await Service().UpdateAsync(CongregationType.Women, new CongregationAssignmentUpdateDTO { Id = 5, AssignmentKind = (byte)CongregationAssignmentKind.CongregationWork, WorkId = 3 });
+            var result = await Service().UpdateAsync(CongregationType.Women, new CongregationAssignmentUpdateDTO { Id = 5, AssignmentKind = (byte)CongregationAssignmentKind.Institution, InstitutionId = 2, InstitutionJobRoleId = 11 });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
@@ -164,6 +181,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         [InlineData(-7, ErrorCodes.BadRequest, DPCommonMessages.AssignmentDatesInvalid)]
         [InlineData(-9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(-98, ErrorCodes.Conflict, DPCommonMessages.ResidenceExists)]
+        [InlineData(-8, ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentJobRoleInvalid)]
+        [InlineData(-96, ErrorCodes.Conflict, DPCommonMessages.AssignmentStaffExists)]
         [InlineData(-50, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddAsync_Refusal_MapsToItsCodeAndMessage(int outcome, int code, string message)
         {
@@ -181,6 +200,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-98, ErrorCodes.Conflict, DPCommonMessages.ResidenceExists)]
         [InlineData(-7, ErrorCodes.BadRequest, DPCommonMessages.AssignmentDatesInvalid)]
+        [InlineData(-8, ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentJobRoleInvalid)]
+        [InlineData(-96, ErrorCodes.Conflict, DPCommonMessages.AssignmentStaffExists)]
         public async Task UpdateAsync_Outcome_MapsToItsCodeAndMessage(int outcome, int code, string message)
         {
             _repository.Outcome = outcome;

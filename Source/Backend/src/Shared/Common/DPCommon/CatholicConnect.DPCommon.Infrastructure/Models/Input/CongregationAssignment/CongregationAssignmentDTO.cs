@@ -6,17 +6,17 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssig
     /// </summary>
     public class CongregationAssignmentFieldsDTO
     {
-        /// <summary>Gets or sets the kind (CongregationAssignmentKind): 1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External.</summary>
+        /// <summary>Gets or sets the kind (CongregationAssignmentKind): 1 Residence, 2 Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office, 6 Other / External (3 Parish Institution is retired and refused).</summary>
         public byte AssignmentKind { get; set; }
 
         /// <summary>Gets or sets the house of the member's presence (kind 1), or null.</summary>
         public int? HouseId { get; set; }
 
-        /// <summary>Gets or sets the congregation work (kind 2, dbo.CongregationWork.Id of any congregation in the diocese), or null.</summary>
-        public int? WorkId { get; set; }
+        /// <summary>Gets or sets the institution of the register (kind 2, dbo.Institution.Id of any owner in the diocese), or null.</summary>
+        public int? InstitutionId { get; set; }
 
-        /// <summary>Gets or sets the parish institution (kind 3, Parish.Institution.Id), or null.</summary>
-        public int? ParishInstitutionId { get; set; }
+        /// <summary>Gets or sets the job role of that institution (kind 2, Institution.JobRole.Id, IN32), or null.</summary>
+        public int? InstitutionJobRoleId { get; set; }
 
         /// <summary>Gets or sets the parish (kind 4), or null.</summary>
         public int? ParishId { get; set; }
@@ -30,7 +30,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssig
         /// <summary>Gets or sets the country of the place (kind 6), or null.</summary>
         public int? PlaceCountryId { get; set; }
 
-        /// <summary>Gets or sets the role (dbo.CongregationRole.Id): a House role for kind 1, a Ministry role otherwise.</summary>
+        /// <summary>Gets or sets the role (dbo.CongregationRole.Id): a House role for kind 1, a Ministry role for kinds 4 to 6; not used for kind 2 (the procedure derives it from the job role).</summary>
         public int RoleId { get; set; }
 
         /// <summary>Gets or sets the note of the role (required for the role Other), or null.</summary>
@@ -112,7 +112,20 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssig
         /// <summary>Gets or sets the kind whose targets and roles are offered (1 to 6).</summary>
         public byte AssignmentKind { get; set; }
 
-        /// <summary>Gets or sets the prefix of the work, parish institution or parish name (kinds 2, 3 and 4), or null for the first rows by name.</summary>
+        /// <summary>Gets or sets the prefix of the institution or parish name (kinds 2 and 4), or null for the first rows by name.</summary>
         public string? Search { get; set; }
+    }
+
+    /// <summary>
+    /// Query of the Job Role select of the assignment dialog (kind 2 Institution, IN32): the presence of the member (the scope and its diocese) and the chosen institution.
+    /// Bound from the query string of {Men|Women}CongregationAssignmentController.GetJobRoleOptions (Diocese) and AssignmentController.GetJobRoleOptions (Congregation).
+    /// </summary>
+    public class CongregationAssignmentJobRoleQueryDTO
+    {
+        /// <summary>Gets or sets the presence of the member.</summary>
+        public int PresenceId { get; set; }
+
+        /// <summary>Gets or sets the institution (dbo.Institution.Id) whose active job roles are offered.</summary>
+        public int InstitutionId { get; set; }
     }
 }
