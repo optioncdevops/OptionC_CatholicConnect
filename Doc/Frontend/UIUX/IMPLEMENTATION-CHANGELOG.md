@@ -742,3 +742,9 @@ Handlers, ids, labels, loading and disabled states and validation are unchanged.
 - Student Search sits in one `PagePanel` with the title band, the search bar and the empty state or a secondary results table.
 
 `npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Date and time fields use the app's own picker (`diocese`, `parish`, `parish-acutis`, `congregation`, `seminary`, `donor`)
+
+Owner request: the Expires At field opened the browser's own calendar and clock, unlike the app's date and time pickers. `FormTextField` with `type="datetime-local"` now shows the shared `DateTimePicker` (the app's calendar with hour, minute and AM/PM lists, Clear and Today, shown as `MM/dd/yyyy hh:mm a`). The value the form keeps and sends is unchanged (`yyyy-MM-ddTHH:mm`, an empty string when cleared); `min` and `max` still limit the days, and the validators still check the times.
+
+Pages: Diocese Events, News, Newsletters, Circulars, Training sessions; Parish Events, News, Newsletters, Circulars, Activities, Meetings. File: `src/app/components/formControls/bound.tsx` in each app. `npm run check` passes in the six apps. Not browser-verified.
