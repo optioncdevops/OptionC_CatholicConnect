@@ -5,7 +5,7 @@ import { CheckCheck, ClipboardCheck, X } from '@app/components/icons/fontAwesome
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormSection, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Show } from '@app/components/layout'
-import { Badge, Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui'
+import { Badge, Button, EmptyState, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useMarkReviewed } from '../../hooks/useInternships'
@@ -43,21 +43,21 @@ export function ReviewTab({ placement, evaluations }: { placement: Placement; ev
   if (placement.status === PLACEMENT_STATUS.reviewed) {
     const final = evaluations.find((evaluation) => evaluation.evaluationType === EVALUATION_FINAL)
     return (
-      <PrimaryCard id="cardPlacementReview" title={TITLE} actions={final?.attachedEvaluationId ? <Badge tone="success">Attached To The Annual Evaluation</Badge> : <Badge>Not Attached</Badge>}>
+      <SecondaryCard id="cardPlacementReview" title={TITLE} actions={final?.attachedEvaluationId ? <Badge tone="success">Attached To The Annual Evaluation</Badge> : <Badge>Not Attached</Badge>}>
         <Grid cols={2}>
           <Fact id="txtReviewedOn" label="Reviewed On" value={formatDate(final?.reviewedAt)} />
           <Fact id="txtReviewComment" label="Comment" value={placement.reviewComment ?? ''} multiline />
         </Grid>
-      </PrimaryCard>
+      </SecondaryCard>
     )
   }
   return (
     <Show
       when={placement.status === PLACEMENT_STATUS.finalSubmitted && placement.canManage}
       fallback={(
-        <PrimaryCard id="cardPlacementReview" title={TITLE}>
+        <SecondaryCard id="cardPlacementReview" title={TITLE}>
           <EmptyState icon={<Icon as={ClipboardCheck} size="lg" />} title="Not Ready For Review" description={placement.canManage ? 'The review opens when the final supervisor evaluation is in.' : 'The Admin reviews the final supervisor evaluation.'} />
-        </PrimaryCard>
+        </SecondaryCard>
       )}
     >
       <Form id="formPlacementReview" onSubmit={(e) => { void submit(e) }} submitting={review.isPending}>

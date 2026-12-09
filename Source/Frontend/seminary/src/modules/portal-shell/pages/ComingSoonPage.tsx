@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { Hammer } from '@app/components/icons/fontAwesome'
-import { PageHeader, Stack } from '@app/components/layout'
-import { EmptyState, Icon, PrimaryCard } from '@app/components/ui'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
+import { EmptyState, Icon } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { PENDING_PAGES } from '../utils/portalShellUtils'
 
@@ -21,9 +21,9 @@ export default function ComingSoonPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={title} breadcrumbs={[{ label: 'Home', to: '/' }, { label: title }]} />
-      <PrimaryCard>
+      <PagePanel>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Not Available Yet" description={pending?.summary} />
-      </PrimaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

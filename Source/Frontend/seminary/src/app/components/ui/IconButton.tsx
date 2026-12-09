@@ -12,6 +12,8 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   tone?: 'neutral' | 'danger' | 'primary' | 'success' | 'warning' | 'info'
   /** A count shown on the corner (an unread count): nothing when it is missing or 0, `99+` above 99. Put the count in `label` too. */
   badge?: number
+  /** True for a button that stands beside form fields (the add and remove pair of a repeating row): a light fill and a border in the tone's own colour, shown at rest, not only on hover. */
+  outlined?: boolean
   /** Where the tooltip opens (default `top`): `right` for a button at the left edge of the header, `left` for one at the right edge, so the tip is never cut off. */
   tooltipSide?: TooltipSide
   ref?: Ref<HTMLButtonElement>
@@ -37,14 +39,14 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
   lg: 'size-10',
 }
 
-export function IconButton({ label, tip, icon, size = 'md', tone = 'neutral', badge, tooltipSide, className, type = 'button', ref, ...rest }: IconButtonProps) {
+export function IconButton({ label, tip, icon, size = 'md', tone = 'neutral', badge, outlined = false, tooltipSide, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
     <Tooltip content={tip ?? label} side={tooltipSide}>
       <button
         ref={ref}
         type={type}
         aria-label={label}
-        className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50', SIZE[size], TONE[tone], className)}
+        className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50', SIZE[size], TONE[tone], outlined && 'border border-current/40 bg-current/10', className)}
         {...rest}
       >
         {icon}

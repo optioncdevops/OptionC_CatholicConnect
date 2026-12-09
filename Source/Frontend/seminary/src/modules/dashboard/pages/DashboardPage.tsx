@@ -76,7 +76,7 @@ export default function DashboardPage() {
             <TasksCard kinds={taskKinds} counts={data?.taskCounts ?? []} tasks={data?.tasks ?? []} />
           </Show>
         </Grid>
-        <Grid cols="2-1">
+        <Grid cols={1}>
           <Show when={staffRights}>
             <StaffCard staff={data?.staff ?? []} total={figures?.activeStaff ?? 0} />
           </Show>

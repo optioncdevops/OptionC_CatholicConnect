@@ -102,9 +102,7 @@ export default function OpenCyclePage() {
               <FormSelect control={control} id="ddlCycleYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={levelOptions} searchable={false} required />
             </Show>
             <Show when={scope === '4'}>
-              <FormSpan>
-                <FormMultiSelect control={control} id="ddlCycleSeminarians" name="seminarianIds" label="Seminarians" placeholder="Select seminarians" options={seminarianOptions} required />
-              </FormSpan>
+              <FormMultiSelect control={control} id="ddlCycleSeminarians" name="seminarianIds" label="Seminarians" placeholder="Select seminarians" options={seminarianOptions} required />
             </Show>
           </FormGrid>
         </FormSection>

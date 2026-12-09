@@ -100,7 +100,7 @@ Seminary has no At a Glance section and no `FigureTile`. The `IdentityCard` summ
 | Course Enroll, Course Grades | One `PagePanel`: the identity strip, the notices, the Enroll form and the Enrolled or Grades table as secondary cards, with the buttons in the panel's footer band |
 | User Rights | Save / Cancel moved into the table's footer band; the "Changes take effect at the next sign-in." note is the bar's status |
 
-**Kept on purpose:** Review Application, Evaluation Detail, Petition Details and Placement Details are workflow screens in a two-to-one grid. Each card carries its own form and action (checklist upload, vote, sign, decision, ceremony, recommendation), so they are meaningful independent cards. Folding them into one panel would change the levels of about 20 nested cards and forms without a browser check to confirm the result. The dashboard, the sign-in pages, Document View (a file frame), the Transcript and Evaluation reports (print) and Coming Soon also keep their layouts.
+**Workflow detail pages (2026-12-09, owner request):** Review Application, Evaluation Detail, Petition Details and Placement Details were first kept as independent cards; each is now in one `PagePanel` (title and actions in its title band) with its cards one level down (F-28: Secondary, then Tertiary; the Weekly Logs table `level="secondary"`). The Evaluation Draft and Placement Review forms keep their own form panel, so their save, view-only and validation behaviour is unchanged; the dialogs stay outside the panel. The dashboard, the sign-in pages, Document View (a file frame), the Transcript and Evaluation reports (print) and Coming Soon also keep their layouts.
 
 ## 12. Page, panel and section titles
 
@@ -274,7 +274,7 @@ None (see 29).
 3. **`navTree.ts` taken:** a menu group with one page shows as a direct link (rule F-30). Routes and rights are unchanged.
 4. **`base.css` print rules not taken:** they would change the report printouts (see 7).
 5. **End Access tone:** warning, not danger. It is a step back, like Deactivate, not a deletion.
-6. **Workflow detail pages keep their independent cards** (see 11).
+6. **Workflow detail pages in one page panel** (2026-12-09, owner request; see 11).
 7. **Row clicks kept:** Diocese and Parish open the record on a row click.
 
 ## 34. Pending verification
@@ -294,7 +294,7 @@ Everything is uncommitted on `dev_event_theme_design`: 68 modified files and 1 n
 | 3 | dashboard | DashboardPage | Parish / Diocese / Event KPI card | Older StatCard tiles; text View All on Staff | Six toned KpiCards, outline View All, 3-column grid; Staff View All outline | npm run check passed | Pending (no API) | Updated - Code Verified Only | Rights, figures and links unchanged |
 | 4 | admissions | AdmissionsListPage | Parish Institutions | Loose tab strip | Title band and tabs in one PagePanel; shared table look | npm run check passed | Pending | Updated - Code Verified Only | Row click kept |
 | 5 | admissions | ApplicationFormPage | Diocese form page | Older shared look | Shared form, footer, date mask | npm run check passed | Pending | Updated - Code Verified Only | Via shared files |
-| 6 | admissions | ReviewApplicationPage | - | Workflow page with independent cards | Shared look; accept / return dialogs centred footer | npm run check passed | Pending | Updated - Code Verified Only | Panel not forced (11) |
+| 6 | admissions | ReviewApplicationPage | - | Workflow page with independent cards | One `PagePanel` (2026-12-09, owner request): identity card, status note and the Applicant / Checklist / Activity cards inside it, cards one level down (Secondary, Tertiary); accept / return dialogs centred footer | npm run check passed | Pending | Updated - Code Verified Only | |
 | 7 | admissions | DocumentViewPage | - | File frame | None | npm run check passed | Pending | Not Applicable | Specialised |
 | 8 | user-details | UserDetailsPage | Parish tab menus | Folder Tabs, loose | ButtonNavbar in PagePanel, TabPanel wrappers removed | npm run check passed | Pending | Updated - Code Verified Only | Tab ids and ?tab kept |
 | 9 | user-details | StaffTab | Diocese | End Access named the person, danger tone | Sentence-case question without name, warning tone | npm run check passed | Pending | Updated - Code Verified Only | - |
@@ -305,7 +305,7 @@ Everything is uncommitted on `dev_event_theme_design`: 68 modified files and 1 n
 | 14 | formation | ProposalsTab | Diocese | Approve dialog named the seminarian | Question plus stage change in recordName | npm run check passed | Pending | Updated - Code Verified Only | - |
 | 15 | evaluations | EvaluationsListPage | Parish Institutions | Loose tab strip | Tabs in PagePanel | npm run check passed | Pending | Updated - Code Verified Only | Row click kept |
 | 16 | evaluations | OpenCyclePage | Diocese form page | Older shared look | Shared form and footer | npm run check passed | Pending | Updated - Code Verified Only | Via shared files |
-| 17 | evaluations | EvaluationDetailPage | - | Workflow page; dialogs in old style | Close Review and Create Correction dialogs in the standard wording | npm run check passed | Pending | Updated - Code Verified Only | Panel not forced (11) |
+| 17 | evaluations | EvaluationDetailPage | - | Workflow page; dialogs in old style | Close Review and Create Correction dialogs in the standard wording; one `PagePanel`, cards one level down (2026-12-09) | npm run check passed | Pending | Updated - Code Verified Only | |
 | 18 | evaluations | EvaluationReportPage | - | Print report | None | npm run check passed | Pending | Reviewed - No Changes Required | Print kept |
 | 19 | academics | AcademicsPage | Parish tab menus | Loose tab strip | Tabs in PagePanel (Admin) | npm run check passed | Pending | Updated - Code Verified Only | - |
 | 20 | academics | CoursesTab / TranscriptsTab | Diocese | Old Release dialog naming the seminarian; squashed line | Standard wording; line break | npm run check passed | Pending | Updated - Code Verified Only | Filter row unchanged |
@@ -314,10 +314,10 @@ Everything is uncommitted on `dev_event_theme_design`: 68 modified files and 1 n
 | 23 | academics | TranscriptReportPage | - | Print report | None | npm run check passed | Pending | Reviewed - No Changes Required | Print kept |
 | 24 | academics | CourseModal / SemesterModal / LockSemesterModal | Diocese compact modal | footerAlign prop | Prop removed; compact modal | npm run check passed | Pending | Updated - Code Verified Only | - |
 | 25 | internships | InternshipsListPage | Parish Institutions | Loose tab strip | Tabs in PagePanel | npm run check passed | Pending | Updated - Code Verified Only | Row click kept |
-| 26 | internships | PlacementDetailsPage | - | Workflow page; Start dialog named the seminarian | Standard wording, site in recordName | npm run check passed | Pending | Updated - Code Verified Only | Panel not forced (11) |
+| 26 | internships | PlacementDetailsPage | - | Workflow page; Start dialog named the seminarian | Standard wording, site in recordName; one `PagePanel`, cards one level down (2026-12-09) | npm run check passed | Pending | Updated - Code Verified Only | |
 | 27 | internships | PlacementFormModal | Diocese | Add Site row right-aligned | Centred inline FormActions | npm run check passed | Pending | Updated - Code Verified Only | - |
 | 28 | milestones | MilestonesListPage | Parish Institutions | Loose tab strip | Tabs in PagePanel | npm run check passed | Pending | Updated - Code Verified Only | Row click kept |
-| 29 | milestones | PetitionDetailsPage | - | Workflow page | Shared look | npm run check passed | Pending | Updated - Code Verified Only | Panel not forced (11) |
+| 29 | milestones | PetitionDetailsPage | - | Workflow page | Shared look; one `PagePanel`, cards one level down (2026-12-09) | npm run check passed | Pending | Updated - Code Verified Only | |
 | 30 | seminary-profile | SeminaryProfilePage | Diocese form page | Older shared look | Shared form and footer | npm run check passed | Pending | Updated - Code Verified Only | Via shared files |
 | 31 | settings | SettingsPage | Parish Report Settings | Loose tab strip | Tabs in PagePanel | npm run check passed | Pending | Updated - Code Verified Only | - |
 | 32 | settings | YearLevels / GradeScale / CourseAreas / Reasons tabs | Diocese | Old delete dialogs; Year Levels action order | Standard dialogs with recordName; Edit first | npm run check passed | Pending | Updated - Code Verified Only | - |

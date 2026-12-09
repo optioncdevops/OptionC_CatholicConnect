@@ -5,7 +5,7 @@ import { FilePen, Save, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, Modal, TertiaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -68,7 +68,7 @@ export function SupervisorEvaluationsTab({ placement, evaluations, items }: Supe
             const status = evaluationStatus(evaluation)
             const ratings = items.filter((item) => item.supervisorEvaluationId === evaluation.id)
             return (
-              <SecondaryCard
+              <TertiaryCard
                 key={evaluation.id}
                 id={`card${key}Evaluation`}
                 title={`${evaluationTypeLabel(evaluation.evaluationType)} Evaluation`}
@@ -94,7 +94,7 @@ export function SupervisorEvaluationsTab({ placement, evaluations, items }: Supe
                     </Stack>
                   </Show>
                 </Stack>
-              </SecondaryCard>
+              </TertiaryCard>
             )
           })}
         </Grid>

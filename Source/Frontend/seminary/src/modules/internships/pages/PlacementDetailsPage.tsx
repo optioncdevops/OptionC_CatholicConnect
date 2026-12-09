@@ -6,7 +6,7 @@ import { Briefcase, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, P
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormTextField } from '@app/components/formControls'
-import { IdentityCard, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { IdentityCard, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -104,19 +104,21 @@ export default function PlacementDetailsPage() {
       </Show>
       {detail && placement ? (
         <>
-          <IdentityCard
-            id="cardPlacement"
-            title={placement.seminarianName}
-            subtitle={[placement.siteName, termLabel(placement.term)].filter(Boolean).join(' · ')}
-            icon={<Icon as={Briefcase} size="lg" />}
-            facts={[{ label: 'Site Type', value: placement.typeName }, { label: 'Supervisor', value: placement.supervisorName ?? '' }, { label: 'Evaluation Method', value: methodLabel(placement.evaluationMethod) }]}
-            aside={<Badge tone={placementTone(placement.status)} dot>{placementStatusLabel(placement.status)}</Badge>}
-          />
-          <ButtonNavbar id="navPlacement" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TABS} />
-          <Show when={tab === 'overview'}><OverviewTab placement={placement} history={detail.history} /></Show>
-          <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} logs={detail.logs} /></Show>
-          <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>
-          <Show when={tab === 'review'}><ReviewTab placement={placement} evaluations={detail.evaluations} /></Show>
+          <PagePanel>
+            <IdentityCard
+              id="cardPlacement"
+              title={placement.seminarianName}
+              subtitle={[placement.siteName, termLabel(placement.term)].filter(Boolean).join(' · ')}
+              icon={<Icon as={Briefcase} size="lg" />}
+              facts={[{ label: 'Site Type', value: placement.typeName }, { label: 'Supervisor', value: placement.supervisorName ?? '' }, { label: 'Evaluation Method', value: methodLabel(placement.evaluationMethod) }]}
+              aside={<Badge tone={placementTone(placement.status)} dot>{placementStatusLabel(placement.status)}</Badge>}
+            />
+            <ButtonNavbar id="navPlacement" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TABS} />
+            <Show when={tab === 'overview'}><OverviewTab placement={placement} history={detail.history} /></Show>
+            <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} logs={detail.logs} /></Show>
+            <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>
+            <Show when={tab === 'review'}><ReviewTab placement={placement} evaluations={detail.evaluations} /></Show>
+          </PagePanel>
           <PlacementFormModal open={editing} placement={placement} onClose={() => { setEditing(false) }} />
           <Modal
             id="dlgSponsorApproval"

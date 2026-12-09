@@ -127,10 +127,10 @@ export default function EvaluationsListPage() {
           onChange={handleTab}
           items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab, icon: EVALUATION_TAB_ICONS[item.tab] }))}
         />
+        <Show when={missing.length > 0}>
+          <Alert tone="warning" title="Evaluations Missing">{missing.map((person) => person.name).join(', ')}</Alert>
+        </Show>
       </PagePanel>
-      <Show when={missing.length > 0}>
-        <Alert tone="warning" title="Evaluations Missing">{missing.map((person) => person.name).join(', ')}</Alert>
-      </Show>
       <DataTable
         id="tblEvaluations"
         columns={columns}
