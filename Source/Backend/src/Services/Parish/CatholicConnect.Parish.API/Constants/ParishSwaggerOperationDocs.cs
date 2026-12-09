@@ -32,6 +32,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SwitchRole.</summary>
             public const string SwitchRoleDescription = "Issues a new access token and menu for another role the signed-in user holds.";
 
+            /// <summary>Summary of SwitchParish.</summary>
+            public const string SwitchParishSummary = "Switch parish";
+
+            /// <summary>Description of SwitchParish.</summary>
+            public const string SwitchParishDescription = "Issues a new access token for another parish of the cluster the signed-in user's own parish belongs to; the user keeps the rights of the own parish.";
+
             /// <summary>Summary of GetSession.</summary>
             public const string GetSessionSummary = "Get session";
 
@@ -346,6 +352,12 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetPastors.</summary>
             public const string GetPastorsDescription = "Returns the current parish priest (role Parish Priest, isParishPriest), pastors, associate pastors and assistant pastors of the parish with their role and e-mail.";
+
+            /// <summary>Summary of GetParishCluster.</summary>
+            public const string GetParishClusterSummary = "Get the cluster of the parish";
+
+            /// <summary>Description of GetParishCluster.</summary>
+            public const string GetParishClusterDescription = "Returns the cluster the parish belongs to (kept by the Diocese portal) with its main parish, its parishes and the clergy serving it; the cluster is null when the parish is in no cluster.";
 
             /// <summary>Summary of GetPastorHistory.</summary>
             public const string GetPastorHistorySummary = "Get the pastor history";
@@ -3630,6 +3642,21 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetAuditReport.</summary>
             public const string GetAuditReportDescription = "Returns one row per year (at most 50) with the counts of the category asked, by the registration and sacrament dates.";
+        }
+
+        /// <summary>
+        /// Swagger texts of ClusterDashboardController.
+        /// </summary>
+        public static class ClusterDashboard
+        {
+            /// <summary>Text shown under ClusterDashboardController on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Cluster Dashboard of a parish that belongs to a cluster: the figures of every parish of the cluster and their totals, the upcoming events and the open approvals (menu Cluster Dashboard).";
+
+            /// <summary>Summary of GetClusterDashboard.</summary>
+            public const string GetClusterDashboardSummary = "Get the cluster dashboard";
+
+            /// <summary>Description of GetClusterDashboard.</summary>
+            public const string GetClusterDashboardDescription = "Returns the cluster of the parish, its parishes, the figures of the selected parishes for the period with their totals, the upcoming events and the open approvals.";
         }
 
         /// <summary>

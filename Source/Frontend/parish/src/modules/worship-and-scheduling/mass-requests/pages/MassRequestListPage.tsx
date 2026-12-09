@@ -29,9 +29,9 @@ const PAGE_TITLE = 'Mass Requests'
 const NO_RANGE: DateRange = { from: '', to: '' }
 
 /**
- * Mass Requests (legacy `mass-requests`, feature 62, owner decision O7): staff see the requests of the parish and its mission parishes, filtered by status,
- * church and request date, searched (a prefix of the requester's name, the dedicated to or the intention) and sorted on the server (`requestedAt` newest first
- * by default, `firstChoiceDate`, `requesterName`, `status`, `intention`); they approve with the amount or reject with the reason (the legacy did this on New
+ * Mass Requests (legacy `mass-requests`, feature 62, owner decision O7): staff see the requests the API answers for the parish, filtered by status and request
+ * date (no church filter: the Parish app offers no mission parish, so the parish is the only church to choose), searched (a prefix of the requester's name, the
+ * dedicated to or the intention) and sorted on the server (`requestedAt` newest first by default, `firstChoiceDate`, `requesterName`, `status`, `intention`); they approve with the amount or reject with the reason (the legacy did this on New
  * Registrations). A parishioner of role 10 (the member view, from the API's options) sees only the own requests with the legacy member columns and never
  * decides. Edit and Delete are offered only while a request is Requested; the API checks every rule again.
  */
@@ -46,24 +46,21 @@ export default function MassRequestListPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [status, setStatus] = useState('')
-  const [churchId, setChurchId] = useState('')
   const [range, setRange] = useState<DateRange>(NO_RANGE)
   const [toDelete, setToDelete] = useState<MassRequestRow | null>(null)
   const [toDecide, setToDecide] = useState<MassRequestRow | null>(null)
   const [decision, setDecision] = useState<MassRequestDecision>('approve')
-  const { data, isLoading, isFetching, error } = useMassRequests(toMassRequestQuery(state, status, churchId, range))
+  const { data, isLoading, isFetching, error } = useMassRequests(toMassRequestQuery(state, status, range))
   //#endregion
 
   //#region Functions
   const isMemberView = options.data?.isMemberView === true
   const canDecide = access.canWrite && !isMemberView
-  const churchOptions = useMemo(() => (options.data?.churches ?? []).map((church) => ({ value: String(church.id), label: church.name })), [options.data])
   //#endregion
 
   //#region Handlers
   const firstPage = () => { setState((current) => ({ ...current, pageIndex: 0 })) }
   const changeStatus = (value: string) => { setStatus(value); firstPage() }
-  const changeChurch = (value: string) => { setChurchId(value); firstPage() }
   const changeRange = (value: DateRange) => { setRange(value); firstPage() }
 
   const confirmDelete = () => {
@@ -146,9 +143,6 @@ export default function MassRequestListPage() {
       </Show>
       <FilterBar>
         <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={(value) => { changeStatus((value ?? '')) }} />
-        <Show when={!isMemberView && churchOptions.length > 1}>
-          <Select id="filterChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} searchable={false} onChange={(value) => { changeChurch((value ?? '')) }} />
-        </Show>
         <DateRangeField id="filterRequestDate" label="Request Date" value={range} onChange={changeRange} />
       </FilterBar>
       <DataTable
@@ -166,7 +160,8 @@ export default function MassRequestListPage() {
         id="dlgDeleteMassRequest"
         open={toDelete !== null}
         title="Delete Mass Request"
-        message={toDelete ? `The Mass Request Of ${toDelete.requesterName} For ${formatDate(toDelete.firstChoiceDate)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Mass Request?"
+        recordName={toDelete ? formatDate(toDelete.firstChoiceDate) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

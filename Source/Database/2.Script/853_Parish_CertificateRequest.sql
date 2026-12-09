@@ -15,9 +15,9 @@
 --                                  (the render failed), with the note, the user and the time.
 -- Parish.CertificateViewTicket     the single-use ticket of one view (the pattern of dbo.LoginTransfer): a random uniqueidentifier, the item, the user, ExpiresAt
 --                                  (2 minutes), UsedAt. Rows are never deleted (the audit trail of the views).
--- Parish.ModuleFeature             132 Certificate Requests (/certificate-requests), a child of 128 My Family, role 10 Member Read/Write by default;
---                                  133 Certificate Approvals (/certificate-approvals), a main menu item after New Registrations (3), roles 1, 6, 7, 11, 12 Read/Write.
---                                  The script stops when 132 or 133 belongs to another row.
+-- Parish.ModuleFeature             304 Certificate Requests (/certificate-requests), a child of 300 My Family, role 10 Member Read/Write by default;
+--                                  305 Certificate Approvals (/certificate-approvals), a main menu item after New Registrations (3), roles 1, 6, 7, 11, 12 Read/Write.
+--                                  The script stops when 304 or 305 belongs to another row (132 and 133 until 2026-12-09; script 854 moves the old rows).
 --
 -- Parish.usp_CertificateRequest_Manage, @ActionId in ascending order with no gaps; @ParishId is the signed-in user's parish, @UserId the user, @RoleId the role:
 --   1 = add (One)                    @Purpose, @Remarks, @Items: the header and its items in one transaction; notifies every active Admin and Pastor of each
@@ -43,7 +43,7 @@
 -- Result codes of the writes (Result, Id): 1 done, 0 not found (or not the caller's / not the parish's), -1 an item is not eligible, -2 an item already has an
 -- open request (add, reissue), -3 the item is not Pending, -4 not allowed (a Member deciding, or a reissue by anyone but an Admin or Pastor), -5 the item is not Viewed (reissue), -6 the item is not Approved (ticket).
 -- Depends on: 005_dbo_UserDetails.sql, 013_dbo_Parish.sql, 054_Parish_ModuleFeature.sql, 059_Parish_ParishSetting.sql (Parish.CodeCounter), 076 to 078 (the
--- registers), 081_Parish_NotificationRequest.sql (Parish.Notification), 612 and 642 (Parish.CertificateTemplate), 848_Parish_MemberPortal.sql (feature 128),
+-- registers), 081_Parish_NotificationRequest.sql (Parish.Notification), 612 and 642 (Parish.CertificateTemplate), 848_Parish_MemberPortal.sql (feature 300),
 -- 852_Parish_Household.sql (the kind check). Safe to run more than once. Run with sqlcmd -C -I -b (filtered indexes).
 -- Indexes: UX_CertificateRequest_ParishId_Code, IX_CertificateRequest_RequestedBy (my items), UX_CertificateRequestItem_Open (one open item per entry),
 -- IX_CertificateRequestItem_Issuing (the parish list), IX_CertificateRequestItem_RequestId, IX_CertificateRequestHistory_ItemId, IX_CertificateViewTicket_ItemId.
@@ -144,19 +144,20 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 132)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (132, 128, N'Certificate Requests', 2, N'/certificate-requests', NULL, 3, 1);
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 133)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (133, NULL, N'Certificate Approvals', 1, N'/certificate-approvals', N'ClipboardCheck', 3, 1);
+-- Ids 304 and 305 since 2026-12-09 (132 and 133 before; script 854 moves the old rows of a database where this script ran with them).
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 304)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (304, 300, N'Certificate Requests', 2, N'/certificate-requests', NULL, 3, 1);
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 305)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (305, NULL, N'Certificate Approvals', 1, N'/certificate-approvals', N'ClipboardCheck', 3, 1);
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 132 AND RoutePath = N'/certificate-requests')
-    THROW 50004, 'Parish.ModuleFeature 132 is used by another row: choose the next free id for Certificate Requests.', 1;
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 133 AND RoutePath = N'/certificate-approvals')
-    THROW 50004, 'Parish.ModuleFeature 133 is used by another row: choose the next free id for Certificate Approvals.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 304 AND RoutePath = N'/certificate-requests')
+    THROW 50004, 'Parish.ModuleFeature 304 is used by another row: choose the next free id for Certificate Requests.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 305 AND RoutePath = N'/certificate-approvals')
+    THROW 50004, 'Parish.ModuleFeature 305 is used by another row: choose the next free id for Certificate Approvals.', 1;
 
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight)
 SELECT NULL, d.RoleId, d.FeatureId, 1
-FROM (VALUES (10, 132), (1, 133), (6, 133), (7, 133), (11, 133), (12, 133)) AS d (RoleId, FeatureId)
+FROM (VALUES (10, 304), (1, 305), (6, 305), (7, 305), (11, 305), (12, 305)) AS d (RoleId, FeatureId)
 WHERE NOT EXISTS (SELECT 1 FROM Parish.ModuleRight AS mr WHERE mr.ParishId IS NULL AND mr.RoleId = d.RoleId AND mr.FeatureId = d.FeatureId);
 GO
 

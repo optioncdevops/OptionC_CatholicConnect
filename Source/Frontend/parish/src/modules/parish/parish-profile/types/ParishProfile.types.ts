@@ -2,7 +2,7 @@ import type { PageQuery } from '@app/api/unwrapEnvelope'
 
 /**
  * The parish of the signed-in user (`ParishProfile/GetParishProfile`, `parish`): the details with the names of the diocese, vicariate, parish priest (`pastorId`, `pastorName`),
- * state and country, whether a logo is stored (fetched through `GetParishLogo`) and the number of mission parishes. The code never changes.
+ * state and country, whether a logo is stored (fetched through `GetParishLogo`). The code never changes.
  */
 export interface ParishProfile {
   id: number
@@ -33,7 +33,6 @@ export interface ParishProfile {
   history: string | null
   notes: string | null
   hasLogo: boolean
-  missionParishCount: number
 }
 
 /**
@@ -49,20 +48,10 @@ export interface ParishClergyMember {
   isParishPriest: boolean
 }
 
-/** One mission parish of the parish as the profile lists it (`ParishProfile/GetParishProfile`, `missionParishes`). */
-export interface MissionParishLink {
-  id: number
-  code: string
-  name: string
-  patron: string
-  city: string
-}
-
-/** The answer of `ParishProfile/GetParishProfile`: the parish, its clergy and its mission parishes in one call. */
+/** The answer of `ParishProfile/GetParishProfile`: the parish and its clergy in one call (the API's mission parishes are not shown). */
 export interface ParishProfileDetail {
   parish: ParishProfile
   clergy: ParishClergyMember[]
-  missionParishes: MissionParishLink[]
 }
 
 /** An entry of the Vicariate, Parish Priest, Pastors and clergy selects (`ParishProfile/GetParishOptions`). */
@@ -151,6 +140,39 @@ export interface ParishProfileFormValues {
   assistantPastorIds: string[]
   logo: File[]
   removeLogo: boolean
+}
+
+/** The cluster the parish belongs to (`ParishClusterResult`); clusters are kept by the Diocese portal. */
+export interface ParishCluster {
+  id: number
+  code: string
+  name: string
+  mainParishId: number
+  mainParishName: string
+}
+
+/** A parish of the cluster (`ParishClusterParishResult`): the main parish first. */
+export interface ParishClusterParish {
+  parishId: number
+  parishName: string
+  city: string | null
+  isMainParish: boolean
+}
+
+/** A priest serving the cluster now (`ParishClusterClergyResult`). */
+export interface ParishClusterClergy {
+  userId: number
+  name: string
+  roleId: number
+  roleName: string
+  dateFrom: string
+}
+
+/** The read-only Cluster card of the Parish page (`ParishClusterDetailResult`): `cluster` is null and the lists empty when the parish is in no cluster. */
+export interface ParishClusterDetail {
+  cluster: ParishCluster | null
+  parishes: ParishClusterParish[]
+  clergy: ParishClusterClergy[]
 }
 
 /** The query of the Pastor History grid (`ParishProfile/GetPastorHistory`); the sort keys the API whitelists are `pastor`, `role`, `dateFrom` and `dateTo`. */

@@ -10,10 +10,9 @@ export interface FamilyRow {
   memberCount: number
   registeredOn: string
   isActive: boolean
-  missionParishName: string | null
 }
 
-/** One family for the edit form (`Family/GetFamily`, `family`): every column with the names of the head, the mission parish, the states and the countries. */
+/** One family for the edit form (`Family/GetFamily`, `family`): every column with the names of the head, the base community, the states and the countries. */
 export interface Family {
   id: number
   code: string
@@ -22,8 +21,6 @@ export interface Family {
   email: string
   headMemberId: number | null
   headName: string
-  missionParishId: number | null
-  missionParishName: string | null
   registeredOn: string
   addressLine1: string
   addressLine2: string | null
@@ -67,7 +64,7 @@ export interface FamilyDetail {
   members: FamilyMemberRow[]
 }
 
-/** A lookup row of the selects (mission parish, prefix, ethnicity, relationship). */
+/** A lookup row of the selects (base community, prefix, ethnicity, relationship). */
 export interface LookupOption {
   id: number
   name: string
@@ -105,7 +102,6 @@ export interface FamilySetting {
 
 /** The answer of `Family/GetFamilyOptions`: the lists of the family form and the Add Member dialog in one call. */
 export interface FamilyOptions {
-  missionParishes: LookupOption[]
   countries: CountryOption[]
   states: StateOption[]
   setting: FamilySetting
@@ -123,7 +119,6 @@ export interface FamilyBaseInput {
   name: string
   homePhone: string
   email: string
-  missionParishId?: number
   addressLine1: string
   addressLine2?: string
   city: string
@@ -177,7 +172,6 @@ export interface FamilyUpdateInput extends FamilyBaseInput {
 export interface FamilyBulkUpdateInput {
   familyIds: number[]
   homePhone?: string
-  missionParishId?: number
   isActive?: boolean
   mailingCity?: string
   mailingStateId?: number
@@ -192,7 +186,6 @@ export interface FamilyFormValues {
   name: string
   homePhone: string
   email: string
-  missionParishId: string
   addressLine1: string
   addressLine2: string
   city: string
@@ -241,7 +234,6 @@ export interface FamilyMemberDraft {
 export interface FamilyBulkFormValues {
   familyIds: number[]
   homePhone: string
-  missionParishId: string
   isActive: string
   mailingCity: string
   mailingCountryId: string

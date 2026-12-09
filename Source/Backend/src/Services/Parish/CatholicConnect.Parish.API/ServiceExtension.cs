@@ -82,6 +82,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseRepository, SurveyResponseRepository>();
             services.AddScoped<IAuditReportRepository, AuditReportRepository>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
+            services.AddScoped<IClusterDashboardRepository, ClusterDashboardRepository>();
             services.AddScoped<IParish360Repository, Parish360Repository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<IMemberReportRepository, MemberReportRepository>();
@@ -170,6 +171,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseService, SurveyResponseService>();
             services.AddScoped<IAuditReportService, AuditReportService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IClusterDashboardService, ClusterDashboardService>();
             services.AddScoped<IParish360Service, Parish360Service>();
             services.AddScoped<IMemberReportService, MemberReportService>();
             services.AddScoped<IDirectoryReportService, DirectoryReportService>();

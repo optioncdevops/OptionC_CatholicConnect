@@ -181,7 +181,6 @@ export default function FamilyFormPage() {
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={FAMILY_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
-            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
           </FormGrid>
           <Show when={isEdit}>
             <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />

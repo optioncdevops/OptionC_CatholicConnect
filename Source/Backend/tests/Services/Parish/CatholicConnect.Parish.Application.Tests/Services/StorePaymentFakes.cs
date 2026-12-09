@@ -423,6 +423,14 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Not used.</summary>
         /// <param name="input">Ignored.</param>
         /// <returns>A default answer.</returns>
+        public Task<ResultArgs> SwitchParishAsync(SwitchParishDTO input)
+        {
+            return Task.FromResult(new ResultArgs());
+        }
+
+        /// <summary>Not used.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>A default answer.</returns>
         public Task<ResultArgs> ChangePasswordAsync(ChangePasswordDTO input)
         {
             return Task.FromResult(new ResultArgs());

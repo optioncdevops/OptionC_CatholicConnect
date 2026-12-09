@@ -10,8 +10,8 @@
 --                         current row per family in any household (UX_HouseholdFamily_Family_Open: a family belongs to one household at a time).
 -- Parish.TR_Family_Household  when a family moves to another parish (the family transfer) or is soft-deleted, its current association ends (F12: a
 --                         transferred family leaves its household) and the household's head is cleared when the head was a member of that family.
--- Parish.ModuleFeature    131 Households (/households), a child of 4 People, SortOrder 14 (after Families, id 5). The script stops when 131 belongs to another
---                         row. Parish.ModuleRight: the defaults of Families (roles 1, 6, 7, 11, 12 Read/Write, ParishId NULL); role 10 Member gets nothing
+-- Parish.ModuleFeature    303 Households (/households; 131 until 2026-12-09), a child of 4 People, SortOrder 14 (after Families, id 5). The script stops when
+--                         303 belongs to another row. Parish.ModuleRight: the defaults of Families (roles 1, 6, 7, 11, 12 Read/Write, ParishId NULL); role 10 Member gets nothing
 --                         (request section 11: Manage Households is for the parish office).
 --
 -- Rules (request section 9 and the owner decisions of 2026-12-08):
@@ -151,16 +151,17 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 131)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (131, 4, N'Households', 2, N'/households', NULL, 14, 1);
+-- Id 303 since 2026-12-09 (131 before; script 854 moves the old row of a database where this script ran with 131).
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 303)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (303, 4, N'Households', 2, N'/households', NULL, 14, 1);
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 131 AND Title = N'Households' AND RoutePath = N'/households')
-    THROW 50004, 'Parish.ModuleFeature 131 is used by another row: choose the next free id for Households.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 303 AND Title = N'Households' AND RoutePath = N'/households')
+    THROW 50004, 'Parish.ModuleFeature 303 is used by another row: choose the next free id for Households.', 1;
 
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight)
-SELECT NULL, d.RoleId, 131, 1
+SELECT NULL, d.RoleId, 303, 1
 FROM (VALUES (1), (6), (7), (11), (12)) AS d (RoleId)
-WHERE NOT EXISTS (SELECT 1 FROM Parish.ModuleRight AS mr WHERE mr.ParishId IS NULL AND mr.RoleId = d.RoleId AND mr.FeatureId = 131);
+WHERE NOT EXISTS (SELECT 1 FROM Parish.ModuleRight AS mr WHERE mr.ParishId IS NULL AND mr.RoleId = d.RoleId AND mr.FeatureId = 303);
 GO
 
 CREATE OR ALTER PROCEDURE Parish.usp_Household_Manage

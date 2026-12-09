@@ -1,7 +1,7 @@
 /** The counts of the diocese (`DashboardCountsResult`): `families` and `members` are `null` when the Parish portal tables do not exist (the card shows "-", never zero). */
 export interface DashboardCounts {
   parishes: number
-  missionParishes: number
+  clusters: number
   vicariates: number
   pastors: number
   staff: number

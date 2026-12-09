@@ -19,6 +19,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Authentication
         {
             Assert.Single(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.SignIn)));
             Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.SwitchRole)));
+            Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.SwitchParish)));
             Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.ChangePassword)));
             Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.GetSession)));
         }
@@ -54,6 +55,28 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Authentication
 
             Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.SwitchRoleAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task SwitchParish_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new SwitchParishDTO { ParishId = 15 };
+
+            var result = await new AuthenticationController(_service).SwitchParish(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAuthenticationService.SwitchParishAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SwitchParish_ServiceAnswersForbidden_Returns403()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ParishMessages.ParishNotInCluster };
+
+            var result = await new AuthenticationController(_service).SwitchParish(new SwitchParishDTO { ParishId = 99 });
+
+            Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
         }
 
         [Fact]

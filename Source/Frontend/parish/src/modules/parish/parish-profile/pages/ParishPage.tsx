@@ -1,21 +1,22 @@
-import { CalendarClock, Church, History, House, MapPin, NotebookPen, Pencil, UserRound } from '@app/components/icons/fontAwesome'
+import { CalendarClock, Church, History, MapPin, NotebookPen, Pencil, UserRound } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, RichTextView, TertiaryCard } from '@app/components/ui'
-import { CardLink, RowList, Section, SectionPanel, SectionRow } from '@app/components/workspace'
+import { RowList, Section, SectionPanel, SectionRow } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useParishLogo, useParishProfile } from '../hooks/useParishProfile'
 import { clergyRoleTone, parishAddressLine } from '../utils/parishProfileUtils'
+import { ParishClusterSection } from './partials/ParishClusterSection'
 import { PastorHistoryTable } from './partials/PastorHistoryTable'
 
 const PAGE_TITLE = 'Parish'
 
 /**
  * Parish (legacy `parish-details` and `parish-profile`, one page): the parish of the signed-in user with its logo, the names of the diocese, vicariate and
- * parish priest, the contact details, the parish priest and clergy (pastors, associate and assistant pastors), the mission parishes, the history and, at the bottom, the Pastor History grid (`GetPastorHistory`). A Read/Write role gets the Edit button (`/edit-parish`).
+ * parish priest, the contact details, the parish priest and clergy (pastors, associate and assistant pastors), the cluster (read only, kept by the Diocese portal), the history and, at the bottom, the Pastor History grid (`GetPastorHistory`). A Read/Write role gets the Edit button (`/edit-parish`).
  * Laid out like the Parish 360 View and the form pages: one `SectionPanel` (title band on top, light surface) of hairline `Section`s with a soft icon tile,
  * a bold title and one description line; the identity shows the Id and the diocese and vicariate as pills.
  */
@@ -23,7 +24,6 @@ export default function ParishPage() {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess('/parish')
-  const missionAccess = useFeatureAccess('/mission-parishes')
   const detail = useParishProfile()
   const logo = useParishLogo(detail.data?.parish.hasLogo)
   const logoUrl = useObjectUrl(logo.data)
@@ -37,7 +37,7 @@ export default function ParishPage() {
   if (detail.isLoading) return <PageSpinner />
   if (detail.error || !detail.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(detail.error)}</Alert>
 
-  const { parish, clergy, missionParishes } = detail.data
+  const { parish, clergy } = detail.data
   const pills = [parish.dioceseName, parish.vicariateName].filter((pill): pill is string => Boolean(pill))
 
   return (
@@ -107,27 +107,9 @@ export default function ParishPage() {
               />
             )}
           </Section>
-          <Section
-            id="secParishMissionParishes"
-            title="Mission Parishes"
-            description={`${String(parish.missionParishCount)} mission ${parish.missionParishCount === 1 ? 'parish' : 'parishes'}`}
-            icon={<Icon as={House} size="lg" />}
-            actions={missionAccess.canRead ? <CardLink id="lnkMissionParishes" to="/mission-parishes" arrow description="View mission parishes">View All</CardLink> : undefined}
-          >
-            {missionParishes.length === 0 ? (
-              <EmptyState compact title="No Mission Parishes Yet." icon={<Icon as={House} size="md" />} />
-            ) : (
-              <RowList
-                id="ParishMission"
-                items={missionParishes.map((mission) => ({
-                  id: String(mission.id),
-                  primary: mission.name,
-                  secondary: `${mission.code} - ${mission.patron} - ${mission.city}`,
-                }))}
-              />
-            )}
-          </Section>
         </SectionRow>
+
+        <ParishClusterSection pageTitle={PAGE_TITLE} />
 
         <Show when={parish.history || parish.notes}>
           <SectionRow>

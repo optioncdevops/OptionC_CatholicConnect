@@ -88,8 +88,9 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
         id="dlgRestoreMember"
         open={toRestore !== null}
         title="Restore Member"
-        message={toRestore ? `${toRestore.firstName} ${toRestore.lastName} Will Be Restored To The Members Screen.` : ''}
+        message="Are you sure to restore this Member to the Members screen?"
         confirmLabel="Restore"
+        tone="success"
         loading={restore.isPending}
         onConfirm={confirmRestore}
         onCancel={() => { setToRestore(null) }}

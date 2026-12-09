@@ -89,7 +89,6 @@ export const familySchema = (codeRequired: boolean, stateRequired: (countryId: s
       name: z.string().trim().min(1, FAMILY_MESSAGES.nameRequired).max(FAMILY_FIELD_LIMITS.name, FAMILY_MESSAGES.nameTooLong),
       homePhone: z.string().trim().min(1, FAMILY_MESSAGES.homePhoneRequired).refine(validPhone, FAMILY_MESSAGES.homePhoneInvalid),
       email: z.string().trim().min(1, FAMILY_MESSAGES.emailRequired).max(FAMILY_FIELD_LIMITS.email, FAMILY_MESSAGES.emailInvalid).pipe(z.email(FAMILY_MESSAGES.emailInvalid)),
-      missionParishId: z.string(),
       addressLine1: z.string().trim().min(1, FAMILY_MESSAGES.address1Required).max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),
       city: z.string().trim().min(1, FAMILY_MESSAGES.cityRequired).max(FAMILY_FIELD_LIMITS.city, FAMILY_MESSAGES.cityTooLong),
@@ -166,7 +165,6 @@ export const familyBulkSchema = () =>
     .object({
       familyIds: z.array(z.number()).min(1, FAMILY_MESSAGES.bulkNoFamily).max(FAMILY_FIELD_LIMITS.bulkMaxFamilies, FAMILY_MESSAGES.bulkTooManyFamilies),
       homePhone: z.string().trim().refine((value) => value === '' || validPhone(value), FAMILY_MESSAGES.homePhoneInvalid),
-      missionParishId: z.string(),
       isActive: z.string(),
       mailingCity: z.string().trim().max(FAMILY_FIELD_LIMITS.city, FAMILY_MESSAGES.cityTooLong),
       mailingCountryId: z.string(),
@@ -175,7 +173,7 @@ export const familyBulkSchema = () =>
       copyPhysicalToMailing: z.boolean(),
     })
     .superRefine((v, ctx) => {
-      const hasAField = v.homePhone !== '' || v.missionParishId !== '' || v.isActive !== '' || v.mailingCity !== '' || v.mailingCountryId !== '' || v.mailingStateId !== '' || v.mailingZipCode !== '' || v.copyPhysicalToMailing
+      const hasAField = v.homePhone !== '' || v.isActive !== '' || v.mailingCity !== '' || v.mailingCountryId !== '' || v.mailingStateId !== '' || v.mailingZipCode !== '' || v.copyPhysicalToMailing
       if (!hasAField) ctx.addIssue({ code: 'custom', path: ['homePhone'], message: FAMILY_MESSAGES.bulkNoField })
     })
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { notify } from '@app/components/feedback'
 import { Grid, Show, Text } from '@app/components/layout'
-import { ConfirmDialog, PrimaryCard } from '@app/components/ui'
+import { ConfirmDialog, SecondaryCard } from '@app/components/ui'
 import { useDeleteCertificateTemplate, useSaveCertificateTemplate } from '../../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateDialogMode, SacramentSection } from '../../types/ReportSetting.types'
 import { CertificateTemplateBannerModal } from './CertificateTemplateBannerModal'
@@ -54,7 +54,7 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
 
   //#region Render
   return (
-    <PrimaryCard id={`card${section.key}Templates`} title={section.title} description="The parish prints this certificate with the selected template. A copy never changes the template it was copied from.">
+    <SecondaryCard id={`card${section.key}Templates`} title={section.title} description="The parish prints this certificate with the selected template. A copy never changes the template it was copied from.">
       <Show when={templates.length === 0}>
         <Text id={`txtNo${section.key}Templates`} tone="muted">No Templates Yet.</Text>
       </Show>
@@ -72,14 +72,15 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         id="dlgDeleteTemplate"
         open={toDelete !== null}
         title="Delete Template"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. Where It Is Chosen, The Default Template Is Printed Again. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Template? Where it is chosen, the default template is printed again. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

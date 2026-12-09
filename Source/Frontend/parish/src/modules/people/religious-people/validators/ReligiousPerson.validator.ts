@@ -192,15 +192,14 @@ export interface ReligiousSchemaContext {
 }
 
 /**
- * The schema of the person form: a preview of the DPCommon validators with the same texts. The server checks everything again, and also the parish and
- * mission parish of the scope, the designation and formation stages of the type, the states against the countries and that the e-mails are free.
+ * The schema of the person form: a preview of the DPCommon validators with the same texts. The server checks everything again, and also the parish of
+ * the scope, the designation and formation stages of the type, the states against the countries and that the e-mails are free.
  */
 export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, stateRequired }: ReligiousSchemaContext) =>
   z
     .object({
       ...sacramentShape(),
       parishId: z.string(),
-      missionParishId: z.string(),
       prefixId: z.string(),
       firstName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).min(1, RELIGIOUS_MESSAGES.firstNameRequired),
       middleName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong),

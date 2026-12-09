@@ -265,6 +265,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The Institution Report (menu "Reports" > "General Reports" > "Institution Report", Institutions phase IN4, script 672; 127 is Report Settings on origin/dev).</summary>
         InstitutionReport = 128,
 
+        /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
+        ClusterDashboard = 129,
+
         /// <summary>The Member Portal folder "My Family" in the Parish section (script 848, phase 16 step B; 128 until script 854 moved the phase 16 menu rows to 300 to 305): a menu folder without a page; its pages carry their own features.</summary>
         MyFamily = 300,
 

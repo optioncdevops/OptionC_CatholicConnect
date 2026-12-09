@@ -136,16 +136,6 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Records the call and returns an empty page.</summary>
         /// <param name="query">The query.</param>
         /// <returns>An empty page.</returns>
-        public Task<PagedResult<DirectoryMissionParishResult>> GetDirectoryMissionParishListAsync(ReportQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            Record(nameof(GetDirectoryMissionParishListAsync), query);
-            return Task.FromResult(new PagedResult<DirectoryMissionParishResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
-        }
-
-        /// <summary>Records the call and returns an empty page.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>An empty page.</returns>
         public Task<PagedResult<DirectoryAssociationResult>> GetDirectoryAssociationListAsync(ReportQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);

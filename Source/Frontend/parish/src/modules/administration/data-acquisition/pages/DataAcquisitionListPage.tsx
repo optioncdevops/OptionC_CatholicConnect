@@ -159,7 +159,7 @@ export default function DataAcquisitionListPage() {
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={`This ${node.label} Will Be Deleted. This Cannot Be Undone.`}
+        message={`Are you sure to delete this ${node.label}? This cannot be undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

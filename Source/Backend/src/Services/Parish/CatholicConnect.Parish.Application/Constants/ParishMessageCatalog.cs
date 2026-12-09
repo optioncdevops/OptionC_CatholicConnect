@@ -84,6 +84,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The role was changed.</summary>
         public const string RoleChanged = "Role Changed Successfully.";
 
+        /// <summary>The parish asked for is not a parish of the user's cluster, or the role may not work across the cluster.</summary>
+        public const string ParishNotInCluster = "You Cannot Work In This Parish.";
+
+        /// <summary>The parish the user works in was changed.</summary>
+        public const string ParishChanged = "Parish Changed Successfully.";
+
         /// <summary>The current password given for a change is wrong.</summary>
         public const string CurrentPasswordIncorrect = "The Current Password Is Incorrect.";
 
@@ -119,6 +125,24 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Validation: role missing.</summary>
         public const string RoleRequired = "Role Is Required.";
+
+        /// <summary>Validation: the parish of a parish switch is missing.</summary>
+        public const string SwitchParishRequired = "Parish Is Required.";
+
+        /// <summary>Validation: the parish filter of the cluster dashboard is not a valid identifier.</summary>
+        public const string ClusterDashboardParishInvalid = "Parish Is Invalid.";
+
+        /// <summary>Validation: the start of the cluster dashboard period is missing.</summary>
+        public const string ClusterDashboardDateFromRequired = "From Date Is Required.";
+
+        /// <summary>Validation: the end of the cluster dashboard period is missing.</summary>
+        public const string ClusterDashboardDateToRequired = "To Date Is Required.";
+
+        /// <summary>Validation: the period of the cluster dashboard ends before it starts.</summary>
+        public const string ClusterDashboardDateRangeInvalid = "To Date Must Be On Or After From Date.";
+
+        /// <summary>Validation: the period of the cluster dashboard is longer than ClusterDashboardLimits.MaxPeriodDays.</summary>
+        public const string ClusterDashboardDateRangeTooLong = "The Period Must Be At Most Ten Years.";
 
         /// <summary>Validation: a right has no valid feature.</summary>
         public const string RightFeatureRequired = "Feature Is Required.";
@@ -2876,6 +2900,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A role switch failed with an exception.</summary>
         public const string SwitchRoleFailed = "Error while switching the role of user {UserId}";
 
+        /// <summary>A parish switch failed with an exception.</summary>
+        public const string SwitchParishFailed = "Error while switching user {UserId} to parish {ParishId}";
+
+        /// <summary>A parish switch was refused (not a parish of the user's cluster, or no Read/Write on the Cluster Dashboard).</summary>
+        public const string SwitchParishRefused = "Parish switch of user {UserId} to parish {ParishId} refused";
+
+        /// <summary>Reading the cluster dashboard failed with an exception.</summary>
+        public const string GetClusterDashboardFailed = "Error while reading the cluster dashboard of parish {ParishId}";
+
         /// <summary>Loading the session failed with an exception.</summary>
         public const string GetSessionFailed = "Error while loading the session of user {UserId}";
 
@@ -3034,6 +3067,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Reading the pastors failed with an exception.</summary>
         public const string GetPastorsFailed = "Error while reading the pastors of parish {ParishId}";
+
+        /// <summary>Reading the cluster card of the parish failed with an exception.</summary>
+        public const string GetParishClusterFailed = "Error while reading the cluster of parish {ParishId}";
 
         /// <summary>Reading the pastor history failed with an exception.</summary>
         public const string GetPastorHistoryFailed = "Error while reading the pastor history of parish {ParishId}";

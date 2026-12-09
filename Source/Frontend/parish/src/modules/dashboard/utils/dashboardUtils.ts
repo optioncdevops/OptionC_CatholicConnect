@@ -1,5 +1,8 @@
+import { Bell, BookOpenText, CalendarClock, CalendarDays, Church, ClipboardCheck, ClipboardList, HandHeart, Store, UserRound, Users } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
+import type { MenuEntry } from '@app/types/session'
 import { formatDate } from '@app/utilities/dateFormat'
-import { joinFilled } from '@app/utilities/valueConvert'
+import { joinFilled, shortenText } from '@app/utilities/valueConvert'
 import type { DashboardInstitutionFigure, DashboardInstitutions, DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
 
 const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -9,13 +12,12 @@ export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
 
 /** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
 export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
-  { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes' },
-  { featureId: 5, label: 'Families', path: '/families' },
-  { featureId: 6, label: 'Members', path: '/members' },
-  { featureId: 40, label: 'Councils', path: '/councils' },
-  { featureId: 42, label: 'Associations', path: '/associations' },
-  { featureId: 43, label: 'Communities', path: '/communities' },
-  { featureId: 100, label: 'Institutions', path: '/institutions' },
+  { featureId: 5, label: 'Families', path: '/families', tone: 'warning' },
+  { featureId: 6, label: 'Members', path: '/members', tone: 'info' },
+  { featureId: 40, label: 'Councils', path: '/councils', tone: 'success' },
+  { featureId: 42, label: 'Associations', path: '/associations', tone: 'warning' },
+  { featureId: 43, label: 'Communities', path: '/communities', tone: 'success' },
+  { featureId: 100, label: 'Institutions', path: '/institutions', tone: 'info' },
 ])
 
 /** The pages a section's View All opens. */
@@ -52,6 +54,45 @@ export const ministriesOfKind = (ministries: readonly DashboardMinistry[], kind:
 
 /** The date range of a connect card, for its line. */
 export const cardDates = (dateFrom: string, dateTo: string): string => `${formatDate(dateFrom)} To ${formatDate(dateTo)}`
+
+/** One quick-access shortcut: the menu page it opens (matched by its route in the menu the API sent, so the role's rights decide), its label and icon. */
+export interface DashboardShortcutDefinition {
+  id: string
+  label: string
+  path: string
+  icon: AppIconComponent
+}
+
+/** The parishioner shortcuts in the order shown: only pages the app has a route for, and only those the member's menu holds (the menu the API sent decides, so the rights do); administrative pages are not listed. */
+export const MEMBER_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.freeze([
+  { id: 'Profile', label: 'My Profile', path: '/profile', icon: UserRound },
+  { id: 'Parish360', label: 'Parish 360 View', path: '/parish-360', icon: Church },
+  { id: 'MyRequests', label: 'My Requests', path: '/my-requests', icon: ClipboardCheck },
+  { id: 'MassSchedule', label: 'Mass Schedule', path: '/mass-schedule', icon: CalendarClock },
+  { id: 'MassRequests', label: 'Mass Requests', path: '/mass-requests', icon: HandHeart },
+  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/events', icon: CalendarDays },
+  { id: 'DailyReading', label: 'Daily Reading', path: '/daily-readings', icon: BookOpenText },
+  { id: 'Ministries', label: 'Ministries', path: '/ministry-groups', icon: Users },
+  { id: 'ParishStore', label: 'Parish Store', path: '/virtual-store', icon: Store },
+  { id: 'Notifications', label: 'Notifications', path: '/notifications', icon: Bell },
+  { id: 'SurveyForm', label: 'Survey Form', path: '/survey-form', icon: ClipboardList },
+])
+
+/** The member shortcuts the role's menu holds, in the order of `MEMBER_SHORTCUTS`. An empty menu (prototype mode) gives them all, as `useFeatureAccess` does. */
+export const visibleShortcuts = (menu: readonly MenuEntry[]): DashboardShortcutDefinition[] =>
+  MEMBER_SHORTCUTS.filter((shortcut) => menu.length === 0 || menu.some((entry) => entry.routePath === shortcut.path))
+
+/** The line under the parish name: a short welcome with the user's first name, or the welcome alone when the name is not known. Neutral on purpose: no time-of-day greeting while no parish time zone is available. */
+export const welcomeLine = (fullName: string | null | undefined): string => {
+  const first = (fullName ?? '').trim().split(/\s+/)[0] ?? ''
+  return first === '' ? 'Welcome. Peace be with you.' : `Welcome, ${first}. Peace be with you.`
+}
+
+/** The short preview of the pastor message and whether there is more to read. */
+export const pastorPreview = (message: string, maxLength: number): { preview: string; hasMore: boolean } => {
+  const preview = shortenText(message, maxLength)
+  return { preview, hasMore: preview.endsWith('…') }
+}
 
 /** The route of the Institution Report (menu feature 128): the Institutions card opens it and shows only to a role that may read it. */
 export const INSTITUTION_REPORT_PATH = '/institution-report'

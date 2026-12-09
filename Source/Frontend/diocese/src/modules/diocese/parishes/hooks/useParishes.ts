@@ -12,8 +12,8 @@ export const parishKeys = {
   logo: (id: number) => ['parishes', 'logo', id] as const,
 }
 
-/** The query key prefixes of the modules that show parishes: a save also refreshes the mission parishes (their list and form show the parish name) and the parish grid of the vicariate form. */
-const DEPENDENT_KEY_ROOTS = [['missionParishes'], ['vicariates', 'parishes']] as const
+/** The query key prefixes of the modules that show parishes: a save also refreshes the clusters (their list and form show the parish name) and the parish grid of the vicariate form. */
+const DEPENDENT_KEY_ROOTS = [['clusters'], ['vicariates', 'parishes']] as const
 
 export const useParishList = (query: ParishQuery) =>
   useQuery({ queryKey: parishKeys.list(query), queryFn: () => parishService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })

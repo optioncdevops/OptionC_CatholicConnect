@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** The owner kinds of an institution (decision IN3): 1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic. The parish owns kind 2 (itself or a mission, IN24) and reads the rest. */
+/** The owner kinds of an institution (decision IN3): 1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic. The parish owns kind 2 (itself; a mission too on the server, IN24) and reads the rest. */
 export type InstitutionSponsorKind = 1 | 2 | 3 | 4
 
 /** A row of the Institutions list (`GetInstitutions`). */
@@ -51,13 +51,13 @@ export interface InstitutionLookupOption {
   name: string
 }
 
-/** A parish of the diocese (a mission parish carries its main parish in `detail`). */
+/** A parish of the diocese (a mission parish carries its main parish in `detail`; the Parish app leaves mission parishes out of its selects). */
 export interface InstitutionParishOption extends InstitutionLookupOption {
   detail: string | null
   dioceseId: number
 }
 
-/** An owner the parish may choose (`Owners` of the options): the parish itself and its mission parishes. */
+/** An owner of the options (`Owners`): the API answers the parish itself and its mission parishes; the Parish app offers the parish itself only. */
 export interface InstitutionOwnerOption extends InstitutionLookupOption {
   dioceseId: number
 }

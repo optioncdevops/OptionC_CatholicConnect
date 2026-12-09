@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Tags } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, LabelSheet } from '@app/components/ui'
 import { useMailingLabels } from '../hooks/useReports'
 import type { MailingLabelQuery } from '../types/Report.types'
@@ -44,16 +44,18 @@ export default function MailingLabelsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <FilterBar>
-        <Select id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeTarget((value ?? '')) }} />
-        <Select id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} searchable={false} clearable={false} onChange={(value) => { setFormat((value ?? '')); setQuery(undefined) }} />
-        <FilterAction>
-          <Button id="btnGenerateLabels" variant="primary" startIcon={<Icon as={Tags} />} loading={isFetching} onClick={generate}>Generate Labels</Button>
-        </FilterAction>
-      </FilterBar>
-      <Show when={query !== undefined && error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
+      <PagePanel>
+        <FilterBar>
+          <Select id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeTarget((value ?? '')) }} />
+          <Select id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} searchable={false} clearable={false} onChange={(value) => { setFormat((value ?? '')); setQuery(undefined) }} />
+          <FilterAction flush>
+            <Button id="btnGenerateLabels" variant="primary" startIcon={<Icon as={Tags} />} loading={isFetching} onClick={generate}>Generate Labels</Button>
+          </FilterAction>
+        </FilterBar>
+        <Show when={query !== undefined && error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+      </PagePanel>
       <Show when={query !== undefined && data}>
         <LabelSheet id="docMailingLabels" title={PAGE_TITLE} labels={mailingLabelItems(data ?? [])} printButtonId="btnPrintLabels" emptyText="No Labels To Print For This Target." />
       </Show>

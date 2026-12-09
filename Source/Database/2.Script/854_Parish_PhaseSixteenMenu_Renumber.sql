@@ -16,7 +16,8 @@
 -- role 10 row of 129 is removed (a member must not see the Cluster Dashboard); the other rights of 129 are left alone. Row 128 (a folder) has no rights.
 -- Old rows: 130, 132 and 133 are deleted when they still carry this branch's route; 131 likewise; 128 only while it is still "My Family" with no child left;
 -- 129 only while it is still "Family Profile" (on a database where no other script took it).
--- Order rule: do not run 848, 852 or 853 again after this script without running this script again (they would re-insert the old ids).
+-- Since 2026-12-09, 848, 852 and 853 write the rows at 300 to 305 themselves (they stopped on a database where `dev`'s 833 or 856 had taken 128 or 129);
+-- this script then only moves the old rows of a database where they ran with 128 to 133, and is a no-op elsewhere.
 -- The code reads the new ids: `ParishFeature` MyFamily 300, FamilyProfile 301, SacramentalRecords 302, Households 303, CertificateRequests 304,
 -- CertificateApprovals 305. The frontend matches menu entries by route, not by id.
 -- Depends on: 054_Parish_ModuleFeature.sql, 848_Parish_MemberPortal.sql, 852_Parish_Household.sql, 853_Parish_CertificateRequest.sql.

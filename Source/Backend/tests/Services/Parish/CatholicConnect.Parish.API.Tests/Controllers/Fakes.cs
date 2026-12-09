@@ -57,6 +57,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(SwitchRoleAsync), input);
         }
 
+        /// <summary>Records SwitchParishAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SwitchParishAsync(SwitchParishDTO input)
+        {
+            return Record(nameof(SwitchParishAsync), input);
+        }
+
         /// <summary>Records ChangePasswordAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>

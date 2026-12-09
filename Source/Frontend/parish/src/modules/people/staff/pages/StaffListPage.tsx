@@ -129,7 +129,7 @@ export default function StaffListPage() {
         id="dlgDeleteStaff"
         open={toDelete !== null}
         title="Delete Staff"
-        message={toDelete ? `${joinFilled([toDelete.firstName, toDelete.lastName], ' ')} Will Be Deleted With The Sign-In Account. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Staff Member? Their sign-in account is deleted too. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

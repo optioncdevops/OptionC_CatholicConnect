@@ -23,6 +23,7 @@ import {
   isRequested,
   massRequestIdFromState,
   memberOptionLabel,
+  parishChurchOptions,
   requesterKindOptions,
   toMassRequestFormValues,
   toMassRequestInput,
@@ -37,7 +38,8 @@ const PAGE_TITLE = 'Mass Request Details'
  * for a family (a member of it, searched on the server) or a visitor (names, e-mail and mobile); a request a member made shows Member. The e-mail and mobile
  * of a family request start as the member's and may be changed (the API falls back to the member's when they are left empty). A parishioner of role 10 (the
  * member view, from the API's options) gets the simpler legacy member form: the request is always for the own member, which the API applies whatever is sent.
- * A request can be changed only while it is Requested; Cancel and a saved form return to the list.
+ * The Parish select offers the parish only (no mission parish in the Parish app) and is preselected on a new request. A request can be changed only while it is
+ * Requested; Cancel and a saved form return to the list.
  */
 export default function MassRequestFormPage() {
   //#region Hooks
@@ -83,7 +85,7 @@ export default function MassRequestFormPage() {
     if (getValues('mobile').trim() === '') setValue('mobile', formatUsPhone(picked.mobile), { shouldDirty: true })
     setAppliedMemberId(idToText(picked.id))
   }, [picked, getValues, setValue])
-  const churchOptions = useMemo(() => (options.data?.churches ?? []).map((church) => ({ value: idToText(church.id), label: church.name })), [options.data])
+  const churchOptions = useMemo(() => parishChurchOptions(options.data?.churches ?? [], existing.data), [options.data, existing.data])
   const kindOptions = useMemo(() => requesterKindOptions(existing.data?.requesterKind === 3), [existing.data])
   //#endregion
 
@@ -147,7 +149,7 @@ export default function MassRequestFormPage() {
 
         <FormSection id="sectionMass" title="Mass Details">
           <FormGrid>
-            <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish Or Mission Parish" required placeholder="Select parish or mission parish" options={churchOptions} />
+            <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish" required placeholder="Select parish" options={churchOptions} />
             <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
             <FormTextField control={control} id="txtIntention" name="intention" label="Intention" required placeholder="Enter intention" maxLength={MASS_REQUEST_FIELD_LIMITS.intention} />
             <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" />

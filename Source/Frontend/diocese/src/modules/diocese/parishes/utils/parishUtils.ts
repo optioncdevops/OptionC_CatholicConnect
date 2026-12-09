@@ -17,9 +17,6 @@ export const PARISH_PATHS = Object.freeze({
   import: '/import-parish',
 } as const)
 
-/** The routes of the mission parish screens the parish pages open (the mission parish module owns them). */
-export const PARISH_MISSION_PATHS = Object.freeze({ list: '/mission-parishes', add: '/add-mission-parish', edit: '/edit-mission-parish' } as const)
-
 /** The clergy role ids of `dbo.Role` (a role 6 clergy row is a pastor who is not the parish priest). */
 export const CLERGY_ROLE = Object.freeze({ pastor: 6, associatePastor: 11, assistantPastor: 12 } as const)
 

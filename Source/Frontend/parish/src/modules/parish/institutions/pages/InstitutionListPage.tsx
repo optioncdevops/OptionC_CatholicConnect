@@ -7,16 +7,16 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteInstitution, useInstitutionList, useInstitutionOptions } from '../hooks/useInstitutions'
 import type { InstitutionSummary } from '../types/Institution.types'
 import { DEFAULT_LIST_TAB, DEFAULT_STATUS, INSTITUTION_LIST_TABS, INSTITUTION_PATHS, INSTITUTIONS_TITLE, STATUS_OPTIONS, ownerLabel, ownerTone, relationOfTab, statusLabel, toInstitutionQuery, toLookupOptions } from '../utils/institutionUtils'
 
 /**
- * Institutions (feature 100, phase IN1): the institutions of the register the parish reads, in three tabs bound on the server (`ParishRelation`): Owned (by the parish or one of its
- * mission parishes, decision IN24), Lies In (located in the parish) and Supported (an open supporting-parish link); each paged, sorted and searched on the server with Type and Status
- * filters. The parish adds institutions it owns and edits or deletes only those (`canEdit`); any other row is View only. The write buttons need Read/Write on the menu; the server
+ * Institutions (feature 100, phase IN1): the institutions of the register the parish reads, in three tabs bound on the server (`ParishRelation`): Owned (by the parish; the
+ * server's tab also holds those of its mission parishes, decision IN24, which the Parish app no longer offers as owners), Lies In (located in the parish) and Supported
+ * (an open supporting-parish link); each paged, sorted and searched on the server with Type and Status filters. The parish adds institutions it owns and edits or deletes only those (`canEdit`); any other row is View only. The write buttons need Read/Write on the menu; the server
  * checks the right and the owner again.
  */
 export default function InstitutionListPage() {
@@ -111,7 +111,7 @@ export default function InstitutionListPage() {
         ) : undefined}
       />
       <PagePanel>
-        <Tabs id="tabsInstitutions" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
+        <ButtonNavbar id="navInstitutions" ariaLabel="Choose Section" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
       </PagePanel>
       <FilterBar>
         <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
@@ -135,7 +135,8 @@ export default function InstitutionListPage() {
         id="dlgDeleteInstitution"
         open={toDelete !== null}
         title="Delete Institution"
-        message={`Delete ${toDelete?.name ?? 'This Institution'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Institution? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

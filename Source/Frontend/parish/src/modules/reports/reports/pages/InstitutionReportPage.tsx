@@ -22,6 +22,7 @@ import {
   institutionRelationText,
   institutionStatusText,
   toInstitutionReportOptions,
+  toInstitutionReportParishOptions,
   toInstitutionReportQuery,
 } from '../utils/institutionReportUtils'
 
@@ -44,7 +45,7 @@ export default function InstitutionReportPage() {
   const { list, loadAll } = useInstitutionReport(toInstitutionReportQuery(state, filter))
   const options = useInstitutionReportOptions()
   const typeOptions = useMemo(() => toInstitutionReportOptions(options.data?.types ?? []), [options.data])
-  const parishOptions = useMemo(() => toInstitutionReportOptions(options.data?.parishes ?? []), [options.data])
+  const parishOptions = useMemo(() => toInstitutionReportParishOptions(options.data?.parishes ?? []), [options.data])
   //#endregion
 
   //#region Handlers

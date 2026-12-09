@@ -17,7 +17,8 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
         /// Purpose: Let the client refresh its menu and rights.
         /// Request Flow: AuthenticationController.GetSession() -> AuthenticationService.GetSessionAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
         /// Validation Details: The request must carry a user (UserContextData.UserId greater than 0).
-        /// Business Logic: Loads the account with the role of the token; a missing, disabled or locked account answers UnAuthorized.
+        /// Business Logic: Loads the account with the role and the parish of the token; a missing, disabled or locked account answers UnAuthorized, and so does a token
+        /// whose parish the user may no longer work in (a parish switched to that left the cluster, or a right withdrawn: the procedure falls back to the own parish).
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and a SessionResult; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -27,9 +28,9 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, userContext.RoleId) : new AccountLookupResult();
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, userContext.RoleId, userContext.ParishId) : new AccountLookupResult();
                 var account = lookup.Account;
-                if (account is null || !account.IsActive || account.IsLocked)
+                if (account is null || !account.IsActive || account.IsLocked || account.ParishId != userContext.ParishId)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -187,7 +188,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, input.RoleId) : new AccountLookupResult();
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, input.RoleId, userContext.ParishId) : new AccountLookupResult();
                 var account = lookup.Account;
                 if (account is null || !account.IsActive || account.IsLocked)
                 {
@@ -219,6 +220,60 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
         }
 
         /// <summary>
+        /// Switches the signed-in user to another parish of the cluster the user's own parish belongs to and issues a token for it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The parish switch of the Cluster Dashboard (a cluster parish pastor works in every parish of the cluster).
+        /// Request Flow: AuthenticationController.SwitchParish() -> AuthenticationService.SwitchParishAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
+        /// Validation Details: SwitchParishDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The account is loaded with the token's role and the requested parish; the procedure (script 856) keeps the requested parish only when it is
+        /// the own parish or a live parish of the own parish's live cluster and the role has Read/Write on the Cluster Dashboard, otherwise it answers the own parish, so
+        /// an answer in another parish is refused with Forbidden "You Cannot Work In This Parish." (logged as a warning). The role does not change; the menu and the
+        /// rights stay those of the own parish.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() with the token's role and the requested parish.
+        /// Response Details: Success with "Parish Changed Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The parish to switch to.</param>
+        /// <returns>ResultArgs containing the new session and token.</returns>
+        public async Task<ResultArgs> SwitchParishAsync(SwitchParishDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, userContext.RoleId, input.ParishId) : new AccountLookupResult();
+                var account = lookup.Account;
+                if (account is null || !account.IsActive || account.IsLocked)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (account.ParishId != input.ParishId)
+                {
+                    AppLogger.LogWarning(logger, null, ParishLogMessages.SwitchParishRefused, userContext.UserId, input.ParishId);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.ParishNotInCluster;
+                }
+                else
+                {
+                    var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
+                    var token = tokenGenerator.CreateToken(user);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ParishMessages.ParishChanged;
+                    result.ResultData = new SignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SwitchParishFailed, userContext.UserId, input.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Changes the password of the signed-in user.
         /// </summary>
         /// <remarks>
@@ -239,7 +294,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, userContext.RoleId) : new AccountLookupResult();
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync(userContext.UserId, userContext.RoleId, userContext.ParishId) : new AccountLookupResult();
                 var account = lookup.Account;
                 if (account is null || !account.IsActive || account.IsLocked)
                 {
@@ -283,7 +338,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             try
             {
                 int userId = await repository.ConsumeLoginTransferAsync(input.TransferId);
-                var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero) : new AccountLookupResult();
+                var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero, (int)DefaultNumber.Zero) : new AccountLookupResult();
                 var account = lookup.Account;
                 if (account is null || !account.IsActive || account.IsLocked)
                 {

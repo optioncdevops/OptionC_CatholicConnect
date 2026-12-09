@@ -161,7 +161,8 @@ export default function NewsletterListPage() {
         id="dlgDeleteNewsletter"
         open={toDelete !== null}
         title="Delete Newsletter"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Newsletter? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

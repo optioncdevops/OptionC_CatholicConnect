@@ -28,8 +28,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The parish screens (menu "Parish").</summary>
         Parish = 10,
 
-        /// <summary>The mission parish screens (menu "Mission Parish").</summary>
-        MissionParish = 11,
+        /// <summary>The cluster screens (menu "Cluster": groups of parishes around a main parish).</summary>
+        Cluster = 11,
 
         /// <summary>The institute screens (menu "Institutes").</summary>
         Institutes = 12,

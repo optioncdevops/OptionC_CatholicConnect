@@ -51,7 +51,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
         /// Purpose: Fill the parish edit form and the parish profile.
         /// Request Flow: IParishService.GetParishByIdAsync() -> IParishRepository.GetParishByIdAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Reads the four result sets in one round trip; no row in the first means not found.
+        /// Business Logic: Reads the three result sets (parish, administrator, clergy; script 852) in one round trip; no row in the first means not found.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Four (get by id) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The parish details, or null.
         /// </remarks>
@@ -66,10 +66,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             var detail = await dapperHandler.QueryMultipleAsync(StoredProcedure.ParishManage, parameters, async grid =>
             {
                 var parish = await grid.ReadFirstOrDefaultAsync<ParishResult>();
-                List<MissionParishLinkResult> missionParishes = [.. await grid.ReadAsync<MissionParishLinkResult>()];
                 var administrator = await grid.ReadFirstOrDefaultAsync<ParishAdministratorResult>();
                 List<ParishClergyResult> clergy = [.. await grid.ReadAsync<ParishClergyResult>()];
-                return parish is null ? null : new ParishDetailResult { Parish = parish, MissionParishes = missionParishes, Administrator = administrator, Clergy = clergy };
+                return parish is null ? null : new ParishDetailResult { Parish = parish, Administrator = administrator, Clergy = clergy };
             }, CommandType.StoredProcedure);
             return detail;
         }
@@ -152,7 +151,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             parameters.Add(Params.Common.Code, input.Code, DbType.String, size: ParishLimits.CodeMaxLength);
-            parameters.Add(Params.Parish.PastorId, input.PastorId, DbType.Int32);
+            parameters.Add(Params.Common.PastorId, input.PastorId, DbType.Int32);
             parameters.Add(Params.Parish.AssociatePastorIds, CommonMethods.SerializeObject(input.AssociatePastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Parish.AssistantPastorIds, CommonMethods.SerializeObject(input.AssistantPastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Parish.PastorIds, CommonMethods.SerializeObject(input.PastorIds), DbType.String, size: SqlSize.Max);
@@ -269,7 +268,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
         /// Validation Details: None.
         /// Business Logic: Passes UserContextData.DioceseId as the diocese and UserContextData.UserId as UpdatedBy.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.ExecuteScalarAsync.
-        /// Response Details: ParishSaveStatus.Done, NotFound or HasMissionParishes.
+        /// Response Details: ParishSaveStatus.Done, NotFound, HasFamilies, HasInstitutions, HasMissionParishes or InCluster (script 852).
         /// </remarks>
         /// <param name="id">The parish identifier.</param>
         /// <returns>The result code of the procedure.</returns>

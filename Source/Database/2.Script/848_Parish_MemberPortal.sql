@@ -2,10 +2,10 @@
 -- the menu folder "My Family" in the Parish section with Family Profile and Sacramental Records, the default rights of role 10 Member, and the two read
 -- procedures. Certificate Requests, Family Transfer and Family Formation join the folder in steps C, E and F.
 --
--- Parish.ModuleFeature  128 My Family (Kind 1, no route, the folder), 129 Family Profile (/family-profile) and 130 Sacramental Records (/sacramental-records)
---                       (Kind 2, children of 128), SortOrder 12 (after the Parish pages, before People). Ids 128 to 130 are free on every branch (checked
---                       2026-12-07); the script stops when an id belongs to another row.
--- Parish.ModuleRight    role 10 Member Read Only (2) on 129 and 130 (ParishId NULL, the default of the role). No other role gets a default: the pages show the
+-- Parish.ModuleFeature  300 My Family (Kind 1, no route, the folder), 301 Family Profile (/family-profile) and 302 Sacramental Records (/sacramental-records)
+--                       (Kind 2, children of 300), SortOrder 12 (after the Parish pages, before People). Ids 128 to 130 until 2026-12-09 (script 854 moves
+--                       them); the script stops when an id belongs to another row.
+-- Parish.ModuleRight    role 10 Member Read Only (2) on 301 and 302 (ParishId NULL, the default of the role). No other role gets a default: the pages show the
 --                       caller's own family, which a staff account linked to a member may get from User Rights.
 --
 -- Parish.usp_FamilyProfile_Get (@ParishId, @UserId; one job, no ActionId): the family of the member linked to the signed-in account (a live, not archived
@@ -25,23 +25,25 @@
 -- Indexes: none new. The member lookup uses UX_Member_UserId, the members IX_Member_FamilyId, the registers UX_Baptism_MemberId, UX_Eucharist_MemberId,
 -- UX_Confirmation_MemberId, IX_Matrimony_GroomMemberId, IX_Matrimony_BrideMemberId, UX_Funeral_MemberId and UX_AnointingOfTheSick_MemberId_Date.
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 128)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (128, NULL, N'My Family', 1, NULL, N'House', 12, 1);
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 129)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (129, 128, N'Family Profile', 2, N'/family-profile', NULL, 12, 1);
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 130)
-    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (130, 128, N'Sacramental Records', 2, N'/sacramental-records', NULL, 12, 1);
+-- The ids are the final block 300 to 302 (2026-12-09): this script used 128 to 130, which `dev` gives to the Institution Report (833) and the Cluster
+-- Dashboard (856), so it stopped on any database that ran those first. Script 854 moves the old rows of a database where this script ran with 128 to 130.
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 300)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (300, NULL, N'My Family', 1, NULL, N'House', 12, 1);
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 301)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (301, 300, N'Family Profile', 2, N'/family-profile', NULL, 12, 1);
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 302)
+    INSERT INTO Parish.ModuleFeature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsActive) VALUES (302, 300, N'Sacramental Records', 2, N'/sacramental-records', NULL, 12, 1);
 
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 128 AND Title = N'My Family' AND RoutePath IS NULL)
-    THROW 50004, 'Parish.ModuleFeature 128 is used by another row: choose the next free id for My Family.', 1;
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 129 AND Title = N'Family Profile' AND RoutePath = N'/family-profile')
-    THROW 50004, 'Parish.ModuleFeature 129 is used by another row: choose the next free id for Family Profile.', 1;
-IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 130 AND Title = N'Sacramental Records' AND RoutePath = N'/sacramental-records')
-    THROW 50004, 'Parish.ModuleFeature 130 is used by another row: choose the next free id for Sacramental Records.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 300 AND Title = N'My Family' AND RoutePath IS NULL)
+    THROW 50004, 'Parish.ModuleFeature 300 is used by another row: choose the next free id for My Family.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 301 AND Title = N'Family Profile' AND RoutePath = N'/family-profile')
+    THROW 50004, 'Parish.ModuleFeature 301 is used by another row: choose the next free id for Family Profile.', 1;
+IF NOT EXISTS (SELECT 1 FROM Parish.ModuleFeature WHERE Id = 302 AND Title = N'Sacramental Records' AND RoutePath = N'/sacramental-records')
+    THROW 50004, 'Parish.ModuleFeature 302 is used by another row: choose the next free id for Sacramental Records.', 1;
 
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight)
 SELECT NULL, d.RoleId, d.FeatureId, d.AccessRight
-FROM (VALUES (10, 129, 2), (10, 130, 2)) AS d (RoleId, FeatureId, AccessRight)
+FROM (VALUES (10, 301, 2), (10, 302, 2)) AS d (RoleId, FeatureId, AccessRight)
 WHERE NOT EXISTS (SELECT 1 FROM Parish.ModuleRight AS mr WHERE mr.ParishId IS NULL AND mr.RoleId = d.RoleId AND mr.FeatureId = d.FeatureId);
 GO
 

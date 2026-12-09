@@ -1,3 +1,5 @@
+import type { KpiTone } from '@app/components/workspace'
+
 /** The parish header of the dashboard (`DashboardParishResult`): the letterhead, the patron, the vicariate, the dates and the pastor. */
 export interface DashboardParish {
   parishName: string
@@ -96,6 +98,8 @@ export interface DashboardTileDefinition {
   featureId: number
   label: string
   path: string
+  /** The soft colour of its card, chosen for what it counts (the Event and Donor KPI cards). */
+  tone: KpiTone
 }
 
 /** One type of the Institutions card (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */
@@ -128,4 +132,75 @@ export interface DashboardInstitutionFigure {
   key: string
   label: string
   value: number
+}
+
+
+/** One upcoming event of the events grid (`ChurchEvent/GetEventList`; the fields the dashboard shows). Dates are `yyyy-MM-dd`, times `HH:mm` or null. */
+export interface DashboardEvent {
+  id: number
+  title: string
+  categoryName: string
+  startDate: string
+  isAllDay: boolean
+  timeFrom: string | null
+  venueName: string | null
+  isDiocese: boolean
+}
+
+/** The events query the dashboard sends: the first page of the published, upcoming events, nearest first (`PageQuery` plus the filters of the grid). */
+export interface DashboardEventQuery {
+  pageNumber: number
+  pageSize: number
+  sortBy: string
+  sortDescending: boolean
+  status: number
+  when: number
+  source: number
+}
+
+/** One row of the news grid (`News/GetNewsList`; the fields the dashboard shows). The row carries no description. `publishAt` and `expiresAt` are UTC instants. */
+export interface DashboardNewsItem {
+  id: number
+  title: string
+  categoryName: string
+  newsDate: string
+  publishAt: string
+  expiresAt: string | null
+  isFeatured: boolean
+}
+
+/** The news query the dashboard sends: the first page of the published items, newest first (`PageQuery` plus the status and source filters). */
+export interface DashboardNewsQuery {
+  pageNumber: number
+  pageSize: number
+  sortBy: string
+  sortDescending: boolean
+  status: number
+  source: number
+}
+
+/** The pastor message of the parish (`PastorMessage/GetPastorMessage`): the plain text and the time it was last saved (null when none). */
+export interface DashboardPastorMessage {
+  message: string
+  changedAt: string | null
+}
+
+/** One day of the liturgy calendar (`LiturgyCalendar/GetLiturgyCalendar`, the Acutis readings): the title of the day, its readings and the special day, each null when the day has none. */
+export interface DashboardLiturgyDay {
+  id: number
+  liturgyDate: string
+  title: string
+  firstReading: string | null
+  psalms: string | null
+  secondReading: string | null
+  alleluia: string | null
+  gospel: string | null
+  dayOfSpecial: string | null
+  notes: string | null
+}
+
+/** The days the liturgy calendar is read for (`GetLiturgyCalendar` answers at most 62 days). */
+export interface DashboardLiturgyQuery {
+  fromDate: string
+  toDate: string
 }

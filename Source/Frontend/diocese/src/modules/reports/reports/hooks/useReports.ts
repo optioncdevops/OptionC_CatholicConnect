@@ -31,7 +31,6 @@ function useReport<Q extends PageQuery, T>(report: string, query: Q, fetchPage: 
 }
 
 export const useDirectoryParishes = (query: PageQuery) => useReport('directory-parishes', query, reportService.directoryParishes)
-export const useDirectoryMissionParishes = (query: PageQuery) => useReport('directory-mission-parishes', query, reportService.directoryMissionParishes)
 export const useDirectoryAssociations = (query: PageQuery) => useReport('directory-associations', query, reportService.directoryAssociations)
 export const useDirectoryCommunities = (query: PageQuery) => useReport('directory-communities', query, reportService.directoryCommunities)
 
