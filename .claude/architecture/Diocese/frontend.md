@@ -113,7 +113,7 @@ Dashboard: title band first, compact greeting strip, three KPI groups (4, 4 and 
 
 ## Light theme pilot (2026-11-18)
 
-Dashboard and Diocese Details are the pilot pages of the light theme (see the Platform note). Diocese Details has a one-line description under its title. Screenshots: `Doc/Frontend/UIUX/screenshots/`.
+Dashboard and Diocese Details are the pilot pages of the light theme (see the Platform note). Diocese Details has a one-line description under its title.
 
 ## Pilot polish (2026-11-18)
 
