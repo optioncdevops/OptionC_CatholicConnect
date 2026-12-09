@@ -16,11 +16,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.PastorTransfer
         /// Purpose: Fill the transfer list.
         /// Request Flow: IPastorTransferService.GetPastorListAsync() -> IPastorTransferRepository.GetPastorListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes paging, search, sort and the parish filter as given and reads the page and the total count in one round trip.
+        /// Business Logic: Passes paging, search, sort and the Type filter as given and reads the page and the total count in one round trip.
         /// Repository Interaction: Runs StoredProcedure.PastorTransferManage with ActionId DefaultNumber.Two (get list) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of PastorTransferSummaryResult.
         /// </remarks>
-        /// <param name="query">Paging, search, sort and the parish filter.</param>
+        /// <param name="query">Paging, search, sort and the Type filter.</param>
         /// <returns>The page and the total count.</returns>
         public async Task<PagedResult<PastorTransferSummaryResult>> GetPastorListAsync(PastorTransferQueryDTO query)
         {
@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.PastorTransfer
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Common.ParishId, query.ParishId, DbType.Int32);
+            parameters.Add(Params.PastorTransfer.TransferType, (int?)query.TransferType, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -63,6 +63,27 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.PastorTransfer
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             var parishes = await dapperHandler.QueryAsync<PastorTransferParishResult>(StoredProcedure.PastorTransferManage, parameters, CommandType.StoredProcedure);
             return [.. parishes];
+        }
+
+        /// <summary>
+        /// Reads the clusters a person may be posted to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Transfer To lists when the Type of a row is "Cluster Parish".
+        /// Request Flow: IPastorTransferService.GetClusterListAsync() -> IPastorTransferRepository.GetClusterListAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The live clusters of UserContextData.DioceseId with their main parish (a bounded list, returned whole).
+        /// Repository Interaction: Runs StoredProcedure.PastorTransferManage with ActionId DefaultNumber.Four (cluster options) through IDapperHandler.QueryAsync.
+        /// Response Details: The clusters as Id, Name and the main parish.
+        /// </remarks>
+        /// <returns>The clusters of the diocese.</returns>
+        public async Task<List<PastorTransferClusterResult>> GetClusterListAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            var clusters = await dapperHandler.QueryAsync<PastorTransferClusterResult>(StoredProcedure.PastorTransferManage, parameters, CommandType.StoredProcedure);
+            return [.. clusters];
         }
 
         #endregion GET Methods

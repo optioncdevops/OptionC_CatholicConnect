@@ -16,12 +16,13 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useInstitution, useInstitutionOptions, useSaveInstitution, useSimilarInstitutions } from '../hooks/useInstitutions'
 import type { InstitutionDetail, InstitutionFormValues, InstitutionOptions } from '../types/Institution.types'
-import { INSTITUTION_PATHS, emptyInstitution, institutionIdFromState, toInstitutionFormValues, toInstitutionInput, toLookupOptions, toParishOptions } from '../utils/institutionUtils'
+import { INSTITUTION_PATHS, emptyInstitution, institutionIdFromState, parishOwners, toInstitutionFormValues, toInstitutionInput, toLookupOptions, toParishOptions } from '../utils/institutionUtils'
 import { INSTITUTION_FIELD_LIMITS, INSTITUTION_SIMILAR_MIN_LENGTH, institutionSchema } from '../validators/Institution.validator'
 
 /**
- * Add Institution and Edit Institution (phase IN1): the owner fields (Owned By: the parish or one of its mission parishes, decision IN24, always of kind Parish; name, code, type, the
- * parish it lies in, the established date) and, on add, the first administrator (decision IN8: recorded as the Admin's staff row; the account and the invitation come with phase IN2).
+ * Add Institution and Edit Institution (phase IN1): the owner fields (Owned By: the parish itself, preset on add, always of kind Parish; the mission parishes of decision IN24
+ * are not offered in the Parish app, an edit keeps a stored mission owner; name, code, type, the parish it lies in, without mission parishes; the established date) and,
+ * on add, the first administrator (decision IN8: recorded as the Admin's staff row; the account and the invitation come with phase IN2).
  * While the name is typed, the institutions of the diocese with the same or a similar name are listed (IN26); an exact same name is refused by the server. The address, contact and
  * the rest are kept by the institution itself (IN22). Save and Cancel return to where the page was opened from.
  */
@@ -38,8 +39,9 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
 
   //#region Form
   const isNew = existing === undefined
-  const ownerOptions = toLookupOptions(options.owners)
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstitutionFormValues>({ resolver: zodResolver(institutionSchema(isNew, ownerOptions.map((owner) => owner.value))), defaultValues: existing ? toInstitutionFormValues(existing) : emptyInstitution(options.owners) })
+  const owners = parishOwners(options, existing?.sponsorParishId)
+  const ownerOptions = toLookupOptions(owners)
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstitutionFormValues>({ resolver: zodResolver(institutionSchema(isNew, ownerOptions.map((owner) => owner.value))), defaultValues: existing ? toInstitutionFormValues(existing) : emptyInstitution(owners) })
   const name = useWatch({ control, name: 'name' })
   const debouncedName = useDebounce(name.trim(), appConfig.searchDebounceMs)
   const similar = useSimilarInstitutions(debouncedName, existing?.id, INSTITUTION_SIMILAR_MIN_LENGTH)
@@ -91,7 +93,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
             <FormSelect id="ddlInstitutionOwnedBy" control={control} name="sponsorParishId" label="Owned By" required placeholder="Select owned by" options={ownerOptions} />
             <FormTextField id="txtInstitutionCode" control={control} name="code" label="Code" placeholder="Enter code" maxLength={INSTITUTION_FIELD_LIMITS.code} />
             <FormSelect id="ddlInstitutionType" control={control} name="institutionTypeId" label="Type" required placeholder="Select type" options={toLookupOptions(options.types)} />
-            <FormSelect id="ddlInstitutionParish" control={control} name="locatedInParishId" label="Parish It Lies In" placeholder="Select parish it lies in" clearable options={toParishOptions(options.parishes)} />
+            <FormSelect id="ddlInstitutionParish" control={control} name="locatedInParishId" label="Parish It Lies In" placeholder="Select parish it lies in" clearable options={toParishOptions(options.parishes, existing?.locatedInParishId)} />
             <FormTextField id="dtpInstitutionEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />
           </FormGrid>
         </FormSection>

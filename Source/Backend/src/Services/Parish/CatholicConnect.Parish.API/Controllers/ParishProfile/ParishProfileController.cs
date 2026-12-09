@@ -110,6 +110,29 @@ namespace CatholicConnect.Parish.API.Controllers.ParishProfile
         }
 
         /// <summary>
+        /// Returns the cluster of the parish with its parishes and the clergy serving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the read-only Cluster card of the Parish page.
+        /// Request Flow: Client API GET -> ParishProfileController.GetParishCluster() -> IParishProfileService.GetClusterAsync() -> Database.
+        /// Validation Details: None; FeatureAccessFilter checks the right on the Parish feature (the attribute of the class).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IParishProfileService.GetClusterAsync().
+        /// Response Details: Standard ResultArgs holding a ParishClusterDetailResult (Cluster null when the parish is in no cluster) with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The cluster card.</returns>
+        /// <response code="200">The cluster card.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetParishCluster)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.ParishProfile.GetParishClusterSummary, Description = ParishSwaggerOperationDocs.ParishProfile.GetParishClusterDescription)]
+        public async Task<IActionResult> GetParishCluster()
+        {
+            return ApiResultArgs(await service.GetClusterAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns one page of the pastor history of the parish.
         /// </summary>
         /// <remarks>

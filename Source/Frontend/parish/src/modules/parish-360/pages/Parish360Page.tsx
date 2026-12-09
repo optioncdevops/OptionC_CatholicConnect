@@ -21,14 +21,13 @@ const PAGE_TITLE = 'Parish 360 View'
 
 /** The icon of each count, by its id. */
 const COUNT_ICONS: Readonly<Record<string, AppIconComponent>> = {
-  Cluster: Church, Families: Home, Members: Users, Councils: Landmark, Associations: UsersRound, Communities: Network, BaseCommunities: Building2, Programs: ListChecks, Institutions: School,
+  Families: Home, Members: Users, Councils: Landmark, Associations: UsersRound, Communities: Network, BaseCommunities: Building2, Programs: ListChecks, Institutions: School,
 }
 
 /** The soft colour of the card and the line beside View All of each large count, by its id (the dashboard KPI cards). */
 const KPI_STYLE: Readonly<Record<string, { tone: KpiTone; hint: string }>> = {
   Families: { tone: 'primary', hint: 'Households of this parish' },
   Members: { tone: 'info', hint: 'Registered parishioners' },
-  Cluster: { tone: 'warning', hint: 'Mission parishes in the cluster' },
 }
 
 /** The bottom row of a large count (the Donor dashboard KPI card): its line on the left and, when the role may open the list, View All on the right. */
@@ -51,8 +50,8 @@ const SACRAMENT_STYLE: Readonly<Record<number, { icon: AppIconComponent; empty: 
 /**
  * The Parish 360 View (`/parish-360`, feature 111, owner decision O5): a read-only overview of the signed-in parish laid out like a form page: ONE panel (`SectionPanel`: the page title band on top,
  * light surface, no dark colours) whose sections are separated by hairlines and share one header (soft icon tile, bold title, one description line, 2 px rule, View All at the end). In order: Parish
- * Profile (identity, pills, the Parish and Contact facts in two soft boxes), Parish At A Glance (three dashboard KPI cards, View All where the role may open the list), Community And Organizations (icon tiles), Clergy beside Upcoming
- * Activities, Recent Sacramental Activity (the five sacraments as tiles) and Bereavement And Funerals beside Cluster Details. An empty list is a friendly `EmptyState`. The server sends names only for
+ * Profile (identity, pills, the Parish and Contact facts in two soft boxes), Parish At A Glance (two dashboard KPI cards, View All where the role may open the list), Community And Organizations (icon tiles), Clergy beside Upcoming
+ * Activities, Recent Sacramental Activity (the five sacraments as tiles) and Bereavement And Funerals. An empty list is a friendly `EmptyState`. The server sends names only for
  * the sections the role may read (a role 10 Member sees the counts but no register entry); a link is shown only when the menu shows its page. The parish's schools (legacy OptionC Diocese API) are not shown yet.
  */
 export default function Parish360Page() {
@@ -77,7 +76,7 @@ export default function Parish360Page() {
     )
   }
 
-  const { parish, access, counts, clergy, clusters, recentSacraments, upcomingActivities } = view.data
+  const { parish, access, counts, clergy, recentSacraments, upcomingActivities } = view.data
   const parishPath = linkTo(PARISH_360_PATHS.parish)
   const facts = parish360Facts(parish)
   const pills = [parish.dioceseName, parish.vicariateName].filter((pill): pill is string => Boolean(pill))
@@ -127,7 +126,7 @@ export default function Parish360Page() {
         </Section>
 
         <Section id="secParish360Glance" title="Parish At A Glance" description="The size of the parish community" icon={<Icon as={Cross} size="lg" />}>
-          <Grid cols={3}>
+          <Grid cols={2}>
             {PARISH_360_KPI_IDS.flatMap(countOf).map((count) => (
               <KpiCard
                 key={count.id}
@@ -219,15 +218,6 @@ export default function Parish360Page() {
                     action: funeral && funeralList !== undefined ? <CardLink id={`lnkParish360FuneralsView${intToText(entry.id)}`} to={funeral.entryPath} state={{ id: entry.id }} description={`View ${entry.name}`}>View</CardLink> : undefined,
                   }))}
                 />
-              )}
-            </Section>
-          </Show>
-          <Show when={access.canReadClusters}>
-            <Section id="secParish360Cluster" title="Cluster Details" description="Mission parishes served with this parish" icon={<Icon as={Church} size="lg" />} actions={viewAll('lnkParish360ClusterViewAll', linkTo(PARISH_360_PATHS.cluster), 'mission parishes')}>
-              {clusters.length === 0 ? (
-                <EmptyState compact title="No mission parishes." icon={<Icon as={Church} size="md" />} />
-              ) : (
-                <RowList id="Parish360Cluster" items={clusters.map((cluster) => ({ id: intToText(cluster.id), primary: cluster.name, secondary: cluster.city, badge: cluster.code }))} />
               )}
             </Section>
           </Show>

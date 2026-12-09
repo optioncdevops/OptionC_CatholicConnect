@@ -201,6 +201,52 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
         }
 
         [Fact]
+        public async Task GetClusterAsync_InACluster_ReturnsTheCard()
+        {
+            _repository.Cluster = new ParishClusterDetailResult
+            {
+                Cluster = new ParishClusterResult { Id = 2, Name = "North Cluster", MainParishId = 1, MainParishName = "St. Mary" },
+                Parishes = [new ParishClusterParishResult { ParishId = 1, ParishName = "St. Mary", IsMainParish = true }, new ParishClusterParishResult { ParishId = 3, ParishName = "St. Paul" }],
+                Clergy = [new ParishClusterClergyResult { UserId = 10, Name = "Fr. John", RoleId = 6, RoleName = "Parish Priest" }]
+            };
+
+            var result = await Service().GetClusterAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Cluster, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetClusterAsync_InNoCluster_ReturnsSuccessWithoutACluster()
+        {
+            var result = await Service().GetClusterAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Null(Assert.IsType<ParishClusterDetailResult>(result.ResultData).Cluster);
+        }
+
+        [Fact]
+        public async Task GetClusterAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetClusterAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetClusterAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetClusterAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task GetPastorHistoryAsync_Page_ReturnsSuccessAndPassesTheQuery()
         {
             _repository.History = new PagedResult<PastorHistoryResult> { Items = [new PastorHistoryResult { Id = 3, UserId = 10, Name = "Fr. John", RoleName = "Pastor", DateFrom = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc) }], TotalCount = 1, PageNumber = 1, PageSize = 10 };

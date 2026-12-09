@@ -94,6 +94,32 @@ namespace CatholicConnect.Parish.API.Controllers.Authentication
         }
 
         /// <summary>
+        /// Switches the signed-in user to another parish of the cluster the user's own parish belongs to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The parish switch of the Cluster Dashboard.
+        /// Request Flow: Client API POST -> AuthenticationController.SwitchParish() -> IAuthenticationService.SwitchParishAsync() -> Database.
+        /// Validation Details: SwitchParishDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IAuthenticationService.SwitchParishAsync().
+        /// Response Details: Standard ResultArgs holding a SignInResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="input">The parish to switch to.</param>
+        /// <returns>The new session and access token.</returns>
+        /// <response code="200">Parish changed.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="401">No valid token.</response>
+        /// <response code="403">The parish is not a parish of the user's cluster, or the role has no Read/Write on the Cluster Dashboard.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SwitchParish)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Authentication.SwitchParishSummary, Description = ParishSwaggerOperationDocs.Authentication.SwitchParishDescription)]
+        public async Task<IActionResult> SwitchParish([FromBody] SwitchParishDTO input)
+        {
+            return ApiResultArgs(await service.SwitchParishAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
         /// Changes the signed-in user's password.
         /// </summary>
         /// <remarks>

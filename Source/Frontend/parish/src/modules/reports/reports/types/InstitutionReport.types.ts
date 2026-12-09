@@ -50,7 +50,7 @@ export interface InstitutionReportFilter {
   parishRelation: string
 }
 
-/** One entry of a filter list of the report (`InstitutionLookupResult`, `InstitutionParishOptionResult`). */
+/** One entry of a filter list of the report (`InstitutionLookupResult`, `InstitutionParishOptionResult`: `detail` is the main parish of a mission parish, which the Parish app leaves out). */
 export interface InstitutionReportLookup {
   id: number
   name: string

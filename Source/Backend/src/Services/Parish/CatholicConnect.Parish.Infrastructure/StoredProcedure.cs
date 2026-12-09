@@ -89,6 +89,17 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ParishProfileManage = "Parish.usp_ParishProfile_Manage";
 
         /// <summary>
+        /// The read-only Cluster card of the Parish page: the parish's cluster, its parishes and its clergy (script 855).
+        /// </summary>
+        public const string ParishClusterGet = "Parish.usp_ParishCluster_Get";
+
+        /// <summary>
+        /// The Cluster Dashboard: the cluster of the parish, its parishes, the figures of the selected parishes for a period with their totals, the upcoming events and
+        /// the open approvals (script 856).
+        /// </summary>
+        public const string ClusterDashboardGet = "Parish.usp_ClusterDashboard_Get";
+
+        /// <summary>
         /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default (script 850).
         /// Parameters: @ParishId, @PageNumber, @PageSize, @Search, @SortBy ('pastor', 'role', 'dateTo'; otherwise the start date), @SortDescending. Result sets: the page, the total count.
         /// </summary>

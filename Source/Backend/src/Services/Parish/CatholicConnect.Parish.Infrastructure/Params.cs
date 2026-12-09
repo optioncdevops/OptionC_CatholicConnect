@@ -2078,6 +2078,21 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the ClusterDashboardController procedure (Parish.usp_ClusterDashboard_Get, script 856) that no other controller uses.
+        /// </summary>
+        public static class ClusterDashboard
+        {
+            /// <summary>The parish the figures are narrowed to, or NULL / 0 for every parish of the cluster.</summary>
+            public const string FilterParishId = "@FilterParishId";
+
+            /// <summary>The first day of the period of the sacrament and request counts (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of the period of the sacrament and request counts (date).</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish

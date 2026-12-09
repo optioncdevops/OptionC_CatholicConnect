@@ -16,11 +16,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Authentication
             return new AuthenticationService(_repository, _tokens, user ?? TestUsers.SignedIn(), NullLogger<AuthenticationService>.Instance);
         }
 
-        private static AccountLookupResult Account(bool isActive = true, bool isLocked = false, int roleId = 1)
+        private static AccountLookupResult Account(bool isActive = true, bool isLocked = false, int roleId = 1, int parishId = 12)
         {
             return new AccountLookupResult
             {
-                Account = new AccountCredentialResult { UserId = 7, DioceseId = 1, DioceseName = "Diocese", ParishId = 12, ParishName = "Parish", Email = "user@example.org", FirstName = "First", LastName = "Last", RoleId = roleId, RoleName = "Admin", IsActive = isActive, IsLocked = isLocked },
+                Account = new AccountCredentialResult { UserId = 7, DioceseId = 1, DioceseName = "Diocese", ParishId = parishId, ParishName = "Parish", Email = "user@example.org", FirstName = "First", LastName = "Last", RoleId = roleId, RoleName = "Admin", IsActive = isActive, IsLocked = isLocked },
                 Roles = [new RoleResult { RoleId = 1, RoleName = "Admin" }, new RoleResult { RoleId = 4, RoleName = "Bishop" }],
                 Menu = [new MenuFeatureResult { FeatureId = 5, Title = "Families", RoutePath = "/families", AccessRight = 1 }]
             };
@@ -151,6 +151,91 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Authentication
             var result = await Service().SwitchRoleAsync(new SwitchRoleDTO { RoleId = 4 });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task SwitchRoleAsync_StaysInTheTokensParish()
+        {
+            _repository.Lookup = Account(roleId: 4);
+
+            await Service().SwitchRoleAsync(new SwitchRoleDTO { RoleId = 4 });
+
+            Assert.Equal(12, _repository.RequestedParishId);
+        }
+
+        [Fact]
+        public async Task SwitchParishAsync_NoUser_ReturnsUnAuthorizedWithoutReadingTheAccount()
+        {
+            var result = await Service(TestUsers.Anonymous()).SwitchParishAsync(new SwitchParishDTO { ParishId = 15 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.RequestedParishId);
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        public async Task SwitchParishAsync_DisabledOrLockedAccount_ReturnsUnAuthorized(bool isActive, bool isLocked)
+        {
+            _repository.Lookup = Account(isActive, isLocked, parishId: 15);
+
+            var result = await Service().SwitchParishAsync(new SwitchParishDTO { ParishId = 15 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SwitchParishAsync_ParishOutsideTheCluster_ReturnsForbiddenWithoutAToken()
+        {
+            _repository.Lookup = Account(parishId: 12);
+
+            var result = await Service().SwitchParishAsync(new SwitchParishDTO { ParishId = 99 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ParishMessages.ParishNotInCluster, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Equal(99, _repository.RequestedParishId);
+        }
+
+        [Fact]
+        public async Task SwitchParishAsync_ParishOfTheCluster_ReturnsANewTokenForThatParishKeepingTheRole()
+        {
+            _repository.Lookup = Account(parishId: 15);
+
+            var result = await Service().SwitchParishAsync(new SwitchParishDTO { ParishId = 15 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.ParishChanged, result.StatusMessage);
+            var session = Assert.IsType<SignInResult>(result.ResultData);
+            Assert.Equal(15, session.User.ParishId);
+            Assert.False(string.IsNullOrEmpty(session.Token));
+            Assert.Equal(1, _repository.RequestedRoleId);
+            Assert.Equal(7, _repository.RequestedUserId);
+        }
+
+        [Fact]
+        public async Task SwitchParishAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().SwitchParishAsync(new SwitchParishDTO { ParishId = 15 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetSessionAsync_TokensParishNoLongerAllowed_ReturnsUnAuthorized()
+        {
+            _repository.Lookup = Account(parishId: 12);
+
+            var result = await Service(new UserContextData { UserId = 7, DioceseId = 1, ParishId = 15, RoleId = 1 }).GetSessionAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(15, _repository.RequestedParishId);
         }
 
         [Fact]

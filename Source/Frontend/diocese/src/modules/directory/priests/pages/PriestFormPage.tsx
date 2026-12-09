@@ -18,7 +18,7 @@ import {
 } from '../hooks/usePriests'
 import type { PriestEducationRow, PriestFormationRow, PriestFormValues } from '../types/Priest.types'
 import {
-  PRIEST_PATHS, PRIEST_ROLE, emptyPriest, priestIdFromState, toFormValues, toInput, toMissionParishOptions, toParishOptions, toSelectOptions, toStateOptions,
+  PRIEST_PATHS, PRIEST_ROLE, emptyPriest, priestIdFromState, toFormValues, toInput, toParishOptions, toSelectOptions, toStateOptions,
 } from '../utils/priestUtils'
 import { PRIEST_FIELD_LIMITS, priestSchema } from '../validators/Priest.validator'
 import { PriestEducationTab } from './partials/PriestEducationTab'
@@ -89,7 +89,7 @@ export default function PriestFormPage() {
   //#endregion
 
   //#region Effects
-  // A state belongs to one country and a mission parish to one parish: when the country or the parish changes, a choice of the other is cleared.
+  // A state belongs to one country: when the country changes, a state of another is cleared. The mission parish (kept by the Parish portal, no longer edited here) belongs to one parish: when the parish changes, it is cleared.
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
   useClearStaleValue(mailingStateIsStale, mailingStateId !== '', clearMailingState)
   useClearStaleValue(missionParishIsStale, missionParishId !== '', clearMissionParish)
@@ -177,7 +177,6 @@ export default function PriestFormPage() {
               <Show when={!isEdit && roleId === String(PRIEST_ROLE.pastor) && parishId !== ''}>
                 <FormCheckbox id="chkIsParishPriest" control={control} name="isParishPriest" label="Parish Priest" />
               </Show>
-              <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
             <Show when={isBishop}>

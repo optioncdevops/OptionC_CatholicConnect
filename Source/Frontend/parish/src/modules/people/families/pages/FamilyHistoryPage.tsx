@@ -7,7 +7,6 @@ import { DataTable } from '@app/components/dataTable'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
-import { joinFilled } from '@app/utilities/valueConvert'
 import { useFamilyHistory } from '../hooks/useFamilies'
 import type { FamilyTransferHistory } from '../types/Family.types'
 import { familyIdFromState } from '../utils/familyUtils'
@@ -30,8 +29,8 @@ export default function FamilyHistoryPage() {
   const columns = useMemo<ColumnDef<FamilyTransferHistory>[]>(() => [
     { id: 'transferredAt', header: 'Transferred At', accessorFn: (row) => formatDateTime(row.transferredAt) },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
-    { id: 'from', header: 'From', accessorFn: (row) => joinFilled([row.fromParishName, row.fromMissionParishName]) },
-    { id: 'to', header: 'To', accessorFn: (row) => joinFilled([row.toParishName, row.toMissionParishName]) },
+    { id: 'from', header: 'From', accessorKey: 'fromParishName' },
+    { id: 'to', header: 'To', accessorKey: 'toParishName' },
     { id: 'pastorFeedback', header: 'Pastor Feedback', accessorKey: 'pastorFeedback', enableSorting: false },
   ], [])
   //#endregion

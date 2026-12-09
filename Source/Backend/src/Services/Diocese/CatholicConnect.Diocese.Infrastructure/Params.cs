@@ -52,8 +52,11 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>1 for a descending sort, 0 for ascending (PagedQueryDTO.SortDescending).</summary>
             public const string SortDescending = "@SortDescending";
 
-            /// <summary>A parish (dbo.Parish.Id): the parish a pastor is posted to when added, or the parish the transfer list is filtered on.</summary>
+            /// <summary>A parish (dbo.Parish.Id): the parish a pastor is posted to when added, or the parish a list is filtered on.</summary>
             public const string ParishId = "@ParishId";
+
+            /// <summary>A parish priest (dbo.UserDetails.Id): of a new parish (ParishController), or of a cluster (ClusterController, script 857).</summary>
+            public const string PastorId = "@PastorId";
 
             /// <summary>The signed-in user's diocese (UserContextData.DioceseId); every query of this service is limited to it.</summary>
             public const string DioceseId = "@DioceseId";
@@ -471,9 +474,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Parish
         {
-            /// <summary>The parish priest of a new parish (dbo.UserDetails.Id).</summary>
-            public const string PastorId = "@PastorId";
-
             /// <summary>The pastors of a new parish who are not its parish priest (dbo.ParishClergy role 6), as a JSON array of account ids.</summary>
             public const string PastorIds = "@PastorIds";
 
@@ -503,12 +503,16 @@ namespace CatholicConnect.Diocese.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the MissionParishController procedures.
+        /// Parameters of the ClusterController procedure (Diocese.usp_Cluster_Manage) that no other controller uses. The diocese, the identifier, the Id (code), the
+        /// name, the notes, the parish filter and the audit users are in <see cref="Common"/>.
         /// </summary>
-        public static class MissionParish
+        public static class Cluster
         {
-            /// <summary>The parish a mission parish belongs to, or the parish the list is filtered on.</summary>
+            /// <summary>The main parish of the cluster (one of @ParishIds).</summary>
             public const string MainParishId = "@MainParishId";
+
+            /// <summary>The parishes of the cluster as a JSON array of parish ids.</summary>
+            public const string ParishIds = "@ParishIds";
         }
 
         /// <summary>
@@ -660,6 +664,9 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The signed-in user who transfers (UserContextData.UserId), written on the new posting.</summary>
             public const string TransferredBy = "@TransferredBy";
+
+            /// <summary>The Type filter of the transfer list (script 857): 1 not posted to a cluster, 2 posted to a cluster, NULL every person.</summary>
+            public const string TransferType = "@TransferType";
         }
 
         /// <summary>
