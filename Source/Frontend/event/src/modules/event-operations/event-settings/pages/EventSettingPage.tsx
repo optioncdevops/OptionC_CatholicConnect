@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { useOpenLastEvent } from '@modules/event-context'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -19,6 +20,7 @@ export default function EventSettingPage() {
   const [params, setParams] = useSearchParams()
   const access = useFeatureAccess('/event-settings')
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const setting = useEventSetting(eventId)
   //#endregion
 

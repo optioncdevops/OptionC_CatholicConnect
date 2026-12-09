@@ -7,7 +7,7 @@ import { NativeSelect } from '@app/components/form'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, useOpenLastEvent } from '@modules/event-context'
 import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant, useSetTaskStatus } from '../hooks/useChecklist'
 import type { ChecklistFilter, ChecklistTask } from '../types/Checklist.types'
 import { CHECKLIST_FILTER_OPTIONS, applyOrder, completedTasks, eventIdFromQuery, filterFromValue, moveId, pendingTasks, toTaskIds } from '../utils/checklistUtils'
@@ -40,6 +40,7 @@ export default function ChecklistListPage() {
 
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const [filter, setFilter] = useState<ChecklistFilter>('all')
   const [order, setOrder] = useState<number[] | null>(null)
   const [editing, setEditing] = useState<Editing>({ kind: 'none' })

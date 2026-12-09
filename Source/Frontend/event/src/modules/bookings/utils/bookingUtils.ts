@@ -1,12 +1,10 @@
-﻿import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
-import type { TableState } from '@app/components/dataTable'
+﻿import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { toastTypeOf, type ToastType } from '@app/components/feedback/notify'
 import type { BadgeTone } from '@app/components/ui'
-import { ApiError } from '@app/config/httpClient'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
-import { emptyToUndefined } from '@app/utilities/valueConvert'
+import { digitsOnly } from '@app/utilities/inputFormat'
+import { emptyToUndefined, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import type {
   AttendeeAnswerInput,
   AttendeeFormValues,
@@ -18,13 +16,14 @@ import type {
   BookingInput,
   BookingListQuery,
   BookingProfile,
+  CardPaymentFormValues,
+  CardPaymentInput,
   CheckoutLine,
-  PaymentOutcome,
   PricePreview,
   PublicTicket,
   RegistrationQuestion,
 } from '../types/Booking.types'
-import { questionOptionValues } from '../validators/Booking.validator'
+import { CARD_TYPE_NAME, PAYMENT_FIELD_LIMITS, detectCardType, questionOptionValues } from '../validators/Booking.validator'
 
 /** The status of a booking (`BookingStatus` of the Event API): the values are stored and never renumbered. */
 export const BOOKING_STATUS = Object.freeze({ pendingPayment: 1, confirmed: 2, cancelled: 3 } as const)
@@ -152,21 +151,34 @@ export const toAttendeesInput = (values: BookingFormValues, questions: readonly 
 
 
 
-/** The outcome of a payment return the API refused (409 and the like): its status, its message and, in the body, the booking. */
-export const paymentOutcomeFromError = (error: unknown): PaymentOutcome => {
-  const body = error instanceof ApiError ? (error.body as { resultData?: unknown } | undefined) : undefined
-  const bookingId = typeof body?.resultData === 'number' && body.resultData > 0 ? body.resultData : null
-  return { bookingId, statusCode: error instanceof ApiError ? error.status : 0, statusMessage: errorMessage(error) }
+/** The blank values of the card payment dialog. */
+export const emptyCardPayment = (): CardPaymentFormValues => ({ cardNumber: '', expirationMonth: '', expirationYear: '', cvv: '', holderFirstName: '', holderLastName: '' })
+
+/** The months of the Expiry Month dropdown, `01` to `12`. */
+export const toExpiryMonthOptions = (): Option[] => Array.from({ length: 12 }, (_, index) => ({ value: String(index + 1), label: String(index + 1).padStart(2, '0') }))
+
+/** The years of the Expiry Year dropdown: this year and the years a card can expire in, from the clock of the browser. */
+export const toExpiryYearOptions = (): Option[] => {
+  const year = new Date().getFullYear()
+  return Array.from({ length: PAYMENT_FIELD_LIMITS.expiryYears + 1 }, (_, index) => ({ value: String(year + index), label: String(year + index) }))
 }
 
-/** The outcome of a payment return the API accepted: the status, the message and the booking it answered. */
-export const paymentOutcomeFromResult = (result: ApiResult<number | null>): PaymentOutcome => ({ bookingId: result.data, statusCode: result.statusCode, statusMessage: result.statusMessage })
+/** The name of the card type of a typed card number, or blank while the number is not (yet) one of a known type. */
+export const cardTypeText = (cardNumber: string): string => CARD_TYPE_NAME[detectCardType(digitsOnly(cardNumber)) ?? 0] ?? ''
 
-/** The alert tone of each toast type: the outcome of a payment return follows the toast of its status code (`toastTypeOf`), so the alert and the toast agree. */
-const OUTCOME_TONE: Record<ToastType, 'success' | 'warning' | 'danger'> = { success: 'success', warning: 'warning', error: 'danger', info: 'danger' }
-
-/** The alert tone of a payment outcome: success for a 2xx answer, a warning for a refusal of the participant's payment, danger for anything else. */
-export const paymentOutcomeTone = (outcome: PaymentOutcome): 'success' | 'warning' | 'danger' => OUTCOME_TONE[toastTypeOf(outcome.statusCode)]
+/** The body of `PayBooking`: the digits of the number with its card type, the expiry as numbers, the code and the trimmed holder name. */
+export const toCardPaymentInput = (values: CardPaymentFormValues): CardPaymentInput => {
+  const digits = digitsOnly(values.cardNumber)
+  return {
+    cardType: detectCardType(digits) ?? 0,
+    cardNumber: digits,
+    expirationMonth: toNumberOrUndefined(values.expirationMonth) ?? 0,
+    expirationYear: toNumberOrUndefined(values.expirationYear) ?? 0,
+    cvv: values.cvv.trim(),
+    holderFirstName: values.holderFirstName.trim(),
+    holderLastName: values.holderLastName.trim(),
+  }
+}
 
 /** True when the participant may open and print the tickets of the booking: only a Confirmed booking has tickets. */
 export const hasTickets = (booking: Pick<BookingHeader, 'status'>): boolean => booking.status === BOOKING_STATUS.confirmed

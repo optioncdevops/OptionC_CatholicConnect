@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { SponsorsPanel } from '@modules/event-operations/sponsors'
 import { eventIdFromQuery } from '../utils/speakerUtils'
 import { SpeakerEventPicker } from './partials/SpeakerEventPicker'
@@ -18,6 +18,7 @@ export default function SpeakerSponsorPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('speakersSponsors', eventId)
   //#endregion
 

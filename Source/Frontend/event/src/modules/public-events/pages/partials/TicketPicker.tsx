@@ -36,6 +36,8 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
   }
   const validLines = toCheckoutLines(ticketIds, quantities).filter((line) => errorOf(line.ticketId) === undefined)
   const previews = usePricePreviews(eventId, validLines)
+  const paidSelected = toCheckoutLines(ticketIds, quantities).some((line) => page.tickets.some((ticket) => ticket.id === line.ticketId && ticket.isPaid))
+  const paymentBlocked = paidSelected && !page.paymentReady
   //#endregion
 
   //#region Handlers
@@ -77,7 +79,10 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
               <Text id="txtOrderTotal" size="lg" weight="bold">{moneyText(previewTotal(previews), page.currencyCode)}</Text>
             </Stack>
             <Stack gap={1} align="end">
-              <Button id="btnCheckout" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
+              <Button id="btnCheckout" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen || paymentBlocked} onClick={checkout}>Checkout Now</Button>
+              <Show when={paymentBlocked}>
+                <Text id="txtCheckoutPaymentNote" size="xs" tone="muted">Online payment is not set up for this event yet, so paid tickets cannot be checked out.</Text>
+              </Show>
               <Show when={!signedIn}>
                 <Text id="txtCheckoutSignInNote" size="xs" tone="muted">Next you sign in, or create a free account with your name, email and a password.</Text>
               </Show>

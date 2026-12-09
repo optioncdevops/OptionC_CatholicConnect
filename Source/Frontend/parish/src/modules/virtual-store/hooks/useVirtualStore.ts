@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { virtualStoreService } from '../services/virtualStoreService'
 import type {
-  StoreCatalogQuery, StoreCategoryInput, StoreCategoryQuery, StoreItemAnnouncement, StoreItemInput, StoreItemMainImageInput, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
+  StoreCatalogQuery, StoreCategoryInput, StoreCategoryQuery, StoreUnitInput, StoreUnitQuery, StoreItemAnnouncement, StoreItemInput, StoreItemMainImageInput, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
   StoreItemStatusInput, StoreSettingInput, StoreBulkAdjustmentInput, StoreLowStockQuery, StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery,
   StoreBulkStockInInput, StoreStockItemOptionsQuery, StoreStockMovementQuery, StoreStockPost,
 } from '../types/VirtualStore.types'
@@ -16,6 +16,7 @@ export const virtualStoreKeys = {
   catalogHighlights: ['virtual-store', 'catalog-highlights'] as const,
   catalogOptions: ['virtual-store', 'catalog-options'] as const,
   catalogImage: (itemId: number, id: number) => ['virtual-store', 'catalog-image', itemId, id] as const,
+  units: (query: StoreUnitQuery) => ['virtual-store', 'units', query] as const,
   categories: (query: StoreCategoryQuery) => ['virtual-store', 'categories', query] as const,
   items: (query: StoreItemQuery) => ['virtual-store', 'items', query] as const,
   item: (id: number) => ['virtual-store', 'item', id] as const,
@@ -55,6 +56,27 @@ export const useCatalogOptions = (enabled: boolean) =>
 /** One photo of the catalogue as a `Blob`; `imageId` is the main photo of a card or one of the gallery. */
 export const useCatalogImage = (itemId: number, imageId: number | null) =>
   useQuery({ queryKey: virtualStoreKeys.catalogImage(itemId, imageId ?? 0), queryFn: () => virtualStoreService.catalogImage(itemId, imageId ?? 0), enabled: imageId !== null })
+
+//#endregion
+
+//#region Units
+
+export const useStoreUnits = (query: StoreUnitQuery) =>
+  useQuery({ queryKey: virtualStoreKeys.units(query), queryFn: () => virtualStoreService.units(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** An add (no id) or an update answers with the `ApiResult`; everything refetches (the item form lists the units). */
+export function useSaveStoreUnit() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: StoreUnitInput): Promise<ApiResult<number | null>> => (input.id === undefined ? virtualStoreService.createUnit(input) : virtualStoreService.updateUnit(input)),
+    onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }),
+  })
+}
+
+export function useDeleteStoreUnit() {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (id: number): Promise<ApiResult<null>> => virtualStoreService.removeUnit(id), onSuccess: () => client.invalidateQueries({ queryKey: virtualStoreKeys.all }) })
+}
 
 //#endregion
 
@@ -221,21 +243,6 @@ export const useLowStockPrint = (query: StoreLowStockQuery | undefined) =>
 /** The print of the stock history for the print page. */
 export const useStockMovementsPrint = (query: StoreStockMovementQuery | undefined) =>
   useQuery({ queryKey: virtualStoreKeys.stockPrint('movements', query ?? NO_PRINT_QUERY), queryFn: () => virtualStoreService.printStockMovements(query ?? NO_PRINT_QUERY), select: (result) => result.data, enabled: query !== undefined, gcTime: 0, retry: false })
-
-/** The `.xlsx` of the stock balance. */
-export function useStockBalanceExport() {
-  return useMutation({ mutationFn: (query: StoreStockBalanceQuery): Promise<Blob> => virtualStoreService.exportStockBalance(query) })
-}
-
-/** The `.xlsx` of the low stock list. */
-export function useLowStockExport() {
-  return useMutation({ mutationFn: (query: StoreLowStockQuery): Promise<Blob> => virtualStoreService.exportLowStock(query) })
-}
-
-/** The `.xlsx` of the stock history. */
-export function useStockMovementsExport() {
-  return useMutation({ mutationFn: (query: StoreStockMovementQuery): Promise<Blob> => virtualStoreService.exportStockMovements(query) })
-}
 
 /** A Stock In grid; every list of the module refetches. */
 export function useStockInBulk() {

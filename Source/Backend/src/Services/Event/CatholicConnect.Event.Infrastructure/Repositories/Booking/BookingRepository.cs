@@ -120,6 +120,28 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
             return page;
         }
 
+        /// <summary>
+        /// Tells whether an order holds a paid ticket while the organisation of the event has no payment key.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Refuses a paid line before anything is booked.
+        /// Request Flow: IBookingService.SaveBookingAsync() -> BookingRepository.HasUnpayableTicketAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: True when a ticket of the order is paid and the payment settings of the event's organisation have no active key.
+        /// Repository Interaction: Runs QueryText.BookingPaidTicketBlocked through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: True or false.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="input">The ticket lines.</param>
+        /// <returns>True when the order cannot be paid online.</returns>
+        public async Task<bool> HasUnpayableTicketAsync(int eventId, BookingDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            int[] ticketIds = [.. input.Items.Select(item => item.TicketId)];
+            bool blocked = await dapperHandler.QueryFirstOrDefaultAsync<bool>(QueryText.BookingPaidTicketBlocked, new { EventId = eventId, TicketIds = ticketIds }, CommandType.Text);
+            return blocked;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -157,7 +179,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
-        /// Request Flow: IBookingService.StartPaymentAsync() -> BookingRepository.StartPaymentAsync() -> SQL Server.
+        /// Request Flow: IBookingService.PayBookingAsync() -> BookingRepository.StartPaymentAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The participant is UserContextData.UserId; the amount is read by the procedure from the booking; the booking is not changed.
         /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.One (start) through IDapperHandler.QuerySingleAsync.
@@ -180,7 +202,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
         /// </summary>
         /// <remarks>
         /// Purpose: The payment return page of the portal.
-        /// Request Flow: IBookingService.CompletePaymentAsync() -> BookingRepository.CompletePaymentAsync() -> SQL Server.
+        /// Request Flow: IBookingService.PayBookingAsync() -> BookingRepository.CompletePaymentAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The participant is UserContextData.UserId; the procedure confirms the booking only for the participant's own Started payment with result 0 and the stored amount.
         /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.Two (complete) through IDapperHandler.QuerySingleAsync.
@@ -230,6 +252,28 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
             parameters.Add(Params.Common.BookingId, id, DbType.Int32);
             parameters.Add(Params.ParticipantBooking.Attendees, CommonMethods.SerializeObject(input.Attendees), DbType.String, size: -1);
             var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.BookingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: IBookingService.CancelOrderAsync() -> BookingRepository.CancelOrderAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The parish is UserContextData.ParishId, never a value of the request.
+        /// Repository Interaction: Runs StoredProcedure.BookingCancel through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or a BookingSaveStatus (0, -6, -21).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<TicketingSaveResult> CancelOrderAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.BookingId, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.BookingCancel, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

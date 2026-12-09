@@ -1,8 +1,8 @@
 import type { TabItem } from '@app/components/ui'
 import { formatDate, type TimeLeft } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
-import { toPositiveInt } from '@app/utilities/valueConvert'
-import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
+import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PledgeFormValues, PledgeInput, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
 
 /** The offer types of the API (`PublicOfferResult.OfferType`). */
 const OFFER_BUY_GET_FREE = 1
@@ -104,6 +104,19 @@ export const sectionTabs = (event: PublicEventDetail): TabItem<EventSection>[] =
 ]
 
 
+/** The links opened since this page was loaded: a full load (the link typed, pasted or clicked) starts empty, a move inside the app (Cancel on the checkout) keeps it. */
+const openedLinks = new Set<string>()
+
+/** True the first time a link is opened since the page was loaded, so a visit by the link starts clean and the way back from the checkout does not. */
+export const isFirstOpenOfLink = (token: string): boolean => {
+  if (openedLinks.has(token)) return false
+  openedLinks.add(token)
+  return true
+}
+
+/** True when the page now shown is the first entry of this browser tab (the link was typed, pasted or clicked), not one reached by a click inside the app such as View Details of Find Events. */
+export const isEntryOfPageLoad = (): boolean => ((window.history.state as { idx?: number } | null)?.idx ?? 0) === 0
+
 const LANDING_TOKEN_KEY = 'public-event-link'
 
 /** Remembers the encrypted token of the event being registered for, so Cancel on the checkout can return to its landing page (the page itself never knows the token again). */
@@ -140,3 +153,16 @@ export const aboutText = (description: string | null | undefined, shown: string[
   const text = (description ?? '').trim()
   return shown.some((part) => part !== '' && part.toLowerCase() === text.toLowerCase()) ? '' : text
 }
+
+/** An empty pledge form. */
+export const emptyPledge = (): PledgeFormValues => ({ firstName: '', lastName: '', email: '', message: '' })
+
+/** The body of `Donate` from the form values of a valid pledge; an empty message is not sent. */
+export const toPledgeInput = (eventId: number, values: PledgeFormValues): PledgeInput => ({
+  eventId,
+  firstName: values.firstName.trim(),
+  lastName: values.lastName.trim(),
+  email: values.email.trim(),
+  amount: values.amount ?? 0,
+  message: emptyToUndefined(values.message),
+})

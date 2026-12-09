@@ -2097,6 +2097,21 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The category still holds items, archived ones included, so it cannot be deleted (-4).</summary>
         public const string StoreCategoryHasItems = "This Category Has Items And Cannot Be Deleted. Set In Use To No Instead.";
 
+        /// <summary>Validation: the unit name is empty.</summary>
+        public const string StoreUnitNameRequired = "Unit Name Is Required.";
+
+        /// <summary>Validation: the unit name is longer than StoreLimits.UnitNameMaxLength.</summary>
+        public const string StoreUnitNameTooLong = "Unit Name Must Be 30 Characters Or Fewer.";
+
+        /// <summary>The unit name is used by a system unit or a unit of the parish (-99).</summary>
+        public const string StoreUnitNameExists = "A Unit With This Name Already Exists.";
+
+        /// <summary>Items use the unit, so it cannot be deleted or switched off (-4).</summary>
+        public const string StoreUnitInUse = "Items Use This Unit, So It Cannot Be Deleted.";
+
+        /// <summary>A system unit is shared by every parish and cannot be changed or deleted (-5).</summary>
+        public const string StoreUnitIsSystem = "A System Unit Cannot Be Changed Or Deleted.";
+
         /// <summary>The category of an item is missing.</summary>
         public const string StoreItemCategoryRequired = "Category Is Required.";
 
@@ -2568,11 +2583,17 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The pickup instructions are longer than 500 characters.</summary>
         public const string StorePickupInstructionsTooLong = "Pickup Instructions Must Be 500 Characters Or Fewer.";
 
-        /// <summary>An item was published.</summary>
-        public const string StoreItemPublished = "Item Published Successfully.";
+        /// <summary>An item was published (the Activate action of the Items tab and the Dashboard).</summary>
+        public const string StoreItemPublished = "Activated Successfully.";
 
-        /// <summary>An item was unpublished.</summary>
-        public const string StoreItemUnpublished = "Item Unpublished Successfully.";
+        /// <summary>An item was unpublished (the Deactivate action of the Items tab and the Dashboard).</summary>
+        public const string StoreItemUnpublished = "Deactivated Successfully.";
+
+        /// <summary>A master record (a category or a unit) was switched on with Change Status.</summary>
+        public const string StoreMasterActivated = "Activated Successfully.";
+
+        /// <summary>A master record (a category or a unit) was switched off with Change Status.</summary>
+        public const string StoreMasterDeactivated = "Deactivated Successfully.";
 
         /// <summary>An item was archived.</summary>
         public const string StoreItemArchived = "Item Archived Successfully.";
@@ -3470,6 +3491,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a Virtual Store category could not be deleted.</summary>
         public const string DeleteStoreCategoryFailed = "Error while deleting Virtual Store category {Id} by user {UserId}";
+
+        /// <summary>Log text: the Virtual Store units could not be read.</summary>
+        public const string GetStoreUnitsFailed = "Error while reading the Virtual Store units of parish {ParishId}";
+
+        /// <summary>Log text: a Virtual Store unit could not be saved.</summary>
+        public const string SaveStoreUnitFailed = "Error while saving a Virtual Store unit of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a Virtual Store unit could not be deleted.</summary>
+        public const string DeleteStoreUnitFailed = "Error while deleting Virtual Store unit {Id} by user {UserId}";
 
         /// <summary>Log text: the Virtual Store items could not be read.</summary>
         public const string GetStoreItemsFailed = "Error while reading the Virtual Store items of parish {ParishId}";

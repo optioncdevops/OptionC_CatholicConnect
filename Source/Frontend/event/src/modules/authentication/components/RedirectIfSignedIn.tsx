@@ -10,8 +10,8 @@ interface ReturnState {
 }
 
 /**
- * Keeps a signed-in person off the sign-in screens (`/login`, `/forgot-password`). A staff user is sent to the page they came from, or to the Dashboard; a member of the event portal to the
- * event page they came from, or to Find Events. Without a session the screen opens as usual. The same rules as the sign-in form, so the redirect that follows a successful sign-in lands where
+ * Keeps a signed-in person off the sign-in screens (`/login`, `/forgot-password`). A staff user is sent to the page they came from (a member page excepted, see below), or to the Dashboard; a member of the event portal to the
+ * event page they came from, or to Find Events. A staff session without a member session that arrives from a member page (the checkout) stays on the sign-in screen, so the visitor can sign in with a member account instead of looping between the two guards. Without a session the screen opens as usual. The same rules as the sign-in form, so the redirect that follows a successful sign-in lands where
  * the form would have sent the person.
  */
 export function RedirectIfSignedIn() {
@@ -19,7 +19,10 @@ export function RedirectIfSignedIn() {
   const memberToken = useParticipantSession((s) => s.token)
   const returnState = useLocation().state as ReturnState | null
   const from = returnState?.from
-  if (staffToken) return <Navigate to={from ?? '/'} replace />
-  if (memberToken) return <Navigate to={isMemberPage(from) ? from : '/find-events'} replace state={isMemberPage(from) ? returnState?.fromState : undefined} />
+  const memberPage = isMemberPage(from)
+  if (memberToken && memberPage) return <Navigate to={from} replace state={returnState?.fromState} />
+  if (staffToken && !memberPage) return <Navigate to={from ?? '/'} replace />
+  // A staff session alone cannot open a member page (the checkout): bounce back to it would loop with the member guard, so the sign-in screen opens for a member account.
+  if (!staffToken && memberToken) return <Navigate to="/find-events" replace />
   return <Outlet />
 }

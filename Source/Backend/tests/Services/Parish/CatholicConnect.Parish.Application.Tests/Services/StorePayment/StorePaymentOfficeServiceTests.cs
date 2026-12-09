@@ -200,14 +200,14 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         /// <summary>A key sent to a server without a usable passphrase answers 503 and saves nothing; no key at all keeps the saved one without a passphrase.</summary>
         /// <returns>A task.</returns>
         [Fact]
-        public async Task SavePaymentAccount_NoPassphrase_Answers503OnlyWhenAKeyIsSent()
+        public async Task SavePaymentAccount_PassphraseTooShort_Answers503OnlyWhenAKeyIsSent()
         {
-            var withKey = await Service().SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "k" });
+            var withKey = await Service(passphrase: "too-short").SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "k" });
             Assert.Equal(StatusCodes.Status503ServiceUnavailable, withKey.StatusCode);
             Assert.Equal(StorePaymentMessages.NotConfigured, withKey.StatusMessage);
             Assert.Empty(_repository.Calls);
 
-            var noKey = await Service().SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, IsCardEnabled = true });
+            var noKey = await Service(passphrase: "too-short").SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, IsCardEnabled = true });
             Assert.Equal(ErrorCodes.Success, noKey.StatusCode);
             Assert.Null(((StorePaymentAccountSaveDTO)_repository.ReceivedArgument!).OrgKey);
         }

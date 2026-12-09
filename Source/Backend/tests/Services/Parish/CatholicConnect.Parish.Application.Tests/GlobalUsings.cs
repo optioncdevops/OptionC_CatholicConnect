@@ -310,3 +310,7 @@ global using CatholicConnect.Payments.Gateway;
 global using CatholicConnect.Payments.Models;
 global using CatholicConnect.Payments.Security;
 global using CatholicConnect.Payments.Settings;
+global using CatholicConnect.Parish.Application.Services.StoreUnit;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.StoreUnit;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.StoreUnit;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.StoreUnit;

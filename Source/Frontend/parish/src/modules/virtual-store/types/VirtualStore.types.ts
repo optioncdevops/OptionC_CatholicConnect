@@ -105,6 +105,35 @@ export interface StoreHourInput {
 
 //#endregion
 
+//#region Units
+
+/** One item unit (`StoreUnitResult`): a system unit is read only; `itemCount` is the items that use it. */
+export interface StoreUnit {
+  id: number
+  name: string
+  isActive: boolean
+  isSystem: boolean
+  itemCount: number
+}
+
+/** The query of the Units grid. */
+export type StoreUnitQuery = PageQuery
+
+/** The values of the unit dialog. */
+export interface StoreUnitFormValues {
+  name: string
+  isActive: boolean
+}
+
+/** The JSON body of `SaveStoreUnit` / `UpdateStoreUnit`. */
+export interface StoreUnitInput {
+  id?: number
+  name: string
+  isActive: boolean
+}
+
+//#endregion
+
 //#region Categories
 
 /** One category (`StoreCategoryResult`), with the published and the total item counts. */
@@ -471,10 +500,11 @@ export interface StoreBulkAdjustmentGridRow {
 /** The sub-tabs of the Inventory tab. */
 export type StoreInventoryTab = 'balance' | 'stockIn' | 'stockOut' | 'adjustments' | 'history' | 'report' | 'lowStock'
 
-/** The tabs of the staff page. */
-/** The sub-tabs of the Store Settings tab: the store, the orders and delivery, the sales and the online payment. */
+/** The sub-tabs of the Master tab of the Parish Store page: the item categories and the item units. */
+export type StoreMasterTab = 'category' | 'unit'
 
-export type StoreStaffTab = 'overview' | 'items' | 'categories' | 'inventory' | 'sales' | 'orders' | 'delivery' | 'payments' | 'returns' | 'reports'
+/** The tabs of the staff page. */
+export type StoreStaffTab = 'overview' | 'items' | 'master' | 'inventory' | 'sales' | 'orders' | 'delivery' | 'payments' | 'returns' | 'reports'
 
 /** One row of the stock balance and of the low stock list (`StoreStockBalanceResult`). */
 export interface StoreStockBalanceRow {

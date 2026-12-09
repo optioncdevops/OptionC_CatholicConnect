@@ -1,4 +1,5 @@
 global using System.Data;
+global using System.Text.Json.Serialization;
 
 global using Dapper;
 
@@ -11,6 +12,7 @@ global using CatholicConnect.Event.Infrastructure.Interfaces.PasswordReset;
 global using CatholicConnect.Event.Infrastructure.Models.Output.PasswordReset;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Badge;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Booking;
+global using CatholicConnect.Event.Infrastructure.Interfaces.Payment;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Budget;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Checklist;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Dashboard;
@@ -40,6 +42,7 @@ global using CatholicConnect.Event.Infrastructure.Models.Input.Attendee;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Authentication;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Badge;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Booking;
+global using CatholicConnect.Event.Infrastructure.Models.Input.Payment;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Budget;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Checklist;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Contact;
@@ -63,6 +66,7 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.Attendee;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Authentication;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Badge;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Booking;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Payment;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Budget;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Checklist;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Dashboard;

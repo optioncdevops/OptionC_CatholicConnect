@@ -3936,6 +3936,43 @@ namespace CatholicConnect.Parish.API.Constants
             public const string DeleteStoreCategoryDescription = "Deletes a Virtual Store category that holds no item, archived ones included.";
         }
 
+        /// <summary>Swagger text of StoreUnitController (menu Master, Unit tab).</summary>
+        public static class StoreUnit
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The units of the Virtual Store (Piece, Box and so on): the system units shared by every parish and the units the parish adds, kept by the staff with Read/Write on the Virtual Store.";
+
+            /// <summary>Summary of GetStoreUnits.</summary>
+            public const string GetStoreUnitsSummary = "List store units";
+
+            /// <summary>Description of GetStoreUnits.</summary>
+            public const string GetStoreUnitsDescription = "Returns one page of the system units and the units of the signed-in user's parish with the number of items that use each, searched by the start of the name and sorted by name, items or status.";
+
+            /// <summary>Summary of GetStoreUnit.</summary>
+            public const string GetStoreUnitSummary = "Get a store unit";
+
+            /// <summary>Description of GetStoreUnit.</summary>
+            public const string GetStoreUnitDescription = "Returns one Virtual Store unit visible to the signed-in user's parish with the number of items that use it.";
+
+            /// <summary>Summary of SaveStoreUnit.</summary>
+            public const string SaveStoreUnitSummary = "Add a store unit";
+
+            /// <summary>Description of SaveStoreUnit.</summary>
+            public const string SaveStoreUnitDescription = "Adds a unit to the signed-in user's parish; the name must be new among the system units and the units of the parish.";
+
+            /// <summary>Summary of UpdateStoreUnit.</summary>
+            public const string UpdateStoreUnitSummary = "Update a store unit";
+
+            /// <summary>Description of UpdateStoreUnit.</summary>
+            public const string UpdateStoreUnitDescription = "Updates a unit of the parish; a system unit cannot be changed and a unit that items use cannot be set to inactive.";
+
+            /// <summary>Summary of DeleteStoreUnit.</summary>
+            public const string DeleteStoreUnitSummary = "Delete a store unit";
+
+            /// <summary>Description of DeleteStoreUnit.</summary>
+            public const string DeleteStoreUnitDescription = "Deletes a unit of the parish that no item uses; a system unit cannot be deleted.";
+        }
+
         /// <summary>Swagger text of StoreItemController (menu Administration > Virtual Store, Items tab).</summary>
         public static class StoreItem
         {

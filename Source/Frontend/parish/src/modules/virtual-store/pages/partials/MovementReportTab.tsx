@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, Grid, Show, Stack, StatCard, Text } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useMovementReport, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreMovementReportRow } from '../../types/VirtualStore.types'
@@ -61,14 +61,6 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <Text id="txtMovementReportNote" tone="muted">Closing Stock = Opening Stock + Stock Received - Stock Issued + Adjustments + Reversals. Sales and delivery dispatches count as stock issued; returns and delivery returns as stock received. Leave the dates empty for this month up to today.</Text>
-      <FilterBar>
-        <Select id="filterMovementReportCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
-        <InputField id="dtpMovementReportFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
-        <InputField id="dtpMovementReportTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
-        <FilterAction>
-          <Button id="btnClearMovementReportFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreReportFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
-        </FilterAction>
-      </FilterBar>
       <Grid cols={3} gap={4}>
         <StatCard label="Opening Stock" value={String(totals?.openingBalance ?? 0)} tone="info" />
         <StatCard label="Stock Received" value={String(totals?.receipts ?? 0)} tone="primary" />
@@ -79,6 +71,16 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
       </Grid>
       <DataTable
         id="tblMovementReport"
+        filters={(
+          <>
+            <Select id="filterMovementReportCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
+            <InputField id="dtpMovementReportFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
+            <InputField id="dtpMovementReportTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />
+            <FilterAction>
+              <Button id="btnClearMovementReportFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreReportFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
+            </FilterAction>
+          </>
+        )}
         columns={columns}
         data={data?.page.items ?? []}
         getRowId={(row) => String(row.id)}

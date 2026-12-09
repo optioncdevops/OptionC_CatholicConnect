@@ -34,6 +34,12 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The action the stored procedure performs; pass a DefaultNumber member, for example (int)DefaultNumber.One for an insert.</summary>
             public const string ActionId = "@ActionId";
 
+            /// <summary>The organisation (dbo.OrganizationPayment.OrganizationId) whose payment keys are read.</summary>
+            public const string OrganizationId = "@OrganizationId";
+
+            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128)).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
+
             /// <summary>The ISO 4217 currency code (three letters) of an event or of an organization.</summary>
             public const string CurrencyCode = "@CurrencyCode";
 

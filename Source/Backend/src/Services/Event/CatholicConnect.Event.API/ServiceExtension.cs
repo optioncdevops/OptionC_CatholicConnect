@@ -100,12 +100,26 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEvaluationService, EvaluationService>();
             services.AddScoped<IParticipantSurveyService, ParticipantSurveyService>();
 
-            // Payment provider of the bookings: MattMoney as in the legacy portal (MattMoney:BaseUrl; empty = no provider, a paid booking stays Pending Payment)
+            // Payment provider of the bookings: MattMoney partner token API as in the Donor service (MattMoney:BaseUrl and OrgKeyEncryptionKey; empty = no provider, a paid booking stays Pending Payment)
             services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
             // Built-in image captcha of the participant sign-up (no external service, no key): one in-memory store of salted hashes
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton<ICaptchaService, CaptchaService>();
-            services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client => client.Timeout = TimeSpan.FromSeconds(PaymentLimits.ProviderTimeoutSeconds));
+            // MattMoney:UseStub swaps in the development stub (charges nothing, confirms the payment; it works only in the Development environment)
+            if (configuration.GetSection(MattMoneySetting.SectionName).Get<MattMoneySetting>()?.UseStub == true)
+            {
+                services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            }
+            else
+            {
+                services.AddScoped<IPaymentProviderRepository, PaymentProviderRepository>();
+                services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>((provider, client) =>
+                {
+                    var setting = provider.GetRequiredService<IOptions<MattMoneySetting>>().Value;
+                    client.BaseAddress = Uri.TryCreate(setting.BaseUrl, UriKind.Absolute, out var baseAddress) ? baseAddress : null;
+                    client.Timeout = TimeSpan.FromSeconds(setting.TimeoutSeconds);
+                });
+            }
 
             // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -125,8 +139,9 @@ namespace CatholicConnect.Event.API
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
 
-            // Forgot / reset password: the address of the reset page of the event app (PasswordReset:ResetUrl)
-            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
+            // Forgot / reset password: the reset link is built from the Origin of the request, trusted only when it is on the Cors:AllowOrigin list (QA D45 / D46)
+            services.Configure<CorsSetting>(configuration.GetSection(Constant.ConfigSection.Cors));
+            services.AddScoped<IRequestOrigin, RequestOrigin>();
 
             // Public address of the event portal for the share links and the invitation mails (EventPortal:PublicBaseUrl)
             services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));

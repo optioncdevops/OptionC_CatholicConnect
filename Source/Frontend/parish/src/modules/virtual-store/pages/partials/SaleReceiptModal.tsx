@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ClipboardList, Layers, Percent, Printer, Tag, Undo2, Wallet, X } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Layers, Printer, Tag, Undo2, Wallet, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
@@ -39,8 +39,6 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
     { id: 'item', header: 'Item Name', accessorFn: (row) => (row.itemCode ? `${row.itemCode} - ${row.itemName}` : row.itemName), enableSorting: false },
     { id: 'quantity', header: 'Quantity', accessorKey: 'quantity', enableSorting: false },
     { id: 'price', header: 'Unit Price', accessorFn: (row) => moneyText(row.unitPrice, currency), enableSorting: false },
-    { id: 'discount', header: 'Discount', accessorFn: (row) => moneyText(row.discountAmount, currency), enableSorting: false },
-    { id: 'tax', header: 'Tax', accessorFn: (row) => moneyText(row.taxAmount, currency), enableSorting: false },
     { id: 'total', header: 'Line Total', accessorFn: (row) => moneyText(row.lineTotal, currency), enableSorting: false },
     { id: 'returned', header: 'Returned', accessorFn: (row) => row.returnedQuantity, enableSorting: false },
   ], [currency])
@@ -88,10 +86,8 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
             <OrderSectionCard id="cardReceiptItems" icon={ClipboardList} title="Items Sold">
               <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
             </OrderSectionCard>
-            <Grid cols={4} gap={4}>
+            <Grid cols={2} gap={4}>
               <StatCard label="Subtotal" value={moneyText(sale.header.subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
-              <StatCard label="Discount" value={moneyText(sale.header.discountAmount, currency)} icon={<Icon as={Percent} />} tone="warning" muted={sale.header.discountAmount === 0} />
-              <StatCard label={`Tax (${String(sale.header.taxRate)} Percent)`} value={moneyText(sale.header.taxAmount, currency)} icon={<Icon as={Percent} />} tone="warning" muted={sale.header.taxAmount === 0} />
               <StatCard label="Total" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
             </Grid>
             <OrderSectionCard id="cardReceiptPayments" icon={Wallet} title="Payments">
