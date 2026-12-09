@@ -61,12 +61,6 @@ namespace CatholicConnect.Congregation.Infrastructure
         public const string AbsenceManage = "Congregation.usp_Absence_Manage";
 
         /// <summary>
-        /// The works of the Congregation portal (script 398) selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get, 5 list, 6 options (two result sets). Scope from
-        /// the token: @CongregationId, @ProvinceId (a Local Superior reaches nothing).
-        /// </summary>
-        public const string WorkManage = "Congregation.usp_Work_Manage";
-
-        /// <summary>
         /// The parish links of the Congregation portal (script 399) selected by @ActionId: 1 list, 2 propose (Pending, RC19). Scope from the token: @CongregationId,
         /// @ProvinceId (a Local Superior reaches nothing).
         /// </summary>

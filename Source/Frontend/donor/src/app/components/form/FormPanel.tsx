@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { cn } from '@app/utilities/cn'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
 import { defaultSectionIcon } from './sectionIcon'
 
@@ -22,14 +23,16 @@ export interface FormPanelSectionProps {
   icon?: ReactNode
   /** A control that applies to the whole section (Same As Physical Address), at the end of the title row. */
   actions?: ReactNode
+  /** No inner padding: for a section inside a `PagePanel`, which already pads its content (My Giving recurring lists, owner request 2026-12-07). */
+  flush?: boolean
   children: ReactNode
 }
 
 /** A titled group of fields inside a `FormPanel`: an outline icon, a bold title and a thick rule over the fields. */
-export function FormPanelSection({ id, title, description, icon, actions, children }: FormPanelSectionProps) {
+export function FormPanelSection({ id, title, description, icon, actions, flush, children }: FormPanelSectionProps) {
   const headingId = useId()
   return (
-    <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-2.5 sm:px-4">
+    <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', !flush && 'px-3 py-2.5 sm:px-4')}>
       <div className="mb-3 flex flex-col gap-1 border-b-2 border-line-strong pb-2">
         <div className="flex items-center gap-2.5">
           <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-5" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>

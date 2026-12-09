@@ -7,10 +7,11 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Institution
     public class InstitutionControllerTests
     {
         private readonly FakeInstitutionService _service = new();
+        private readonly FakeInstitutionInvitationService _invitation = new();
 
         private InstitutionController Controller()
         {
-            return new InstitutionController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new InstitutionController(_service, _invitation) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         [Fact]
@@ -38,6 +39,10 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Institution
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.UpdateInstitution)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.CloseInstitution)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.ReopenInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.RevokeInstitutionAdministrator)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.ReplaceInstitutionAdministrator)));
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.RevokeInstitutionAdministrator))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.ReplaceInstitutionAdministrator))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(type, nameof(InstitutionController.DeleteInstitution)));
             Assert.NotNull(type.GetMethod(nameof(InstitutionController.SaveInstitution))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
             Assert.NotNull(type.GetMethod(nameof(InstitutionController.UpdateInstitution))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
@@ -93,5 +98,38 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Institution
             Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
         }
 
+        [Fact]
+        public async Task AdministratorActions_CallTheInvitationServiceWithTheirBodies()
+        {
+            var revoke = new InstitutionAdministratorRevokeDTO { InstitutionId = 4, StaffId = 9 };
+            var replace = new InstitutionAdministratorReplaceDTO { InstitutionId = 4, AdminFirstName = "Cy", AdminLastName = "New", AdminEmail = "cy@example.org" };
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().RevokeInstitutionAdministrator(revoke)));
+            Assert.Same(revoke, _invitation.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().ReplaceInstitutionAdministrator(replace)));
+            Assert.Same(replace, _invitation.LastArgument);
+            Assert.Equal([nameof(IInstitutionInvitationService.RevokeAdminAsync), nameof(IInstitutionInvitationService.ReplaceAdminAsync)], _invitation.Calls);
+            Assert.Empty(_service.Calls);
+        }
+
+        [Fact]
+        public async Task RevokeInstitutionAdministrator_NotOwned_Returns403()
+        {
+            _invitation.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = DPCommonMessages.InstitutionNotOwned };
+
+            var result = await Controller().RevokeInstitutionAdministrator(new InstitutionAdministratorRevokeDTO { InstitutionId = 4 });
+
+            Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task ReplaceInstitutionAdministrator_ServiceConflict_Returns409()
+        {
+            _invitation.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = DPCommonMessages.InstitutionAdminInstitutionClosed };
+
+            var result = await Controller().ReplaceInstitutionAdministrator(new InstitutionAdministratorReplaceDTO { InstitutionId = 4 });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+        }
     }
 }

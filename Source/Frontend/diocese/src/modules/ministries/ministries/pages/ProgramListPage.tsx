@@ -91,7 +91,8 @@ export default function ProgramListPage() {
         id="dlgDeleteProgram"
         open={toDelete !== null}
         title="Delete Program"
-        message={`Delete ${toDelete?.name ?? 'This Program'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Program? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

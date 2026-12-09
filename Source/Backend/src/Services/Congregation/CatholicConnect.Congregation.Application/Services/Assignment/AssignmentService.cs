@@ -132,6 +132,47 @@ namespace CatholicConnect.Congregation.Application.Services.Assignment
             return result;
         }
 
+        /// <summary>
+        /// Returns the active job roles of one institution of the diocese of a presence in the token's scope.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select of the assignment dialog (kind 2 Institution, IN32).
+        /// Request Flow: AssignmentController.GetJobRoleOptions() -> AssignmentService.GetJobRoleOptionsAsync() -> IAssignmentRepository.GetJobRoleOptionsAsync().
+        /// Validation Details: CongregationAssignmentJobRoleQueryDTOValidator ran before the action; the request must carry a congregation account.
+        /// Business Logic: An empty list outside the scope, for a withdrawn presence or for an institution of another diocese.
+        /// Repository Interaction: Calls IAssignmentRepository.GetJobRoleOptionsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully."; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>ResultArgs containing the job roles.</returns>
+        public async Task<ResultArgs> GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.CongregationId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetJobRoleOptionsAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, CongregationLogMessages.GetPortalListFailed, nameof(GetJobRoleOptionsAsync), userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -143,7 +184,8 @@ namespace CatholicConnect.Congregation.Application.Services.Assignment
         /// Purpose: The Add Assignment dialog (a Provincial).
         /// Request Flow: AssignmentController.SaveAssignment() -> AssignmentService.AddAssignmentAsync() -> IAssignmentRepository.AddAsync().
         /// Validation Details: CongregationAssignmentDTOValidator ran before the action; the request must carry a congregation account.
-        /// Business Logic: The Diocese rules; an assignment of kind 3, 4 or 5 starts Pending and the answer says the diocese will review it (RC19).
+        /// Business Logic: The Diocese rules; an assignment of kind 4 or 5, or of kind 2 Institution when the institution is not the congregation's own (the procedure decides;
+        /// the saved row is read back to know), starts Pending and the answer says the diocese will review it (RC19, script 641).
         /// Repository Interaction: Calls IAssignmentRepository.AddAsync().
         /// Response Details: Created with "Saved Successfully." (or "Saved Successfully. The Diocese Will Review It.") and the new id; the mapped refusal; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -163,7 +205,8 @@ namespace CatholicConnect.Congregation.Application.Services.Assignment
                 else
                 {
                     int saved = await repository.AddAsync(input);
-                    bool needsApproval = input.AssignmentKind is (byte)CongregationAssignmentKind.ParishInstitution or (byte)CongregationAssignmentKind.ParishMinistry or (byte)CongregationAssignmentKind.DiocesanInstitutionOrOffice;
+                    bool needsApproval = input.AssignmentKind is (byte)CongregationAssignmentKind.ParishMinistry or (byte)CongregationAssignmentKind.DiocesanInstitutionOrOffice
+                        || (saved > 0 && input.AssignmentKind == (byte)CongregationAssignmentKind.Institution && (await repository.GetByIdAsync(saved))?.ApprovalStatus == (byte)CongregationApprovalStatus.Pending);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, needsApproval ? CongregationMessages.SavedPendingApproval : ErrorMessages.SavedSuccessfully) : CongregationAssignmentService.MapRefusal((CongregationAssignmentOutcome)saved);
                     result.ResultData = saved > 0 ? saved : null;
                 }

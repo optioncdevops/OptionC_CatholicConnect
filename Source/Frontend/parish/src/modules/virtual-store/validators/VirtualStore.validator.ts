@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 
-/** The column sizes of the Virtual Store tables (script 485) and the limits of `StoreLimits`; the API validators are authoritative. */
+/** The column sizes of the Parish Store tables (script 485) and the limits of `StoreLimits`; the API validators are authoritative. */
 export const STORE_FIELD_LIMITS = Object.freeze({
   categoryName: 100,
   categoryDescription: 500,

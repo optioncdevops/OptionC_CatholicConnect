@@ -1,6 +1,6 @@
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
-import type { DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
+import type { DashboardInstitutionFigure, DashboardInstitutions, DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
 
 const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
@@ -39,7 +39,7 @@ export const parishAddress = (parish: DashboardParish): string =>
 export const parishFacts = (parish: DashboardParish) => [
   { id: 'txtDashboardPatron', label: 'Patron', value: parish.patron },
   { id: 'txtDashboardDiocese', label: 'Diocese', value: parish.dioceseName },
-  { id: 'txtDashboardVicariate', label: 'Vicariate', value: parish.vicariateName ?? undefined },
+  { id: 'txtDashboardVicariate', label: 'Deanery', value: parish.vicariateName ?? undefined },
   { id: 'txtDashboardStartedOn', label: 'Start Date', value: formatDate(parish.startedOn) },
   { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: formatDate(parish.establishedOn) },
   { id: 'txtDashboardPhone', label: 'Phone', value: parish.mobile },
@@ -52,3 +52,24 @@ export const ministriesOfKind = (ministries: readonly DashboardMinistry[], kind:
 
 /** The date range of a connect card, for its line. */
 export const cardDates = (dateFrom: string, dateTo: string): string => `${formatDate(dateFrom)} To ${formatDate(dateTo)}`
+
+/** The route of the Institution Report (menu feature 128): the Institutions card opens it and shows only to a role that may read it. */
+export const INSTITUTION_REPORT_PATH = '/institution-report'
+
+/** The relation, status and owner figures of the Institutions card (from the API only; nothing is computed but the labels). */
+export const toInstitutionFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] => [
+  { key: 'total', label: 'Institutions', value: data.total },
+  { key: 'owned', label: 'Owned', value: data.owned },
+  { key: 'locatedIn', label: 'Located In', value: data.locatedIn },
+  { key: 'supported', label: 'Supported', value: data.supported },
+  { key: 'active', label: 'Active', value: data.active },
+  { key: 'closed', label: 'Closed', value: data.closed },
+  { key: 'dioceseOwned', label: 'Diocese Owned', value: data.dioceseOwned },
+  { key: 'parishOwned', label: 'Parish Owned', value: data.parishOwned },
+  { key: 'congregationOwned', label: 'Congregation Owned', value: data.congregationOwned },
+  { key: 'independentOwned', label: 'Independent Catholic', value: data.independentOwned },
+]
+
+/** The type figures of the Institutions card: the top types of the API, then "Other". */
+export const toInstitutionTypeFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] =>
+  data.types.map((type) => ({ key: type.institutionTypeId === null ? 'other' : `type${String(type.institutionTypeId)}`, label: type.institutionTypeName, value: type.institutionCount }))

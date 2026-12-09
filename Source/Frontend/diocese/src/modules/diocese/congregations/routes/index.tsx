@@ -13,7 +13,6 @@ const RECORD_PAGES: Readonly<Record<CongregationRecordForm, RouteObject['lazy']>
   member: async () => ({ Component: (await import('../pages/CongregationMemberFormPage')).default }),
   assignment: async () => ({ Component: (await import('../pages/CongregationAssignmentFormPage')).default }),
   absence: async () => ({ Component: (await import('../pages/CongregationAbsenceFormPage')).default }),
-  work: async () => ({ Component: (await import('../pages/CongregationWorkFormPage')).default }),
   parish: async () => ({ Component: (await import('../pages/CongregationParishFormPage')).default }),
   document: async () => ({ Component: (await import('../pages/CongregationDocumentFormPage')).default }),
 }

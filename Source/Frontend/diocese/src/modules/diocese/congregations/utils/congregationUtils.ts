@@ -44,10 +44,7 @@ import type {
   CongregationAssignmentFormValues,
   CongregationAssignmentQuery,
   CongregationAssignmentTarget,
-  CongregationWorkDetail,
-  CongregationWorkFields,
-  CongregationWorkFormValues,
-  CongregationWorkQuery,
+  CongregationInstitutionQuery,
 } from '../types/Congregation.types'
 
 /** The two menus of the module: one data model, the type decides which rows the API answers (decision RC3). */
@@ -74,8 +71,6 @@ export interface CongregationKindConfig {
   assignmentController: string
   /** The Diocese API controller of the absences (`MenCongregationAbsence`, `WomenCongregationAbsence`). */
   absenceController: string
-  /** The Diocese API controller of the works (`MenCongregationWork`, `WomenCongregationWork`, RC5). */
-  workController: string
   /** The Diocese API controller of the Approvals inbox and the read-only switch (MenCongregationApproval, WomenCongregationApproval, RC8). */
   approvalController: string
   /** The Member Details route (the member id in `location.state`). */
@@ -114,7 +109,6 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     formationController: 'MenCongregationFormation',
     assignmentController: 'MenCongregationAssignment',
     absenceController: 'MenCongregationAbsence',
-    workController: 'MenCongregationWork',
     approvalController: 'MenCongregationApproval',
     memberPath: '/religious-men-congregation-member',
     personPages: [{ label: 'Religious Men', path: '/religious-men' }, { label: 'Seminarians', path: '/seminarians' }],
@@ -139,7 +133,6 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     formationController: 'WomenCongregationFormation',
     assignmentController: 'WomenCongregationAssignment',
     absenceController: 'WomenCongregationAbsence',
-    workController: 'WomenCongregationWork',
     approvalController: 'WomenCongregationApproval',
     memberPath: '/religious-women-congregation-member',
     personPages: [{ label: 'Religious Women', path: '/religious-women' }],
@@ -195,7 +188,7 @@ export const tabFromState = <K extends string>(state: unknown, keys: readonly K[
 export const fromListInState = (state: unknown): boolean => typeof state === 'object' && state !== null && 'fromList' in state && state.fromList === true
 
 /** The record forms of Congregation Details and Member Details: each is a page (owner instruction 2026-11-26: add and edit are pages, never dialogs). */
-export type CongregationRecordForm = 'house' | 'member' | 'assignment' | 'absence' | 'work' | 'parish' | 'document'
+export type CongregationRecordForm = 'house' | 'member' | 'assignment' | 'absence' | 'parish' | 'document'
 
 /** Add or edit. */
 export type CongregationFormMode = 'add' | 'edit'
@@ -206,7 +199,6 @@ export const CONGREGATION_RECORD_FORMS: readonly { form: CongregationRecordForm;
   { form: 'member', modes: ['add'] },
   { form: 'assignment', modes: ['add', 'edit'] },
   { form: 'absence', modes: ['add', 'edit'] },
-  { form: 'work', modes: ['add', 'edit'] },
   { form: 'parish', modes: ['add', 'edit'] },
   { form: 'document', modes: ['add'] },
 ]
@@ -258,7 +250,6 @@ const RECORD_FORM_TABS: Readonly<Record<CongregationRecordForm, CongregationDeta
   member: 'members',
   assignment: 'assignments',
   absence: 'absences',
-  work: 'works',
   parish: 'parishes',
   document: 'documents',
 })
@@ -335,14 +326,14 @@ export const toRequestInput = (values: CongregationRequestFormValues, isMen: boo
   isClerical: isMen && values.isClerical !== '' ? values.isClerical === 'true' : null,
 })
 
-/** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad, RC5 Works. */
-export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'works' | 'parishes' | 'documents' | 'approvals'
+/** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad, RC5 Works (IN1: Institutions, the presence's kind 3 institutions of the register). */
+export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'institutions' | 'parishes' | 'documents' | 'approvals'
 
 /** The tabs of the Member Details page (RC4 added Assignments and Away & Abroad). */
 export type CongregationMemberTabKey = 'details' | 'formation' | 'assignments' | 'absences'
 
 /** The keys of the Congregation Details tabs, to read a tab from `location.state`. */
-export const CONGREGATION_DETAIL_TAB_KEYS: readonly CongregationDetailTabKey[] = ['profile', 'houses', 'members', 'formation', 'assignments', 'absences', 'works', 'parishes', 'documents', 'approvals']
+export const CONGREGATION_DETAIL_TAB_KEYS: readonly CongregationDetailTabKey[] = ['profile', 'houses', 'members', 'formation', 'assignments', 'absences', 'institutions', 'parishes', 'documents', 'approvals']
 
 /** The keys of the Member Details tabs, to read a tab from `location.state`. */
 export const CONGREGATION_MEMBER_TAB_KEYS: readonly CongregationMemberTabKey[] = ['details', 'formation', 'assignments', 'absences']
@@ -651,20 +642,18 @@ export const personFormTarget = (member: { religiousPersonId: number | null; use
 /** Where an Assignments or Away & Abroad tab lists: every member of a presence (Congregation Details), or one member (Member Details). */
 export type CongregationScope = { presenceId: number; memberId?: undefined } | { presenceId: number; memberId: number }
 
-/** The assignment kinds (`dbo.CongregationAssignment.AssignmentKind`). */
+/** The assignment kinds (`dbo.CongregationAssignment.AssignmentKind`; 3 Parish Institution is retired, IN1). */
 export const ASSIGNMENT_KIND_OPTIONS = Object.freeze([
   { value: '1', label: 'Residence' },
-  { value: '2', label: 'Congregation Work' },
-  { value: '3', label: 'Parish Institution' },
+  { value: '2', label: 'Institution' },
   { value: '4', label: 'Parish Ministry' },
   { value: '5', label: 'Diocesan Institution Or Office' },
   { value: '6', label: 'Other / External' },
 ] as const)
 
-/** The kinds whose place is chosen from a list (house, congregation work, parish institution, parish). */
+/** The kinds whose place is chosen from a list (house, institution of the register, parish). */
 export const ASSIGNMENT_KIND_RESIDENCE = '1'
-export const ASSIGNMENT_KIND_WORK = '2'
-export const ASSIGNMENT_KIND_INSTITUTION = '3'
+export const ASSIGNMENT_KIND_INSTITUTION = '2'
 export const ASSIGNMENT_KIND_PARISH = '4'
 
 /** The kinds whose place is free text (5 Diocesan Institution Or Office, 6 Other / External); only kind 6 has a country. */
@@ -672,7 +661,7 @@ export const ASSIGNMENT_KIND_OFFICE = '5'
 export const ASSIGNMENT_KIND_EXTERNAL = '6'
 
 /** True when the place of the kind is chosen from the target list. */
-export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_WORK || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
+export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
 
 /** True when the place of the kind is a typed name. */
 export const isPlaceKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_OFFICE || kind === ASSIGNMENT_KIND_EXTERNAL
@@ -751,7 +740,7 @@ export const EMPTY_ASSIGNMENT: CongregationAssignmentFormValues = Object.freeze(
 
 /** The target id of a row for the dialog's place select. */
 const targetIdOf = (row: CongregationAssignment): number | null =>
-  (row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.workId : row.assignmentKind === 3 ? row.parishInstitutionId : row.assignmentKind === 4 ? row.parishId : null)
+  (row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.institutionId : row.assignmentKind === 4 ? row.parishId : null)
 
 /** The assignment dialog from the list row. */
 export const toAssignmentFormValues = (row: CongregationAssignment): CongregationAssignmentFormValues => ({
@@ -761,7 +750,7 @@ export const toAssignmentFormValues = (row: CongregationAssignment): Congregatio
   placeName: row.placeName ?? '',
   placeCity: row.placeCity ?? '',
   placeCountryId: idToText(row.placeCountryId),
-  roleId: String(row.roleId),
+  roleId: row.assignmentKind === 2 ? idToText(row.institutionJobRoleId) : String(row.roleId),
   roleNote: row.roleNote ?? '',
   isTemporary: row.isTemporary,
   expectedEndDate: toInputDate(row.expectedEndDate),
@@ -769,20 +758,20 @@ export const toAssignmentFormValues = (row: CongregationAssignment): Congregatio
   notes: row.notes ?? '',
 })
 
-/** The fields of an assignment save: only the target columns of the kind, the expected end only when temporary, the role note only when given. */
+/** The fields of an assignment save: only the target columns of the kind, the expected end only when temporary, the role note only when given; kind 2 sends the job role. */
 export const toAssignmentFields = (values: CongregationAssignmentFormValues): CongregationAssignmentFields => {
   const kind = values.assignmentKind
   const target = toPositiveInt(values.targetId) ?? null
   return {
     assignmentKind: toPositiveInt(kind) ?? 1,
     houseId: kind === ASSIGNMENT_KIND_RESIDENCE ? target : null,
-    workId: kind === ASSIGNMENT_KIND_WORK ? target : null,
-    parishInstitutionId: kind === ASSIGNMENT_KIND_INSTITUTION ? target : null,
+    institutionId: kind === ASSIGNMENT_KIND_INSTITUTION ? target : null,
+    institutionJobRoleId: kind === ASSIGNMENT_KIND_INSTITUTION ? toPositiveInt(values.roleId) ?? null : null,
     parishId: kind === ASSIGNMENT_KIND_PARISH ? target : null,
     placeName: isPlaceKind(kind) ? emptyToUndefined(values.placeName) ?? null : null,
     placeCity: isPlaceKind(kind) ? emptyToUndefined(values.placeCity) ?? null : null,
     placeCountryId: kind === ASSIGNMENT_KIND_EXTERNAL ? toPositiveInt(values.placeCountryId) ?? null : null,
-    roleId: toPositiveInt(values.roleId) ?? 0,
+    roleId: kind === ASSIGNMENT_KIND_INSTITUTION ? 0 : toPositiveInt(values.roleId) ?? 0,
     roleNote: emptyToUndefined(values.roleNote) ?? null,
     isTemporary: values.isTemporary,
     expectedEndDate: values.isTemporary ? emptyToUndefined(values.expectedEndDate) ?? null : null,
@@ -843,66 +832,31 @@ export const toAbsenceFields = (values: CongregationAbsenceFormValues): Congrega
 export const toMemberOptions = (members: readonly { id: number; firstName: string; lastName: string }[]) =>
   members.map((member) => ({ value: String(member.id), label: joinFilled([member.lastName, member.firstName]) }))
 
+
 /*
- * RC5: the works of a presence. The API decides whether the parish and the parish institution are of the diocese (it sets the parish of a work given only its institution).
+ * IN1: the Institutions tab. The presence's institutions are the register's kind 3 rows it owns (decision IN6: written by the congregation, read here); a row opens the Diocese
+ * institution details page of the Institutions menu.
  */
 
-/** The empty work dialog. */
-export const EMPTY_WORK: CongregationWorkFormValues = Object.freeze({
-  name: '', workTypeId: '', parishId: '', parishInstitutionId: '', startedOn: '', endedOn: '', addressLine1: '', addressLine2: '', city: '', zipCode: '', phone: '', email: '', website: '', notes: '',
-  isActive: true,
-})
+/** The route of the Diocese institution details page (Institutions module, `/institution`, the id in `location.state`); a module never imports another module, so the path is named here. */
+export const INSTITUTION_DETAIL_PATH = '/institution'
 
-/** The work dialog from the API row. */
-export const toWorkFormValues = (work: CongregationWorkDetail): CongregationWorkFormValues => ({
-  name: work.name,
-  workTypeId: idToText(work.workTypeId),
-  parishId: idToText(work.parishId),
-  parishInstitutionId: idToText(work.parishInstitutionId),
-  startedOn: toInputDate(work.startedOn),
-  endedOn: toInputDate(work.endedOn),
-  addressLine1: work.addressLine1 ?? '',
-  addressLine2: work.addressLine2 ?? '',
-  city: work.city ?? '',
-  zipCode: formatUsZip(work.zipCode),
-  phone: formatUsPhone(work.phone),
-  email: work.email ?? '',
-  website: work.website ?? '',
-  notes: work.notes ?? '',
-  isActive: work.isActive,
-})
+/** The Status filter of the Institutions tab (`isActive`: true active, false closed), the wording of the Institutions menu. */
+export const INSTITUTION_STATUS_OPTIONS = Object.freeze([{ value: 'true', label: 'Active' }, { value: 'false', label: 'Closed' }] as const)
 
-/** The fields of a work save; the country and state of an edited work are kept as they were read (the dialog does not edit them). */
-export const toWorkFields = (values: CongregationWorkFormValues, existing?: CongregationWorkDetail): CongregationWorkFields => ({
-  name: values.name.trim(),
-  workTypeId: toPositiveInt(values.workTypeId) ?? 0,
-  parishId: toPositiveInt(values.parishId) ?? null,
-  parishInstitutionId: toPositiveInt(values.parishInstitutionId) ?? null,
-  startedOn: emptyToUndefined(values.startedOn) ?? null,
-  endedOn: emptyToUndefined(values.endedOn) ?? null,
-  addressLine1: emptyToUndefined(values.addressLine1) ?? null,
-  addressLine2: emptyToUndefined(values.addressLine2) ?? null,
-  city: emptyToUndefined(values.city) ?? null,
-  stateId: existing?.stateId ?? null,
-  zipCode: emptyToUndefined(values.zipCode) ?? null,
-  countryId: existing?.countryId ?? null,
-  phone: emptyToUndefined(values.phone) ?? null,
-  email: emptyToUndefined(values.email) ?? null,
-  website: emptyToUndefined(values.website) ?? null,
-  notes: emptyToUndefined(values.notes) ?? null,
-  isActive: values.isActive,
-})
+/** The owner kind Congregation of the register (dbo.Institution.SponsorKind 3). */
+export const INSTITUTION_SPONSOR_KIND_CONGREGATION = 3
 
-/** The query of the Works tab. */
-export const toWorkQuery = (presenceId: number, state: TableState, active: string | null, workTypeId: string | null): CongregationWorkQuery => ({
-  presenceId,
+/** The query of the Institutions tab: the presence's kind 3 institutions, paged, sorted and searched on the server (`Institution/GetInstitutions`). */
+export const toInstitutionQuery = (presenceId: number, state: TableState, active: string | null): CongregationInstitutionQuery => ({
+  sponsorPresenceId: presenceId,
+  sponsorKind: INSTITUTION_SPONSOR_KIND_CONGREGATION,
   pageNumber: state.pageIndex + 1,
   pageSize: state.pageSize,
   search: emptyToUndefined(state.search),
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
   isActive: active === null ? undefined : active === 'true',
-  workTypeId: toPositiveInt(workTypeId),
 })
 
 /** The approval statuses of the Approvals inbox (RC8): 1 Pending, 2 Approved, 3 Declined. */
@@ -915,7 +869,7 @@ export const APPROVAL_ITEM_KIND_OPTIONS = Object.freeze([{ value: '1', label: 'A
 export const APPROVAL_STATUS_PENDING_VALUE = '1'
 
 /** The tabs whose records the congregation manages in its portal once it has an active portal user (RC20): the diocese only reads them. */
-export const PORTAL_MANAGED_TABS: readonly CongregationDetailTabKey[] = ['houses', 'members', 'formation', 'assignments', 'absences', 'works']
+export const PORTAL_MANAGED_TABS: readonly CongregationDetailTabKey[] = ['houses', 'members', 'formation', 'assignments', 'absences']
 
 /** Builds the query of the Approvals inbox from the table state and the filters (`presenceId` for the Approvals tab of one congregation). */
 export const toApprovalQuery = (presenceId: number | undefined, state: TableState, itemKind: string | null, approvalStatus: string | null): CongregationApprovalQuery => ({

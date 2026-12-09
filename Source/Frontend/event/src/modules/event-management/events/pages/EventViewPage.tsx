@@ -110,7 +110,7 @@ export default function EventViewPage() {
         <SectionRow>
           <Section id="secEventCoverImages" title="Cover Images" icon={<Icon as={Images} size="lg" />}>
             <Show when={event.images.length === 0}>
-              <Text id="txtViewNoImages" tone="muted">No Cover Images Yet.</Text>
+              <Text id="txtViewNoImages" tone="muted">No cover images yet.</Text>
             </Show>
             <Show when={event.images.length > 0}>
               <Grid cols={2}>

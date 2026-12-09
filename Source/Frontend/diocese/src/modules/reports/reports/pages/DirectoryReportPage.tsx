@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Church, Handshake, Network, Printer, Users } from '@app/components/icons/fontAwesome'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { DirectoryTabKey } from '../types/Report.types'
@@ -39,19 +39,21 @@ export default function DirectoryReportPage() {
         title={REPORT_TITLES.directory}
         actions={<Button id="btnPrintDirectory" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
-      <ButtonNavbar id="navDirectory" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
-      <Show when={tab === 'parishes'}>
-        <DirectoryParishesTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'missionParishes'}>
-        <DirectoryMissionParishesTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'associations'}>
-        <DirectoryAssociationsTab onPrintChange={setPrinter} />
-      </Show>
-      <Show when={tab === 'communities'}>
-        <DirectoryCommunitiesTab onPrintChange={setPrinter} />
-      </Show>
+      <PagePanel>
+        <ButtonNavbar id="navDirectory" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Show when={tab === 'parishes'}>
+          <DirectoryParishesTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'missionParishes'}>
+          <DirectoryMissionParishesTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'associations'}>
+          <DirectoryAssociationsTab onPrintChange={setPrinter} />
+        </Show>
+        <Show when={tab === 'communities'}>
+          <DirectoryCommunitiesTab onPrintChange={setPrinter} />
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

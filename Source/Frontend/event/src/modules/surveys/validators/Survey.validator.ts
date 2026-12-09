@@ -50,7 +50,7 @@ export const SURVEY_MESSAGES = Object.freeze({
   questionsInvalid: 'Add between 1 and 50 questions.',
   questionTextInvalid: 'Question text is required and must be at most 200 characters.',
   questionTypeInvalid: 'Question type must be text, single choice or multiple choice.',
-  optionsInvalid: 'A Choice Question Needs Between 2 And 20 Options.',
+  optionsInvalid: 'A choice question needs between 2 and 20 options.',
   optionTextInvalid: 'Option text is required and must be at most 100 characters.',
   optionExists: 'This option already exists.',
   shareEventRequired: 'Select the event of the attendees.',

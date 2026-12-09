@@ -28,12 +28,19 @@ namespace CatholicConnect.Congregation.Infrastructure.Interfaces.Assignment
         /// <returns>The three lists (empty outside the scope).</returns>
         Task<CongregationAssignmentOptionsResult> GetTargetOptionsAsync(CongregationAssignmentTargetQueryDTO query);
 
+        /// <summary>
+        /// Reads the active job roles of one institution of the diocese of a presence in scope (kind 2 Institution, IN32).
+        /// </summary>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>The job roles (empty outside the scope).</returns>
+        Task<IReadOnlyList<CongregationLookupOptionResult>> GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
 
         /// <summary>
-        /// Adds an assignment to a member in scope (kinds 3 to 5 start Pending).
+        /// Adds an assignment to a member in scope (kinds 4 and 5, and kind 2 unless the institution is the congregation's own, start Pending).
         /// </summary>
         /// <param name="input">The member and the assignment fields.</param>
         /// <returns>The new identifier, or a CongregationAssignmentOutcome.</returns>
@@ -44,7 +51,7 @@ namespace CatholicConnect.Congregation.Infrastructure.Interfaces.Assignment
         #region PUT Methods
 
         /// <summary>
-        /// Updates an assignment in scope (the approval rule of script 396).
+        /// Updates an assignment in scope (the approval rule of script 641).
         /// </summary>
         /// <param name="input">The assignment and its new fields.</param>
         /// <returns>A CongregationAssignmentOutcome.</returns>

@@ -76,8 +76,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
         /// Purpose: The kind-driven Place, Role and Country selects of the assignment dialog (never every parish in the browser).
         /// Request Flow: ICongregationAssignmentService.GetTargetOptionsAsync() -> ICongregationAssignmentRepository.GetTargetOptionsAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Kind 1 the active houses of the presence, kinds 2, 3 and 4 at most CongregationLimits.TargetOptionsMaxRows works (of any congregation),
-        /// institutions or parishes of the diocese by prefix, no target for kinds 5 and 6; a presence of another diocese or type gives no target.
+        /// Business Logic: Kind 1 the active houses of the presence, kinds 2 and 4 at most CongregationLimits.TargetOptionsMaxRows live, active institutions of the register
+        /// (any owner) or parishes of the diocese by prefix, no target for kinds 5 and 6 or the retired kind 3; a presence of another diocese or type gives no target.
         /// Repository Interaction: Runs StoredProcedure.CongregationAssignmentManage with ActionId DefaultNumber.Seven (target options) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The targets, roles and countries.
         /// </remarks>
@@ -99,6 +99,29 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
                 Countries = [.. await grid.ReadAsync<CongregationLookupOptionResult>()]
             }, CommandType.StoredProcedure);
             return options;
+        }
+
+        /// <summary>
+        /// Reads the active job roles of one institution of the diocese for the Job Role select of the assignment dialog (kind 2 Institution, IN32).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select, filled when an institution is chosen.
+        /// Request Flow: ICongregationAssignmentService.GetJobRoleOptionsAsync() -> ICongregationAssignmentRepository.GetJobRoleOptionsAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: A presence of another diocese or type, or an institution outside the diocese, gives no row.
+        /// Repository Interaction: Runs StoredProcedure.CongregationAssignmentManage with ActionId DefaultNumber.Eight (job roles) through IDapperHandler.QueryAsync.
+        /// Response Details: The job roles (Id, Name) in display order.
+        /// </remarks>
+        /// <param name="type">The type of the menu.</param>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>The job roles.</returns>
+        public async Task<IReadOnlyList<CongregationLookupOptionResult>> GetJobRoleOptionsAsync(CongregationType type, CongregationAssignmentJobRoleQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = Scope(DefaultNumber.Eight, type);
+            parameters.Add(Params.Common.PresenceId, query.PresenceId, DbType.Int32);
+            parameters.Add(Params.CongregationAssignment.InstitutionId, query.InstitutionId, DbType.Int32);
+            return [.. await dapperHandler.QueryAsync<CongregationLookupOptionResult>(StoredProcedure.CongregationAssignmentManage, parameters, CommandType.StoredProcedure)];
         }
 
         #endregion GET Methods
@@ -238,8 +261,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
             var parameters = Scope(action, type);
             parameters.Add(Params.CongregationAssignment.AssignmentKind, input.AssignmentKind, DbType.Byte);
             parameters.Add(Params.Common.HouseId, input.HouseId, DbType.Int32);
-            parameters.Add(Params.CongregationAssignment.WorkId, input.WorkId, DbType.Int32);
-            parameters.Add(Params.Common.ParishInstitutionId, input.ParishInstitutionId, DbType.Int32);
+            parameters.Add(Params.CongregationAssignment.InstitutionId, input.InstitutionId, DbType.Int32);
+            parameters.Add(Params.CongregationAssignment.InstitutionJobRoleId, input.InstitutionJobRoleId, DbType.Int32);
             parameters.Add(Params.Common.ParishId, input.ParishId, DbType.Int32);
             parameters.Add(Params.CongregationAssignment.PlaceName, input.PlaceName, DbType.String, size: CongregationLimits.PlaceNameMaxLength);
             parameters.Add(Params.CongregationAssignment.PlaceCity, input.PlaceCity, DbType.String, size: CongregationLimits.CityMaxLength);

@@ -4,7 +4,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  CfrProductStatus, CfrRunInput, CfrStatusTabKey, CfrSyncOverview, CfrSyncRow, CfrSyncStatusParam, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationBaseInput,
+  CfrProductStatus, CfrProductSwitch, CfrRunInput, CfrStatusTabKey, CfrSyncOverview, CfrSyncRow, CfrSyncStatusParam, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationBaseInput,
   OrganizationCreateInput, OrganizationFormValues, OrganizationLookupItem, OrganizationPayment, OrganizationPaymentFormValues, OrganizationPaymentInput, OrganizationTabKey,
   OrganizationUpdateInput,
 } from '../types/Organization.types'
@@ -126,6 +126,20 @@ export const cfrProductStatuses = (row: CfrSyncRow): CfrProductStatus[] =>
   row.eventStatus === row.donorStatus
     ? [{ product: null, status: row.status }]
     : [{ product: 'Event', status: row.eventStatus }, { product: 'Donor', status: row.donorStatus }]
+
+/** The CFR product ids the API takes (its EDApp values). */
+const CFR_EVENT_PRODUCT_ID = 1
+const CFR_DONOR_PRODUCT_ID = 2
+
+/**
+ * The Enable CFR switches of the tab, one per CFR product, Event then Donor: an organisation can enable Donor first and Event later (owner 2026-12-07).
+ * @param overview The CFR status of the organisation.
+ * @returns The switches in product order.
+ */
+export const cfrProductSwitches = (overview: CfrSyncOverview): CfrProductSwitch[] => [
+  { productId: CFR_EVENT_PRODUCT_ID, name: 'Event', enabled: overview.isEventEnabled, migrated: overview.eventMigrated, hasAccess: overview.hasEventAccess },
+  { productId: CFR_DONOR_PRODUCT_ID, name: 'Donor', enabled: overview.isDonorEnabled, migrated: overview.donorMigrated, hasAccess: overview.hasDonorAccess },
+]
 
 /** The kind of a CFR row the API sends for a user (the other kind is the organisation). */
 const CFR_USER_ENTITY = 'User'

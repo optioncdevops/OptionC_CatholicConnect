@@ -15,8 +15,8 @@ export function VicariateImportResultView({ result }: VicariateImportResultViewP
   //#region Columns
   const rowColumns = useMemo<ColumnDef<VicariateImportRow>[]>(() => [
     { id: 'rowNumber', header: 'Row', accessorKey: 'rowNumber' },
-    { id: 'code', header: 'Vicariate Id', accessorFn: (row) => row.code ?? '-' },
-    { id: 'name', header: 'Vicariate Name', accessorKey: 'name' },
+    { id: 'code', header: 'Deanery Id', accessorFn: (row) => row.code ?? '-' },
+    { id: 'name', header: 'Deanery Name', accessorKey: 'name' },
     {
       id: 'status',
       header: 'Status',

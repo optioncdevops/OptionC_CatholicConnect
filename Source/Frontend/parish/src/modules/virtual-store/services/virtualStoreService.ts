@@ -17,7 +17,7 @@ const settingRoute = (action: string) => apiPath('parish', 'StoreSetting', actio
 const inventoryRoute = (action: string) => apiPath('parish', 'StoreInventory', action)
 
 /**
- * The Virtual Store (Parish API; menu feature 117, the settings feature 118): `StoreCategoryController` and `StoreItemController` for the staff (Read/Write),
+ * The Parish Store (Parish API; menu feature 117, the settings feature 118): `StoreCategoryController` and `StoreItemController` for the staff (Read/Write),
  * `StoreCatalogController` for everyone with the right (Read Only is enough: the Member), `StoreSettingController` for the Store Settings tab. The parish and the
  * user are the token's, never sent. Every list is bound on the server; the photos are read back through the API; a print answers every row (at most 2,000) and an
  * export the `.xlsx` file (at most 20,000 rows).

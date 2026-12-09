@@ -5,12 +5,12 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
-import { Row, Show, Stack } from '@app/components/layout'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, ButtonNavbar, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useCfrSyncList, useCfrSyncStatus, useRunCfrSync, useSetCfrEnabled } from '../../hooks/useOrganizations'
 import type { CfrStatusTabKey, CfrSyncListQuery, CfrSyncRow } from '../../types/Organization.types'
-import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrProductStatuses, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
+import { CFR_FAILED_STATUS, CFR_YET_TO_SYNC_STATUS, cfrEntityLabel, cfrProductStatuses, cfrProductSwitches, cfrStatusOfTab, cfrStatusTabItems, cfrStatusTone, toCfrRetryInput } from '../../utils/organizationUtils'
 
 /** The icon of each status button, by key (chosen here, in code). */
 const STATUS_ICONS: Record<CfrStatusTabKey, ReactNode> = {
@@ -30,10 +30,11 @@ export interface OrganizationCfrSyncTabProps {
 }
 
 /**
- * The CFR Sync tab of the edit page of an organisation: the Enable CFR switch (turning it on sends the organisation and its primary administrator to CFR), the overall status
+ * The CFR Sync tab of the edit page of an organisation: one Enable CFR switch per product, Event and Donor (turning one on sends the organisation and its primary administrator to
+ * that product only; a product enabled later is sent what it has not received yet, the other product is not sent again), the overall status
  * with the counts of synced, failed and not yet synced rows, Sync Users (sends the users that are not synced yet) and the table of who is migrated: the organisation and each
  * of its users with the status of the latest push, searched and sorted on the server, with Retry on a refused row. Every text of an outcome is the API's own message (rule F-11);
- * once the organisation is synced the API ignores turning CFR off, so the switch is locked then.
+ * once a product has accepted the organisation the API ignores turning that product off, so its switch is locked then.
  */
 export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: OrganizationCfrSyncTabProps) {
   //#region Hooks
@@ -65,8 +66,8 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
-  const onToggle = (isEnabled: boolean) => {
-    setEnabled.mutate({ organizationId, isEnabled }, {
+  const onToggle = (productId: number, isEnabled: boolean) => {
+    setEnabled.mutate({ organizationId, isEnabled, productId }, {
       onSuccess: (result) => { notify.result(pageTitle, result) },
       onError: (e) => { notify.failure(pageTitle, e) },
     })
@@ -139,14 +140,19 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
       {status.error && <Alert tone="danger" title={pageTitle}>{errorMessage(status.error)}</Alert>}
       {overview && (
         <Stack gap={4}>
-          <CommonSwitch
-            name="chkEnableCfr"
-            label="Enable CFR"
-            helperText={overview.hasBeenMigrated ? 'This organization is synced with CFR and cannot be switched off.' : (overview.hasPrimaryAdmin ? `The first user sent to CFR is ${overview.adminName ?? ''} (${overview.adminEmail ?? ''}).` : 'A user with an email address is needed before CFR can be enabled.')}
-            checked={overview.isEnabled}
-            disabled={!canWrite || setEnabled.isPending || run.isPending || (!overview.isEnabled && !overview.hasPrimaryAdmin) || (overview.isEnabled && overview.hasBeenMigrated)}
-            onCheckedChange={onToggle}
-          />
+          <Grid cols={2}>
+            {cfrProductSwitches(overview).map((product) => (
+              <CommonSwitch
+                key={product.productId}
+                name={`chkEnableCfr${product.name}`}
+                label={`Enable ${product.name} CFR`}
+                helperText={product.migrated ? `This organization is synced with ${product.name} CFR and cannot be switched off.` : (!product.enabled && !product.hasAccess ? `Turn on ${product.name === 'Event' ? 'Event' : 'DMS'} access for this organization before enabling ${product.name} CFR.` : overview.hasPrimaryAdmin ? `The first user sent to ${product.name} CFR is ${overview.adminName ?? ''} (${overview.adminEmail ?? ''}).` : 'An administrator user with an email address is needed before CFR can be enabled.')}
+                checked={product.enabled}
+                disabled={!canWrite || setEnabled.isPending || run.isPending || (!product.enabled && (!overview.hasPrimaryAdmin || !product.hasAccess)) || (product.enabled && product.migrated)}
+                onCheckedChange={(isEnabled) => { onToggle(product.productId, isEnabled) }}
+              />
+            ))}
+          </Grid>
           <Show when={setEnabled.isPending || run.isPending}>
             <BlockingLoader label="Syncing With CFR" />
           </Show>

@@ -69,6 +69,7 @@ export const ASSIGNMENT_MESSAGES = Object.freeze({
   placeNameTooLong: 'Place Name Must Be 200 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
   roleRequired: 'Role Is Required.',
+  jobRoleRequired: 'Job Role Is Required.',
   roleNoteRequired: 'Role Note Is Required For The Role Other.',
   roleNoteTooLong: 'Role Note Must Be 100 Characters Or Fewer.',
   startDateRequired: 'Start Date Is Required.',
@@ -100,7 +101,8 @@ const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The kinds whose place is chosen from a list (residence, congregation work, parish institution, parish) and those typed (office, other / external). */
-const LIST_KINDS = ['1', '2', '3', '4']
+const LIST_KINDS = ['1', '2', '4']
+const INSTITUTION_KIND = '2'
 const PLACE_KINDS = ['5', '6']
 
 /** The role Other (`dbo.CongregationRole.Id` 19): it needs a role note. */
@@ -178,7 +180,7 @@ export const assignmentSchema = (needsMember: boolean) =>
       placeName: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.placeName, ASSIGNMENT_MESSAGES.placeNameTooLong),
       placeCity: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.city, ASSIGNMENT_MESSAGES.cityTooLong),
       placeCountryId: z.string(),
-      roleId: z.string().min(1, ASSIGNMENT_MESSAGES.roleRequired),
+      roleId: z.string(),
       roleNote: z.string().trim().max(ASSIGNMENT_FIELD_LIMITS.roleNote, ASSIGNMENT_MESSAGES.roleNoteTooLong),
       isTemporary: z.boolean(),
       expectedEndDate: z.string(),
@@ -188,7 +190,9 @@ export const assignmentSchema = (needsMember: boolean) =>
     .refine((values) => !needsMember || values.memberId !== '', { path: ['memberId'], message: ASSIGNMENT_MESSAGES.memberRequired })
     .refine((values) => !LIST_KINDS.includes(values.assignmentKind) || values.targetId !== '', { path: ['targetId'], message: ASSIGNMENT_MESSAGES.placeRequired })
     .refine((values) => !PLACE_KINDS.includes(values.assignmentKind) || values.placeName.trim() !== '', { path: ['placeName'], message: ASSIGNMENT_MESSAGES.placeRequired })
-    .refine((values) => values.roleId !== ROLE_OTHER || values.roleNote.trim() !== '', { path: ['roleNote'], message: ASSIGNMENT_MESSAGES.roleNoteRequired })
+    .refine((values) => values.assignmentKind === INSTITUTION_KIND || values.roleId !== '', { path: ['roleId'], message: ASSIGNMENT_MESSAGES.roleRequired })
+    .refine((values) => values.assignmentKind !== INSTITUTION_KIND || values.roleId !== '', { path: ['roleId'], message: ASSIGNMENT_MESSAGES.jobRoleRequired })
+    .refine((values) => values.assignmentKind === INSTITUTION_KIND || values.roleId !== ROLE_OTHER || values.roleNote.trim() !== '', { path: ['roleNote'], message: ASSIGNMENT_MESSAGES.roleNoteRequired })
     .refine((values) => !values.isTemporary || values.expectedEndDate !== '', { path: ['expectedEndDate'], message: ASSIGNMENT_MESSAGES.expectedEndDateRequired })
     .refine((values) => !values.isTemporary || inOrder(values.startDate, values.expectedEndDate), { path: ['expectedEndDate'], message: ASSIGNMENT_MESSAGES.expectedEndDateBeforeStart })
 

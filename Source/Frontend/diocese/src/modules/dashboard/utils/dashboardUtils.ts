@@ -1,6 +1,6 @@
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { formatDate, isoDatePart, isoYear, monthName } from '@app/utilities/dateFormat'
-import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
+import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardInstitutionFigure, DashboardInstitutions, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
 
 const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
@@ -17,7 +17,7 @@ const NO_FIGURE = '-'
 const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'parishes', label: 'Parishes' },
   { key: 'missionParishes', label: 'Clusters' },
-  { key: 'vicariates', label: 'Vicariates' },
+  { key: 'vicariates', label: 'Deaneries' },
   { key: 'pastors', label: 'Pastors' },
   { key: 'staff', label: 'Staff' },
   { key: 'religiousMen', label: 'Religious Men' },
@@ -114,7 +114,7 @@ export const toDashboardSchools = (data: LegacyDashboardSchools | null | undefin
 
 /** The steps of the setup card, from the real counts: a step is done once its first record exists. */
 export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
-  { key: 'Vicariates', label: 'Create A Vicariate', action: 'Add Vicariate', to: '/add-vicariate', done: counts.vicariates > 0 },
+  { key: 'Vicariates', label: 'Create A Deanery', action: 'Add Deanery', to: '/add-vicariate', done: counts.vicariates > 0 },
   { key: 'Parishes', label: 'Register A Parish', action: 'Add Parish', to: '/add-parish', done: counts.parishes > 0 },
   { key: 'Pastors', label: 'Add A Pastor', action: 'Add Pastor', to: '/add-priest', done: counts.pastors > 0 },
   { key: 'Institutes', label: 'Add An Institute', action: 'Add Institute', to: '/add-institute', done: counts.institutes > 0 },
@@ -176,3 +176,21 @@ export const formatPostedDate = (iso: string): string => {
   const month = monthName(toNumberOrUndefined(part.slice(5, 7)) ?? 0, 'short')
   return part === '' || year === undefined || month === '' ? '-' : `${month} ${String(toNumberOrUndefined(part.slice(8, 10)) ?? 0)}, ${String(year)}`
 }
+
+/** The route of the Institution Report (menu feature 75): the Institutions card opens it and shows only to a role that may read it. */
+export const INSTITUTION_REPORT_PATH = '/reports/institutions'
+
+/** The status and owner figures of the Institutions card (from the API only; nothing is computed but the labels). */
+export const toInstitutionFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] => [
+  { key: 'total', label: 'Institutions', value: data.total },
+  { key: 'active', label: 'Active', value: data.active },
+  { key: 'closed', label: 'Closed', value: data.closed },
+  { key: 'dioceseOwned', label: 'Diocese Owned', value: data.dioceseOwned },
+  { key: 'parishOwned', label: 'Parish Owned', value: data.parishOwned },
+  { key: 'congregationOwned', label: 'Congregation Owned', value: data.congregationOwned },
+  { key: 'independentOwned', label: 'Independent Catholic', value: data.independentOwned },
+]
+
+/** The type figures of the Institutions card: the top types of the API, then "Other". */
+export const toInstitutionTypeFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] =>
+  data.types.map((type) => ({ key: type.institutionTypeId === null ? 'other' : `type${String(type.institutionTypeId)}`, label: type.institutionTypeName, value: type.institutionCount }))

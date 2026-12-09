@@ -90,8 +90,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The mass schedule (menu "Mass Schedule").</summary>
         MassSchedule = 57,
 
-        /// <summary>The liturgy calendar (menu "Liturgy Calendar").</summary>
-        LiturgyCalendar = 58,
+        /// <summary>The parish calendar (menu "Parish Calendar", "Liturgy Calendar" until script 851): the calendar items and the readings.</summary>
+        ParishCalendar = 58,
 
         /// <summary>The teams and roles of the worship services (menu "Teams And Roles").</summary>
         TeamsAndRoles = 60,
@@ -261,6 +261,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The Report Settings page (menu "Report Settings" under Administration, script 612; Admin and Pastor Read/Write, Staff Read Only by default): the certificate template of each sacrament.</summary>
         ReportSettings = 127,
+
+        /// <summary>The Institution Report (menu "Reports" > "General Reports" > "Institution Report", Institutions phase IN4, script 672; 127 is Report Settings on origin/dev).</summary>
+        InstitutionReport = 128,
 
         /// <summary>The Member Portal folder "My Family" in the Parish section (script 848, phase 16 step B; 128 until script 854 moved the phase 16 menu rows to 300 to 305): a menu folder without a page; its pages carry their own features.</summary>
         MyFamily = 300,

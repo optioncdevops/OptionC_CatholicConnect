@@ -35,7 +35,7 @@ export default function RegistrationSetupPage() {
       ) : (
         <EventBand id="txtRegistrationSetupEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>The Registration Form, Tickets And Discounts Are Switched Off For This Event In Event Settings.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>The registration form, tickets and discounts are switched off for this event in Event Settings.</Alert>}
           {!sections.isPending && sections.paths.includes('/registration-form') && (
             <RegistrationFormPanel eventId={eventId} pageTitle={PAGE_TITLE}>
               {sections.paths.includes('/tickets') && <TicketsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

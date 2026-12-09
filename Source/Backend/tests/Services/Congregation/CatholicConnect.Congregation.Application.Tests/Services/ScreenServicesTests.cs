@@ -2,7 +2,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
 {
     /// <summary>
     /// Tests for the RC7 portal screen services (<see cref="HouseService"/>, <see cref="MemberService"/>, <see cref="FormationService"/>,
-    /// <see cref="AssignmentService"/>, <see cref="AbsenceService"/>, <see cref="WorkService"/>, <see cref="ParishService"/>): a request without a congregation
+    /// <see cref="AssignmentService"/>, <see cref="AbsenceService"/>, <see cref="ParishService"/>): a request without a congregation
     /// account (anonymous or staff) is refused before any call, a failure answers 500, every outcome of the procedures has its status and catalog message, the gets answer 404
     /// outside the scope, and the approval messages of RC19.
     /// </summary>
@@ -27,7 +27,6 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
             var formation = new FormationService(_repository, user, NullLogger<FormationService>.Instance);
             var assignments = new AssignmentService(_repository, user, NullLogger<AssignmentService>.Instance);
             var absences = new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance);
-            var works = new WorkService(_repository, user, NullLogger<WorkService>.Instance);
             var parishes = new ParishService(_repository, user, NullLogger<ParishService>.Instance);
             return
             [
@@ -39,14 +38,13 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
                 () => formation.GetFormationListAsync(new FormationQueryDTO()), () => formation.GetMemberFormationAsync(1), formation.GetStageOptionsAsync,
                 () => formation.SaveMemberFormationAsync(new FormationRowDTO()), () => formation.DeleteMemberFormationAsync(1),
                 () => assignments.GetAssignmentListAsync(new AssignmentQueryDTO()), () => assignments.GetAssignmentByIdAsync(1),
-                () => assignments.GetTargetOptionsAsync(new CongregationAssignmentTargetQueryDTO()), () => assignments.AddAssignmentAsync(new CongregationAssignmentDTO()),
+                () => assignments.GetTargetOptionsAsync(new CongregationAssignmentTargetQueryDTO()), () => assignments.GetJobRoleOptionsAsync(new CongregationAssignmentJobRoleQueryDTO()),
+                () => assignments.AddAssignmentAsync(new CongregationAssignmentDTO()),
                 () => assignments.UpdateAssignmentAsync(new CongregationAssignmentUpdateDTO()), () => assignments.EndAssignmentAsync(new CongregationAssignmentEndDTO()),
                 () => assignments.DeleteAssignmentAsync(1),
                 () => absences.GetAbsenceListAsync(new AbsenceQueryDTO()), () => absences.GetAbsenceByIdAsync(1), () => absences.GetAbsenceOptionsAsync(new AbsenceOptionQueryDTO()),
                 () => absences.AddAbsenceAsync(new CongregationAbsenceDTO()), () => absences.UpdateAbsenceAsync(new CongregationAbsenceUpdateDTO()),
                 () => absences.RecordReturnAsync(new CongregationAbsenceReturnDTO()), () => absences.DeleteAbsenceAsync(1),
-                () => works.GetWorkListAsync(new WorkQueryDTO()), () => works.GetWorkByIdAsync(1), () => works.GetWorkOptionsAsync(new WorkOptionQueryDTO()),
-                () => works.AddWorkAsync(new CongregationWorkDTO()), () => works.UpdateWorkAsync(new CongregationWorkUpdateDTO()), () => works.DeleteWorkAsync(1),
                 () => parishes.GetParishListAsync(new ParishQueryDTO()), () => parishes.ProposeParishAsync(new ParishProposeDTO())
             ];
         }
@@ -107,8 +105,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
                 await new MemberService(_repository, user, NullLogger<MemberService>.Instance).GetMemberByIdAsync(1),
                 await new FormationService(_repository, user, NullLogger<FormationService>.Instance).GetMemberFormationAsync(1),
                 await new AssignmentService(_repository, user, NullLogger<AssignmentService>.Instance).GetAssignmentByIdAsync(1),
-                await new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance).GetAbsenceByIdAsync(1),
-                await new WorkService(_repository, user, NullLogger<WorkService>.Instance).GetWorkByIdAsync(1)
+                await new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance).GetAbsenceByIdAsync(1)
             ];
 
             Assert.All(results, result =>
@@ -153,7 +150,6 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
                 await new HouseService(_repository, user, NullLogger<HouseService>.Instance).AddHouseAsync(new CongregationHouseDTO()),
                 await new MemberService(_repository, user, NullLogger<MemberService>.Instance).AddMemberAsync(new MemberDTO()),
                 await new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance).AddAbsenceAsync(new CongregationAbsenceDTO()),
-                await new WorkService(_repository, user, NullLogger<WorkService>.Instance).AddWorkAsync(new CongregationWorkDTO()),
                 await new FormationService(_repository, user, NullLogger<FormationService>.Instance).SaveMemberFormationAsync(new FormationRowDTO())
             ];
 
@@ -167,12 +163,11 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
 
         [Theory]
         [InlineData((byte)CongregationAssignmentKind.Residence, ErrorMessages.SavedSuccessfully)]
-        [InlineData((byte)CongregationAssignmentKind.CongregationWork, ErrorMessages.SavedSuccessfully)]
-        [InlineData((byte)CongregationAssignmentKind.ParishInstitution, CongregationMessages.SavedPendingApproval)]
+        [InlineData((byte)CongregationAssignmentKind.Institution, ErrorMessages.SavedSuccessfully)]
         [InlineData((byte)CongregationAssignmentKind.ParishMinistry, CongregationMessages.SavedPendingApproval)]
         [InlineData((byte)CongregationAssignmentKind.DiocesanInstitutionOrOffice, CongregationMessages.SavedPendingApproval)]
         [InlineData((byte)CongregationAssignmentKind.OtherExternal, ErrorMessages.SavedSuccessfully)]
-        public async Task AddAssignment_KindsThreeToFive_SayTheDioceseReviewsIt(byte kind, string message)
+        public async Task AddAssignment_KindsNeedingApproval_SayTheDioceseReviewsIt(byte kind, string message)
         {
             _repository.Outcome = 12;
 
@@ -181,6 +176,31 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddAssignment_InstitutionSavedPending_SaysTheDioceseReviewsIt()
+        {
+            _repository.Outcome = 12;
+            _repository.Found = new AssignmentResult { Id = 12, AssignmentKind = (byte)CongregationAssignmentKind.Institution, ApprovalStatus = (byte)CongregationApprovalStatus.Pending };
+
+            var result = await new AssignmentService(_repository, Provincial(), NullLogger<AssignmentService>.Instance).AddAssignmentAsync(new CongregationAssignmentDTO { AssignmentKind = (byte)CongregationAssignmentKind.Institution, InstitutionId = 2, InstitutionJobRoleId = 11 });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(CongregationMessages.SavedPendingApproval, result.StatusMessage);
+            Assert.Contains("IAssignmentRepository.GetByIdAsync", _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetJobRoleOptions_Provincial_ReturnsTheList()
+        {
+            var query = new CongregationAssignmentJobRoleQueryDTO { PresenceId = 3, InstitutionId = 2 };
+
+            var result = await new AssignmentService(_repository, Provincial(), NullLogger<AssignmentService>.Instance).GetJobRoleOptionsAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(query, _repository.LastArgument);
         }
 
         [Theory]
@@ -282,8 +302,6 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
             var house = await new HouseService(_repository, user, NullLogger<HouseService>.Instance).DeleteHouseAsync(1);
             _repository.Outcome = (int)CongregationAbsenceOutcome.Overlaps;
             var absence = await new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance).UpdateAbsenceAsync(new CongregationAbsenceUpdateDTO());
-            _repository.Outcome = (int)CongregationWorkOutcome.NameExists;
-            var work = await new WorkService(_repository, user, NullLogger<WorkService>.Instance).UpdateWorkAsync(new CongregationWorkUpdateDTO());
             _repository.Outcome = (int)CongregationAssignmentOutcome.ResidenceExists;
             var assignment = await new AssignmentService(_repository, user, NullLogger<AssignmentService>.Instance).UpdateAssignmentAsync(new CongregationAssignmentUpdateDTO());
             _repository.Outcome = (int)CongregationMemberOutcome.NotFound;
@@ -291,7 +309,6 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
 
             Assert.Equal(CongregationHouseService.MapRefusal(CongregationHouseOutcome.InUse), (house.StatusCode, house.StatusMessage));
             Assert.Equal(CongregationAbsenceService.MapRefusal(CongregationAbsenceOutcome.Overlaps), (absence.StatusCode, absence.StatusMessage));
-            Assert.Equal(CongregationWorkService.MapRefusal(CongregationWorkOutcome.NameExists), (work.StatusCode, work.StatusMessage));
             Assert.Equal(CongregationAssignmentService.MapRefusal(CongregationAssignmentOutcome.ResidenceExists), (assignment.StatusCode, assignment.StatusMessage));
             Assert.Equal((ErrorCodes.NotFound, ErrorMessages.NoRecordFound), (member.StatusCode, member.StatusMessage));
         }
@@ -303,7 +320,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services
             var user = Provincial();
 
             var update = await new HouseService(_repository, user, NullLogger<HouseService>.Instance).UpdateHouseAsync(new CongregationHouseUpdateDTO());
-            var delete = await new WorkService(_repository, user, NullLogger<WorkService>.Instance).DeleteWorkAsync(1);
+            var delete = await new HouseService(_repository, user, NullLogger<HouseService>.Instance).DeleteHouseAsync(1);
             var back = await new AbsenceService(_repository, user, NullLogger<AbsenceService>.Instance).RecordReturnAsync(new CongregationAbsenceReturnDTO());
             var row = await new FormationService(_repository, user, NullLogger<FormationService>.Instance).DeleteMemberFormationAsync(1);
 

@@ -145,7 +145,7 @@ function New-Xlsx([object[][]]$rows)
     return , $stream.ToArray()
 }
 
-$headings = @('Parish Id', 'Parish Name *', 'Patron *', 'Vicariate Name', 'Establishment Date *', 'Pastor', 'Address Line 1 *', 'Address Line 2', 'City *', 'State *', 'Country *', 'Zip Code *', 'Mobile Number *', 'Email *', 'Administrator First Name *', 'Administrator Last Name *', 'Administrator Email *', 'Administrator Password *')
+$headings = @('Parish Id', 'Parish Name *', 'Patron *', 'Deanery Name', 'Establishment Date *', 'Pastor', 'Address Line 1 *', 'Address Line 2', 'City *', 'State *', 'Country *', 'Zip Code *', 'Mobile Number *', 'Email *', 'Administrator First Name *', 'Administrator Last Name *', 'Administrator Email *', 'Administrator Password *')
 $stateName = ''; $countryName = ''
 
 # One data row: every value has a valid default, a case overrides what it wants to break.
@@ -203,7 +203,7 @@ try
     $allText = ($archive.Entries | ForEach-Object { (New-Object System.IO.StreamReader($_.Open())).ReadToEnd() }) -join ' '
     $archive.Dispose()
     $sheetsOk = $true
-    foreach ($name in @('Parish', 'Vicariate List', 'Pastor List', 'Country List', 'State List', 'Instructions')) { if ($workbookXml -notlike "*$name*") { $sheetsOk = $false } }
+    foreach ($name in @('Parish', 'Deanery List', 'Pastor List', 'Country List', 'State List', 'Instructions')) { if ($workbookXml -notlike "*$name*") { $sheetsOk = $false } }
     Add-Case 'PI-3' 'The template is an xlsx with the six worksheets' '200 xlsx, nosniff, the six sheets' "$($template.StatusCode) $($template.Headers['Content-Type']) nosniff=$($template.Headers['X-Content-Type-Options']) sheets=$sheetsOk" ($template.StatusCode -eq 200 -and $template.Headers['Content-Type'] -like '*spreadsheetml.sheet*' -and $template.Headers['X-Content-Type-Options'] -eq 'nosniff' -and $sheetsOk)
     Add-Case 'PI-3b' 'The lists of the template hold the fictional vicariate, the free pastors and the country' 'E2E PImp Vicariate, E2E Pastor1, E2E Pastor2, the country' "vicariate=$($allText -like '*E2E PImp Vicariate*') pastor1=$($allText -like '*E2E Pastor1*') country=$($allText -like "*$countryName*")" ($allText -like '*E2E PImp Vicariate*' -and $allText -like '*E2E Pastor1*' -and $allText -like '*E2E Pastor2*' -and $allText -like "*$countryName*")
     #endregion
@@ -245,7 +245,7 @@ try
     $invalid = Invoke-Upload 'ValidateParishImport' 'parishes.xlsx' $badRows $token
     $messages = @($invalid.Data.errors | ForEach-Object { "$($_.rowNumber)|$($_.column)|$($_.message)" })
     Add-Case 'PI-10' 'Validate rows with errors: answered 200 with the counts' '200 Data Validated With Errors., 8 rows, 8 error rows' "$($invalid.Status) $($invalid.Message) total=$($invalid.Data.totalRows) errorRows=$($invalid.Data.errorRows)" ($invalid.Status -eq 200 -and $invalid.Message -eq 'Data Validated With Errors.' -and $invalid.Data.totalRows -eq 8 -and $invalid.Data.errorRows -eq 8)
-    Add-Case 'PI-11' 'Each error names its row, column and message' 'name, zip, vicariate, repeated email, future date, weak password, wrong state, unknown pastor' ($messages -join ' ; ') (($messages -contains '2|Parish Name|Name Is Required.') -and ($messages -contains '3|Zip Code|Enter A Valid Zip Code.') -and ($messages -contains '4|Vicariate Name|Vicariate Must Be One Of The Vicariate List Worksheet.') -and ($messages -contains '5|Email|Email Is Already Used In Row 4 Of This File.') -and ($messages -contains '6|Establishment Date|Establishment Date Cannot Be In The Future.') -and ($messages -contains '7|Administrator Password|New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.') -and ($messages -contains '8|State|State Must Be A State Of The Selected Country In The State List Worksheet.') -and ($messages -contains '9|Pastor|Pastor Must Be One Of The Pastor List Worksheet.'))
+    Add-Case 'PI-11' 'Each error names its row, column and message' 'name, zip, vicariate, repeated email, future date, weak password, wrong state, unknown pastor' ($messages -join ' ; ') (($messages -contains '2|Parish Name|Name Is Required.') -and ($messages -contains '3|Zip Code|Enter A Valid Zip Code.') -and ($messages -contains '4|Deanery Name|Deanery Must Be One Of The Deanery List Worksheet.') -and ($messages -contains '5|Email|Email Is Already Used In Row 4 Of This File.') -and ($messages -contains '6|Establishment Date|Establishment Date Cannot Be In The Future.') -and ($messages -contains '7|Administrator Password|New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.') -and ($messages -contains '8|State|State Must Be A State Of The Selected Country In The State List Worksheet.') -and ($messages -contains '9|Pastor|Pastor Must Be One Of The Pastor List Worksheet.'))
 
     $refused = Invoke-Upload 'CommitParishImport' 'parishes.xlsx' $badRows $token
     Add-Case 'PI-12' 'Commit of a file with errors' '422 The File Has Errors. Nothing Was Imported., nothing saved' "$($refused.Status) $($refused.Message) rows=$(Get-Count "Name LIKE N'E2E PImp%'")" ($refused.Status -eq 422 -and $refused.Message -eq 'The File Has Errors. Nothing Was Imported.' -and (Get-Count "Name LIKE N'E2E PImp%'") -eq 0)

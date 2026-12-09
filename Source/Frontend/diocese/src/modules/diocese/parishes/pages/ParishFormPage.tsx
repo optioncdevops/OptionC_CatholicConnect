@@ -141,7 +141,7 @@ export default function ParishFormPage() {
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={PARISH_FIELD_LIMITS.name} />
             <FormTextField id="txtPatron" control={control} name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_FIELD_LIMITS.patron} />
-            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Vicariate Name" placeholder="Select vicariate" clearable options={toSelectOptions(vicariates)} />
+            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Deanery Name" placeholder="Select deanery" clearable options={toSelectOptions(vicariates)} />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
             <Show when={!isEdit}>

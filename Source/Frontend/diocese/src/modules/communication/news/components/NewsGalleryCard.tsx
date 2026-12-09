@@ -97,7 +97,8 @@ export function NewsGalleryCard({ newsId, images, canWrite, pageTitle, level = '
         id="dlgDeleteNewsImage"
         open={toDelete !== null}
         title="Delete Gallery Image"
-        message={toDelete ? `${toDelete.originalName} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Gallery Image? This cannot be undone."
+        recordName={toDelete?.originalName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -44,7 +44,7 @@ export function CongregationProfileTab({ presence }: CongregationProfileTabProps
           <Fact id="txtHouseCount" label="Houses" value={String(presence.houseCount)} />
           <Fact id="txtMemberCount" label="Members" value={String(presence.memberCount)} />
           <Fact id="txtAwayNowCount" label="Away Now" value={String(presence.awayNowCount)} />
-          <Fact id="txtWorkCount" label="Works" value={String(presence.workCount)} />
+          <Fact id="txtWorkCount" label="Institutions" value={String(presence.workCount)} />
           <Fact id="txtParishCount" label="Current Parishes" value={String(presence.parishCount)} />
           <Fact id="txtDocumentCount" label="Documents" value={String(presence.documentCount)} />
           <Fact id="txtNotes" label="Notes" value={presence.notes} multiline />

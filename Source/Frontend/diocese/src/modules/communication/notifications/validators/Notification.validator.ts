@@ -82,7 +82,7 @@ export const PARISH_NOTIFICATION_SCOPES = Object.freeze({ everyParish: 1, vicari
 /** The Send To choices of the parish form: the scope as text with its label. */
 export const PARISH_NOTIFICATION_SCOPE_OPTIONS: readonly { value: string; label: string }[] = Object.freeze([
   { value: '1', label: 'Every Parish' },
-  { value: '2', label: 'One Vicariate' },
+  { value: '2', label: 'One Deanery' },
   { value: '3', label: 'Chosen Parishes' },
 ])
 
@@ -103,7 +103,7 @@ export const PARISH_NOTIFICATION_MESSAGES = Object.freeze({
   endBeforeStart: 'End Date Cannot Be Before Start Date.',
   usersRequired: 'Choose Parish Administrators, Staff Or Both.',
   scopeRequired: 'Send To Is Required.',
-  vicariateRequired: 'Vicariate Is Required.',
+  vicariateRequired: 'Deanery Is Required.',
   parishesRequired: 'At Least One Parish Is Required.',
   parishesTooMany: 'Parishes Cannot Exceed 500.',
 } as const)

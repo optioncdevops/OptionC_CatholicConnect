@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Archive, Inbox, Plus, School, Tags } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon, PrimaryCard } from '@app/components/ui'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { DataRequestTab } from '../types/DataRequest.types'
 import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, tabFromState } from '../utils/dataRequestUtils'
@@ -26,7 +26,7 @@ const TAB_ITEMS = DATA_REQUEST_TABS.map((item) => ({ key: item.key, id: item.id,
 
 /**
  * The data requests the diocese sends to its Catholic schools through the legacy school system (legacy `/category-list` and its tabs; menu
- * "Data Request", feature 52): the active requests, the categories, the status per school and the archive, as tabs inside one panel (a primary card; each tab's table is one level deeper, F-28). The legacy
+ * "Data Request", feature 52): the active requests, the categories, the status per school and the archive, as tabs inside the page panel (each tab's table is one level deeper, F-28). The legacy
  * API cannot page, so every tab's table is in client mode. The tab to open can come in `location.state` (`{ tab }`) from the submissions page.
  */
 export default function DataRequestListPage() {
@@ -56,15 +56,13 @@ export default function DataRequestListPage() {
           </Row>
         ) : undefined}
       />
-      <PrimaryCard id="sectionDataRequests">
-        <Stack gap={4}>
-          <ButtonNavbar id="navDataRequests" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
-          <Show when={tab === 'requests'}><RequestsTab canWrite={access.canWrite} /></Show>
-          <Show when={tab === 'categories'}><CategoriesTab canWrite={access.canWrite} /></Show>
-          <Show when={tab === 'schools'}><SchoolStatusTab /></Show>
-          <Show when={tab === 'archive'}><ArchiveTab canWrite={access.canWrite} /></Show>
-        </Stack>
-      </PrimaryCard>
+      <PagePanel>
+        <ButtonNavbar id="navDataRequests" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Show when={tab === 'requests'}><RequestsTab canWrite={access.canWrite} /></Show>
+        <Show when={tab === 'categories'}><CategoriesTab canWrite={access.canWrite} /></Show>
+        <Show when={tab === 'schools'}><SchoolStatusTab /></Show>
+        <Show when={tab === 'archive'}><ArchiveTab canWrite={access.canWrite} /></Show>
+      </PagePanel>
       <CategoryFormModal open={addingCategory} onClose={() => { setAddingCategory(false) }} />
     </Stack>
   )

@@ -17,8 +17,9 @@ builder.Services.AddSingleton<GatewayDocsCatalog>();
 builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
-// Limits the request body size to prevent denial of service through huge uploads.
-builder.Services.Configure<KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = 10 * 1024 * 1024);
+// Limits the request body size to prevent denial of service through huge uploads; the upload paths a service lists
+// (Gateway:Services:{name}:UploadRoutes) get their own limit in the proxy pipeline below.
+builder.Services.Configure<KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = GatewayUploadLimits.DefaultMaxRequestBodySize);
 
 var app = builder.Build();
 
@@ -35,7 +36,14 @@ app.UseCors(CorsPolicy.AllowSpecificOrigins);
 app.UseGatewaySwaggerUi();
 app.MapScalarApiReference("/scalar", GatewayScalarUi.ConfigureAsync);
 
-app.MapReverseProxy();
+// The default proxy pipeline (session affinity, load balancing, passive health checks) with the upload limit step first.
+app.MapReverseProxy(pipeline =>
+{
+    pipeline.Use(GatewayUploadLimits.ApplyAsync);
+    pipeline.UseSessionAffinity();
+    pipeline.UseLoadBalancing();
+    pipeline.UsePassiveHealthChecks();
+});
 
 app.MapGet("/", () => Results.Content(GatewayStartPage.Html(app.Configuration), "text/html")).ExcludeFromDescription();
 

@@ -45,13 +45,13 @@ export const BOOKING_MESSAGES = Object.freeze({
   lastNameInvalid: 'Attendee last name is required and must be at most 50 characters.',
   nameInvalid: 'Attendee first name and last name can only contain letters, spaces, apostrophes, hyphens and periods.',
   emailInvalid: 'Attendee email must be a valid email address of at most 255 characters.',
-  attendeesInvalid: 'A Booking Must Have 1 To 100 Attendees.',
+  attendeesInvalid: 'A booking must have 1 to 100 attendees.',
   answerTooLong: 'An answer must be at most 1000 characters.',
   /** `Attendee 2 Shirt Size is required.` */
   answerRequired: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} is required.`,
   /** `Attendee 2 Birth Date Must Be A Valid Date.` */
   /** `Attendee 2 Contact Email Must Be A Valid Email Address.` */
-  answerTypedInvalid: (attendeeNumber: number, label: string, kind: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be A Valid ${kind}.`,
+  answerTypedInvalid: (attendeeNumber: number, label: string, kind: string) => `Attendee ${String(attendeeNumber)} ${label} must be a valid ${kind}.`,
   answerDateInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} must be a valid date.`,
   /** `Attendee 2 Shirt Size Must Be One Of The Listed Values.` */
   answerOptionInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} must be one of the listed values.`,

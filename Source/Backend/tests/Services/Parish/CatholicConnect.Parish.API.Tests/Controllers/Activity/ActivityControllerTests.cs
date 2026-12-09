@@ -4,7 +4,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Activity
     /// Tests for <see cref="ActivityController"/>, <see cref="CouncilActivityController"/>, <see cref="AssociationActivityController"/>,
     /// <see cref="CommunityActivityController"/> and <see cref="ProgramActivityController"/> over
     /// <see cref="ActivityControllerBase"/>: each class is protected by the token and the menu feature of its parent page, no action overrides it or is anonymous,
-    /// the verbs and bindings are those of the base (and of the calendar), and each action passes the controller's parent kind and the request value to its
+    /// the verbs and bindings are those of the base, and each action passes the controller's parent kind and the request value to its
     /// service method and maps the status of the ResultArgs to the HTTP answer.
     /// </summary>
     public class ActivityControllerTests
@@ -85,17 +85,6 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Activity
         {
             Assert.Empty(ActionResults.AttributesOf<FeatureAccessAttribute>(typeof(ActivityControllerBase), action));
             Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(ActivityControllerBase), action));
-        }
-
-        [Fact]
-        public void Calendar_UsesTheClassFeatureIsNotAnonymousAndIsAGetFromTheQuery()
-        {
-            string action = nameof(ActivityController.GetActivityCalendar);
-
-            Assert.Empty(ActionResults.AttributesOf<FeatureAccessAttribute>(typeof(ActivityController), action));
-            Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(ActivityController), action));
-            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ActivityController), action));
-            Assert.NotNull(typeof(ActivityController).GetMethod(action)!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
         }
 
         [Fact]
@@ -221,19 +210,6 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Activity
 
             Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
             Assert.Equal(ActivityParentKind.Community, _service.LastKind);
-        }
-
-        [Fact]
-        public async Task Calendar_PassesTheQueryWithoutAKind()
-        {
-            var query = new ActivityCalendarQueryDTO { FromDate = new DateTime(2026, 11, 1), ToDate = new DateTime(2026, 11, 30) };
-
-            var result = await WithContext(new ActivityController(_service)).GetActivityCalendar(query);
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IActivityService.GetCalendarAsync)], _service.Calls);
-            Assert.Null(_service.LastKind);
-            Assert.Same(query, _service.LastArgument);
         }
     }
 }

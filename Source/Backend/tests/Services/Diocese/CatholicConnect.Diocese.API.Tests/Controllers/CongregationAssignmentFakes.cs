@@ -33,6 +33,15 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(GetTargetOptionsAsync), query, type);
         }
 
+        /// <summary>Records GetJobRoleOptionsAsync.</summary>
+        /// <param name="type">The type.</param>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetJobRoleOptionsAsync(CongregationType type, CongregationAssignmentJobRoleQueryDTO query)
+        {
+            return Record(nameof(GetJobRoleOptionsAsync), query, type);
+        }
+
         /// <summary>Records AddAsync.</summary>
         /// <param name="type">The type.</param>
         /// <param name="input">The form.</param>

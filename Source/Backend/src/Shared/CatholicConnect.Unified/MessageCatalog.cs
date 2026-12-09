@@ -42,6 +42,7 @@ namespace CatholicConnect.Unified
         public const int RequestTimeOut = 408;
         public const int Conflict = 409;
         public const int PreconditionFailed = 412;
+        public const int PayloadTooLarge = 413;
         public const int UnsupportedMediaType = 415;
         public const int UnprocessableEntity = 422;
         public const int InternalServerError = 500;
@@ -69,6 +70,7 @@ namespace CatholicConnect.Unified
         public const string UnAuthorized = "Unauthorized access.";
         public const string Forbidden = "You do not have permission to perform this action.";
         public const string BadRequest = "Invalid request.";
+        public const string RequestTooLarge = "The request is too large.";
         public const string NotFound = "Resource not found.";
         public const string UnknownError = "An unknown error occurred.";
         public const string Undefined = "Undefined error.";

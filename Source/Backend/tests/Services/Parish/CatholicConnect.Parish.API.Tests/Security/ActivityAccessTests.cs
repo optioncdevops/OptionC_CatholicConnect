@@ -2,9 +2,8 @@ namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
     /// End-to-end tests of the server-side rights of the activity controllers: the real FeatureAccessFilter and AuthenticationService run against the attributes of
-    /// ActivityController, CouncilActivityController, AssociationActivityController, CommunityActivityController and ProgramActivityController with the actions
-    /// inherited from ActivityControllerBase (and the calendar of ActivityController). Each controller checks the menu feature of its parent page (98, 40, 42, 43,
-    /// 106): Read Only reads, only Read/Write writes, another feature's right is refused, no user is refused.
+    /// ActivityController, CouncilActivityController, AssociationActivityController, CommunityActivityController and ProgramActivityController with the actions inherited from ActivityControllerBase. Each controller checks the menu
+    /// feature of its parent page (98, 40, 42, 43, 106): Read Only reads, only Read/Write writes, another feature's right is refused, no user is refused.
     /// </summary>
     public class ActivityAccessTests
     {
@@ -27,14 +26,14 @@ namespace CatholicConnect.Parish.API.Tests.Security
             [nameof(ProgramActivityController)] = (typeof(ProgramActivityController), ParishFeature.Programs)
         };
 
-        /// <summary>Gets every read action of every controller with its feature, and the calendar of ActivityController.</summary>
-        public static TheoryData<string, ParishFeature, string> Reads { get; } = WithCalendar(Cross(_reads));
+        /// <summary>Gets every read action of every controller with its feature.</summary>
+        public static TheoryData<string, ParishFeature, string> Reads { get; } = Cross(_reads);
 
         /// <summary>Gets every write action of every controller with its feature.</summary>
         public static TheoryData<string, ParishFeature, string> Writes { get; } = Cross(_writes);
 
-        /// <summary>Gets every action of every controller with its feature, and the calendar of ActivityController.</summary>
-        public static TheoryData<string, ParishFeature, string> All { get; } = WithCalendar(Cross([.. _reads, .. _writes]));
+        /// <summary>Gets every action of every controller with its feature.</summary>
+        public static TheoryData<string, ParishFeature, string> All { get; } = Cross([.. _reads, .. _writes]);
 
         private static TheoryData<string, ParishFeature, string> Cross(string[] actions)
         {
@@ -47,12 +46,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
                 }
             }
 
-            return data;
-        }
-
-        private static TheoryData<string, ParishFeature, string> WithCalendar(TheoryData<string, ParishFeature, string> data)
-        {
-            data.Add(nameof(ActivityController), ParishFeature.Activities, nameof(ActivityController.GetActivityCalendar));
             return data;
         }
 
@@ -140,13 +133,10 @@ namespace CatholicConnect.Parish.API.Tests.Security
             string[] actions = [.. typeof(ActivityControllerBase).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
             Assert.Equal(_reads.Concat(_writes).Order(), actions.Order());
-            foreach (var entry in _controllers.Where(entry => entry.Key != nameof(ActivityController)))
+            foreach (var entry in _controllers)
             {
                 Assert.Empty(entry.Value.Controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly));
             }
-
-            string[] own = [.. typeof(ActivityController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
-            Assert.Equal([nameof(ActivityController.GetActivityCalendar)], own);
         }
     }
 }

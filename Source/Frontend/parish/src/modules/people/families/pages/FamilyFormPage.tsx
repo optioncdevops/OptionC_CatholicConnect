@@ -152,7 +152,7 @@ export default function FamilyFormPage() {
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile' },
     { id: 'status', header: 'Status', enableSorting: false, cell: ({ row }) => (
       <Stack gap={1}>
-        <Badge tone={row.original.isArchived ? 'warning' : familyStatusTone(row.original.isActive)} dot>{row.original.isArchived ? 'Archived' : row.original.isActive ? 'Active' : 'Inactive'}</Badge>
+        <Badge tone={row.original.isArchived ? 'warning' : familyStatusTone(row.original.isActive)} dot>{row.original.isArchived ? 'Disabled' : row.original.isActive ? 'Active' : 'Inactive'}</Badge>
         <Show when={row.original.isHead}><Badge tone="gold">Head</Badge></Show>
       </Stack>
     ) },

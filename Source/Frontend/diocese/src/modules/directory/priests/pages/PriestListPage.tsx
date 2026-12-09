@@ -95,7 +95,7 @@ export default function PriestListPage() {
         id="dlgDeletePriest"
         open={toDelete !== null}
         title="Delete Pastor"
-        message={`Delete ${toDelete?.firstName ?? 'This Pastor'} ${toDelete?.lastName ?? ''}? This Cannot Be Undone.`.replace(' ?', '?')}
+        message="Are you sure to delete this Pastor? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

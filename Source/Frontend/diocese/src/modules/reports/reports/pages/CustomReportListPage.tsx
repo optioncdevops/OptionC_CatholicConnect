@@ -91,7 +91,8 @@ export default function CustomReportListPage() {
         id="dlgDeleteCustomReport"
         open={toDelete !== null}
         title="Delete Custom Report"
-        message={`Delete ${toDelete?.name ?? 'This Report'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Custom Report? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

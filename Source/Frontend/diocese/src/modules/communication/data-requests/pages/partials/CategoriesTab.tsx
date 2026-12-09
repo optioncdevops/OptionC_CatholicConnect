@@ -85,7 +85,8 @@ export function CategoriesTab({ canWrite }: CategoriesTabProps) {
         id="dlgDeleteCategory"
         open={toDelete !== null}
         title="Delete Category"
-        message={`Are you sure you want to delete ${toDelete?.name ?? 'this category'}? Its data requests stay in the request list.`}
+        message="Are you sure to delete this Category? Its data requests stay in the request list."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

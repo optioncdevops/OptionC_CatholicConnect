@@ -13,7 +13,7 @@ import { toPageQuery } from '../../utils/donorUtils'
 import { GroupDonationsModal } from './GroupDonationsModal'
 import { GroupMembersModal } from './GroupMembersModal'
 
-/** The Group Donors tab of Donor Details (legacy group grid): the organisation's groups, paged on the server (sort keys `name`, `created`); a row opens its members; Donations opens the donations made for the group. */
+/** The Group Donors tab of Donor Details (legacy group grid): the organisation's groups, paged on the server (sort keys `name`, `created`); View opens its members (a click on the row opens nothing, owner request 2026-12-07); Donations opens the donations made for the group. */
 export function DonorGroupsTable({ pageTitle }: { pageTitle: string }) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
@@ -55,7 +55,6 @@ export function DonorGroupsTable({ pageTitle }: { pageTitle: string }) {
         getRowId={(row) => idToText(row.groupId)}
         loading={isLoading || isFetching}
         exportFileName="donor-groups"
-        onRowClick={setMembersOf}
         emptyTitle="No Groups Found"
         emptyDescription="Groups appear here when donors of the organization create them."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

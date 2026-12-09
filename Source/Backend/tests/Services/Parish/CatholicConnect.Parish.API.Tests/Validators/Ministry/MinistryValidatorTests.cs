@@ -35,7 +35,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Ministry
 
         private static MinistryMemberDTO Member()
         {
-            return new MinistryMemberDTO { MinistryId = 3, PersonType = InstitutionPersonType.Member, PersonId = 8, ManagementRoleId = 1, DateFrom = new DateTime(2011, 1, 1), Status = MinistryMemberStatus.Active };
+            return new MinistryMemberDTO { MinistryId = 3, PersonType = PersonSearchType.Member, PersonId = 8, ManagementRoleId = 1, DateFrom = new DateTime(2011, 1, 1), Status = MinistryMemberStatus.Active };
         }
 
         private static string[] Messages(MinistryDTO input)
@@ -186,7 +186,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Ministry
         [Fact]
         public void MemberUpdate_NoId_GivesTheMemberMessage()
         {
-            var input = new MinistryMemberUpdateDTO { PersonType = InstitutionPersonType.Pastor, PersonId = 4, ManagementRoleId = 2, DateFrom = new DateTime(2011, 1, 1), Status = MinistryMemberStatus.Inactive };
+            var input = new MinistryMemberUpdateDTO { PersonType = PersonSearchType.Pastor, PersonId = 4, ManagementRoleId = 2, DateFrom = new DateTime(2011, 1, 1), Status = MinistryMemberStatus.Inactive };
 
             Assert.Equal(ParishMessages.MinistryMemberInvalid, Assert.Single(new MinistryMemberUpdateDTOValidator().Validate(input).Errors).ErrorMessage);
         }
