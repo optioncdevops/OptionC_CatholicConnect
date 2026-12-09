@@ -1,5 +1,0 @@
-export { missionParishRoutes } from './routes'
-export * from './types/MissionParish.types'
-export * from './services/missionParishService'
-export * from './utils/missionParishUtils'
-export * from './validators/MissionParish.validator'

@@ -19,7 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Diocese', to: '/diocese', icon: Landmark, section: 'Organization' },
   { label: 'Vicariate', to: '/vicariates', icon: Map },
   { label: 'Parish', to: '/parishes', icon: Church },
-  { label: 'Cluster', to: '/mission-parishes', icon: House },
+  { label: 'Cluster', to: '/clusters', icon: House },
 ]
 
 /**

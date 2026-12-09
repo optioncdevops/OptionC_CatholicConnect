@@ -75,3 +75,11 @@ Application: `Services/CertificateTemplate/CertificateTemplateServiceTests.cs` (
 ## Signature tests (2026-12-02)
 
 Tests added for the Profile and Staff signature actions, the DPCommon `UserSignatureService` and its validators, and the parish priest's signature on the certificate reads (counts not recorded here).
+
+## Parish cluster card tests (2026-12-08)
+
+`ParishProfileControllerTests` (`GetParishCluster_ServiceSucceeds_ReturnsOk`, `GetParishCluster_TakesNoParameter`), `ChurchProfileAccessTests` (the action is on feature 33), `ParishProfileServiceTests` (`GetClusterAsync`: in a cluster, in no cluster, no user, repository throws). `dotnet test` all pass.
+
+## Cluster Dashboard and parish switch tests (2026-12-08)
+
+`API.Tests/Controllers/ClusterDashboard/ClusterDashboardControllerTests.cs` with `Controllers/ClusterDashboardFakes.cs` (`[Authorize]` and feature 129 on the class, the query passed, status to HTTP), `API.Tests/Validators/ClusterDashboard/ClusterDashboardValidatorTests.cs` (dates required and ordered, the period limit, the parish filter), `Application.Tests/Services/ClusterDashboard/ClusterDashboardServiceTests.cs` with `Services/ClusterDashboardFakes.cs` (no user, no cluster 404, the dashboard, repository throws). Authentication: `AuthenticationControllerTests` (SwitchParish 200 and 403), `AuthenticationValidatorTests` (`SwitchParishDTO` parish id > 0), `AuthenticationServiceTests` (SwitchParish: no user, disabled or locked, parish outside the cluster 403 without a token, a cluster parish gives a token in that parish keeping the role, repository throws; SwitchRole stays in the token's parish; GetSession 401 when the token's parish is no longer allowed). No access test with the real `FeatureAccessFilter` for 129 and no e2e run yet; the database check `Source/Tests/Database/Parish/cluster/db-test-856-cluster-parish.sql` passes 10 of 10 on the shared development database (script 856 applied there 2026-12-08). `dotnet test` all pass.

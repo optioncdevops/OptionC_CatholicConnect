@@ -100,7 +100,7 @@ const zip = () => z.string().trim().max(STAFF_FIELD_LIMITS.zip, STAFF_MESSAGES.z
  * The schema of the staff form: a preview of the API validator with the same texts. `codeRequired` is true on an add when the parish does not
  * generate codes (the field is then shown); `passwordRequired` is true on an add (an edit keeps the current password when the field is empty);
  * `stateRequired(countryId)` says whether the chosen country has states (from the options the API sent). The server checks everything again, and
- * also which roles the signed-in user may give, the mission parish, and that the code and the sign-in e-mail are free.
+ * also which roles the signed-in user may give and that the code and the sign-in e-mail are free.
  */
 export const staffSchema = (codeRequired: boolean, passwordRequired: boolean, stateRequired: (countryId: string) => boolean) =>
   z
@@ -113,7 +113,6 @@ export const staffSchema = (codeRequired: boolean, passwordRequired: boolean, st
       gender: z.string().min(1, STAFF_MESSAGES.genderRequired),
       dateOfBirth: z.string().min(1, STAFF_MESSAGES.dateOfBirthRequired),
       bloodGroupId: z.string().min(1, STAFF_MESSAGES.bloodGroupRequired),
-      missionParishId: z.string(),
       primaryRoleId: z.string().min(1, STAFF_MESSAGES.primaryRoleRequired),
       roleIds: z.array(z.string()).max(STAFF_FIELD_LIMITS.maxRoles, STAFF_MESSAGES.tooManyRoles),
       email: z.string().trim().refine((value) => value === '' || validEmail(value), STAFF_MESSAGES.emailInvalid),

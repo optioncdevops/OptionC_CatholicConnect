@@ -118,6 +118,38 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.PastorTransfer
         }
 
         [Fact]
+        public async Task GetClusterListAsync_SignedIn_ReturnsTheClusters()
+        {
+            _repository.Clusters = [new PastorTransferClusterResult { Id = 2, Name = "North Cluster", MainParishId = 1, MainParishName = "St Mary" }];
+
+            var result = await Service().GetClusterListAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Clusters, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetClusterListAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetClusterListAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetClusterListAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetClusterListAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task TransferPastorsAsync_PeopleMoved_ReturnsSuccessWithTheCountAndPassesTheMoves()
         {
             _repository.Outcome = new PastorTransferOutcomeResult { Result = 3 };
@@ -187,6 +219,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.PastorTransfer
         [InlineData(PastorTransferStatus.ParishInvalid, ErrorCodes.UnprocessableEntity)]
         [InlineData(PastorTransferStatus.PastorConflict, ErrorCodes.UnprocessableEntity)]
         [InlineData(PastorTransferStatus.NoMoves, ErrorCodes.UnprocessableEntity)]
+        [InlineData(PastorTransferStatus.ClusterInvalid, ErrorCodes.UnprocessableEntity)]
         [InlineData(PastorTransferStatus.Collided, ErrorCodes.Conflict)]
         public async Task TransferPastorsAsync_RefusedCode_MapsToItsStatusAndNoData(PastorTransferStatus code, int expectedStatus)
         {

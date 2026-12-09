@@ -27,7 +27,7 @@ export const familyStatusTone = (isActive: boolean): BadgeTone => (isActive ? 's
 
 /** A new family form: nothing typed, the country and state of the parish chosen (the legacy showed the parish's), the mailing address the physical one, active. */
 export const emptyFamily = (setting?: FamilySetting): FamilyFormValues => ({
-  code: '', name: '', homePhone: '', email: '', missionParishId: '', baseCommunityId: '', headMemberId: '',
+  code: '', name: '', homePhone: '', email: '', baseCommunityId: '', headMemberId: '',
   addressLine1: '', addressLine2: '', city: '', countryId: idToText(setting?.parishCountryId), stateId: idToText(setting?.parishStateId), zipCode: '',
   isMailingSameAsPhysical: true, mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '',
   isActive: true,
@@ -39,7 +39,6 @@ export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   name: family.name,
   homePhone: formatUsPhone(family.homePhone),
   email: family.email,
-  missionParishId: idToText(family.missionParishId),
   baseCommunityId: idToText(family.baseCommunityId),
   headMemberId: idToText(family.headMemberId),
   addressLine1: family.addressLine1,
@@ -63,7 +62,6 @@ const toFamilyBaseInput = (v: FamilyFormValues) => ({
   name: v.name.trim(),
   homePhone: v.homePhone.trim(),
   email: v.email.trim(),
-  missionParishId: toPositiveInt(v.missionParishId),
   baseCommunityId: toPositiveInt(v.baseCommunityId),
   addressLine1: v.addressLine1.trim(),
   addressLine2: emptyToUndefined(v.addressLine2),
@@ -122,14 +120,13 @@ export const toFamilyUpdateInput = (id: number, v: FamilyFormValues): FamilyUpda
 
 /** A new bulk edit form: no family chosen and every field kept. */
 export const emptyFamilyBulk = (): FamilyBulkFormValues => ({
-  familyIds: [], homePhone: '', missionParishId: '', isActive: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', copyPhysicalToMailing: false,
+  familyIds: [], homePhone: '', isActive: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', copyPhysicalToMailing: false,
 })
 
 /** The body of a bulk update: the selected families and only the filled fields (an empty field keeps the stored value). */
 export const toFamilyBulkInput = (v: FamilyBulkFormValues): FamilyBulkUpdateInput => ({
   familyIds: v.familyIds,
   homePhone: emptyToUndefined(v.homePhone),
-  missionParishId: toPositiveInt(v.missionParishId),
   isActive: v.isActive === '' ? undefined : v.isActive === '1',
   mailingCity: emptyToUndefined(v.mailingCity),
   mailingStateId: toPositiveInt(v.mailingStateId),
@@ -139,13 +136,12 @@ export const toFamilyBulkInput = (v: FamilyBulkFormValues): FamilyBulkUpdateInpu
 })
 
 /** A new transfer dialog: nothing chosen. */
-export const emptyFamilyTransfer = (): FamilyTransferFormValues => ({ toParishId: '', toMissionParishId: '', pastorFeedback: '' })
+export const emptyFamilyTransfer = (): FamilyTransferFormValues => ({ toParishId: '', pastorFeedback: '' })
 
-/** The body of a transfer: the family of the row and the dialog values (a blank mission parish is left out). */
+/** The body of a transfer: the family of the row and the dialog values. */
 export const toFamilyTransferInput = (familyId: number, v: FamilyTransferFormValues): FamilyTransferInput => ({
   familyId,
   toParishId: toPositiveInt(v.toParishId) ?? 0,
-  toMissionParishId: toPositiveInt(v.toMissionParishId),
   pastorFeedback: v.pastorFeedback.trim(),
 })
 

@@ -316,6 +316,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Priest
         /// <summary>Gets or sets the day the posting ended, or null while it runs.</summary>
         public DateTime? DateTo { get; set; }
 
+        /// <summary>Gets or sets the cluster the posting serves (a Pastor Transfer to a cluster; script 853), or null.</summary>
+        public int? ClusterId { get; set; }
+
+        /// <summary>Gets or sets the name of that cluster, or null.</summary>
+        public string? ClusterName { get; set; }
+
         /// <summary>Gets or sets the length of the posting as "2 Years 3 Months 1 Day", filled by the service (ConversionHelper.ToExperienceText).</summary>
         public string ExperienceText { get; set; } = string.Empty;
     }

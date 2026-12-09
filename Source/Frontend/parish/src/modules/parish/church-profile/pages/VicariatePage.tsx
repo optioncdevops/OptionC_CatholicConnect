@@ -1,4 +1,4 @@
-import { Church, House, Map, MapPin, NotebookPen } from '@app/components/icons/fontAwesome'
+import { Church, Map, MapPin, NotebookPen } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
@@ -11,8 +11,8 @@ const PAGE_TITLE = 'Vicariate'
 
 /**
  * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the counts of
- * parishes and mission parishes. A parish without a vicariate sees the API's message as an empty state (the legacy page threw).
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the two counts as `FigureTile`s.
+ * parishes. A parish without a vicariate sees the API's message as an empty state (the legacy page threw).
+ * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the parish count as a `FigureTile`.
  */
 export default function VicariatePage() {
   //#region Hooks
@@ -42,9 +42,8 @@ export default function VicariatePage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SectionPanel>
         <Section id="secVicariateGlance" title="Vicariate At A Glance" description="The parishes grouped in this vicariate" icon={<Icon as={Map} size="lg" />}>
-          <Grid cols={2}>
+          <Grid cols={1}>
             <FigureTile label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} hint="Parishes in the vicariate" icon={<Icon as={Church} size="md" />} />
-            <FigureTile label="Mission Parishes" value={String(data.missionParishCount)} zero={data.missionParishCount === 0} tone="info" hint="Missions served by parishes" icon={<Icon as={House} size="md" />} />
           </Grid>
         </Section>
 

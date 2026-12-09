@@ -28,8 +28,6 @@ export interface Staff {
   dateOfBirth: string
   bloodGroupId: number
   bloodGroupName: string
-  missionParishId: number | null
-  missionParishName: string | null
   primaryRoleId: number
   primaryRoleName: string
   mobile: string | null
@@ -64,7 +62,7 @@ export interface StaffDetail {
   roleIds: number[]
 }
 
-/** A lookup row of the selects (role, prefix, mission parish). */
+/** A lookup row of the selects (role, prefix). */
 export interface StaffLookupOption {
   id: number
   name: string
@@ -102,7 +100,6 @@ export interface StaffOptions {
   roles: StaffLookupOption[]
   prefixes: StaffLookupOption[]
   bloodGroups: StaffBloodGroupOption[]
-  missionParishes: StaffLookupOption[]
   countries: StaffCountryOption[]
   states: StaffStateOption[]
   setting: StaffSetting
@@ -120,7 +117,6 @@ export interface StaffBaseInput {
   gender: number
   dateOfBirth: string
   bloodGroupId: number
-  missionParishId?: number
   primaryRoleId: number
   roleIds: number[]
   email?: string
@@ -167,7 +163,6 @@ export interface StaffFormValues {
   gender: string
   dateOfBirth: string
   bloodGroupId: string
-  missionParishId: string
   primaryRoleId: string
   roleIds: string[]
   email: string

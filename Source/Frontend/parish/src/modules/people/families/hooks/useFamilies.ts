@@ -28,7 +28,7 @@ export const useFamily = (id: number | undefined) =>
 export const useFamilyOptions = () =>
   useQuery({ queryKey: familyKeys.options, queryFn: () => familyService.options(), select: (result) => result.data, staleTime: FIVE_MINUTES_MS })
 
-/** The parishes and mission parishes of the diocese a family can move to: read when the Transfer Family dialog opens and kept. */
+/** The parishes of the diocese a family can move to (the dialog lists the main parishes): read when the Transfer Family dialog opens and kept. */
 export const useTransferTargets = (enabled: boolean) =>
   useQuery({ queryKey: familyKeys.transferTargets, queryFn: () => familyTransferService.targets(), select: (result) => result.data, enabled, staleTime: FIVE_MINUTES_MS })
 

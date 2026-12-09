@@ -32,7 +32,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// Request Flow: IParishService.GetParishByIdAsync() -> IParishRepository.GetParishByIdAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: A parish of another diocese, or a mission parish, is not found; no password is read.
-        /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Four (get by id, four result sets).
+        /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Four (get by id, three result sets since script 852).
         /// Response Details: The parish details, or null.
         /// </remarks>
         /// <param name="id">The parish identifier.</param>
@@ -120,7 +120,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// Validation Details: None.
         /// Business Logic: Stamps UpdatedBy with UserContextData.UserId; refused while the parish has mission parishes.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Three (delete, one transaction).
-        /// Response Details: ParishSaveStatus.Done, NotFound or HasMissionParishes.
+        /// Response Details: ParishSaveStatus.Done, NotFound, HasFamilies, HasInstitutions, HasMissionParishes or InCluster (script 852).
         /// </remarks>
         /// <param name="id">The parish identifier.</param>
         /// <returns>The result code of the procedure.</returns>

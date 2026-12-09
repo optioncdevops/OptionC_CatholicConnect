@@ -65,6 +65,20 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile
         /// <returns>The clergy.</returns>
         Task<List<ParishClergyResult>> GetPastorsAsync();
 
+        /// <summary>
+        /// Reads the cluster of the parish with its parishes and the clergy serving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the read-only Cluster card of the Parish page.
+        /// Request Flow: IParishProfileService.GetClusterAsync() -> IParishProfileRepository.GetClusterAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Three result sets in one round trip; the parish is the signed-in user's; Cluster is null when the parish is in no cluster.
+        /// Repository Interaction: Runs StoredProcedure.ParishClusterGet (script 855) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The cluster card.
+        /// </remarks>
+        /// <returns>The cluster card.</returns>
+        Task<ParishClusterDetailResult> GetClusterAsync();
+
         #endregion GET Methods
 
         #region PUT Methods

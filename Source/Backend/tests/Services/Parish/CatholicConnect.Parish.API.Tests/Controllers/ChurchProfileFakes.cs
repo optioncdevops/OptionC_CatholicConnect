@@ -81,6 +81,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetPastorsAsync));
         }
 
+        /// <summary>Records GetClusterAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetClusterAsync()
+        {
+            return Record(nameof(GetClusterAsync));
+        }
+
         /// <summary>Records UpdateParishAsync.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The configured answer.</returns>

@@ -13,7 +13,7 @@ export const INSTITUTION_FIELD_LIMITS = Object.freeze({ name: 200, code: 20, clo
 /** The shortest name the similar-name check is asked for. */
 export const INSTITUTION_SIMILAR_MIN_LENGTH = 3
 
-/** The owner kind the parish writes (decisions IN3, IN24): Parish, owned by the parish itself or one of its mission parishes. */
+/** The owner kind the parish writes (decisions IN3, IN24): Parish, owned by the parish itself (the Parish app offers no mission parish as owner). */
 export const OWNER_PARISH = 2
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
@@ -45,8 +45,8 @@ const notFuture = (message: string) => z.string().refine((value) => value === ''
 const inOrder = (earlier: string, later: string) => earlier === '' || later === '' || later >= earlier
 
 /**
- * The Add Institution (`isNew` true) and Edit Institution page: the owner (one of `ownerIds`, the parish and its missions), the owner fields and, on add, the optional first Admin (both
- * names when an e-mail is given).
+ * The Add Institution (`isNew` true) and Edit Institution page: the owner (one of `ownerIds`: the parish itself, or the stored owner of an edit), the owner fields and,
+ * on add, the optional first Admin (both names when an e-mail is given).
  */
 export const institutionSchema = (isNew: boolean, ownerIds: readonly string[]) => z
   .object({

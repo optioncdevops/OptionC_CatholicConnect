@@ -7,6 +7,7 @@ import { emptyToUndefined, idToText, intToText, toNumberOrUndefined, toPositiveI
 import type {
   MassRequest,
   MassRequestApproveFormValues,
+  MassRequestChurch,
   MassRequestApproveInput,
   MassRequestFormValues,
   MassRequestInput,
@@ -75,20 +76,19 @@ const toKind = (text: string): MassRequestKind => {
   return value === 2 || value === 3 ? value : 1
 }
 
-/** The query of the list from the table state and the filters: the page, the sort, the search, the status, the church and the request dates that are set. */
-export const toMassRequestQuery = (state: TableState, status: string, churchId: string, range: DateRange): MassRequestQuery => ({
+/** The query of the list from the table state and the filters: the page, the sort, the search, the status and the request dates that are set. */
+export const toMassRequestQuery = (state: TableState, status: string, range: DateRange): MassRequestQuery => ({
   pageNumber: state.pageIndex + 1,
   pageSize: state.pageSize,
   search: emptyToUndefined(state.search),
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
   status: toStatus(status),
-  churchId: toPositiveInt(churchId),
   fromDate: emptyToUndefined(range.from),
   toDate: emptyToUndefined(range.to),
 })
 
-/** The values of a new request: a family request at the parish (staff), or a request of the caller's own member (role 10). */
+/** The values of a new request: a family request at the parish, preselected (the API answers the parish first; staff), or a request of the caller's own member (role 10). */
 export const emptyMassRequest = (options?: MassRequestOptions): MassRequestFormValues => ({
   requesterKind: options?.isMemberView ? MASS_REQUEST_KINDS.member : MASS_REQUEST_KINDS.family,
   memberId: options?.isMemberView ? idToText(options.ownMember?.memberId) : '',
@@ -103,6 +103,15 @@ export const emptyMassRequest = (options?: MassRequestOptions): MassRequestFormV
   secondChoiceDate: '',
   additionalInformation: '',
 })
+
+/**
+ * The Parish choices of the form: the parish only, the first church the API answers (the mission parishes after it are not offered in the Parish app, owner decision).
+ * The edit of an older request made for a mission parish keeps that church as a choice, so the stored value still shows and saves unchanged.
+ */
+export const parishChurchOptions = (churches: readonly MassRequestChurch[], stored?: Pick<MassRequest, 'churchId' | 'churchName'>): { value: string; label: string }[] => {
+  const parish = churches.slice(0, 1).map((church) => ({ value: idToText(church.id), label: church.name }))
+  return stored && !parish.some((option) => option.value === idToText(stored.churchId)) ? [...parish, { value: idToText(stored.churchId), label: stored.churchName }] : parish
+}
 
 /** The form values of a stored request. */
 export const toMassRequestFormValues = (request: MassRequest): MassRequestFormValues => ({

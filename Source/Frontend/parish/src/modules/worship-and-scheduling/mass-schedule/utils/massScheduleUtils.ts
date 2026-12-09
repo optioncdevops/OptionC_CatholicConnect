@@ -1,7 +1,7 @@
 import { isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  MassDay, MassLookup, MassSchedule, MassScheduleFormValues, MassScheduleInput, MassScheduleRouteState, MassScheduleUpdateInput, MassTimeFormRow,
+  MassChurch, MassDay, MassLookup, MassSchedule, MassScheduleFormValues, MassScheduleInput, MassScheduleRouteState, MassScheduleUpdateInput, MassTimeFormRow,
 } from '../types/MassSchedule.types'
 import { MASS_TYPE, massDayIdsFor } from '../validators/MassSchedule.validator'
 
@@ -14,6 +14,9 @@ export const massScheduleStateFrom = (state: unknown): MassScheduleRouteState | 
   if (churchId === undefined) return undefined
   return { churchId, id: 'id' in state ? positive(state.id) : undefined }
 }
+
+/** The parish's own church: the mission parishes the API also answers are left out (owner decision: no mission parish in the Parish app). */
+export const parishOwnChurches = (churches: readonly MassChurch[]): MassChurch[] => churches.filter((church) => !church.isMissionParish)
 
 /** The options of a lookup select. */
 export const lookupOptions = (items: MassLookup[]) => items.map((item) => ({ value: idToText(item.id), label: item.name }))

@@ -983,20 +983,23 @@ namespace CatholicConnect.Unified
             /// <summary>Removes the logo image of a parish of the diocese (ParishController).</summary>
             public const string DeleteParishLogo = nameof(DeleteParishLogo);
 
-            /// <summary>Returns a page of mission parishes (MissionParishController).</summary>
-            public const string GetMissionParishes = nameof(GetMissionParishes);
+            /// <summary>Returns a page of clusters (ClusterController).</summary>
+            public const string GetClusters = nameof(GetClusters);
 
-            /// <summary>Returns one mission parish (MissionParishController).</summary>
-            public const string GetMissionParish = nameof(GetMissionParish);
+            /// <summary>Returns one cluster (ClusterController).</summary>
+            public const string GetCluster = nameof(GetCluster);
 
-            /// <summary>Returns the lists of the mission parish form (MissionParishController).</summary>
-            public const string GetMissionParishOptions = nameof(GetMissionParishOptions);
+            /// <summary>Returns the lists of the cluster form (ClusterController).</summary>
+            public const string GetClusterOptions = nameof(GetClusterOptions);
 
-            /// <summary>Adds a mission parish (MissionParishController).</summary>
-            public const string SaveMissionParish = nameof(SaveMissionParish);
+            /// <summary>Adds a cluster (ClusterController).</summary>
+            public const string SaveCluster = nameof(SaveCluster);
 
-            /// <summary>Updates a mission parish (MissionParishController).</summary>
-            public const string UpdateMissionParish = nameof(UpdateMissionParish);
+            /// <summary>Updates a cluster (ClusterController).</summary>
+            public const string UpdateCluster = nameof(UpdateCluster);
+
+            /// <summary>Deletes a cluster (ClusterController).</summary>
+            public const string DeleteCluster = nameof(DeleteCluster);
 
             /// <summary>Returns the General Settings and the banners of the diocese (DioceseSettingController).</summary>
             public const string GetSetting = nameof(GetSetting);
@@ -1058,9 +1061,6 @@ namespace CatholicConnect.Unified
             /// <summary>Saves an Import Staff workbook (StaffImportController).</summary>
             public const string CommitStaffImport = nameof(CommitStaffImport);
 
-            /// <summary>Deletes a mission parish (MissionParishController).</summary>
-            public const string DeleteMissionParish = nameof(DeleteMissionParish);
-
             /// <summary>Returns a page of institutes (InstituteController).</summary>
             public const string GetInstitutes = nameof(GetInstitutes);
 
@@ -1117,6 +1117,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parishes a person may be transferred to (PastorTransferController).</summary>
             public const string GetTransferParishes = nameof(GetTransferParishes);
+
+            /// <summary>Returns the clusters a person may be posted to (PastorTransferController).</summary>
+            public const string GetTransferClusters = nameof(GetTransferClusters);
 
             /// <summary>Transfers people between parishes (PastorTransferController).</summary>
             public const string TransferPastors = nameof(TransferPastors);
@@ -1420,9 +1423,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parishes of the directory (ReportController).</summary>
             public const string GetDirectoryParishes = nameof(GetDirectoryParishes);
-
-            /// <summary>Returns the mission parishes of the directory (ReportController).</summary>
-            public const string GetDirectoryMissionParishes = nameof(GetDirectoryMissionParishes);
 
             /// <summary>Returns the active associations of the directory (ReportController).</summary>
             public const string GetDirectoryAssociations = nameof(GetDirectoryAssociations);
@@ -1904,6 +1904,12 @@ namespace CatholicConnect.Unified
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
 
+            /// <summary>Issues a new token for another parish of the signed-in user's cluster (AuthenticationController).</summary>
+            public const string SwitchParish = nameof(SwitchParish);
+
+            /// <summary>Returns the cumulative dashboard of the parishes of the cluster (ClusterDashboardController).</summary>
+            public const string GetClusterDashboard = nameof(GetClusterDashboard);
+
             /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
             public const string GetSession = nameof(GetSession);
 
@@ -2029,6 +2035,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the current pastors of the parish (ParishProfileController).</summary>
             public const string GetPastors = nameof(GetPastors);
+
+            /// <summary>Returns the cluster of the parish (ParishProfileController).</summary>
+            public const string GetParishCluster = nameof(GetParishCluster);
 
             /// <summary>Saves the parish profile (ParishProfileController).</summary>
             public const string UpdateParishProfile = nameof(UpdateParishProfile);

@@ -18,6 +18,7 @@ import { confirmationRoutes } from '@modules/sacramental-register/confirmation'
 import { connectCardRoutes } from '@modules/communication/connect-cards'
 import { dailyReadingRoutes } from '@modules/worship-and-scheduling/daily-readings'
 import { dashboardRoutes } from '@modules/dashboard'
+import { clusterDashboardRoutes } from '@modules/cluster-dashboard'
 import { dataAcquisitionRoutes } from '@modules/administration/data-acquisition'
 import { eucharistRoutes } from '@modules/sacramental-register/eucharist'
 import { eventRoutes } from '@modules/communication/events'
@@ -34,7 +35,6 @@ import { matrimonyRoutes } from '@modules/sacramental-register/matrimony'
 import { meetingRoutes } from '@modules/ministries/meetings'
 import { memberRoutes } from '@modules/people/members'
 import { ministryRoutes } from '@modules/ministries/ministries'
-import { missionParishRoutes } from '@modules/parish/mission-parishes'
 import { myMinistryRoutes } from '@modules/ministries/my-ministries'
 import { newsRoutes } from '@modules/communication/news'
 import { newsletterRoutes } from '@modules/communication/newsletters'
@@ -80,6 +80,7 @@ export const router = createBrowserRouter([
         element: <AppLayout headerActions={<NotificationBell />} />,
         children: [
           ...dashboardRoutes,
+          ...clusterDashboardRoutes,
           ...parish360Routes,
           ...userRightRoutes,
           ...dataAcquisitionRoutes,
@@ -88,7 +89,6 @@ export const router = createBrowserRouter([
           ...profileRoutes,
           ...churchProfileRoutes,
           ...parishProfileRoutes,
-          ...missionParishRoutes,
           ...familyRoutes,
           ...memberRoutes,
           ...archivedMemberRoutes,

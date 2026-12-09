@@ -16,6 +16,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(ParishProfileController), nameof(ParishProfileController.GetOptions)),
             (typeof(ParishProfileController), nameof(ParishProfileController.GetLogo)),
             (typeof(ParishProfileController), nameof(ParishProfileController.GetPastors)),
+            (typeof(ParishProfileController), nameof(ParishProfileController.GetParishCluster)),
             (typeof(MissionParishController), nameof(MissionParishController.GetMissionParishes)),
             (typeof(MissionParishController), nameof(MissionParishController.GetMissionParish)),
             (typeof(MissionParishController), nameof(MissionParishController.GetOptions))

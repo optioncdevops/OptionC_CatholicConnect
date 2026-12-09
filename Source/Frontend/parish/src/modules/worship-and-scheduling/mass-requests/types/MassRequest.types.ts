@@ -37,7 +37,7 @@ export interface MassRequest extends MassRequestRow {
   decidedByName?: string | null
 }
 
-/** A church of the form: the parish or one of its mission parishes. */
+/** A church of the options (the API answers the parish first, then its mission parishes); the Parish app offers the parish only. */
 export interface MassRequestChurch {
   id: number
   name: string
@@ -107,10 +107,9 @@ export interface MassRequestRejectInput {
   reason: string
 }
 
-/** The query of one page of the list (`MassRequestQueryDTO`): the paging, the search, the sort and the filters. */
+/** The query of one page of the list (`MassRequestQueryDTO`): the paging, the search, the sort and the filters (the church filter of the API is not used: the Parish app offers the parish only). */
 export interface MassRequestQuery extends PageQuery {
   status?: MassRequestStatus
-  churchId?: number
   fromDate?: string
   toDate?: string
 }
