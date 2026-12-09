@@ -2,7 +2,7 @@ import { Church, House, Map, MapPin, NotebookPen } from '@app/components/icons/f
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
-import { KpiCard, Section, SectionPanel } from '@app/components/workspace'
+import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
