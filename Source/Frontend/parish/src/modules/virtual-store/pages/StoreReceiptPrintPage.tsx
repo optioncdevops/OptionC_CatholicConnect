@@ -54,8 +54,6 @@ export default function StoreReceiptPrintPage() {
         { id: 'txtPrintReceiptCustomer', label: 'Customer', value: sale.header.memberName ?? sale.header.customerName ?? 'Walk-In Customer' },
         { id: 'txtPrintReceiptStatus', label: 'Status', value: STORE_SALE_STATUS_VIEW[sale.header.status]?.label },
         { id: 'txtPrintReceiptSubtotal', label: 'Subtotal', value: moneyText(sale.header.subtotal, currency) },
-        { id: 'txtPrintReceiptDiscount', label: 'Discount', value: moneyText(sale.header.discountAmount, currency) },
-        { id: 'txtPrintReceiptTax', label: `Tax (${String(sale.header.taxRate)} Percent)`, value: moneyText(sale.header.taxAmount, currency) },
         { id: 'txtPrintReceiptTotal', label: 'Total', value: moneyText(sale.header.total, currency) },
         { id: 'txtPrintReceiptPaid', label: 'Amount Paid', value: moneyText(sale.header.amountPaid, currency) },
         { id: 'txtPrintReceiptChange', label: 'Change Given', value: moneyText(sale.header.changeDue, currency) },

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { DiscountsPanel } from '@modules/event-operations/discounts'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { TicketsPanel } from '@modules/event-operations/tickets'
 import { eventIdFromQuery } from '../utils/registrationUtils'
 import { RegistrationEventPicker } from './partials/RegistrationEventPicker'
@@ -20,6 +20,7 @@ export default function RegistrationSetupPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('registrationSetup', eventId)
   //#endregion
 

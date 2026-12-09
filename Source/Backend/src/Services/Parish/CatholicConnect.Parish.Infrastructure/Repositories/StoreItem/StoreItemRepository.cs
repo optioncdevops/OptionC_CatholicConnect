@@ -476,7 +476,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreItem
             parameters.Add(Params.StoreItem.ShortDescription, input.ShortDescription, DbType.String, size: StoreLimits.ShortDescriptionMaxLength);
             parameters.Add(Params.StoreItem.FullDescription, input.FullDescription, DbType.String, size: StoreLimits.FullDescriptionMaxLength);
             parameters.Add(Params.StoreItem.Quantity, input.Quantity, DbType.Int32);
-            parameters.Add(Params.StoreItem.UnitId, input.UnitId, DbType.Byte);
+            parameters.Add(Params.StoreItem.UnitId, input.UnitId, DbType.Int32);
             parameters.Add(Params.StoreItem.LowStockLevel, input.LowStockLevel, DbType.Int32);
             parameters.Add(Params.StoreItem.Price, input.Price, DbType.Decimal, precision: 9, scale: 2);
             parameters.Add(Params.StoreItem.PriceNote, input.PriceNote, DbType.String, size: StoreLimits.PriceNoteMaxLength);

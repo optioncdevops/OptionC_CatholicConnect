@@ -81,8 +81,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.PublicEvent
         /// Purpose: The ticket picker of the landing page.
         /// Request Flow: IPublicEventService.GetTicketsAsync() -> PublicEventRepository.GetTicketsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Reads the header, the tickets and the offers in one round trip and attaches each offer to its ticket; no header row answers null.
-        /// Repository Interaction: Runs StoredProcedure.PublicEventManage with ActionId DefaultNumber.Three (tickets) through IDapperHandler.QueryMultipleAsync.
+        /// Business Logic: Reads the header, the tickets and the offers in one round trip and attaches each offer to its ticket; no header row answers null. PaymentReady says whether the organisation of the event holds an active payment key (QueryText.EventPaymentReady).
+        /// Repository Interaction: Runs StoredProcedure.PublicEventManage with ActionId DefaultNumber.Three (tickets) through IDapperHandler.QueryMultipleAsync, then QueryText.EventPaymentReady.
         /// Response Details: A PublicTicketPage, or null.
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
@@ -105,6 +105,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.PublicEvent
                 header?.Tickets = tickets;
                 return header;
             }, CommandType.StoredProcedure);
+            bool paymentReady = page is not null && await dapperHandler.QueryFirstOrDefaultAsync<bool>(QueryText.EventPaymentReady, new { EventId = eventId }, CommandType.Text);
+            page?.PaymentReady = paymentReady;
             return page;
         }
 

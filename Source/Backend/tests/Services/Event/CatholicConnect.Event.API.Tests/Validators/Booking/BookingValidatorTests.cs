@@ -396,29 +396,114 @@
             Assert.NotEmpty(Messages(new ParticipantPageQueryDTOValidator(), new ParticipantPageQueryDTO { SortBy = "name;drop" }));
         }
 
-        [Fact]
-        public void PaymentReturn_Valid_HasNoError()
+        private static CardPaymentDTO Card(string number = "4111111111111111", int type = 4)
         {
-            Assert.Empty(Messages(new PaymentReturnDTOValidator(), new PaymentReturnDTO { PaymentId = 5, ProviderReference = "R1", ResultCode = 0, ResultDetails = "ok", Amount = 75 }));
+            return new CardPaymentDTO { CardType = type, CardNumber = number, ExpirationMonth = 12, ExpirationYear = 2099, Cvv = "123", HolderFirstName = "Ann", HolderLastName = "O'Neil-Lee" };
+        }
+
+        [Theory]
+        [InlineData("4111111111111111", 4)]
+        [InlineData("378282246310005", 1)]
+        [InlineData("5555555555554444", 3)]
+        [InlineData("2223003122003222", 3)]
+        [InlineData("6011111111111117", 2)]
+        public void CardPayment_ValidCards_HaveNoError(string number, int type)
+        {
+            Assert.Empty(Messages(new CardPaymentDTOValidator(), Card(number, type)));
+        }
+
+        [Theory]
+        [InlineData("", EventMessages.CardNumberInvalid)]
+        [InlineData("4111 1111 1111 1111", EventMessages.CardNumberInvalid)]
+        [InlineData("411111111111111", EventMessages.CardNumberInvalid)]
+        [InlineData("4111111111111112", EventMessages.CardNumberInvalid)]
+        [InlineData("5555555555554444", EventMessages.CardNumberTypeMismatch)]
+        public void CardPayment_BadNumber_FailsWithOneMessage(string number, string message)
+        {
+            Assert.Equal([message], Messages(new CardPaymentDTOValidator(), Card(number)));
         }
 
         [Fact]
-        public void PaymentReturn_NoPayment_Fails()
+        public void CardPayment_AmexNeedsFifteenDigits()
         {
-            Assert.Equal([EventMessages.PaymentIdInvalid], Messages(new PaymentReturnDTOValidator(), new PaymentReturnDTO { PaymentId = 0 }));
+            Assert.Equal([EventMessages.CardNumberInvalid], Messages(new CardPaymentDTOValidator(), Card("4111111111111111", 1)));
         }
 
         [Fact]
-        public void PaymentReturn_ReferenceDetailsAndAmount_AreChecked()
+        public void CardPayment_UnknownCardType_Fails()
         {
-            var input = new PaymentReturnDTO { PaymentId = 5, ProviderReference = new string('r', PaymentLimits.ReferenceMaxLength + 1), ResultDetails = new string('d', PaymentLimits.DetailsMaxLength + 1), Amount = -1 };
+            Assert.Contains(EventMessages.CardTypeInvalid, Messages(new CardPaymentDTOValidator(), Card(type: 9)));
+        }
 
-            string[] messages = Messages(new PaymentReturnDTOValidator(), input);
+        [Theory]
+        [InlineData(0, 2099)]
+        [InlineData(13, 2099)]
+        [InlineData(12, 2100)]
+        public void CardPayment_BadExpiry_FailsWithTheExpiryMessage(int month, int year)
+        {
+            var input = Card();
+            input.ExpirationMonth = month;
+            input.ExpirationYear = year;
 
-            Assert.Equal(3, messages.Length);
-            Assert.Contains(EventMessages.PaymentReferenceTooLong, messages);
-            Assert.Contains(EventMessages.PaymentDetailsTooLong, messages);
-            Assert.Contains(EventMessages.PaymentAmountInvalid, messages);
+            Assert.Contains(EventMessages.CardExpiryInvalid, Messages(new CardPaymentDTOValidator(), input));
+        }
+
+        [Fact]
+        public void CardPayment_PastMonth_IsExpired()
+        {
+            var input = Card();
+            input.ExpirationMonth = DateTime.UtcNow.Month;
+            input.ExpirationYear = DateTime.UtcNow.Year - 1;
+
+            Assert.Equal([EventMessages.CardExpired], Messages(new CardPaymentDTOValidator(), input));
+        }
+
+        [Fact]
+        public void CardPayment_CurrentMonth_IsStillValid()
+        {
+            var input = Card();
+            input.ExpirationMonth = DateTime.UtcNow.Month;
+            input.ExpirationYear = DateTime.UtcNow.Year;
+
+            Assert.Empty(Messages(new CardPaymentDTOValidator(), input));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("12")]
+        [InlineData("12345")]
+        [InlineData("12a")]
+        public void CardPayment_BadCvv_Fails(string cvv)
+        {
+            var input = Card();
+            input.Cvv = cvv;
+
+            Assert.Contains(EventMessages.CardCvvInvalid, Messages(new CardPaymentDTOValidator(), input));
+        }
+
+        [Fact]
+        public void CardPayment_FourDigitCvv_IsValid()
+        {
+            var input = Card();
+            input.Cvv = "1234";
+
+            Assert.Empty(Messages(new CardPaymentDTOValidator(), input));
+        }
+
+        [Fact]
+        public void CardPayment_HolderNames_AreRequiredLettersAndAtMost32()
+        {
+            var input = Card();
+            input.HolderFirstName = string.Empty;
+            input.HolderLastName = new string('a', PaymentLimits.HolderNameMaxLength + 1);
+            string[] missing = Messages(new CardPaymentDTOValidator(), input);
+            input.HolderFirstName = "Ann1";
+            input.HolderLastName = "Lee";
+            string[] digits = Messages(new CardPaymentDTOValidator(), input);
+
+            Assert.Contains(EventMessages.CardHolderFirstNameRequired, missing);
+            Assert.Contains(EventMessages.CardHolderNameInvalid, missing);
+            Assert.Equal([EventMessages.CardHolderNameInvalid], digits);
         }
     }
 }

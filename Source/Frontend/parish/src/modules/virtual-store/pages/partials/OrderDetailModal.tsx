@@ -127,7 +127,7 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
             <OrderSectionCard id="cardOrderItems" icon={ClipboardList} title="Order Items">
               <OrderLinesTable lines={order.lines} currency={header.currency} />
             </OrderSectionCard>
-            <OrderTotalsCards subtotal={header.subtotal} taxRate={header.taxRate} taxAmount={header.taxAmount} deliveryFee={delivered ? header.deliveryFee : undefined} total={header.total} currency={header.currency} />
+            <OrderTotalsCards subtotal={header.subtotal} deliveryFee={delivered ? header.deliveryFee : undefined} total={header.total} currency={header.currency} />
             <Show when={header.notes}>
               <Text id="txtOrderNotes" tone="muted">{`Member Note: ${header.notes ?? ''}`}</Text>
             </Show>

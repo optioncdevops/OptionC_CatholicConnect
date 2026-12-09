@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Download, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
+import { ClipboardList, Download } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { notify } from '@app/components/feedback'
+
 import { Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { saveFile } from '@app/utilities/fileDownload'
-import { useLowStock, useLowStockExport, useStoreItemOptions } from '../../hooks/useVirtualStore'
+
+import { useLowStock, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreInventoryTab, StoreStockBalanceRow } from '../../types/VirtualStore.types'
-import { STORE_INVENTORY_EXPORT_FILE, STORE_INVENTORY_PATHS, toLowStockQuery } from '../../utils/storeInventoryUtils'
+import { toLowStockQuery } from '../../utils/storeInventoryUtils'
 import { lookupOptions, quantityText } from '../../utils/virtualStoreUtils'
 import { StoreAvailabilityBadge } from './StoreStatusBadges'
 
@@ -29,9 +28,7 @@ export interface LowStockTabProps {
  */
 export function LowStockTab({ pageTitle, canWrite, onOpen }: LowStockTabProps) {
   //#region Hooks
-  const navigate = useNavigate()
   const options = useStoreItemOptions()
-  const exportLow = useLowStockExport()
   //#endregion
 
   //#region States
@@ -42,11 +39,7 @@ export function LowStockTab({ pageTitle, canWrite, onOpen }: LowStockTabProps) {
   //#endregion
 
   //#region Handlers
-  const print = () => { void navigate(STORE_INVENTORY_PATHS.print, { state: { kind: 'lowStock', query, backTo: '/virtual-store' } }) }
 
-  const download = () => {
-    exportLow.mutate(query, { onSuccess: (file) => { saveFile(file, STORE_INVENTORY_EXPORT_FILE.lowStock) }, onError: (e) => { notify.failure(pageTitle, e) } })
-  }
   //#endregion
 
   //#region Columns
@@ -84,12 +77,7 @@ export function LowStockTab({ pageTitle, canWrite, onOpen }: LowStockTabProps) {
         loading={isLoading || isFetching}
         emptyTitle="No Low Stock Items"
         emptyDescription="Every item is above its low stock level."
-        toolbarActions={(
-          <Row gap={2} wrap>
-            <Button id="btnPrintLowStock" size="sm" variant="outline" startIcon={<Icon as={Printer} />} disabled={!data || data.totalCount === 0} onClick={print}>Print</Button>
-            <Button id="btnExportLowStock" size="sm" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} disabled={!data || data.totalCount === 0} loading={exportLow.isPending} onClick={download}>Export To Excel</Button>
-          </Row>
-        )}
+        exportFileName="low-stock"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
     </Stack>

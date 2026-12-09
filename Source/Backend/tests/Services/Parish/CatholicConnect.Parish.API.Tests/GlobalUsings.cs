@@ -349,3 +349,7 @@ global using CatholicConnect.Unified.StoreOrders;
 global using CatholicConnect.Unified;
 
 global using Xunit;
+global using CatholicConnect.Parish.API.Controllers.StoreUnit;
+global using CatholicConnect.Parish.API.Validators.StoreUnit;
+global using CatholicConnect.Parish.Application.Contracts.StoreUnit;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.StoreUnit;

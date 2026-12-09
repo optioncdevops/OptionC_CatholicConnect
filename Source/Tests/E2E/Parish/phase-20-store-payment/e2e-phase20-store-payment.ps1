@@ -921,7 +921,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
 
     #region E20-51 to E20-55 Pay Order (the card or bank account typed on the checkout, MattMoney partner token API, Fake gateway) and the MattMoney webhook (2026-12-01, scripts 638 to 640)
     Start-Api @{ StorePayment__WebhookPathKey = $webhookKey }
-    $cardGood = '4111111111111111'; $cardDeclined = '4000000000000099'; $routing = '021000021'; $account = '123456789'
+    $cardGood = '4111111111111111'; $cardDeclined = '4000000000040099'; $routing = '021000021'; $account = '123456789'
     function New-PayBody([long]$orderId, [string]$key, [int]$method = 1, [string]$number = '4111111111111111')
     {
         $body = @{ orderId = $orderId; idempotencyKey = $key; methodType = $method; holderFirstName = 'Mary'; holderLastName = "O'Smith-Jones"; amount = 0.01 }
@@ -958,7 +958,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $bad = Send-Pay $member (New-PayBody $order2 (New-Key) 1 $cardDeclined)
     $r = [ordered]@{}
     $r.declined = "$($bad.Status) $($bad.Message)"
-    $r.row = (Get-Scalar "SELECT TOP 1 CONCAT(Status, '/', ISNULL(FailureCode, 0)) FROM Parish.StorePaymentAttempt WHERE OrderId = $order2 ORDER BY Id DESC")
+    $r.row = (Invoke-Sql "SELECT TOP 1 CONCAT(Status, '/', ISNULL(FailureCode, 0)) FROM Parish.StorePaymentAttempt WHERE OrderId = $order2 ORDER BY Id DESC" | Where-Object { $_ } | Select-Object -First 1)
     $r.order = Get-OrderPaid $order2
     $retry = Send-Pay $member (New-PayBody $order2 (New-Key))
     $r.retry = "$($retry.Status) $($retry.Message)"

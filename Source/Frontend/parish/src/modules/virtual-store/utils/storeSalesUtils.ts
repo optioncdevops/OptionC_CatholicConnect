@@ -268,7 +268,7 @@ export const toSalesSettingFormValues = (setting: StoreSalesSetting): StoreSales
 
 /** The body of `SaveSalesSettings`: an empty return period means no limit. */
 export const toSalesSettingInput = (v: StoreSalesSettingFormValues): StoreSalesSettingInput => ({
-  taxRate: toNumberOrUndefined(v.taxRate) ?? 0,
+  taxRate: 0,
   receiptPrefix: v.receiptPrefix.trim(),
   receiptFooter: emptyToUndefined(v.receiptFooter),
   returnPeriodDays: toPositiveIntOrZero(v.returnPeriodDays),

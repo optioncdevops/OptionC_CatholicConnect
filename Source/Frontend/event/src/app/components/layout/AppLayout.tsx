@@ -6,6 +6,7 @@ import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { useDisclosure } from '@app/hooks/useDisclosure'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
@@ -229,6 +230,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const navigate = useNavigate()
   const navigation = useNavigation()
   const { user, roles, logout, login } = useSession()
+  /** The organization name in the header opens the Organization Profile for a role that has the page in its menu; for any other role it stays a plain label. */
+  const organizationAccess = useFeatureAccess('/organization-profile')
+  const organizationName = user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
   const profilePath = appConfig.profilePath
@@ -299,7 +303,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
-          <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-none">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
+          {organizationAccess.canRead
+            ? <Link id="lnkOrganizationName" to="/organization-profile" aria-label="Open Organization Profile" className="min-w-0 max-w-80 flex-1 truncate rounded-md text-sm font-semibold text-fg transition-colors hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600 sm:flex-none">{organizationName}</Link>
+            : <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-none">{organizationName}</span>}
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} tooltipSide="left" />

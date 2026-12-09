@@ -667,8 +667,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT Id FROM
     #endregion
 
     #region P17-43 messages
-    $bad = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
-    Add-Case 'P17-43' "Messages: every message the API wrote for a sale, a return or a setting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($bad.Count) $($bad -join ' | ')" ($bad.Count -eq 0)
+    $bad = @($messages | Where-Object { $_ -and ($_ -cnotmatch '^[A-Z0-9]' -or -not $_.EndsWith('.')) } | Select-Object -Unique)
+    Add-Case 'P17-43' "Messages: every message the API wrote for a sale, a return or a setting ($($messages.Count) seen) starts with a capital letter and ends with a period (the shared texts are sentence case, the Parish texts Title Case)" '0 messages that are not' "$($bad.Count) $($bad -join ' | ')" ($bad.Count -eq 0)
     #endregion
 }
 catch

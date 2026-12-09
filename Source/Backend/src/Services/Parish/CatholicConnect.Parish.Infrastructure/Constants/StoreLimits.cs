@@ -47,11 +47,8 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest reason of a quantity change (nvarchar(100)).</summary>
         public const int ReasonMaxLength = 100;
 
-        /// <summary>The first unit (Piece); the units are 1 Piece, 2 Pair, 3 Box, 4 Set, 5 Copy.</summary>
-        public const byte UnitMin = 1;
-
-        /// <summary>The last unit (Copy).</summary>
-        public const byte UnitMax = 5;
+        /// <summary>The longest unit name (nvarchar(30) of Parish.StoreUnit); the system units are 1 Piece, 2 Pair, 3 Box, 4 Set, 5 Copy and a parish adds its own.</summary>
+        public const int UnitNameMaxLength = 30;
 
         /// <summary>The publish status of an item that is not ready: Draft.</summary>
         public const byte PublishStatusDraft = 1;
@@ -163,6 +160,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The sort key of the publish status.</summary>
         public const string SortByStatus = "status";
+
+        /// <summary>The sort key of the number of items that use a unit.</summary>
+        public const string SortByItems = "items";
 
         /// <summary>The sort key of the last update of the quantity.</summary>
         public const string SortByUpdated = "updated";

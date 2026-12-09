@@ -41,5 +41,35 @@ namespace CatholicConnect.Event.API.Controllers.Order
         }
 
         #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: Client API PUT -> OrderController.CancelOrder() -> IBookingService.CancelOrderAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the Registration Form feature (a read-only role is refused).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IBookingService.CancelOrderAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 409 (event completed, already cancelled), 500.
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The outcome with its message.</returns>
+        /// <response code="200">The booking was cancelled.</response>
+        /// <response code="403">No write right on the Registration Form feature.</response>
+        /// <response code="404">No such booking in the parish.</response>
+        /// <response code="409">The event is completed, or the booking is already cancelled.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Event.CancelOrder)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Order.CancelOrderSummary, Description = EventSwaggerOperationDocs.Order.CancelOrderDescription)]
+        public async Task<IActionResult> CancelOrder([FromQuery] int id)
+        {
+            return ApiResultArgs(await service.CancelOrderAsync(id), APIHttpType.HttpPut);
+        }
+
+        #endregion PUT Methods
     }
 }

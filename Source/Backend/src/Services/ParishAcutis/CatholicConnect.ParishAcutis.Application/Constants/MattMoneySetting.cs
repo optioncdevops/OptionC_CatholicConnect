@@ -1,3 +1,5 @@
+using CatholicConnect.Unified.EventPortal;
+
 namespace CatholicConnect.ParishAcutis.Application.Constants
 {
     /// <summary>
@@ -34,8 +36,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
             set => field = string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim().TrimEnd('/') + "/";
         } = string.Empty;
 
-        /// <summary>Gets or sets the passphrase the keys are encrypted with in SQL Server, 32 to 128 characters (secret; the Donor API's value).</summary>
-        public string OrgKeyEncryptionKey { get; set; } = string.Empty;
+        /// <summary>Gets or sets the passphrase the keys are encrypted with in SQL Server, 32 to 128 characters; when it is not set the built-in MattMoneyKeyDefaults.OrgKeyPassphrase of CatholicConnect.Unified is used (owner decision 2026-12-09), the same value as the Event API.</summary>
+        public string OrgKeyEncryptionKey { get; set => field = string.IsNullOrWhiteSpace(value) ? MattMoneyKeyDefaults.OrgKeyPassphrase : value.Trim(); } = MattMoneyKeyDefaults.OrgKeyPassphrase;
 
         /// <summary>Gets or sets the timeout of one MattMoney call, in seconds (30 by default).</summary>
         public int TimeoutSeconds { get; set; } = 30;

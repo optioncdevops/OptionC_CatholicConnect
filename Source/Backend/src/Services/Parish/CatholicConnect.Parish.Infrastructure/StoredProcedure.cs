@@ -530,6 +530,12 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string StoreCategoryManage = "Parish.usp_StoreCategory_Manage";
 
         /// <summary>
+        /// The units of the Virtual Store (the system units and the units of the parish) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 one page
+        /// then the count). Parameters: @ActionId, @ParishId, @UserId, @Id, @Name, @IsActive, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StoreUnitManage = "Parish.usp_StoreUnit_Manage";
+
+        /// <summary>
         /// The items of the Virtual Store of the parish (the staff side) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id: the item then its photos,
         /// 5 one page then the count, 6 options: four lists, 7 status of one or many items, 8 quantity, 9 quantity grid, 10 add a photo, 11 remove a photo: Result and
         /// StoredFileName, 12 main photo, 13 the file of one photo, 14 the last 20 changes). Parameters: @ActionId, @ParishId, @UserId, @Id, @CategoryId, @Name,

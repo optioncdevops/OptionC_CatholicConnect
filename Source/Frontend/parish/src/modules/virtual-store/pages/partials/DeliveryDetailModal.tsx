@@ -162,7 +162,7 @@ export function DeliveryDetailModal({ orderId, pageTitle, canWrite, onClose }: D
             <OrderSectionCard id="cardDeliveryItems" icon={ClipboardList} title="Order Items">
               <OrderLinesTable lines={order.lines} currency={header.currency} />
             </OrderSectionCard>
-            <OrderTotalsCards subtotal={header.subtotal} taxRate={header.taxRate} taxAmount={header.taxAmount} deliveryFee={header.deliveryFee} total={header.total} currency={header.currency} />
+            <OrderTotalsCards subtotal={header.subtotal} deliveryFee={header.deliveryFee} total={header.total} currency={header.currency} />
             <Show when={header.notes}>
               <Text id="txtDeliveryNotes" tone="muted">{`Member Note: ${header.notes ?? ''}`}</Text>
             </Show>

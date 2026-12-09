@@ -190,9 +190,9 @@ function Get-HistoryNotes([long]$orderId) { return (Invoke-Sql "SELECT ISNULL(ST
 function Send-PaySettings([string]$token, $enabled, $atPickup = $false, $hold = 30) { return Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentSettings' @{ onlinePaymentEnabled = $enabled; allowPayAtPickup = $atPickup; paymentHoldMinutes = $hold } $token }
 
 # Merchant account (the key is write-only) and online payment on, no pay at pickup, a 30 minute hold.
-function Enable-OnlinePayment([string]$token)
+function Enable-OnlinePayment([string]$token, [int]$orgId = 501, [string]$suffix = "")
 {
-    $account = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $script:merchantKey; isActive = $true; isCardEnabled = $true } $token
+    $account = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = $orgId; orgKey = "$($script:merchantKey)$suffix"; appKey = "ak-$($script:merchantKey)$suffix"; isActive = $true; isCardEnabled = $true } $token
     $settings = Send-PaySettings $token $true $false 30
     return "$($account.Status) $($settings.Status)"
 }
@@ -702,7 +702,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     $r = [ordered]@{}
     $r.offByDefault = (Set-Cart $other $item2 1).Status
     Save-OrderSettings $other $true 24 5 30 | Out-Null
-    $payOn2 = Enable-OnlinePayment $other
+    $payOn2 = Enable-OnlinePayment $other 502 "-2"
     $r.foreignItem = (Set-Cart $other $rosary 1).Status
     $r.ownItem = (Set-Cart $other $item2 2).Status
     $po = Send-Place $other
@@ -741,8 +741,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId, '|', (SELECT UserId 
     Add-Compare 'E18-39' 'The store is online-only: placing an order with payment mode 1 (pay at hand-over) is refused (400); an order placed with no payment mode is Awaiting Payment (12, mode 2, payment status 1, nothing paid) and the member cancels it (200, Cancelled by the member 6/1); saving the payment settings with pay at pickup on is refused (400); the settings and the shop options never offer pay at pickup' 'payAtHandover 400; defaultOrder 201 12|2|1|0.00; cancelUnpaid 200 6/1; payAtPickupSetting 400; settings pickup False shop pickup False shop online True' (Join-Result $r)
     #endregion
     #region E18-37 messages
-    $badMessages = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
-    Add-Case 'E18-37' "Messages: every message the API wrote for a cart, an order, a completion or a setting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($badMessages.Count) $($badMessages -join ' | ')" ($badMessages.Count -eq 0)
+    $badMessages = @($messages | Where-Object { $_ -and ($_ -cnotmatch '^[A-Z0-9]' -or -not $_.EndsWith('.')) } | Select-Object -Unique)
+    Add-Case 'E18-37' "Messages: every message the API wrote for a cart, an order, a completion or a setting ($($messages.Count) seen) starts with a capital letter and ends with a period (the shared texts are sentence case, the Parish texts Title Case)" '0 messages that are not' "$($badMessages.Count) $($badMessages -join ' | ')" ($badMessages.Count -eq 0)
     #endregion
 }
 catch

@@ -92,6 +92,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMailingLabelRepository, MailingLabelRepository>();
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
             services.AddScoped<IStoreCategoryRepository, StoreCategoryRepository>();
+            services.AddScoped<IStoreUnitRepository, StoreUnitRepository>();
             services.AddScoped<IStoreItemRepository, StoreItemRepository>();
             services.AddScoped<IStoreInventoryRepository, StoreInventoryRepository>();
             services.AddScoped<IStoreSaleRepository, StoreSaleRepository>();
@@ -180,6 +181,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMailingLabelService, MailingLabelService>();
             services.AddScoped<ICustomReportService, CustomReportService>();
             services.AddScoped<IStoreCategoryService, StoreCategoryService>();
+            services.AddScoped<IStoreUnitService, StoreUnitService>();
             services.AddScoped<IStoreItemService, StoreItemService>();
             services.AddScoped<IStoreInventoryService, StoreInventoryService>();
             services.AddScoped<IStoreSaleService, StoreSaleService>();

@@ -348,6 +348,9 @@ export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
   return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
 }
 
+/** True when the start of the event (its own date and time) is not after now on the clock of this device: the Copy action then moves the copy forward to a future date (the API decides on its own clock). */
+export const eventHasStarted = (schedule: Pick<EventSchedule, 'startDate' | 'startTime'>): boolean => new Date(toLocalDateTime(schedule.startDate, schedule.startTime)).getTime() <= Date.now()
+
 /** True when the end of the event (its own date and time) is before now on the clock of this device: such an event cannot be reopened, its dates keep it Completed. */
 export const eventHasEnded = (schedule: Pick<EventSchedule, 'endDate' | 'endTime'>): boolean => new Date(toLocalDateTime(schedule.endDate, schedule.endTime)).getTime() < Date.now()
 
