@@ -100,9 +100,11 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
     const currentSelected = fieldValue ?? selected;
     const mergedError = fieldError ?? error;
 
+    // A horizontal group always sits centred in a row of the input height, so it lines up with the text fields beside it (the Donor look, 2026-12-07);
+    // `fieldAligned` gives the same row to a vertical group.
     const groupClasses = cn(
       direction === "horizontal"
-        ? "flex flex-wrap gap-3"
+        ? "flex min-h-10 flex-wrap items-center gap-3"
         : "flex flex-col gap-2",
       fieldAligned && "min-h-10 items-center",
     );

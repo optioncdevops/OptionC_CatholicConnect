@@ -165,7 +165,7 @@ export default function BulkEditFamiliesPage() {
         id="dlgBulkEditFamilies"
         open={pending !== null}
         title="Update Families"
-        message={pending ? `${String(pending.familyIds.length)} Families Will Be Updated.${pending.isActive === '0' ? ' They Will Be Made Inactive.' : ''}` : ''}
+        message={pending ? `Are you sure to update these ${String(pending.familyIds.length)} Families?${pending.isActive === '0' ? ' They will be made inactive.' : ''}` : ''}
         confirmLabel="Update"
         tone={pending?.isActive === '0' ? 'warning' : 'primary'}
         loading={bulkUpdate.isPending}

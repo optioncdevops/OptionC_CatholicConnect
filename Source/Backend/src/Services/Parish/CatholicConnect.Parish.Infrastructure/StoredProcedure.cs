@@ -100,6 +100,12 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ClusterDashboardGet = "Parish.usp_ClusterDashboard_Get";
 
         /// <summary>
+        /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default (script 850).
+        /// Parameters: @ParishId, @PageNumber, @PageSize, @Search, @SortBy ('pastor', 'role', 'dateTo'; otherwise the start date), @SortDescending. Result sets: the page, the total count.
+        /// </summary>
+        public const string ParishProfilePastorHistory = "Parish.usp_ParishProfile_PastorHistory";
+
+        /// <summary>
         /// Mission parish operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 options).
         /// Parameters: @ActionId, @ParishId, @Id, @Code, @Name, @Patron, @StartedOn, @EstablishedOn, the address and contact columns, @History, @Notes, @CreatedBy, @UpdatedBy,
         /// @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
@@ -389,6 +395,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>The readings of the liturgy calendar (ParishAcutis.LiturgyReading) between two dates. Parameters: @FromDate, @ToDate.</summary>
         public const string LiturgyCalendarGet = "Parish.usp_LiturgyCalendar_Get";
+
+        /// <summary>
+        /// The Parish Calendar (script 851) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the entries of a date range, 6 the active
+        /// categories). Parameters: @ActionId, @ParishId, @Id, the item columns, @FromDate, @ToDate, @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string ParishCalendarManage = "Parish.usp_ParishCalendar_Manage";
 
         /// <summary>
         /// The worship settings of the parish (the twelve default times) selected by @ActionId (1 save: insert or update the row of the parish, 2 get).

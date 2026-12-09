@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Save } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Dropdown } from '@app/components/formControls'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard, Spinner } from '@app/components/ui'
+import { Dropdown, FormActions } from '@app/components/formControls'
+import { Grid, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon, SecondaryCard, Spinner } from '@app/components/ui'
 import { USA_TIME_ZONE_OPTIONS, browserTimeZoneId, timeZoneLabel } from '@app/utilities/timeZone'
 import { useDioceseTimeZone, useSaveDioceseTimeZone } from '../../hooks/useGeneralSettings'
 
@@ -41,8 +41,18 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
   //#endregion
 
   //#region Render
+  // The field keeps the width of the two-per-row fields of the page and Save Time Zone is a normal button centred in the card's footer band, as the page's own Save bar.
   return (
-    <PrimaryCard id="cardTimeZone" title="Time Zone" description="The time zone of the diocese. Dates and times in administrative history are shown in it for every user.">
+    <SecondaryCard
+      id="cardTimeZone"
+      title="Time Zone"
+      description="The time zone of the diocese. Dates and times in administrative history are shown in it for every user."
+      footer={canWrite && !zone.isLoading && !zone.error ? (
+        <FormActions variant="inline">
+          <Button startIcon={<Icon as={Save} />} id="btnSaveTimeZone" variant="primary" size="md" loading={save.isPending} disabled={value === undefined || value === saved} onClick={handleSave}>Save Time Zone</Button>
+        </FormActions>
+      ) : undefined}
+    >
       <Stack gap={4}>
         <Show when={zone.isLoading}><Spinner /></Show>
         <Show when={zone.error}><Alert tone="danger" title={pageTitle}>{errorMessage(zone.error)}</Alert></Show>
@@ -52,25 +62,24 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
           </Alert>
         </Show>
         <Show when={!zone.isLoading && !zone.error}>
-          <Dropdown
-            name="ddlDioceseTimeZone"
-            label="Diocese Time Zone"
-            placeholder="Select time zone"
-            options={[...USA_TIME_ZONE_OPTIONS]}
-            value={value}
-            onValueChange={(next) => { setChosen(next) }}
-            searchable={false}
-            clearable={false}
-            required
-            disabled={!canWrite}
-            helperText={saved === undefined ? undefined : `Saved: ${timeZoneLabel(saved)}`}
-          />
-        </Show>
-        <Show when={canWrite && !zone.isLoading && !zone.error}>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveTimeZone" variant="primary" loading={save.isPending} disabled={value === undefined || value === saved} onClick={handleSave}>Save Time Zone</Button>
+          <Grid cols={2}>
+            <Dropdown
+              name="ddlDioceseTimeZone"
+              label="Diocese Time Zone"
+              placeholder="Select time zone"
+              options={[...USA_TIME_ZONE_OPTIONS]}
+              value={value}
+              onValueChange={(next) => { setChosen(next) }}
+              searchable={false}
+              clearable={false}
+              required
+              disabled={!canWrite}
+              helperText={saved === undefined ? undefined : `Saved: ${timeZoneLabel(saved)}`}
+            />
+          </Grid>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

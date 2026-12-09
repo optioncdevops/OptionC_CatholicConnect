@@ -141,7 +141,7 @@ function New-Xlsx([object[][]]$rows)
     return , $stream.ToArray()
 }
 
-$headings = @('Vicariate Id', 'Vicariate Name *', 'Vicar General *', 'Start Date', 'Establishment Date *', 'Mobile Number *', 'Email *', 'Notes')
+$headings = @('Deanery Id', 'Deanery Name *', 'Vicar General *', 'Start Date', 'Establishment Date *', 'Mobile Number *', 'Email *', 'Notes')
 function Get-Count([string]$where) { return [int](Invoke-Sql "SELECT COUNT(*) FROM dbo.Vicariate WHERE DioceseId = $dioceseId AND IsDeleted = 0 AND $where") }
 #endregion
 
@@ -179,7 +179,7 @@ try
     $archive = New-Object System.IO.Compression.ZipArchive($zipStream, [System.IO.Compression.ZipArchiveMode]::Read)
     $workbookXml = (New-Object System.IO.StreamReader(($archive.GetEntry('xl/workbook.xml')).Open())).ReadToEnd()
     $archive.Dispose()
-    Add-Case 'IM-3' 'The template is an xlsx with the three worksheets' '200 xlsx, nosniff, sheets Vicariate / Vicar General List / Instructions' "$($template.StatusCode) $($template.Headers['Content-Type']) nosniff=$($template.Headers['X-Content-Type-Options'])" ($template.StatusCode -eq 200 -and $template.Headers['Content-Type'] -like '*spreadsheetml.sheet*' -and $template.Headers['X-Content-Type-Options'] -eq 'nosniff' -and $workbookXml -like '*Vicariate*' -and $workbookXml -like '*Vicar General List*' -and $workbookXml -like '*Instructions*')
+    Add-Case 'IM-3' 'The template is an xlsx with the three worksheets' '200 xlsx, nosniff, sheets Deanery / Vicar General List / Instructions' "$($template.StatusCode) $($template.Headers['Content-Type']) nosniff=$($template.Headers['X-Content-Type-Options'])" ($template.StatusCode -eq 200 -and $template.Headers['Content-Type'] -like '*spreadsheetml.sheet*' -and $template.Headers['X-Content-Type-Options'] -eq 'nosniff' -and $workbookXml -like '*Deanery*' -and $workbookXml -like '*Vicar General List*' -and $workbookXml -like '*Instructions*')
     #endregion
 
     #region Problems with the file itself
@@ -189,7 +189,7 @@ try
     Add-Case 'IM-5' 'Text named .xlsx' '422 File Must Be An Excel Workbook (.xlsx).' "$($fake.Status) $($fake.Message)" ($fake.Status -eq 422 -and $fake.Message -eq 'File Must Be An Excel Workbook (.xlsx).')
     $wrongHeading = New-Xlsx @(, @('Id', 'Name', 'Vicar', 'Start', 'Est', 'Mobile', 'Email', 'Notes'))
     $heading = Invoke-Upload 'ValidateVicariateImport' 'vicariates.xlsx' $wrongHeading $token
-    Add-Case 'IM-6' 'Wrong headings' '422 Heading Of Column A Must Be Vicariate Id.' "$($heading.Status) $($heading.Message)" ($heading.Status -eq 422 -and $heading.Message -eq 'Heading Of Column A Must Be Vicariate Id.')
+    Add-Case 'IM-6' 'Wrong headings' '422 Heading Of Column A Must Be Deanery Id.' "$($heading.Status) $($heading.Message)" ($heading.Status -eq 422 -and $heading.Message -eq 'Heading Of Column A Must Be Deanery Id.')
     $onlyHeadings = New-Xlsx @(, $headings)
     $none = Invoke-Upload 'ValidateVicariateImport' 'vicariates.xlsx' $onlyHeadings $token
     Add-Case 'IM-7' 'Headings only' '422 The File Has No Data Rows.' "$($none.Status) $($none.Message)" ($none.Status -eq 422 -and $none.Message -eq 'The File Has No Data Rows.')
@@ -205,7 +205,7 @@ try
     $invalid = Invoke-Upload 'ValidateVicariateImport' 'vicariates.xlsx' $badRows $token
     $messages = @($invalid.Data.errors | ForEach-Object { "$($_.rowNumber)|$($_.column)|$($_.message)" })
     Add-Case 'IM-10' 'Validate rows with errors: answered 200 with the counts' '200 Data Validated With Errors., 5 rows, 5 error rows' "$($invalid.Status) $($invalid.Message) total=$($invalid.Data.totalRows) errorRows=$($invalid.Data.errorRows)" ($invalid.Status -eq 200 -and $invalid.Message -eq 'Data Validated With Errors.' -and $invalid.Data.totalRows -eq 5 -and $invalid.Data.errorRows -eq 5)
-    Add-Case 'IM-11' 'Each error names its row, column and message' 'name required, phone format, unknown vicar, repeated email, future date' ($messages -join ' ; ') (($messages -contains '2|Vicariate Name|Name Is Required.') -and ($messages -contains '3|Mobile Number|Mobile Number Must Be In The Format (999) 999-9999.') -and ($messages -contains '4|Vicar General|Vicar General Must Be A Pastor Of The Vicar General List Worksheet.') -and ($messages -contains '5|Email|Email Is Already Used In Row 4 Of This File.') -and ($messages -contains '6|Establishment Date|Establishment Date Cannot Be In The Future.'))
+    Add-Case 'IM-11' 'Each error names its row, column and message' 'name required, phone format, unknown vicar, repeated email, future date' ($messages -join ' ; ') (($messages -contains '2|Deanery Name|Name Is Required.') -and ($messages -contains '3|Mobile Number|Mobile Number Must Be In The Format (999) 999-9999.') -and ($messages -contains '4|Vicar General|Vicar General Must Be A Pastor Of The Vicar General List Worksheet.') -and ($messages -contains '5|Email|Email Is Already Used In Row 4 Of This File.') -and ($messages -contains '6|Establishment Date|Establishment Date Cannot Be In The Future.'))
 
     $refused = Invoke-Upload 'CommitVicariateImport' 'vicariates.xlsx' $badRows $token
     Add-Case 'IM-12' 'Commit of a file with errors' '422 The File Has Errors. Nothing Was Imported., nothing saved' "$($refused.Status) $($refused.Message) rows=$(Get-Count "Name LIKE N'E2E Import%'")" ($refused.Status -eq 422 -and $refused.Message -eq 'The File Has Errors. Nothing Was Imported.' -and (Get-Count "Name LIKE N'E2E Import%'") -eq 0)
@@ -220,7 +220,7 @@ try
 
     $again = Invoke-Upload 'ValidateVicariateImport' 'vicariates.xlsx' $good $token
     $againMessages = @($again.Data.errors | ForEach-Object { "$($_.rowNumber)|$($_.column)|$($_.message)" })
-    Add-Case 'IM-15' 'The same file again: id, name and e-mail already exist' 'both rows refused with the three messages' ($againMessages -join ' ; ') (($again.Data.errorRows -eq 2) -and ($againMessages -contains '2|Vicariate Id|A Vicariate With This Id Already Exists.') -and ($againMessages -contains '2|Vicariate Name|A Vicariate With This Name Already Exists.') -and ($againMessages -contains '3|Email|A Vicariate With This Email Already Exists.'))
+    Add-Case 'IM-15' 'The same file again: id, name and e-mail already exist' 'both rows refused with the three messages' ($againMessages -join ' ; ') (($again.Data.errorRows -eq 2) -and ($againMessages -contains '2|Deanery Id|A Deanery With This Id Already Exists.') -and ($againMessages -contains '2|Deanery Name|A Deanery With This Name Already Exists.') -and ($againMessages -contains '3|Email|A Deanery With This Email Already Exists.'))
     $againCommit = Invoke-Upload 'CommitVicariateImport' 'vicariates.xlsx' $good $token
     Add-Case 'IM-16' 'Commit of the same file again' '422 and still 2 vicariates' "$($againCommit.Status) rows=$(Get-Count "Name LIKE N'E2E Import%'")" ($againCommit.Status -eq 422 -and (Get-Count "Name LIKE N'E2E Import%'") -eq 2)
     #endregion

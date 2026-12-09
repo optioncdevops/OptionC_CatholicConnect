@@ -69,6 +69,66 @@ export function isCompleteDmyInput(value: string): boolean {
   return formatDateInputMask(value).length === DATE_DISPLAY_FORMAT.length;
 }
 
+/** Clamp month/day segments of a US MM/dd/yyyy mask while typing: a first month digit above 1 or a first day digit above 3 gets a leading 0. */
+export function sanitizeMdyMaskDigits(digits: string): string {
+  let next = digits.slice(0, 8);
+  if (!next) {return "";}
+
+  if (Number(next[0]) > 1) {
+    next = `0${next}`.slice(0, 8);
+  }
+
+  if (next.length >= 2) {
+    const month = Number(next.slice(0, 2));
+    if (month === 0) {
+      next = next.slice(0, 1);
+    } else if (month > 12) {
+      next = `12${next.slice(2)}`;
+    }
+  }
+
+  if (next.length >= 3 && Number(next[2]) > 3) {
+    next = `${next.slice(0, 2)}0${next.slice(2)}`.slice(0, 8);
+  }
+
+  if (next.length >= 4) {
+    const day = Number(next.slice(2, 4));
+    if (day === 0) {
+      next = next.slice(0, 3);
+    } else if (day > 31) {
+      next = `${next.slice(0, 2)}31${next.slice(4)}`;
+    }
+  }
+
+  return next;
+}
+
+/**
+ * Apply the US MM/dd/yyyy input mask from typed digits or slash-separated input (2026-12-04).
+ * @example formatMdyInputMask("12252026") => "12/25/2026"
+ * @example formatMdyInputMask("5") => "05"
+ */
+export function formatMdyInputMask(value: string): string {
+  const digits = sanitizeMdyMaskDigits(extractDateDigits(value));
+  if (digits.length <= 2) {return digits;}
+  if (digits.length <= 4) {return `${digits.slice(0, 2)}/${digits.slice(2)}`;}
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+/** True for the US MM/dd/yyyy display format (month, day, year with "/"). */
+export function isMdySlashDisplayFormat(
+  order: DatePart[],
+  separator: string,
+): boolean {
+  return (
+    order.length === 3 &&
+    order[0] === "Month" &&
+    order[1] === "Date" &&
+    order[2] === "Year" &&
+    separator === "/"
+  );
+}
+
 export function isDmySlashDisplayFormat(
   order: DatePart[],
   separator: string,
@@ -92,10 +152,18 @@ export function parseManualDateInput(
   if (!trimmed) {return { ok: false, reason: "empty" };}
 
   const usesDmyMask = isDmySlashDisplayFormat(order, separator);
-  const normalizedInput = usesDmyMask ? formatDateInputMask(trimmed) : trimmed;
+  const usesMdyMask = isMdySlashDisplayFormat(order, separator);
+  const normalizedInput = usesDmyMask
+    ? formatDateInputMask(trimmed)
+    : usesMdyMask
+      ? formatMdyInputMask(trimmed)
+      : trimmed;
 
   if (!normalizedInput) {return { ok: false, reason: "empty" };}
   if (usesDmyMask && !isCompleteDmyInput(normalizedInput)) {
+    return { ok: false, reason: "invalid" };
+  }
+  if (usesMdyMask && normalizedInput.length !== 10) {
     return { ok: false, reason: "invalid" };
   }
 

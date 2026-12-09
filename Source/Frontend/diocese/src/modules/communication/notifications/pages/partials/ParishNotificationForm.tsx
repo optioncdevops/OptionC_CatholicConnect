@@ -98,7 +98,7 @@ export function ParishNotificationForm({ canWrite }: ParishNotificationFormProps
           <FormRadioGroup id="rdoParishNotificationScope" control={control} name="scope" legend="Send To" required inline options={[...PARISH_NOTIFICATION_SCOPE_OPTIONS]} />
           <FormCheckboxGroup id="chkParishNotificationUsers" control={control} name="audienceIds" legend="Parish Users" inline options={[...PARISH_NOTIFICATION_USER_GROUPS]} />
           <Show when={isParishNotificationScope(scope, PARISH_NOTIFICATION_SCOPES.vicariate)}>
-            <FormSelect id="ddlParishNotificationVicariate" control={control} name="vicariateId" label="Vicariate" required placeholder="Select vicariate" options={vicariateOptions} />
+            <FormSelect id="ddlParishNotificationVicariate" control={control} name="vicariateId" label="Deanery" required placeholder="Select deanery" options={vicariateOptions} />
           </Show>
           <Show when={isParishNotificationScope(scope, PARISH_NOTIFICATION_SCOPES.chosenParishes)}>
             <FormSpan>

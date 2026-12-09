@@ -1,4 +1,4 @@
-import { Church, History, MapPin, NotebookPen, Pencil, UserRound } from '@app/components/icons/fontAwesome'
+import { CalendarClock, Church, History, MapPin, NotebookPen, Pencil, UserRound } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
@@ -10,12 +10,13 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { useParishLogo, useParishProfile } from '../hooks/useParishProfile'
 import { clergyRoleTone, parishAddressLine } from '../utils/parishProfileUtils'
 import { ParishClusterSection } from './partials/ParishClusterSection'
+import { PastorHistoryTable } from './partials/PastorHistoryTable'
 
 const PAGE_TITLE = 'Parish'
 
 /**
  * Parish (legacy `parish-details` and `parish-profile`, one page): the parish of the signed-in user with its logo, the names of the diocese, vicariate and
- * parish priest, the contact details, the parish priest and clergy (pastors, associate and assistant pastors), the cluster (read only, kept by the Diocese portal) and the history. A Read/Write role gets the Edit button (`/edit-parish`).
+ * parish priest, the contact details, the parish priest and clergy (pastors, associate and assistant pastors), the cluster (read only, kept by the Diocese portal), the history and, at the bottom, the Pastor History grid (`GetPastorHistory`). A Read/Write role gets the Edit button (`/edit-parish`).
  * Laid out like the Parish 360 View and the form pages: one `SectionPanel` (title band on top, light surface) of hairline `Section`s with a soft icon tile,
  * a bold title and one description line; the identity shows the Id and the diocese and vicariate as pills.
  */
@@ -67,7 +68,7 @@ export default function ParishPage() {
               <Grid cols={3}>
                 <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
                 <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
-                <Fact id="txtParishVicariate" label="Vicariate" value={parish.vicariateName} />
+                <Fact id="txtParishVicariate" label="Deanery" value={parish.vicariateName} />
                 <Fact id="txtParishPastor" label="Parish Priest" value={parish.pastorName} />
                 <Fact id="txtParishStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
                 <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
@@ -120,6 +121,10 @@ export default function ParishPage() {
             </Section>
           </SectionRow>
         </Show>
+
+        <Section id="secParishPastorHistory" title="Pastor History" description="The priests who have served the parish, newest first" icon={<Icon as={CalendarClock} size="lg" />}>
+          <PastorHistoryTable />
+        </Section>
       </SectionPanel>
     </Stack>
   )

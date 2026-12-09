@@ -95,17 +95,4 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Activity
         /// <summary>Gets or sets the parent of the controller's kind (ignored for the church list).</summary>
         public int? ParentId { get; set; }
     }
-
-    /// <summary>
-    /// Query of the calendar: the first and the last day (at most ActivityLimits.CalendarMaxDays days). Bound from the query string of
-    /// ActivityController.GetActivityCalendar.
-    /// </summary>
-    public class ActivityCalendarQueryDTO
-    {
-        /// <summary>Gets or sets the first day (required).</summary>
-        public DateTime? FromDate { get; set; }
-
-        /// <summary>Gets or sets the last day (required, not before the first).</summary>
-        public DateTime? ToDate { get; set; }
-    }
 }

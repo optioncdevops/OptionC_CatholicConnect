@@ -1,4 +1,4 @@
-# End-to-end checks of Parish phase 7 step C (the activities of the church, the councils, the base communities and the programs, and the calendar; decisions
+# End-to-end checks of Parish phase 7 step C (the activities of the church, the councils, the base communities and the programs; decisions
 # P43 and P44) against a running Parish API and the development database.
 # Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-phase7-activities.ps1 [-BaseUrl http://localhost:5084]
@@ -187,23 +187,12 @@ SELECT CONCAT(@Bec, '|', @Anna, '|', @Council, '|', @OtherCouncil, '|', @AnnaRow
     Add-Case 'E7C-06' 'The council made inactive: update and delete its activity; read it' '409 This Group Is Inactive, So Its Activities Cannot Be Changed.; 409; 200 parent inactive' "$($i1.Status) $($i1.Message); $($i2.Status); $($i3.Status) parent $(if ($i3.Data.parentIsActive) { 'active' } else { 'inactive' })" ($i1.Status -eq 409 -and $i1.Message -eq 'This Group Is Inactive, So Its Activities Cannot Be Changed.' -and $i2.Status -eq 409 -and $i3.Status -eq 200 -and -not $i3.Data.parentIsActive)
     #endregion
 
-    #region E7C-07 calendar
-    $k1 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivityCalendar' $null $tokens.admin '?fromDate=2024-08-01&toDate=2024-09-30'
-    $k2 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivityCalendar' $null $tokens.admin '?fromDate=2024-09-15&toDate=2024-10-31'
-    $k3 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivityCalendar' $null $tokens.admin '?fromDate=2024-08-01&toDate=2024-12-31'
-    $k4 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivityCalendar' $null $tokens.reader '?fromDate=2024-08-01&toDate=2024-09-30'
-    $k5 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivityCalendar' $null $tokens.admin2 '?fromDate=2024-08-01&toDate=2024-09-30'
-    $kinds1 = (@($k1.Data) | ForEach-Object { $_.parentKind } | Sort-Object) -join ','
-    $kinds2 = (@($k2.Data) | ForEach-Object { $_.parentKind } | Sort-Object) -join ','
-    Add-Case 'E7C-07' 'Calendar: August-September (church, council); mid September-October (base community, program); five months; the reader (no Activities right); parish two' '0,2; 5,6; 400 Choose A Date Range Of At Most 62 Days.; 403; 0 rows' "$kinds1; $kinds2; $($k3.Status) $(@($k3.Body.errors.PSObject.Properties.Value) | Select-Object -First 1); $($k4.Status); $(@($k5.Data).Count) rows" ($kinds1 -eq '0,2' -and $kinds2 -eq '5,6' -and $k3.Status -eq 400 -and $k3.Raw -like '*Choose A Date Range Of At Most 62 Days.*' -and $k4.Status -eq 403 -and @($k5.Data).Count -eq 0)
-    #endregion
-
-    #region E7C-08 delete
+    #region E7C-07 delete
     $d1 = Invoke-Api $BaseUrl 'DELETE' 'Activity' 'DeleteActivity' $null $tokens.admin2 "?id=$church"
     $d2 = Invoke-Api $BaseUrl 'DELETE' 'CouncilActivity' 'DeleteActivity' $null $tokens.admin "?id=$church"
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'Activity' 'DeleteActivity' $null $tokens.admin "?id=$church"
     $d4 = Invoke-Api $BaseUrl 'GET' 'Activity' 'GetActivity' $null $tokens.admin "?id=$church"
-    Add-Case 'E7C-08' 'DeleteActivity: the church activity by parish two; through the council controller; by the admin; GetActivity after' '404; 404; 200 Deleted successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted successfully.' -and $d4.Status -eq 404)
+    Add-Case 'E7C-07' 'DeleteActivity: the church activity by parish two; through the council controller; by the admin; GetActivity after' '404; 404; 200 Deleted successfully.; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status)" ($d1.Status -eq 404 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted successfully.' -and $d4.Status -eq 404)
     #endregion
 }
 finally

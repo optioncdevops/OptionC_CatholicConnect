@@ -36,7 +36,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public const string ParishSheetName = "Parish";
 
         /// <summary>The name of the worksheet that lists the vicariates of the diocese.</summary>
-        public const string VicariatesSheetName = "Vicariate List";
+        public const string VicariatesSheetName = "Deanery List";
 
         /// <summary>The name of the worksheet that lists the pastors who have no parish yet.</summary>
         public const string PastorsSheetName = "Pastor List";
@@ -65,7 +65,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>Gets the headings of the Parish worksheet in column order; a star marks a required column.</summary>
         public static readonly IReadOnlyList<string> Headings =
         [
-            "Parish Id", "Parish Name *", "Patron *", "Vicariate Name", "Establishment Date *", "Pastor", "Address Line 1 *", "Address Line 2", "City *", "State *", "Country *", "Zip Code *",
+            "Parish Id", "Parish Name *", "Patron *", "Deanery Name", "Establishment Date *", "Pastor", "Address Line 1 *", "Address Line 2", "City *", "State *", "Country *", "Zip Code *",
             "Mobile Number *", "Email *", "Administrator First Name *", "Administrator Last Name *", "Administrator Email *", "Administrator Password *"
         ];
 

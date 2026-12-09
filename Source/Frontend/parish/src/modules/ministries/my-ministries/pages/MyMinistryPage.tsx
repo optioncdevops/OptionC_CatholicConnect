@@ -27,7 +27,7 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
   //#endregion
 
   //#region Render
-  const pageTitle = ministry.data?.name ?? 'Group Details'
+  const pageTitle = ministry.data?.name ?? 'Ministry Details'
   if (ministry.isLoading) return <PageSpinner />
   if (ministry.error || !ministry.data) return <Alert tone="danger" title={pageTitle}>{errorMessage(ministry.error)}</Alert>
 
@@ -56,10 +56,10 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
             <Fact id="txtGroupDescription" label="Description" value={data.description} />
           </Grid>
         </SecondaryCard>
-        <SecondaryCard title="Group Members">
+        <SecondaryCard title="Ministry Members">
           <MyMinistryMembersTable members={data.members} />
         </SecondaryCard>
-        <SecondaryCard title="Group Activities">
+        <SecondaryCard title="Ministry Activities">
           <MyMinistryActivitiesTable ministryId={ministryId} pageTitle={pageTitle} />
         </SecondaryCard>
         <SecondaryCard title="Minutes Of Meeting">

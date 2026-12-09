@@ -6,8 +6,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormSelect, FormTextField } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
+import { FilterAction, FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -74,15 +74,19 @@ export default function ParishMemberReportPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formParishMemberReport" onSubmit={(e) => { void handleSubmit(apply, onInvalid)(e) }}>
         <FilterBar>
-          <FormTextField control={control} id="dtpRegisteredFrom" name="fromDate" label="Registered From" type="date" autoFocus placeholder="Select registered from" />
-          <FormTextField control={control} id="dtpRegisteredTo" name="toDate" label="Registered To" type="date" placeholder="Select registered to" />
-          <FormTextField control={control} id="dtpBirthFrom" name="birthFromDate" label="Date Of Birth From" type="date" placeholder="Select date of birth from" />
-          <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
-          <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
-          <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
-          <FilterAction>
-            <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
-          </FilterAction>
+          <FormSpan>
+            <Grid cols={4} align="end">
+              <FormTextField control={control} id="dtpRegisteredFrom" name="fromDate" label="Registered From" type="date" autoFocus placeholder="Select registered from" />
+              <FormTextField control={control} id="dtpRegisteredTo" name="toDate" label="Registered To" type="date" placeholder="Select registered to" />
+              <FormTextField control={control} id="dtpBirthFrom" name="birthFromDate" label="Date Of Birth From" type="date" placeholder="Select date of birth from" />
+              <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
+              <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
+              <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
+              <FilterAction flush>
+                <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
+              </FilterAction>
+            </Grid>
+          </FormSpan>
         </FilterBar>
       </Form>
       <Show when={error}>

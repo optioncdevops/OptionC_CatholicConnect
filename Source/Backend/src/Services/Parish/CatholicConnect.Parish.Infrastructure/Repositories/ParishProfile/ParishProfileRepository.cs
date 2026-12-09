@@ -131,6 +131,39 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
             return detail;
         }
 
+        /// <summary>
+        /// Reads one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: IParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Passes UserContextData.ParishId and the paging values as they arrive; the procedure pages, searches and sorts (whitelist) in SQL.
+        /// Repository Interaction: Runs StoredProcedure.ParishProfilePastorHistory through IDapperHandler.QueryMultipleAsync (the page, then the total count).
+        /// Response Details: A PagedResult of PastorHistoryResult.
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<PastorHistoryResult>> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ParishProfilePastorHistory, parameters, async grid => new PagedResult<PastorHistoryResult>
+            {
+                Items = [.. await grid.ReadAsync<PastorHistoryResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region PUT Methods

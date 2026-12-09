@@ -163,7 +163,8 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
         id="dlgArchiveStoreItems"
         open={toArchive !== null}
         title="Archive Items"
-        message={toArchive ? `${toArchive.label} Will Be Archived And Hidden From The Members. You Can Restore Them Later.` : ''}
+        message="Are you sure to archive this Item? It is hidden from the members. You can restore it later."
+        recordName={toArchive?.label}
         confirmLabel="Archive"
         tone="warning"
         loading={statusPending}
@@ -174,7 +175,8 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
         id="dlgDeleteStoreItem"
         open={toDelete !== null}
         title="Delete Item"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Item? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

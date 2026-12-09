@@ -1,3 +1,5 @@
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+
 /**
  * The parish of the signed-in user (`ParishProfile/GetParishProfile`, `parish`): the details with the names of the diocese, vicariate, parish priest (`pastorId`, `pastorName`),
  * state and country, whether a logo is stored (fetched through `GetParishLogo`). The code never changes.
@@ -171,4 +173,17 @@ export interface ParishClusterDetail {
   cluster: ParishCluster | null
   parishes: ParishClusterParish[]
   clergy: ParishClusterClergy[]
+}
+
+/** The query of the Pastor History grid (`ParishProfile/GetPastorHistory`); the sort keys the API whitelists are `pastor`, `role`, `dateFrom` and `dateTo`. */
+export type PastorHistoryQuery = PageQuery
+
+/** One posting of a priest to the parish (`PastorHistoryResult`): the priest, the role of the posting and its dates; `dateTo` is null while the priest still serves. */
+export interface PastorHistoryRow {
+  id: number
+  userId: number
+  name: string
+  roleName: string
+  dateFrom: string
+  dateTo: string | null
 }

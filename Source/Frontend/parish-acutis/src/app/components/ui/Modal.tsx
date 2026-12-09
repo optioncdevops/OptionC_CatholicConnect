@@ -17,7 +17,7 @@ export interface ModalProps {
   /** An icon on a soft tile before the title (what the dialog is about). */
   icon?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
-  /** Buttons at the bottom, centred on the footer band: Cancel first, then the actions in the order the page writes them (`inActionOrder`, owner order 2026-12-07). */
+  /** Buttons at the bottom, centred on the footer band: Save (or the other actions) first in the order the page writes them, Cancel last (`inActionOrder`, owner order 2026-12-08). */
   footer?: ReactNode
   /** Where the panel sits: a centred dialog or a side drawer. */
   placement?: 'center' | 'right'

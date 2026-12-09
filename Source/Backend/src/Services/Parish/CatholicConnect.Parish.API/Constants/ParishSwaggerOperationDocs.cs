@@ -306,19 +306,19 @@ namespace CatholicConnect.Parish.API.Constants
         public static class ChurchProfile
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The diocese and the vicariate of the signed-in user's parish, read only.";
+            public const string ControllerDescription = "The diocese and the deanery of the signed-in user's parish, read only.";
 
             /// <summary>Summary of GetDiocese.</summary>
             public const string GetDioceseSummary = "Get the diocese";
 
             /// <summary>Description of GetDiocese.</summary>
-            public const string GetDioceseDescription = "Returns the diocese of the parish with its bishop and the number of parishes, mission parishes and vicariates.";
+            public const string GetDioceseDescription = "Returns the diocese of the parish with its bishop and the number of parishes, mission parishes and deaneries.";
 
             /// <summary>Summary of GetVicariate.</summary>
-            public const string GetVicariateSummary = "Get the vicariate";
+            public const string GetVicariateSummary = "Get the deanery";
 
             /// <summary>Description of GetVicariate.</summary>
-            public const string GetVicariateDescription = "Returns the vicariate of the parish with its vicar and counts; 404 when the parish has no vicariate.";
+            public const string GetVicariateDescription = "Returns the deanery of the parish with its vicar and counts; 404 when the parish has no deanery.";
         }
 
         /// <summary>
@@ -333,13 +333,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetProfileSummary = "Get the parish profile";
 
             /// <summary>Description of GetProfile.</summary>
-            public const string GetProfileDescription = "Returns the parish with the names of its diocese, vicariate, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
+            public const string GetProfileDescription = "Returns the parish with the names of its diocese, deanery, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
 
             /// <summary>Summary of GetOptions.</summary>
             public const string GetOptionsSummary = "Get the profile form lists";
 
             /// <summary>Description of GetOptions.</summary>
-            public const string GetOptionsDescription = "Returns the vicariates of the diocese, the pastor candidates (for the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states for the edit form.";
+            public const string GetOptionsDescription = "Returns the deaneries of the diocese, the pastor candidates (for the Parish Priest and the Pastors selects), the clergy candidates, the countries and the states for the edit form.";
 
             /// <summary>Summary of GetLogo.</summary>
             public const string GetLogoSummary = "Get the parish logo";
@@ -359,11 +359,17 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetParishCluster.</summary>
             public const string GetParishClusterDescription = "Returns the cluster the parish belongs to (kept by the Diocese portal) with its main parish, its parishes and the clergy serving it; the cluster is null when the parish is in no cluster.";
 
+            /// <summary>Summary of GetPastorHistory.</summary>
+            public const string GetPastorHistorySummary = "Get the pastor history";
+
+            /// <summary>Description of GetPastorHistory.</summary>
+            public const string GetPastorHistoryDescription = "Returns one page of the priests posted to the parish with their role and the dates from and to (no end date while still serving), newest first by default; sort keys pastor, role, dateFrom, dateTo.";
+
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Save the parish profile";
 
             /// <summary>Description of UpdateParish.</summary>
-            public const string UpdateParishDescription = "Saves the details, vicariate, parish priest, pastors and other clergy of the parish in one transaction (a person in one list only, the parish priest in none), with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
+            public const string UpdateParishDescription = "Saves the details, deanery, parish priest, pastors and other clergy of the parish in one transaction (a person in one list only, the parish priest in none), with a new logo (PNG or JPEG, at most 1 MB) or the current one removed; the code and the diocese never change.";
         }
 
         /// <summary>
@@ -1926,7 +1932,7 @@ namespace CatholicConnect.Parish.API.Constants
         public static class Activity
         {
             /// <summary>Text shown under ActivityController on the Swagger and Scalar pages.</summary>
-            public const string ChurchDescription = "The church activities of the parish and the calendar of every activity (menu Activities).";
+            public const string ChurchDescription = "The church activities of the parish (menu Activities).";
 
             /// <summary>Text shown under CouncilActivityController on the Swagger and Scalar pages.</summary>
             public const string CouncilDescription = "The activities of the councils (the Council page's right).";
@@ -1960,12 +1966,6 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetActivityOptions.</summary>
             public const string GetActivityOptionsDescription = "Returns the parent (name, establishment date, status) and the Headed By choices: ministries for the church and programs, active members for a ministry, members of its families for a base community.";
-
-            /// <summary>Summary of GetActivityCalendar.</summary>
-            public const string GetActivityCalendarSummary = "Get the activity calendar";
-
-            /// <summary>Description of GetActivityCalendar.</summary>
-            public const string GetActivityCalendarDescription = "Returns the activities of every kind of the parish starting in a range of at most 62 days, with the parent kind and name.";
 
             /// <summary>Summary of SaveActivity.</summary>
             public const string SaveActivitySummary = "Add an activity";
@@ -2410,13 +2410,58 @@ namespace CatholicConnect.Parish.API.Constants
         public static class LiturgyCalendar
         {
             /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The liturgy readings of the Acutis portal, read only (menu Liturgy Calendar).";
+            public const string ControllerDescription = "The liturgy readings of the Acutis portal, read only; the Parish Calendar opens the readings of one day here (menu Parish Calendar).";
 
             /// <summary>Summary of GetLiturgyCalendar.</summary>
             public const string GetLiturgyCalendarSummary = "Get the liturgy calendar";
 
             /// <summary>Description of GetLiturgyCalendar.</summary>
             public const string GetLiturgyCalendarDescription = "Returns the readings (date, title, first reading, psalm, second reading, alleluia, gospel, day of special, notes) of a range of at most 62 days.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishCalendarController.
+        /// </summary>
+        public static class ParishCalendar
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Parish Calendar (menu Parish Calendar): everything the parish has on a date, by category, and the calendar items added from the calendar.";
+
+            /// <summary>Summary of GetParishCalendar.</summary>
+            public const string GetParishCalendarSummary = "Get the parish calendar";
+
+            /// <summary>Description of GetParishCalendar.</summary>
+            public const string GetParishCalendarDescription = "Returns the entries of a range of at most 62 days: calendar items (one row per day of a recurring item), activities, meetings, worship services, rehearsals, mass times and readings, each with its category.";
+
+            /// <summary>Summary of GetParishCalendarOptions.</summary>
+            public const string GetParishCalendarOptionsSummary = "Get the calendar categories";
+
+            /// <summary>Description of GetParishCalendarOptions.</summary>
+            public const string GetParishCalendarOptionsDescription = "Returns the active categories of the Parish Calendar with their colour tones, in display order, and whether each is filled from the Activities page only.";
+
+            /// <summary>Summary of GetCalendarItem.</summary>
+            public const string GetCalendarItemSummary = "Get a calendar item";
+
+            /// <summary>Description of GetCalendarItem.</summary>
+            public const string GetCalendarItemDescription = "Returns one calendar item of the signed-in parish with all its details.";
+
+            /// <summary>Summary of SaveCalendarItem.</summary>
+            public const string SaveCalendarItemSummary = "Add a calendar item";
+
+            /// <summary>Description of SaveCalendarItem.</summary>
+            public const string SaveCalendarItemDescription = "Adds an item (category, title, times, recurrence, location, coordinator, audience, reminder, status); refused when another item uses the location at the same time, and for an activity category (activities are added on the Activities page).";
+
+            /// <summary>Summary of UpdateCalendarItem.</summary>
+            public const string UpdateCalendarItemSummary = "Update a calendar item";
+
+            /// <summary>Description of UpdateCalendarItem.</summary>
+            public const string UpdateCalendarItemDescription = "Updates a calendar item of the signed-in parish; refused when another item uses the location at the same time, and for an activity category.";
+
+            /// <summary>Summary of DeleteCalendarItem.</summary>
+            public const string DeleteCalendarItemSummary = "Delete a calendar item";
+
+            /// <summary>Description of DeleteCalendarItem.</summary>
+            public const string DeleteCalendarItemDescription = "Deletes (soft delete) a calendar item of the signed-in parish.";
         }
 
         /// <summary>

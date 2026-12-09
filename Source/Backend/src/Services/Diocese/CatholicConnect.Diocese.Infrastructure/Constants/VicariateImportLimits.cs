@@ -28,10 +28,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
         /// <summary>The file name the template is downloaded as.</summary>
-        public const string TemplateFileName = "VicariateTemplate.xlsx";
+        public const string TemplateFileName = "DeaneryTemplate.xlsx";
 
         /// <summary>The name of the worksheet that holds the vicariates.</summary>
-        public const string VicariateSheetName = "Vicariate";
+        public const string VicariateSheetName = "Deanery";
 
         /// <summary>The name of the worksheet that lists the vicars the diocese may choose from.</summary>
         public const string VicarsSheetName = "Vicar General List";
@@ -52,7 +52,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public const byte ZipSecondByte = 0x4B;
 
         /// <summary>Gets the headings of the Vicariate worksheet in column order; a star marks a required column.</summary>
-        public static readonly IReadOnlyList<string> Headings = ["Vicariate Id", "Vicariate Name *", "Vicar General *", "Start Date", "Establishment Date *", "Mobile Number *", "Email *", "Notes"];
+        public static readonly IReadOnlyList<string> Headings = ["Deanery Id", "Deanery Name *", "Vicar General *", "Start Date", "Establishment Date *", "Mobile Number *", "Email *", "Notes"];
 
         /// <summary>Gets the widths of the columns of the Vicariate worksheet.</summary>
         public static readonly IReadOnlyList<double> ColumnWidths = [16, 36, 36, 16, 20, 20, 32, 40];

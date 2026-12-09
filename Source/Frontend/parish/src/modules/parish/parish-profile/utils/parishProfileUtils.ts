@@ -1,8 +1,9 @@
+import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { ParishClergyMember, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput } from '../types/ParishProfile.types'
+import type { ParishClergyMember, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput, PastorHistoryQuery } from '../types/ParishProfile.types'
 
 /** The role ids of the clergy as `dbo.Role` seeds them: 6 Pastor, 11 Associate Pastor, 12 Assistant Pastor (the parish priest is a role-6 person flagged `isParishPriest`). */
 export const PASTOR_ROLE_ID = 6
@@ -87,4 +88,16 @@ export const toUpdateInput = (v: ParishProfileFormValues): ParishProfileUpdateIn
   assistantPastorIds: toIds(v.assistantPastorIds),
   logo: v.logo[0],
   removeLogo: v.removeLogo && v.logo.length === 0,
+})
+
+/** The starting state of the Pastor History grid: the newest posting first. */
+export const INITIAL_PASTOR_HISTORY_STATE: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'dateFrom', desc: true }] }
+
+/** The table state as the API's query (`GetPastorHistory`): the column id is the sort key. */
+export const toPastorHistoryQuery = (state: TableState): PastorHistoryQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
 })

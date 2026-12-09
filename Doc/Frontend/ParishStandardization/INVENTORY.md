@@ -2,13 +2,13 @@
 
 Generated from the source of `Source/Frontend/parish/src/modules` on 2026-11-24. Signals (cards, sections, grid, dialogs, tabs) are read from each page file; "gap" is what the code shows against the Diocese pattern, not a visual verdict. Routes are the page files of each module (every module registers its list, add/edit and view routes through its `routes/index.tsx`).
 
-Totals: 136 route-level pages in 57 modules, 92 partials (dialogs, drawers, tables and sections used by those pages).
+Totals: 136 route-level pages in 57 modules, 92 partials (dialogs, drawers, tables and sections used by those pages). 2026-12-07: the module `liturgy-calendar` was replaced by `parish-calendar` (two pages, one partial; rows edited by hand, not regenerated): with it 137 pages, and 39 Add / edit forms below. 2026-12-08: the Activities page lost its Calendar tab and the partial `ActivityCalendar` (owner request; every activity is on the Parish Calendar), so 91 partials (row and count below edited by hand). No other change since the snapshot is reflected.
 
 By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sign-in 7, Dashboard 1, Import 3.
 
 | Module | Parish page | Kind | Diocese reference | Signals | Current gap in code | Status |
 |---|---|---|---|---|---|---|
-| activities | ActivitiesPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 0, tabs yes | - | Inherits foundation; no page-level gap found in code; visual check pending |
+| activities | ActivitiesPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 0, tabs no | - | Since 2026-12-08 the page header and the church activities table only (Calendar tab removed, no panel, as ParentActivitiesPage); visual check pending |
 | activities | ActivityFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 1, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | activities | ParentActivitiesPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | announcements | AnnouncementFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 1, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
@@ -62,7 +62,6 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | general-settings | GeneralSettingPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 2, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | institutions | InstitutionFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 3, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | institutions | InstitutionListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
-| liturgy-calendar | LiturgyCalendarPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | mass-requests | MassRequestFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 2, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | mass-requests | MassRequestListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | mass-schedule | MassChurchListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
@@ -93,6 +92,8 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | notifications | NotificationListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | our-pastors | OurPastorsPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | parish-360 | Parish360Page | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | SectionPanel, 7 Sections, 3 FigureTiles | Redesigned 2026-11-25 in the form-page panel style (hairline sections, light), then polished (icon tiles, descriptions, empty states) | Visual check pending |
+| parish-calendar | CalendarItemFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 2, grid no, dialogs 0, tabs no | - | Added 2026-12-07 (not generated); visual check pending |
+| parish-calendar | ParishCalendarPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 1, tabs no | - | Added 2026-12-07 (not generated; replaces liturgy-calendar `LiturgyCalendarPage`); visual check pending |
 | parish-profile | ParishFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 4, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | parish-profile | ParishPage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 6, sections 0, grid no, dialogs 0, tabs no | 6 cards: same as the Diocese detail pages (PageHeader, stacked PrimaryCards of Facts); no change | Restyled 2026-11-25 with SectionPanel and Sections (like Parish 360 View) |
 | pastor-message | PastorMessagePage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 1, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
@@ -149,7 +150,7 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 
 | Module | Partials |
 |---|---|
-| activities | 2 |
+| activities | 1 |
 | announcements | 1 |
 | archived-members | 2 |
 | base-communities | 2 |
@@ -163,7 +164,6 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | family-import | 3 |
 | general-settings | 1 |
 | institutions | 2 |
-| liturgy-calendar | 1 |
 | mass-requests | 1 |
 | mass-schedule | 5 |
 | matrimony | 1 |
@@ -173,6 +173,7 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | my-ministries | 2 |
 | news | 1 |
 | newsletters | 3 |
+| parish-calendar | 1 |
 | parish-360 | 1 |
 | posts | 2 |
 | profile | 2 |

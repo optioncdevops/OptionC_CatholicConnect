@@ -309,5 +309,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishProfile
             Assert.False(new MissionParishQueryDTOValidator().Validate(new MissionParishQueryDTO { PageSize = 100000 }).IsValid);
             Assert.False(new MissionParishQueryDTOValidator().Validate(new MissionParishQueryDTO { SortBy = "name; DROP TABLE" }).IsValid);
         }
+
+        [Fact]
+        public void PastorHistoryQuery_DefaultsAreValid()
+        {
+            Assert.True(new PastorHistoryQueryDTOValidator().Validate(new PastorHistoryQueryDTO { SortBy = "dateFrom", SortDescending = true }).IsValid);
+        }
+
+        [Fact]
+        public void PastorHistoryQuery_PagingOutOfRangeOrBadSort_FailWithTheSharedMessages()
+        {
+            Assert.Equal([ValidationMessages.PageSizeInvalid], new PastorHistoryQueryDTOValidator().Validate(new PastorHistoryQueryDTO { PageSize = Constant.Paging.MaxPageSize + 1 }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ValidationMessages.PageNumberInvalid], new PastorHistoryQueryDTOValidator().Validate(new PastorHistoryQueryDTO { PageNumber = 0 }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ValidationMessages.SortByInvalid], new PastorHistoryQueryDTOValidator().Validate(new PastorHistoryQueryDTO { SortBy = "name; DROP TABLE" }).Errors.Select(error => error.ErrorMessage));
+        }
     }
 }

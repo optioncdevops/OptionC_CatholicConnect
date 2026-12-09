@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteInstitution, useInstitutionList, useInstitutionOptions } from '../hooks/useInstitutions'
 import type { InstitutionSummary } from '../types/Institution.types'
@@ -111,7 +111,7 @@ export default function InstitutionListPage() {
         ) : undefined}
       />
       <PagePanel>
-        <Tabs id="tabsInstitutions" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
+        <ButtonNavbar id="navInstitutions" ariaLabel="Choose Section" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
       </PagePanel>
       <FilterBar>
         <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
@@ -135,7 +135,8 @@ export default function InstitutionListPage() {
         id="dlgDeleteInstitution"
         open={toDelete !== null}
         title="Delete Institution"
-        message={`Delete ${toDelete?.name ?? 'This Institution'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Institution? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

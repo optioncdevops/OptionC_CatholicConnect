@@ -28,7 +28,7 @@ import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
 import { reportSettingRoutes } from '@modules/administration/report-settings'
 import { institutionRoutes } from '@modules/parish/institutions'
-import { liturgyCalendarRoutes } from '@modules/worship-and-scheduling/liturgy-calendar'
+import { parishCalendarRoutes } from '@modules/worship-and-scheduling/parish-calendar'
 import { massRequestRoutes } from '@modules/worship-and-scheduling/mass-requests'
 import { massScheduleRoutes } from '@modules/worship-and-scheduling/mass-schedule'
 import { matrimonyRoutes } from '@modules/sacramental-register/matrimony'
@@ -108,7 +108,7 @@ export const router = createBrowserRouter([
           ...songRoutes,
           ...massScheduleRoutes,
           ...massRequestRoutes,
-          ...liturgyCalendarRoutes,
+          ...parishCalendarRoutes,
           ...worshipPlannerRoutes,
           ...pastorMessageRoutes,
           ...announcementRoutes,

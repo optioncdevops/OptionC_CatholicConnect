@@ -115,7 +115,8 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
         id="dlgDeleteStoreCategory"
         open={toDelete !== null}
         title="Delete Category"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Category? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

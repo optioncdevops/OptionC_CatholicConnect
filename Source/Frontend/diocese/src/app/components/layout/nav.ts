@@ -17,7 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
   { label: 'Diocese', to: '/diocese', icon: Landmark, section: 'Organization' },
-  { label: 'Vicariate', to: '/vicariates', icon: Map },
+  { label: 'Deanery', to: '/vicariates', icon: Map },
   { label: 'Parish', to: '/parishes', icon: Church },
   { label: 'Cluster', to: '/clusters', icon: House },
 ]
