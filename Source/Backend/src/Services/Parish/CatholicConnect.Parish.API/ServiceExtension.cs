@@ -36,8 +36,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMemberNoteRepository, MemberNoteRepository>();
             services.AddScoped<IStaffRepository, StaffRepository>();
             services.AddScoped<IStaffNoteRepository, StaffNoteRepository>();
-            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
-            services.AddScoped<IInstitutionMemberRepository, InstitutionMemberRepository>();
+            services.AddScoped<IPersonSearchRepository, PersonSearchRepository>();
             services.AddScoped<IStaffImportRepository, StaffImportRepository>();
             services.AddScoped<IFamilyImportRepository, FamilyImportRepository>();
             services.AddScoped<IBaptismRepository, BaptismRepository>();
@@ -61,6 +60,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMassScheduleRepository, MassScheduleRepository>();
             services.AddScoped<IMassRequestRepository, MassRequestRepository>();
             services.AddScoped<ILiturgyCalendarRepository, LiturgyCalendarRepository>();
+            services.AddScoped<IParishCalendarRepository, ParishCalendarRepository>();
             services.AddScoped<ISacramentMemberRepository, SacramentMemberRepository>();
             services.AddScoped<IWorshipSettingRepository, WorshipSettingRepository>();
             services.AddScoped<IWorshipServiceRepository, WorshipServiceRepository>();
@@ -77,6 +77,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseRepository, SurveyResponseRepository>();
             services.AddScoped<IAuditReportRepository, AuditReportRepository>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
+            services.AddScoped<IClusterDashboardRepository, ClusterDashboardRepository>();
             services.AddScoped<IParish360Repository, Parish360Repository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<IMemberReportRepository, MemberReportRepository>();
@@ -119,8 +120,6 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMemberNoteService, MemberNoteService>();
             services.AddScoped<IStaffService, StaffService>();
             services.AddScoped<IStaffNoteService, StaffNoteService>();
-            services.AddScoped<IInstitutionService, InstitutionService>();
-            services.AddScoped<IInstitutionMemberService, InstitutionMemberService>();
             services.AddScoped<IStaffImportService, StaffImportService>();
             services.AddScoped<IFamilyImportService, FamilyImportService>();
             services.AddScoped<IBaptismService, BaptismService>();
@@ -145,6 +144,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMassScheduleService, MassScheduleService>();
             services.AddScoped<IMassRequestService, MassRequestService>();
             services.AddScoped<ILiturgyCalendarService, LiturgyCalendarService>();
+            services.AddScoped<IParishCalendarService, ParishCalendarService>();
             services.AddScoped<ISacramentMemberService, SacramentMemberService>();
             services.AddScoped<IWorshipSettingService, WorshipSettingService>();
             services.AddScoped<IWorshipServiceService, WorshipServiceService>();
@@ -162,6 +162,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseService, SurveyResponseService>();
             services.AddScoped<IAuditReportService, AuditReportService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IClusterDashboardService, ClusterDashboardService>();
             services.AddScoped<IParish360Service, Parish360Service>();
             services.AddScoped<IMemberReportService, MemberReportService>();
             services.AddScoped<IDirectoryReportService, DirectoryReportService>();
@@ -242,6 +243,9 @@ namespace CatholicConnect.Parish.API
 
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
+
+            // Institution portal links of the invitation an institution's Admin gets when an institution is created (InstitutionPortal:SetPasswordUrl and SignInUrl, Institutions IN2)
+            services.Configure<InstitutionPortalSetting>(configuration.GetSection(InstitutionPortalSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration, FilePortalFolder.DPCommon);

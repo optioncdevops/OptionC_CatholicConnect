@@ -11,13 +11,11 @@ export const countText = (value: number): string => COUNT_FORMAT.format(value)
 export const PARISH_360_PATHS = Object.freeze({
   parish: '/parish',
   ourPastors: '/our-pastors',
-  cluster: '/mission-parishes',
   activities: '/activities',
 } as const)
 
 /** The counts of the glance section, in the page order, each with the page it opens. */
 export const PARISH_360_COUNTS: readonly Parish360CountDefinition[] = Object.freeze([
-  { id: 'Cluster', label: 'Cluster', countKey: 'missionParishes', path: '/mission-parishes' },
   { id: 'Families', label: 'Families', countKey: 'families', path: '/families' },
   { id: 'Members', label: 'Members', countKey: 'members', path: '/members' },
   { id: 'Councils', label: 'Councils', countKey: 'councils', path: '/councils' },
@@ -41,8 +39,8 @@ export const PARISH_360_REGISTERS: readonly Parish360Register[] = Object.freeze(
 /** The register of Bereavement And Funerals: a pastoral activity, not a sacrament, so the page shows it in its own card. */
 export const PARISH_360_FUNERAL_FEATURE_ID = 15
 
-/** The counts of the three large figures, in the page order. */
-export const PARISH_360_KPI_IDS: readonly string[] = Object.freeze(['Families', 'Members', 'Cluster'])
+/** The counts of the two large figures, in the page order. */
+export const PARISH_360_KPI_IDS: readonly string[] = Object.freeze(['Families', 'Members'])
 
 /** The counts of the Community And Organizations panel, in the page order. */
 export const PARISH_360_ORGANIZATION_IDS: readonly string[] = Object.freeze(['Councils', 'Associations', 'Communities', 'BaseCommunities', 'Programs', 'Institutions'])
@@ -73,7 +71,7 @@ export const establishmentDateText = (value: string | null | undefined): string 
 export const parish360Facts = (parish: Parish360Parish) => [
   { id: 'txtParish360Patron', label: 'Patron', value: parish.patron },
   { id: 'txtParish360Diocese', label: 'Diocese', value: parish.dioceseName },
-  { id: 'txtParish360Vicariate', label: 'Vicariate', value: parish.vicariateName ?? undefined },
+  { id: 'txtParish360Vicariate', label: 'Deanery', value: parish.vicariateName ?? undefined },
   { id: 'txtParish360EstablishedOn', label: 'Establishment Date', value: establishmentDateText(parish.establishedOn) },
   { id: 'txtParish360Phone', label: 'Phone', value: parish.mobile },
   { id: 'txtParish360Email', label: 'Email', value: parish.email },

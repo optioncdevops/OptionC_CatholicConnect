@@ -23,11 +23,6 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Activity
         /// <returns>The parent and the choices.</returns>
         Task<ActivityOptionsResult> GetOptionsAsync(ActivityParentKind kind, int? parentId);
 
-        /// <summary>Reads the activities of every kind in a date range.</summary>
-        /// <param name="query">The first and the last day.</param>
-        /// <returns>The activities by start.</returns>
-        Task<List<ActivityCalendarResult>> GetCalendarAsync(ActivityCalendarQueryDTO query);
-
         /// <summary>Adds an activity.</summary>
         /// <param name="kind">The parent kind.</param>
         /// <param name="input">The form with the parent.</param>

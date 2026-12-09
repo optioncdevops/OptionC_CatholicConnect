@@ -29,6 +29,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.ParishProfile
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetOptions)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetLogo)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetPastors)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetParishCluster)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.UpdateParish)));
         }
 
@@ -111,6 +112,42 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.ParishProfile
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IParishProfileService.GetPastorsAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task GetParishCluster_ServiceSucceeds_ReturnsOk()
+        {
+            var result = await Controller().GetParishCluster();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParishProfileService.GetClusterAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public void GetParishCluster_TakesNoParameter()
+        {
+            Assert.Empty(typeof(ParishProfileController).GetMethod(nameof(ParishProfileController.GetParishCluster))!.GetParameters());
+        }
+
+        [Fact]
+        public async Task GetPastorHistory_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
+        {
+            var query = new PastorHistoryQueryDTO { PageNumber = 2, PageSize = 10 };
+
+            var result = await Controller().GetPastorHistory(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IParishProfileService.GetPastorHistoryAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public void GetPastorHistory_IsAGetUnderTheParishRightAndReadsTheQueryString()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetPastorHistory)));
+            Assert.Empty(ActionResults.AttributesOf<FeatureAccessAttribute>(typeof(ParishProfileController), nameof(ParishProfileController.GetPastorHistory)));
+            var parameter = typeof(ParishProfileController).GetMethod(nameof(ParishProfileController.GetPastorHistory))!.GetParameters().Single();
+            Assert.NotNull(parameter.GetCustomAttribute<FromQueryAttribute>());
         }
 
         [Fact]

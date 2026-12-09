@@ -114,6 +114,9 @@ export interface PriestHistory {
   isParishPriest: boolean
   dateFrom: string
   dateTo: string | null
+  /** The cluster the posting serves (a Pastor Transfer to a cluster), or null. */
+  clusterId: number | null
+  clusterName: string | null
   experienceText: string
 }
 

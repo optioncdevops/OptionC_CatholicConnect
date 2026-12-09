@@ -44,11 +44,14 @@ const COLS = {
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
   '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
+  /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide detail cards side by side (the Donor Details dialog pattern, 2026-12-04). */
+  'pair-lg': 'grid-cols-1 lg:grid-cols-2',
+  'pair-xl': 'grid-cols-1 xl:grid-cols-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
-export function Grid({ cols = 2, gap = 4, children, ...rest }: Omit<BoxProps, 'align' | 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
-  return <div className={cn('grid', COLS[cols], GAP[gap])} {...rest}>{children}</div>
+export function Grid({ cols = 2, gap = 4, align, children, ...rest }: Omit<BoxProps, 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
+  return <div className={cn('grid', COLS[cols], GAP[gap], align && ALIGN[align])} {...rest}>{children}</div>
 }
 
 /** A grid item spanning the whole row. */
@@ -68,7 +71,7 @@ export function Divider({ label }: { label?: string }) {
   )
 }
 
-const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg' }
+const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg', xl: 'text-xl', '2xl': 'text-2xl' }
 const TEXT_TONE = { default: 'text-fg', muted: 'text-fg-muted', subtle: 'text-fg-subtle', danger: 'text-danger-600', success: 'text-success-600', primary: 'text-primary-600 dark:text-primary-300' }
 const WEIGHT = { normal: 'font-normal', medium: 'font-medium', semibold: 'font-semibold', bold: 'font-bold' }
 
@@ -80,12 +83,12 @@ export interface TextProps {
   mono?: boolean
   /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
   breakWords?: boolean
-  as?: 'p' | 'span' | 'strong' | 'code'
+  as?: 'p' | 'span' | 'strong' | 'code' | 'h1' | 'h2' | 'h3'
   children?: ReactNode
 }
 
 export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
+  return <Tag id={id} className={cn('font-sans', TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }

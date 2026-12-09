@@ -152,7 +152,7 @@ export default function FamilyFormPage() {
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile' },
     { id: 'status', header: 'Status', enableSorting: false, cell: ({ row }) => (
       <Stack gap={1}>
-        <Badge tone={row.original.isArchived ? 'warning' : familyStatusTone(row.original.isActive)} dot>{row.original.isArchived ? 'Archived' : row.original.isActive ? 'Active' : 'Inactive'}</Badge>
+        <Badge tone={row.original.isArchived ? 'warning' : familyStatusTone(row.original.isActive)} dot>{row.original.isArchived ? 'Disabled' : row.original.isActive ? 'Active' : 'Inactive'}</Badge>
         <Show when={row.original.isHead}><Badge tone="gold">Head</Badge></Show>
       </Stack>
     ) },
@@ -182,7 +182,6 @@ export default function FamilyFormPage() {
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
             <FormSelect control={control} id="ddlBaseCommunity" name="baseCommunityId" label="Base Community" placeholder="Select base community" options={communityOptions} />
-            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <Show when={isEdit}>
               <FormSelect control={control} id="ddlHeadMember" name="headMemberId" label="Head Of The Family" placeholder="Select head of the family" options={liveMembers.map((member) => ({ value: idToText(member.id), label: member.fullName }))} />
             </Show>

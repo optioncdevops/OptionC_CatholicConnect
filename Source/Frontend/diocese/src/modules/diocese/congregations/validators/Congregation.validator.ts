@@ -277,7 +277,8 @@ export const congregationMemberAddSchema = z
 /*
  * RC4: the assignment, End Assignment, absence and Record Return dialogs. Previews of the DPCommon validators (`CongregationAssignmentDTOValidator`,
  * `CongregationAssignmentEndDTOValidator`, `CongregationAbsenceDTOValidator`, `CongregationAbsenceReturnDTOValidator`), which are authoritative; whether the place is in the
- * diocese, the role fits the kind, the member already has a current residence or the absence overlaps another is decided by the server.
+ * diocese, the role fits the kind, the job role belongs to the institution (kind 2, IN1), the member already has a current residence or holds the job role, or the absence
+ * overlaps another is decided by the server.
  */
 
 /** Column sizes of dbo.CongregationAssignment and dbo.CongregationAbsence (script 302). */
@@ -291,6 +292,7 @@ export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   placeNameTooLong: 'Place Name Must Be 200 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
   roleRequired: 'Role Is Required.',
+  jobRoleRequired: 'Job Role Is Required.',
   roleNoteRequired: 'Role Note Is Required For The Role Other.',
   roleNoteTooLong: 'Role Note Must Be 100 Characters Or Fewer.',
   startDateRequired: 'Start Date Is Required.',
@@ -313,7 +315,8 @@ export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   returnDateInFuture: 'Return Date Cannot Be In The Future.',
 } as const)
 
-const LIST_KINDS = ['1', '2', '3', '4']
+const LIST_KINDS = ['1', '2', '4']
+const INSTITUTION_KIND = '2'
 const PLACE_KINDS = ['5', '6']
 
 /** The assignment dialog; `needsMember` when it is opened from Congregation Details (the member is chosen there). */
@@ -326,7 +329,7 @@ export const congregationAssignmentSchema = (needsMember: boolean) =>
       placeName: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.placeName, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameTooLong),
       placeCity: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong),
       placeCountryId: z.string(),
-      roleId: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.roleRequired),
+      roleId: z.string(),
       roleNote: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.roleNote, CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteTooLong),
       isTemporary: z.boolean(),
       expectedEndDate: z.string(),
@@ -336,7 +339,9 @@ export const congregationAssignmentSchema = (needsMember: boolean) =>
     .refine((values) => !needsMember || values.memberId !== '', { path: ['memberId'], message: CONGREGATION_ASSIGNMENT_MESSAGES.memberRequired })
     .refine((values) => !LIST_KINDS.includes(values.assignmentKind) || values.targetId !== '', { path: ['targetId'], message: CONGREGATION_ASSIGNMENT_MESSAGES.placeRequired })
     .refine((values) => !PLACE_KINDS.includes(values.assignmentKind) || values.placeName.trim() !== '', { path: ['placeName'], message: CONGREGATION_ASSIGNMENT_MESSAGES.placeRequired })
-    .refine((values) => values.roleId !== '19' || values.roleNote.trim() !== '', { path: ['roleNote'], message: CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteRequired })
+    .refine((values) => values.assignmentKind === INSTITUTION_KIND || values.roleId !== '', { path: ['roleId'], message: CONGREGATION_ASSIGNMENT_MESSAGES.roleRequired })
+    .refine((values) => values.assignmentKind !== INSTITUTION_KIND || values.roleId !== '', { path: ['roleId'], message: CONGREGATION_ASSIGNMENT_MESSAGES.jobRoleRequired })
+    .refine((values) => values.assignmentKind === INSTITUTION_KIND || values.roleId !== '19' || values.roleNote.trim() !== '', { path: ['roleNote'], message: CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteRequired })
     .refine((values) => !values.isTemporary || values.expectedEndDate !== '', { path: ['expectedEndDate'], message: CONGREGATION_ASSIGNMENT_MESSAGES.expectedEndDateRequired })
     .refine((values) => !values.isTemporary || inOrder(values.startDate, values.expectedEndDate), { path: ['expectedEndDate'], message: CONGREGATION_ASSIGNMENT_MESSAGES.expectedEndDateBeforeStart })
 
@@ -380,45 +385,6 @@ export const congregationAbsenceReturnSchema = (startDate: string) =>
       .refine((value) => !isFutureIsoDate(value), CONGREGATION_ASSIGNMENT_MESSAGES.returnDateInFuture)
       .refine((value) => inOrder(startDate, value), CONGREGATION_ASSIGNMENT_MESSAGES.returnBeforeStart),
   })
-
-/*
- * RC5: the work dialog of the Works tab. A preview of the DPCommon work validators (authoritative); whether the parish and the parish institution are of the diocese, the work type
- * active and the name free in the presence is decided by the server.
- */
-
-/** Column sizes of dbo.CongregationWork (script 330). */
-export const CONGREGATION_WORK_LIMITS = Object.freeze({ name: 200, address: 255, city: 100, zip: 10, phone: 20, email: 255, website: 255, notes: 1000 } as const)
-
-/** The texts of the work rules, the same as the server's. */
-export const CONGREGATION_WORK_MESSAGES = Object.freeze({
-  nameRequired: 'Work Name Is Required.',
-  nameTooLong: 'Work Name Must Be 200 Characters Or Fewer.',
-  workTypeRequired: 'Work Type Is Required.',
-  startedOnInFuture: 'Started On Cannot Be In The Future.',
-  endedOnBeforeStart: 'Ended On Cannot Be Before Started On.',
-  websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
-} as const)
-
-/** The work dialog. */
-export const congregationWorkSchema = z
-  .object({
-    name: z.string().trim().min(1, CONGREGATION_WORK_MESSAGES.nameRequired).max(CONGREGATION_WORK_LIMITS.name, CONGREGATION_WORK_MESSAGES.nameTooLong),
-    workTypeId: z.string().min(1, CONGREGATION_WORK_MESSAGES.workTypeRequired),
-    parishId: z.string(),
-    parishInstitutionId: z.string(),
-    startedOn: notFuture(CONGREGATION_WORK_MESSAGES.startedOnInFuture),
-    endedOn: z.string(),
-    addressLine1: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
-    addressLine2: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
-    city: z.string().trim().max(CONGREGATION_WORK_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong),
-    zipCode: z.string().trim().max(CONGREGATION_WORK_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.zipInvalid),
-    phone: optionalPhone(CONGREGATION_WORK_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
-    email: optionalEmail,
-    website: z.string().trim().max(CONGREGATION_WORK_LIMITS.website, CONGREGATION_WORK_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), CONGREGATION_WORK_MESSAGES.websiteInvalid),
-    notes: z.string().trim().max(CONGREGATION_WORK_LIMITS.notes, CONGREGATION_DETAIL_MESSAGES.notesTooLong),
-    isActive: z.boolean(),
-  })
-  .refine((values) => inOrder(values.startedOn, values.endedOn), { path: ['endedOn'], message: CONGREGATION_WORK_MESSAGES.endedOnBeforeStart })
 
 /** The note of an approval decision (RC8, `CongregationApprovalDecisionDTOValidator` / `CongregationApprovalDeclineDTOValidator`): at most 1000 characters, required to decline. */
 export const CONGREGATION_APPROVAL_LIMITS = Object.freeze({ approvalNote: 1000 })

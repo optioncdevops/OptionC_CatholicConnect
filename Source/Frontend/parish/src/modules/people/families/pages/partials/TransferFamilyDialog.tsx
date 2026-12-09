@@ -1,13 +1,12 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
-import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useTransferFamily, useTransferTargets } from '../../hooks/useFamilies'
@@ -22,7 +21,7 @@ interface TransferFamilyFormProps {
   onClose: () => void
 }
 
-/** The fields of the dialog: the target parish, one of its mission parishes and the pastor's feedback. A refused transfer stays in the form. */
+/** The fields of the dialog: the target parish (a main parish of the diocese) and the pastor's feedback. A refused transfer stays in the form. */
 function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFamilyFormProps) {
   //#region Hooks
   const transfer = useTransferFamily()
@@ -34,21 +33,11 @@ function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFam
 
   //#region Form
   const schema = useMemo(() => familyTransferSchema(), [])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyTransferFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<FamilyTransferFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamilyTransfer(),
   })
-  const [toParishId, toMissionParishId] = useWatch({ control, name: ['toParishId', 'toMissionParishId'] })
-
   const parishes = useMemo(() => targets.filter((target) => target.mainParishId === null), [targets])
-  const missions = useMemo(() => targets.filter((target) => idToText(target.mainParishId) === toParishId), [targets, toParishId])
-  //#endregion
-
-  //#region Effects
-  // A chosen mission parish is cleared when the chosen parish does not hold it (the parish changed).
-  const clearMission = useCallback(() => { setValue('toMissionParishId', '', { shouldDirty: true }) }, [setValue])
-  const missionIsStale = !missions.some((target) => idToText(target.id) === toMissionParishId)
-  useClearStaleValue(missionIsStale, toMissionParishId !== '', clearMission)
   //#endregion
 
   //#region Handlers
@@ -71,9 +60,6 @@ function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFam
   return (
     <Form id="formTransferFamily" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormSelect control={control} id="ddlTransferParish" name="toParishId" label="Target Parish" required clearable={false} placeholder="Select target parish" options={parishes.map((target) => ({ value: idToText(target.id), label: target.name }))} />
-      <Show when={missions.length > 0}>
-        <FormSelect control={control} id="ddlTransferMissionParish" name="toMissionParishId" label="Mission Parish" placeholder="Select mission parish" options={missions.map((target) => ({ value: idToText(target.id), label: target.name }))} />
-      </Show>
       <FormTextarea control={control} id="txtaPastorFeedback" name="pastorFeedback" label="Pastor Feedback" required placeholder="Enter pastor feedback" rows={4} maxLength={FAMILY_FIELD_LIMITS.pastorFeedback} />
       <FormRequiredNote id="txtTransferRequiredNote" placement="inline" />
       <FormActions variant="inline">

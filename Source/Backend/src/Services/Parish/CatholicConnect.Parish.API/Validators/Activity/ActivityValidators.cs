@@ -77,22 +77,4 @@ namespace CatholicConnect.Parish.API.Validators.Activity
             RuleFor(input => input.ParentId).GreaterThan(0).WithMessage(ParishMessages.ActivityParentInvalid).When(input => input.ParentId is not null);
         }
     }
-
-    /// <summary>
-    /// FluentValidation validator for ActivityCalendarQueryDTO: both days required, the last not before the first, at most ActivityLimits.CalendarMaxDays days.
-    /// </summary>
-    public class ActivityCalendarQueryDTOValidator: AbstractValidator<ActivityCalendarQueryDTO>
-    {
-        /// <summary>
-        /// Declares the rules of the calendar query.
-        /// </summary>
-        public ActivityCalendarQueryDTOValidator()
-        {
-            RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.FromDate).NotNull().WithMessage(ParishMessages.ActivityCalendarRangeInvalid);
-            RuleFor(input => input.ToDate).NotNull().WithMessage(ParishMessages.ActivityCalendarRangeInvalid)
-                .Must((input, to) => input.FromDate is null || (to >= input.FromDate && (to.Value - input.FromDate.Value).TotalDays < ActivityLimits.CalendarMaxDays))
-                .WithMessage(ParishMessages.ActivityCalendarRangeInvalid);
-        }
-    }
 }

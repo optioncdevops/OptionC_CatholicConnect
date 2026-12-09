@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -95,14 +95,16 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
       <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionConnectCard" title="Card">
-          <FormGrid cols={2}>
+          <Grid cols={3}>
             <FormSelect control={control} id="ddlCardType" name="typeId" label="Card Type" required placeholder="Select card type" options={types} disabled={id !== undefined || !canWrite} />
             <FormTextField control={control} id="txtCardName" name="name" label="Card Name" required autoFocus placeholder="Enter card name" maxLength={CONNECT_CARD_FIELD_LIMITS.name} disabled={!canWrite} />
-            <FormSpan>
-              <FormMultiSelect control={control} id="ddlShowTo" name="roleIds" label="Show To" required placeholder="Select show to" options={roles} disabled={!canWrite} />
-            </FormSpan>
+            <FormMultiSelect control={control} id="ddlShowTo" name="roleIds" label="Show To" required placeholder="Select show to" options={roles} disabled={!canWrite} />
+          </Grid>
+          <Grid cols={3}>
             <FormTextField control={control} id="dtpCardDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" disabled={!canWrite} />
             <FormTextField control={control} id="dtpCardDateTo" name="dateTo" label="Date To" type="date" required placeholder="Select date to" disabled={!canWrite} />
+          </Grid>
+          <FormGrid cols={3}>
             <Show when={used.link}>
               <FormSpan>
                 <FormTextField control={control} id="txtCardLink" name="link" label="Link" required placeholder="Enter link" maxLength={CONNECT_CARD_FIELD_LIMITS.link} disabled={!canWrite} />

@@ -4,7 +4,8 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
     /// Business-logic implementation of ICongregationAssignmentService for the DPCommon library (the assignments of the members of a congregation present in a diocese, RC7).
     /// Service Responsibility:
     /// - Owns the ResultArgs answers of the Assignments tabs of both menus, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs
-    ///   failures; the diocese and the user come from the token, the type from the calling controller. Kind 2 Congregation Work is accepted since phase RC5 (procedure v3).
+    ///   failures; the diocese and the user come from the token, the type from the calling controller. Kind 2 is Institution (the register, phase IN1, procedure v5): a
+    ///   current one adds the institution's staff row in the same transaction (IN25); kind 3 is retired.
     /// </summary>
     public class CongregationAssignmentService(ICongregationAssignmentRepository repository, UserContextData userContext, ILogger<CongregationAssignmentService> logger, ICongregationPortalGuard portalGuard): ICongregationAssignmentService
     {
@@ -136,6 +137,48 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
             return result;
         }
 
+        /// <summary>
+        /// Returns the active job roles of one institution of the diocese for the Job Role select of the assignment dialog.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select of kind 2 Institution (IN32: the congregation picks the role from that institution's own list).
+        /// Request Flow: {Men|Women}CongregationAssignmentController.GetJobRoleOptions() -> CongregationAssignmentService.GetJobRoleOptionsAsync() -> ICongregationAssignmentRepository.GetJobRoleOptionsAsync().
+        /// Validation Details: CongregationAssignmentJobRoleQueryDTOValidator ran before the action; the request must carry a user of a diocese.
+        /// Business Logic: An institution outside the diocese, or a presence of another diocese or type, gives an empty list.
+        /// Repository Interaction: Calls ICongregationAssignmentRepository.GetJobRoleOptionsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the job roles; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="type">The type of the menu.</param>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>ResultArgs containing the job roles.</returns>
+        public async Task<ResultArgs> GetJobRoleOptionsAsync(CongregationType type, CongregationAssignmentJobRoleQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetJobRoleOptionsAsync(type, query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DPCommonLogMessages.GetCongregationAssignmentJobRolesFailed, query.InstitutionId, query.PresenceId, type);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -147,8 +190,8 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
         /// Purpose: The Save button of the Add Assignment dialog.
         /// Request Flow: {Men|Women}CongregationAssignmentController.SaveAssignment() -> CongregationAssignmentService.AddAsync() -> ICongregationAssignmentRepository.AddAsync().
         /// Validation Details: CongregationAssignmentDTOValidator ran before the action; the request must carry a user of a diocese.
-        /// Business Logic: Every kind is passed to the procedure (kind 2 Congregation Work since phase RC5, a work of any congregation in the diocese); a new identifier is
-        /// Created; a refusal is mapped by MapRefusal.
+        /// Business Logic: Every kind is passed to the procedure (kind 2 Institution: an institution of the register of the diocese with one of its job roles; the procedure
+        /// adds the staff row, IN25); a new identifier is Created; a refusal is mapped by MapRefusal.
         /// Repository Interaction: Calls ICongregationAssignmentRepository.AddAsync().
         /// Response Details: Created with "Saved Successfully." and the new identifier; UnAuthorized; BadRequest; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -285,7 +328,8 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                         CongregationAssignmentOutcome.Done => (ErrorCodes.Success, DPCommonMessages.AssignmentEnded),
                         CongregationAssignmentOutcome.DatesInvalid => (ErrorCodes.BadRequest, DPCommonMessages.EndDateBeforeStart),
                         CongregationAssignmentOutcome.NotFound or CongregationAssignmentOutcome.AlreadyEnded or CongregationAssignmentOutcome.ResidenceExists
-                            or CongregationAssignmentOutcome.RoleInvalid or CongregationAssignmentOutcome.TargetInvalid => MapRefusal(outcome),
+                            or CongregationAssignmentOutcome.RoleInvalid or CongregationAssignmentOutcome.TargetInvalid or CongregationAssignmentOutcome.JobRoleInvalid
+                            or CongregationAssignmentOutcome.StaffExists => MapRefusal(outcome),
                         _ => MapRefusal(outcome)
                     };
                 }
@@ -365,6 +409,8 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 CongregationAssignmentOutcome.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                 CongregationAssignmentOutcome.TargetInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentPlaceInvalid),
                 CongregationAssignmentOutcome.RoleInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentRoleInvalid),
+                CongregationAssignmentOutcome.JobRoleInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentJobRoleInvalid),
+                CongregationAssignmentOutcome.StaffExists => (ErrorCodes.Conflict, DPCommonMessages.AssignmentStaffExists),
                 CongregationAssignmentOutcome.DatesInvalid => (ErrorCodes.BadRequest, DPCommonMessages.AssignmentDatesInvalid),
                 CongregationAssignmentOutcome.AlreadyEnded => (ErrorCodes.Conflict, DPCommonMessages.AssignmentAlreadyEnded),
                 CongregationAssignmentOutcome.ResidenceExists => (ErrorCodes.Conflict, DPCommonMessages.ResidenceExists),

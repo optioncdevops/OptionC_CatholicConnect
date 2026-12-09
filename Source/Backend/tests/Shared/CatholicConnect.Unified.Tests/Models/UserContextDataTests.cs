@@ -200,6 +200,41 @@ namespace CatholicConnect.Unified.Tests.Models
         }
 
         [Fact]
+        public void SessionField_InstitutionId_MatchesTheContextProperty()
+        {
+            Assert.Equal(nameof(UserContextData.InstitutionId), Constant.SessionField.InstitutionId);
+        }
+
+        [Fact]
+        public void FromClaims_InstitutionToken_ReadsTheInstitutionAndRoleAndNoOtherScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(Constant.SessionField.UserId, "52"),
+                new Claim(Constant.SessionField.InstitutionId, "14"),
+                new Claim(Constant.SessionField.PortalRole, "1"),
+                new Claim(Constant.SessionField.Email, "admin@example.org")
+            ], "Institution"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(52, context.UserId);
+            Assert.Equal(14, context.InstitutionId);
+            Assert.Equal(1, context.PortalRole);
+            Assert.Equal(0, context.CongregationId);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Equal(0, context.RoleId);
+        }
+
+        [Fact]
+        public void FromClaims_StaffToken_HasNoInstitution()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "7"), new Claim(Constant.SessionField.DioceseId, "3")], "Bearer"));
+
+            Assert.Equal(0, UserContextData.FromClaims(principal).InstitutionId);
+        }
+
+        [Fact]
         public void SessionField_SeminaryClaims_MatchTheContextProperties()
         {
             Assert.Equal(nameof(UserContextData.SeminaryId), Constant.SessionField.SeminaryId);

@@ -51,6 +51,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the clergy answered by GetPastorsAsync.</summary>
         public List<ParishClergyResult> Pastors { get; set; } = [];
 
+        /// <summary>Gets or sets the cluster card answered by GetClusterAsync.</summary>
+        public ParishClusterDetailResult Cluster { get; set; } = new();
+
+        /// <summary>Gets or sets the page answered by GetPastorHistoryAsync.</summary>
+        public PagedResult<PastorHistoryResult> History { get; set; } = new();
+
+        /// <summary>Gets the query received by the last GetPastorHistoryAsync call.</summary>
+        public PastorHistoryQueryDTO? ReceivedHistoryQuery { get; private set; }
+
         /// <summary>Gets or sets the outcome answered by UpdateParishAsync.</summary>
         public ParishProfileSaveResult Outcome { get; set; } = new() { Result = 1 };
 
@@ -96,6 +105,24 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Pastors);
+        }
+
+        /// <summary>Counts the call and returns the configured cluster card.</summary>
+        /// <returns>The configured cluster card.</returns>
+        public Task<ParishClusterDetailResult> GetClusterAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Cluster);
+        }
+
+        /// <summary>Records the query and returns the configured pastor history page.</summary>
+        /// <param name="query">The paging values.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<PastorHistoryResult>> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            Calls++;
+            ReceivedHistoryQuery = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
         }
 
         /// <summary>Records the form and the logo name and returns the configured outcome.</summary>

@@ -98,7 +98,8 @@ export default function BaseCommunityListPage() {
         id="dlgDeleteBaseCommunity"
         open={toDelete !== null}
         title="Delete Base Community"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Base Community? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

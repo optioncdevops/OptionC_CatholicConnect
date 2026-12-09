@@ -44,18 +44,21 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Authentication
         /// Purpose: Load the session of the signed-in user.
         /// Request Flow: IAuthenticationService -> IAuthenticationRepository.GetAccountByIdAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Reads the three result sets in one round trip; the procedure uses the role only when the account holds it.
-        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @UserId and @RoleId through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: The account (null when not found), its roles and the menu of the active role.
+        /// Business Logic: Reads the three result sets in one round trip; the procedure uses the role only when the account holds it, and the parish only when it is the
+        /// own parish or a parish of its cluster the role may work in (otherwise the own parish; 0 is the own parish).
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @UserId, @RoleId and @ParishId through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The account in the parish it works in (null when not found), its roles and the menu of the active role.
         /// </remarks>
         /// <param name="userId">The account identifier.</param>
         /// <param name="roleId">The role to load the menu for.</param>
+        /// <param name="parishId">The parish to work in, or 0 for the account's own parish.</param>
         /// <returns>The account, roles and menu.</returns>
-        public async Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
+        public async Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId, int parishId)
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Authentication.UserId, userId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, roleId, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, parishId, DbType.Int32);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),

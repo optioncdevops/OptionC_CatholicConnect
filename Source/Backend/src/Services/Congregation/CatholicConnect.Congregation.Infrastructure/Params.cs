@@ -103,9 +103,6 @@ namespace CatholicConnect.Congregation.Infrastructure
             /// <summary>A parish (dbo.Parish.Id): the parish a pastor is posted to when added, or the parish the transfer list is filtered on.</summary>
             public const string ParishId = "@ParishId";
 
-            /// <summary>An institution of a parish (Parish.Institution.Id): a kind 3 assignment, or where a work is located.</summary>
-            public const string ParishInstitutionId = "@ParishInstitutionId";
-
             /// <summary>The password typed by the user (sign-in form, or a person's new account); the procedure encrypts or compares it and never returns it.</summary>
             public const string Password = "@Password";
 
@@ -236,14 +233,17 @@ namespace CatholicConnect.Congregation.Infrastructure
         /// </summary>
         public static class Assignment
         {
-            /// <summary>The kind of the assignment, 1 to 6 (also the list filter and the kind of the target options).</summary>
+            /// <summary>The kind of the assignment, 1, 2, 4, 5 or 6 (also the list filter and the kind of the target options).</summary>
             public const string AssignmentKind = "@AssignmentKind";
 
             /// <summary>The house of a Residence assignment (kind 1); named so it is not taken for the token's house.</summary>
             public const string TargetHouseId = "@TargetHouseId";
 
-            /// <summary>The work of a kind 2 assignment.</summary>
-            public const string WorkId = "@WorkId";
+            /// <summary>The institution of the register (dbo.Institution.Id) of a kind 2 assignment, or of the job role options (IN1-4).</summary>
+            public const string InstitutionId = "@InstitutionId";
+
+            /// <summary>The job role of that institution (Institution.JobRole.Id) of a kind 2 assignment (IN32).</summary>
+            public const string InstitutionJobRoleId = "@InstitutionJobRoleId";
 
             /// <summary>The place name of a kind 5 or 6 assignment.</summary>
             public const string PlaceName = "@PlaceName";
@@ -289,18 +289,6 @@ namespace CatholicConnect.Congregation.Infrastructure
 
             /// <summary>The return.</summary>
             public const string ReturnDate = "@ReturnDate";
-        }
-
-        /// <summary>
-        /// Parameters of the WorkController procedure (Congregation.usp_Work_Manage, script 398) that no other controller uses.
-        /// </summary>
-        public static class Work
-        {
-            /// <summary>The type of the work (dbo.CongregationWorkType.Id), also the list filter.</summary>
-            public const string WorkTypeId = "@WorkTypeId";
-
-            /// <summary>The day the work ended, or NULL.</summary>
-            public const string EndedOn = "@EndedOn";
         }
 
         /// <summary>

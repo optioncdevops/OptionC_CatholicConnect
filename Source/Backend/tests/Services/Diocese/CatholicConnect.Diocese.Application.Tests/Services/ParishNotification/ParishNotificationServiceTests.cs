@@ -138,7 +138,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishNotification
         }
 
         [Theory]
-        [InlineData(ParishNotificationSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Vicariate Is Not One Of The Diocese's.")]
+        [InlineData(ParishNotificationSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Deanery Is Not One Of The Diocese's.")]
         [InlineData(ParishNotificationSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "A Parish Is Not One Of The Diocese's.")]
         [InlineData(ParishNotificationSaveStatus.NoRecipient, ErrorCodes.UnprocessableEntity, "No Parish User Matches These Recipients.")]
         [InlineData(ParishNotificationSaveStatus.NotFound, ErrorCodes.InternalServerError, "Failed to save record.")]

@@ -85,6 +85,8 @@ export interface DataTableProps<T> {
   exportAll?: ExportAllConfig<T>
   /** The card level the table is drawn as: `primary` on a page (the default), `secondary` inside a primary card or form section, `tertiary` one level deeper. */
   level?: CardLevel
+  /** Inside a dialog: the rows scroll in a box that leaves room for the dialog header, footer and the lines above the table, so the dialog body itself does not scroll as well. Off by default (70% of the screen). */
+  fitDialog?: boolean
 }
 
 /** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
@@ -108,7 +110,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level: levelProp,
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, fitDialog = false, level: levelProp,
 }: DataTableProps<T>) {
   const panelLevel = useContext(CardLevelContext)
   const level = levelProp ?? panelLevel
@@ -273,7 +275,7 @@ export function DataTable<T>({
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
       <div className={cn('px-3 py-2.5 sm:px-4 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
-      <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
+      <div className={cn(fitDialog ? 'max-h-[max(12rem,calc(100dvh-24rem))]' : 'max-h-[70dvh]', 'overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-[1] bg-[color-mix(in_srgb,var(--line-strong)_28%,var(--surface))] text-[13px] text-fg">
             {table.getHeaderGroups().map((group) => (

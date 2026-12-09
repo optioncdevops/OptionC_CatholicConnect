@@ -190,7 +190,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
         id="dlgConfirmImport"
         open={asking === 'confirm'}
         title="Confirm Import"
-        message={pending ? `${rowsToImport(pending)} Rows Will Be Imported Into The ${register.listLabel} Register. ${pending.errorRows} Rows With An Error Will Be Skipped.` : ''}
+        message={pending ? `Are you sure to import ${rowsToImport(pending)} rows into the ${register.listLabel} register? ${pending.errorRows} rows with an error will be skipped.` : ''}
         confirmLabel="Import"
         loading={confirm.isPending}
         onConfirm={confirmImport}
@@ -200,7 +200,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
         id="dlgReplaceImport"
         open={asking === 'replace'}
         title="Replace Pending Upload"
-        message="The Pending Upload And Its Rows Will Be Replaced By The New File."
+        message="Are you sure to replace this Pending Upload? It and its rows are replaced by the new file."
         confirmLabel="Replace"
         tone="warning"
         loading={upload.isPending}
@@ -211,7 +211,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
         id="dlgDiscardImport"
         open={asking === 'discard'}
         title="Discard Upload"
-        message="The Pending Upload And Its Rows Will Be Removed. Nothing Is Imported."
+        message="Are you sure to discard this Pending Upload? Its rows are removed and nothing is imported."
         confirmLabel="Discard"
         tone="danger"
         loading={discard.isPending}

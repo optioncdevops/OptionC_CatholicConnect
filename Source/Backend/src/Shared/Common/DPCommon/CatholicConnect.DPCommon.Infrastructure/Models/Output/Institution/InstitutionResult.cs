@@ -11,6 +11,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.Institution
         /// <summary>Gets or sets the name.</summary>
         public string Name { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets the diocese the institution lies in (dbo.Diocese.Id).</summary>
+        public int DioceseId { get; set; }
+
+        /// <summary>Gets or sets the name of the diocese the institution lies in (the Congregation portal lists several dioceses).</summary>
+        public string? DioceseName { get; set; }
+
         /// <summary>Gets or sets the diocese's code, or null.</summary>
         public string? Code { get; set; }
 
@@ -145,6 +151,18 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.Institution
     {
         /// <summary>Gets or sets the main parish of a mission parish, or null.</summary>
         public string? Detail { get; set; }
+
+        /// <summary>Gets or sets the diocese of the parish (the Congregation portal lists the parishes of every diocese it is present in).</summary>
+        public int DioceseId { get; set; }
+    }
+
+    /// <summary>
+    /// An owner the signed-in portal may choose on the institution form: the parish or one of its mission parishes, or an active presence of the congregation (Name = the diocese).
+    /// </summary>
+    public class InstitutionOwnerOptionResult: InstitutionLookupResult
+    {
+        /// <summary>Gets or sets the diocese of the owner.</summary>
+        public int DioceseId { get; set; }
     }
 
     /// <summary>
@@ -163,6 +181,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.Institution
 
         /// <summary>Gets or sets the document types.</summary>
         public List<InstitutionLookupResult> DocumentTypes { get; set; } = [];
+
+        /// <summary>Gets or sets the owners the signed-in portal may choose (empty on the Diocese portal).</summary>
+        public List<InstitutionOwnerOptionResult> Owners { get; set; } = [];
     }
 
     /// <summary>

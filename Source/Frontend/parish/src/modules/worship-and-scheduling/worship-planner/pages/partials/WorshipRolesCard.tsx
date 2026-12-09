@@ -81,7 +81,8 @@ export function WorshipRolesCard({ canWrite, pageTitle }: WorshipRolesCardProps)
         id="dlgDeleteWorshipRole"
         open={toDelete !== null}
         title="Delete Role"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Role? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

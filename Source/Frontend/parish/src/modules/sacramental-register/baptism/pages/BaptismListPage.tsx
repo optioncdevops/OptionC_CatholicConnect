@@ -113,7 +113,8 @@ export default function BaptismListPage() {
         id="dlgDeleteBaptism"
         open={toDelete !== null}
         title="Delete Baptism"
-        message={toDelete ? `The Baptism Entry ${toDelete.code} Of ${personName(toDelete)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Baptism Entry?"
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

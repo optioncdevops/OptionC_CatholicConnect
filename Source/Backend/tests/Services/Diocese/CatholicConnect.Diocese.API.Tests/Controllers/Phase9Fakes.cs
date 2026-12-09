@@ -26,14 +26,6 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(GetDirectoryParishListAsync), query);
         }
 
-        /// <summary>Records GetDirectoryMissionParishListAsync.</summary>
-        /// <param name="query">The query.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetDirectoryMissionParishListAsync(ReportQueryDTO query)
-        {
-            return Record(nameof(GetDirectoryMissionParishListAsync), query);
-        }
-
         /// <summary>Records GetDirectoryAssociationListAsync.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured answer.</returns>

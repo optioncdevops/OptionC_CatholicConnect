@@ -116,7 +116,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
         #region Helpers
 
         /// <summary>
-        /// Starts the parameter set of a call: the action and the diocese of the signed-in user.
+        /// Starts the parameter set of a call: the action and the portal of the signed-in user (diocese, parish or congregation), all from the token.
         /// </summary>
         /// <param name="action">The action.</param>
         /// <returns>The parameter set.</returns>
@@ -124,7 +124,11 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)action, DbType.Int32);
-            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, ConversionHelper.ToPositiveIdOrNull(userContext.DioceseId), DbType.Int32);
+            parameters.Add(Params.InstitutionParish.UserParishId, ConversionHelper.ToPositiveIdOrNull(userContext.ParishId), DbType.Int32);
+            parameters.Add(Params.Common.CongregationId, ConversionHelper.ToPositiveIdOrNull(userContext.CongregationId), DbType.Int32);
+            parameters.Add(Params.Common.ProvinceId, ConversionHelper.ToPositiveIdOrNull(userContext.ProvinceId), DbType.Int32);
+            parameters.Add(Params.Common.HouseId, ConversionHelper.ToPositiveIdOrNull(userContext.HouseId), DbType.Int32);
             return parameters;
         }
 

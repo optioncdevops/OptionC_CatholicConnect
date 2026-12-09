@@ -8,7 +8,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Ministry
     public class MinistryServiceTests
     {
         private readonly FakeMinistryRepository _repository = new();
-        private readonly FakeInstitutionMemberRepository _people = new();
+        private readonly FakePersonSearchRepository _people = new();
 
         private MinistryService Service(UserContextData? user = null)
         {

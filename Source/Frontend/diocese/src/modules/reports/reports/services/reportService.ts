@@ -4,7 +4,6 @@ import { httpClient } from '@app/config/httpClient'
 import type {
   DirectoryAssociation,
   DirectoryCommunity,
-  DirectoryMissionParish,
   DirectoryParish,
   PastorTransferReportQuery,
   PastorTransferReportRow,
@@ -22,10 +21,6 @@ export const reportService = {
   /** Directory, Parishes tab: name, code, city, state, phone, e-mail, vicariate and the pastors of each parish. */
   directoryParishes: async (query: PageQuery): Promise<ApiResult<PagedResult<DirectoryParish>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DirectoryParish>>>(route('GetDirectoryParishes'), { params: query })),
-
-  /** Directory, Mission Parishes tab: name, code, main parish and city. */
-  directoryMissionParishes: async (query: PageQuery): Promise<ApiResult<PagedResult<DirectoryMissionParish>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DirectoryMissionParish>>>(route('GetDirectoryMissionParishes'), { params: query })),
 
   /** Directory, Associations tab: the active associations with their office-bearers and active member count. */
   directoryAssociations: async (query: PageQuery): Promise<ApiResult<PagedResult<DirectoryAssociation>>> =>

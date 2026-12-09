@@ -25,20 +25,6 @@ namespace CatholicConnect.Diocese.Application.Contracts.Report
         Task<ResultArgs> GetDirectoryParishListAsync(ReportQueryDTO query);
 
         /// <summary>
-        /// Returns one page of the mission parishes of the directory.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the Mission Parishes tab of the Directory report.
-        /// Request Flow: ReportController.GetDirectoryMissionParishes() -> IReportService.GetDirectoryMissionParishListAsync().
-        /// Validation Details: The query validator ran before the action.
-        /// Business Logic: Delegates to the repository.
-        /// Response Details: Success with a PagedResult of DirectoryMissionParishResult; UnAuthorized; InternalServerError.
-        /// </remarks>
-        /// <param name="query">The paging, search, sort.</param>
-        /// <returns>ResultArgs containing the page.</returns>
-        Task<ResultArgs> GetDirectoryMissionParishListAsync(ReportQueryDTO query);
-
-        /// <summary>
         /// Returns one page of the active associations of the directory.
         /// </summary>
         /// <remarks>

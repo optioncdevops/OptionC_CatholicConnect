@@ -137,74 +137,83 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
     }
 
     /// <summary>
-    /// Hand-written fake of IMissionParishRepository.
+    /// Hand-written fake of IClusterRepository.
     /// </summary>
-    public sealed class FakeMissionParishRepository: IMissionParishRepository
+    public sealed class FakeClusterRepository: IClusterRepository
     {
-        /// <summary>Gets or sets the mission parish answered by GetMissionParishByIdAsync.</summary>
-        public MissionParishResult? MissionParish { get; set; }
+        /// <summary>Gets or sets the cluster answered by GetClusterByIdAsync.</summary>
+        public ClusterResult? Cluster { get; set; }
 
-        /// <summary>Gets or sets the value answered by AddMissionParishAsync.</summary>
-        public int AddResult { get; set; } = 1;
+        /// <summary>Gets or sets the outcome answered by AddClusterAsync and UpdateClusterAsync.</summary>
+        public ClusterSaveOutcomeResult Outcome { get; set; } = new() { Result = 1 };
 
-        /// <summary>Gets or sets the status answered by UpdateMissionParishAsync and DeleteMissionParishAsync.</summary>
-        public ParishSaveStatus Status { get; set; } = ParishSaveStatus.Done;
+        /// <summary>Gets or sets the status answered by DeleteClusterAsync.</summary>
+        public ClusterSaveStatus Status { get; set; } = ClusterSaveStatus.Done;
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
-        /// <summary>Gets the history of the last add or update.</summary>
-        public string? ReceivedHistory { get; private set; }
+        /// <summary>Gets the notes of the last add or update.</summary>
+        public string? ReceivedNotes { get; private set; }
 
-        /// <summary>Returns an empty page.</summary>
+        /// <summary>Gets the number of calls.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Returns an empty page with the query's paging.</summary>
         /// <param name="query">The query.</param>
         /// <returns>An empty page.</returns>
-        public Task<PagedResult<MissionParishBaseResult>> GetMissionParishListAsync(MissionParishQueryDTO query)
+        public Task<PagedResult<ClusterSummaryResult>> GetClusterListAsync(ClusterQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<MissionParishBaseResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<ClusterSummaryResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
         }
 
-        /// <summary>Returns the configured mission parish.</summary>
+        /// <summary>Returns the configured cluster.</summary>
         /// <param name="id">Ignored.</param>
-        /// <returns>The configured mission parish.</returns>
-        public Task<MissionParishResult?> GetMissionParishByIdAsync(int id)
+        /// <returns>The configured cluster.</returns>
+        public Task<ClusterResult?> GetClusterByIdAsync(int id)
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(MissionParish);
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Cluster);
         }
 
         /// <summary>Returns empty lists.</summary>
         /// <returns>Empty lists.</returns>
-        public Task<MissionParishOptionsResult> GetMissionParishOptionsAsync()
+        public Task<ClusterOptionsResult> GetClusterOptionsAsync()
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new MissionParishOptionsResult());
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new ClusterOptionsResult());
         }
 
-        /// <summary>Returns the configured add result.</summary>
-        /// <param name="input">The input; its text is recorded.</param>
-        /// <returns>The configured add result.</returns>
-        public Task<int> AddMissionParishAsync(MissionParishDTO input)
+        /// <summary>Records the notes and returns the configured outcome.</summary>
+        /// <param name="input">The input; its notes are recorded.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ClusterSaveOutcomeResult> AddClusterAsync(ClusterDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
-            ReceivedHistory = input.History;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
+            Calls++;
+            ReceivedNotes = input.Notes;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
-        /// <summary>Returns the configured status.</summary>
-        /// <param name="input">The input; its text is recorded.</param>
-        /// <returns>The configured status.</returns>
-        public Task<ParishSaveStatus> UpdateMissionParishAsync(MissionParishUpdateDTO input)
+        /// <summary>Records the notes and returns the configured outcome.</summary>
+        /// <param name="input">The input; its notes are recorded.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ClusterSaveOutcomeResult> UpdateClusterAsync(ClusterUpdateDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
-            ReceivedHistory = input.History;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+            Calls++;
+            ReceivedNotes = input.Notes;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
         /// <summary>Returns the configured status.</summary>
         /// <param name="id">Ignored.</param>
         /// <returns>The configured status.</returns>
-        public Task<ParishSaveStatus> DeleteMissionParishAsync(int id)
+        public Task<ClusterSaveStatus> DeleteClusterAsync(int id)
         {
+            Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
     }

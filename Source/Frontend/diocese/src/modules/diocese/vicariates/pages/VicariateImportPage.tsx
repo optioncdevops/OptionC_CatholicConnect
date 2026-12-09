@@ -14,7 +14,7 @@ import { VICARIATE_IMPORT_STEPS, VICARIATE_IMPORT_TEMPLATE_FILE_NAME, VICARIATE_
 import { VICARIATE_IMPORT_LIMITS, validateVicariateImportFile } from '../validators/Vicariate.validator'
 import { VicariateImportResultView } from './partials/VicariateImportResultView'
 
-const PAGE_TITLE = 'Import Vicariate'
+const PAGE_TITLE = 'Import Deanery'
 const STEP_DOWNLOAD = 0
 const STEP_UPLOAD = 1
 const STEP_VALIDATE = 2
@@ -136,7 +136,7 @@ export default function VicariateImportPage() {
       >
         <Stepper steps={[...VICARIATE_IMPORT_STEPS]} current={step} />
         <Show when={step === STEP_DOWNLOAD}>
-          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one vicariate per row and keep the columns marked with * filled. The second worksheet lists the vicars you can choose from.</Text>
+          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one deanery per row and keep the columns marked with * filled. The second worksheet lists the vicars you can choose from.</Text>
           <Row>
             <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
           </Row>
@@ -144,7 +144,7 @@ export default function VicariateImportPage() {
         <Show when={step === STEP_UPLOAD}>
           <FileDropzone
             id="fileVicariateImport"
-            label="Upload Vicariate Excel File"
+            label="Upload Deanery Excel File"
             required
             value={files}
             onChange={handleFilesChange}

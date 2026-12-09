@@ -112,7 +112,8 @@ export default function EucharistListPage() {
         id="dlgDeleteEucharist"
         open={toDelete !== null}
         title="Delete Holy Eucharist"
-        message={toDelete ? `The Holy Eucharist Entry ${toDelete.code} Of ${eucharistPersonName(toDelete)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Holy Eucharist Entry?"
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

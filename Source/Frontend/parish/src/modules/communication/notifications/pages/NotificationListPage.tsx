@@ -118,8 +118,10 @@ export default function NotificationListPage() {
         id="dlgDeleteNotification"
         open={toDelete !== null}
         title="Delete Notification"
-        message={toDelete ? `"${toDelete.title}" Will Be Deleted.` : ''}
+        message="Are you sure to delete this Notification?"
+        recordName={toDelete?.title}
         confirmLabel="Delete"
+        tone="danger"
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}

@@ -10,10 +10,9 @@ export interface FamilyRow {
   memberCount: number
   registeredOn: string
   isActive: boolean
-  missionParishName: string | null
 }
 
-/** One family for the edit form (`Family/GetFamily`, `family`): every column with the names of the head, the mission parish, the states and the countries. */
+/** One family for the edit form (`Family/GetFamily`, `family`): every column with the names of the head, the base community, the states and the countries. */
 export interface Family {
   id: number
   code: string
@@ -22,8 +21,6 @@ export interface Family {
   email: string
   headMemberId: number | null
   headName: string
-  missionParishId: number | null
-  missionParishName: string | null
   baseCommunityId: number | null
   baseCommunityName: string | null
   registeredOn: string
@@ -69,7 +66,7 @@ export interface FamilyDetail {
   members: FamilyMemberRow[]
 }
 
-/** A lookup row of the selects (mission parish, prefix, ethnicity, relationship). */
+/** A lookup row of the selects (base community, prefix, ethnicity, relationship). */
 export interface LookupOption {
   id: number
   name: string
@@ -107,7 +104,6 @@ export interface FamilySetting {
 
 /** The answer of `Family/GetFamilyOptions`: the lists of the family form and the Add Member dialog in one call. */
 export interface FamilyOptions {
-  missionParishes: LookupOption[]
   countries: CountryOption[]
   states: StateOption[]
   setting: FamilySetting
@@ -127,7 +123,6 @@ export interface FamilyBaseInput {
   name: string
   homePhone: string
   email: string
-  missionParishId?: number
   baseCommunityId?: number
   addressLine1: string
   addressLine2?: string
@@ -183,7 +178,6 @@ export interface FamilyUpdateInput extends FamilyBaseInput {
 export interface FamilyBulkUpdateInput {
   familyIds: number[]
   homePhone?: string
-  missionParishId?: number
   isActive?: boolean
   mailingCity?: string
   mailingStateId?: number
@@ -198,7 +192,6 @@ export interface FamilyFormValues {
   name: string
   homePhone: string
   email: string
-  missionParishId: string
   baseCommunityId: string
   headMemberId: string
   addressLine1: string
@@ -249,7 +242,6 @@ export interface FamilyMemberDraft {
 export interface FamilyBulkFormValues {
   familyIds: number[]
   homePhone: string
-  missionParishId: string
   isActive: string
   mailingCity: string
   mailingCountryId: string
@@ -258,7 +250,7 @@ export interface FamilyBulkFormValues {
   copyPhysicalToMailing: boolean
 }
 
-/** One target of the Transfer Family dialog (`FamilyTransfer/GetTransferOptions`): a main parish (`mainParishId` null) or a mission parish of one. */
+/** One target of the Transfer Family dialog (`FamilyTransfer/GetTransferOptions`): a main parish (`mainParishId` null) or a mission parish of one; the dialog lists the main parishes only. */
 export interface TransferTarget {
   id: number
   name: string
@@ -270,24 +262,20 @@ export interface FamilyTransferHistory {
   id: number
   familyName: string
   fromParishName: string
-  fromMissionParishName: string | null
   toParishName: string
-  toMissionParishName: string | null
   transferredAt: string
   pastorFeedback: string
 }
 
-/** The body of `FamilyTransfer/TransferFamily`: the family, the target parish, one of its mission parishes and the pastor's feedback. */
+/** The body of `FamilyTransfer/TransferFamily`: the family, the target parish and the pastor's feedback. */
 export interface FamilyTransferInput {
   familyId: number
   toParishId: number
-  toMissionParishId?: number
   pastorFeedback: string
 }
 
 /** The values of the Transfer Family dialog: the selects as id text. */
 export interface FamilyTransferFormValues {
   toParishId: string
-  toMissionParishId: string
   pastorFeedback: string
 }

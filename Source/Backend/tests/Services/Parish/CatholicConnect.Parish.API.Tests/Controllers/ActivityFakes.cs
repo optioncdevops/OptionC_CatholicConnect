@@ -57,14 +57,6 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetOptionsAsync), kind, parentId);
         }
 
-        /// <summary>Records GetCalendarAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetCalendarAsync(ActivityCalendarQueryDTO query)
-        {
-            return Record(nameof(GetCalendarAsync), null, query);
-        }
-
         /// <summary>Records AddActivityAsync.</summary>
         /// <param name="kind">The parent kind.</param>
         /// <param name="input">The argument.</param>

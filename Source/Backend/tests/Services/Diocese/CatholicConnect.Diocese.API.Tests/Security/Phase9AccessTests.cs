@@ -14,7 +14,6 @@ namespace CatholicConnect.Diocese.API.Tests.Security
         {
             { typeof(DashboardController), nameof(DashboardController.GetDashboard), DioceseFeature.Dashboard },
             { typeof(ReportController), nameof(ReportController.GetDirectoryParishes), DioceseFeature.DirectoryReport },
-            { typeof(ReportController), nameof(ReportController.GetDirectoryMissionParishes), DioceseFeature.DirectoryReport },
             { typeof(ReportController), nameof(ReportController.GetDirectoryAssociations), DioceseFeature.DirectoryReport },
             { typeof(ReportController), nameof(ReportController.GetDirectoryCommunities), DioceseFeature.DirectoryReport },
             { typeof(ReportController), nameof(ReportController.GetInstituteReport), DioceseFeature.CongregationReport },
@@ -104,7 +103,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
         {
             string[] covered =
             [
-                nameof(DashboardController.GetDashboard), nameof(ReportController.GetDirectoryParishes), nameof(ReportController.GetDirectoryMissionParishes), nameof(ReportController.GetDirectoryAssociations),
+                nameof(DashboardController.GetDashboard), nameof(ReportController.GetDirectoryParishes), nameof(ReportController.GetDirectoryAssociations),
                 nameof(ReportController.GetDirectoryCommunities), nameof(ReportController.GetInstituteReport), nameof(ReportController.GetInstituteMemberReport), nameof(ReportController.GetInstitutionReport),
                 nameof(ReportController.GetPastorTransferReport), nameof(ReportController.GetPastorTransferReportOptions), nameof(CustomReportController.GetCustomReports),
                 nameof(CustomReportController.GetCustomReport), nameof(CustomReportController.GetCustomReportColumns), nameof(CustomReportController.RunCustomReport),

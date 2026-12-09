@@ -29,6 +29,17 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Authentication
     }
 
     /// <summary>
+    /// Input DTO of the parish switch: the parish of the signed-in user's cluster the user wants to work in.
+    /// </summary>
+    public class SwitchParishDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the parish (dbo.Parish.Id); the server accepts it only when it is a live parish of the cluster of the user's own parish.
+        /// </summary>
+        public int ParishId { get; set; }
+    }
+
+    /// <summary>
     /// Input DTO of the password change of the signed-in user.
     /// </summary>
     public class ChangePasswordDTO

@@ -17,9 +17,9 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
   { label: 'Diocese', to: '/diocese', icon: Landmark, section: 'Organization' },
-  { label: 'Vicariate', to: '/vicariates', icon: Map },
+  { label: 'Deanery', to: '/vicariates', icon: Map },
   { label: 'Parish', to: '/parishes', icon: Church },
-  { label: 'Cluster', to: '/mission-parishes', icon: House },
+  { label: 'Cluster', to: '/clusters', icon: House },
 ]
 
 /**
@@ -38,4 +38,5 @@ export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/staff': ['/import-staff'],
   '/catholic-schools': ['/catholic-school-details'],
   '/circulars': ['/circular-acknowledgments'],
+  '/reports/institutions': ['/reports/institution-compliance'],
 }

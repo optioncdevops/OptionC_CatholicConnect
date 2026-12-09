@@ -6,7 +6,7 @@ import type { MassChurch, MassPlace, MassSchedule, MassScheduleInput, MassSchedu
 const route = (action: string) => apiPath('parish', 'MassSchedule', action)
 
 /**
- * Mass schedule (Parish API, `MassScheduleController`, feature 57): the schedules of the parish and of its mission parishes, with their places. A church's
+ * Mass schedule (Parish API, `MassScheduleController`, feature 57): the schedules of the parish (the API also answers its mission parishes), with their places. A church's
  * schedule is a few dozen rows, read whole; ids travel in the query string; a save is JSON. The parish is never sent. Every method returns an `ApiResult`
  * with the API's message (rule F-11).
  */

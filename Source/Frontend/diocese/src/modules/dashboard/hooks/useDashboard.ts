@@ -7,6 +7,7 @@ export const dashboardKeys = {
   all: ['dashboard'] as const,
   zone: ['dashboard', 'time-zone'] as const,
   schools: ['dashboard', 'schools'] as const,
+  institutions: ['dashboard', 'institutions'] as const,
 }
 
 /** The dashboard of the diocese, read when the page opens. */
@@ -20,3 +21,7 @@ export const useDashboardSchools = (enabled: boolean) =>
 /** The time zone of the diocese for the date of the Bishop's Message; asked for only when the role may read that page (`enabled`). A refusal is not retried and the date then follows the browser. */
 export const useDashboardTimeZone = (enabled: boolean) =>
   useQuery({ queryKey: dashboardKeys.zone, queryFn: () => dashboardService.bishopMessageZone(), select: (result) => result.data.timeZoneId, enabled, retry: false })
+
+/** The counts of the Institutions card; asked for only when the role may read the Institution Report (`enabled`). A refusal is not retried. */
+export const useDashboardInstitutions = (enabled: boolean) =>
+  useQuery({ queryKey: dashboardKeys.institutions, queryFn: () => dashboardService.institutions(), select: (result) => result.data, enabled, retry: false })

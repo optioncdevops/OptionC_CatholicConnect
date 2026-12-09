@@ -89,7 +89,8 @@ export default function WorshipTemplateListPage() {
         id="dlgRemoveWorshipTemplate"
         open={toRemove !== null}
         title="Remove Template"
-        message={toRemove ? `${toRemove.title} Will No Longer Be A Template. The Service Is Kept.` : ''}
+        message="Are you sure to remove this Template? The service is kept."
+        recordName={toRemove?.title}
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}

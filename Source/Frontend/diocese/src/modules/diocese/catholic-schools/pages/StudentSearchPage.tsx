@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useStudentSearch } from '../hooks/useCatholicSchools'
@@ -68,38 +68,41 @@ export default function StudentSearchPage() {
       <Show when={search.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(search.error)}</Alert>
       </Show>
-      <FilterBar>
-        <InputField
-          id="txtSearchStudents"
-          label="Search"
-          type="search"
-          startIcon={<Icon as={Search} />}
-          placeholder="Enter last name or last, first (ex: Doe, John)"
-          value={text}
-          maxLength={STUDENT_SEARCH_LIMITS.maxLength}
-          error={textError}
-          onChange={(event) => { setText(event.target.value) }}
-          onKeyDown={handleKeyDown}
-          autoFocus
-        />
-        <FilterAction flush>
-          <Button id="btnSearchStudents" startIcon={<Icon as={Search} />} loading={search.isFetching} onClick={handleSearch}>Search</Button>
-        </FilterAction>
-      </FilterBar>
-      {submitted === undefined ? (
-        <EmptyState title="Search Students" description="Enter 2 or more characters of a last name, or an OptionC id." />
-      ) : (
-        <DataTable
-          id="tblStudentSearch"
-          columns={columns}
-          data={search.data ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={search.isLoading || search.isFetching}
-          exportFileName="student-search"
-          emptyTitle="No Students Found"
-          emptyDescription="No student, prospect or alumnus of a school sharing its data matches this search."
-        />
-      )}
+      <PagePanel>
+        <FilterBar>
+          <InputField
+            id="txtSearchStudents"
+            label="Search"
+            type="search"
+            startIcon={<Icon as={Search} />}
+            placeholder="Enter last name or last, first (ex: Doe, John)"
+            value={text}
+            maxLength={STUDENT_SEARCH_LIMITS.maxLength}
+            error={textError}
+            onChange={(event) => { setText(event.target.value) }}
+            onKeyDown={handleKeyDown}
+            autoFocus
+          />
+          <FilterAction flush>
+            <Button id="btnSearchStudents" startIcon={<Icon as={Search} />} loading={search.isFetching} onClick={handleSearch}>Search</Button>
+          </FilterAction>
+        </FilterBar>
+        {submitted === undefined ? (
+          <EmptyState title="Search Students" description="Enter 2 or more characters of a last name, or an OptionC id." />
+        ) : (
+          <DataTable
+            id="tblStudentSearch"
+            level="secondary"
+            columns={columns}
+            data={search.data ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={search.isLoading || search.isFetching}
+            exportFileName="student-search"
+            emptyTitle="No Students Found"
+            emptyDescription="No student, prospect or alumnus of a school sharing its data matches this search."
+          />
+        )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -113,7 +113,8 @@ export default function ConfirmationListPage() {
         id="dlgDeleteConfirmation"
         open={toDelete !== null}
         title="Delete Confirmation"
-        message={toDelete ? `The Confirmation Entry ${toDelete.code} Of ${confirmationPersonName(toDelete)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Confirmation Entry?"
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

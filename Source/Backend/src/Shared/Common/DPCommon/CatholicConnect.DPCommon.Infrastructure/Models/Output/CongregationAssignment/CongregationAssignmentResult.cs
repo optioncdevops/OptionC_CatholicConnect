@@ -27,11 +27,11 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssi
         /// <summary>Gets or sets the house (kind 1), or null.</summary>
         public int? HouseId { get; set; }
 
-        /// <summary>Gets or sets the congregation work (kind 2), or null.</summary>
-        public int? WorkId { get; set; }
+        /// <summary>Gets or sets the institution of the register (kind 2), or null.</summary>
+        public int? InstitutionId { get; set; }
 
-        /// <summary>Gets or sets the parish institution (kind 3), or null.</summary>
-        public int? ParishInstitutionId { get; set; }
+        /// <summary>Gets or sets the job role of that institution (kind 2), or null.</summary>
+        public int? InstitutionJobRoleId { get; set; }
 
         /// <summary>Gets or sets the parish (kind 4), or null.</summary>
         public int? ParishId { get; set; }
@@ -51,13 +51,13 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssi
         /// <summary>Gets or sets the display name of the target (the house, institution, parish or place name).</summary>
         public string? TargetName { get; set; }
 
-        /// <summary>Gets or sets the detail of the target (the house or parish city, the parish of an institution, the city of a place), or null.</summary>
+        /// <summary>Gets or sets the detail of the target (the house or parish city, the type and city of an institution, the city of a place), or null.</summary>
         public string? TargetDetail { get; set; }
 
-        /// <summary>Gets or sets the role.</summary>
+        /// <summary>Gets or sets the role (for kind 2 the Ministry role derived from the job role).</summary>
         public int RoleId { get; set; }
 
-        /// <summary>Gets or sets the role name.</summary>
+        /// <summary>Gets or sets the role name (for kind 2 the job role's name).</summary>
         public string RoleName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the note of the role, or null.</summary>
@@ -103,7 +103,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssi
     }
 
     /// <summary>
-    /// One target of the assignment dialog (result 1 of ActionId 7): a house, a parish institution or a parish, with a detail (the city or the parish).
+    /// One target of the assignment dialog (result 1 of ActionId 7): a house, an institution or a parish, with a detail (the city, or the type and city).
     /// </summary>
     public class CongregationAssignmentTargetResult
     {
@@ -122,10 +122,10 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssi
     /// </summary>
     public class CongregationAssignmentOptionsResult
     {
-        /// <summary>Gets or sets the targets of the kind (none for kinds 2, 5 and 6).</summary>
+        /// <summary>Gets or sets the targets of the kind (none for kinds 5 and 6).</summary>
         public IReadOnlyList<CongregationAssignmentTargetResult> Targets { get; set; } = [];
 
-        /// <summary>Gets or sets the active roles of the kind (House roles for kind 1, Ministry roles otherwise).</summary>
+        /// <summary>Gets or sets the active roles of the kind (House roles for kind 1, Ministry roles for kinds 4 to 6; none for kind 2, whose job roles come from ActionId 8).</summary>
         public IReadOnlyList<CongregationLookupOptionResult> Roles { get; set; } = [];
 
         /// <summary>Gets or sets the active countries (kind 6 only).</summary>
