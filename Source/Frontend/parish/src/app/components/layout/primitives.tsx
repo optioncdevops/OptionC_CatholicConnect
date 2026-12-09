@@ -71,7 +71,7 @@ export function Divider({ label }: { label?: string }) {
   )
 }
 
-const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg' }
+const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg', xl: 'text-xl', '2xl': 'text-2xl' }
 const TEXT_TONE = { default: 'text-fg', muted: 'text-fg-muted', subtle: 'text-fg-subtle', danger: 'text-danger-600', success: 'text-success-600', primary: 'text-primary-600 dark:text-primary-300' }
 const WEIGHT = { normal: 'font-normal', medium: 'font-medium', semibold: 'font-semibold', bold: 'font-bold' }
 
@@ -83,12 +83,12 @@ export interface TextProps {
   mono?: boolean
   /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
   breakWords?: boolean
-  as?: 'p' | 'span' | 'strong' | 'code'
+  as?: 'p' | 'span' | 'strong' | 'code' | 'h1' | 'h2' | 'h3'
   children?: ReactNode
 }
 
 export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
+  return <Tag id={id} className={cn('font-sans', TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
