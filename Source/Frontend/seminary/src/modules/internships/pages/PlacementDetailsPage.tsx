@@ -142,7 +142,8 @@ export default function PlacementDetailsPage() {
             id="dlgStartPlacement"
             open={starting}
             title="Start Placement"
-            message={`Start the placement of ${placement.seminarianName} at ${placement.siteName}? He then logs his hours each week.`}
+            message="Are you sure to start this placement? The seminarian then logs the hours each week."
+            recordName={placement.siteName}
             confirmLabel="Start Placement"
             confirmIcon={<Icon as={Play} />}
             loading={start.isPending}

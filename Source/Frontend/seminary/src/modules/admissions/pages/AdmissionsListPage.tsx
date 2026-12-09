@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Eye, FileText, List, Plus, Send, Undo2, UserCheck, UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
@@ -106,13 +106,15 @@ export default function AdmissionsListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddApplication" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADMISSIONS_PATHS.add) }}>Add Application</Button>}
       />
-      <ButtonNavbar
-        id="navAdmissions"
-        ariaLabel="Choose Status"
-        value={tab}
-        onChange={handleTab}
-        items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: tabLabelWithCount(item.label, counts?.[TAB_COUNT[item.key]]), icon: ADMISSION_TAB_ICONS[item.label] }))}
-      />
+      <PagePanel>
+        <ButtonNavbar
+          id="navAdmissions"
+          ariaLabel="Choose Status"
+          value={tab}
+          onChange={handleTab}
+          items={ADMISSIONS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: tabLabelWithCount(item.label, counts?.[TAB_COUNT[item.key]]), icon: ADMISSION_TAB_ICONS[item.label] }))}
+        />
+      </PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

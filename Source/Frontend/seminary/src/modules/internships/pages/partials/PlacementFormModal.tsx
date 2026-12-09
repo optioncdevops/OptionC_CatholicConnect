@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Briefcase, MapPin, Plus, Save, UserRound, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -155,10 +155,10 @@ export function PlacementFormModal({ open, placement, onClose, onSaved }: Placem
                   <FormTextField control={siteForm.control} id="txtNewSiteAddress" name="address" label="Address" placeholder="Enter address" maxLength={INTERNSHIP_FIELD_LIMITS.address} />
                 </FormSpan>
               </FormGrid>
-              <Row justify="end" gap={2}>
+              <FormActions variant="inline">
                 <Button id="btnSaveNewSite" size="sm" startIcon={<Icon as={Save} />} loading={addSite.isPending} onClick={() => { void submitSite() }}>Save</Button>
                 <Button id="btnCancelNewSite" size="sm" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setAddingSite(false) }}>Cancel</Button>
-              </Row>
+              </FormActions>
             </Stack>
           </SecondaryCard>
         </Show>

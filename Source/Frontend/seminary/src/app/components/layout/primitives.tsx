@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@app/utilities/cn'
-import { FilterBarFitContext } from './filterBarFit'
+import { FilterBarFitContext, FilterBarTightContext, useFilterBarTight } from './filterBarFit'
 import { pageFilterSlot } from './pageHeaderSlot'
 
 /**
@@ -37,15 +37,21 @@ const COLS = {
   2: 'grid-cols-1 sm:grid-cols-2',
   3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
   4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5',
+  6: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6',
   kpi: 'grid-cols-2 xl:grid-cols-4',
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
+  '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
+  /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide detail cards side by side (the Donor Details dialog pattern, 2026-12-04). */
+  'pair-lg': 'grid-cols-1 lg:grid-cols-2',
+  'pair-xl': 'grid-cols-1 xl:grid-cols-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
-export function Grid({ cols = 2, gap = 4, children, ...rest }: Omit<BoxProps, 'align' | 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
-  return <div className={cn('grid', COLS[cols], GAP[gap])} {...rest}>{children}</div>
+export function Grid({ cols = 2, gap = 4, align, children, ...rest }: Omit<BoxProps, 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
+  return <div className={cn('grid', COLS[cols], GAP[gap], align && ALIGN[align])} {...rest}>{children}</div>
 }
 
 /** A grid item spanning the whole row. */
@@ -103,20 +109,26 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children, fit = false }: {
+export function FilterBar({ children, fit = false, tight = false, wide = false }: {
   children?: ReactNode
+  /** The fields reserve a short message line (8 px, not 20 px) under the control, so the row has only a small space beneath it (a filter row has no field messages). */
+  tight?: boolean
   /** Each control takes the width of its longest text (a `Select` measures its label, placeholder and options) and the controls sit side by side from the left; full width on a phone. */
   fit?: boolean
+  /** One row from a large screen, weighted: the first and third filters wide, the second narrow (a year, a term, a date) and the button at its own width, so a row of three filters and their button stays on one line. */
+  wide?: boolean
 }) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = fit
     ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
-    : <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
-  return slot ? createPortal(bar, slot) : bar
+  const tightBar = tight ? <FilterBarTightContext.Provider value><div className="pb-3">{bar}</div></FilterBarTightContext.Provider> : bar
+  return slot ? createPortal(tightBar, slot) : tightBar
 }
 
 /** A button or a short note in a `FilterBar` cell (or beside the controls of a table filter row, where it keeps its own width), as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children, flush = false, end = false }: { children?: ReactNode; /** True in a table filter row: the action is pushed to the right end of the row. */ end?: boolean; /** True beside controls that reserve no message line (a date picker in a table filter row): no lift, and as high as a field (40 px) so the button's bottom edge is the field's. */ flush?: boolean }) {
-  return <div data-auto-width className={cn('flex items-center gap-2', flush ? 'h-10' : 'mb-6.5 h-9', end && 'ml-auto')}>{children}</div>
+  const tight = useFilterBarTight()
+  return <div data-auto-width className={cn('flex items-center gap-2', flush || tight ? 'h-10' : 'mb-6.5 h-9', end && 'ml-auto')}>{children}</div>
 }

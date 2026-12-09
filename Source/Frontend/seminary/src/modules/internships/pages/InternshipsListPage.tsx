@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { Briefcase, CheckCircle2, ClipboardCheck, Eye, FileText, List, Play, Plus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
@@ -78,13 +78,15 @@ export default function InternshipsListPage() {
         title={PAGE_TITLE}
         actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { setFormOpen(true) }}>New Placement</Button> : undefined}
       />
-      <ButtonNavbar
-        id="navInternships"
-        ariaLabel="Choose Status"
-        value={tab}
-        onChange={changeTab}
-        items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}
-      />
+      <PagePanel>
+        <ButtonNavbar
+          id="navInternships"
+          ariaLabel="Choose Status"
+          value={tab}
+          onChange={changeTab}
+          items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}
+        />
+      </PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

@@ -134,11 +134,11 @@ export default function EvaluationDetailPage() {
           <VoteModal open={dialog === 'vote'} myVote={evaluation.myVote} myComment={evaluation.myVoteComment} saving={vote.isPending} onConfirm={(values) => { vote.mutate(values, report) }} onClose={close} />
           <ReleaseModal open={dialog === 'release'} detail={detail} saving={release.isPending} onConfirm={() => { release.mutate(undefined, report) }} onClose={close} />
           <ConfirmDialog
-            id="dlgCloseReview" open={dialog === 'close'} title="Close Review" message={`Close the faculty review with ${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)} votes? No more votes can be added.`}
-            confirmLabel="Close Review" loading={closeReview.isPending} onConfirm={() => { closeReview.mutate(undefined, report) }} onCancel={close}
+            id="dlgCloseReview" open={dialog === 'close'} title="Close Review" message="Are you sure to close this faculty review? No more votes can be added."
+            recordName={`${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)} votes`} tone="warning" confirmLabel="Close Review" loading={closeReview.isPending} onConfirm={() => { closeReview.mutate(undefined, report) }} onCancel={close}
           />
           <ConfirmDialog
-            id="dlgCreateCorrection" open={dialog === 'correct'} title="Create Correction" message={`Start version ${intToText(evaluation.versionNumber + 1)} as a Draft? The sponsor keeps version ${intToText(evaluation.versionNumber)} and will see both.`}
+            id="dlgCreateCorrection" open={dialog === 'correct'} title="Create Correction" message={`Are you sure to create a correction of this evaluation? Version ${intToText(evaluation.versionNumber + 1)} starts as a draft; the sponsor keeps version ${intToText(evaluation.versionNumber)} and will see both.`}
             confirmLabel="Create Correction" confirmIcon={<Icon as={Copy} />} loading={correct.isPending} onConfirm={handleCorrect} onCancel={close}
           />
         </>

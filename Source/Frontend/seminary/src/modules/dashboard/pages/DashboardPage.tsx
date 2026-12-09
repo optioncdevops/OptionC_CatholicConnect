@@ -1,7 +1,8 @@
 import { ClipboardCheck, Clock, Inbox, UserCheck, UserPlus, UsersRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard, DonutChartCard } from '@app/components/charts'
-import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { CardLink, KpiCard } from '@app/components/workspace'
 import { Alert, Icon, PageSpinner } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { featureAccess } from '@app/hooks/useFeatureAccess'
@@ -43,18 +44,24 @@ export default function DashboardPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
-        <Grid cols="kpi">
+        <Grid cols={3}>
           <Show when={seminarians}>
-            <StatCard id="lnkStatActive" label="Active Seminarians" value={intToText(figures?.activeSeminarians)} muted={!figures?.activeSeminarians} icon={<Icon as={UsersRound} />} to={DASHBOARD_PATHS.seminarians} />
-            <StatCard id="lnkStatOnLeave" label="On Leave" value={intToText(figures?.onLeaveSeminarians)} muted={!figures?.onLeaveSeminarians} icon={<Icon as={Clock} />} tone="warning" to={DASHBOARD_PATHS.seminarians} />
+            <KpiCard id="crdStatActive" label="Active Seminarians" value={intToText(figures?.activeSeminarians)} zero={!figures?.activeSeminarians} tone="primary" icon={<Icon as={UsersRound} size="lg" />}
+              actions={<CardLink id="lnkStatActive" to={DASHBOARD_PATHS.seminarians} arrow outline description="View all active seminarians">View All</CardLink>} />
+            <KpiCard id="crdStatOnLeave" label="On Leave" value={intToText(figures?.onLeaveSeminarians)} zero={!figures?.onLeaveSeminarians} tone="warning" icon={<Icon as={Clock} size="lg" />}
+              actions={<CardLink id="lnkStatOnLeave" to={DASHBOARD_PATHS.seminarians} arrow outline description="View all seminarians on leave">View All</CardLink>} />
           </Show>
           <Show when={admissions}>
-            <StatCard id="lnkStatNew" label="New Applications" value={intToText(figures?.applicationsNew)} muted={!figures?.applicationsNew} icon={<Icon as={Inbox} />} tone="info" to={DASHBOARD_PATHS.admissions} />
-            <StatCard id="lnkStatMissing" label="Missing Items" value={intToText(figures?.applicationsMissingItems)} muted={!figures?.applicationsMissingItems} icon={<Icon as={UserPlus} />} tone="danger" to={DASHBOARD_PATHS.admissions} />
-            <StatCard id="lnkStatReady" label="Ready Applications" value={intToText(figures?.applicationsReady)} muted={!figures?.applicationsReady} icon={<Icon as={ClipboardCheck} />} to={DASHBOARD_PATHS.admissions} />
+            <KpiCard id="crdStatNew" label="New Applications" value={intToText(figures?.applicationsNew)} zero={!figures?.applicationsNew} tone="info" icon={<Icon as={Inbox} size="lg" />}
+              actions={<CardLink id="lnkStatNew" to={DASHBOARD_PATHS.admissions} arrow outline description="View all new applications">View All</CardLink>} />
+            <KpiCard id="crdStatMissing" label="Missing Items" value={intToText(figures?.applicationsMissingItems)} zero={!figures?.applicationsMissingItems} tone="danger" icon={<Icon as={UserPlus} size="lg" />}
+              actions={<CardLink id="lnkStatMissing" to={DASHBOARD_PATHS.admissions} arrow outline description="View all missing items">View All</CardLink>} />
+            <KpiCard id="crdStatReady" label="Ready Applications" value={intToText(figures?.applicationsReady)} zero={!figures?.applicationsReady} tone="success" icon={<Icon as={ClipboardCheck} size="lg" />}
+              actions={<CardLink id="lnkStatReady" to={DASHBOARD_PATHS.admissions} arrow outline description="View all ready applications">View All</CardLink>} />
           </Show>
           <Show when={staffRights}>
-            <StatCard id="lnkStatStaff" label="Active Staff" value={intToText(figures?.activeStaff)} muted={!figures?.activeStaff} icon={<Icon as={UserCheck} />} to={DASHBOARD_PATHS.staff} />
+            <KpiCard id="crdStatStaff" label="Active Staff" value={intToText(figures?.activeStaff)} zero={!figures?.activeStaff} tone="primary" icon={<Icon as={UserCheck} size="lg" />}
+              actions={<CardLink id="lnkStatStaff" to={DASHBOARD_PATHS.staff} arrow outline description="View all active staff">View All</CardLink>} />
           </Show>
         </Grid>
         <Grid cols={2}>

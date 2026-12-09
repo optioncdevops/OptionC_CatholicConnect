@@ -48,7 +48,16 @@ npm run check    # tsc -b + eslint + vite build, zero warnings
 ## 5. Open items
 
 - Build the API, then the pages, for the routes in `PENDING_PAGES` (Reports, Audit Log, the seminarian's My Home, My Formation, My Evaluations, My Academics; the Dashboard left the list on 2026-12-02) and for the UI not shown in section 2 (evaluation form template, internship sites, internship link and attachment, the remaining tab counts, faculty comments); a profile page (`profilePath`), Forgot Password, notifications and the "View As" switch also wait for their API.
-- Whether the app then joins the rule F-15 set. Its shared code already differs from `diocese` (checked 2026-11-30: `formControls/FieldShell.tsx`, `layout/filterBarFit.ts`, `layout/navTree.ts`, `layout/primitives.tsx`, `ui/index.ts`; `ui/InfoTip.tsx` is only in `diocese`).
+- Whether the app then joins the rule F-15 set. Since the UI/UX standardization of 2026-12-09 (`Doc/Frontend/UIUX/SEMINARY-UIUX-REPORT.md`), its 37 look files equal `diocese` except for its own features (`FormTextField clearable`, `FilterAction end`, the `PhotoPicker` / `FilterButtons` / `FileFrame` exports). It still differs in `base.css` (the Diocese landscape print rules were not taken), `formControls/index.ts`, `layout/index.ts` and `ui/index.ts` (the Seminary exports; `ImageChoiceGroup` and `InfoTip` are only in `diocese`) and the per-app config files.
+- Browser pass of the 2026-12-09 UI/UX change (every page, light and dark, phone to wide screen): blocked until the gateway, the Seminary API and a test sign-in are available.
+
+UI/UX standardization (2026-12-09, owner brief, report `Doc/Frontend/UIUX/SEMINARY-UIUX-REPORT.md`):
+- Dashboard: compact toned `KpiCard`s (no `secondary` tone, because the theme has no secondary scale).
+- Tabbed pages: the title band and `ButtonNavbar` sit in one `PagePanel`. User Details and Formation moved from folder `Tabs` (strip ids `navUserDetails`, `navFormation`; button ids kept).
+- Seminarian Profile, Course Enroll and Course Grades: one panel with secondary cards.
+- User Rights: Save / Cancel in the table footer.
+- The 12 confirmation dialogs use the standard wording without person names.
+- The workflow detail pages keep their independent cards.
 
 ## 6. Keep this note current
 

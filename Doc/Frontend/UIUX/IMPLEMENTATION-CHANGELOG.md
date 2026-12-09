@@ -921,3 +921,18 @@ Show Report is level with the input boxes (`FilterAction flush`). On a small scr
 The four columns are a layout `Grid cols={4} align="end"` in a full-width `FormSpan` inside the `FilterBar`. The filter bar still appears inside the table panel, as before. Filtering, the dates and the report table are unchanged.
 
 File: `Source/Frontend/parish/src/modules/reports/reports/pages/ParishMemberReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+
+## 2026-12-09: Seminary brought to the Diocese / Parish look (`seminary`)
+
+Owner brief: full UI/UX standardization of the Seminary app against EventGive, Donor, Parish-Acutis, Congregation, Diocese and Parish. Full report with the page coverage table: `SEMINARY-UIUX-REPORT.md`.
+
+| Area | Change |
+|---|---|
+| Shared code | 37 files of `seminary/src/app`, the new `ui/modalLayout.ts` and `designSystem/theme/styles/componentStyle.ts` copied from `diocese` (identical in `parish`). The Seminary features kept: `FormTextField clearable`, `FilterAction end`, and the `PhotoPicker`, `FilterButtons` and `FileFrame` exports. Left as they were: `base.css` (the Diocese landscape print rules would change the report printouts), `theme.css` and the per-app config files |
+| Dashboard | Six compact toned `KpiCard`s (primary, warning, info, danger, success, primary; no `secondary` tone, because the Seminary theme has no secondary scale), outline View All, a 3-column grid; the Staff card's View All is outline too |
+| Tabs and panels | Admissions, Evaluations, Internships, Milestones, Settings, Academics, User Details and Formation: the title band and a `ButtonNavbar` in one `PagePanel` (User Details and Formation moved from folder `Tabs`). Seminarian Profile, Course Enroll and Course Grades: one panel with secondary cards, and the button rows in the panel footer band. User Rights: Save / Cancel in the table footer band |
+| Confirmation dialogs | All 12: "Are you sure to <verb> this <record>?" in sentence case, with no person names, the course code, site, value or stage change in `recordName`, and tones by action (End Access is now warning) |
+| Other | Year Levels row actions Edit first; `footerAlign` removed from four dialogs; the Add Site row centred |
+
+Kept on purpose: the workflow detail pages (Review Application, Evaluation Detail, Petition Details, Placement Details) keep their independent cards, and row clicks stay, as in Diocese and Parish. `npm run check` passes in `seminary`. Not browser-verified past the sign-in page (no Seminary API running, no test sign-in). No other app was changed. Nothing committed.

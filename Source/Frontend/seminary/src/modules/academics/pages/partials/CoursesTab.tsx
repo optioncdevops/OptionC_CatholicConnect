@@ -135,7 +135,8 @@ export function CoursesTab({ lookups }: { lookups: AcademicsLookups | undefined 
               </FilterAction>
             </Show>
           </>
-        )}        emptyTitle={semester ? 'No Courses' : 'No Semesters'}
+        )}
+        emptyTitle={semester ? 'No Courses' : 'No Semesters'}
         emptyDescription={!semester ? 'Set up the first semester.' : canAdminister ? 'Add the first course of this semester.' : 'You teach no course in this semester.'}
       />
       <CourseModal open={courseOpen} course={editing} semesterId={semester?.id ?? 0} lookups={lookups} onClose={() => { setCourseOpen(false) }} />

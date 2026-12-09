@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CircleAlert, Info } from '@app/components/icons/fontAwesome'
+import { useFilterBarTight } from '@app/components/layout/filterBarFit'
 import { Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 
@@ -32,6 +33,7 @@ export interface FieldShellProps {
 
 /** Label, control slot, hint and error line of one form field. Every control renders inside it. */
 export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, reserveMessage, className, children }: FieldShellProps) {
+  const tight = useFilterBarTight()
   const reserve = reserveMessage ?? !hideLabel
   // With a visible label the hint is an info icon with a tooltip beside the label (its text stays in the page for a screen reader); otherwise it is a line under the control.
   const tipHint = Boolean(hint && label && !hideLabel)
@@ -70,7 +72,7 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
       )}
       {children}
       {(message || action || reserve) && (
-        <div className={cn('flex items-start justify-between gap-3', reserve && 'min-h-5')}>
+        <div className={cn('flex items-start justify-between gap-3', reserve && (tight ? 'min-h-2' : 'min-h-5'))}>
           <div className="min-w-0 flex-1">{message}</div>
           {action}
         </div>

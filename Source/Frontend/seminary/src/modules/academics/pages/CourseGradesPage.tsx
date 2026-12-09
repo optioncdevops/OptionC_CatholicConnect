@@ -5,9 +5,9 @@ import { Lock, Save, Send, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { InputField, Select } from '@app/components/formControls'
-import { IdentityCard, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { FormActions, InputField, Select } from '@app/components/formControls'
+import { IdentityCard, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useAcademicsLookups, useCourse, useSaveGrades } from '../hooks/useAcademics'
@@ -103,7 +103,15 @@ export default function CourseGradesPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       {data && course ? (
-        <>
+        <PagePanel
+          footer={canEdit ? (
+            <FormActions variant="footer" status={<Text size="xs" tone="muted">{dirty ? 'Unsaved changes.' : 'No changes yet.'}</Text>}>
+              <Button id="btnSaveGrades" startIcon={<Icon as={Save} />} loading={save.isPending && save.variables.submit === false} disabled={!dirty || drafts.length === 0} onClick={() => { handleSave(false) }}>Save</Button>
+              <Button id="btnSubmitGrades" variant="success" startIcon={<Icon as={Send} />} loading={save.isPending && save.variables.submit} disabled={drafts.length === 0} onClick={() => { handleSave(true) }}>Submit Grades</Button>
+              <Button id="btnCancelGrades" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ACADEMICS_PATHS.list) }}>Cancel</Button>
+            </FormActions>
+          ) : undefined}
+        >
           <IdentityCard
             id="cardCourse"
             title={`${course.courseCode} · ${course.title}`}
@@ -118,18 +126,10 @@ export default function CourseGradesPage() {
           <Show when={canEdit && course.gradesSubmittedAt !== null}>
             <Alert tone="success" title="Grades Submitted">The grades can still be corrected until the semester is locked.</Alert>
           </Show>
-          <PrimaryCard id="cardGrades" title="Grades" description="Only the grade is recorded; there is no GPA." flush>
+          <SecondaryCard id="cardGrades" title="Grades" description="Only the grade is recorded; there is no GPA." flush>
             <DataTable id="tblGrades" columns={columns} data={data.enrollments} getRowId={(row) => String(row.seminarianId)} loading={save.isPending} searchable={false} columnMenu={false} embedded emptyTitle="Nobody Enrolled" emptyDescription="The Admin enrolls seminarians on Courses And Grades." />
-          </PrimaryCard>
-          <Show when={canEdit}>
-            <Row justify="center" gap={2}>
-              <Text size="xs" tone="muted">{dirty ? 'Unsaved changes.' : 'No changes yet.'}</Text>
-              <Button id="btnSaveGrades" startIcon={<Icon as={Save} />} loading={save.isPending && save.variables.submit === false} disabled={!dirty || drafts.length === 0} onClick={() => { handleSave(false) }}>Save</Button>
-              <Button id="btnSubmitGrades" variant="success" startIcon={<Icon as={Send} />} loading={save.isPending && save.variables.submit} disabled={drafts.length === 0} onClick={() => { handleSave(true) }}>Submit Grades</Button>
-              <Button id="btnCancelGrades" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ACADEMICS_PATHS.list) }}>Cancel</Button>
-            </Row>
-          </Show>
-        </>
+          </SecondaryCard>
+        </PagePanel>
       ) : null}
     </Stack>
   )

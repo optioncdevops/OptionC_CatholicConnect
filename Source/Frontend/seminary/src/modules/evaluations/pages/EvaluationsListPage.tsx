@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowLeft, CalendarPlus, CheckCheck, ClipboardCheck, Eye, List, Lock, MessageSquareText, PencilLine, Send, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, Icon, Tooltip } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
@@ -119,13 +119,15 @@ export default function EvaluationsListPage() {
         title={PAGE_TITLE}
         actions={lookups?.caller.canDecide ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { void navigate(EVALUATIONS_PATHS.openCycle) }}>Open Cycle</Button> : undefined}
       />
-      <ButtonNavbar
-        id="navEvaluations"
-        ariaLabel="Choose Status"
-        value={tab}
-        onChange={handleTab}
-        items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab, icon: EVALUATION_TAB_ICONS[item.tab] }))}
-      />
+      <PagePanel>
+        <ButtonNavbar
+          id="navEvaluations"
+          ariaLabel="Choose Status"
+          value={tab}
+          onChange={handleTab}
+          items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab, icon: EVALUATION_TAB_ICONS[item.tab] }))}
+        />
+      </PagePanel>
       <Show when={missing.length > 0}>
         <Alert tone="warning" title="Evaluations Missing">{missing.map((person) => person.name).join(', ')}</Alert>
       </Show>

@@ -8,7 +8,8 @@ import { claimTitleSlot } from './pageHeaderSlot'
 export function PagePanel({ children, footer }: { children: ReactNode; /** The last part of the card, under the content: the Save and Cancel bar of a page (rule F-21: no action bar outside a card). */ footer?: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
-      <div ref={claimTitleSlot} className="empty:hidden" />
+      {/* The title band ends with the same rule on every page (as a form panel's divider and a table card's title band, 2026-12-04). */}
+      <div ref={claimTitleSlot} className="border-b border-line-strong empty:hidden" />
       <div className="space-y-4 p-3 sm:p-4">{children}</div>
       {footer}
     </div>
