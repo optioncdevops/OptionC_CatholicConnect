@@ -161,3 +161,6 @@ global using CatholicConnect.Event.Infrastructure.Interfaces.ParticipantDirector
 global using CatholicConnect.Event.Infrastructure.Models.Input.ParticipantDirectory;
 global using CatholicConnect.Event.Infrastructure.Models.Output.ParticipantDirectory;
 global using CatholicConnect.Event.Application.Contracts.PasswordReset;
+global using CatholicConnect.Event.Infrastructure.Interfaces.Payment;
+global using CatholicConnect.Event.Infrastructure.Models.Input.Payment;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Payment;

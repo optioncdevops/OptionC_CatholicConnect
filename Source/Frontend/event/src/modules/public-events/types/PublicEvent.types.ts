@@ -178,3 +178,22 @@ export interface PublicEventCard extends PublicEventBase {
   coverImageId: number | null
   linkToken: string
 }
+
+/** The values of the pledge form of the public page (the amount is a number, empty until typed). */
+export interface PledgeFormValues {
+  firstName: string
+  lastName: string
+  email: string
+  amount?: number
+  message: string
+}
+
+/** The body of `PublicEvent/Donate`: a pledge of a visitor; nothing is charged. */
+export interface PledgeInput {
+  eventId: number
+  firstName: string
+  lastName: string
+  email: string
+  amount: number
+  message?: string
+}

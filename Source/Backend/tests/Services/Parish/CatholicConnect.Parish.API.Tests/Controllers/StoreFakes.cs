@@ -366,4 +366,70 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(SaveStoreSettingAsync), input);
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of IStoreUnitService: every method answers with the same configured ResultArgs and records its name and its argument.
+    /// </summary>
+    public sealed class FakeStoreUnitService: IStoreUnitService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? LastArgument { get; private set; }
+
+        /// <summary>Records a call and returns the configured answer.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> Record(string name, object? argument)
+        {
+            Calls.Add(name);
+            LastArgument = argument;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetStoreUnitsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetStoreUnitsAsync(StoreUnitQueryDTO query)
+        {
+            return Record(nameof(GetStoreUnitsAsync), query);
+        }
+
+        /// <summary>Records GetStoreUnitAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetStoreUnitAsync(int id)
+        {
+            return Record(nameof(GetStoreUnitAsync), id);
+        }
+
+        /// <summary>Records AddStoreUnitAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddStoreUnitAsync(StoreUnitDTO input)
+        {
+            return Record(nameof(AddStoreUnitAsync), input);
+        }
+
+        /// <summary>Records UpdateStoreUnitAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateStoreUnitAsync(StoreUnitUpdateDTO input)
+        {
+            return Record(nameof(UpdateStoreUnitAsync), input);
+        }
+
+        /// <summary>Records DeleteStoreUnitAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteStoreUnitAsync(int id)
+        {
+            return Record(nameof(DeleteStoreUnitAsync), id);
+        }
+    }
 }

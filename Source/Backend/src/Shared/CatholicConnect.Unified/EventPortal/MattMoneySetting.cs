@@ -28,9 +28,9 @@ namespace CatholicConnect.Unified.EventPortal
 
         /// <summary>
         /// Gets or sets the passphrase that opens the organisation keys stored in dbo.OrganizationPayment (MattMoney:OrgKeyEncryptionKey): the SAME value as in the ParishAcutis
-        /// and Donor APIs. A secret: it comes from user secrets or an environment variable, never from a committed file, and it is never logged.
+        /// and Donor APIs. When it is not set the built-in MattMoneyKeyDefaults.OrgKeyPassphrase is used (owner decision 2026-12-09). It is never logged.
         /// </summary>
-        public string OrgKeyEncryptionKey { get; set => field = value?.Trim() ?? string.Empty; } = string.Empty;
+        public string OrgKeyEncryptionKey { get; set => field = string.IsNullOrWhiteSpace(value) ? MattMoneyKeyDefaults.OrgKeyPassphrase : value.Trim(); } = MattMoneyKeyDefaults.OrgKeyPassphrase;
 
         /// <summary>
         /// Gets or sets the seconds a call to MattMoney may take before it is given up (MattMoney:TimeoutSeconds).

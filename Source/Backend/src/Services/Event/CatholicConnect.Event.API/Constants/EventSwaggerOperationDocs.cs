@@ -827,6 +827,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of GetOrders.</summary>
             public const string GetOrdersDescription = "Returns one page of the bookings of an event with the buyer, the tickets, the amount, the discount codes and the status.";
+
+            /// <summary>Summary of CancelOrder.</summary>
+            public const string CancelOrderSummary = "Cancel an order";
+
+            /// <summary>Description of CancelOrder.</summary>
+            public const string CancelOrderDescription = "Cancels a Pending Payment or Confirmed booking of an event of the parish: the tickets are free again and the booking leaves the counts and the revenue. No money is paid back.";
         }
 
         /// <summary>

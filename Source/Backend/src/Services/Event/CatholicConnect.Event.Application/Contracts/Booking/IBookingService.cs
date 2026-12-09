@@ -116,6 +116,21 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateAttendeesAsync(int id, BookingAttendeesDTO input);
 
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: OrderController.CancelOrder() -> IBookingService.CancelOrderAsync() -> IBookingRepository.CancelOrderAsync().
+        /// Validation Details: FeatureAccessFilter checked the right; the request must carry a user.
+        /// Business Logic: 1 Success "Booking cancelled successfully."; 0 NotFound; -6 Conflict (event completed); -21 Conflict (already cancelled).
+        /// Repository Interaction: Calls IBookingRepository.CancelOrderAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> CancelOrderAsync(int id);
+
         #endregion PUT Methods
     }
 }

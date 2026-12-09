@@ -130,9 +130,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         /// <summary>No usable passphrase answers 503 before anything is created.</summary>
         /// <returns>A task.</returns>
         [Fact]
-        public async Task PayOrder_NoPassphrase_Answers503()
+        public async Task PayOrder_PassphraseTooShort_Answers503()
         {
-            var result = await Service(passphrase: string.Empty).PayOrderAsync(Card());
+            var result = await Service(passphrase: "too-short").PayOrderAsync(Card());
 
             Assert.Equal(StatusCodes.Status503ServiceUnavailable, result.StatusCode);
             Assert.Equal(StorePaymentMessages.NotConfigured, result.StatusMessage);

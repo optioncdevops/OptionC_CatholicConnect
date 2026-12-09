@@ -212,7 +212,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
                             BookingSaveStatus.AnswerMissing => (ErrorCodes.UnprocessableEntity, EventMessages.AnswerMissing),
                             BookingSaveStatus.AnswerInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.AnswerInvalid),
                             BookingSaveStatus.AttendeesMismatch => (ErrorCodes.UnprocessableEntity, EventMessages.AttendeesMismatch),
-                            BookingSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            BookingSaveStatus.Done or BookingSaveStatus.AlreadyCancelled => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                             _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                         };
                     }
@@ -360,7 +360,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
                         BookingSaveStatus.AnswerMissing => (ErrorCodes.UnprocessableEntity, EventMessages.AnswerMissing),
                         BookingSaveStatus.AnswerInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.AnswerInvalid),
                         BookingSaveStatus.AttendeesMismatch => (ErrorCodes.UnprocessableEntity, EventMessages.AttendeesMismatch),
-                        BookingSaveStatus.QuantityOutsideOrder or BookingSaveStatus.RegistrationClosed or BookingSaveStatus.TicketNotOnSale or BookingSaveStatus.SoldOut => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        BookingSaveStatus.QuantityOutsideOrder or BookingSaveStatus.RegistrationClosed or BookingSaveStatus.TicketNotOnSale or BookingSaveStatus.SoldOut or BookingSaveStatus.AlreadyCancelled => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -368,6 +368,53 @@ namespace CatholicConnect.Event.Application.Services.Booking
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.BookingFailed, nameof(UpdateAttendeesAsync), id, 0, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: OrderController.CancelOrder() -> BookingService.CancelOrderAsync() -> IBookingRepository.CancelOrderAsync().
+        /// Validation Details: FeatureAccessFilter checked the right; the request must carry a user.
+        /// Business Logic: The codes map to: 1 Success; 0 NotFound; -6 Conflict (event completed); -21 Conflict (already cancelled).
+        /// Repository Interaction: Calls IBookingRepository.CancelOrderAsync().
+        /// Response Details: Success with "Booking cancelled successfully."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> CancelOrderAsync(int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var outcome = await repository.CancelOrderAsync(id);
+                    (result.StatusCode, result.StatusMessage) = (BookingSaveStatus)outcome.Result switch
+                    {
+                        BookingSaveStatus.Done => (ErrorCodes.Success, EventMessages.BookingCancelled),
+                        BookingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        BookingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                        BookingSaveStatus.AlreadyCancelled => (ErrorCodes.Conflict, EventMessages.BookingAlreadyCancelled),
+                        BookingSaveStatus.QuantityOutsideOrder or BookingSaveStatus.RegistrationClosed or BookingSaveStatus.TicketNotOnSale or BookingSaveStatus.SoldOut or BookingSaveStatus.AnswerMissing or BookingSaveStatus.AnswerInvalid or BookingSaveStatus.AttendeesMismatch => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.BookingFailed, nameof(CancelOrderAsync), id, 0, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

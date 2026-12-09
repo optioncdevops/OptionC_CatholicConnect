@@ -2,7 +2,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
 import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
-import { Tooltip } from '@app/components/ui/Tooltip'
 import { toPascalCase } from '@app/utilities/valueConvert'
 
 /** Row actions shown as icon buttons; a longer list keeps this many and moves the rest into the "More" menu (Unified Directory rule). */
@@ -47,8 +46,7 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={[item.label, reason].filter(Boolean).join(', ')} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
-            return reason ? <Tooltip key={item.key} content={reason}>{button}</Tooltip> : button
+            return <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={reason ?? item.label} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
           })}
           {overflow.length > 0 && (
             <MenuDropdown

@@ -2988,6 +2988,21 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a Virtual Store category that holds no item (StoreCategoryController).</summary>
             public const string DeleteStoreCategory = nameof(DeleteStoreCategory);
 
+            /// <summary>Reads one page of the Virtual Store units of the parish (StoreUnitController).</summary>
+            public const string GetStoreUnits = nameof(GetStoreUnits);
+
+            /// <summary>Reads one Virtual Store unit with the number of its items (StoreUnitController).</summary>
+            public const string GetStoreUnit = nameof(GetStoreUnit);
+
+            /// <summary>Adds a Virtual Store unit (StoreUnitController).</summary>
+            public const string SaveStoreUnit = nameof(SaveStoreUnit);
+
+            /// <summary>Updates a Virtual Store unit (StoreUnitController).</summary>
+            public const string UpdateStoreUnit = nameof(UpdateStoreUnit);
+
+            /// <summary>Deletes a Virtual Store unit that no item uses (StoreUnitController).</summary>
+            public const string DeleteStoreUnit = nameof(DeleteStoreUnit);
+
             /// <summary>Reads one page of the Virtual Store items for the staff (StoreItemController).</summary>
             public const string GetStoreItems = nameof(GetStoreItems);
 
@@ -4060,6 +4075,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one page of the orders (bookings) of an event (OrderController).</summary>
             public const string GetOrders = nameof(GetOrders);
+
+            /// <summary>Cancels a booking of an event from the Orders page (OrderController).</summary>
+            public const string CancelOrder = nameof(CancelOrder);
 
             /// <summary>Returns one page of the attendees of an event (AttendeeController).</summary>
             public const string GetAttendees = nameof(GetAttendees);

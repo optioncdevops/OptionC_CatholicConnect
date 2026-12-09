@@ -746,6 +746,12 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The attendees do not match the tickets of the booking.</summary>
         public const string AttendeesMismatch = "Enter one attendee for each ticket of the booking.";
 
+        /// <summary>The booking was cancelled by the staff.</summary>
+        public const string BookingCancelled = "Booking cancelled successfully.";
+
+        /// <summary>The booking is already cancelled.</summary>
+        public const string BookingAlreadyCancelled = "This booking is already cancelled.";
+
         /// <summary>A paid ticket was booked for an event whose organisation has no payment key in its payment settings.</summary>
         public const string PaidTicketNotPayable = "Online payment is not set up for this event, so paid tickets cannot be booked.";
 

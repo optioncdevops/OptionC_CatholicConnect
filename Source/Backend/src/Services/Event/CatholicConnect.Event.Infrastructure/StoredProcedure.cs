@@ -102,6 +102,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Bookings selected by @ActionId (1 create, 2 my bookings, 3 my booking, 4 update attendees, 5 orders of an event). Parameters: @ActionId, @ParticipantId, @ParishId, @EventId, @BookingId, @Items, @Attendees, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string BookingManage = "Event.usp_Booking_Manage";
 
+        /// <summary>Cancels a booking of an event of the parish (staff, Orders page). Parameters: @ParishId, @BookingId. Answers one row, Result: 1 done, 0 not found, -6 completed event, -21 already cancelled.</summary>
+        public const string BookingCancel = "Event.usp_Booking_Cancel";
+
         /// <summary>Online payment of a booking selected by @ActionId (1 start, 2 complete). Parameters: @ActionId, @ParticipantId, @BookingId, @PaymentId, @ProviderReference, @ResultCode, @ResultDetails, @Amount.</summary>
         public const string PaymentManage = "Event.usp_Payment_Manage";
 

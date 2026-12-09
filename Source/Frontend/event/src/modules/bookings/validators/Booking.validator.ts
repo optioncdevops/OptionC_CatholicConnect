@@ -153,12 +153,12 @@ export const CARD_TYPE = Object.freeze({ amex: 1, discover: 2, masterCard: 3, vi
 export const CARD_TYPE_NAME: Readonly<Record<number, string>> = Object.freeze({ 1: 'American Express', 2: 'Discover', 3: 'MasterCard', 4: 'Visa' })
 
 /** The limits of the card payment (`CardPaymentDTOValidator` of the Event API; the API validator is authoritative): digits of a card number, characters typed in the number field, the security code, the holder name and how many years ahead a card can expire. */
-export const PAYMENT_FIELD_LIMITS = Object.freeze({ numberMinDigits: 13, numberMaxDigits: 19, numberTyped: 23, cvv: 3, cvvAmex: 4, name: 50, expiryYears: 20 } as const)
+export const PAYMENT_FIELD_LIMITS = Object.freeze({ numberMinDigits: 13, numberMaxDigits: 19, numberTyped: 23, cvv: 3, cvvAmex: 4, name: 32, expiryYears: 20 } as const)
 
 /** The texts of the card payment rules. */
 export const PAYMENT_MESSAGES = Object.freeze({
   numberRequired: 'Card number is required.',
-  numberCharacters: 'Card number can only contain digits and spaces.',
+  numberCharacters: 'Card number can only contain digits, spaces and hyphens.',
   numberLength: 'Card number must have 13 to 19 digits.',
   numberType: 'Card number must be an American Express, Discover, MasterCard or Visa card.',
   numberLuhn: 'Card number is not valid.',
@@ -167,8 +167,8 @@ export const PAYMENT_MESSAGES = Object.freeze({
   expired: 'The card has expired.',
   cvvRequired: 'CVV is required.',
   cvvInvalid: 'CVV must be 3 digits (4 digits for American Express).',
-  firstNameInvalid: 'Card holder first name is required and must be at most 50 characters.',
-  lastNameInvalid: 'Card holder last name is required and must be at most 50 characters.',
+  firstNameInvalid: 'Card holder first name is required and must be at most 32 characters.',
+  lastNameInvalid: 'Card holder last name is required and must be at most 32 characters.',
   nameCharacters: 'Card holder name can only contain letters, spaces, apostrophes, hyphens and periods.',
 } as const)
 
@@ -196,7 +196,7 @@ export const passesLuhn = (digits: string): boolean => {
 }
 
 /**
- * The rules of the card payment dialog: the number (digits and spaces, 13 to 19 digits, a known card type, the Luhn check), an expiry that is not before this month, a security code of 3 digits
+ * The rules of the card payment dialog: the number (digits, spaces and hyphens, 13 to 19 digits, a known card type, the Luhn check), an expiry that is not before this month, a security code of 3 digits
  * (4 for American Express) and the holder name. It is a preview of the API validator, which checks the same again.
  */
 export const cardPaymentSchema = z
@@ -211,7 +211,7 @@ export const cardPaymentSchema = z
   .superRefine((value, ctx) => {
     const digits = digitsOnly(value.cardNumber)
     const cardType = detectCardType(digits)
-    if (!/^[\d ]+$/.test(value.cardNumber)) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberCharacters })
+    if (!/^[\d -]+$/.test(value.cardNumber)) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberCharacters })
     else if (digits.length < PAYMENT_FIELD_LIMITS.numberMinDigits || digits.length > PAYMENT_FIELD_LIMITS.numberMaxDigits) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberLength })
     else if (cardType === undefined) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberType })
     else if (!passesLuhn(digits)) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberLuhn })

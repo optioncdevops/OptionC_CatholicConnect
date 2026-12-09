@@ -12,6 +12,7 @@ import { linkTokenFromQuery, isEntryOfPageLoad, isFirstOpenOfLink, rememberLandi
 import { EventDetailsCard } from './partials/EventDetailsCard'
 import { EventHeroBand } from './partials/EventHeroBand'
 import { EventSectionTabs } from './partials/EventSectionTabs'
+import { PledgeCard } from './partials/PledgeCard'
 import { RegistrationQuestionsCard } from './partials/RegistrationQuestionsCard'
 import { TicketPicker } from './partials/TicketPicker'
 
@@ -46,6 +47,8 @@ export default function EventLandingPage() {
   const notOpen = (!event.data && event.error instanceof ApiError && event.error.status === 404) || (link.error instanceof ApiError && link.error.status === 404)
   /** The tickets show only once registration is open; until then the page is the event details alone. */
   const ticketsOpen = event.data?.registrationOpen === true
+  /** The pledge form shows for an event that raises funds, has its Donation module on and is not completed (the API checks the same). */
+  const pledgesOpen = event.data !== undefined && event.data.isFundRaising && event.data.donationEnabled && !event.data.isCompleted
   //#endregion
 
   //#region Effects
@@ -111,6 +114,7 @@ export default function EventLandingPage() {
         <Skeleton height="lg" />
       </Show>
       {ticketsOpen && tickets.data && eventId !== undefined ? <TicketPicker pageTitle={PAGE_TITLE} eventId={eventId} page={tickets.data} onCheckout={checkout} /> : null}
+      {pledgesOpen && !notOpen && eventId !== undefined && event.data ? <PledgeCard pageTitle={PAGE_TITLE} eventId={eventId} currencyCode={event.data.currencyCode} /> : null}
     </Stack>
   )
   //#endregion

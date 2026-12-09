@@ -78,6 +78,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreCategory
         /// <summary>The unit is not known.</summary>
         UnitInvalid = -6,
 
+        /// <summary>A system unit (shared by every parish) cannot be changed or deleted (Parish.usp_StoreUnit_Manage).</summary>
+        SystemUnit = -5,
+
+        /// <summary>Items use the unit, so it cannot be deleted or switched off (the same code as <see cref="CategoryInvalid"/>, which says a category holds items).</summary>
+        UnitInUse = CategoryInvalid,
+
         /// <summary>The category is not a live category in use of the parish, a category still holds items (delete), or the prices have no currency (settings).</summary>
         CategoryInvalid = -4,
 

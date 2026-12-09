@@ -1400,6 +1400,16 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of StoreUnitController's procedure (Parish.usp_StoreUnit_Manage) that no other controller uses; the parish, the identifier, the name and the paging
+        /// are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreUnit
+        {
+            /// <summary>1 when the unit can be chosen on the item form.</summary>
+            public const string IsActive = "@IsActive";
+        }
+
+        /// <summary>
         /// Parameters of StoreItemController's procedure (Parish.usp_StoreItem_Manage) that the member catalogue does not use; the parish, the identifier, the name,
         /// the item code (Common.Code), the category, the availability, the photo and the paging are those of <see cref="Common"/>, the caller is
         /// <see cref="Authentication.UserId"/>.
@@ -1415,7 +1425,7 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The quantity available (int), or the adjustment of a quantity change.</summary>
             public const string Quantity = "@Quantity";
 
-            /// <summary>The unit of an item (tinyint, 1 to 5), or NULL.</summary>
+            /// <summary>The unit of an item (int: a system unit or a unit of the parish), or NULL.</summary>
             public const string UnitId = "@UnitId";
 
             /// <summary>The low stock level (int), or NULL.</summary>

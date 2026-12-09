@@ -991,6 +991,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreItem
                 StoreSaveStatus.QuantityInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.StoreQuantityOutOfRange),
                 StoreSaveStatus.UnitInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.StoreUnitInvalid),
                 StoreSaveStatus.CategoryInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.StoreItemCategoryNotInUse),
+                StoreSaveStatus.SystemUnit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 StoreSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };

@@ -1,20 +1,17 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, Filter, Printer, Undo2 } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
+import { Filter, Undo2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { notify } from '@app/components/feedback'
+
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, type BadgeTone } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { saveFile } from '@app/utilities/fileDownload'
-import { useStockMovements, useStockMovementsExport, useStoreItemOptions } from '../../hooks/useVirtualStore'
+
+import { useStockMovements, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreStockMovement } from '../../types/VirtualStore.types'
-import {
-  STORE_INVENTORY_EXPORT_FILE, STORE_INVENTORY_PATHS, STORE_MOVEMENT_TYPE_LABEL, STORE_MOVEMENT_TYPE_OPTIONS, STORE_SOURCE_LABEL, STORE_STOCK_OUT_REASON_LABEL, emptyStoreMovementFilters, toStockMovementQuery,
-} from '../../utils/storeInventoryUtils'
+import { STORE_MOVEMENT_TYPE_LABEL, STORE_MOVEMENT_TYPE_OPTIONS, STORE_SOURCE_LABEL, STORE_STOCK_OUT_REASON_LABEL, emptyStoreMovementFilters, toStockMovementQuery } from '../../utils/storeInventoryUtils'
 import { lookupOptions } from '../../utils/virtualStoreUtils'
 import { STORE_MOVEMENT_TYPE } from '../../validators/VirtualStore.validator'
 import { StockReverseModal } from './StockReverseModal'
@@ -40,9 +37,7 @@ const MOVEMENT_TONE: Record<number, BadgeTone> = {
  */
 export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
   //#region Hooks
-  const navigate = useNavigate()
   const options = useStoreItemOptions()
-  const exportMovements = useStockMovementsExport()
   //#endregion
 
   //#region States
@@ -60,11 +55,6 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
-  const print = () => { void navigate(STORE_INVENTORY_PATHS.print, { state: { kind: 'movements', query, backTo: '/virtual-store' } }) }
-
-  const download = () => {
-    exportMovements.mutate(query, { onSuccess: (file) => { saveFile(file, STORE_INVENTORY_EXPORT_FILE.movements) }, onError: (e) => { notify.failure(pageTitle, e) } })
-  }
   //#endregion
 
   //#region Columns
@@ -120,12 +110,7 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
         loading={isLoading || isFetching}
         emptyTitle="No Movements Found"
         emptyDescription="Try a different search or filter, or record the first stock movement."
-        toolbarActions={(
-          <Row gap={2} wrap>
-            <Button id="btnPrintStockHistory" size="sm" variant="outline" startIcon={<Icon as={Printer} />} disabled={!data || data.totalCount === 0} onClick={print}>Print</Button>
-            <Button id="btnExportStockHistory" size="sm" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} disabled={!data || data.totalCount === 0} loading={exportMovements.isPending} onClick={download}>Export To Excel</Button>
-          </Row>
-        )}
+        exportFileName="stock-history"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <StockReverseModal movement={toReverse} pageTitle={pageTitle} onClose={() => { setToReverse(null) }} />

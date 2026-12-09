@@ -255,6 +255,28 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
             return outcome;
         }
 
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: IBookingService.CancelOrderAsync() -> BookingRepository.CancelOrderAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The parish is UserContextData.ParishId, never a value of the request.
+        /// Repository Interaction: Runs StoredProcedure.BookingCancel through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or a BookingSaveStatus (0, -6, -21).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<TicketingSaveResult> CancelOrderAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.BookingId, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.BookingCancel, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion PUT Methods
     }
 }

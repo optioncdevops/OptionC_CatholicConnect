@@ -1,8 +1,8 @@
 import type { TabItem } from '@app/components/ui'
 import { formatDate, type TimeLeft } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
-import { toPositiveInt } from '@app/utilities/valueConvert'
-import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
+import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PledgeFormValues, PledgeInput, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
 
 /** The offer types of the API (`PublicOfferResult.OfferType`). */
 const OFFER_BUY_GET_FREE = 1
@@ -153,3 +153,16 @@ export const aboutText = (description: string | null | undefined, shown: string[
   const text = (description ?? '').trim()
   return shown.some((part) => part !== '' && part.toLowerCase() === text.toLowerCase()) ? '' : text
 }
+
+/** An empty pledge form. */
+export const emptyPledge = (): PledgeFormValues => ({ firstName: '', lastName: '', email: '', message: '' })
+
+/** The body of `Donate` from the form values of a valid pledge; an empty message is not sent. */
+export const toPledgeInput = (eventId: number, values: PledgeFormValues): PledgeInput => ({
+  eventId,
+  firstName: values.firstName.trim(),
+  lastName: values.lastName.trim(),
+  email: values.email.trim(),
+  amount: values.amount ?? 0,
+  message: emptyToUndefined(values.message),
+})

@@ -1,25 +1,42 @@
 namespace CatholicConnect.Event.Application.Tests.Services.Payment
 {
     /// <summary>
-    /// Tests for <see cref="StubPaymentGateway"/>: it works only in the Development environment with the portal address set, and the return address it builds carries
-    /// the values the payment-return page and CompletePayment read (payment identifier, STUB- reference, result code 0, the stored amount).
+    /// Tests for <see cref="StubPaymentGateway"/>: it works only in the Development environment, approves a valid card with a STUB- reference and declines the stub's
+    /// declined test card.
     /// </summary>
     public class StubPaymentGatewayTests
     {
-        private static StubPaymentGateway Gateway(string environment, string publicBaseUrl)
+        private static StubPaymentGateway Gateway(string environment)
         {
-            return new StubPaymentGateway(new HostingEnvironment { EnvironmentName = environment }, Options.Create(new EventPortalSetting { PublicBaseUrl = publicBaseUrl }));
+            return new StubPaymentGateway(new HostingEnvironment { EnvironmentName = environment });
+        }
+
+        private static CardChargeDTO Charge(string cardNumber = "4111111111111111")
+        {
+            return new CardChargeDTO { Card = new CardPaymentDTO { CardNumber = cardNumber }, PaymentId = 42, Amount = 1m, OrganizationId = 1040 };
         }
 
         [Fact]
-        public async Task CreatePaymentUrlAsync_Development_ReturnsThePortalReturnAddressWithASuccessfulResult()
+        public async Task ChargeCardAsync_Development_ApprovesWithAStubReference()
         {
-            var gateway = Gateway(Microsoft.Extensions.Hosting.Environments.Development, "http://localhost:5185/");
+            var gateway = Gateway(Microsoft.Extensions.Hosting.Environments.Development);
 
-            string? url = await gateway.CreatePaymentUrlAsync(new PaymentStartResult { Result = 42, Amount = 1m, OrgId = 1040 });
+            var result = await gateway.ChargeCardAsync(Charge());
 
             Assert.True(gateway.IsConfigured);
-            Assert.Equal("http://localhost:5185/payment-return?Id=42&RefId=STUB-42&ResultCode=0&ResultDetails=Development%20stub%3A%20nothing%20was%20charged&TotalAmount=1.00", url);
+            Assert.Equal(CardChargeStatus.Approved, result.Status);
+            Assert.Equal("STUB-42", result.ProviderReference);
+            Assert.Equal(PaymentProviderText.StubApprovedDetails, result.Details);
+        }
+
+        [Fact]
+        public async Task ChargeCardAsync_DeclinedTestCard_IsDeclined()
+        {
+            var result = await Gateway(Microsoft.Extensions.Hosting.Environments.Development).ChargeCardAsync(Charge(PaymentProviderText.StubDeclinedCardNumber));
+
+            Assert.Equal(CardChargeStatus.Declined, result.Status);
+            Assert.Null(result.ProviderReference);
+            Assert.Equal(PaymentProviderText.StubDeclinedDetails, result.Details);
         }
 
         [Theory]
@@ -27,33 +44,14 @@ namespace CatholicConnect.Event.Application.Tests.Services.Payment
         [InlineData("Live")]
         [InlineData("Pilot")]
         [InlineData("Staging")]
-        public async Task CreatePaymentUrlAsync_NotDevelopment_IsNotConfiguredAndReturnsNull(string environment)
+        public async Task ChargeCardAsync_NotDevelopment_IsNotConfiguredAndUnavailable(string environment)
         {
-            var gateway = Gateway(environment, "https://events.example.org");
+            var gateway = Gateway(environment);
 
-            string? url = await gateway.CreatePaymentUrlAsync(new PaymentStartResult { Result = 42, Amount = 1m });
+            var result = await gateway.ChargeCardAsync(Charge());
 
             Assert.False(gateway.IsConfigured);
-            Assert.Null(url);
-        }
-
-        [Fact]
-        public async Task CreatePaymentUrlAsync_DevelopmentWithoutPortalAddress_IsNotConfiguredAndReturnsNull()
-        {
-            var gateway = Gateway(Microsoft.Extensions.Hosting.Environments.Development, string.Empty);
-
-            string? url = await gateway.CreatePaymentUrlAsync(new PaymentStartResult { Result = 42, Amount = 1m });
-
-            Assert.False(gateway.IsConfigured);
-            Assert.Null(url);
-        }
-
-        [Fact]
-        public async Task CreatePaymentUrlAsync_NullStart_Throws()
-        {
-            var gateway = Gateway(Microsoft.Extensions.Hosting.Environments.Development, "http://localhost:5185/");
-
-            await Assert.ThrowsAsync<ArgumentNullException>(() => gateway.CreatePaymentUrlAsync(null!));
+            Assert.Equal(CardChargeStatus.Unavailable, result.Status);
         }
     }
 }
