@@ -13,7 +13,7 @@ type ActivitiesTab = 'calendar' | 'church'
 
 /**
  * Activities (legacy `parish-activities`, feature 98): the calendar of every activity of the parish by month, and the church activities (the parish's own
- * activities, headed by its councils, associations and communities). The activities of a council, association, community, base community or program are
+ * activities, headed by its councils, associations and communities). The activities of a council, association, community or program are
  * managed from the list of that page (decision P44).
  */
 export default function ActivitiesPage() {

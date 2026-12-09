@@ -2,9 +2,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
     /// End-to-end tests of the server-side rights of the activity controllers: the real FeatureAccessFilter and AuthenticationService run against the attributes of
-    /// ActivityController, CouncilActivityController, AssociationActivityController, CommunityActivityController, BaseCommunityActivityController and
-    /// ProgramActivityController with the actions inherited from ActivityControllerBase (and the calendar of ActivityController). Each controller checks the menu
-    /// feature of its parent page (98, 40, 42, 43, 44, 106): Read Only reads, only Read/Write writes, another feature's right is refused, no user is refused.
+    /// ActivityController, CouncilActivityController, AssociationActivityController, CommunityActivityController and ProgramActivityController with the actions
+    /// inherited from ActivityControllerBase (and the calendar of ActivityController). Each controller checks the menu feature of its parent page (98, 40, 42, 43,
+    /// 106): Read Only reads, only Read/Write writes, another feature's right is refused, no user is refused.
     /// </summary>
     public class ActivityAccessTests
     {
@@ -24,7 +24,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
             [nameof(CouncilActivityController)] = (typeof(CouncilActivityController), ParishFeature.Councils),
             [nameof(AssociationActivityController)] = (typeof(AssociationActivityController), ParishFeature.Associations),
             [nameof(CommunityActivityController)] = (typeof(CommunityActivityController), ParishFeature.Communities),
-            [nameof(BaseCommunityActivityController)] = (typeof(BaseCommunityActivityController), ParishFeature.BaseCommunities),
             [nameof(ProgramActivityController)] = (typeof(ProgramActivityController), ParishFeature.Programs)
         };
 

@@ -45,7 +45,6 @@ export interface Parish360Counts {
   councils: number
   associations: number
   communities: number
-  baseCommunities: number
   programs: number
   institutions: number
 }

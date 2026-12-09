@@ -25,5 +25,15 @@ namespace CatholicConnect.Report.Infrastructure.Common
         {
             return int.TryParse(ToText(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : 0;
         }
+
+        /// <summary>
+        /// Converts a value to a GUID (the single-use view ticket of a certificate).
+        /// </summary>
+        /// <param name="value">The value to parse.</param>
+        /// <returns>The GUID, or Guid.Empty when it cannot be parsed.</returns>
+        public static Guid ToGuid(object? value)
+        {
+            return Guid.TryParse(ToText(value), CultureInfo.InvariantCulture, out var result) ? result : Guid.Empty;
+        }
     }
 }

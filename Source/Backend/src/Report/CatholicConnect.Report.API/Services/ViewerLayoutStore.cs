@@ -12,7 +12,8 @@ namespace CatholicConnect.Report.API.Services
     /// <param name="baptismCertificateValidator">The validator of the Baptism Certificate entry.</param>
     /// <param name="certificateValidator">The validator of the entry of the Confirmation, First Holy Communion and Holy Matrimony Certificates.</param>
     /// <param name="layoutValidator">The validator of a certificate design the designer saves.</param>
-    public class ViewerLayoutStore(IReportService reportService, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator, IValidator<CertificateLayoutDraft> layoutValidator): ReportStorageWebExtension
+    /// <param name="ticketValidator">The validator of the ticket of a certificate a member views once (phase 16 step C).</param>
+    public class ViewerLayoutStore(IReportService reportService, IValidator<BaptismCertificateReportQueryDTO> baptismCertificateValidator, IValidator<CertificateReportQueryDTO> certificateValidator, IValidator<CertificateLayoutDraft> layoutValidator, IValidator<CertificateTicketQueryDTO> ticketValidator): ReportStorageWebExtension
     {
         /// <summary>
         /// Only a parish's own certificate template can be saved (from the certificate designer); a built-in layout never is.
@@ -181,6 +182,9 @@ namespace CatholicConnect.Report.API.Services
         /// Confirmation, First Holy Communion and Holy Matrimony Certificates: the same, with a CertificateReportQueryDTO checked by CertificateReportQueryDTOValidator
         /// and IReportService.GetConfirmationCertificateReportAsync, GetHolyCommunionCertificateReportAsync or GetMatrimonyCertificateReportAsync (right on the
         /// "Confirmation Report", "Holy Eucharist Report" or "Matrimony Report" feature).
+        /// A certificate a member views once (phase 16 step C, F9): a "ticket" parameter replaces "id"; the report name gives the kind, CertificateTicketQueryDTOValidator
+        /// checks the ticket and the kind, and IReportService.GetTicketCertificateReportAsync claims the ticket and reads the entry for its issuing parish (no Parish
+        /// report right: the ticket is the authorisation). A refused, expired or used ticket is shown as the service's message.
         /// </remarks>
         /// <param name="url">The report URL with its parameters.</param>
         /// <param name="report">The loaded report.</param>
@@ -200,6 +204,36 @@ namespace CatholicConnect.Report.API.Services
                     throw new FaultException(access.StatusMessage);
                 }
 
+                return;
+            }
+
+            if (parameters.TryGetValue(PrintCatalog.TicketParameter, out var ticketValue))
+            {
+                var ticketQuery = new CertificateTicketQueryDTO
+                {
+                    TicketId = ConversionHelper.ToGuid(ticketValue.ToString()),
+                    Kind = parts[0] switch
+                    {
+                        PrintCatalog.BaptismCertificate => CertificateKind.Baptism,
+                        PrintCatalog.HolyCommunionCertificate => CertificateKind.HolyCommunion,
+                        PrintCatalog.ConfirmationCertificate => CertificateKind.Confirmation,
+                        PrintCatalog.MatrimonyCertificate => CertificateKind.Matrimony,
+                        _ => default
+                    }
+                };
+                var ticketValidation = await ticketValidator.ValidateAsync(ticketQuery);
+                if (!ticketValidation.IsValid)
+                {
+                    throw new FaultException(string.Join(" ", ticketValidation.Errors.Select(error => error.ErrorMessage).Distinct()));
+                }
+
+                var ticketResult = await reportService.GetTicketCertificateReportAsync(ticketQuery);
+                if (ticketResult.StatusCode != ErrorCodes.Success || ticketResult.ResultData is null)
+                {
+                    throw new FaultException(ticketResult.StatusMessage);
+                }
+
+                report.DataSource = ticketResult.ResultData;
                 return;
             }
 

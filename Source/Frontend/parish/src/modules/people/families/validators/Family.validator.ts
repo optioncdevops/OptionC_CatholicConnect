@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { isFutureIsoDate, isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 
-/** The column sizes of Parish.Family and the rules of the API validators (`FamilyLimits`, `FamilyDTOValidator`, `FamilyBulkUpdateDTOValidator`, `FamilyTransferDTOValidator`); the API is authoritative. */
-export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, pastorFeedback: 4000, bulkMaxFamilies: 500, newFamilyMaxMembers: 50 } as const)
+/** The column sizes of Parish.Family and the rules of the API validators (`FamilyLimits`, `FamilyDTOValidator`, `FamilyBulkUpdateDTOValidator`, `FamilyTransferRequestDTOValidator` with `FamilyTransferLimits`); the API is authoritative. */
+export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, transferReason: 500, transferRemarks: 500, transferDestinationPageSize: 20, bulkMaxFamilies: 500, newFamilyMaxMembers: 50 } as const)
 
 /** The column sizes of Parish.Member and the sign-in rules of the API validator (`MemberLimits`, `FamilyMemberDTOValidator`); the API is authoritative. */
 export const FAMILY_MEMBER_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, email: 255, phone: 20, passwordMin: 8, passwordMax: 40 } as const)
@@ -52,10 +52,20 @@ export const FAMILY_MESSAGES = Object.freeze({
   bulkNoFamily: 'Select At Least One Family.',
   bulkTooManyFamilies: 'At Most 500 Families Can Be Updated At Once.',
   bulkNoField: 'Fill At Least One Field To Update.',
-  transferParishRequired: 'Target Parish Is Required.',
-  pastorFeedbackRequired: 'Pastor Feedback Is Required.',
-  pastorFeedbackTooLong: 'Pastor Feedback Must Be 4000 Characters Or Fewer.',
+  transferDestinationRequired: 'Destination Parish Is Required.',
+  transferReasonRequired: 'Transfer Reason Is Required.',
+  transferReasonTooLong: 'Transfer Reason Must Be 500 Characters Or Fewer.',
+  transferRemarksTooLong: 'Remarks Must Be 500 Characters Or Fewer.',
+  transferProposedDatePast: 'Proposed Transfer Date Cannot Be In The Past.',
+  newHeadRequired: 'New Head Of Family Is Required.',
+  headEffectiveOnRequired: 'Effective Date Is Required.',
+  headEffectiveOnInFuture: 'Effective Date Cannot Be In The Future.',
+  headChangeReasonRequired: 'Reason Is Required.',
+  headChangeReasonTooLong: 'Reason Must Be 500 Characters Or Fewer.',
 } as const)
+
+/** The rule of the Change Head Of Family dialog (`FamilyLimits.HeadChangeReasonMaxLength`, the column Parish.FamilyHeadHistory.Reason); the API is authoritative. */
+export const FAMILY_HEAD_FIELD_LIMITS = Object.freeze({ reason: 500 } as const)
 
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
@@ -80,8 +90,6 @@ export const familySchema = (codeRequired: boolean, stateRequired: (countryId: s
       homePhone: z.string().trim().min(1, FAMILY_MESSAGES.homePhoneRequired).refine(validPhone, FAMILY_MESSAGES.homePhoneInvalid),
       email: z.string().trim().min(1, FAMILY_MESSAGES.emailRequired).max(FAMILY_FIELD_LIMITS.email, FAMILY_MESSAGES.emailInvalid).pipe(z.email(FAMILY_MESSAGES.emailInvalid)),
       missionParishId: z.string(),
-      baseCommunityId: z.string(),
-      headMemberId: z.string(),
       addressLine1: z.string().trim().min(1, FAMILY_MESSAGES.address1Required).max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),
       city: z.string().trim().min(1, FAMILY_MESSAGES.cityRequired).max(FAMILY_FIELD_LIMITS.city, FAMILY_MESSAGES.cityTooLong),
@@ -171,10 +179,25 @@ export const familyBulkSchema = () =>
       if (!hasAField) ctx.addIssue({ code: 'custom', path: ['homePhone'], message: FAMILY_MESSAGES.bulkNoField })
     })
 
-/** The schema of the Transfer Family dialog: the target parish and the pastor's feedback. The server checks the target and the codes again. */
+/**
+ * The schema of the Request Transfer dialog: a destination, a reason, an optional proposed date not before today and the remarks. The server checks the
+ * destination and the open requests again; the codes are checked when the destination parish accepts.
+ */
 export const familyTransferSchema = () =>
   z.object({
-    toParishId: z.string().min(1, FAMILY_MESSAGES.transferParishRequired),
-    toMissionParishId: z.string(),
-    pastorFeedback: z.string().trim().min(1, FAMILY_MESSAGES.pastorFeedbackRequired).max(FAMILY_FIELD_LIMITS.pastorFeedback, FAMILY_MESSAGES.pastorFeedbackTooLong),
+    toParishId: z.string().min(1, FAMILY_MESSAGES.transferDestinationRequired),
+    reason: z.string().trim().min(1, FAMILY_MESSAGES.transferReasonRequired).max(FAMILY_FIELD_LIMITS.transferReason, FAMILY_MESSAGES.transferReasonTooLong),
+    proposedOn: z.string().refine((value) => value === '' || isoDatePart(value) >= todayIsoDate(), FAMILY_MESSAGES.transferProposedDatePast),
+    remarks: z.string().max(FAMILY_FIELD_LIMITS.transferRemarks, FAMILY_MESSAGES.transferRemarksTooLong),
+  })
+
+/**
+ * The schema of the Change Head Of Family dialog: the new head, an effective date that is not in the future, and the reason. Whether the member is
+ * eligible (active, 18 or older, a head-eligible relationship) is decided by the server; the select lists only the members it answered as eligible.
+ */
+export const familyHeadChangeSchema = () =>
+  z.object({
+    memberId: z.string().min(1, FAMILY_MESSAGES.newHeadRequired),
+    effectiveOn: z.string().min(1, FAMILY_MESSAGES.headEffectiveOnRequired).refine((value) => !isFutureIsoDate(value), FAMILY_MESSAGES.headEffectiveOnInFuture),
+    reason: z.string().trim().min(1, FAMILY_MESSAGES.headChangeReasonRequired).max(FAMILY_HEAD_FIELD_LIMITS.reason, FAMILY_MESSAGES.headChangeReasonTooLong),
   })

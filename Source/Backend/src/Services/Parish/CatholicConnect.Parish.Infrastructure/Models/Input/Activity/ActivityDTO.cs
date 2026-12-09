@@ -17,9 +17,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Activity
         /// <summary>A community (Parish.Ministry kind 4).</summary>
         Community = 4,
 
-        /// <summary>A base community (Parish.BaseCommunity).</summary>
-        BaseCommunity = 5,
-
         /// <summary>A program (Parish.ParishProgram).</summary>
         Program = 6
     }
@@ -61,7 +58,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Activity
 
         /// <summary>
         /// Gets or sets who heads the activity (at least one): ministries of the parish for a church or program activity, member rows of the ministry for a
-        /// ministry activity, members of its families for a base community activity.
+        /// ministry activity.
         /// </summary>
         public List<int> OrganizerIds { get; set; } = [];
     }

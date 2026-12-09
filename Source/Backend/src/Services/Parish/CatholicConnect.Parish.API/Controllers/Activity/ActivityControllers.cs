@@ -76,19 +76,6 @@ namespace CatholicConnect.Parish.API.Controllers.Activity
     }
 
     /// <summary>
-    /// API controller for the activities of the base communities (the Base Community page's right, feature 44): the actions of ActivityControllerBase with the
-    /// base community kind.
-    /// </summary>
-    /// <param name="service">The activity service.</param>
-    [Authorize]
-    [FeatureAccess(ParishFeature.BaseCommunities)]
-    [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Parish)]
-    [SwaggerTag(ParishSwaggerOperationDocs.Activity.BaseCommunityDescription)]
-    public class BaseCommunityActivityController(IActivityService service): ActivityControllerBase(service, ActivityParentKind.BaseCommunity)
-    {
-    }
-
-    /// <summary>
     /// API controller for the activities of the programs (the Programs page's right, feature 106): the actions of ActivityControllerBase with the program kind.
     /// </summary>
     /// <param name="service">The activity service.</param>

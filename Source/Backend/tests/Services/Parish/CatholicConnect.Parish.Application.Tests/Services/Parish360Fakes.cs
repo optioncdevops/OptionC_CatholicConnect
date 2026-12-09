@@ -21,7 +21,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
                 CanReadAnointings = true,
                 CanReadFunerals = true
             },
-            Counts = new Parish360CountResult { MissionParishes = 1, Families = 12, Members = 40, Councils = 2, Associations = 3, Communities = 1, BaseCommunities = 4, Programs = 2, Institutions = 1 },
+            Counts = new Parish360CountResult { MissionParishes = 1, Families = 12, Members = 40, Councils = 2, Associations = 3, Communities = 1, Programs = 2, Institutions = 1 },
             Clergy = [new ParishClergyResult { UserId = 3, Name = "Peter Pastor", Email = "pastor@test.local", RoleId = 6, RoleName = "Pastor" }],
             Clusters = [new MissionParishLinkResult { Id = 30, Code = "M1", Name = "Saint Mission", Patron = "Saint Mission", City = "Town" }],
             RecentSacraments =

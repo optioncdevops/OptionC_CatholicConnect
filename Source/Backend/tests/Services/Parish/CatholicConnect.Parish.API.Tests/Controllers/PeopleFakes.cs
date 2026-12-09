@@ -82,9 +82,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
     }
 
     /// <summary>
-    /// Hand-written fake of IFamilyTransferService: every method answers with the same configured ResultArgs and records its name and argument.
+    /// Hand-written fake of IFamilyHeadService: every method answers with the same configured ResultArgs and records its name and argument.
     /// </summary>
-    public sealed class FakeFamilyTransferService: IFamilyTransferService
+    public sealed class FakeFamilyHeadService: IFamilyHeadService
     {
         /// <summary>Gets or sets the answer of every method.</summary>
         public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
@@ -106,11 +106,12 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Task.FromResult(Answer);
         }
 
-        /// <summary>Records GetTargetsAsync.</summary>
+        /// <summary>Records GetCandidatesAsync.</summary>
+        /// <param name="familyId">The family identifier.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetTargetsAsync()
+        public Task<ResultArgs> GetCandidatesAsync(int familyId)
         {
-            return Record(nameof(GetTargetsAsync));
+            return Record(nameof(GetCandidatesAsync), familyId);
         }
 
         /// <summary>Records GetHistoryAsync.</summary>
@@ -121,12 +122,20 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetHistoryAsync), familyId);
         }
 
-        /// <summary>Records TransferAsync.</summary>
+        /// <summary>Records GetIssuesAsync.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetIssuesAsync(FamilyHeadIssueQueryDTO query)
+        {
+            return Record(nameof(GetIssuesAsync), query);
+        }
+
+        /// <summary>Records ChangeHeadAsync.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> TransferAsync(FamilyTransferDTO input)
+        public Task<ResultArgs> ChangeHeadAsync(FamilyHeadChangeDTO input)
         {
-            return Record(nameof(TransferAsync), input);
+            return Record(nameof(ChangeHeadAsync), input);
         }
     }
 

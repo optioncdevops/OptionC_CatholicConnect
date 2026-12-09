@@ -1,7 +1,8 @@
 namespace CatholicConnect.Parish.API.Validators.SacramentRequest
 {
     /// <summary>
-    /// FluentValidation validator for SacramentRequestDTO: the entry, what is asked (certificate or correction) and the reason (required, column size).
+    /// FluentValidation validator for SacramentRequestDTO: the entry, what is asked (a correction only: certificates are asked through Certificate Requests
+    /// since phase 16 step C, decision F8) and the reason (required, column size).
     /// </summary>
     public class SacramentRequestDTOValidator: AbstractValidator<SacramentRequestDTO>
     {
@@ -12,7 +13,8 @@ namespace CatholicConnect.Parish.API.Validators.SacramentRequest
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.EntryId).GreaterThan(0).WithMessage(ParishMessages.SacramentRequestEntryInvalid);
-            RuleFor(input => input.RequestFor).Must(value => Enum.IsDefined((SacramentRequestFor)value)).WithMessage(ParishMessages.RequestForInvalid);
+            RuleFor(input => input.RequestFor).Must(value => Enum.IsDefined((SacramentRequestFor)value)).WithMessage(ParishMessages.RequestForInvalid)
+                .NotEqual((byte)SacramentRequestFor.Certificate).WithMessage(ParishMessages.SacramentRequestCertificateRetired);
             RuleFor(input => input.Reason).NotEmpty().WithMessage(ParishMessages.RequestReasonRequired).MaximumLength(SacramentRequestLimits.TextMaxLength).WithMessage(ParishMessages.RequestReasonTooLong);
         }
     }

@@ -50,7 +50,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                 }
                 else
                 {
-                    var certificate = await repository.GetBaptismCertificateAsync(query.Id);
+                    var certificate = await repository.GetBaptismCertificateAsync(new CertificateEntryDTO { Id = query.Id, ParishId = userContext.ParishId, RoleId = userContext.RoleId });
                     if (certificate is null)
                     {
                         result.StatusCode = ErrorCodes.NotFound;
@@ -110,7 +110,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                 }
                 else
                 {
-                    var certificate = await repository.GetConfirmationCertificateAsync(query.Id);
+                    var certificate = await repository.GetConfirmationCertificateAsync(new CertificateEntryDTO { Id = query.Id, ParishId = userContext.ParishId, RoleId = userContext.RoleId });
                     if (certificate is null)
                     {
                         result.StatusCode = ErrorCodes.NotFound;
@@ -170,7 +170,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                 }
                 else
                 {
-                    var certificate = await repository.GetHolyCommunionCertificateAsync(query.Id);
+                    var certificate = await repository.GetHolyCommunionCertificateAsync(new CertificateEntryDTO { Id = query.Id, ParishId = userContext.ParishId, RoleId = userContext.RoleId });
                     if (certificate is null)
                     {
                         result.StatusCode = ErrorCodes.NotFound;
@@ -230,7 +230,7 @@ namespace CatholicConnect.Report.Application.Services.Report
                 }
                 else
                 {
-                    var certificate = await repository.GetMatrimonyCertificateAsync(query.Id);
+                    var certificate = await repository.GetMatrimonyCertificateAsync(new CertificateEntryDTO { Id = query.Id, ParishId = userContext.ParishId, RoleId = userContext.RoleId });
                     if (certificate is null)
                     {
                         result.StatusCode = ErrorCodes.NotFound;
@@ -354,6 +354,106 @@ namespace CatholicConnect.Report.Application.Services.Report
                 AppLogger.LogError(logger, ex, ReportLogMessages.GetCertificateDesignerAccessFailed, userContext.UserId, userContext.ParishId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the certificate a member views once through a single-use ticket (phase 16 step C, F9).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data of a certificate opened from View Certificate of the member's Certificate Requests page (report URL with "ticket=").
+        /// Request Flow: ViewerLayoutStore.AfterGetDataAsync() -> ReportService.GetTicketCertificateReportAsync() -> IReportRepository.ClaimCertificateTicketAsync(),
+        /// the certificate read of the kind, and IReportRepository.ReleaseCertificateTicketAsync() when the read fails.
+        /// Validation Details: CertificateTicketQueryDTOValidator ran in the report storage; the request must carry a user. No Parish report right is checked: the
+        /// claimed ticket is the authorisation, for this user and this one certificate.
+        /// Business Logic: Claims the ticket for the kind of the report URL (the certificate goes from Approved to Viewed; a ticket of another kind is refused by the
+        /// procedure). The entry is read for its issuing parish with no role, so the header, logo and signature are the issuing parish's. A failure after a FIRST
+        /// claim releases it, so a failed render does not use up the member's one view; a refill of an open viewer is never released (no second view).
+        /// Repository Interaction: Calls IReportRepository.ClaimCertificateTicketAsync(), GetBaptismCertificateAsync() / GetHolyCommunionCertificateAsync() /
+        /// GetConfirmationCertificateAsync() / GetMatrimonyCertificateAsync(), and ReleaseCertificateTicketAsync().
+        /// Response Details: Success with the one-row list of the kind; UnAuthorized; Forbidden (the ticket is refused); NotFound (released); InternalServerError (logged, released).
+        /// </remarks>
+        /// <param name="query">The ticket and the kind of the report URL.</param>
+        /// <returns>ResultArgs containing a one-row list of the certificate of the kind.</returns>
+        public async Task<ResultArgs> GetTicketCertificateReportAsync(CertificateTicketQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            bool claimed = false;
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var claim = await repository.ClaimCertificateTicketAsync(query);
+                    if (claim.Result <= 0 || claim.EntryId is null || claim.IssuingParishId is null)
+                    {
+                        AppLogger.LogWarning(logger, null, ReportLogMessages.CertificateTicketRefused, userContext.UserId, userContext.ParishId);
+                        result.StatusCode = ErrorCodes.Forbidden;
+                        result.StatusMessage = ReportMessages.CertificateTicketInvalid;
+                    }
+                    else
+                    {
+                        claimed = claim.IsFirstClaim;
+                        var selection = new CertificateEntryDTO { Id = claim.EntryId.Value, ParishId = claim.IssuingParishId.Value };
+                        CertificateBaseResult? certificate = claim.Kind != query.Kind ? null : query.Kind switch
+                        {
+                            CertificateKind.Baptism => await repository.GetBaptismCertificateAsync(selection),
+                            CertificateKind.HolyCommunion => await repository.GetHolyCommunionCertificateAsync(selection),
+                            CertificateKind.Confirmation => await repository.GetConfirmationCertificateAsync(selection),
+                            CertificateKind.Matrimony => await repository.GetMatrimonyCertificateAsync(selection),
+                            _ => null
+                        };
+                        if (certificate is null)
+                        {
+                            if (claimed)
+                            {
+                                await repository.ReleaseCertificateTicketAsync(query.TicketId);
+                            }
+
+                            claimed = false;
+                            result.StatusCode = ErrorCodes.NotFound;
+                            result.StatusMessage = ErrorMessages.NoRecordFound;
+                        }
+                        else
+                        {
+                            await certificateImages.AttachImagesAsync(certificate);
+                            result.ResultData = certificate switch
+                            {
+                                BaptismCertificateReportResult baptism => new List<BaptismCertificateReportResult> { baptism },
+                                HolyCommunionCertificateReportResult holyCommunion => new List<HolyCommunionCertificateReportResult> { holyCommunion },
+                                ConfirmationCertificateReportResult confirmation => new List<ConfirmationCertificateReportResult> { confirmation },
+                                MatrimonyCertificateReportResult matrimony => new List<MatrimonyCertificateReportResult> { matrimony },
+                                _ => null
+                            };
+                            result.StatusCode = ErrorCodes.Success;
+                            result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ReportLogMessages.GetTicketCertificateReportFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+                if (claimed)
+                {
+                    try
+                    {
+                        await repository.ReleaseCertificateTicketAsync(query.TicketId);
+                    }
+                    catch (Exception releaseEx)
+                    {
+                        AppLogger.LogError(logger, releaseEx, ReportLogMessages.ReleaseCertificateTicketFailed, userContext.UserId);
+                    }
+                }
             }
 
             return result;

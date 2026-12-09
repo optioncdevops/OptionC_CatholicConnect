@@ -1,7 +1,7 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
 /** The parents of an activity (`ActivityParentKind`); each has its own controller and the right of its own page (decision P44). */
-export type ActivityKind = 'church' | 'association' | 'council' | 'community' | 'baseCommunity' | 'program'
+export type ActivityKind = 'church' | 'association' | 'council' | 'community' | 'program'
 
 /** What the activity screens received in `location.state`: the parent kind, the parent (none for the church) and, on an edit, the activity. */
 export interface ActivityRouteState {
@@ -24,7 +24,7 @@ export interface ActivityRow {
   headedBy: string | null
 }
 
-/** One activity of the calendar (`ActivityCalendarResult`); the parent kind is the API number (0 church, 1 association, 2 council, 4 community, 5 base community, 6 program). */
+/** One activity of the calendar (`ActivityCalendarResult`); the parent kind is the API number (0 church, 1 association, 2 council, 4 community, 6 program). */
 export interface ActivityCalendarRow {
   id: number
   title: string

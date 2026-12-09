@@ -24,8 +24,6 @@ export interface Family {
   headName: string
   missionParishId: number | null
   missionParishName: string | null
-  baseCommunityId: number | null
-  baseCommunityName: string | null
   registeredOn: string
   addressLine1: string
   addressLine2: string | null
@@ -115,8 +113,6 @@ export interface FamilyOptions {
   ethnicities: LookupOption[]
   bloodGroups: BloodGroupOption[]
   relationshipTypes: LookupOption[]
-  /** The active base communities of the parish (an inactive one the family already has comes from the family row). */
-  baseCommunities: LookupOption[]
 }
 
 /** The query of the grid: the shared paging, search (prefix of the code or name) and sort (`code`, `name`, `headName`, `registeredOn`, `status`). */
@@ -128,7 +124,6 @@ export interface FamilyBaseInput {
   homePhone: string
   email: string
   missionParishId?: number
-  baseCommunityId?: number
   addressLine1: string
   addressLine2?: string
   city: string
@@ -173,10 +168,9 @@ export interface FamilyInput extends FamilyBaseInput {
   members: FamilyMemberInput[]
 }
 
-/** The body of `Family/UpdateFamily`: the family fields plus the id and the head (the code never changes). */
+/** The body of `Family/UpdateFamily`: the family fields plus the id (the code never changes; the head is changed in the Change Head Of Family dialog). */
 export interface FamilyUpdateInput extends FamilyBaseInput {
   id: number
-  headMemberId?: number
 }
 
 /** The body of `Family/BulkUpdateFamilies`: the families and only the fields to change (an empty field keeps the stored value). */
@@ -199,8 +193,6 @@ export interface FamilyFormValues {
   homePhone: string
   email: string
   missionParishId: string
-  baseCommunityId: string
-  headMemberId: string
   addressLine1: string
   addressLine2: string
   city: string
@@ -258,36 +250,134 @@ export interface FamilyBulkFormValues {
   copyPhysicalToMailing: boolean
 }
 
-/** One target of the Transfer Family dialog (`FamilyTransfer/GetTransferOptions`): a main parish (`mainParishId` null) or a mission parish of one. */
-export interface TransferTarget {
+/** One parish a family may move to (`FamilyTransfer/GetFamilyTransferDestinations`): a live main parish of any diocese other than this one (decision F7). */
+export interface TransferDestination {
   id: number
   name: string
-  mainParishId: number | null
+  dioceseName: string
+  city: string | null
 }
 
-/** One transfer of a family (`FamilyTransfer/GetFamilyHistory`), latest first. */
+/**
+ * One movement of a family (`FamilyTransferHistory/GetFamilyTransferHistory`), latest first: a transfer request of phase 16 step E (any status), or a direct
+ * transfer made before it (a negative id, no code, status Completed).
+ */
 export interface FamilyTransferHistory {
   id: number
-  familyName: string
+  code: string | null
+  fromDioceseName: string
   fromParishName: string
-  fromMissionParishName: string | null
+  toDioceseName: string
   toParishName: string
-  toMissionParishName: string | null
-  transferredAt: string
-  pastorFeedback: string
+  transferDate: string | null
+  reason: string | null
+  initiatedByName: string | null
+  approvedByName: string | null
+  acceptedByName: string | null
+  status: number
+  statusName: string
 }
 
-/** The body of `FamilyTransfer/TransferFamily`: the family, the target parish, one of its mission parishes and the pastor's feedback. */
+/**
+ * One family formation a family was a previous family or the new family of (`FamilyFormationHistory/GetFamilyFormationHistory`, phase 16 step F), latest
+ * first: the reference, both members with their previous families and parishes, the new family and its parish, the dates, the approvals and the status.
+ */
+export interface FamilyFormationRecord {
+  id: number
+  code: string
+  familyName: string
+  newFamilyCode: string | null
+  firstMemberName: string
+  firstPreviousFamilyName: string
+  firstPreviousParishName: string
+  secondMemberName: string
+  secondPreviousFamilyName: string
+  secondPreviousParishName: string
+  destinationParishName: string
+  destinationDioceseName: string
+  statusName: string
+  requestedAt: string
+  effectiveOn: string | null
+  partnerDecidedByName: string | null
+  destinationDecidedByName: string | null
+}
+
+/** The body of `FamilyTransfer/SaveFamilyTransfer`: a transfer request for the family (the source parish approves it, the destination accepts it). */
 export interface FamilyTransferInput {
   familyId: number
   toParishId: number
-  toMissionParishId?: number
-  pastorFeedback: string
+  reason: string
+  proposedOn?: string
+  remarks?: string
 }
 
-/** The values of the Transfer Family dialog: the selects as id text. */
+/** The values of the Request Transfer dialog: the destination as id text and the proposed date as `yyyy-MM-dd`. */
 export interface FamilyTransferFormValues {
   toParishId: string
-  toMissionParishId: string
-  pastorFeedback: string
+  reason: string
+  proposedOn: string
+  remarks: string
+}
+
+/** One member who may become the Head of Family (`FamilyHead/GetFamilyHeadCandidates`): active, 18 or older, with a head-eligible relationship. */
+export interface FamilyHeadCandidate {
+  id: number
+  code: string
+  fullName: string
+  relationshipName: string
+  isHead: boolean
+}
+
+/** Where a head change came from: 1 the Change Head Of Family dialog, 2 another family or member save, an import or a registration. */
+export type FamilyHeadChangeSource = 1 | 2
+
+/** One change of the Head of Family (`FamilyHead/GetFamilyHeadHistory`), latest first. */
+export interface FamilyHeadHistory {
+  id: number
+  previousMemberId: number | null
+  previousHeadName: string | null
+  newMemberId: number | null
+  newHeadName: string | null
+  /** The date the change took effect (ISO date). */
+  effectiveOn: string
+  reason: string | null
+  source: FamilyHeadChangeSource
+  changedByName: string | null
+  /** When the change was saved (UTC ISO). */
+  changedAt: string
+}
+
+/** Why the head of a family is not valid: 1 no head, 2 not a live member of the family, 3 archived or inactive, 4 relationship not head-eligible, 5 under 18. */
+export type FamilyHeadIssueType = 1 | 2 | 3 | 4 | 5
+
+/** One family of the Head Of Family Report (`FamilyHead/GetFamilyHeadIssues`). */
+export interface FamilyHeadIssue {
+  id: number
+  code: string
+  name: string
+  isActive: boolean
+  headMemberId: number | null
+  headName: string | null
+  issueType: FamilyHeadIssueType
+  eligibleMemberCount: number
+}
+
+/** The query of the Head Of Family Report: the shared paging, search (prefix of the family id or name) and sort (`code`, `name`, `issue`), and the issue filter. */
+export interface FamilyHeadIssueQuery extends PageQuery {
+  issueType?: FamilyHeadIssueType
+}
+
+/** The body of `FamilyHead/ChangeFamilyHead`: the family, the new head, the effective date (ISO date) and the reason. */
+export interface FamilyHeadChangeInput {
+  familyId: number
+  memberId: number
+  effectiveOn: string
+  reason: string
+}
+
+/** The values of the Change Head Of Family dialog: the select as id text, the date as ISO text. */
+export interface FamilyHeadChangeFormValues {
+  memberId: string
+  effectiveOn: string
+  reason: string
 }

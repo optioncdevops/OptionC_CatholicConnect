@@ -98,12 +98,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Activity
             _repository.Outcome = new ActivitySaveResult { Result = 21 };
             var input = new ActivityDTO { Title = "Parish Retreat", ParentId = 5 };
 
-            var result = await Service().AddActivityAsync(ActivityParentKind.BaseCommunity, input);
+            var result = await Service().AddActivityAsync(ActivityParentKind.Community, input);
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(21, result.ResultData);
-            Assert.Equal(ActivityParentKind.BaseCommunity, _repository.ReceivedKind);
+            Assert.Equal(ActivityParentKind.Community, _repository.ReceivedKind);
             Assert.Same(input, _repository.ReceivedArgument);
         }
 

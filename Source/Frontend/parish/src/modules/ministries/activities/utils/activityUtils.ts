@@ -9,7 +9,7 @@ import type {
 
 /** What a parent kind fixes: the API controller, its number in the API, the page whose right applies (P44), the words of the titles and the calendar tone. */
 export interface ActivityParentConfig {
-  controller: 'Activity' | 'CouncilActivity' | 'AssociationActivity' | 'CommunityActivity' | 'BaseCommunityActivity' | 'ProgramActivity'
+  controller: 'Activity' | 'CouncilActivity' | 'AssociationActivity' | 'CommunityActivity' | 'ProgramActivity'
   apiKind: number
   /** The menu route of the parent page: its right governs the activities (and its list is where the parent is chosen). */
   menuPath: string
@@ -18,13 +18,12 @@ export interface ActivityParentConfig {
   tone: CalendarTone
 }
 
-/** The six parents (legacy activity types -1, 2, 1, 4, 5, 6; commission, institute and institution are not offered, decision P43). */
+/** The five parents (legacy activity types -1, 2, 1, 4, 6; commission, institute and institution are not offered, decision P43; base community removed 2026-12-08, script 851). */
 export const ACTIVITY_PARENTS: Readonly<Record<ActivityKind, ActivityParentConfig>> = Object.freeze({
   church: { controller: 'Activity', apiKind: 0, menuPath: '/activities', plural: 'Church Activities', tone: 'primary' },
   association: { controller: 'AssociationActivity', apiKind: 1, menuPath: '/associations', plural: 'Associations', tone: 'success' },
   council: { controller: 'CouncilActivity', apiKind: 2, menuPath: '/councils', plural: 'Councils', tone: 'warning' },
   community: { controller: 'CommunityActivity', apiKind: 4, menuPath: '/communities', plural: 'Communities', tone: 'danger' },
-  baseCommunity: { controller: 'BaseCommunityActivity', apiKind: 5, menuPath: '/base-communities', plural: 'Base Communities', tone: 'neutral' },
   program: { controller: 'ProgramActivity', apiKind: 6, menuPath: '/programs', plural: 'Programs', tone: 'primary' },
 })
 

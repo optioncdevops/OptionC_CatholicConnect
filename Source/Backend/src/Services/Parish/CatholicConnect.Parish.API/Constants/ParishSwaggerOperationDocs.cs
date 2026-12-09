@@ -451,30 +451,465 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of FamilyTransferController.
+        /// Swagger text of FamilyHeadController.
+        /// </summary>
+        public static class FamilyHead
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Changes the Head of Family of a family of the signed-in user's parish, shows the head history and lists the families whose head is not valid.";
+
+            /// <summary>Summary of GetFamilyHeadCandidates.</summary>
+            public const string GetFamilyHeadCandidatesSummary = "Get head candidates";
+
+            /// <summary>Description of GetFamilyHeadCandidates.</summary>
+            public const string GetFamilyHeadCandidatesDescription = "Returns the active members of a family, 18 or older, whose relationship is head-eligible, with the current head flagged.";
+
+            /// <summary>Summary of GetFamilyHeadHistory.</summary>
+            public const string GetFamilyHeadHistorySummary = "Get head history";
+
+            /// <summary>Description of GetFamilyHeadHistory.</summary>
+            public const string GetFamilyHeadHistoryDescription = "Returns the changes of the Head of Family of a family of the parish, latest first, whatever path made them.";
+
+            /// <summary>Summary of GetFamilyHeadIssues.</summary>
+            public const string GetFamilyHeadIssuesSummary = "Get head of family report";
+
+            /// <summary>Description of GetFamilyHeadIssues.</summary>
+            public const string GetFamilyHeadIssuesDescription = "Returns one page of the families of the parish whose head is missing or not valid, with the reason and the number of eligible members; nothing is changed.";
+
+            /// <summary>Summary of ChangeFamilyHead.</summary>
+            public const string ChangeFamilyHeadSummary = "Change the head of family";
+
+            /// <summary>Description of ChangeFamilyHead.</summary>
+            public const string ChangeFamilyHeadDescription = "Makes an eligible member the Head of Family in one transaction, records the previous and the new head with the effective date and the reason, and notifies both.";
+        }
+
+        /// <summary>
+        /// Swagger texts of HouseholdController (feature 303 Households, script 852).
+        /// </summary>
+        public static class Household
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Manages the households of the signed-in user's parish: the families that live together, their own address and the Head of Household.";
+
+            /// <summary>Summary of GetHouseholds.</summary>
+            public const string GetHouseholdsSummary = "Get households";
+
+            /// <summary>Description of GetHouseholds.</summary>
+            public const string GetHouseholdsDescription = "Returns one page of the households of the parish with the head, the number of families and members, the address and the status; searched, sorted and filtered on the server.";
+
+            /// <summary>Summary of GetHousehold.</summary>
+            public const string GetHouseholdSummary = "Get a household";
+
+            /// <summary>Description of GetHousehold.</summary>
+            public const string GetHouseholdDescription = "Returns a household of the parish with its current families, the members of those families and the association history.";
+
+            /// <summary>Summary of GetHouseholdOptions.</summary>
+            public const string GetHouseholdOptionsSummary = "Get household form lists";
+
+            /// <summary>Description of GetHouseholdOptions.</summary>
+            public const string GetHouseholdOptionsDescription = "Returns the countries, the states and the parish's country and state for the household form.";
+
+            /// <summary>Summary of GetHouseholdFamilyChoices.</summary>
+            public const string GetHouseholdFamilyChoicesSummary = "Get families that may join";
+
+            /// <summary>Description of GetHouseholdFamilyChoices.</summary>
+            public const string GetHouseholdFamilyChoicesDescription = "Returns one page of the live, active families of the parish that belong to no household.";
+
+            /// <summary>Summary of GetHouseholdHeadCandidates.</summary>
+            public const string GetHouseholdHeadCandidatesSummary = "Get head of household candidates";
+
+            /// <summary>Description of GetHouseholdHeadCandidates.</summary>
+            public const string GetHouseholdHeadCandidatesDescription = "Returns the active members, 18 or older with a head-eligible relationship, of the chosen families and of the household's current families.";
+
+            /// <summary>Summary of SaveHousehold.</summary>
+            public const string SaveHouseholdSummary = "Add a household";
+
+            /// <summary>Description of SaveHousehold.</summary>
+            public const string SaveHouseholdDescription = "Adds a household with a generated reference, its families and its Head of Household in one transaction.";
+
+            /// <summary>Summary of UpdateHousehold.</summary>
+            public const string UpdateHouseholdSummary = "Update a household";
+
+            /// <summary>Description of UpdateHousehold.</summary>
+            public const string UpdateHouseholdDescription = "Changes the name and the address of an active household; the families and the head change through their own actions.";
+
+            /// <summary>Summary of DeleteHousehold.</summary>
+            public const string DeleteHouseholdSummary = "Delete a household";
+
+            /// <summary>Description of DeleteHousehold.</summary>
+            public const string DeleteHouseholdDescription = "Deletes a household that has no current families; the association history is kept.";
+
+            /// <summary>Summary of AssociateHouseholdFamily.</summary>
+            public const string AssociateHouseholdFamilySummary = "Associate a family";
+
+            /// <summary>Description of AssociateHouseholdFamily.</summary>
+            public const string AssociateHouseholdFamilyDescription = "Adds a live family of the parish that belongs to no household to an active household.";
+
+            /// <summary>Summary of RemoveHouseholdFamily.</summary>
+            public const string RemoveHouseholdFamilySummary = "Remove a family association";
+
+            /// <summary>Description of RemoveHouseholdFamily.</summary>
+            public const string RemoveHouseholdFamilyDescription = "Ends the association of a family with a household with the reason; the family is not changed and the family of the head cannot be removed.";
+
+            /// <summary>Summary of ChangeHouseholdHead.</summary>
+            public const string ChangeHouseholdHeadSummary = "Change the head of household";
+
+            /// <summary>Description of ChangeHouseholdHead.</summary>
+            public const string ChangeHouseholdHeadDescription = "Makes an eligible member of a current family the Head of Household of an active household; no family relationship changes.";
+
+            /// <summary>Summary of SetHouseholdStatus.</summary>
+            public const string SetHouseholdStatusSummary = "Activate or deactivate a household";
+
+            /// <summary>Description of SetHouseholdStatus.</summary>
+            public const string SetHouseholdStatusDescription = "Activates or deactivates a household; an inactive household keeps its families but cannot be changed until it is activated.";
+        }
+        /// <summary>
+        /// Swagger texts of CertificateRequestController (feature 304 Certificate Requests, script 853).
+        /// </summary>
+        public static class CertificateRequest
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The member's certificate requests: ask for Baptism, First Holy Communion, Confirmation and Matrimony certificates and view an approved one once.";
+
+            /// <summary>Summary of GetCertificateEntries.</summary>
+            public const string GetCertificateEntriesSummary = "Get certificate entries";
+
+            /// <summary>Description of GetCertificateEntries.</summary>
+            public const string GetCertificateEntriesDescription = "Returns the Baptism, First Holy Communion, Confirmation and Matrimony entries of the members the caller may see in the Member Portal (the own member; the Head of Family the whole family), in any parish, with whether each already has an open request.";
+
+            /// <summary>Summary of GetMyCertificateRequests.</summary>
+            public const string GetMyCertificateRequestsSummary = "Get my certificate requests";
+
+            /// <summary>Description of GetMyCertificateRequests.</summary>
+            public const string GetMyCertificateRequestsDescription = "Returns one page of the certificates of the caller's requests with the issuing parish, the status, the decision and whether it was already viewed; searched, sorted and filtered on the server.";
+
+            /// <summary>Summary of GetMyCertificateRequestHistory.</summary>
+            public const string GetMyCertificateRequestHistorySummary = "Get the history of my certificate";
+
+            /// <summary>Description of GetMyCertificateRequestHistory.</summary>
+            public const string GetMyCertificateRequestHistoryDescription = "Returns every action on a certificate of the caller's request (requested, approved, rejected, viewed, reissued, cancelled), latest first.";
+
+            /// <summary>Summary of SaveCertificateRequest.</summary>
+            public const string SaveCertificateRequestSummary = "Request certificates";
+
+            /// <summary>Description of SaveCertificateRequest.</summary>
+            public const string SaveCertificateRequestDescription = "Adds a request for one or more certificates with a generated reference; each certificate goes to the parish that holds the register entry, whose Admins and Pastor are notified.";
+
+            /// <summary>Summary of IssueCertificateTicket.</summary>
+            public const string IssueCertificateTicketSummary = "Get a view ticket";
+
+            /// <summary>Description of IssueCertificateTicket.</summary>
+            public const string IssueCertificateTicketDescription = "Issues a ticket valid for 2 minutes that lets the Report viewer show an approved certificate once; once viewed the certificate is marked as downloaded.";
+
+            /// <summary>Summary of CancelCertificateRequestItem.</summary>
+            public const string CancelCertificateRequestItemSummary = "Cancel a certificate request";
+
+            /// <summary>Description of CancelCertificateRequestItem.</summary>
+            public const string CancelCertificateRequestItemDescription = "Cancels a certificate of the caller's request while it is pending or returned for correction; the history keeps it.";
+
+            /// <summary>Summary of ResubmitCertificateRequestItem.</summary>
+            public const string ResubmitCertificateRequestItemSummary = "Resubmit a returned certificate";
+
+            /// <summary>Description of ResubmitCertificateRequestItem.</summary>
+            public const string ResubmitCertificateRequestItemDescription = "Corrects the purpose and remarks of the request and sends a certificate returned for correction back to the issuing parish (Pending).";
+        }
+
+        /// <summary>
+        /// Swagger texts of CertificateApprovalController (feature 305 Certificate Approvals, script 853).
+        /// </summary>
+        public static class CertificateApproval
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The certificates the signed-in user's parish issues: approve, reject and reissue the requests of members of any parish for its register entries.";
+
+            /// <summary>Summary of GetCertificateApprovals.</summary>
+            public const string GetCertificateApprovalsSummary = "Get certificate approvals";
+
+            /// <summary>Description of GetCertificateApprovals.</summary>
+            public const string GetCertificateApprovalsDescription = "Returns one page of the certificates whose register entry is in the parish, with the requester, the member, the status and the decision; searched, sorted and filtered on the server.";
+
+            /// <summary>Summary of GetCertificateApprovalHistory.</summary>
+            public const string GetCertificateApprovalHistorySummary = "Get the history of a certificate";
+
+            /// <summary>Description of GetCertificateApprovalHistory.</summary>
+            public const string GetCertificateApprovalHistoryDescription = "Returns every action on a certificate the parish issues (requested, approved, rejected, viewed, reissued, cancelled), latest first.";
+
+            /// <summary>Summary of ApproveCertificateRequestItem.</summary>
+            public const string ApproveCertificateRequestItemSummary = "Approve a certificate";
+
+            /// <summary>Description of ApproveCertificateRequestItem.</summary>
+            public const string ApproveCertificateRequestItemDescription = "Approves a pending certificate; the requester is notified and may then view it once.";
+
+            /// <summary>Summary of RejectCertificateRequestItem.</summary>
+            public const string RejectCertificateRequestItemSummary = "Reject a certificate";
+
+            /// <summary>Description of RejectCertificateRequestItem.</summary>
+            public const string RejectCertificateRequestItemDescription = "Rejects a pending certificate with a reason; the requester is notified.";
+
+            /// <summary>Summary of ReturnCertificateRequestItem.</summary>
+            public const string ReturnCertificateRequestItemSummary = "Return a certificate for correction";
+
+            /// <summary>Description of ReturnCertificateRequestItem.</summary>
+            public const string ReturnCertificateRequestItemDescription = "Returns a pending certificate to the requester for correction with a reason; the requester corrects the purpose and remarks and resubmits it.";
+
+            /// <summary>Summary of ReissueCertificateRequestItem.</summary>
+            public const string ReissueCertificateRequestItemSummary = "Reissue a certificate";
+
+            /// <summary>Description of ReissueCertificateRequestItem.</summary>
+            public const string ReissueCertificateRequestItemDescription = "Lets the requester view an already downloaded certificate once more; only an Admin or the Pastor of the issuing parish, with a reason kept in the history.";
+        }
+        /// <summary>
+        /// Swagger texts of MyFamilyTransferController (feature 306 Family Transfer, script 855).
+        /// </summary>
+        public static class MyFamilyTransfer
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The member's family transfer requests: the Head of Family asks to move the family to another parish and follows the request.";
+
+            /// <summary>Summary of GetMyFamilyTransfers.</summary>
+            public const string GetMyFamilyTransfersSummary = "Get my family transfers";
+
+            /// <summary>Description of GetMyFamilyTransfers.</summary>
+            public const string GetMyFamilyTransfersDescription = "Returns every transfer request of the caller's own family with the parishes, the status and the parish notes, latest first.";
+
+            /// <summary>Summary of GetMyFamilyTransfer.</summary>
+            public const string GetMyFamilyTransferSummary = "Get my family transfer";
+
+            /// <summary>Description of GetMyFamilyTransfer.</summary>
+            public const string GetMyFamilyTransferDescription = "Returns a transfer request of the caller's family with the members it moves and its history.";
+
+            /// <summary>Summary of GetMyFamilyTransferDestinations.</summary>
+            public const string GetMyFamilyTransferDestinationsSummary = "Get transfer destinations";
+
+            /// <summary>Description of GetMyFamilyTransferDestinations.</summary>
+            public const string GetMyFamilyTransferDestinationsDescription = "Returns one page of the live main parishes of every diocese other than the caller's, with the diocese and the city; searched on the server.";
+
+            /// <summary>Summary of SaveMyFamilyTransfer.</summary>
+            public const string SaveMyFamilyTransferSummary = "Request a family transfer";
+
+            /// <summary>Description of SaveMyFamilyTransfer.</summary>
+            public const string SaveMyFamilyTransferDescription = "Adds a transfer request for the caller's family with a generated reference; only the Head of Family may ask; the source parish's Admins and Pastor are notified.";
+
+            /// <summary>Summary of UpdateMyFamilyTransfer.</summary>
+            public const string UpdateMyFamilyTransferSummary = "Resubmit my family transfer";
+
+            /// <summary>Description of UpdateMyFamilyTransfer.</summary>
+            public const string UpdateMyFamilyTransferDescription = "Corrects a request that was returned for correction and sends it to the source parish again.";
+
+            /// <summary>Summary of CancelMyFamilyTransfer.</summary>
+            public const string CancelMyFamilyTransferSummary = "Cancel my family transfer";
+
+            /// <summary>Description of CancelMyFamilyTransfer.</summary>
+            public const string CancelMyFamilyTransferDescription = "Cancels a request of the caller while it is pending at the source parish or returned; the history keeps it.";
+        }
+
+        /// <summary>
+        /// Swagger texts of FamilyTransferController (feature 307 Family Transfers, script 855).
         /// </summary>
         public static class FamilyTransfer
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Moves a family of the signed-in user's parish to another parish of the diocese and shows the transfer history.";
+            public const string ControllerDescription = "The family transfer requests the signed-in user's parish sends and receives: ask, approve, return, reject and accept.";
 
-            /// <summary>Summary of GetTransferOptions.</summary>
-            public const string GetTransferOptionsSummary = "Get transfer targets";
+            /// <summary>Summary of GetFamilyTransfers.</summary>
+            public const string GetFamilyTransfersSummary = "Get family transfers";
 
-            /// <summary>Description of GetTransferOptions.</summary>
-            public const string GetTransferOptionsDescription = "Returns the main parishes of the diocese (the own one excluded) and their mission parishes.";
+            /// <summary>Description of GetFamilyTransfers.</summary>
+            public const string GetFamilyTransfersDescription = "Returns one page of the outgoing (the parish's families leaving) or incoming (approved by the source parish) transfer requests; searched, sorted and filtered on the server.";
 
-            /// <summary>Summary of GetFamilyHistory.</summary>
-            public const string GetFamilyHistorySummary = "Get family history";
+            /// <summary>Summary of GetFamilyTransfer.</summary>
+            public const string GetFamilyTransferSummary = "Get a family transfer";
 
-            /// <summary>Description of GetFamilyHistory.</summary>
-            public const string GetFamilyHistoryDescription = "Returns the transfers of a family of the parish, latest first.";
+            /// <summary>Description of GetFamilyTransfer.</summary>
+            public const string GetFamilyTransferDescription = "Returns a transfer request the parish sends or receives, with the members it moves and its history.";
 
-            /// <summary>Summary of TransferFamily.</summary>
-            public const string TransferFamilySummary = "Transfer a family";
+            /// <summary>Summary of GetFamilyTransferDestinations.</summary>
+            public const string GetFamilyTransferDestinationsSummary = "Get transfer destinations";
 
-            /// <summary>Description of TransferFamily.</summary>
-            public const string TransferFamilyDescription = "Moves a family, its members and their sign-in rows to another parish of the diocese in one transaction and records the transfer with the pastor's feedback.";
+            /// <summary>Description of GetFamilyTransferDestinations.</summary>
+            public const string GetFamilyTransferDestinationsDescription = "Returns one page of the live main parishes of every diocese other than the parish, with the diocese and the city; searched on the server.";
+
+            /// <summary>Summary of SaveFamilyTransfer.</summary>
+            public const string SaveFamilyTransferSummary = "Request a family transfer";
+
+            /// <summary>Description of SaveFamilyTransfer.</summary>
+            public const string SaveFamilyTransferDescription = "Adds a transfer request for a family of the parish with a generated reference; the request starts pending at the source parish, whose Admins and Pastor are notified.";
+
+            /// <summary>Summary of UpdateFamilyTransfer.</summary>
+            public const string UpdateFamilyTransferSummary = "Resubmit a family transfer";
+
+            /// <summary>Description of UpdateFamilyTransfer.</summary>
+            public const string UpdateFamilyTransferDescription = "Corrects a request of the parish that was returned for correction and sends it to the source parish again.";
+
+            /// <summary>Summary of CancelFamilyTransfer.</summary>
+            public const string CancelFamilyTransferSummary = "Cancel a family transfer";
+
+            /// <summary>Description of CancelFamilyTransfer.</summary>
+            public const string CancelFamilyTransferDescription = "Cancels a request of the parish while it is pending at the source parish or returned; the history keeps it.";
+
+            /// <summary>Summary of ApproveFamilyTransfer.</summary>
+            public const string ApproveFamilyTransferSummary = "Approve a family transfer";
+
+            /// <summary>Description of ApproveFamilyTransfer.</summary>
+            public const string ApproveFamilyTransferDescription = "Approves a request for the source parish and forwards it to the destination parish, whose Admins and Pastor and the requester are notified.";
+
+            /// <summary>Summary of ReturnFamilyTransfer.</summary>
+            public const string ReturnFamilyTransferSummary = "Return a family transfer";
+
+            /// <summary>Description of ReturnFamilyTransfer.</summary>
+            public const string ReturnFamilyTransferDescription = "Sends a request back to its requester for correction (the source parish while it is pending there, the destination parish while it is pending there).";
+
+            /// <summary>Summary of RejectFamilyTransfer.</summary>
+            public const string RejectFamilyTransferSummary = "Reject a family transfer";
+
+            /// <summary>Description of RejectFamilyTransfer.</summary>
+            public const string RejectFamilyTransferDescription = "Rejects a request (the source parish while it is pending there, the destination parish while it is pending there); the requester is notified.";
+
+            /// <summary>Summary of AcceptFamilyTransfer.</summary>
+            public const string AcceptFamilyTransferSummary = "Accept a family transfer";
+
+            /// <summary>Description of AcceptFamilyTransfer.</summary>
+            public const string AcceptFamilyTransferDescription = "Accepts a request for the destination parish: the family, its members and their sign-ins move in one transaction; a family or member code clash refuses it.";
+        }
+
+        /// <summary>
+        /// Swagger texts of FamilyTransferHistoryController (feature 5 Families, script 855).
+        /// </summary>
+        public static class FamilyTransferHistory
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Transfer History of a family of the signed-in user's parish.";
+
+            /// <summary>Summary of GetFamilyTransferHistory.</summary>
+            public const string GetFamilyTransferHistorySummary = "Get the transfer history of a family";
+
+            /// <summary>Description of GetFamilyTransferHistory.</summary>
+            public const string GetFamilyTransferHistoryDescription = "Returns every transfer of a family of the parish: reference, previous and destination diocese and parish, date, reason, initiated, approved and accepted by, status; latest first.";
+        }
+        /// <summary>
+        /// Swagger texts of FamilyFormationController (feature 308, script 857).
+        /// </summary>
+        public static class FamilyFormation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The family formation requests of the signed-in user's parish: request, approve, reject, cancel, and the completed formations.";
+
+            /// <summary>Summary of GetFamilyFormations.</summary>
+            public const string GetFamilyFormationsSummary = "Get family formations";
+
+            /// <summary>Description of GetFamilyFormations.</summary>
+            public const string GetFamilyFormationsDescription = "Returns one page of the family formation requests awaiting the parish (Box 1) or involving it (Box 2); searched, sorted and filtered on the server. The History tab is Box 2 with status 5.";
+
+            /// <summary>Summary of GetFamilyFormation.</summary>
+            public const string GetFamilyFormationSummary = "Get a family formation";
+
+            /// <summary>Description of GetFamilyFormation.</summary>
+            public const string GetFamilyFormationDescription = "Returns a family formation request the parish requested, takes part in or receives, with its two members (previous family and parish, new relationship) and its history.";
+
+            /// <summary>Summary of GetFamilyFormationCandidates.</summary>
+            public const string GetFamilyFormationCandidatesSummary = "Get family formation candidates";
+
+            /// <summary>Description of GetFamilyFormationCandidates.</summary>
+            public const string GetFamilyFormationCandidatesDescription = "Returns one page of the live, active, unarchived members aged 18 or above of the parish, with their family and whether they head it.";
+
+            /// <summary>Summary of FindFamilyFormationPartner.</summary>
+            public const string FindFamilyFormationPartnerSummary = "Find a family formation partner";
+
+            /// <summary>Description of FindFamilyFormationPartner.</summary>
+            public const string FindFamilyFormationPartnerDescription = "Finds the one live, active, unarchived adult member of the given live main parish whose Member Reference and date of birth both match, and returns only the name, the family name, the parish and the diocese; every lookup is audited and a user with 20 misses in 24 hours gets no more matches. Staff never browse another parish's members.";
+
+            /// <summary>Summary of GetFamilyFormationParishes.</summary>
+            public const string GetFamilyFormationParishesSummary = "Get family formation parishes";
+
+            /// <summary>Description of GetFamilyFormationParishes.</summary>
+            public const string GetFamilyFormationParishesDescription = "Returns one page of the live main parishes of every diocese other than the caller's; search on parish, diocese and city.";
+
+            /// <summary>Summary of GetFamilyFormationHouseholds.</summary>
+            public const string GetFamilyFormationHouseholdsSummary = "Get family formation households";
+
+            /// <summary>Summary of GetFamilyFormationOptions.</summary>
+            public const string GetFamilyFormationOptionsSummary = "Get the family formation form lists";
+
+            /// <summary>Description of GetFamilyFormationOptions.</summary>
+            public const string GetFamilyFormationOptionsDescription = "Returns the active relationship types (with whether each may head a family), the countries and states, and the parish's country and state.";
+
+            /// <summary>Description of GetFamilyFormationHouseholds.</summary>
+            public const string GetFamilyFormationHouseholdsDescription = "Returns one page of the active households of the parish the new family may join.";
+
+            /// <summary>Summary of SaveFamilyFormation.</summary>
+            public const string SaveFamilyFormationSummary = "Request a family formation";
+
+            /// <summary>Description of SaveFamilyFormation.</summary>
+            public const string SaveFamilyFormationDescription = "Asks to form a new family from two eligible adult members of different families; the new family belongs to the parish of one of them; the partner parish (when it is not the destination) and the destination parish approve.";
+
+            /// <summary>Summary of CancelFamilyFormation.</summary>
+            public const string CancelFamilyFormationSummary = "Cancel a family formation";
+
+            /// <summary>Description of CancelFamilyFormation.</summary>
+            public const string CancelFamilyFormationDescription = "Cancels a request the parish made while it is pending.";
+
+            /// <summary>Summary of ApproveFamilyFormation.</summary>
+            public const string ApproveFamilyFormationSummary = "Approve a family formation";
+
+            /// <summary>Description of ApproveFamilyFormation.</summary>
+            public const string ApproveFamilyFormationDescription = "Approves for the partner parish, or for the destination parish, which creates the new family and moves the two members (their sign-ins with them) in one transaction; a leaving head whose family keeps members, a code clash or a missing manual code refuses it.";
+
+            /// <summary>Summary of RejectFamilyFormation.</summary>
+            public const string RejectFamilyFormationSummary = "Reject a family formation";
+
+            /// <summary>Description of RejectFamilyFormation.</summary>
+            public const string RejectFamilyFormationDescription = "Rejects a request with a reason; the requesting parish is notified.";
+        }
+
+        /// <summary>
+        /// Swagger texts of FamilyFormationHistoryController (feature 5 Families, script 857).
+        /// </summary>
+        public static class FamilyFormationHistory
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The family formations of a family of the signed-in user's parish.";
+
+            /// <summary>Summary of GetFamilyFormationHistory.</summary>
+            public const string GetFamilyFormationHistorySummary = "Get the family formations of a family";
+
+            /// <summary>Description of GetFamilyFormationHistory.</summary>
+            public const string GetFamilyFormationHistoryDescription = "Returns every formation a family of the parish was a previous family or the new family of: reference, members, previous families and parishes, new family and parish, dates, approvals, status; latest first.";
+        }
+
+        /// <summary>
+        /// Swagger text of FamilyProfileController.
+        /// </summary>
+        public static class FamilyProfile
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Shows the signed-in member's own family in the Member Portal, read only.";
+
+            /// <summary>Summary of GetMyFamilyProfile.</summary>
+            public const string GetMyFamilyProfileSummary = "Get my family profile";
+
+            /// <summary>Description of GetMyFamilyProfile.</summary>
+            public const string GetMyFamilyProfileDescription = "Returns the family of the member linked to the signed-in account and its members; another member shows only the name, relationship, head flag and status.";
+        }
+
+        /// <summary>
+        /// Swagger text of SacramentalRecordController.
+        /// </summary>
+        public static class SacramentalRecord
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Shows the signed-in member's sacramental register entries in the Member Portal, or the whole family's for its head, from every parish.";
+
+            /// <summary>Summary of GetMySacramentalRecordMembers.</summary>
+            public const string GetMySacramentalRecordMembersSummary = "Get my viewable family members";
+
+            /// <summary>Description of GetMySacramentalRecordMembers.</summary>
+            public const string GetMySacramentalRecordMembersDescription = "Returns the members whose sacramental records the signed-in member may see: the member, or every member of the family for its head.";
+
+            /// <summary>Summary of GetMySacramentalRecords.</summary>
+            public const string GetMySacramentalRecordsSummary = "Get my sacramental records";
+
+            /// <summary>Description of GetMySacramentalRecords.</summary>
+            public const string GetMySacramentalRecordsDescription = "Returns the register entries of the viewable members (baptism, holy eucharist, confirmation, matrimony, funeral, anointing) in every parish, optionally for one member.";
         }
 
         /// <summary>
@@ -1789,63 +2224,6 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of BaseCommunityController.
-        /// </summary>
-        public static class BaseCommunity
-        {
-            /// <summary>Text shown under BaseCommunityController on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The base communities of the parish with their families, members and president (menu Base Community).";
-
-            /// <summary>Summary of GetBaseCommunities.</summary>
-            public const string GetBaseCommunitiesSummary = "Get the base communities";
-
-            /// <summary>Description of GetBaseCommunities.</summary>
-            public const string GetBaseCommunitiesDescription = "Returns one page of the base communities of the parish (search by the prefix of the name; sort name, areaCovered, establishedOn, status) with the president and the family count.";
-
-            /// <summary>Summary of GetBaseCommunity.</summary>
-            public const string GetBaseCommunitySummary = "Get one base community";
-
-            /// <summary>Description of GetBaseCommunity.</summary>
-            public const string GetBaseCommunityDescription = "Returns one base community of the parish with the president and the family and member counts.";
-
-            /// <summary>Summary of GetBaseCommunityFamilies.</summary>
-            public const string GetBaseCommunityFamiliesSummary = "Get the families of a base community";
-
-            /// <summary>Description of GetBaseCommunityFamilies.</summary>
-            public const string GetBaseCommunityFamiliesDescription = "Returns the live families of one base community of the parish with their heads and member counts.";
-
-            /// <summary>Summary of GetBaseCommunityMembers.</summary>
-            public const string GetBaseCommunityMembersSummary = "Get the members of a base community";
-
-            /// <summary>Description of GetBaseCommunityMembers.</summary>
-            public const string GetBaseCommunityMembersDescription = "Returns one page of the members of the families of a base community (search by the prefix of the last or first name; sort name, familyName).";
-
-            /// <summary>Summary of GetBaseCommunityPresidents.</summary>
-            public const string GetBaseCommunityPresidentsSummary = "Get the president choices";
-
-            /// <summary>Description of GetBaseCommunityPresidents.</summary>
-            public const string GetBaseCommunityPresidentsDescription = "Returns the heads of the live families of a base community, the people who may be its president.";
-
-            /// <summary>Summary of SaveBaseCommunity.</summary>
-            public const string SaveBaseCommunitySummary = "Add a base community";
-
-            /// <summary>Description of SaveBaseCommunity.</summary>
-            public const string SaveBaseCommunityDescription = "Adds a base community to the parish; the name is unique in the parish and the families join it on the family form.";
-
-            /// <summary>Summary of UpdateBaseCommunity.</summary>
-            public const string UpdateBaseCommunitySummary = "Update a base community";
-
-            /// <summary>Description of UpdateBaseCommunity.</summary>
-            public const string UpdateBaseCommunityDescription = "Updates a base community of the parish; the president is the head of one of its families.";
-
-            /// <summary>Summary of DeleteBaseCommunity.</summary>
-            public const string DeleteBaseCommunitySummary = "Delete a base community";
-
-            /// <summary>Description of DeleteBaseCommunity.</summary>
-            public const string DeleteBaseCommunityDescription = "Deletes (soft delete) a base community of the parish; refused while families belong to it.";
-        }
-
-        /// <summary>
         /// Swagger text of ParishProgramController.
         /// </summary>
         public static class ParishProgram
@@ -1900,9 +2278,6 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Text shown under CommunityActivityController on the Swagger and Scalar pages.</summary>
             public const string CommunityDescription = "The activities of the communities (the Communities page's right).";
-
-            /// <summary>Text shown under BaseCommunityActivityController on the Swagger and Scalar pages.</summary>
-            public const string BaseCommunityDescription = "The activities of the base communities (the Base Community page's right).";
 
             /// <summary>Text shown under ProgramActivityController on the Swagger and Scalar pages.</summary>
             public const string ProgramDescription = "The activities of the programs (the Programs page's right).";

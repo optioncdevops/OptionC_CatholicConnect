@@ -23,8 +23,8 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | baptism | BaptismCertificatePage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 0, sections 0, grid no, dialogs 0, tabs no | - | Print page: no header by design |
 | baptism | BaptismFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 3, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | baptism | BaptismListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
-| base-communities | BaseCommunityFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 3, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
-| base-communities | BaseCommunityListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
+| base-communities | BaseCommunityFormPage | Add / edit form | diocese `vicariates` / `priests` form pages (one FormPanel, sticky footer) | cards 0, sections 3, grid no, dialogs 0, tabs no | - | Removed 2026-12-08 (module deleted, owner request) |
+| base-communities | BaseCommunityListPage | List | diocese `vicariates` / `parishes` list pages (DataTable, filters, action column first) | cards 0, sections 0, grid yes, dialogs 1, tabs no | - | Removed 2026-12-08 (module deleted, owner request) |
 | cfr-launch | CfrLaunchPage | Public / sign-in | diocese `authentication` pages (AuthShell) | cards 0, sections 0, grid no, dialogs 0, tabs no | - | Inherits foundation; no page-level gap found in code; visual check pending |
 | church-profile | DiocesePage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 3, sections 0, grid no, dialogs 0, tabs no | 3 cards: same as the Diocese detail pages (PageHeader, stacked PrimaryCards of Facts); no change | Restyled 2026-11-25 with SectionPanel and Sections (like Parish 360 View) |
 | church-profile | VicariatePage | Details / view | diocese `parishes/ParishProfilePage` (one information panel) | cards 4, sections 0, grid no, dialogs 0, tabs no | 4 cards: same as the Diocese detail pages (PageHeader, stacked PrimaryCards of Facts); no change | Restyled 2026-11-25 with SectionPanel and Sections (like Parish 360 View) |
@@ -152,7 +152,7 @@ By kind: Details / view 27, Add / edit form 38, List 38, Report 22, Public / sig
 | activities | 2 |
 | announcements | 1 |
 | archived-members | 2 |
-| base-communities | 2 |
+| base-communities | 2 (module deleted 2026-12-08) |
 | circulars | 3 |
 | connect-cards | 2 |
 | custom-reports | 1 |
