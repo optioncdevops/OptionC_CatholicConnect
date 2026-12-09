@@ -11,6 +11,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the parishes answered by GetParishListAsync.</summary>
         public List<PastorTransferParishResult> Parishes { get; set; } = [];
 
+        /// <summary>Gets or sets the clusters answered by GetClusterListAsync.</summary>
+        public List<PastorTransferClusterResult> Clusters { get; set; } = [];
+
         /// <summary>Gets or sets the outcome answered by TransferAsync.</summary>
         public PastorTransferOutcomeResult Outcome { get; set; } = new() { Result = 1 };
 
@@ -39,6 +42,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         {
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Parishes);
+        }
+
+        /// <summary>Returns the configured clusters.</summary>
+        /// <returns>The configured clusters.</returns>
+        public Task<List<PastorTransferClusterResult>> GetClusterListAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Clusters);
         }
 
         /// <summary>Records the moves and returns the configured outcome.</summary>

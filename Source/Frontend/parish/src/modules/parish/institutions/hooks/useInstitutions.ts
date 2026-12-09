@@ -21,7 +21,7 @@ export const useInstitutionList = (query: InstitutionQuery) =>
 export const useInstitution = (id: number | undefined) =>
   useQuery({ queryKey: institutionKeys.detail(id ?? 0), queryFn: () => institutionService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
-/** The types, parishes, job role categories, document types and owners (the parish and its missions) of the forms and filters. */
+/** The types, parishes, job role categories, document types and owners (the API answers the parish and its missions; the form keeps the parish) of the forms and filters. */
 export const useInstitutionOptions = () =>
   useQuery({ queryKey: institutionKeys.options, queryFn: () => institutionService.options(), select: (result) => result.data })
 

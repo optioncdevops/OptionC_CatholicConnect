@@ -3,7 +3,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
     /// <summary>
     /// Hand-written fake of the Diocese services: every method answers with the same configured ResultArgs and records its name.
     /// </summary>
-    public sealed class FakeServices: IAuthenticationService, IDioceseService, IVicariateService, IParishService, IMissionParishService
+    public sealed class FakeServices: IAuthenticationService, IDioceseService, IVicariateService, IParishService, IClusterService
     {
         /// <summary>Gets or sets the answer of every method.</summary>
         public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
@@ -229,51 +229,51 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(DeleteParishLogoAsync), id);
         }
 
-        /// <summary>Records GetMissionParishListAsync.</summary>
+        /// <summary>Records GetClusterListAsync.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetMissionParishListAsync(MissionParishQueryDTO query)
+        public Task<ResultArgs> GetClusterListAsync(ClusterQueryDTO query)
         {
-            return Record(nameof(GetMissionParishListAsync), query);
+            return Record(nameof(GetClusterListAsync), query);
         }
 
-        /// <summary>Records GetMissionParishByIdAsync.</summary>
+        /// <summary>Records GetClusterByIdAsync.</summary>
         /// <param name="id">The id.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetMissionParishByIdAsync(int id)
+        public Task<ResultArgs> GetClusterByIdAsync(int id)
         {
-            return Record(nameof(GetMissionParishByIdAsync), id);
+            return Record(nameof(GetClusterByIdAsync), id);
         }
 
-        /// <summary>Records GetMissionParishOptionsAsync.</summary>
+        /// <summary>Records GetClusterOptionsAsync.</summary>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetMissionParishOptionsAsync()
+        public Task<ResultArgs> GetClusterOptionsAsync()
         {
-            return Record(nameof(GetMissionParishOptionsAsync));
+            return Record(nameof(GetClusterOptionsAsync));
         }
 
-        /// <summary>Records AddMissionParishAsync.</summary>
+        /// <summary>Records AddClusterAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> AddMissionParishAsync(MissionParishDTO input)
+        public Task<ResultArgs> AddClusterAsync(ClusterDTO input)
         {
-            return Record(nameof(AddMissionParishAsync), input);
+            return Record(nameof(AddClusterAsync), input);
         }
 
-        /// <summary>Records UpdateMissionParishAsync.</summary>
+        /// <summary>Records UpdateClusterAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> UpdateMissionParishAsync(MissionParishUpdateDTO input)
+        public Task<ResultArgs> UpdateClusterAsync(ClusterUpdateDTO input)
         {
-            return Record(nameof(UpdateMissionParishAsync), input);
+            return Record(nameof(UpdateClusterAsync), input);
         }
 
-        /// <summary>Records DeleteMissionParishAsync.</summary>
+        /// <summary>Records DeleteClusterAsync.</summary>
         /// <param name="id">The id.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> DeleteMissionParishAsync(int id)
+        public Task<ResultArgs> DeleteClusterAsync(int id)
         {
-            return Record(nameof(DeleteMissionParishAsync), id);
+            return Record(nameof(DeleteClusterAsync), id);
         }
     }
 

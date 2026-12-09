@@ -8,7 +8,9 @@ import type {
   InstitutionFormValues,
   InstitutionInput,
   InstitutionLookupOption,
+  InstitutionOptions,
   InstitutionOwnerFields,
+  InstitutionOwnerOption,
   InstitutionParishOption,
   InstitutionParishRelation,
   InstitutionQuery,
@@ -91,10 +93,24 @@ export const toInstitutionQuery = (state: TableState, relation: InstitutionParis
 /** Lookup rows as select options. */
 export const toLookupOptions = (rows: readonly InstitutionLookupOption[]) => rows.map((row) => ({ value: String(row.id), label: row.name }))
 
-/** Parishes as select options ("Mission, Main Parish" for a mission parish). */
-export const toParishOptions = (rows: readonly InstitutionParishOption[]) => rows.map((row) => ({ value: String(row.id), label: joinFilled([row.name, row.detail]) }))
+/**
+ * Parishes as select options, without the mission parishes (a row with its main parish in `detail`; owner decision: no mission parish in the Parish app). `keepId`, the
+ * stored value of an edit, stays a choice even when it is a mission parish, so the select still shows it and the save sends it unchanged.
+ */
+export const toParishOptions = (rows: readonly InstitutionParishOption[], keepId?: number | null) =>
+  rows.filter((row) => !row.detail || row.id === keepId).map((row) => ({ value: String(row.id), label: row.name }))
 
-/** The empty Add Institution form; the owner is preset when the parish has no mission (one owner to choose). */
+/**
+ * The owners of Owned By: the parish itself. The API answers the parish and its mission parishes (decision IN24) without a kind, so a mission is known by its main
+ * parish in `parishes` and left out (owner decision: no mission parish in the Parish app). `keepId`, the stored owner of an edit, stays a choice even when it is a
+ * mission parish, so the edit still validates and saves its owner unchanged.
+ */
+export const parishOwners = (options: Pick<InstitutionOptions, 'owners' | 'parishes'>, keepId?: number | null): InstitutionOwnerOption[] => {
+  const missionIds = new Set(options.parishes.filter((parish) => parish.detail).map((parish) => parish.id))
+  return options.owners.filter((owner) => !missionIds.has(owner.id) || owner.id === keepId)
+}
+
+/** The empty Add Institution form; the owner is preset when there is one owner to choose (the parish itself). */
 export const emptyInstitution = (owners: readonly InstitutionLookupOption[]): InstitutionFormValues => ({
   sponsorParishId: owners.length === 1 ? idToText(owners[0]?.id) : '', name: '', code: '', institutionTypeId: '', locatedInParishId: '', establishedOn: '', adminFirstName: '', adminLastName: '', adminEmail: '',
 })

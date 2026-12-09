@@ -26,6 +26,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.PastorTransfer
         /// current parish priest is detached unless he is moved too) or one of its pastors (false: a dbo.ParishClergy role 6 row). Ignored for roles 11 and 12.
         /// </summary>
         public bool AsParishPriest { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets the cluster the person is posted to (dbo.Cluster.Id of a live cluster of the diocese; the Type "Cluster Parish" of the page), or null for a move to a
+        /// parish. With a cluster the person goes to the cluster's main parish (the procedure resolves it; TargetParishId carries the main parish the page showed) and serves the
+        /// whole cluster (script 851).
+        /// </summary>
+        public int? TargetClusterId { get; set; }
     }
 
     /// <summary>
@@ -40,14 +47,26 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.PastorTransfer
     }
 
     /// <summary>
-    /// Query of the transfer list: paging, search (prefix of the first or last name), sort (firstName, lastName, parishName, roleName, dateFrom) and an optional parish filter.
-    /// Bound from the query string of PastorTransferController.GetTransferPastors.
+    /// Query of the transfer list: paging, search (prefix of the first or last name), sort (firstName, lastName, parishName, roleName, dateFrom) and the Type filter
+    /// (script 857, replacing the parish filter). Bound from the query string of PastorTransferController.GetTransferPastors.
     /// </summary>
     public class PastorTransferQueryDTO: PagedQueryDTO
     {
         /// <summary>
-        /// Gets or sets the parish the list is limited to, or null (or 0) for every parish of the diocese.
+        /// Gets or sets the Type filter: Parish lists the people who are not posted to a cluster, Cluster the people posted to a cluster; null lists everyone.
         /// </summary>
-        public int? ParishId { get; set; }
+        public PastorTransferType? TransferType { get; set; }
+    }
+
+    /// <summary>
+    /// The Type of the transfer page (script 857): what the list shows and where its people are moved to.
+    /// </summary>
+    public enum PastorTransferType
+    {
+        /// <summary>Parish: the people who are not posted to a cluster; they are moved to a parish.</summary>
+        Parish = 1,
+
+        /// <summary>Cluster Parish: the people posted to a cluster; they are moved to a cluster.</summary>
+        Cluster = 2
     }
 }

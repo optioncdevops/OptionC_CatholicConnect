@@ -69,7 +69,7 @@ const emptySacraments = (): ReligiousSacramentFormValues => Object.fromEntries(S
 /** A new person form: nothing typed, the mailing address the physical one, no sign-in access (the legacy default of these pages), active, no grid rows. */
 export const emptyReligiousPerson = (): ReligiousPersonFormValues => ({
   ...emptySacraments(),
-  parishId: '', missionParishId: '', prefixId: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', bloodGroupId: '', designationId: '', consecrators: '',
+  parishId: '', prefixId: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', bloodGroupId: '', designationId: '', consecrators: '',
   mobile: '', email: '', fax: '', addressLine1: '', addressLine2: '', city: '', stateId: '', countryId: '', zipCode: '',
   isMailingSameAsPhysical: true, mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingStateId: '', mailingCountryId: '', mailingZipCode: '', mailingFax: '',
   notes: '', hasPortalAccess: false, loginEmail: '', password: '', confirmPassword: '', isActive: true, isLocked: false, educations: [], formations: [],
@@ -81,7 +81,7 @@ export const toReligiousPersonFormValues = (detail: ReligiousPersonDetail): Reli
   const sacraments = Object.fromEntries(SACRAMENT_KEYS.map((key) => [key, DATE_KEYS.includes(key) ? isoDatePart(detail.sacrament[key]) : (detail.sacrament[key] ?? '')])) as ReligiousSacramentFormValues
   return {
     ...sacraments,
-    parishId: idToText(p.parishId), missionParishId: idToText(p.missionParishId), prefixId: idToText(p.prefixId),
+    parishId: idToText(p.parishId), prefixId: idToText(p.prefixId),
     firstName: p.firstName, middleName: p.middleName ?? '', lastName: p.lastName, dateOfBirth: isoDatePart(p.dateOfBirth), bloodGroupId: idToText(p.bloodGroupId),
     designationId: idToText(p.designationId), consecrators: p.consecrators ?? '', mobile: formatUsPhone(p.mobile), email: p.email, fax: digitsOnly(p.fax),
     addressLine1: p.addressLine1, addressLine2: p.addressLine2 ?? '', city: p.city, stateId: idToText(p.stateId), countryId: idToText(p.countryId), zipCode: formatUsZip(p.zipCode),
@@ -133,7 +133,6 @@ export const toReligiousPersonInput = (v: ReligiousPersonFormValues, choosesPari
   return {
     ...sacraments,
     parishId: choosesParish ? toPositiveInt(v.parishId) : undefined,
-    missionParishId: toPositiveInt(v.missionParishId),
     prefixId: toPositiveInt(v.prefixId),
     firstName: v.firstName.trim(),
     middleName: emptyToUndefined(v.middleName),

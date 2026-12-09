@@ -44,6 +44,28 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.PastorTransfer
         }
 
         [Fact]
+        public void Move_ToACluster_IsValid()
+        {
+            var move = Move();
+            move.TargetClusterId = 3;
+
+            Assert.True(new PastorTransferMoveDTOValidator().Validate(move).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public void Move_InvalidCluster_Fails(int clusterId)
+        {
+            var move = Move();
+            move.TargetClusterId = clusterId;
+
+            var errors = new PastorTransferMoveDTOValidator().Validate(move).Errors;
+
+            Assert.Contains(errors, error => error.PropertyName == nameof(PastorTransferMoveDTO.TargetClusterId) && error.ErrorMessage == DioceseMessages.TransferClusterInvalid);
+        }
+
+        [Fact]
         public void Move_NoPersonOrParish_ListsBoth()
         {
             var errors = new PastorTransferMoveDTOValidator().Validate(Move(userId: 0, parishId: 0)).Errors;
@@ -154,19 +176,19 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.PastorTransfer
 
         [Theory]
         [InlineData(null)]
-        [InlineData(0)]
-        [InlineData(7)]
-        public void Query_ParishFilter_NullZeroOrPositive_IsValid(int? parishId)
+        [InlineData(PastorTransferType.Parish)]
+        [InlineData(PastorTransferType.Cluster)]
+        public void Query_TypeFilter_NullParishOrCluster_IsValid(PastorTransferType? transferType)
         {
-            Assert.True(new PastorTransferQueryDTOValidator().Validate(new PastorTransferQueryDTO { ParishId = parishId }).IsValid);
+            Assert.True(new PastorTransferQueryDTOValidator().Validate(new PastorTransferQueryDTO { TransferType = transferType }).IsValid);
         }
 
         [Fact]
-        public void Query_NegativeParishFilter_Fails()
+        public void Query_UnknownTypeFilter_Fails()
         {
-            var errors = new PastorTransferQueryDTOValidator().Validate(new PastorTransferQueryDTO { ParishId = -1 }).Errors;
+            var errors = new PastorTransferQueryDTOValidator().Validate(new PastorTransferQueryDTO { TransferType = (PastorTransferType)3 }).Errors;
 
-            Assert.Contains(errors, error => error.PropertyName == nameof(PastorTransferQueryDTO.ParishId) && error.ErrorMessage == DioceseMessages.TransferFilterParishInvalid);
+            Assert.Contains(errors, error => error.PropertyName == nameof(PastorTransferQueryDTO.TransferType) && error.ErrorMessage == DioceseMessages.TransferTypeInvalid);
         }
 
         [Fact]

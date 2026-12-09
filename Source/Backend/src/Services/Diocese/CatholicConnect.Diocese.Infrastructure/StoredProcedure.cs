@@ -94,10 +94,10 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string ParishLogoManage = "Diocese.usp_ParishLogo_Manage";
 
         /// <summary>
-        /// Mission parish operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form lists.
-        /// Parameters: @ActionId, @DioceseId, @Id, @MainParishId, the form fields and the paging parameters.
+        /// Cluster operations selected by @ActionId (script 850, version 2 in script 857 with the parish priest @PastorId): 1 insert, 2 update, 3 delete, 4 get by id (cluster, parishes, clergy), 5 get list, 6 form lists.
+        /// Parameters: @ActionId, @DioceseId, @Id, @Code, @Name, @MainParishId, @ParishIds (JSON), @Notes, @ParishId (list filter), the audit users and the paging parameters.
         /// </summary>
-        public const string MissionParishManage = "Diocese.usp_MissionParish_Manage";
+        public const string ClusterManage = "Diocese.usp_Cluster_Manage";
 
         /// <summary>
         /// General Settings operations selected by @ActionId: 1 get (settings and banners), 2 save settings, 3 add banner, 4 delete banner, 5 banner file,

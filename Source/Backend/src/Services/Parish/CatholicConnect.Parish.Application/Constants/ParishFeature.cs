@@ -265,7 +265,10 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The Report Settings page (menu "Report Settings" under Administration, script 612; Admin and Pastor Read/Write, Staff Read Only by default): the certificate template of each sacrament.</summary>
         ReportSettings = 127,
         /// <summary>The Institution Report (menu "Reports" > "General Reports" > "Institution Report", Institutions phase IN4, script 672; 127 is Report Settings on origin/dev).</summary>
-        InstitutionReport = 128
+        InstitutionReport = 128,
+
+        /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
+        ClusterDashboard = 129
     }
 
     /// <summary>

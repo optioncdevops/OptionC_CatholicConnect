@@ -12,7 +12,6 @@ export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
 
 /** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
 export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
-  { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes', tone: 'primary' },
   { featureId: 5, label: 'Families', path: '/families', tone: 'warning' },
   { featureId: 6, label: 'Members', path: '/members', tone: 'info' },
   { featureId: 40, label: 'Councils', path: '/councils', tone: 'success' },

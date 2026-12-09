@@ -110,7 +110,10 @@ export interface ReportOption {
   name: string
 }
 
-/** The lists of the family statistics filters (`FamilyStatisticsOptionsResult`): the years, latest first; the parish first, then its mission parishes. */
+/**
+ * The lists of the family statistics filters (`FamilyStatisticsOptionsResult`): the years, latest first; the churches (the parish first, then its mission parishes)
+ * are not shown: the Parish app offers no mission parish (owner decision), so the report always covers every family.
+ */
 export interface FamilyStatisticsOptions {
   years: number[]
   churches: ReportOption[]
@@ -160,10 +163,9 @@ export interface MinistryReportRow {
   activeMemberCount: number
 }
 
-/** The filters of the family statistics: the year and the church (absent for every family, the parish's own id for its families without a mission parish). */
+/** The filters of the family statistics: the year (the API's optional church is never sent, so every family is counted). */
 export interface FamilyStatisticsFilter {
   year: number
-  churchId?: number
 }
 
 /** The filters of the ministry members report: the kind and optionally one ministry. */

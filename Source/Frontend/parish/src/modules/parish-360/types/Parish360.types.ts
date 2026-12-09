@@ -27,7 +27,6 @@ export interface Parish360Parish {
 /** The sections with names the caller's role may read (`Parish360AccessResult`); a section it may not read is sent empty. */
 export interface Parish360Access {
   canReadClergy: boolean
-  canReadClusters: boolean
   canReadActivities: boolean
   canReadBaptisms: boolean
   canReadEucharists: boolean
@@ -39,7 +38,6 @@ export interface Parish360Access {
 
 /** The counts of the live rows of the parish (`Parish360CountResult`), sent to every caller. */
 export interface Parish360Counts {
-  missionParishes: number
   families: number
   members: number
   councils: number
@@ -58,15 +56,6 @@ export interface Parish360Clergy {
   roleId: number
   roleName: string
   isParishPriest: boolean
-}
-
-/** One mission parish of the cluster (`MissionParishLinkResult`). */
-export interface Parish360Cluster {
-  id: number
-  code: string
-  name: string
-  patron: string
-  city: string
 }
 
 /** One recent register entry (`Parish360SacramentResult`): the menu feature of the register, the entry, the name and the ISO date. */
@@ -95,7 +84,6 @@ export interface Parish360 {
   access: Parish360Access
   counts: Parish360Counts
   clergy: Parish360Clergy[]
-  clusters: Parish360Cluster[]
   recentSacraments: Parish360Sacrament[]
   upcomingActivities: Parish360Activity[]
 }

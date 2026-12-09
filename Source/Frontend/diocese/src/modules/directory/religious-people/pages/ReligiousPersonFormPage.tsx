@@ -81,7 +81,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   //#endregion
 
   //#region Effects
-  // In the Diocese portal a mission parish that is not one of the chosen parish is cleared (the API refuses the pair).
+  // The mission parish is kept by the Parish portal and no longer edited here; in the Diocese portal it is cleared when the parish changes (the API refuses the pair).
   useClearStaleValue(!missionParishes.some((mission) => idToText(mission.id) === missionParishId), missionParishId !== '', clearMission)
   //#endregion
 
@@ -134,7 +134,6 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <Show when={RELIGIOUS_CHOOSES_PARISH}>
               <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             </Show>
-            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Cluster" placeholder="Select name of cluster" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
             <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />

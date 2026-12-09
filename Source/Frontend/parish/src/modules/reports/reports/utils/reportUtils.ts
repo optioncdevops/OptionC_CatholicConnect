@@ -227,9 +227,8 @@ export const toDirectoryFilter = (type: DirectoryType, state: TableState): Direc
 /** The query of one page of a directory type. */
 export const toDirectoryQuery = (type: DirectoryType, state: TableState): DirectoryQuery => ({ ...toDirectoryFilter(type, state), ...tablePage(state) })
 
-/** The family statistics filter of a year and a church select text (empty = every family); `undefined` while no year is known. */
-export const toFamilyStatisticsFilter = (year: number | undefined, churchId: string): FamilyStatisticsFilter | undefined =>
-  year === undefined ? undefined : { year, churchId: toNumberOrUndefined(churchId) }
+/** The family statistics filter of a year (every family of the parish; no church is sent); `undefined` while no year is known. */
+export const toFamilyStatisticsFilter = (year: number | undefined): FamilyStatisticsFilter | undefined => (year === undefined ? undefined : { year })
 
 /** The filter of the ministry members report: the kind and the ministry select text (empty = every ministry of the kind). */
 export const toMinistryMemberFilter = (kind: MinistryKind, ministryId: string, state: TableState): MinistryMemberReportFilter => ({ kind, ministryId: toNumberOrUndefined(ministryId), ...tableOrder(state) })

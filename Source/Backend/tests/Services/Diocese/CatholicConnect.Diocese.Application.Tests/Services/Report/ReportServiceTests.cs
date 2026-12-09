@@ -30,16 +30,6 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Report
         }
 
         [Fact]
-        public async Task GetDirectoryMissionParishListAsync_Success_ReturnsThePage()
-        {
-            var result = await Service().GetDirectoryMissionParishListAsync(new ReportQueryDTO());
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.IsType<PagedResult<DirectoryMissionParishResult>>(result.ResultData);
-            Assert.Equal([nameof(IReportRepository.GetDirectoryMissionParishListAsync)], _repository.Calls);
-        }
-
-        [Fact]
         public async Task GetDirectoryAssociationListAsync_Success_ReturnsThePage()
         {
             var result = await Service().GetDirectoryAssociationListAsync(new ReportQueryDTO());
@@ -121,7 +111,6 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Report
             var results = new[]
             {
                 await service.GetDirectoryParishListAsync(new ReportQueryDTO()),
-                await service.GetDirectoryMissionParishListAsync(new ReportQueryDTO()),
                 await service.GetDirectoryAssociationListAsync(new ReportQueryDTO()),
                 await service.GetDirectoryCommunityListAsync(new ReportQueryDTO()),
                 await service.GetInstituteReportListAsync(new ReportQueryDTO()),
@@ -148,7 +137,6 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Report
             var results = new[]
             {
                 await service.GetDirectoryParishListAsync(new ReportQueryDTO()),
-                await service.GetDirectoryMissionParishListAsync(new ReportQueryDTO()),
                 await service.GetDirectoryAssociationListAsync(new ReportQueryDTO()),
                 await service.GetDirectoryCommunityListAsync(new ReportQueryDTO()),
                 await service.GetInstituteReportListAsync(new ReportQueryDTO()),

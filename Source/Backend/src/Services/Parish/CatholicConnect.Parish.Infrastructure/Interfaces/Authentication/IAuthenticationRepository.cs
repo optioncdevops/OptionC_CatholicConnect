@@ -34,14 +34,16 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Authentication
         /// Purpose: Load the session of the signed-in user (role switch, session refresh, password change).
         /// Request Flow: IAuthenticationService -> IAuthenticationRepository.GetAccountByIdAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The role is used only when the account holds it; otherwise the procedure falls back to the primary role.
-        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @UserId and @RoleId.
-        /// Response Details: The account (null when not found), its roles and the menu of the active role.
+        /// Business Logic: The role is used only when the account holds it; otherwise the procedure falls back to the primary role. The parish is used only when it is
+        /// the account's own parish or a live parish of its live cluster and the role has Read/Write on the Cluster Dashboard (script 856); otherwise the own parish.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @UserId, @RoleId and @ParishId.
+        /// Response Details: The account in the parish it works in (null when not found), its roles and the menu of the active role.
         /// </remarks>
         /// <param name="userId">The account identifier.</param>
         /// <param name="roleId">The role to load the menu for.</param>
+        /// <param name="parishId">The parish to work in, or 0 for the account's own parish.</param>
         /// <returns>The account, roles and menu.</returns>
-        Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId);
+        Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId, int parishId);
 
         /// <summary>
         /// Finds the account a CFR launch signs in: the live account with the e-mail CFR proved, when it is the only one that may use the portal.
