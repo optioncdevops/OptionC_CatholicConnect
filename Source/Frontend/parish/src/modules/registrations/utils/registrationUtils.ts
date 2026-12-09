@@ -19,8 +19,11 @@ export const SACRAMENT_REGISTERS: readonly { kind: SacramentRequestKind; label: 
 /** The Register filter of the grid. */
 export const REGISTER_OPTIONS = SACRAMENT_REGISTERS.map((register) => ({ value: String(register.kind), label: register.label }))
 
-/** What a request asks for (1 certificate, 2 correction). */
-export const REQUEST_FOR_OPTIONS = [{ value: '1', label: 'Certificate' }, { value: '2', label: 'Correction' }]
+/** What a new request asks for: a correction (certificates are asked through My Family > Certificate Requests since phase 16 step C, decision F8). */
+export const REQUEST_FOR_OPTIONS = [{ value: '2', label: 'Correction' }]
+
+/** The label of every value Request For ever had: 1 Certificate stays on the requests made before certificates moved to My Family > Certificate Requests (phase 16 step C, decision F8). */
+const REQUEST_FOR_LABELS = [{ value: '1', label: 'Certificate' }, ...REQUEST_FOR_OPTIONS]
 
 /** The states of a request, with the tone of the status badge. */
 const STATUSES: readonly { value: number; label: string; tone: BadgeTone }[] = [
@@ -36,7 +39,7 @@ export const STATUS_OPTIONS = STATUSES.map((status) => ({ value: String(status.v
 export const registerLabel = (kind: number): string => SACRAMENT_REGISTERS.find((register) => register.kind === kind)?.label ?? ''
 
 /** The text of what a request asks for. */
-export const requestForLabel = (requestFor: number): string => REQUEST_FOR_OPTIONS.find((option) => option.value === String(requestFor))?.label ?? ''
+export const requestForLabel = (requestFor: number): string => REQUEST_FOR_LABELS.find((option) => option.value === String(requestFor))?.label ?? ''
 
 /** The text and the badge tone of a status. */
 export const requestStatus = (status: number): { label: string; tone: BadgeTone } => STATUSES.find((item) => item.value === status) ?? { label: '', tone: 'neutral' }
@@ -70,7 +73,7 @@ export const sacramentTargetFromState = (state: unknown): SacramentRequestTarget
 export const registerListPath = (kind: SacramentRequestKind): string => SACRAMENT_REGISTERS.find((register) => register.kind === kind)?.listPath ?? '/'
 
 /** An empty request form: a certificate. */
-export const emptySacramentRequest = (): SacramentRequestFormValues => ({ requestFor: '1', reason: '' })
+export const emptySacramentRequest = (): SacramentRequestFormValues => ({ requestFor: '2', reason: '' })
 
 /** The body of a request from the form. */
 export const toSacramentRequestInput = (entryId: number, values: SacramentRequestFormValues): SacramentRequestInput => ({

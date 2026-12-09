@@ -58,9 +58,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Parish360
         /// <summary>Gets or sets the number of communities.</summary>
         public int Communities { get; set; }
 
-        /// <summary>Gets or sets the number of base communities.</summary>
-        public int BaseCommunities { get; set; }
-
         /// <summary>Gets or sets the number of programs.</summary>
         public int Programs { get; set; }
 

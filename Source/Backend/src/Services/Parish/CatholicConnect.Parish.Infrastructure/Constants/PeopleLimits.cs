@@ -33,8 +33,8 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The most members a new family is created with.</summary>
         public const int NewFamilyMaxMembers = 50;
 
-        /// <summary>The longest pastor feedback of a transfer kept by the validator (the column is nvarchar(max)).</summary>
-        public const int PastorFeedbackMaxLength = 4000;
+        /// <summary>The longest reason of a change of the Head of Family (Parish.FamilyHeadHistory.Reason, nvarchar(500), script 748).</summary>
+        public const int HeadChangeReasonMaxLength = 500;
     }
 
     /// <summary>
@@ -143,5 +143,21 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The longest note text kept by the validator (the column is nvarchar(max)).</summary>
         public const int NotesMaxLength = 4000;
+    }
+
+    /// <summary>
+    /// Limits of the household forms (Parish.Household and Parish.HouseholdFamily, script 852). The address uses FamilyLimits; the validator is authoritative and
+    /// the frontend schema mirrors these values.
+    /// </summary>
+    public static class HouseholdLimits
+    {
+        /// <summary>The longest household name (nvarchar(100)).</summary>
+        public const int NameMaxLength = 100;
+
+        /// <summary>The longest reason of a removed family (Parish.HouseholdFamily.Reason, nvarchar(500)).</summary>
+        public const int RemoveReasonMaxLength = 500;
+
+        /// <summary>The most families a new household is created with.</summary>
+        public const int NewHouseholdMaxFamilies = 20;
     }
 }

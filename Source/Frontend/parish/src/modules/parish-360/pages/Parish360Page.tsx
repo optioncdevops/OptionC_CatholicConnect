@@ -21,7 +21,7 @@ const PAGE_TITLE = 'Parish 360 View'
 
 /** The icon of each count, by its id. */
 const COUNT_ICONS: Readonly<Record<string, AppIconComponent>> = {
-  Families: Home, Members: Users, Councils: Landmark, Associations: UsersRound, Communities: Network, BaseCommunities: Building2, Programs: ListChecks, Institutions: School,
+  Families: Home, Members: Users, Councils: Landmark, Associations: UsersRound, Communities: Network, Programs: ListChecks, Institutions: School,
 }
 
 /** The soft colour of the card and the line beside View All of each large count, by its id (the dashboard KPI cards). */

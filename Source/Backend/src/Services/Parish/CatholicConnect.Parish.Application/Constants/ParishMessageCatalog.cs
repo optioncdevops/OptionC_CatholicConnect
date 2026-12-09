@@ -426,6 +426,266 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The chosen head is not a live member of the family.</summary>
         public const string HeadInvalid = "The Head Must Be A Member Of The Family.";
 
+        /// <summary>The Change Head Of Family dialog was sent without a new head.</summary>
+        public const string NewHeadRequired = "New Head Of Family Is Required.";
+
+        /// <summary>The chosen member may not be the Head of Family (not live, inactive, archived, under 18, or a relationship that is not head-eligible).</summary>
+        public const string HeadNotEligible = "The Selected Member Is Not Eligible To Be The Head Of The Family.";
+
+        /// <summary>The chosen member is already the Head of Family.</summary>
+        public const string HeadAlreadySet = "The Selected Member Is Already The Head Of The Family.";
+
+        /// <summary>The Change Head Of Family dialog was sent without an effective date.</summary>
+        public const string HeadEffectiveOnRequired = "Effective Date Is Required.";
+
+        /// <summary>The effective date of a head change is after today.</summary>
+        public const string HeadEffectiveOnInFuture = "Effective Date Cannot Be In The Future.";
+
+        /// <summary>The Change Head Of Family dialog was sent without a reason.</summary>
+        public const string HeadChangeReasonRequired = "Reason Is Required.";
+
+        /// <summary>The reason of a head change is longer than FamilyLimits.HeadChangeReasonMaxLength.</summary>
+        public const string HeadChangeReasonTooLong = "Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The issue filter of the Head Of Family Report is not one of the known issues.</summary>
+        public const string HeadIssueTypeInvalid = "The Selected Issue Is Not Valid.";
+
+        /// <summary>The household form was sent without a name.</summary>
+        public const string HouseholdNameRequired = "Household Name Is Required.";
+
+        /// <summary>The household name is longer than HouseholdLimits.NameMaxLength.</summary>
+        public const string HouseholdNameTooLong = "Household Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The household add form was sent without a family.</summary>
+        public const string HouseholdFamiliesRequired = "Select At Least One Family.";
+
+        /// <summary>The household add form names more families than HouseholdLimits.NewHouseholdMaxFamilies.</summary>
+        public const string HouseholdTooManyFamilies = "A New Household Can Have At Most 20 Families.";
+
+        /// <summary>The household add form was sent without a Head of Household.</summary>
+        public const string HouseholdHeadRequired = "Head Of Household Is Required.";
+
+        /// <summary>The household of an action is not a valid identifier.</summary>
+        public const string HouseholdInvalid = "The Selected Household Is Not Valid.";
+
+        /// <summary>A family of a household save is not a live family of the parish or already belongs to a household.</summary>
+        public const string HouseholdFamilyUnavailable = "The Selected Family Is Not Available Or Already Belongs To A Household.";
+
+        /// <summary>The chosen member may not be the Head of Household (rule F17).</summary>
+        public const string HouseholdHeadNotEligible = "The Selected Member Is Not Eligible To Be The Head Of Household.";
+
+        /// <summary>The chosen member is already the Head of Household.</summary>
+        public const string HouseholdHeadAlreadySet = "The Selected Member Is Already The Head Of Household.";
+
+        /// <summary>An inactive household was edited, given a family or a new head (F18).</summary>
+        public const string HouseholdInactive = "This Household Is Inactive. Activate It Before Making Changes.";
+
+        /// <summary>A household with current families was to be deleted (F19).</summary>
+        public const string HouseholdHasFamilies = "This Household Has Families And Cannot Be Deleted.";
+
+        /// <summary>The family of the Head of Household was to be removed.</summary>
+        public const string HouseholdHeadFamily = "Choose Another Head Of Household Before Removing The Family Of The Current Head.";
+
+        /// <summary>The Remove Family Association dialog was sent without a reason.</summary>
+        public const string HouseholdRemoveReasonRequired = "Reason Is Required.";
+
+        /// <summary>The reason of a removed family is longer than HouseholdLimits.RemoveReasonMaxLength.</summary>
+        public const string HouseholdRemoveReasonTooLong = "Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A certificate request was sent without a purpose.</summary>
+        public const string CertificatePurposeRequired = "Purpose Is Required.";
+
+        /// <summary>The purpose of a certificate request is longer than CertificateRequestLimits.PurposeMaxLength.</summary>
+        public const string CertificatePurposeTooLong = "Purpose Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The remarks of a certificate request are longer than CertificateRequestLimits.RemarksMaxLength.</summary>
+        public const string CertificateRemarksTooLong = "Remarks Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A certificate request was sent without a certificate.</summary>
+        public const string CertificateItemsRequired = "Select At Least One Certificate.";
+
+        /// <summary>A certificate request asks for more than CertificateRequestLimits.MaxItems certificates.</summary>
+        public const string CertificateTooManyItems = "A Request Can Ask For At Most 10 Certificates.";
+
+        /// <summary>A certificate of a request names an unknown kind or entry, or the same entry twice.</summary>
+        public const string CertificateItemInvalid = "A Selected Certificate Is Not Valid.";
+
+        /// <summary>A certificate (item) identifier is not a positive number.</summary>
+        public const string CertificateRequestItemInvalid = "The Selected Certificate Request Is Not Valid.";
+
+        /// <summary>The status filter of a certificate list is not a known status.</summary>
+        public const string CertificateStatusInvalid = "The Selected Status Is Not Valid.";
+
+        /// <summary>A rejection or a reissue was sent without a reason.</summary>
+        public const string CertificateNoteRequired = "Reason Is Required.";
+
+        /// <summary>The note of a decision or a reissue is longer than CertificateRequestLimits.NoteMaxLength.</summary>
+        public const string CertificateNoteTooLong = "Note Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A selected entry is not one the member may ask a certificate for (F4, G9).</summary>
+        public const string CertificateNotEligible = "A Selected Certificate Is Not Available To You.";
+
+        /// <summary>A selected entry already has a pending or approved certificate request.</summary>
+        public const string CertificateAlreadyRequested = "A Certificate Is Already Requested For A Selected Entry.";
+
+        /// <summary>A cancel, approval or rejection of a certificate that is no longer pending.</summary>
+        public const string CertificateNotPending = "This Certificate Request Is No Longer Pending.";
+
+        /// <summary>A resubmit named a certificate that is not returned for correction (script 859).</summary>
+        public const string CertificateNotReturned = "This Certificate Is Not Returned For Correction.";
+
+        /// <summary>A reissue by a user who is not an Admin or Pastor of the issuing parish (F10).</summary>
+        public const string CertificateReissueNotAllowed = "Only The Pastor Or An Administrator Of The Issuing Parish Can Reissue A Certificate.";
+
+        /// <summary>A reissue of a certificate that has not been viewed.</summary>
+        public const string CertificateNotViewed = "Only A Certificate That Was Already Viewed Can Be Reissued.";
+
+        /// <summary>A view of a certificate that is not approved or was already viewed (F9).</summary>
+        public const string CertificateNotApproved = "This Certificate Is Not Available To View. It Was Already Downloaded Or Is Not Approved.";
+
+        /// <summary>A new Sacramental Request asked for a certificate, which is now asked through Certificate Requests (F8).</summary>
+        public const string SacramentRequestCertificateRetired = "Certificates Are Requested Through My Family > Certificate Requests.";
+
+        /// <summary>A transfer request was sent without a destination parish.</summary>
+        public const string FamilyTransferDestinationRequired = "Destination Parish Is Required.";
+
+        /// <summary>The destination of a transfer is not a live main parish.</summary>
+        public const string FamilyTransferDestinationInvalid = "The Selected Destination Parish Is Not Valid.";
+
+        /// <summary>The destination of a transfer is the family's own parish.</summary>
+        public const string FamilyTransferSameParish = "A Family Cannot Be Transferred To Its Own Parish.";
+
+        /// <summary>A staff transfer request was sent without a family.</summary>
+        public const string FamilyTransferFamilyRequired = "Family Is Required.";
+
+        /// <summary>A transfer request was sent without a reason.</summary>
+        public const string FamilyTransferReasonRequired = "Transfer Reason Is Required.";
+
+        /// <summary>The reason of a transfer request is longer than FamilyTransferLimits.ReasonMaxLength.</summary>
+        public const string FamilyTransferReasonTooLong = "Transfer Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The remarks of a transfer request are longer than FamilyTransferLimits.RemarksMaxLength.</summary>
+        public const string FamilyTransferRemarksTooLong = "Remarks Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The proposed transfer date is in the past.</summary>
+        public const string FamilyTransferProposedDatePast = "Proposed Transfer Date Cannot Be In The Past.";
+
+        /// <summary>A return or a rejection was sent without a reason.</summary>
+        public const string FamilyTransferNoteRequired = "Reason Is Required.";
+
+        /// <summary>The note of a decision is longer than FamilyTransferLimits.NoteMaxLength.</summary>
+        public const string FamilyTransferNoteTooLong = "Note Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A transfer request identifier is not a positive number.</summary>
+        public const string FamilyTransferInvalid = "The Selected Transfer Request Is Not Valid.";
+
+        /// <summary>The box of the transfer list is not outgoing or incoming.</summary>
+        public const string FamilyTransferBoxInvalid = "The Selected List Is Not Valid.";
+
+        /// <summary>The status filter of the transfer list is not a known status.</summary>
+        public const string FamilyTransferStatusInvalid = "The Selected Status Is Not Valid.";
+
+        /// <summary>The family already has a transfer request that is pending or returned.</summary>
+        public const string FamilyTransferAlreadyActive = "This Family Already Has An Active Transfer Request.";
+
+        /// <summary>A member who is not the Head of Family asked for a family transfer.</summary>
+        public const string FamilyTransferNotHead = "Only The Head Of Family Can Request A Family Transfer.";
+
+        /// <summary>A moving member's sign-in holds a staff role: only Member sign-ins move with a family (script 858).</summary>
+        public const string FamilyTransferStaffAccount = "A Member's Sign-In Holds A Staff Role: Remove The Staff Role Before The Family Is Transferred.";
+
+        /// <summary>The transfer request is not in the state the action needs.</summary>
+        public const string FamilyTransferNotInState = "This Transfer Request Can No Longer Be Changed This Way.";
+        /// <summary>The first member of a family formation was not chosen.</summary>
+        public const string FamilyFormationFirstMemberRequired = "First Member Is Required.";
+
+        /// <summary>The second member of a family formation was not chosen.</summary>
+        public const string FamilyFormationSecondMemberRequired = "Second Member Is Required.";
+
+        /// <summary>The same member was chosen twice.</summary>
+        public const string FamilyFormationSameMember = "The Two Members Must Be Different People.";
+
+        /// <summary>A relationship in the new family was not chosen.</summary>
+        public const string FamilyFormationRelationshipRequired = "Relationship Is Required.";
+
+        /// <summary>The Head of Family of the new family is not one of the two members.</summary>
+        public const string FamilyFormationHeadRequired = "Head Of Family Must Be One Of The Two Members.";
+
+        /// <summary>The parish of the new family was not chosen.</summary>
+        public const string FamilyFormationDestinationRequired = "Parish Of The New Family Is Required.";
+
+        /// <summary>The remarks of a formation request are longer than FamilyFormationLimits.RemarksMaxLength.</summary>
+        public const string FamilyFormationRemarksTooLong = "Remarks Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The proposed effective date of a formation is in the past.</summary>
+        public const string FamilyFormationProposedDatePast = "Proposed Effective Date Cannot Be In The Past.";
+
+        /// <summary>The partner lookup has no parish.</summary>
+        public const string FamilyFormationPartnerParishRequired = "Parish Is Required.";
+
+        /// <summary>The partner lookup, or a second member of another parish, has no Member Reference.</summary>
+        public const string FamilyFormationPartnerCodeRequired = "Member Reference Is Required.";
+
+        /// <summary>The Member Reference of the partner lookup is longer than FamilyFormationLimits.MemberCodeMaxLength.</summary>
+        public const string FamilyFormationPartnerCodeTooLong = "Member Reference Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The partner lookup, or a second member of another parish, has no date of birth.</summary>
+        public const string FamilyFormationPartnerDateOfBirthRequired = "Date Of Birth Is Required.";
+
+        /// <summary>No eligible member of the parish matches the reference and the date of birth.</summary>
+        public const string FamilyFormationPartnerNotFound = "No Eligible Member Matches This Member Reference And Date Of Birth.";
+
+        /// <summary>The reason of a rejection is missing.</summary>
+        public const string FamilyFormationNoteRequired = "Reason Is Required.";
+
+        /// <summary>The note of a decision is longer than FamilyFormationLimits.NoteMaxLength.</summary>
+        public const string FamilyFormationNoteTooLong = "Note Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The new family's code typed at the approval is longer than FamilyLimits.CodeMaxLength.</summary>
+        public const string FamilyFormationFamilyCodeTooLong = "Family Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The destination parish uses manual codes and the approval carries no family code.</summary>
+        public const string FamilyFormationFamilyCodeRequired = "Family Id Is Required: This Parish Uses Manual Family Ids.";
+
+        /// <summary>The household of the approval is not a positive identifier.</summary>
+        public const string FamilyFormationHouseholdInvalid = "The Selected Household Is Not Valid.";
+
+        /// <summary>The formation request named by an action is not a positive identifier.</summary>
+        public const string FamilyFormationInvalid = "The Selected Family Formation Request Is Not Valid.";
+
+        /// <summary>The list of the Family Formations grid is not known.</summary>
+        public const string FamilyFormationBoxInvalid = "The Selected List Is Not Valid.";
+
+        /// <summary>The status filter of the Family Formations grid is not known.</summary>
+        public const string FamilyFormationStatusInvalid = "The Selected Status Is Not Valid.";
+
+        /// <summary>A member is not a live, active, unarchived adult of the parish named, or changed family or parish since the request.</summary>
+        public const string FamilyFormationMemberInvalid = "A Selected Member Is Not Eligible Or Has Changed Since The Request.";
+
+        /// <summary>The two members belong to the same family (F15).</summary>
+        public const string FamilyFormationSameFamily = "The Two Members Belong To The Same Family.";
+
+        /// <summary>A relationship is not active, or the head's relationship cannot head a family (F2).</summary>
+        public const string FamilyFormationRelationshipInvalid = "The Selected Relationships Or Head Of Family Are Not Valid.";
+
+        /// <summary>The parish of the new family is not one of the two members' parishes, or the household is not an active one of that parish.</summary>
+        public const string FamilyFormationDestinationInvalid = "The Selected Parish Or Household Is Not Valid For The New Family.";
+
+        /// <summary>A member already takes part in an active formation, or a member's family has an active transfer request.</summary>
+        public const string FamilyFormationAlreadyActive = "A Member Already Has An Active Family Formation Or Family Transfer Request.";
+
+        /// <summary>A leaving member heads a family that keeps other members (F25).</summary>
+        public const string FamilyFormationHeadMustChange = "A Member Is Head Of A Family That Keeps Other Members: Change The Head Of That Family First.";
+
+        /// <summary>A moving member's sign-in holds a staff role: only Member sign-ins move with a formation.</summary>
+        public const string FamilyFormationStaffAccount = "A Member's Sign-In Holds A Staff Role: Remove The Staff Role Before The Family Is Formed.";
+
+        /// <summary>The formation request is not in the state the action needs.</summary>
+        public const string FamilyFormationNotInState = "This Family Formation Request Can No Longer Be Changed This Way.";
+
+        /// <summary>A Member Portal page (Family Profile, Sacramental Records) was opened by an account that is not linked to a live member of the parish.</summary>
+        public const string MemberPortalNotAMember = "Your Account Is Not Linked To A Member Of The Parish.";
+
         /// <summary>The family still has live members and cannot be deleted.</summary>
         public const string FamilyHasMembers = "This Family Has Members And Cannot Be Deleted.";
 
@@ -566,15 +826,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The target parish of a transfer is not a main parish of the diocese.</summary>
         public const string TransferParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
-
-        /// <summary>The target mission parish of a transfer is not one of the target parish.</summary>
-        public const string TransferMissionParishInvalid = "The Selected Mission Parish Is Not Valid For The Target Parish.";
-
-        /// <summary>The pastor feedback of a transfer is empty.</summary>
-        public const string PastorFeedbackRequired = "Pastor Feedback Is Required.";
-
-        /// <summary>The pastor feedback of a transfer is longer than the validator allows.</summary>
-        public const string PastorFeedbackTooLong = "Pastor Feedback Must Be 4000 Characters Or Fewer.";
 
         /// <summary>The family id already exists in the target parish of a transfer.</summary>
         public const string TransferCodeExists = "The Family Id Already Exists In The Target Parish.";
@@ -1006,7 +1257,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string SacramentRequestEntryInvalid = "The Selected Entry Is Not Valid.";
 
         /// <summary>What a request asks for is not a certificate or a correction.</summary>
-        public const string RequestForInvalid = "Request For Must Be Certificate Or Correction.";
+        public const string RequestForInvalid = "Request For Must Be Correction.";
 
         /// <summary>The reason of a request is missing.</summary>
         public const string RequestReasonRequired = "Request Reason Is Required.";
@@ -1115,30 +1366,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>An exit date is given with another status.</summary>
         public const string ExitDateNotAllowed = "Date Of Exit Is Allowed Only When The Status Is Exit.";
-
-        /// <summary>The name of a base community is missing.</summary>
-        public const string BaseCommunityNameRequired = "Name Is Required.";
-
-        /// <summary>The name of a base community is longer than its column.</summary>
-        public const string BaseCommunityNameTooLong = "Name Must Be 100 Characters Or Fewer.";
-
-        /// <summary>A base community of the parish has the name.</summary>
-        public const string BaseCommunityNameExists = "Base Community Name Already Exists.";
-
-        /// <summary>The area covered is missing.</summary>
-        public const string AreaCoveredRequired = "Area Covered Is Required.";
-
-        /// <summary>The area covered is longer than its column.</summary>
-        public const string AreaCoveredTooLong = "Area Covered Must Be 250 Characters Or Fewer.";
-
-        /// <summary>The president is not the head of a family of the base community.</summary>
-        public const string BaseCommunityPresidentInvalid = "The President Must Be The Head Of A Family Of This Base Community.";
-
-        /// <summary>A base community still has families.</summary>
-        public const string BaseCommunityHasFamilies = "This Base Community Cannot Be Deleted While Families Belong To It.";
-
-        /// <summary>The base community identifier is not valid, or the community cannot be chosen.</summary>
-        public const string BaseCommunityInvalid = "The Selected Base Community Is Not Valid.";
 
         /// <summary>The name of a program is missing.</summary>
         public const string ProgramNameRequired = "Name Is Required.";
@@ -2913,14 +3140,148 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A bulk update of families failed.</summary>
         public const string BulkUpdateFamiliesFailed = "Error while bulk updating families of parish {ParishId} by user {UserId}";
 
-        /// <summary>The transfer targets could not be read.</summary>
-        public const string GetTransferTargetsFailed = "Error while reading the transfer targets of parish {ParishId}";
+        /// <summary>The members who may become the head of a family could not be read.</summary>
+        public const string GetFamilyHeadCandidatesFailed = "Error while reading the head candidates of family {FamilyId} of parish {ParishId}";
 
-        /// <summary>A family transfer failed.</summary>
-        public const string TransferFamilyFailed = "Error while transferring family {FamilyId} by user {UserId}";
+        /// <summary>The head history of a family could not be read.</summary>
+        public const string GetFamilyHeadHistoryFailed = "Error while reading the head history of family {FamilyId} of parish {ParishId}";
 
-        /// <summary>The transfer history of a family could not be read.</summary>
-        public const string GetFamilyHistoryFailed = "Error while reading the history of family {FamilyId} of parish {ParishId}";
+        /// <summary>The Head Of Family Report could not be read.</summary>
+        public const string GetFamilyHeadIssuesFailed = "Error while reading the head of family report of parish {ParishId}";
+
+        /// <summary>The head of a family could not be changed.</summary>
+        public const string ChangeFamilyHeadFailed = "Error while changing the head of family {FamilyId} by user {UserId}";
+
+        /// <summary>The household list could not be read.</summary>
+        public const string GetHouseholdsFailed = "Error while reading the households of parish {ParishId}";
+
+        /// <summary>A household could not be read.</summary>
+        public const string GetHouseholdFailed = "Error while reading household {HouseholdId} of parish {ParishId}";
+
+        /// <summary>The lists of the household form could not be read.</summary>
+        public const string GetHouseholdOptionsFailed = "Error while reading the household options of parish {ParishId}";
+
+        /// <summary>The families that may join a household could not be read.</summary>
+        public const string GetHouseholdFamilyChoicesFailed = "Error while reading the household family choices of parish {ParishId}";
+
+        /// <summary>The Head of Household choices could not be read.</summary>
+        public const string GetHouseholdHeadCandidatesFailed = "Error while reading the head of household candidates of parish {ParishId}";
+
+        /// <summary>A household could not be added.</summary>
+        public const string SaveHouseholdFailed = "Error while adding a household to parish {ParishId} by user {UserId}";
+
+        /// <summary>A household could not be updated.</summary>
+        public const string UpdateHouseholdFailed = "Error while updating household {HouseholdId} by user {UserId}";
+
+        /// <summary>A household could not be deleted.</summary>
+        public const string DeleteHouseholdFailed = "Error while deleting household {HouseholdId} by user {UserId}";
+
+        /// <summary>A family could not be added to a household.</summary>
+        public const string AssociateHouseholdFamilyFailed = "Error while adding family {FamilyId} to household {HouseholdId} by user {UserId}";
+
+        /// <summary>A family could not be removed from a household.</summary>
+        public const string RemoveHouseholdFamilyFailed = "Error while removing family {FamilyId} from household {HouseholdId} by user {UserId}";
+
+        /// <summary>The Head of Household could not be changed.</summary>
+        public const string ChangeHouseholdHeadFailed = "Error while changing the head of household {HouseholdId} by user {UserId}";
+
+        /// <summary>The status of a household could not be changed.</summary>
+        public const string SetHouseholdStatusFailed = "Error while changing the status of household {HouseholdId} by user {UserId}";
+
+        /// <summary>The eligible certificate entries of a member could not be read.</summary>
+        public const string GetCertificateEntriesFailed = "Error while reading the certificate entries of user {UserId} in parish {ParishId}";
+
+        /// <summary>The certificate requests of a member could not be read.</summary>
+        public const string GetMyCertificateRequestsFailed = "Error while reading the certificate requests of user {UserId}";
+
+        /// <summary>The certificate approvals of a parish could not be read.</summary>
+        public const string GetCertificateApprovalsFailed = "Error while reading the certificate approvals of parish {ParishId}";
+
+        /// <summary>The history of a certificate could not be read.</summary>
+        public const string GetCertificateHistoryFailed = "Error while reading the history of certificate {ItemId} for user {UserId}";
+
+        /// <summary>A certificate request could not be saved.</summary>
+        public const string SaveCertificateRequestFailed = "Error while adding a certificate request of user {UserId} in parish {ParishId}";
+
+        /// <summary>A view ticket could not be issued.</summary>
+        public const string IssueCertificateTicketFailed = "Error while issuing a view ticket for certificate {ItemId} to user {UserId}";
+
+        /// <summary>A certificate could not be cancelled.</summary>
+        public const string CancelCertificateRequestFailed = "Error while cancelling certificate {ItemId} by user {UserId}";
+
+        /// <summary>A certificate could not be approved, rejected or reissued.</summary>
+        public const string DecideCertificateRequestFailed = "Error while deciding certificate {ItemId} by user {UserId}";
+
+        /// <summary>A certificate returned for correction could not be resubmitted.</summary>
+        public const string ResubmitCertificateRequestFailed = "Error while resubmitting certificate {ItemId} by user {UserId}";
+
+        /// <summary>The transfer requests of a parish could not be read.</summary>
+        public const string GetFamilyTransfersFailed = "Error while reading the family transfer requests of parish {ParishId}";
+
+        /// <summary>A transfer request could not be read.</summary>
+        public const string GetFamilyTransferFailed = "Error while reading family transfer request {RequestId} for user {UserId}";
+
+        /// <summary>The transfer requests of a member's family could not be read.</summary>
+        public const string GetMyFamilyTransfersFailed = "Error while reading the family transfer requests of user {UserId}";
+
+        /// <summary>The destination parishes could not be read.</summary>
+        public const string GetFamilyTransferDestinationsFailed = "Error while reading the transfer destinations of parish {ParishId}";
+
+        /// <summary>The Transfer History of a family could not be read.</summary>
+        public const string GetFamilyTransferHistoryFailed = "Error while reading the transfer history of family {FamilyId} in parish {ParishId}";
+
+        /// <summary>A transfer request could not be saved.</summary>
+        public const string SaveFamilyTransferFailed = "Error while adding a family transfer request of user {UserId} in parish {ParishId}";
+
+        /// <summary>A transfer request could not be corrected.</summary>
+        public const string UpdateFamilyTransferFailed = "Error while correcting family transfer request {RequestId} by user {UserId}";
+
+        /// <summary>A transfer request could not be canceled.</summary>
+        public const string CancelFamilyTransferFailed = "Error while canceling family transfer request {RequestId} by user {UserId}";
+
+        /// <summary>A transfer request could not be approved, returned, rejected or accepted.</summary>
+        public const string DecideFamilyTransferFailed = "Error while deciding family transfer request {RequestId} by user {UserId}";
+        /// <summary>The Family Formations grid could not be read.</summary>
+        public const string GetFamilyFormationsFailed = "Error while reading the family formation requests of parish {ParishId}";
+
+        /// <summary>A family formation request could not be read.</summary>
+        public const string GetFamilyFormationFailed = "Error while reading family formation request {RequestId} for user {UserId}";
+
+        /// <summary>The members who may form a family could not be read.</summary>
+        public const string GetFamilyFormationCandidatesFailed = "Error while reading the family formation candidates of parish {ParishId}";
+
+        /// <summary>The partner lookup failed.</summary>
+        public const string GetFamilyFormationPartnerFailed = "Error while looking up a family formation partner in parish {PartnerParishId} for user {UserId}";
+
+        /// <summary>The parishes of the partner picker could not be read.</summary>
+        public const string GetFamilyFormationParishesFailed = "Error while reading the family formation parishes for parish {ParishId}";
+
+        /// <summary>The households of the approval dialog could not be read.</summary>
+        public const string GetFamilyFormationHouseholdsFailed = "Error while reading the family formation households of parish {ParishId}";
+
+        /// <summary>The lists of the family formation request form could not be read.</summary>
+        public const string GetFamilyFormationOptionsFailed = "Error while reading the family formation options of parish {ParishId}";
+
+        /// <summary>The formations of a family could not be read.</summary>
+        public const string GetFamilyFormationHistoryFailed = "Error while reading the family formations of family {FamilyId} in parish {ParishId}";
+
+        /// <summary>A family formation request could not be added.</summary>
+        public const string SaveFamilyFormationFailed = "Error while adding a family formation request of user {UserId} in parish {ParishId}";
+
+        /// <summary>A family formation request could not be canceled.</summary>
+        public const string CancelFamilyFormationFailed = "Error while canceling family formation request {RequestId} by user {UserId}";
+
+        /// <summary>A family formation request could not be approved or rejected.</summary>
+        public const string DecideFamilyFormationFailed = "Error while deciding family formation request {RequestId} by user {UserId}";
+
+        /// <summary>The Family Profile of the Member Portal could not be read.</summary>
+        public const string GetFamilyProfileFailed = "Error while reading the family profile of user {UserId} in parish {ParishId}";
+
+        /// <summary>The members of the Sacramental Records filter could not be read.</summary>
+        public const string GetSacramentalRecordMembersFailed = "Error while reading the sacramental record members of user {UserId} in parish {ParishId}";
+
+        /// <summary>The Sacramental Records of the Member Portal could not be read.</summary>
+        public const string GetSacramentalRecordsFailed = "Error while reading the sacramental records of user {UserId} in parish {ParishId}";
 
         /// <summary>The members list could not be read.</summary>
         public const string GetMembersFailed = "Error while reading the members of parish {ParishId}";
@@ -3221,18 +3582,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a member of a ministry could not be deleted.</summary>
         public const string DeleteMinistryMemberFailed = "Error while deleting member {Id} of a ministry of kind {Kind} by user {UserId}";
-
-        /// <summary>Log text: the base communities could not be read.</summary>
-        public const string GetBaseCommunitiesFailed = "Error while reading the base communities of parish {ParishId}";
-
-        /// <summary>Log text: the families, members or presidents of a base community could not be read.</summary>
-        public const string GetBaseCommunityPeopleFailed = "Error while reading the people of base community {Id} of parish {ParishId}";
-
-        /// <summary>Log text: a base community could not be saved.</summary>
-        public const string SaveBaseCommunityFailed = "Error while saving a base community of parish {ParishId} by user {UserId}";
-
-        /// <summary>Log text: a base community could not be deleted.</summary>
-        public const string DeleteBaseCommunityFailed = "Error while deleting base community {Id} by user {UserId}";
 
         /// <summary>Log text: the programs could not be read.</summary>
         public const string GetProgramsFailed = "Error while reading the programs of parish {ParishId}";

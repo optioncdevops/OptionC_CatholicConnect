@@ -82,6 +82,12 @@ namespace CatholicConnect.Report.Infrastructure
 
             /// <summary>The signed-in user who saves a layout, from UserContextData (never the request).</summary>
             public const string UpdatedBy = "@UpdatedBy";
+
+            /// <summary>The single-use view ticket of a certificate a member views once (uniqueidentifier; the report URL's "ticket" parameter).</summary>
+            public const string TicketId = "@TicketId";
+
+            /// <summary>The kind of certificate the report URL names (tinyint: 1 Baptism, 2 First Holy Communion, 3 Confirmation, 4 Matrimony); a ticket of another kind is refused.</summary>
+            public const string Kind = "@Kind";
         }
     }
 }

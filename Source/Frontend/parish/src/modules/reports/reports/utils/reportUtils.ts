@@ -526,10 +526,11 @@ export const REPORT_VIEWER = Object.freeze({
   matrimonyCertificate: 'MatrimonyCertificate',
   idParameter: 'id',
   templateParameter: 'template',
+  ticketParameter: 'ticket',
 } as const)
 
 /** The name of a sacrament certificate report of the Report API (`REPORT_VIEWER`, without the parameter names). */
-export type CertificateReportName = Exclude<(typeof REPORT_VIEWER)[keyof typeof REPORT_VIEWER], typeof REPORT_VIEWER.idParameter | typeof REPORT_VIEWER.templateParameter>
+export type CertificateReportName = Exclude<(typeof REPORT_VIEWER)[keyof typeof REPORT_VIEWER], typeof REPORT_VIEWER.idParameter | typeof REPORT_VIEWER.templateParameter | typeof REPORT_VIEWER.ticketParameter>
 
 /** The sacrament of each certificate report (Parish API `CertificateSacrament`), to find the parish's template for it (Report Settings). */
 const CERTIFICATE_SACRAMENT: Readonly<Record<CertificateReportName, number>> = Object.freeze({
@@ -552,6 +553,34 @@ export const toCertificateReportUrl = (reportName: CertificateReportName, id: nu
   const parameters = new URLSearchParams({ [REPORT_VIEWER.idParameter]: intToText(id) })
   if (template) parameters.set(REPORT_VIEWER.templateParameter, template)
   return `${reportName}?${parameters.toString()}`
+}
+
+/** What the one-time certificate view received in `location.state` from the member's Certificate Requests page: the report of the kind, the ticket, the layout and the page to return to. */
+export interface CertificateTicketView {
+  reportName: CertificateReportName
+  ticket: string
+  template?: string
+  backTo: string
+}
+
+/** The report URL of a certificate a member views once through a single-use ticket (`BaptismCertificate?ticket=...&template=Standard`): the Report API takes the entry from the claimed ticket. */
+export const toCertificateTicketReportUrl = (view: CertificateTicketView): string => {
+  const parameters = new URLSearchParams({ [REPORT_VIEWER.ticketParameter]: view.ticket })
+  if (view.template) parameters.set(REPORT_VIEWER.templateParameter, view.template)
+  return `${view.reportName}?${parameters.toString()}`
+}
+
+/** A path of this app (`/x`), never a protocol-relative or backslash address (`//host`, `/\host`): the only return targets the certificate view accepts. */
+const SAME_APP_PATH = /^\/(?![/\\])/
+
+/** The one-time view in `location.state` (`{ kind, ticket, template, backTo }`), or `undefined` when the state is missing, the kind is not a certificate or the ticket is empty. */
+export const certificateTicketFromState = (state: unknown): CertificateTicketView | undefined => {
+  if (typeof state !== 'object' || state === null || !('kind' in state) || !('ticket' in state)) return undefined
+  const reportName = (Object.keys(CERTIFICATE_SACRAMENT) as CertificateReportName[]).find((name) => CERTIFICATE_SACRAMENT[name] === state.kind)
+  if (reportName === undefined || typeof state.ticket !== 'string' || state.ticket === '') return undefined
+  const template = 'template' in state && typeof state.template === 'string' && state.template !== '' ? state.template : undefined
+  const backTo = 'backTo' in state && typeof state.backTo === 'string' && SAME_APP_PATH.test(state.backTo) ? state.backTo : '/certificate-requests'
+  return { reportName, ticket: state.ticket, template, backTo }
 }
 
 /** The entry id the certificate page received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */

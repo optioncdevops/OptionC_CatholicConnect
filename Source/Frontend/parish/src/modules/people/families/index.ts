@@ -1,6 +1,8 @@
 export { familyRoutes } from './routes'
 export * from './types/Family.types'
 export * from './services/familyService'
+export * from './services/familyHeadService'
 export * from './services/familyTransferService'
+export * from './services/familyFormationHistoryService'
 export * from './utils/familyUtils'
 export * from './validators/Family.validator'
