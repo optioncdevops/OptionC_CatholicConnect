@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Briefcase, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, Pencil, Play, Save, ShieldCheck, X } from '@app/components/icons/fontAwesome'
@@ -15,7 +15,6 @@ import type { PlacementTab, SponsorApprovalValues } from '../types/Internships.t
 import { INTERNSHIPS_PATHS, PLACEMENT_STATUS, methodLabel, placementStatusLabel, placementTone, termLabel } from '../utils/internshipsUtils'
 import { INTERNSHIP_FIELD_LIMITS, sponsorApprovalSchema } from '../validators/Internships.validator'
 import { OverviewTab } from './partials/OverviewTab'
-import { PlacementFormModal } from './partials/PlacementFormModal'
 import { ReviewTab } from './partials/ReviewTab'
 import { SupervisorEvaluationsTab } from './partials/SupervisorEvaluationsTab'
 import { WeeklyLogsTab } from './partials/WeeklyLogsTab'
@@ -37,6 +36,7 @@ const EMPTY_APPROVAL: SponsorApprovalValues = { approvedBy: '', approvedOn: '' }
  */
 export default function PlacementDetailsPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const id = (useLocation().state as { id?: number } | null)?.id
   const { data: detail, isLoading, error } = usePlacement(id)
   const approve = useRecordSiteApproval()
@@ -45,7 +45,6 @@ export default function PlacementDetailsPage() {
 
   //#region States
   const [tab, setTab] = useState<PlacementTab>('overview')
-  const [editing, setEditing] = useState(false)
   const [approving, setApproving] = useState(false)
   const [starting, setStarting] = useState(false)
   //#endregion
@@ -89,7 +88,7 @@ export default function PlacementDetailsPage() {
           <Show when={placement.canManage} fallback={<Badge tone="neutral">View Only</Badge>}>
             <Row gap={2}>
               <Show when={placement.status === PLACEMENT_STATUS.proposed}>
-                <Button id="btnEditPlacement" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { setEditing(true) }}>Edit</Button>
+                <Button id="btnEditPlacement" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(INTERNSHIPS_PATHS.edit, { state: { id: placement.id } }) }}>Edit</Button>
                 <Button id="btnRecordSponsorApproval" variant="secondary" startIcon={<Icon as={CheckCircle2} />} onClick={() => { setApproving(true) }}>Record Sponsor Approval</Button>
               </Show>
               <Show when={placement.status === PLACEMENT_STATUS.sponsorApproved}>
@@ -119,7 +118,6 @@ export default function PlacementDetailsPage() {
             <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>
             <Show when={tab === 'review'}><ReviewTab placement={placement} evaluations={detail.evaluations} /></Show>
           </PagePanel>
-          <PlacementFormModal open={editing} placement={placement} onClose={() => { setEditing(false) }} />
           <Modal
             id="dlgSponsorApproval"
             open={approving}

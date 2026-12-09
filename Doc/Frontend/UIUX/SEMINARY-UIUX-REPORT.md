@@ -51,7 +51,7 @@ Seminary was copied from `diocese` before the Diocese and Parish passes of 2026-
 | formation | FormationPage (Seminarians, Pending Proposals) | ProposalsTab, ProposeModal, SpiritualDirectorModal, SimpleModals, NewYearModal, FormationDialog, StageGuideCard |
 | evaluations | EvaluationsListPage, OpenCyclePage, EvaluationDetailPage, EvaluationReportPage | DraftForm, SignCard, ReviewPanel, ReleaseModal, TextModal, VoteModal |
 | academics | AcademicsPage (Courses And Grades, Transcripts), CourseEnrollPage, CourseGradesPage, TranscriptReportPage | CoursesTab, TranscriptsTab, CourseModal, SemesterModal, LockSemesterModal |
-| internships | InternshipsListPage, PlacementDetailsPage | OverviewTab, WeeklyLogsTab, SupervisorEvaluationsTab, ReviewTab, PlacementFormModal |
+| internships | InternshipsListPage, PlacementFormPage (New and Edit Placement, 2026-12-09), PlacementDetailsPage | OverviewTab, WeeklyLogsTab, SupervisorEvaluationsTab, ReviewTab, PlacementFormSections (PlacementFormModal removed 2026-12-09) |
 | milestones | MilestonesListPage, PetitionDetailsPage | ChecksCard, DecisionCard, VotesCard |
 | seminary-profile | SeminaryProfilePage | - |
 | settings | SettingsPage (Year Levels, Grade Scale, Course Areas, Prerequisites, Reasons, Retention) | the tab partials, SettingsFormModal, RulesTabs |

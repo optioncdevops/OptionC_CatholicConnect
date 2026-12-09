@@ -58,6 +58,7 @@ UI/UX standardization (2026-12-09, owner brief, report `Doc/Frontend/UIUX/SEMINA
 - User Rights: Save / Cancel in the table footer.
 - The 12 confirmation dialogs use the standard wording without person names.
 - The workflow detail pages (Review Application, Evaluation Detail, Petition Details, Placement Details) are each in one `PagePanel` since 2026-12-09 (owner request), their cards one level down (Secondary, Tertiary); the Evaluation Draft and Placement Review forms keep their own form panel inside it.
+- New Placement and Edit Placement are pages of their own since 2026-12-09 (owner; they were a right-hand drawer, `PlacementFormModal`, now removed): `/add-placement` and `/edit-placement` (the id in `location.state`), one page `internships/pages/PlacementFormPage.tsx` (one form panel, Save | Cancel bar, breadcrumbs to Internships; after the save it opens Placement Details; Cancel goes back to the list or to the placement). Edit opens only for a Proposed placement the caller can manage, else the page goes back to Placement Details; the API checks both again. The form logic is in `hooks/usePlacementForm.ts` and `partials/PlacementFormSections.tsx` (sections and the Add New Site card). Menu Internships stays active on both routes (`NAV_ACTIVE_FOR`).
 
 ## 6. Keep this note current
 

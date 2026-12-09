@@ -10,7 +10,6 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
 import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, hoursText, methodLabel, placementStatusLabel, placementTone, termLabel, toPlacementQuery } from '../utils/internshipsUtils'
-import { PlacementFormModal } from './partials/PlacementFormModal'
 
 const PAGE_TITLE = 'Internships'
 
@@ -36,7 +35,6 @@ export default function InternshipsListPage() {
   //#region States
   const [tab, setTab] = useState<InternshipsTab>('0')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [formOpen, setFormOpen] = useState(false)
   //#endregion
 
   //#region Functions
@@ -76,7 +74,7 @@ export default function InternshipsListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { setFormOpen(true) }}>New Placement</Button> : undefined}
+        actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(INTERNSHIPS_PATHS.add) }}>New Placement</Button> : undefined}
       />
       <PagePanel>
         <ButtonNavbar
@@ -104,7 +102,6 @@ export default function InternshipsListPage() {
         emptyTitle={`No ${tab === '0' ? '' : `${tabLabel} `}Placements`}
         emptyDescription="A placement starts as Proposed; the Admin records the sponsor's approval of the site."
       />
-      <PlacementFormModal open={formOpen} placement={null} onClose={() => { setFormOpen(false) }} onSaved={(id) => { void navigate(INTERNSHIPS_PATHS.details, { state: { id } }) }} />
     </Stack>
   )
   //#endregion

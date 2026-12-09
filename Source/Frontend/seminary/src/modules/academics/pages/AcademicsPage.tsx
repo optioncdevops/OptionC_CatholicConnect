@@ -25,9 +25,13 @@ export default function AcademicsPage() {
 
   //#region Render
   const showTranscripts = lookups?.caller.isAdmin ?? false
+  const showCourses = !isLoading && (tab === 'courses' || !showTranscripts)
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      {/* The Courses tab draws the page header itself, with its semester actions in the title band. */}
+      <Show when={!showCourses}>
+        <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      </Show>
       <Show when={showTranscripts}>
         <PagePanel>
           <ButtonNavbar
@@ -48,8 +52,8 @@ export default function AcademicsPage() {
       <Show when={isLoading}>
         <PageSpinner />
       </Show>
-      <Show when={!isLoading && (tab === 'courses' || !showTranscripts)}>
-        <CoursesTab lookups={lookups} />
+      <Show when={showCourses}>
+        <CoursesTab lookups={lookups} pageTitle={PAGE_TITLE} />
       </Show>
       <Show when={showTranscripts && tab === 'transcripts'}>
         <TranscriptsTab />

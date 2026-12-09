@@ -5,7 +5,7 @@ import { CalendarPlus, ClipboardList, Lock, Pencil, Plus, UserPlus } from '@app/
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterAction, FilterButtons, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterButtons, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCourses } from '../../hooks/useAcademics'
@@ -21,7 +21,7 @@ const TITLE = 'Courses And Grades'
  * Courses And Grades of one semester: the Academic Year and Semester selectors with the semester status, and its courses (paged on the server). The Administration
  * group sets up semesters, adds courses, enrolls seminarians and locks the semester; a Faculty member sees only his own courses and enters their grades until the lock.
  */
-export function CoursesTab({ lookups }: { lookups: AcademicsLookups | undefined }) {
+export function CoursesTab({ lookups, pageTitle }: { lookups: AcademicsLookups | undefined; /** The page title: this tab draws the page header, so its semester actions sit on the right of the title band. */ pageTitle: string }) {
   //#region Hooks
   const navigate = useNavigate()
   //#endregion
@@ -100,6 +100,17 @@ export function CoursesTab({ lookups }: { lookups: AcademicsLookups | undefined 
   //#region Render
   return (
     <Stack gap={4}>
+      <PageHeader
+        id="txtPageTitle"
+        title={pageTitle}
+        actions={canAdminister ? (
+          <>
+            <Button id="btnSetUpSemester" variant="outline" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setSemesterOpen(true) }}>Set Up Semester</Button>
+            <Button id="btnAddCourse" startIcon={<Icon as={Plus} />} disabled={!semester || locked} onClick={() => { setEditing(null); setCourseOpen(true) }}>Add Course</Button>
+            <Button id="btnLockSemester" variant="danger" startIcon={<Icon as={Lock} />} disabled={!semester || locked} onClick={() => { setLocking(semester ?? null) }}>Lock Semester</Button>
+          </>
+        ) : undefined}
+      />
       <Show when={locked}>
         <Alert tone="info" title="Semester Locked">Grades can no longer change; the credits are totalled on the transcripts.</Alert>
       </Show>
@@ -125,13 +136,6 @@ export function CoursesTab({ lookups }: { lookups: AcademicsLookups | undefined 
               <FilterAction flush>
                 <Text size="sm" tone="muted">{semester ? semesterLabel(semester) : ''}</Text>
                 {semester ? <Badge tone={semesterTone(semester.status)} dot>{semesterStatusLabel(semester.status)}</Badge> : null}
-              </FilterAction>
-            </Show>
-            <Show when={canAdminister}>
-              <FilterAction flush end>
-                <Button id="btnSetUpSemester" size="md" variant="outline" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setSemesterOpen(true) }}>Set Up Semester</Button>
-                <Button id="btnAddCourse" size="md" startIcon={<Icon as={Plus} />} disabled={!semester || locked} onClick={() => { setEditing(null); setCourseOpen(true) }}>Add Course</Button>
-                <Button id="btnLockSemester" size="md" variant="danger" startIcon={<Icon as={Lock} />} disabled={!semester || locked} onClick={() => { setLocking(semester ?? null) }}>Lock Semester</Button>
               </FilterAction>
             </Show>
           </>

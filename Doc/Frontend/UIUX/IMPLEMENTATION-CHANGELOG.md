@@ -992,3 +992,21 @@ File: `Source/Frontend/seminary/src/modules/dashboard/pages/DashboardPage.tsx`. 
 Owner request: the staff photo was a tall square frame with a Browse button (`PhotoPicker`), unlike the other apps. It now uses the shared upload of Parish Staff and the other apps: the round `Avatar` preview (the stored or chosen photo, the initials when there is none) at the start of the `FileDropzone` drop area (drag a file or Browse), full width in the Photo section, and an outline Remove Photo button under it for a stored photo on an edit. A chosen file on an add shows in the drop area's list with its own remove button. A person without write access sees the preview only. Unchanged: on an edit the file uploads as soon as it is chosen and Remove Photo deletes it; on an add it uploads after the first save; PNG or JPEG of at most 1 MB, a refused file shows a warning toast.
 
 Files: `Source/Frontend/seminary/src/modules/user-details/pages/partials/StaffImageField.tsx`, `StaffFormPage.tsx`. `PhotoPicker` stays in `src/app` (no page uses it now). `npm run check` passes in `seminary`. Not browser-verified.
+
+## 2026-12-09: Seminary Academics, semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester moved from the filter row of Courses And Grades to the right of the Academics title band (the `PageHeader` `actions` slot, like every Add button). `CoursesTab` draws the page header while it is shown (`AcademicsPage` draws it on the Transcripts tab and while loading). Same permission (`canAdminister`), disabled rules and dialogs. `npm run check` passes in `seminary`.
+
+## 2026-12-09: Seminary Academics: semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester sat in a row of their own under the filters of Courses And Grades. `CoursesTab` now draws the page header with the three buttons on the right of the title band; `AcademicsPage` draws its own header only when the Courses tab is not shown. Ids, permissions (`canAdminister`), disabled rules and handlers unchanged. `npm run check` passes; not checked signed in.
+
+## 2026-12-09: Seminary New Placement as a page (`seminary`)
+
+Owner request: New Placement opened in a right-hand drawer. It is now the page `/add-placement` (`PlacementFormPage`): one form panel with the sections Seminarian And Site, Supervisor, and Term And Hours, the Save | Cancel bar, breadcrumbs to Internships, the Add New Site card below; after the save it opens Placement Details, Cancel returns to Internships. Only the Administration group reaches it (others are sent back to the list; the API checks it again). Edit Placement keeps the drawer. The form logic moved into `hooks/usePlacementForm.ts` and `partials/PlacementFormSections.tsx`, shared by both, so fields, validation and saves are unchanged. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (the id in `location.state`), the same `PlacementFormPage`. The Edit button of Placement Details (Proposed only) opens it; the page opens only for a Proposed placement the caller can manage. After the save it returns to Placement Details. The drawer `PlacementFormModal` is removed. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
+
+Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.
