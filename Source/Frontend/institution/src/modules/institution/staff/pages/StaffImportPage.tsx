@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard, Skeleton, Stepper } from '@app/components/ui'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useCommitStaffImport, useDownloadStaffTemplate, useValidateStaffImport } from '../hooks/useStaff'
@@ -121,7 +121,7 @@ export default function StaffImportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Stepper steps={[...STAFF_IMPORT_STEPS]} current={step} />
-      <PrimaryCard>
+      <PagePanel>
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
             <Text id="txtImportDownloadHint" tone="muted">Download the template and fill one staff person per row; keep the columns marked with * filled. The Job Role List worksheet shows the roles you can use. Can Sign In is Yes or No and needs an e-mail.</Text>
@@ -162,7 +162,7 @@ export default function StaffImportPage() {
             </Show>
           </Show>
         </Stack>
-      </PrimaryCard>
+      </PagePanel>
       <Row justify="center" wrap>
         <Row>
           <Show when={step > STEP_DOWNLOAD}>

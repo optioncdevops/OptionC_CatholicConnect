@@ -53,7 +53,6 @@ export function CourseModal({ open, course, semesterId, lookups, onClose }: Cour
       open={open}
       onClose={onClose}
       title={title}
-      footerAlign="center"
       size="lg"
       footer={(
         <>

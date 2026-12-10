@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, SecondaryCard, Skeleton } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { valueToText } from '@app/utilities/valueConvert'
 import { useServiceRecord } from '../../hooks/useStaffTracking'
@@ -43,14 +43,15 @@ export function RoleHistoryTab({ staffId, pageTitle }: RoleHistoryTabProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(record.error)}</Alert>
       </Show>
       <Show when={record.data}>
-        <PrimaryCard>
+        <SecondaryCard>
           <Grid cols={3}>
             <Fact id="txtYearsOfService" label="Years Of Service" value={valueToText(record.data?.yearsOfService)} />
             <Fact id="txtFirstDateFrom" label="First Date From" value={formatDate(record.data?.firstDateFrom)} />
             <Fact id="txtServiceIsCurrent" label="Current" value={record.data?.isCurrent ? 'Yes' : 'No'} />
           </Grid>
-        </PrimaryCard>
+        </SecondaryCard>
         <DataTable
+        level="secondary"
           id="tblStaffRoleHistory"
           columns={columns}
           data={record.data?.roleHistory ?? []}

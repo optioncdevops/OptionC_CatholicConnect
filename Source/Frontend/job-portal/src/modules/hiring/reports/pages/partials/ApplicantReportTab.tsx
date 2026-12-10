@@ -119,6 +119,7 @@ export function ApplicantReportTab({ pageTitle }: ApplicantReportTabProps) {
   //#region Render
   return (
     <DataTable
+      level="secondary"
       id="tblApplicantReport"
       columns={columns}
       data={list.data?.items ?? []}

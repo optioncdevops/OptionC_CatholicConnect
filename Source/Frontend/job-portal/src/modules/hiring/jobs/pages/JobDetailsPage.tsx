@@ -3,8 +3,8 @@ import { ArrowLeft, Ban, Copy, FileDown, Pencil, RotateCcw, Send, Trash2, Users 
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard, Skeleton } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -130,50 +130,52 @@ export default function JobDetailsPage() {
         }
       />
       <JobPicture jobId={detail.id} title={detail.title} hasCover={detail.hasCover} hasEmployerLogo={detail.hasEmployerLogo} />
-      <PrimaryCard
-        id="cardJobSummary"
-        title={detail.title}
-        description={detail.hiringName}
-        actions={<Badge tone={jobStateTone(detail.state)} dot>{jobStateName(detail.state)}</Badge>}
-        footer={
-          <Show when={detail.descriptionFileTitle}>
-            <Button id="btnDownloadJobDescription" variant="outline" startIcon={<Icon as={FileDown} />} loading={opening} onClick={download}>Download Job Description</Button>
-          </Show>
-        }
-      >
-        <Grid cols={4}>
-          <Fact id="txtJobPostedBy" label="Posted By" value={detail.postedByName} />
-          <Fact id="txtJobCreatedAt" label="Created" value={formatUtcDateTime(detail.createdAt)} />
-          <Fact id="txtJobPublishAt" label="Published" value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
-          <Fact id="txtJobUpdatedAt" label="Last Changed" value={detail.updatedAt ? formatUtcDateTime(detail.updatedAt) : ''} />
-          <Fact id="txtJobApplicants" label="Applicants" value={activeApplicantCountText(applicantCounts.data)} />
-          <Show when={detail.closedAt}>
-            <Fact id="txtJobClosedAt" label="Closed" value={formatUtcDateTime(detail.closedAt)} />
-          </Show>
-          <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.externalLink}>
-            <Fact id="txtJobExternalClicks" label="Link Opened" value={intToText(detail.externalClickCount)} />
-          </Show>
-          <Show when={detail.descriptionFileTitle}>
-            <Fact id="txtJobDescriptionFile" label="Job Description File" value={detail.descriptionFileTitle} />
-          </Show>
-        </Grid>
-      </PrimaryCard>
-      <JobReadView idPrefix="jobDetails" view={toJobViewFromDetail(detail)} />
-      <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.jobPortal}>
-        {applicationForm.isLoading ? <Skeleton height="lg" /> : null}
-        {applicationForm.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(applicationForm.error)}</Alert> : null}
-        {applicationForm.data ? <ApplicationFormView idPrefix="jobDetails" questions={applicationForm.data.questions} locked={applicationForm.data.isLocked} /> : null}
-      </Show>
-      {audience.isLoading ? <Skeleton height="lg" /> : null}
-      {audience.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(audience.error)}</Alert> : null}
-      {audienceValues ? <JobAudienceView idPrefix="jobDetails" view={toAudienceView(audienceValues)} /> : null}
+      <PagePanel>
+        <SecondaryCard
+          id="cardJobSummary"
+          title={detail.title}
+          description={detail.hiringName}
+          actions={<Badge tone={jobStateTone(detail.state)} dot>{jobStateName(detail.state)}</Badge>}
+          footer={
+            <Show when={detail.descriptionFileTitle}>
+              <Button id="btnDownloadJobDescription" variant="outline" startIcon={<Icon as={FileDown} />} loading={opening} onClick={download}>Download Job Description</Button>
+            </Show>
+          }
+        >
+          <Grid cols={4}>
+            <Fact id="txtJobPostedBy" label="Posted By" value={detail.postedByName} />
+            <Fact id="txtJobCreatedAt" label="Created" value={formatUtcDateTime(detail.createdAt)} />
+            <Fact id="txtJobPublishAt" label="Published" value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
+            <Fact id="txtJobUpdatedAt" label="Last Changed" value={detail.updatedAt ? formatUtcDateTime(detail.updatedAt) : ''} />
+            <Fact id="txtJobApplicants" label="Applicants" value={activeApplicantCountText(applicantCounts.data)} />
+            <Show when={detail.closedAt}>
+              <Fact id="txtJobClosedAt" label="Closed" value={formatUtcDateTime(detail.closedAt)} />
+            </Show>
+            <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.externalLink}>
+              <Fact id="txtJobExternalClicks" label="Link Opened" value={intToText(detail.externalClickCount)} />
+            </Show>
+            <Show when={detail.descriptionFileTitle}>
+              <Fact id="txtJobDescriptionFile" label="Job Description File" value={detail.descriptionFileTitle} />
+            </Show>
+          </Grid>
+        </SecondaryCard>
+        <JobReadView idPrefix="jobDetails" view={toJobViewFromDetail(detail)} level="secondary" />
+        <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.jobPortal}>
+          {applicationForm.isLoading ? <Skeleton height="lg" /> : null}
+          {applicationForm.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(applicationForm.error)}</Alert> : null}
+          {applicationForm.data ? <ApplicationFormView idPrefix="jobDetails" level="secondary" questions={applicationForm.data.questions} locked={applicationForm.data.isLocked} /> : null}
+        </Show>
+        {audience.isLoading ? <Skeleton height="lg" /> : null}
+        {audience.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(audience.error)}</Alert> : null}
+        {audienceValues ? <JobAudienceView idPrefix="jobDetails" level="secondary" view={toAudienceView(audienceValues)} /> : null}
+      </PagePanel>
       <JobPublishModal job={toPublish} pageTitle={PAGE_TITLE} onClose={() => { setToPublish(null) }} onAudience={openAudienceStep} />
       <JobReopenModal job={toReopen} pageTitle={PAGE_TITLE} onClose={() => { setToReopen(null) }} />
       <ConfirmDialog
         id="dlgConfirmJobAction"
         open={pending !== null}
         title={pending === 'delete' ? 'Delete Job' : 'Close Job'}
-        message={pending === 'delete' ? 'This job will be deleted. This cannot be undone.' : 'This job will no longer take applications. You can reopen it later.'}
+        message={pending === 'delete' ? 'Are you sure to delete this job? This cannot be undone.' : 'Are you sure to close this job? It will no longer take applications. You can reopen it later.'}
         confirmLabel={pending === 'delete' ? 'Delete' : 'Close Job'}
         tone={pending === 'delete' ? 'danger' : 'warning'}
         loading={close.isPending || remove.isPending}

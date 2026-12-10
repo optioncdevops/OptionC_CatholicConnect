@@ -86,7 +86,7 @@ export default function FormTemplateListPage() {
         id="dlgDeleteFormTemplate"
         open={toDelete !== null}
         title="Delete Template"
-        message="This form template will be deleted. Jobs that used it keep their questions."
+        message="Are you sure to delete this form template? Jobs that used it keep their questions."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

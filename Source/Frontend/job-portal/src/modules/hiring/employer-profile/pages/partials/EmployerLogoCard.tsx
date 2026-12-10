@@ -78,7 +78,7 @@ export function EmployerLogoCard({ hasLogo, unitName, pageTitle, queued, onQueue
         id="dlgRemoveEmployerLogo"
         open={confirmRemove}
         title="Remove Logo"
-        message="The logo will be deleted. This cannot be undone."
+        message="Are you sure to delete this logo? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

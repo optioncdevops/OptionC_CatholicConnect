@@ -5,7 +5,7 @@ import { Church, Gavel, Save, Send, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, Modal, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -95,7 +95,7 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
 
   //#region Render
   return (
-    <PrimaryCard id="cardDecision" title="Recommendation And Decision" description={`Sponsor: ${petition.sponsorName ?? '-'}`}>
+    <SecondaryCard id="cardDecision" title="Recommendation And Decision" description={`Sponsor: ${petition.sponsorName ?? '-'}`}>
       <Stack gap={4}>
         <Show when={petition.canDecide && open}>
           <Show when={failing.length > 0}>
@@ -121,16 +121,16 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
           </Grid>
         </Show>
         <Show when={DECIDED.includes(petition.status) && petition.decisionDate}>
-          <SecondaryCard id="cardSponsorDecision" title={`Decision: ${petition.status === PETITION_STATUS.received ? statusName(PETITION_STATUS.called) : statusName(petition.status)}`}>
+          <TertiaryCard id="cardSponsorDecision" title={`Decision: ${petition.status === PETITION_STATUS.received ? statusName(PETITION_STATUS.called) : statusName(petition.status)}`}>
             <Grid cols={3}>
               <Fact id="txtDecidedBy" label="Decided By" value={[petition.sponsorAuthorityName, officeName(petition.sponsorAuthorityOffice)].filter(Boolean).join(' · ')} />
               <Fact id="txtDecidedOn" label="Date" value={formatDate(petition.decisionDate)} />
               <Fact id="txtDecisionNote" label="Note" value={petition.decisionNote} />
             </Grid>
-          </SecondaryCard>
+          </TertiaryCard>
         </Show>
         <Show when={petition.ceremonyDate}>
-          <SecondaryCard id="cardCeremony" title="Ceremony">
+          <TertiaryCard id="cardCeremony" title="Ceremony">
             <Grid cols={3}>
               <Fact id="txtCeremonyDate" label="Date" value={formatDate(petition.ceremonyDate)} />
               <Fact id="txtCeremonyPlace" label="Place" value={petition.ceremonyPlace} />
@@ -139,7 +139,7 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
                 <Fact id="txtDimissorial" label="Dimissorial Letter" value={`${petition.dimissorialIssuedBy ?? ''} · ${formatDate(petition.dimissorialDate)}`} />
               </Show>
             </Grid>
-          </SecondaryCard>
+          </TertiaryCard>
         </Show>
         <Show when={petition.canDecide && (petition.status === PETITION_STATUS.sentToSponsor || petition.status === PETITION_STATUS.called)}>
           <Row gap={2} wrap>
@@ -219,7 +219,7 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
           </FormGrid>
         </Form>
       </Modal>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

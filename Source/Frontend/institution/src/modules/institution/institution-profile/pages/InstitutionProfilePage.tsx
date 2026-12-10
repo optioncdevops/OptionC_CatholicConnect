@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormAddressLines, FormFileDropzone, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -100,22 +100,22 @@ export default function InstitutionProfilePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={institution.name} />
-      <PrimaryCard id="cardOwnerDetails" title="Owner Details" description="Set by the owner of the institution; contact the owner to change them.">
-        <Grid cols={4}>
-          <Fact id="txtInstitutionName" label="Name" value={institution.name} />
-          <Fact id="txtInstitutionCode" label="Code" value={institution.code} />
-          <Fact id="txtInstitutionType" label="Type" value={institution.institutionTypeName} />
-          <Fact id="txtInstitutionOwner" label="Owner" value={ownerText(institution)} />
-          <Fact id="txtInstitutionDiocese" label="Diocese" value={institution.dioceseName} />
-          <Fact id="txtLocatedInParish" label="Located In Parish" value={institution.locatedInParishName} />
-          <Fact id="txtSupportingParishes" label="Supporting Parishes" value={supportingParishesText(detail.data.supportingParishes)} />
-          <Fact id="txtCatholicRecognitionDate" label="Catholic Recognition Date" value={formatDate(institution.catholicRecognitionOn)} />
-          <Fact id="txtEstablishedOn" label="Established On" value={formatDate(institution.establishedOn)} />
-          <Fact id="txtClosedOn" label="Closed On" value={formatDate(institution.closedOn)} />
-          <Fact id="txtInstitutionStatus" label="Status" value={institutionStatusText(institution)} />
-        </Grid>
-      </PrimaryCard>
       <Form id="formInstitutionProfile" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+        <FormSection id="cardOwnerDetails" title="Owner Details" description="Set by the owner of the institution; contact the owner to change them.">
+          <Grid cols={4}>
+            <Fact id="txtInstitutionName" label="Name" value={institution.name} />
+            <Fact id="txtInstitutionCode" label="Code" value={institution.code} />
+            <Fact id="txtInstitutionType" label="Type" value={institution.institutionTypeName} />
+            <Fact id="txtInstitutionOwner" label="Owner" value={ownerText(institution)} />
+            <Fact id="txtInstitutionDiocese" label="Diocese" value={institution.dioceseName} />
+            <Fact id="txtLocatedInParish" label="Located In Parish" value={institution.locatedInParishName} />
+            <Fact id="txtSupportingParishes" label="Supporting Parishes" value={supportingParishesText(detail.data.supportingParishes)} />
+            <Fact id="txtCatholicRecognitionDate" label="Catholic Recognition Date" value={formatDate(institution.catholicRecognitionOn)} />
+            <Fact id="txtEstablishedOn" label="Established On" value={formatDate(institution.establishedOn)} />
+            <Fact id="txtClosedOn" label="Closed On" value={formatDate(institution.closedOn)} />
+            <Fact id="txtInstitutionStatus" label="Status" value={institutionStatusText(institution)} />
+          </Grid>
+        </FormSection>
         <FormSection id="sectionLogo" title="Logo">
           <Stack gap={2}>
             <FormFileDropzone control={control} id="fileInstitutionLogo" name="logo" label="Upload Logo" extensions={INSTITUTION_PROFILE_FILE_LIMITS.extensions} maxSizeMb={INSTITUTION_PROFILE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={institution.name} src={shownLogoUrl} size="lg" />} />

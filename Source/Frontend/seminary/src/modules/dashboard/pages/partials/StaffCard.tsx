@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
-import { PrimaryCard, TextLink } from '@app/components/ui'
+import { PrimaryCard } from '@app/components/ui'
+import { CardLink } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import type { DashboardStaff } from '../../types/Dashboard.types'
@@ -24,7 +25,7 @@ export function StaffCard({ staff, total }: { staff: DashboardStaff[]; total: nu
       id="cardStaff"
       title="Staff"
       description={`${intToText(staff.length)} of ${intToText(total)} active staff members.`}
-      actions={<TextLink id="lnkStaffRights" to={DASHBOARD_PATHS.staff}>View All</TextLink>}
+      actions={<CardLink id="lnkStaffRights" to={DASHBOARD_PATHS.staff} arrow outline description="View all staff">View All</CardLink>}
     >
       <DataTable id="tblDashboardStaff" columns={columns} data={staff} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} hidePrint embedded emptyTitle="No Staff" />
     </PrimaryCard>

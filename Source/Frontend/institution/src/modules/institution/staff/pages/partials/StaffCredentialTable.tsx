@@ -97,6 +97,7 @@ export function StaffCredentialTable({ staffId, kind, title, pageTitle, canWrite
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id={`tbl${key}`}
         columns={columns}
         data={data?.items ?? []}
@@ -111,7 +112,8 @@ export function StaffCredentialTable({ staffId, kind, title, pageTitle, canWrite
         id={`dlgDelete${key}`}
         open={toDelete !== null}
         title={`Delete ${CREDENTIAL_KIND_NAMES[kind]}`}
-        message={`Delete ${toDelete?.credentialTypeName ?? 'This Record'} And Its Copy? This Cannot Be Undone.`}
+        message="Are you sure to delete this record and its copy? This cannot be undone."
+        recordName={toDelete?.credentialTypeName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

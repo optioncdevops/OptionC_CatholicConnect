@@ -110,6 +110,7 @@ export function JobReportTab({ pageTitle }: JobReportTabProps) {
   //#region Render
   return (
     <DataTable
+      level="secondary"
       id="tblJobReport"
       columns={columns}
       data={list.data?.items ?? []}

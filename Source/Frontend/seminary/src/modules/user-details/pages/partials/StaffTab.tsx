@@ -128,9 +128,9 @@ export function StaffTab() {
         id="dlgEndAccess"
         open={toEnd !== null}
         title="End Access"
-        message={`End the access of ${toEnd?.name ?? 'this person'} today? They can no longer sign in to this seminary.`}
+        message="Are you sure to end the access of this staff member today? They can no longer sign in to this seminary."
         confirmLabel="End Access"
-        tone="danger"
+        tone="warning"
         confirmIcon={<Icon as={UserMinus} />}
         loading={endAccess.isPending}
         onConfirm={handleEndAccess}

@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -83,6 +83,14 @@ export default function ProfilePage() {
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled placeholder="Enter email" maxLength={PROFILE_FIELD_LIMITS.email} hint="The e-mail is the sign-in name of the account and cannot be changed here." />
           </FormGrid>
         </FormSection>
+        <FormSection id="cardInstitutionDetails" title="Institution Details">
+          <Grid cols={4}>
+            <Fact id="txtProfileInstitution" label="Institution" value={details.data?.institutionName} />
+            <Fact id="txtProfileRole" label="Portal Role" value={details.data?.roleName} />
+            <Fact id="txtProfileJobRole" label="Job Role" value={details.data?.jobRoleName} />
+            <Fact id="txtProfileLastSignIn" label="Last Sign In" value={lastSignInText(details.data)} />
+          </Grid>
+        </FormSection>
         <Show when={access.canWrite}>
           <FormActions variant="inline">
             <Button startIcon={<Icon as={Save} />} id="btnSaveProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
@@ -90,14 +98,6 @@ export default function ProfilePage() {
           </FormActions>
         </Show>
       </Form>
-      <PrimaryCard id="cardInstitutionDetails" title="Institution Details">
-        <Grid cols={4}>
-          <Fact id="txtProfileInstitution" label="Institution" value={details.data?.institutionName} />
-          <Fact id="txtProfileRole" label="Portal Role" value={details.data?.roleName} />
-          <Fact id="txtProfileJobRole" label="Job Role" value={details.data?.jobRoleName} />
-          <Fact id="txtProfileLastSignIn" label="Last Sign In" value={lastSignInText(details.data)} />
-        </Grid>
-      </PrimaryCard>
     </Stack>
   )
   //#endregion

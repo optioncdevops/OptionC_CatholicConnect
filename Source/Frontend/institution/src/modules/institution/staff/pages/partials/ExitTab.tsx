@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { LogOut, Pencil } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Button, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useStaffExit } from '../../hooks/useStaffTracking'
 import { StaffExitModal } from './StaffExitModal'
@@ -52,7 +52,7 @@ export function ExitTab({ staffId, pageTitle, canWrite, isAdmin }: ExitTabProps)
         <Alert tone="info" title="Institution Admin Only">Only the Institution Admin records the exit of an Admin or of a person who can sign in.</Alert>
       </Show>
       <Show when={showRecorded}>
-        <PrimaryCard>
+        <SecondaryCard>
           <Stack gap={4}>
             <Show when={canEdit}>
               <Row gap={2} justify="end">
@@ -66,17 +66,17 @@ export function ExitTab({ staffId, pageTitle, canWrite, isAdmin }: ExitTabProps)
               <Fact id="txtExitNote" label="Note" value={data?.note} multiline />
             </Grid>
           </Stack>
-        </PrimaryCard>
+        </SecondaryCard>
       </Show>
       <Show when={data?.isCurrent}>
-        <PrimaryCard>
+        <SecondaryCard>
           <Row gap={3} justify="between">
             <Fact id="txtExitStatus" label="Status" value="Current" />
             <Show when={canRecord}>
               <Button id="btnRecordStaffExit" startIcon={<Icon as={LogOut} />} onClick={() => { setOpen(true) }}>Record Exit</Button>
             </Show>
           </Row>
-        </PrimaryCard>
+        </SecondaryCard>
       </Show>
       <Show when={data && !data.isCurrent && !data.id}>
         <Alert tone="info" title="No Exit Recorded">This person has no current role here and no exit was recorded.</Alert>

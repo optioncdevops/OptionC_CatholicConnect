@@ -144,7 +144,7 @@ export default function JobListPage() {
         id="dlgCloseJob"
         open={toClose !== null}
         title="Close Job"
-        message="This job will no longer take applications. You can reopen it later."
+        message="Are you sure to close this job? It will no longer take applications. You can reopen it later."
         confirmLabel="Close Job"
         tone="warning"
         loading={close.isPending}
@@ -155,7 +155,7 @@ export default function JobListPage() {
         id="dlgDeleteJob"
         open={toDelete !== null}
         title="Delete Job"
-        message="This job will be deleted. This cannot be undone."
+        message="Are you sure to delete this job? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

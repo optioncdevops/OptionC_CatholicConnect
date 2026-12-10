@@ -123,7 +123,7 @@ export default function JobAlertListPage() {
         id="dlgDeleteJobAlert"
         open={toDelete !== null}
         title="Delete Job Alert"
-        message="This alert and the jobs it has found will be deleted. This cannot be undone."
+        message="Are you sure to delete this job alert? The jobs it has found are deleted too. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

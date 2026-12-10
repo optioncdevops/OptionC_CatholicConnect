@@ -102,6 +102,7 @@ export function InterviewReportTab({ pageTitle }: InterviewReportTabProps) {
   //#region Render
   return (
     <DataTable
+      level="secondary"
       id="tblInterviewReport"
       columns={columns}
       data={list.data?.items ?? []}

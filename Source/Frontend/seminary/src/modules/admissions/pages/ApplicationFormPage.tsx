@@ -6,7 +6,7 @@ import { BookOpen, Church, GraduationCap, Plus, Save, ShieldCheck, Trash2, UserR
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterAction, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, IconButton } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -154,16 +154,18 @@ export default function ApplicationFormPage() {
         <FormSection id="sectionEducation" title="Education History" icon={<Icon as={GraduationCap} />}>
           <Stack gap={3}>
             {education.fields.map((field, index) => (
-              <Row key={field.id} gap={3} align="start" wrap>
+              <Row key={field.id} gap={3} align="end" wrap>
                 <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School / Institution" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
                 <FormTextField control={control} id={`txtProgram${String(index)}`} name={`education.${index}.program`} label="Program Or Degree" placeholder="Enter program or degree" maxLength={ADMISSIONS_FIELD_LIMITS.program} required />
                 <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years Attended " placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
-                <IconButton id={`ibtnRemoveSchool${String(index)}`} label="Remove School" tone="danger" icon={<Icon as={Trash2} />} disabled={education.fields.length === 1} onClick={() => { education.remove(index) }} />
+                <FilterAction flush>
+                  <Show when={index === education.fields.length - 1}>
+                    <IconButton id="ibtnAddSchool" label="Add School" tone="primary" size="lg" outlined icon={<Icon as={Plus} />} disabled={education.fields.length >= ADMISSIONS_FIELD_LIMITS.educationRows} onClick={() => { education.append({ school: '', program: '', years: '' }) }} />
+                  </Show>
+                  <IconButton id={`ibtnRemoveSchool${String(index)}`} label="Remove School" tone="danger" size="lg" outlined icon={<Icon as={Trash2} />} disabled={education.fields.length === 1} onClick={() => { education.remove(index) }} />
+                </FilterAction>
               </Row>
             ))}
-            <Row>
-              <Button id="btnAddSchool" variant="outline" size="sm" startIcon={<Icon as={Plus} />} disabled={education.fields.length >= ADMISSIONS_FIELD_LIMITS.educationRows} onClick={() => { education.append({ school: '', program: '', years: '' }) }}>Add School</Button>
-            </Row>
           </Stack>
         </FormSection>
         <FormSection id="sectionPriorFormation" title="Prior Formation" icon={<Icon as={Users} />} description="Seminary, novitiate or other formation before this application.">
