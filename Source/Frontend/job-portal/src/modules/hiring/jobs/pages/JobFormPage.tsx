@@ -96,16 +96,17 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
 
   //#region Form
   const units = useMemo(() => options?.hiringUnits ?? [], [options])
-  const values = useMemo(() => (job ? toJobFormValues(job, form, audience) : undefined), [job, form, audience])
+  // The starting values are taken once, when the page opens: a later read of the job (a refresh after Duplicate, a file upload, the window regaining focus)
+  // never replaces what the poster typed. A save resets the form to what was saved.
+  const [startValues] = useState(() => (job ? toJobFormValues(job, form, audience) : emptyJob(options)))
   // The questions are checked only when people apply in Job Portal (the builder is hidden otherwise); a locked form takes only optional new questions.
   const formLocked = form?.isLocked ?? false
   const resolver = useCallback<Resolver<JobFormValues>>(
     (data, context, resolverOptions) => zodResolver(jobSchema(formLocked, data.applyMethod === JOB_APPLY_METHOD.jobPortal))(data, context, resolverOptions),
     [formLocked],
   )
-  // A file upload or removal refetches the job; `keepDirtyValues` keeps what was typed and not saved yet.
   const { control, handleSubmit, trigger, getValues, getFieldState, setValue, reset, formState: { isSubmitting, isDirty, errors } } = useForm<JobFormValues>({
-    resolver, defaultValues: emptyJob(options), values, resetOptions: { keepDirtyValues: true },
+    resolver, defaultValues: startValues,
   })
   const hiringUnit = useWatch({ control, name: 'hiringUnit' })
   const applyMethod = useWatch({ control, name: 'applyMethod' })
@@ -185,7 +186,7 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Stepper steps={[...JOB_STEP_LABELS]} current={step} />
+      <Stepper steps={[...JOB_STEP_LABELS]} current={step} onStepClick={setStep} idPrefix="btnJobStep" />
       <Form id="formJob" onSubmit={(e) => { void handleSubmit(saveWith(false), handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={step === STEP.basics}>

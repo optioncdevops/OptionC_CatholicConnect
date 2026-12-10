@@ -85,7 +85,7 @@ export const arrayErrorMessage = (error: unknown): string | undefined => {
 
 //#region Form
 /** A new template: résumé required, cover letter optional (as a new job), no questions. */
-export const emptyFormTemplate = (): FormTemplateFormValues => ({ name: '', resumeMode: '1', coverLetterMode: '2', questions: [] })
+export const emptyFormTemplate = (): FormTemplateFormValues => ({ name: '', resumeMode: '2', coverLetterMode: '2', questions: [] })
 
 /** Fills the edit form from the API answer. */
 export const toFormTemplateFormValues = (template: FormTemplateDetail): FormTemplateFormValues => ({
