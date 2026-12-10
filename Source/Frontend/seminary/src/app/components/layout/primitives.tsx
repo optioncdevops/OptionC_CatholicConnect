@@ -109,7 +109,7 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children, fit = false, tight = false, wide = false }: {
+export function FilterBar({ children, fit = false, tight = false, wide = false, fill = false }: {
   children?: ReactNode
   /** The fields reserve a short message line (8 px, not 20 px) under the control, so the row has only a small space beneath it (a filter row has no field messages). */
   tight?: boolean
@@ -117,10 +117,14 @@ export function FilterBar({ children, fit = false, tight = false, wide = false }
   fit?: boolean
   /** One row from a large screen, weighted: the first and third filters wide, the second narrow (a year, a term, a date) and the button at its own width, so a row of three filters and their button stays on one line. */
   wide?: boolean
+  /** The controls share the row evenly and grow to its end (as many as fit at a readable width, the rest on the next line); full width on a phone. */
+  fill?: boolean
 }) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = fit
     ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
+    : fill
+      ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">{children}</div>
     : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   const tightBar = tight ? <FilterBarTightContext.Provider value><div className="pb-3">{bar}</div></FilterBarTightContext.Provider> : bar

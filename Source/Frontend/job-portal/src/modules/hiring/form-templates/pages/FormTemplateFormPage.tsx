@@ -92,8 +92,8 @@ function FormTemplateForm({ template, pageTitle }: FormTemplateFormProps) {
       <Form id="formFormTemplate" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionFormTemplate" title="Template Details">
-          <FormGrid cols={2}>
-            <FormSpan>
+          <FormGrid cols={3}>
+            <FormSpan span={2}>
               <FormTextField control={control} id="txtFormTemplateName" name="name" label="Template Name" hint={QUESTION_HINTS.templateName} required autoFocus placeholder="Enter template name" maxLength={QUESTION_LIMITS.templateName} />
             </FormSpan>
             <FormRadioGroup control={control} id="rdoFormTemplateResumeMode" name="resumeMode" legend="Résumé" required inline options={FORM_FIELD_MODE_OPTIONS} />
