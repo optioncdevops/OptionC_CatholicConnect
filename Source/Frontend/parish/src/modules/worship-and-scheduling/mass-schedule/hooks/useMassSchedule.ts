@@ -13,7 +13,7 @@ export const massScheduleKeys = {
   places: ['mass-schedule', 'places'] as const,
 }
 
-/** The parish and its mission parishes with their schedule counts. */
+/** The churches with their schedule counts as the API answers them (the parish and its mission parishes; the page keeps the parish's own). */
 export const useMassChurches = () =>
   useQuery({ queryKey: massScheduleKeys.churches, queryFn: () => massScheduleService.churches(), select: (result) => result.data })
 

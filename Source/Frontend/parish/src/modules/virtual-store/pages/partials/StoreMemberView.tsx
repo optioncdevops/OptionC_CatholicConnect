@@ -89,7 +89,7 @@ export function StoreMemberView() {
               <Button key={chip.id === '' ? 'all' : chip.id} id={`btnStoreCategory${chip.id === '' ? 'All' : chip.id}`} size="sm" variant={filters.categoryId === chip.id ? 'primary' : 'outline'} onClick={() => { change({ categoryId: chip.id }) }}>{chip.label}</Button>
             ))}
           </Row>
-          <FilterBar>
+          <FilterBar fit>
             <InputField id="txtSearchStoreItems" label="Search" placeholder="Search items by name, code or keyword..." value={searchText} onChange={(e) => { setSearchText(e.target.value); setFilters((current) => ({ ...current, pageIndex: 0 })) }} />
             <Select id="filterStoreSort" label="Sort By" value={filters.sortBy} onChange={(value) => { change({ sortBy: value ?? 'newest' }) }} options={[...STORE_CATALOG_SORT_OPTIONS]} clearable={false} />
             <FilterAction>

@@ -6,14 +6,14 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { promotionService } from '@modules/promotions'
-import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
 import { useArchiveEvent, useCopyEvent, useDeleteEvent, useEventList, useEventOptions, useRestoreEvent } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, canEditEvent, canEditPlannedEvent, checklistText, eventHasEnded, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, canEditEvent, canEditPlannedEvent, checklistText, eventHasEnded, eventHasStarted, eventTabFromQuery, statusIdOfName, statusMovesOf, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
@@ -45,6 +45,7 @@ export default function EventListPage() {
   const [tab, setTab] = useState<EventTabKey>(() => eventTabFromQuery(params.get('tab')))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<EventListSummaryRow | null>(null)
+  const [toCopy, setToCopy] = useState<EventListSummaryRow | null>(null)
   const [statusRow, setStatusRow] = useState<EventListSummaryRow | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(tab, state))
   //#endregion
@@ -65,6 +66,14 @@ export default function EventListPage() {
         if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
       },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
+    })
+  }
+
+  const confirmCopy = () => {
+    if (!toCopy) return
+    copy.mutate(toCopy.id, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToCopy(null); void navigate(`/events/${String(result.data)}`) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setToCopy(null) },
     })
   }
 
@@ -110,13 +119,13 @@ export default function EventListPage() {
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
         { key: 'preview', id: 'menuItemPublicPreviewEvent', label: 'Public Preview', icon: <Icon as={Globe} />, onSelect: () => { void openPublicPreview(row.id) } },
         ...(canEdit ? [{ key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } }] : []),
-        ...(access.canWrite ? [{ key: 'copy', id: 'menuItemCopyEvent', label: 'Copy', icon: <Icon as={Copy} />, onSelect: () => { copy.mutate(row.id, { onSuccess: (result) => { notify.result(PAGE_TITLE, result); void navigate(`/events/${String(result.data)}`) }, onError: (e) => { notify.failure(PAGE_TITLE, e) } }) } }] : []),
+        ...(access.canWrite ? [{ key: 'copy', id: 'menuItemCopyEvent', label: 'Copy', icon: <Icon as={Copy} />, onSelect: () => { setToCopy(row) } }] : []),
         ...(canMoveStatus ? [{ key: 'status', id: 'menuItemStatusEvent', label: 'Change Status', icon: <Icon as={Flag} />, onSelect: () => { setStatusRow(row) } }] : []),
         ...(access.canWrite ? [{ key: 'archive', id: 'menuItemArchiveEvent', label: 'Archive', icon: <Icon as={Archive} />, onSelect: () => { archive.mutate(row.id, { onSuccess: (result) => { notify.result(PAGE_TITLE, result) }, onError: (e) => { notify.failure(PAGE_TITLE, e) } }) } }] : []),
         ...(canChange ? [{ key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
       ]
     }, (row) => row.name, MAX_DIRECT_ACTIONS),
-  ], [navigate, access.canWrite, statuses, copy, archive, restore, tab])
+  ], [navigate, access.canWrite, statuses, archive, restore, tab])
   //#endregion
 
   //#region Render
@@ -154,6 +163,33 @@ export default function EventListPage() {
       />
       </PagePanel>
       <EventStatusModal event={statusRow} statuses={statuses ?? []} pageTitle={PAGE_TITLE} onClose={() => { setStatusRow(null) }} />
+      <ConfirmDialog
+        id="dlgCopyEvent"
+        open={toCopy !== null}
+        title="Copy Event"
+        message={
+          <Stack gap={2}>
+            <Text>A new Planned event is created with the setup of this event. The original event is not changed.</Text>
+            <Text weight="semibold">Copied</Text>
+            <Text>Basic details, location, category, type, coordinator, fundraising, greetings, registration form and settings, tickets (with new barcodes) and discounts, speakers, sponsors, budget, checklist (every task starts not done), in-kind items, live streams, contacts and badge templates.</Text>
+            <Text weight="semibold">Not Copied</Text>
+            <Text>Bookings, attendees, orders, payments, donations, pledges, invitations, surveys, feedback, notifications, expenses, images, the photo gallery and uploaded files (cover image, logos, badge backgrounds).</Text>
+            <Text weight="semibold">Dates</Text>
+            <Text>{toCopy && eventHasStarted(toCopy)
+              ? 'This event has already started, so the copy moves forward by whole days to the next upcoming date (same time of day, same length). The dates of ticket sales, registration, discounts, tasks and live streams move by the same number of days.'
+              : 'The copy keeps the same start and end dates as this event.'}</Text>
+            <Text>The copy is named "Copy of" followed by the event name, and opens when it is created.</Text>
+          </Stack>
+        }
+        recordName={toCopy?.name}
+        answers="labels"
+        confirmLabel="Confirm"
+        cancelLabel="Cancel"
+        tone="primary"
+        loading={copy.isPending}
+        onConfirm={confirmCopy}
+        onCancel={() => { setToCopy(null) }}
+      />
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

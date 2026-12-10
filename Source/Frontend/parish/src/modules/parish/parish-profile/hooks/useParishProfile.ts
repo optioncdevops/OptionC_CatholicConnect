@@ -8,14 +8,18 @@ export const parishProfileKeys = {
   all: ['parish-profile'] as const,
   detail: ['parish-profile', 'detail'] as const,
   options: ['parish-profile', 'options'] as const,
+  cluster: ['parish-profile', 'cluster'] as const,
   logo: ['parish-profile', 'logo'] as const,
   pastorHistory: (query: PastorHistoryQuery) => ['parish-profile', 'pastor-history', query] as const,
 }
 
 const FIVE_MINUTES_MS = 5 * 60_000
 
-/** The parish with its clergy and mission parishes as the API knows it now. */
+/** The parish with its clergy as the API knows it now. */
 export const useParishProfile = () => useQuery({ queryKey: parishProfileKeys.detail, queryFn: () => parishProfileService.get(), select: (result) => result.data })
+
+/** The cluster card of the Parish page (Cluster null when the parish is in no cluster). */
+export const useParishCluster = () => useQuery({ queryKey: parishProfileKeys.cluster, queryFn: () => parishProfileService.cluster(), select: (result) => result.data })
 
 /** The lists of the edit form (vicariates, pastors, clergy, countries, states): read when the form opens and kept. */
 export const useParishProfileOptions = (enabled: boolean) =>

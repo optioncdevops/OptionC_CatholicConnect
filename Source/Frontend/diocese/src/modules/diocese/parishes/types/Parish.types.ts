@@ -44,15 +44,6 @@ export interface Parish extends ParishSummary {
   notes: string | null
 }
 
-/** A mission parish of a parish, as the parish edit and profile pages list them (`MissionParishLinkResult`). */
-export interface MissionParishLink {
-  id: number
-  code: string
-  name: string
-  patron: string
-  city: string
-}
-
 /** The gender of the parish administrator (`Gender`: 0 Male, 1 Female). */
 export type Gender = 0 | 1
 
@@ -71,10 +62,9 @@ export interface ParishClergyMember {
   roleId: number
 }
 
-/** One parish with its mission parishes, administrator and clergy (`ParishDetailResult`, one call). */
+/** One parish with its administrator and clergy (`ParishDetailResult`, one call). */
 export interface ParishDetail {
   parish: Parish
-  missionParishes: MissionParishLink[]
   administrator: ParishAdministrator | null
   clergy: ParishClergyMember[]
 }

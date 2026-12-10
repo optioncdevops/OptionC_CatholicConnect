@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.API.Validators.StoreItem
             RuleFor(input => input.ShortDescription).MaximumLength(StoreLimits.ShortDescriptionMaxLength).WithMessage(ParishMessages.StoreShortDescriptionTooLong);
             RuleFor(input => input.FullDescription).MaximumLength(StoreLimits.FullDescriptionMaxLength).WithMessage(ParishMessages.StoreFullDescriptionTooLong);
             RuleFor(input => input.Quantity).GreaterThanOrEqualTo(0).WithMessage(ParishMessages.StoreQuantityNegative).LessThanOrEqualTo(StoreLimits.QuantityMax).WithMessage(ParishMessages.StoreQuantityTooLarge);
-            RuleFor(input => input.UnitId).InclusiveBetween(StoreLimits.UnitMin, StoreLimits.UnitMax).WithMessage(ParishMessages.StoreUnitInvalid).When(input => input.UnitId is not null);
+            RuleFor(input => input.UnitId).GreaterThan(0).WithMessage(ParishMessages.StoreUnitInvalid).When(input => input.UnitId is not null);
             RuleFor(input => input.LowStockLevel).InclusiveBetween(0, StoreLimits.LowStockLevelMax).WithMessage(ParishMessages.StoreLowStockLevelInvalid).When(input => input.LowStockLevel is not null);
             RuleFor(input => input.Price).InclusiveBetween(0m, StoreLimits.PriceMax).WithMessage(ParishMessages.StorePriceInvalid)
                 .Must(price => price is not null && decimal.Round(price.Value, 2) == price.Value).WithMessage(ParishMessages.StorePriceInvalid)

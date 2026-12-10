@@ -6,7 +6,7 @@ const PAGE_TITLE = 'Activities'
 
 /**
  * Activities (legacy `parish-activities`, feature 98): the church activities (the parish's own activities, headed by its councils, associations and
- * communities). The activities of a council, association, community, base community or program are managed from the list of that page (decision P44); every
+ * communities). The activities of a council, association, community or program are managed from the list of that page (decision P44); every
  * activity of the parish is shown by month on the Parish Calendar (feature 58), so this page has no calendar of its own (owner request 2026-12-08).
  */
 export default function ActivitiesPage() {

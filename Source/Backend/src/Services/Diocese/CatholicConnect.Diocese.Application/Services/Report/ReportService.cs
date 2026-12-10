@@ -51,47 +51,6 @@ namespace CatholicConnect.Diocese.Application.Services.Report
         }
 
         /// <summary>
-        /// Returns one page of the mission parishes of the directory.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: Fill the Mission Parishes tab of the Directory report.
-        /// Request Flow: ReportController.GetDirectoryMissionParishes() -> ReportService.GetDirectoryMissionParishListAsync() -> IReportRepository.GetDirectoryMissionParishListAsync().
-        /// Validation Details: The query validator ran before the action; the request must carry a user.
-        /// Business Logic: None beyond the user check; the diocese is the token's and the search, sort and filters are the procedure's.
-        /// Repository Interaction: Calls IReportRepository.GetDirectoryMissionParishListAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="query">The paging, search, sort.</param>
-        /// <returns>ResultArgs containing the page.</returns>
-        public async Task<ResultArgs> GetDirectoryMissionParishListAsync(ReportQueryDTO query)
-        {
-            ArgumentNullException.ThrowIfNull(query);
-            var result = new ResultArgs();
-            try
-            {
-                if (userContext.UserId <= 0)
-                {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else
-                {
-                    result.ResultData = await repository.GetDirectoryMissionParishListAsync(query);
-                    result.StatusCode = ErrorCodes.Success;
-                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLogger.LogError(logger, ex, DioceseLogMessages.GetDirectoryMissionParishesFailed, userContext.DioceseId);
-                result.StatusCode = ErrorCodes.InternalServerError;
-                result.StatusMessage = ErrorMessages.InternalServerError;
-            }
-
-            return result;
-        }
-
-        /// <summary>
         /// Returns one page of the active associations of the directory.
         /// </summary>
         /// <remarks>

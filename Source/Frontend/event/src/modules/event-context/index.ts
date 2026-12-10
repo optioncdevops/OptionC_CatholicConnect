@@ -3,6 +3,7 @@
  * unsaved-changes question. Plain hooks with no feature knowledge, so that they can move to `src/app/hooks` unchanged (rule F-19).
  */
 export { useLastEvent, type LastEvent } from './hooks/useLastEvent'
+export { useOpenLastEvent } from './hooks/useOpenLastEvent'
 export { useRouteIdentity, type RouteIdentity } from './hooks/useRouteIdentity'
 export { useUnsavedChangesGuard, type UnsavedChangesDialogProps } from './hooks/useUnsavedChangesGuard'
 export { EventBand, type EventBandProps } from './components/EventBand'

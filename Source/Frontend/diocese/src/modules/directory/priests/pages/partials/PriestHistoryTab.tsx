@@ -15,6 +15,7 @@ export function PriestHistoryTab({ rows }: PriestHistoryTabProps) {
   //#region Columns
   const columns = useMemo<ColumnDef<PriestHistory>[]>(() => [
     { id: 'parishName', header: 'Parish', accessorKey: 'parishName' },
+    { id: 'clusterName', header: 'Cluster', accessorFn: (posting) => posting.clusterName ?? '-' },
     { id: 'dateFrom', header: 'Date From', accessorFn: (posting) => formatDate(posting.dateFrom) },
     { id: 'dateTo', header: 'Date To', accessorFn: (posting) => (posting.dateTo ? formatDate(posting.dateTo) : 'Present') },
     { id: 'roleName', header: 'Assignments', accessorFn: priestRoleText },

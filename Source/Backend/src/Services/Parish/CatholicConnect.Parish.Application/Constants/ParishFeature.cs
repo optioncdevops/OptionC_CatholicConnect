@@ -87,9 +87,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The communities (menu "Communities").</summary>
         Communities = 43,
 
-        /// <summary>The base communities (menu "Base Community").</summary>
-        BaseCommunities = 44,
-
         /// <summary>The mass schedule (menu "Mass Schedule").</summary>
         MassSchedule = 57,
 
@@ -264,8 +261,39 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The Report Settings page (menu "Report Settings" under Administration, script 612; Admin and Pastor Read/Write, Staff Read Only by default): the certificate template of each sacrament.</summary>
         ReportSettings = 127,
+
         /// <summary>The Institution Report (menu "Reports" > "General Reports" > "Institution Report", Institutions phase IN4, script 672; 127 is Report Settings on origin/dev).</summary>
-        InstitutionReport = 128
+        InstitutionReport = 128,
+
+        /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
+        ClusterDashboard = 129,
+
+        /// <summary>The Member Portal folder "My Family" in the Parish section (script 848, phase 16 step B; 128 until script 854 moved the phase 16 menu rows to 300 to 305): a menu folder without a page; its pages carry their own features.</summary>
+        MyFamily = 300,
+
+        /// <summary>The Family Profile page of the Member Portal (script 848; role 10 Member Read Only by default): the signed-in member's own family, read only.</summary>
+        FamilyProfile = 301,
+
+        /// <summary>The Sacramental Records page of the Member Portal (script 848; role 10 Member Read Only by default): the member's own register entries, or the family's for its head.</summary>
+        SacramentalRecords = 302,
+
+        /// <summary>The Households page (menu "Households" under People, script 852, phase 16 step D; roles 1, 6, 7, 11 and 12 Read/Write by default, none for Member): the households of the parish, their families and Head of Household.</summary>
+        Households = 303,
+
+        /// <summary>The Certificate Requests page of the Member Portal (menu "My Family", script 853, phase 16 step C; role 10 Member Read/Write by default): the member asks for certificates and views an approved one once.</summary>
+        CertificateRequests = 304,
+
+        /// <summary>The Certificate Approvals page (script 853, phase 16 step C; roles 1, 6, 7, 11 and 12 Read/Write by default): the certificates the parish issues are approved, rejected or reissued.</summary>
+        CertificateApprovals = 305,
+
+        /// <summary>The Family Transfer page of the Member Portal (menu "My Family", script 855, phase 16 step E; role 10 Member Read/Write by default; only the Head of Family may ask, checked by the procedure): the family's transfer requests.</summary>
+        FamilyTransfer = 306,
+
+        /// <summary>The Family Transfers page (script 855, phase 16 step E; roles 1, 6, 7, 11 and 12 Read/Write by default, F22): the requests the parish sends and receives, approve, return, reject, accept.</summary>
+        FamilyTransfers = 307,
+
+        /// <summary>The Family Formations page (script 857, phase 16 step F; roles 1, 6, 7, 11 and 12 Read/Write by default; staff only, F23): the formation requests, approve, reject, cancel and the History tab.</summary>
+        FamilyFormations = 308
     }
 
     /// <summary>

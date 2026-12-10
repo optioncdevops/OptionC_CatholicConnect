@@ -4,8 +4,48 @@ import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Family, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
-  FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, LookupOption,
+  FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, TransferDestination,
+  FamilyHeadChangeFormValues, FamilyHeadChangeInput, FamilyHeadChangeSource, FamilyHeadIssueQuery, FamilyHeadIssueType,
 } from '../types/Family.types'
+
+/** The issues of the Head Of Family Report, in the order of their numbers (the filter options and the issue column). */
+export const FAMILY_HEAD_ISSUES: readonly { value: FamilyHeadIssueType; label: string }[] = Object.freeze([
+  { value: 1, label: 'No Head' },
+  { value: 2, label: 'Head Not In Family' },
+  { value: 3, label: 'Head Archived Or Inactive' },
+  { value: 4, label: 'Relationship Not Eligible' },
+  { value: 5, label: 'Head Under 18' },
+])
+
+/** The label of an issue of the Head Of Family Report. */
+export const familyHeadIssueLabel = (issue: FamilyHeadIssueType): string => FAMILY_HEAD_ISSUES.find((item) => item.value === issue)?.label ?? '-'
+
+/** The issue filter of the report from the select text: '' is every issue. */
+export const toFamilyHeadIssueType = (value: string): FamilyHeadIssueType | undefined => FAMILY_HEAD_ISSUES.find((item) => idToText(item.value) === value)?.value
+
+/** The query of the Head Of Family Report from the table state and the issue filter. */
+export const toFamilyHeadIssueQuery = (state: TableState, issueType: FamilyHeadIssueType | undefined): FamilyHeadIssueQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  issueType,
+})
+
+/** Where a head change came from, as the history shows it. */
+export const familyHeadSourceLabel = (source: FamilyHeadChangeSource): string => (source === 1 ? 'Change Head Of Family' : 'Family Or Member Save')
+
+/** A new Change Head Of Family dialog: no member chosen, effective today, no reason. */
+export const emptyFamilyHeadChange = (today: string): FamilyHeadChangeFormValues => ({ memberId: '', effectiveOn: today, reason: '' })
+
+/** The body of a head change: the family and the dialog values. */
+export const toFamilyHeadChangeInput = (familyId: number, v: FamilyHeadChangeFormValues): FamilyHeadChangeInput => ({
+  familyId,
+  memberId: toPositiveInt(v.memberId) ?? 0,
+  effectiveOn: v.effectiveOn,
+  reason: v.reason.trim(),
+})
 
 /** The id the edit and history screens received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
 export const familyIdFromState = (state: unknown): number | undefined => {
@@ -27,7 +67,7 @@ export const familyStatusTone = (isActive: boolean): BadgeTone => (isActive ? 's
 
 /** A new family form: nothing typed, the country and state of the parish chosen (the legacy showed the parish's), the mailing address the physical one, active. */
 export const emptyFamily = (setting?: FamilySetting): FamilyFormValues => ({
-  code: '', name: '', homePhone: '', email: '', missionParishId: '', baseCommunityId: '', headMemberId: '',
+  code: '', name: '', homePhone: '', email: '',
   addressLine1: '', addressLine2: '', city: '', countryId: idToText(setting?.parishCountryId), stateId: idToText(setting?.parishStateId), zipCode: '',
   isMailingSameAsPhysical: true, mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '',
   isActive: true,
@@ -39,9 +79,6 @@ export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   name: family.name,
   homePhone: formatUsPhone(family.homePhone),
   email: family.email,
-  missionParishId: idToText(family.missionParishId),
-  baseCommunityId: idToText(family.baseCommunityId),
-  headMemberId: idToText(family.headMemberId),
   addressLine1: family.addressLine1,
   addressLine2: family.addressLine2 ?? '',
   city: family.city,
@@ -63,8 +100,6 @@ const toFamilyBaseInput = (v: FamilyFormValues) => ({
   name: v.name.trim(),
   homePhone: v.homePhone.trim(),
   email: v.email.trim(),
-  missionParishId: toPositiveInt(v.missionParishId),
-  baseCommunityId: toPositiveInt(v.baseCommunityId),
   addressLine1: v.addressLine1.trim(),
   addressLine2: emptyToUndefined(v.addressLine2),
   city: v.city.trim(),
@@ -117,19 +152,18 @@ export const toFamilyInput = (v: FamilyFormValues, members: FamilyMemberFormValu
   members: members.map(toFamilyMemberInput),
 })
 
-/** The body of an update: the family fields plus the id and the head (the code never changes). */
-export const toFamilyUpdateInput = (id: number, v: FamilyFormValues): FamilyUpdateInput => ({ ...toFamilyBaseInput(v), id, headMemberId: toPositiveInt(v.headMemberId) })
+/** The body of an update: the family fields plus the id (the code never changes; the head is changed in the Change Head Of Family dialog). */
+export const toFamilyUpdateInput = (id: number, v: FamilyFormValues): FamilyUpdateInput => ({ ...toFamilyBaseInput(v), id })
 
 /** A new bulk edit form: no family chosen and every field kept. */
 export const emptyFamilyBulk = (): FamilyBulkFormValues => ({
-  familyIds: [], homePhone: '', missionParishId: '', isActive: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', copyPhysicalToMailing: false,
+  familyIds: [], homePhone: '', isActive: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '', copyPhysicalToMailing: false,
 })
 
 /** The body of a bulk update: the selected families and only the filled fields (an empty field keeps the stored value). */
 export const toFamilyBulkInput = (v: FamilyBulkFormValues): FamilyBulkUpdateInput => ({
   familyIds: v.familyIds,
   homePhone: emptyToUndefined(v.homePhone),
-  missionParishId: toPositiveInt(v.missionParishId),
   isActive: v.isActive === '' ? undefined : v.isActive === '1',
   mailingCity: emptyToUndefined(v.mailingCity),
   mailingStateId: toPositiveInt(v.mailingStateId),
@@ -138,21 +172,18 @@ export const toFamilyBulkInput = (v: FamilyBulkFormValues): FamilyBulkUpdateInpu
   copyPhysicalToMailing: v.copyPhysicalToMailing,
 })
 
-/** A new transfer dialog: nothing chosen. */
-export const emptyFamilyTransfer = (): FamilyTransferFormValues => ({ toParishId: '', toMissionParishId: '', pastorFeedback: '' })
+/** A new transfer request dialog: nothing chosen. */
+export const emptyFamilyTransfer = (): FamilyTransferFormValues => ({ toParishId: '', reason: '', proposedOn: '', remarks: '' })
 
-/** The body of a transfer: the family of the row and the dialog values (a blank mission parish is left out). */
+/** The body of a transfer request: the family of the row and the dialog values (blank optional fields are left out). */
 export const toFamilyTransferInput = (familyId: number, v: FamilyTransferFormValues): FamilyTransferInput => ({
   familyId,
   toParishId: toPositiveInt(v.toParishId) ?? 0,
-  toMissionParishId: toPositiveInt(v.toMissionParishId),
-  pastorFeedback: v.pastorFeedback.trim(),
+  reason: v.reason.trim(),
+  proposedOn: emptyToUndefined(v.proposedOn),
+  remarks: emptyToUndefined(v.remarks.trim()),
 })
 
-/** The Base Community choices: the active communities of the parish, plus the family's own when it has become inactive (it may keep it, decision P20). */
-export const baseCommunityOptions = (active: LookupOption[], family?: Family): { value: string; label: string }[] => {
-  const choices = active.map((item) => ({ value: idToText(item.id), label: item.name }))
-  const ownId = idToText(family?.baseCommunityId)
-  if (ownId === '' || choices.some((choice) => choice.value === ownId)) return choices
-  return [{ value: ownId, label: family?.baseCommunityName ?? ownId }, ...choices]
-}
+/** The label of a destination in the picker of the Request Transfer dialog. */
+export const transferDestinationLabel = (destination: TransferDestination): string =>
+  destination.city ? `${destination.name}, ${destination.city} (${destination.dioceseName})` : `${destination.name} (${destination.dioceseName})`

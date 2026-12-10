@@ -18,7 +18,7 @@ import {
 } from '../hooks/useStaff'
 import type { StaffFormValues } from '../types/Staff.types'
 import {
-  STAFF_GENDER_OPTIONS, STAFF_PATHS, emptyStaff, staffIdFromState, toFormValues, toInput, toMissionParishOptions, toParishOptions, toPrimaryRoleOptions, toSelectOptions, toStateOptions,
+  STAFF_GENDER_OPTIONS, STAFF_PATHS, emptyStaff, staffIdFromState, toFormValues, toInput, toParishOptions, toPrimaryRoleOptions, toSelectOptions, toStateOptions,
 } from '../utils/staffUtils'
 import { STAFF_FIELD_LIMITS, staffSchema } from '../validators/Staff.validator'
 import { StaffImageField } from './partials/StaffImageField'
@@ -83,7 +83,7 @@ export default function StaffFormPage() {
   //#endregion
 
   //#region Effects
-  // The primary role is one of the selected roles, a state belongs to one country and a mission parish to one parish: when the choice they depend on changes, they are cleared.
+  // The primary role is one of the selected roles, a state belongs to one country and the mission parish (kept by the Parish portal, no longer edited here) to one parish: when the choice they depend on changes, they are cleared.
   useClearStaleValue(primaryIsStale, primaryRoleId !== '', clearPrimary)
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
   useClearStaleValue(mailingStateIsStale, mailingStateId !== '', clearMailingState)
@@ -182,7 +182,6 @@ export default function StaffFormPage() {
             <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} />
             <FormSelect id="ddlBloodGroup" control={control} name="bloodGroupId" label="Blood Group" required placeholder="Select blood group" options={toSelectOptions(o?.bloodGroups ?? [])} />
             <FormSelect id="ddlParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} />
-            <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             <FormMultiSelect id="ddlRoles" control={control} name="roleIds" label="Roles" required placeholder="Select roles" options={toSelectOptions(o?.roles ?? [])} />
             <FormSelect id="ddlPrimaryRole" control={control} name="primaryRoleId" label="Primary Role" required placeholder="Select primary role" options={toPrimaryRoleOptions(o?.roles ?? [], roleIds)} />
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />

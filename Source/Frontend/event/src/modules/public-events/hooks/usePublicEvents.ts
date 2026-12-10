@@ -1,7 +1,7 @@
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
-import type { PageQuery } from '@app/api/unwrapEnvelope'
+import { keepPreviousData, useMutation, useQueries, useQuery } from '@tanstack/react-query'
+import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { publicEventService } from '../services/publicEventService'
-import type { CheckoutLine, LinePreview, PublicFileKind } from '../types/PublicEvent.types'
+import type { CheckoutLine, LinePreview, PledgeInput, PublicFileKind } from '../types/PublicEvent.types'
 
 /** Query keys of the public events module. */
 export const publicEventKeys = {
@@ -58,3 +58,6 @@ export const usePublicEventFile = (eventId: number, kind: PublicFileKind, id: nu
     staleTime: Infinity,
   })
 
+/** Records a pledge; answers with the `ApiResult` for the page's toast. */
+export const useDonate = () =>
+  useMutation({ mutationFn: (input: PledgeInput): Promise<ApiResult<number>> => publicEventService.donate(input) })

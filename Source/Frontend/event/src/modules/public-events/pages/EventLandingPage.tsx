@@ -8,10 +8,11 @@ import { useParticipantSession } from '@modules/participant-session'
 import { notify } from '@app/components/feedback'
 import { usePublicEvent, usePublicRegistrationForm, usePublicTickets, useResolvePublicLink } from '../hooks/usePublicEvents'
 import type { CheckoutLine } from '../types/PublicEvent.types'
-import { linkTokenFromQuery, rememberLandingToken, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
+import { linkTokenFromQuery, isEntryOfPageLoad, isFirstOpenOfLink, rememberLandingToken, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
 import { EventDetailsCard } from './partials/EventDetailsCard'
 import { EventHeroBand } from './partials/EventHeroBand'
 import { EventSectionTabs } from './partials/EventSectionTabs'
+import { PledgeCard } from './partials/PledgeCard'
 import { RegistrationQuestionsCard } from './partials/RegistrationQuestionsCard'
 import { TicketPicker } from './partials/TicketPicker'
 
@@ -27,6 +28,7 @@ export default function EventLandingPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const sessionToken = useParticipantSession((s) => s.token)
+  const signOutMember = useParticipantSession((s) => s.logout)
   //#endregion
 
   //#region States
@@ -45,9 +47,15 @@ export default function EventLandingPage() {
   const notOpen = (!event.data && event.error instanceof ApiError && event.error.status === 404) || (link.error instanceof ApiError && link.error.status === 404)
   /** The tickets show only once registration is open; until then the page is the event details alone. */
   const ticketsOpen = event.data?.registrationOpen === true
+  /** The pledge form shows for an event that raises funds, has its Donation module on and is not completed (the API checks the same). */
+  const pledgesOpen = event.data !== undefined && event.data.isFundRaising && event.data.donationEnabled && !event.data.isCompleted
   //#endregion
 
   //#region Effects
+  // Opening the event by its link starts a clean visit: the participant who registered here before is signed out, so a new person can register. Coming back from the checkout (Cancel) and opening the event from Find Events (View Details) are not a new visit.
+  useEffect(() => {
+    if (token !== undefined && isFirstOpenOfLink(token) && isEntryOfPageLoad()) signOutMember()
+  }, [token, signOutMember])
   useEffect(() => {
     if (eventId !== undefined && token !== undefined) rememberLandingToken(eventId, token)
   }, [eventId, token])
@@ -106,6 +114,7 @@ export default function EventLandingPage() {
         <Skeleton height="lg" />
       </Show>
       {ticketsOpen && tickets.data && eventId !== undefined ? <TicketPicker pageTitle={PAGE_TITLE} eventId={eventId} page={tickets.data} onCheckout={checkout} /> : null}
+      {pledgesOpen && !notOpen && eventId !== undefined && event.data ? <PledgeCard pageTitle={PAGE_TITLE} eventId={eventId} currencyCode={event.data.currencyCode} /> : null}
     </Stack>
   )
   //#endregion

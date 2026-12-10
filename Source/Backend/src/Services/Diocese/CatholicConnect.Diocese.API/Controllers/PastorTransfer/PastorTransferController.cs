@@ -17,14 +17,14 @@ namespace CatholicConnect.Diocese.API.Controllers.PastorTransfer
         /// Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves.
         /// </summary>
         /// <remarks>
-        /// Purpose: The transfer list (server-side paging, search, sort and parish filter).
+        /// Purpose: The transfer list (server-side paging, search, sort and the Type filter).
         /// Request Flow: Client API GET -> PastorTransferController.GetTransferPastors() -> IPastorTransferService.GetPastorListAsync() -> Database.
         /// Validation Details: PastorTransferQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IPastorTransferService.GetPastorListAsync().
         /// Response Details: Standard ResultArgs holding a PagedResult of PastorTransferSummaryResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="query">Paging, search, sort and the parish filter.</param>
+        /// <param name="query">Paging, search, sort and the Type filter.</param>
         /// <returns>The page and the total count.</returns>
         /// <response code="200">The page.</response>
         /// <response code="400">The query values are invalid.</response>
@@ -42,7 +42,7 @@ namespace CatholicConnect.Diocese.API.Controllers.PastorTransfer
         /// Returns the parishes a person may be transferred to.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Transfer To lists and the parish filter.
+        /// Purpose: Fill the Transfer To list of the Parish type.
         /// Request Flow: Client API GET -> PastorTransferController.GetTransferParishes() -> IPastorTransferService.GetParishListAsync() -> Database.
         /// Validation Details: None; FeatureAccessFilter checks the right on the feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
@@ -59,6 +59,29 @@ namespace CatholicConnect.Diocese.API.Controllers.PastorTransfer
         public async Task<IActionResult> GetTransferParishes()
         {
             return ApiResultArgs(await service.GetParishListAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the clusters a person may be posted to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Transfer To lists when the Type of a row is "Cluster Parish".
+        /// Request Flow: Client API GET -> PastorTransferController.GetTransferClusters() -> IPastorTransferService.GetClusterListAsync() -> Database.
+        /// Validation Details: None; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPastorTransferService.GetClusterListAsync().
+        /// Response Details: Standard ResultArgs holding the list of PastorTransferClusterResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The clusters of the diocese.</returns>
+        /// <response code="200">The clusters.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Diocese.GetTransferClusters)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.PastorTransfer.GetTransferClustersSummary, Description = DioceseSwaggerOperationDocs.PastorTransfer.GetTransferClustersDescription)]
+        public async Task<IActionResult> GetTransferClusters()
+        {
+            return ApiResultArgs(await service.GetClusterListAsync(), APIHttpType.HttpGet);
         }
 
         #endregion GET Methods

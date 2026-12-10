@@ -1,4 +1,4 @@
-/** The parish or one of its mission parishes with its schedule count (`MassChurchResult`). */
+/** The parish or one of its mission parishes with its schedule count (`MassChurchResult`); the Parish app shows only the parish's own row (`isMissionParish` false). */
 export interface MassChurch {
   id: number
   name: string

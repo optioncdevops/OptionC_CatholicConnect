@@ -9,10 +9,14 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
         private readonly FakePasswordResetRepository _repository = new();
         private readonly FakeBackgroundMailOutbox _mail = new();
 
-        private PasswordResetService Service(string resetUrl = "http://localhost:5185/reset-password", string environment = "Production")
+        private const string EventSite = "https://event.newoptionc.com";
+
+        private readonly FakeRequestOrigin _origin = new() { Origin = EventSite };
+
+        private PasswordResetService Service(string allowOrigin = EventSite, string environment = "Production")
         {
             var host = new HostingEnvironment { EnvironmentName = environment };
-            return new PasswordResetService(_repository, _mail, Options.Create(new SmtpMailConfig { DisplayName = "EventGive" }), Options.Create(new PasswordResetSetting { ResetUrl = resetUrl }), host, NullLogger<PasswordResetService>.Instance);
+            return new PasswordResetService(_repository, _mail, Options.Create(new SmtpMailConfig { DisplayName = "EventGive" }), Options.Create(new CorsSetting { AllowOrigin = allowOrigin }), _origin, host, NullLogger<PasswordResetService>.Instance);
         }
 
         [Fact]
@@ -61,32 +65,90 @@ namespace CatholicConnect.Event.Application.Tests.Services.PasswordReset
         }
 
         [Fact]
-        public async Task ForgotPasswordAsync_NoResetUrl_SendsNothingAndAnswersTheNeutralMessage()
+        public async Task ForgotPasswordAsync_TrustedOrigin_MailsALinkOnThatSiteWithTheResetPagePath()
         {
             _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
 
-            var result = await Service(resetUrl: string.Empty).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+            await Service().ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
 
+            string body = Assert.IsType<string>(_mail.Last?.Body);
+            Assert.Contains(EventSite + "/reset-password?token=", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("diocese", body, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// A trailing slash and the letter case of the Origin header or of the configured list do not matter; one of several listed origins is enough.
+        /// </summary>
+        /// <param name="origin">The Origin header of the request.</param>
+        /// <param name="allowOrigin">The configured Cors:AllowOrigin value.</param>
+        /// <returns>A task that completes when the test has run.</returns>
+        [Theory]
+        [InlineData("https://event.newoptionc.com/", "https://event.newoptionc.com")]
+        [InlineData("HTTPS://EVENT.NEWOPTIONC.COM", "https://event.newoptionc.com/")]
+        [InlineData("https://event.newoptionc.com", "https://other.example.org, https://event.newoptionc.com")]
+        public async Task ForgotPasswordAsync_TrustedOriginInAnyWriting_MailsTheLink(string origin, string allowOrigin)
+        {
+            _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
+            _origin.Origin = origin;
+
+            await Service(allowOrigin).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+
+            Assert.Equal(1, _mail.Mails);
+            Assert.Contains("/reset-password?token=", Assert.IsType<string>(_mail.Last?.Body), StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A missing origin, an origin that is not listed (another product's site, an attacker's site, a look-alike with user info), a wildcard list and an empty list build no link and send no mail,
+        /// and the answer is the same neutral message.
+        /// </summary>
+        /// <param name="origin">The Origin header of the request.</param>
+        /// <param name="allowOrigin">The configured Cors:AllowOrigin value.</param>
+        /// <returns>A task that completes when the test has run.</returns>
+        [Theory]
+        [InlineData("", "https://event.newoptionc.com")]
+        [InlineData("https://chms-diocese.newoptionc.com", "https://event.newoptionc.com")]
+        [InlineData("https://evil.example.org", "https://event.newoptionc.com")]
+        [InlineData("https://event.newoptionc.com@evil.example.org", "https://event.newoptionc.com")]
+        [InlineData("https://event.newoptionc.com.evil.example.org", "https://event.newoptionc.com")]
+        [InlineData("https://evil.example.org", "*")]
+        [InlineData("https://event.newoptionc.com", "")]
+        [InlineData("http://localhost:5185", "https://event.newoptionc.com")]
+        public async Task ForgotPasswordAsync_MissingOrUntrustedOrigin_SendsNothingAndAnswersTheNeutralMessage(string origin, string allowOrigin)
+        {
+            _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
+            _origin.Origin = origin;
+
+            var result = await Service(allowOrigin).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
             Assert.Equal(0, _mail.Mails);
         }
 
-        /// <summary>
-        /// A placeholder or relative reset address (not an absolute http or https address) builds no link and sends no mail.
-        /// </summary>
-        /// <param name="resetUrl">The configured reset address.</param>
-        /// <returns>A task that completes when the test has run.</returns>
         [Theory]
-        [InlineData("<set-at-deployment>")]
-        [InlineData("/reset-password")]
-        [InlineData("ftp://event.example.org/reset-password")]
-        public async Task ForgotPasswordAsync_UnusableResetUrl_SendsNothingAndAnswersTheNeutralMessage(string resetUrl)
+        [InlineData("http://localhost:5185")]
+        [InlineData("https://localhost:5185")]
+        [InlineData("http://127.0.0.1:5185")]
+        public async Task ForgotPasswordAsync_LoopbackOriginInDevelopmentWithNoList_MailsTheLink(string origin)
         {
             _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
+            _origin.Origin = origin;
 
-            var result = await Service(resetUrl: resetUrl).ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+            await Service(allowOrigin: string.Empty, environment: "Development").ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
 
-            Assert.Equal(EventMessages.ForgotPasswordNeutral, result.StatusMessage);
+            Assert.Contains(origin + "/reset-password?token=", Assert.IsType<string>(_mail.Last?.Body), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("https://evil.example.org")]
+        [InlineData("http://localhost@evil.example.org")]
+        public async Task ForgotPasswordAsync_NonLoopbackOriginInDevelopment_SendsNothing(string origin)
+        {
+            _repository.User = new PasswordResetUserResult { UserId = 7, FirstName = "First", Email = "user@example.org" };
+            _origin.Origin = origin;
+
+            await Service(allowOrigin: string.Empty, environment: "Development").ForgotPasswordAsync(new ForgotPasswordDTO { Email = "user@example.org" });
+
             Assert.Equal(0, _mail.Mails);
         }
 

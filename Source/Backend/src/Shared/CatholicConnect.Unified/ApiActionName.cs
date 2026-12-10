@@ -983,20 +983,23 @@ namespace CatholicConnect.Unified
             /// <summary>Removes the logo image of a parish of the diocese (ParishController).</summary>
             public const string DeleteParishLogo = nameof(DeleteParishLogo);
 
-            /// <summary>Returns a page of mission parishes (MissionParishController).</summary>
-            public const string GetMissionParishes = nameof(GetMissionParishes);
+            /// <summary>Returns a page of clusters (ClusterController).</summary>
+            public const string GetClusters = nameof(GetClusters);
 
-            /// <summary>Returns one mission parish (MissionParishController).</summary>
-            public const string GetMissionParish = nameof(GetMissionParish);
+            /// <summary>Returns one cluster (ClusterController).</summary>
+            public const string GetCluster = nameof(GetCluster);
 
-            /// <summary>Returns the lists of the mission parish form (MissionParishController).</summary>
-            public const string GetMissionParishOptions = nameof(GetMissionParishOptions);
+            /// <summary>Returns the lists of the cluster form (ClusterController).</summary>
+            public const string GetClusterOptions = nameof(GetClusterOptions);
 
-            /// <summary>Adds a mission parish (MissionParishController).</summary>
-            public const string SaveMissionParish = nameof(SaveMissionParish);
+            /// <summary>Adds a cluster (ClusterController).</summary>
+            public const string SaveCluster = nameof(SaveCluster);
 
-            /// <summary>Updates a mission parish (MissionParishController).</summary>
-            public const string UpdateMissionParish = nameof(UpdateMissionParish);
+            /// <summary>Updates a cluster (ClusterController).</summary>
+            public const string UpdateCluster = nameof(UpdateCluster);
+
+            /// <summary>Deletes a cluster (ClusterController).</summary>
+            public const string DeleteCluster = nameof(DeleteCluster);
 
             /// <summary>Returns the General Settings and the banners of the diocese (DioceseSettingController).</summary>
             public const string GetSetting = nameof(GetSetting);
@@ -1058,9 +1061,6 @@ namespace CatholicConnect.Unified
             /// <summary>Saves an Import Staff workbook (StaffImportController).</summary>
             public const string CommitStaffImport = nameof(CommitStaffImport);
 
-            /// <summary>Deletes a mission parish (MissionParishController).</summary>
-            public const string DeleteMissionParish = nameof(DeleteMissionParish);
-
             /// <summary>Returns a page of institutes (InstituteController).</summary>
             public const string GetInstitutes = nameof(GetInstitutes);
 
@@ -1117,6 +1117,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parishes a person may be transferred to (PastorTransferController).</summary>
             public const string GetTransferParishes = nameof(GetTransferParishes);
+
+            /// <summary>Returns the clusters a person may be posted to (PastorTransferController).</summary>
+            public const string GetTransferClusters = nameof(GetTransferClusters);
 
             /// <summary>Transfers people between parishes (PastorTransferController).</summary>
             public const string TransferPastors = nameof(TransferPastors);
@@ -1420,9 +1423,6 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the parishes of the directory (ReportController).</summary>
             public const string GetDirectoryParishes = nameof(GetDirectoryParishes);
-
-            /// <summary>Returns the mission parishes of the directory (ReportController).</summary>
-            public const string GetDirectoryMissionParishes = nameof(GetDirectoryMissionParishes);
 
             /// <summary>Returns the active associations of the directory (ReportController).</summary>
             public const string GetDirectoryAssociations = nameof(GetDirectoryAssociations);
@@ -1904,6 +1904,12 @@ namespace CatholicConnect.Unified
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
 
+            /// <summary>Issues a new token for another parish of the signed-in user's cluster (AuthenticationController).</summary>
+            public const string SwitchParish = nameof(SwitchParish);
+
+            /// <summary>Returns the cumulative dashboard of the parishes of the cluster (ClusterDashboardController).</summary>
+            public const string GetClusterDashboard = nameof(GetClusterDashboard);
+
             /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
             public const string GetSession = nameof(GetSession);
 
@@ -2030,6 +2036,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the current pastors of the parish (ParishProfileController).</summary>
             public const string GetPastors = nameof(GetPastors);
 
+            /// <summary>Returns the cluster of the parish (ParishProfileController).</summary>
+            public const string GetParishCluster = nameof(GetParishCluster);
+
             /// <summary>Returns one page of the pastor history of the parish (ParishProfileController).</summary>
             public const string GetPastorHistory = nameof(GetPastorHistory);
 
@@ -2075,14 +2084,185 @@ namespace CatholicConnect.Unified
             /// <summary>Changes the filled fields of several families (FamilyController).</summary>
             public const string BulkUpdateFamilies = nameof(BulkUpdateFamilies);
 
-            /// <summary>Returns the parishes of the diocese a family can move to (FamilyTransferController).</summary>
-            public const string GetTransferOptions = nameof(GetTransferOptions);
+            /// <summary>Returns the members of a family who may become its head (FamilyHeadController).</summary>
+            public const string GetFamilyHeadCandidates = nameof(GetFamilyHeadCandidates);
 
-            /// <summary>Returns the transfers of a family (FamilyTransferController).</summary>
-            public const string GetFamilyHistory = nameof(GetFamilyHistory);
+            /// <summary>Returns the head changes of a family (FamilyHeadController).</summary>
+            public const string GetFamilyHeadHistory = nameof(GetFamilyHeadHistory);
 
-            /// <summary>Moves a family to another parish of the diocese (FamilyTransferController).</summary>
-            public const string TransferFamily = nameof(TransferFamily);
+            /// <summary>Returns the families whose head is not valid (FamilyHeadController).</summary>
+            public const string GetFamilyHeadIssues = nameof(GetFamilyHeadIssues);
+
+            /// <summary>Makes an eligible member the head of a family (FamilyHeadController).</summary>
+            public const string ChangeFamilyHead = nameof(ChangeFamilyHead);
+
+            /// <summary>Returns one page of the households of the parish (HouseholdController).</summary>
+            public const string GetHouseholds = nameof(GetHouseholds);
+
+            /// <summary>Returns a household with its families, members and history (HouseholdController).</summary>
+            public const string GetHousehold = nameof(GetHousehold);
+
+            /// <summary>Returns the lists of the household form (HouseholdController).</summary>
+            public const string GetHouseholdOptions = nameof(GetHouseholdOptions);
+
+            /// <summary>Returns one page of the families that may join a household (HouseholdController).</summary>
+            public const string GetHouseholdFamilyChoices = nameof(GetHouseholdFamilyChoices);
+
+            /// <summary>Returns the members who may become Head of Household (HouseholdController).</summary>
+            public const string GetHouseholdHeadCandidates = nameof(GetHouseholdHeadCandidates);
+
+            /// <summary>Adds a household with its families and head (HouseholdController).</summary>
+            public const string SaveHousehold = nameof(SaveHousehold);
+
+            /// <summary>Changes the name and the address of a household (HouseholdController).</summary>
+            public const string UpdateHousehold = nameof(UpdateHousehold);
+
+            /// <summary>Deletes a household without families (HouseholdController).</summary>
+            public const string DeleteHousehold = nameof(DeleteHousehold);
+            /// <summary>Returns the register entries the signed-in member may ask a certificate for (CertificateRequestController).</summary>
+            public const string GetCertificateEntries = nameof(GetCertificateEntries);
+
+            /// <summary>Returns one page of the certificates of the signed-in user's requests (CertificateRequestController).</summary>
+            public const string GetMyCertificateRequests = nameof(GetMyCertificateRequests);
+
+            /// <summary>Returns the history of a certificate of the signed-in user's request (CertificateRequestController).</summary>
+            public const string GetMyCertificateRequestHistory = nameof(GetMyCertificateRequestHistory);
+
+            /// <summary>Adds a certificate request of the signed-in member (CertificateRequestController).</summary>
+            public const string SaveCertificateRequest = nameof(SaveCertificateRequest);
+
+            /// <summary>Issues a single-use view ticket for an approved certificate of the signed-in user's request (CertificateRequestController).</summary>
+            public const string IssueCertificateTicket = nameof(IssueCertificateTicket);
+
+            /// <summary>Cancels a pending certificate of the signed-in user's request (CertificateRequestController).</summary>
+            public const string CancelCertificateRequestItem = nameof(CancelCertificateRequestItem);
+
+            /// <summary>Returns one page of the certificates the parish issues (CertificateApprovalController).</summary>
+            public const string GetCertificateApprovals = nameof(GetCertificateApprovals);
+
+            /// <summary>Returns the history of a certificate the parish issues (CertificateApprovalController).</summary>
+            public const string GetCertificateApprovalHistory = nameof(GetCertificateApprovalHistory);
+
+            /// <summary>Approves a pending certificate the parish issues (CertificateApprovalController).</summary>
+            public const string ApproveCertificateRequestItem = nameof(ApproveCertificateRequestItem);
+
+            /// <summary>Rejects a pending certificate the parish issues (CertificateApprovalController).</summary>
+            public const string RejectCertificateRequestItem = nameof(RejectCertificateRequestItem);
+
+            /// <summary>Returns a pending certificate for correction (CertificateApprovalController, script 859).</summary>
+            public const string ReturnCertificateRequestItem = nameof(ReturnCertificateRequestItem);
+
+            /// <summary>Resubmits a certificate returned for correction (CertificateRequestController, script 859).</summary>
+            public const string ResubmitCertificateRequestItem = nameof(ResubmitCertificateRequestItem);
+
+            /// <summary>Reissues a viewed certificate the parish issues (CertificateApprovalController).</summary>
+            public const string ReissueCertificateRequestItem = nameof(ReissueCertificateRequestItem);
+            /// <summary>Returns the transfer requests of the signed-in member's family (MyFamilyTransferController).</summary>
+            public const string GetMyFamilyTransfers = nameof(GetMyFamilyTransfers);
+
+            /// <summary>Returns a transfer request of the signed-in member's family (MyFamilyTransferController).</summary>
+            public const string GetMyFamilyTransfer = nameof(GetMyFamilyTransfer);
+
+            /// <summary>Returns one page of the parishes the family may move to (MyFamilyTransferController).</summary>
+            public const string GetMyFamilyTransferDestinations = nameof(GetMyFamilyTransferDestinations);
+
+            /// <summary>Adds a transfer request of the Head of Family for the own family (MyFamilyTransferController).</summary>
+            public const string SaveMyFamilyTransfer = nameof(SaveMyFamilyTransfer);
+
+            /// <summary>Corrects and resubmits a returned request of the member (MyFamilyTransferController).</summary>
+            public const string UpdateMyFamilyTransfer = nameof(UpdateMyFamilyTransfer);
+
+            /// <summary>Cancels a request of the member that is pending at the source or returned (MyFamilyTransferController).</summary>
+            public const string CancelMyFamilyTransfer = nameof(CancelMyFamilyTransfer);
+
+            /// <summary>Returns one page of the requests the parish sends or receives (FamilyTransferController).</summary>
+            public const string GetFamilyTransfers = nameof(GetFamilyTransfers);
+
+            /// <summary>Returns a transfer request with the members it moves and its history (FamilyTransferController).</summary>
+            public const string GetFamilyTransfer = nameof(GetFamilyTransfer);
+
+            /// <summary>Returns one page of the parishes a family may move to (FamilyTransferController).</summary>
+            public const string GetFamilyTransferDestinations = nameof(GetFamilyTransferDestinations);
+
+            /// <summary>Adds a transfer request for a family of the parish (FamilyTransferController).</summary>
+            public const string SaveFamilyTransfer = nameof(SaveFamilyTransfer);
+
+            /// <summary>Corrects and resubmits a returned request of the parish (FamilyTransferController).</summary>
+            public const string UpdateFamilyTransfer = nameof(UpdateFamilyTransfer);
+
+            /// <summary>Cancels a request of the parish that is pending at the source or returned (FamilyTransferController).</summary>
+            public const string CancelFamilyTransfer = nameof(CancelFamilyTransfer);
+
+            /// <summary>Approves a request for the source parish (FamilyTransferController).</summary>
+            public const string ApproveFamilyTransfer = nameof(ApproveFamilyTransfer);
+
+            /// <summary>Returns a request for correction (FamilyTransferController).</summary>
+            public const string ReturnFamilyTransfer = nameof(ReturnFamilyTransfer);
+
+            /// <summary>Rejects a request (FamilyTransferController).</summary>
+            public const string RejectFamilyTransfer = nameof(RejectFamilyTransfer);
+
+            /// <summary>Accepts a request for the destination parish: the family moves (FamilyTransferController).</summary>
+            public const string AcceptFamilyTransfer = nameof(AcceptFamilyTransfer);
+
+            /// <summary>Returns the Transfer History of a family of the parish (FamilyTransferHistoryController).</summary>
+            public const string GetFamilyTransferHistory = nameof(GetFamilyTransferHistory);
+            /// <summary>Returns one page of the family formation requests awaiting the parish or involving it (FamilyFormationController).</summary>
+            public const string GetFamilyFormations = nameof(GetFamilyFormations);
+
+            /// <summary>Returns a family formation request with its members and history (FamilyFormationController).</summary>
+            public const string GetFamilyFormation = nameof(GetFamilyFormation);
+
+            /// <summary>Returns one page of the members of the parish who may form a family (FamilyFormationController).</summary>
+            public const string GetFamilyFormationCandidates = nameof(GetFamilyFormationCandidates);
+
+            /// <summary>Finds a member of another parish by Member Reference and date of birth (FamilyFormationController).</summary>
+            public const string FindFamilyFormationPartner = nameof(FindFamilyFormationPartner);
+
+            /// <summary>Returns one page of the parishes of the partner picker (FamilyFormationController).</summary>
+            public const string GetFamilyFormationParishes = nameof(GetFamilyFormationParishes);
+
+            /// <summary>Returns one page of the active households of the parish (FamilyFormationController).</summary>
+            public const string GetFamilyFormationHouseholds = nameof(GetFamilyFormationHouseholds);
+
+            /// <summary>Returns the lists of the family formation request form (FamilyFormationController).</summary>
+            public const string GetFamilyFormationOptions = nameof(GetFamilyFormationOptions);
+
+            /// <summary>Adds a family formation request (FamilyFormationController).</summary>
+            public const string SaveFamilyFormation = nameof(SaveFamilyFormation);
+
+            /// <summary>Cancels a pending family formation request (FamilyFormationController).</summary>
+            public const string CancelFamilyFormation = nameof(CancelFamilyFormation);
+
+            /// <summary>Approves a family formation request; the destination's approval completes it (FamilyFormationController).</summary>
+            public const string ApproveFamilyFormation = nameof(ApproveFamilyFormation);
+
+            /// <summary>Rejects a family formation request (FamilyFormationController).</summary>
+            public const string RejectFamilyFormation = nameof(RejectFamilyFormation);
+
+            /// <summary>Returns the family formations of a family of the parish (FamilyFormationHistoryController).</summary>
+            public const string GetFamilyFormationHistory = nameof(GetFamilyFormationHistory);
+
+            /// <summary>Adds a family to a household (HouseholdController).</summary>
+            public const string AssociateHouseholdFamily = nameof(AssociateHouseholdFamily);
+
+            /// <summary>Removes a family from a household (HouseholdController).</summary>
+            public const string RemoveHouseholdFamily = nameof(RemoveHouseholdFamily);
+
+            /// <summary>Changes the Head of Household (HouseholdController).</summary>
+            public const string ChangeHouseholdHead = nameof(ChangeHouseholdHead);
+
+            /// <summary>Activates or deactivates a household (HouseholdController).</summary>
+            public const string SetHouseholdStatus = nameof(SetHouseholdStatus);
+
+            /// <summary>Returns the signed-in member's own family (FamilyProfileController).</summary>
+            public const string GetMyFamilyProfile = nameof(GetMyFamilyProfile);
+
+            /// <summary>Returns the members whose sacramental records the signed-in member may see (SacramentalRecordController).</summary>
+            public const string GetMySacramentalRecordMembers = nameof(GetMySacramentalRecordMembers);
+
+            /// <summary>Returns the sacramental records the signed-in member may see (SacramentalRecordController).</summary>
+            public const string GetMySacramentalRecords = nameof(GetMySacramentalRecords);
 
             /// <summary>Returns one page of the members of the parish (MemberController).</summary>
             public const string GetMembers = nameof(GetMembers);
@@ -2624,30 +2804,6 @@ namespace CatholicConnect.Unified
             /// <summary>Removes a member of a ministry.</summary>
             public const string DeleteMinistryMember = nameof(DeleteMinistryMember);
 
-            /// <summary>Lists the base communities of the parish (paged).</summary>
-            public const string GetBaseCommunities = nameof(GetBaseCommunities);
-
-            /// <summary>Reads one base community.</summary>
-            public const string GetBaseCommunity = nameof(GetBaseCommunity);
-
-            /// <summary>Lists the families of a base community.</summary>
-            public const string GetBaseCommunityFamilies = nameof(GetBaseCommunityFamilies);
-
-            /// <summary>Lists the members of a base community (paged).</summary>
-            public const string GetBaseCommunityMembers = nameof(GetBaseCommunityMembers);
-
-            /// <summary>Lists the heads of the families of a base community (the president choices).</summary>
-            public const string GetBaseCommunityPresidents = nameof(GetBaseCommunityPresidents);
-
-            /// <summary>Adds a base community.</summary>
-            public const string SaveBaseCommunity = nameof(SaveBaseCommunity);
-
-            /// <summary>Updates a base community.</summary>
-            public const string UpdateBaseCommunity = nameof(UpdateBaseCommunity);
-
-            /// <summary>Deletes a base community.</summary>
-            public const string DeleteBaseCommunity = nameof(DeleteBaseCommunity);
-
             /// <summary>Lists the programs of the parish (paged).</summary>
             public const string GetPrograms = nameof(GetPrograms);
 
@@ -3046,6 +3202,21 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a Virtual Store category that holds no item (StoreCategoryController).</summary>
             public const string DeleteStoreCategory = nameof(DeleteStoreCategory);
+
+            /// <summary>Reads one page of the Virtual Store units of the parish (StoreUnitController).</summary>
+            public const string GetStoreUnits = nameof(GetStoreUnits);
+
+            /// <summary>Reads one Virtual Store unit with the number of its items (StoreUnitController).</summary>
+            public const string GetStoreUnit = nameof(GetStoreUnit);
+
+            /// <summary>Adds a Virtual Store unit (StoreUnitController).</summary>
+            public const string SaveStoreUnit = nameof(SaveStoreUnit);
+
+            /// <summary>Updates a Virtual Store unit (StoreUnitController).</summary>
+            public const string UpdateStoreUnit = nameof(UpdateStoreUnit);
+
+            /// <summary>Deletes a Virtual Store unit that no item uses (StoreUnitController).</summary>
+            public const string DeleteStoreUnit = nameof(DeleteStoreUnit);
 
             /// <summary>Reads one page of the Virtual Store items for the staff (StoreItemController).</summary>
             public const string GetStoreItems = nameof(GetStoreItems);
@@ -4105,11 +4276,8 @@ namespace CatholicConnect.Unified
             /// <summary>Replaces the names and answers of the attendees of a booking (ParticipantBookingController).</summary>
             public const string UpdateAttendees = nameof(UpdateAttendees);
 
-            /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
-            public const string StartPayment = nameof(StartPayment);
-
-            /// <summary>Takes the result the payment provider sent back (ParticipantBookingController).</summary>
-            public const string CompletePayment = nameof(CompletePayment);
+            /// <summary>Pays a booking that waits for payment with a card (ParticipantBookingController).</summary>
+            public const string PayBooking = nameof(PayBooking);
 
             /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
             public const string GetNotifications = nameof(GetNotifications);
@@ -4122,6 +4290,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one page of the orders (bookings) of an event (OrderController).</summary>
             public const string GetOrders = nameof(GetOrders);
+
+            /// <summary>Cancels a booking of an event from the Orders page (OrderController).</summary>
+            public const string CancelOrder = nameof(CancelOrder);
 
             /// <summary>Returns one page of the attendees of an event (AttendeeController).</summary>
             public const string GetAttendees = nameof(GetAttendees);

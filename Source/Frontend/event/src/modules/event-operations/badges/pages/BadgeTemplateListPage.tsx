@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, EventMoreMenu } from '@modules/event-context'
+import { EventBand, EventMoreMenu, useOpenLastEvent } from '@modules/event-context'
 import { useBadgeTemplates, useDeleteBadgeTemplate } from '../hooks/useBadges'
 import type { BadgeFormState, BadgeTemplate } from '../types/Badge.types'
 import { badgeListPath, eventIdFromQuery } from '../utils/badgeUtils'
@@ -33,6 +33,7 @@ export default function BadgeTemplateListPage() {
 
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const [toDelete, setToDelete] = useState<BadgeTemplate | null>(null)
   const { data, isLoading, isFetching, error } = useBadgeTemplates(eventId ?? 0)
   //#endregion

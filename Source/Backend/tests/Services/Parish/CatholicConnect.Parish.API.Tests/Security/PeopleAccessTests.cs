@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
     /// End-to-end tests of the server-side rights of the phase 3 controllers: the real FeatureAccessFilter and AuthenticationService run against the
-    /// attributes of the real FamilyController, FamilyTransferController, MemberController and MemberNoteController actions. A role without the right gets
+    /// attributes of the real FamilyController, MemberController and MemberNoteController actions. A role without the right gets
     /// 403, Read Only can read but not write, Read/Write can do everything, and a request without a user gets 401 (the legacy controllers were anonymous and
     /// took the parish id from the browser). The archived list and the restore carry the Archive Users feature on the action, which wins over the class.
     /// </summary>
@@ -13,8 +13,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(FamilyController), nameof(FamilyController.GetFamilies)),
             (typeof(FamilyController), nameof(FamilyController.GetFamily)),
             (typeof(FamilyController), nameof(FamilyController.GetFamilyOptions)),
-            (typeof(FamilyTransferController), nameof(FamilyTransferController.GetTransferOptions)),
-            (typeof(FamilyTransferController), nameof(FamilyTransferController.GetFamilyHistory)),
             (typeof(MemberController), nameof(MemberController.GetMembers)),
             (typeof(MemberController), nameof(MemberController.GetMember)),
             (typeof(MemberController), nameof(MemberController.GetMemberOptions)),
@@ -30,7 +28,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(FamilyController), nameof(FamilyController.UpdateFamily)),
             (typeof(FamilyController), nameof(FamilyController.BulkUpdateFamilies)),
             (typeof(FamilyController), nameof(FamilyController.DeleteFamily)),
-            (typeof(FamilyTransferController), nameof(FamilyTransferController.TransferFamily)),
             (typeof(MemberController), nameof(MemberController.SaveMember)),
             (typeof(MemberController), nameof(MemberController.UpdateMember)),
             (typeof(MemberController), nameof(MemberController.ArchiveMember)),
@@ -139,7 +136,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         [Theory]
         [InlineData(nameof(FamilyController))]
-        [InlineData(nameof(FamilyTransferController))]
         [InlineData(nameof(MemberController))]
         [InlineData(nameof(MemberNoteController))]
         public void Controller_EveryPublicActionIsCoveredAndNoneIsAnonymous(string controllerName)

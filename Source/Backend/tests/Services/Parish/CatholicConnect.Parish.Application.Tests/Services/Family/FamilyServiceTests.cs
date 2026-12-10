@@ -106,7 +106,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [InlineData(FamilySaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired)]
         [InlineData(FamilySaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry)]
         [InlineData(FamilySaveStatus.MissionParishInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid)]
-        [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.BaseCommunityInvalid)]
         [InlineData(FamilySaveStatus.CodeRequired, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyCodeRequired)]
         [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         public async Task AddFamilyAsync_Refused_ReturnsTheStatusAndMessage(FamilySaveStatus status, int code, string message)
@@ -144,7 +143,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(FamilySaveStatus.EmailExists, ErrorCodes.Conflict, ParishMessages.FamilyEmailExists)]
         [InlineData(FamilySaveStatus.MissionParishInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid)]
-        [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.BaseCommunityInvalid)]
         [InlineData(FamilySaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry)]
         [InlineData(FamilySaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired)]
         [InlineData(FamilySaveStatus.HeadInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.HeadInvalid)]
@@ -177,7 +175,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [Theory]
         [InlineData(FamilySaveStatus.MissionParishInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid)]
         [InlineData(FamilySaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry)]
-        [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task BulkUpdateAsync_Refused_ReturnsTheStatusAndMessage(FamilySaveStatus status, int code, string message)
         {
             _repository.Outcome = Outcome(status);
@@ -192,7 +189,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [InlineData(FamilySaveStatus.Done, ErrorCodes.Success, "Deleted successfully.")]
         [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, "No record found.")]
         [InlineData(FamilySaveStatus.HasMembers, ErrorCodes.Conflict, ParishMessages.FamilyHasMembers)]
-        [InlineData(FamilySaveStatus.BaseCommunityInvalid, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteFamilyAsync_Outcome_ReturnsTheStatusAndMessage(FamilySaveStatus status, int code, string message)
         {
             _repository.Outcome = Outcome(status);

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { BudgetsPanel } from '@modules/event-operations/budgets'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { InKindPanel } from '@modules/event-operations/in-kind-gifts'
 import { eventIdFromQuery } from '../utils/donationUtils'
 import { DonationEventPicker } from './partials/DonationEventPicker'
@@ -20,6 +20,7 @@ export default function MoneyPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('money', eventId)
   //#endregion
 

@@ -31,6 +31,35 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Order
         }
 
         [Fact]
+        public void CancelOrder_IsAPut()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(OrderController), nameof(OrderController.CancelOrder)));
+        }
+
+        [Fact]
+        public async Task CancelOrder_ServiceSucceeds_ReturnsOkAndPassesTheBooking()
+        {
+            var result = await Controller().CancelOrder(7);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IBookingService.CancelOrderAsync)], _service.Calls);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.UnAuthorized, StatusCodes.Status401Unauthorized)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task CancelOrder_ServiceRefuses_MapsTheStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().CancelOrder(7);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
         public void Query_CarriesNoParish()
         {
             string[] names = [.. typeof(EventContentQueryDTO).GetProperties().Select(property => property.Name)];

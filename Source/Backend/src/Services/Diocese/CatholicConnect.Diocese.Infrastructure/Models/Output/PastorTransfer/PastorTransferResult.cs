@@ -35,6 +35,34 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.PastorTransfer
 
         /// <summary>Gets or sets the time in post as text (for example "2 Years 3 Months 4 Days"), computed by the service from DateFrom; empty when the person has no posting.</summary>
         public string YearsInPost { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the cluster the person serves (the cluster of his open posting, script 851), or null when he was posted to a parish.</summary>
+        public int? ClusterId { get; set; }
+
+        /// <summary>Gets or sets the name of the cluster the person serves, or null when he was posted to a parish.</summary>
+        public string? ClusterName { get; set; }
+    }
+
+    /// <summary>
+    /// A cluster a person may be posted to (Diocese.usp_PastorTransfer_Manage ActionId 4): the Transfer To list when the Type is "Cluster Parish". The person goes to the main
+    /// parish of the cluster.
+    /// </summary>
+    public class PastorTransferClusterResult
+    {
+        /// <summary>Gets or sets the cluster identifier.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the cluster name.</summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the identifier of the main parish of the cluster (where a person posted to the cluster serves).</summary>
+        public int MainParishId { get; set; }
+
+        /// <summary>Gets or sets the name of the main parish.</summary>
+        public string MainParishName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the city of the main parish.</summary>
+        public string? MainParishCity { get; set; }
     }
 
     /// <summary>
@@ -69,6 +97,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.PastorTransfer
     /// </summary>
     public enum PastorTransferStatus
     {
+        /// <summary>The target cluster is not a live cluster of the diocese (script 851).</summary>
+        ClusterInvalid = -9,
+
         /// <summary>A parallel change collided with the transfer: nothing was saved, the call may be repeated.</summary>
         Collided = -8,
 

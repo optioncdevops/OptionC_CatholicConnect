@@ -76,37 +76,25 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         Task<ResultArgs> SaveBookingAsync(int eventId, BookingDTO input);
 
         /// <summary>
-        /// Starts the payment of a booking of the participant that waits for payment.
+        /// Charges the card the participant typed for a booking that waits for payment and confirms the booking when the provider approves.
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
-        /// Request Flow: ParticipantBookingController.StartPayment() -> IBookingService.StartPaymentAsync() -> IBookingRepository.GetMyBookingAsync(), IPaymentGateway.
-        /// Validation Details: The request must carry a participant.
-        /// Business Logic: Without a provider (MattMoney:BaseUrl) the answer is Conflict "Online Payment Is Not Available Yet." and nothing is written; otherwise the
-        /// procedure writes a Started payment of the stored total (a booking that does not wait for payment answers Conflict) and the provider's payment page address is returned.
-        /// The booking is not confirmed here (legacy defect C2).
-        /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync().
-        /// Response Details: Success with the payment page address; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// Request Flow: ParticipantBookingController.PayBooking() -> IBookingService.PayBookingAsync() -> IBookingRepository.StartPaymentAsync(), IPaymentGateway.ChargeCardAsync(),
+        /// IBookingRepository.CompletePaymentAsync(), GetMyBookingAsync().
+        /// Validation Details: CardPaymentDTOValidator ran before the action; the request must carry a participant.
+        /// Business Logic: Without a provider the answer is Conflict "Online payment is not available yet." and nothing is written. The procedure starts a payment of the stored
+        /// total (a booking that does not wait for payment answers Conflict), the gateway charges the card, and the server completes the payment from the provider's answer: an
+        /// approval confirms the booking, a refusal closes the payment as failed and the booking stays pending. Nothing the browser reports decides the outcome (legacy defects
+        /// C1 and C2) and the card is never stored, logged or echoed.
+        /// Repository Interaction: Calls IBookingRepository.StartPaymentAsync(), CompletePaymentAsync() and GetMyBookingAsync().
+        /// Response Details: Success with the refreshed BookingDetailResult and "Payment received. Your booking is confirmed."; UnAuthorized; NotFound; Conflict (not payable,
+        /// card declined, organisation without card payments); ServiceUnavailable (provider down); InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
+        /// <param name="input">The card.</param>
         /// <returns>ResultArgs with the outcome.</returns>
-        Task<ResultArgs> StartPaymentAsync(int id);
-
-        /// <summary>
-        /// Takes the result the payment provider sent back and confirms the booking when it was paid.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The payment return page of the portal.
-        /// Request Flow: ParticipantBookingController.CompletePayment() -> IBookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync().
-        /// Validation Details: PaymentReturnDTOValidator ran before the action; the request must carry a participant.
-        /// Business Logic: Only the participant's own started payment with result 0 and the stored amount confirms the booking; a repeated return changes nothing.
-        /// Repository Interaction: Calls IBookingRepository.CompletePaymentAsync().
-        /// Response Details: Success with the booking identifier and "Payment received. Your booking is confirmed."; UnAuthorized; NotFound; Conflict with the booking
-        /// identifier for a failed or closed payment; InternalServerError (logged).
-        /// </remarks>
-        /// <param name="input">What the provider sent back.</param>
-        /// <returns>ResultArgs with the outcome.</returns>
-        Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input);
+        Task<ResultArgs> PayBookingAsync(int id, CardPaymentDTO input);
 
         #endregion POST Methods
 
@@ -127,6 +115,21 @@ namespace CatholicConnect.Event.Application.Contracts.Booking
         /// <param name="input">Every attendee of the booking.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateAttendeesAsync(int id, BookingAttendeesDTO input);
+
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: OrderController.CancelOrder() -> IBookingService.CancelOrderAsync() -> IBookingRepository.CancelOrderAsync().
+        /// Validation Details: FeatureAccessFilter checked the right; the request must carry a user.
+        /// Business Logic: 1 Success "Booking cancelled successfully."; 0 NotFound; -6 Conflict (event completed); -21 Conflict (already cancelled).
+        /// Repository Interaction: Calls IBookingRepository.CancelOrderAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> CancelOrderAsync(int id);
 
         #endregion PUT Methods
     }

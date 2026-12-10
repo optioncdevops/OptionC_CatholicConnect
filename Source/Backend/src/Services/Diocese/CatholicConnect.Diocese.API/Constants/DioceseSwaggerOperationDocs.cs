@@ -455,48 +455,48 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of MissionParishController.
+        /// Swagger text of ClusterController.
         /// </summary>
-        public static class MissionParish
+        public static class Cluster
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The mission parishes of the signed-in user's diocese.";
+            public const string ControllerDescription = "The clusters of the signed-in user's diocese: groups of parishes around a main parish.";
 
-            /// <summary>Summary of GetMissionParishes.</summary>
-            public const string GetMissionParishesSummary = "List mission parishes";
+            /// <summary>Summary of GetClusters.</summary>
+            public const string GetClustersSummary = "List clusters";
 
-            /// <summary>Description of GetMissionParishes.</summary>
-            public const string GetMissionParishesDescription = "Returns one page of the diocese's mission parishes, searched, sorted and optionally filtered by parish on the server, with the total count.";
+            /// <summary>Description of GetClusters.</summary>
+            public const string GetClustersDescription = "Returns one page of the diocese's clusters with their main parish, parishes and parish priest, searched, sorted and optionally filtered by parish on the server, with the total count.";
 
-            /// <summary>Summary of GetMissionParish.</summary>
-            public const string GetMissionParishSummary = "Get mission parish";
+            /// <summary>Summary of GetCluster.</summary>
+            public const string GetClusterSummary = "Get cluster";
 
-            /// <summary>Description of GetMissionParish.</summary>
-            public const string GetMissionParishDescription = "Returns one mission parish of the diocese.";
+            /// <summary>Description of GetCluster.</summary>
+            public const string GetClusterDescription = "Returns one cluster of the diocese with its parishes and the clergy serving it.";
 
-            /// <summary>Summary of GetMissionParishOptions.</summary>
-            public const string GetMissionParishOptionsSummary = "Get mission parish form lists";
+            /// <summary>Summary of GetClusterOptions.</summary>
+            public const string GetClusterOptionsSummary = "Get cluster form lists";
 
-            /// <summary>Description of GetMissionParishOptions.</summary>
-            public const string GetMissionParishOptionsDescription = "Returns the parishes, the countries, the states and whether the diocese generates mission parish ids.";
+            /// <summary>Description of GetClusterOptions.</summary>
+            public const string GetClusterOptionsDescription = "Returns the parishes of the diocese (with the cluster each is in) and whether the diocese generates cluster ids.";
 
-            /// <summary>Summary of SaveMissionParish.</summary>
-            public const string SaveMissionParishSummary = "Add mission parish";
+            /// <summary>Summary of SaveCluster.</summary>
+            public const string SaveClusterSummary = "Add cluster";
 
-            /// <summary>Description of SaveMissionParish.</summary>
-            public const string SaveMissionParishDescription = "Adds a mission parish to a parish of the diocese.";
+            /// <summary>Description of SaveCluster.</summary>
+            public const string SaveClusterDescription = "Adds a cluster of two or more parishes with one main parish; a parish can be in only one cluster.";
 
-            /// <summary>Summary of UpdateMissionParish.</summary>
-            public const string UpdateMissionParishSummary = "Update mission parish";
+            /// <summary>Summary of UpdateCluster.</summary>
+            public const string UpdateClusterSummary = "Update cluster";
 
-            /// <summary>Description of UpdateMissionParish.</summary>
-            public const string UpdateMissionParishDescription = "Saves the changes to a mission parish of the diocese.";
+            /// <summary>Description of UpdateCluster.</summary>
+            public const string UpdateClusterDescription = "Saves the changes to a cluster; the main parish cannot change while clergy serve the cluster.";
 
-            /// <summary>Summary of DeleteMissionParish.</summary>
-            public const string DeleteMissionParishSummary = "Delete mission parish";
+            /// <summary>Summary of DeleteCluster.</summary>
+            public const string DeleteClusterSummary = "Delete cluster";
 
-            /// <summary>Description of DeleteMissionParish.</summary>
-            public const string DeleteMissionParishDescription = "Deletes a mission parish of the diocese; refused while it owns or houses an institution of the register.";
+            /// <summary>Description of DeleteCluster.</summary>
+            public const string DeleteClusterDescription = "Deletes a cluster of the diocese and frees its parishes; refused while clergy serve the cluster.";
         }
 
         /// <summary>
@@ -746,13 +746,19 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetTransferPastorsSummary = "List pastors for transfer";
 
             /// <summary>Description of GetTransferPastors.</summary>
-            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves, whether he is its parish priest and the time in post, searched and sorted on the server, optionally limited to one parish.";
+            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves, whether he is its parish priest and the time in post, searched and sorted on the server, optionally limited by Type: 1 Parish (not posted to a cluster) or 2 Cluster Parish (posted to a cluster).";
 
             /// <summary>Summary of GetTransferParishes.</summary>
             public const string GetTransferParishesSummary = "List parishes for transfer";
 
             /// <summary>Description of GetTransferParishes.</summary>
             public const string GetTransferParishesDescription = "Returns the live parishes of the diocese a person may be transferred to (mission parishes are not listed).";
+
+            /// <summary>Summary of GetTransferClusters.</summary>
+            public const string GetTransferClustersSummary = "List clusters for transfer";
+
+            /// <summary>Description of GetTransferClusters.</summary>
+            public const string GetTransferClustersDescription = "Returns the live clusters of the diocese with their main parish, for a transfer whose type is Cluster Parish.";
 
             /// <summary>Summary of TransferPastors.</summary>
             public const string TransferPastorsSummary = "Transfer pastors";
@@ -1343,12 +1349,6 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of GetDirectoryParishes.</summary>
             public const string GetDirectoryParishesDescription = "Returns one page of the parishes of the diocese with their city, state, phone, e-mail, deanery and pastors, searched (prefix of the name) and sorted on the server, with the total count.";
-
-            /// <summary>Summary of GetDirectoryMissionParishes.</summary>
-            public const string GetDirectoryMissionParishesSummary = "Directory: mission parishes";
-
-            /// <summary>Description of GetDirectoryMissionParishes.</summary>
-            public const string GetDirectoryMissionParishesDescription = "Returns one page of the mission parishes of the diocese with their parish and city, searched (prefix of the name) and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetDirectoryAssociations.</summary>
             public const string GetDirectoryAssociationsSummary = "Directory: associations";

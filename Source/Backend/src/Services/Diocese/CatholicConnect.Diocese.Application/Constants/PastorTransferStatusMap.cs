@@ -25,6 +25,7 @@ namespace CatholicConnect.Diocese.Application.Constants
                     PastorTransferStatus.PastorConflict => (ErrorCodes.UnprocessableEntity, DioceseMessages.TransferPastorConflict),
                     PastorTransferStatus.NoMoves => (ErrorCodes.UnprocessableEntity, DioceseMessages.TransferNoMoves),
                     PastorTransferStatus.Collided => (ErrorCodes.Conflict, DioceseMessages.TransferCollided),
+                    PastorTransferStatus.ClusterInvalid => (ErrorCodes.UnprocessableEntity, DioceseMessages.TransferClusterInvalid),
                     _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                 };
         }

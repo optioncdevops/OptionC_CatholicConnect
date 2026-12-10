@@ -75,7 +75,7 @@ function New-Password
     return "E2e!$letters$(Get-Random -Minimum 100 -Maximum 999)Aa"
 }
 
-function Get-Counts($data) { $c = $data.counts; return "$($c.missionParishes) $($c.families) $($c.members) $($c.councils) $($c.associations) $($c.communities) $($c.baseCommunities) $($c.programs) $($c.institutions)" }
+function Get-Counts($data) { $c = $data.counts; return "$($c.missionParishes) $($c.families) $($c.members) $($c.councils) $($c.associations) $($c.communities) $($c.programs) $($c.institutions)" }
 function Get-Access($data) { $a = $data.access; return "$($a.canReadClergy) $($a.canReadClusters) $($a.canReadActivities) $($a.canReadBaptisms) $($a.canReadEucharists) $($a.canReadConfirmations) $($a.canReadMatrimonies) $($a.canReadAnointings) $($a.canReadFunerals)" }
 function Get-Sacraments($data) { return (@($data.recentSacraments) | ForEach-Object { "$($_.featureId):$($_.name)" }) -join ', ' }
 #endregion
@@ -173,7 +173,7 @@ SELECT 1;
     $header = "$($p.parishName) | $($p.patron) | $($p.dioceseName) | $($p.pastorName) | $($p.establishedOn.Substring(0, 10))"
     $expectedHeader = "E2E Parish $tag | Saint Test | E2E Diocese $tag | Peter Pastor | 1965-06-01"
     $counts = Get-Counts $a.Data
-    Add-Case 'E14C-03' 'Administrator: the parish header (no file name sent) and the counts of live rows (the archived member left out)' "$expectedHeader || 1 2 3 1 0 0 0 0 0" "$header$(if ($a.Raw -like '*logoFileName*') { ' | logoFileName sent' }) || $counts" ($a.Status -eq 200 -and $header -eq $expectedHeader -and $a.Raw -notlike '*logoFileName*' -and $counts -eq '1 2 3 1 0 0 0 0 0')
+    Add-Case 'E14C-03' 'Administrator: the parish header (no file name sent) and the counts of live rows (the archived member left out)' "$expectedHeader || 1 2 3 1 0 0 0 0" "$header$(if ($a.Raw -like '*logoFileName*') { ' | logoFileName sent' }) || $counts" ($a.Status -eq 200 -and $header -eq $expectedHeader -and $a.Raw -notlike '*logoFileName*' -and $counts -eq '1 2 3 1 0 0 0 0')
     #endregion
 
     #region E14C-04 the administrator: every section
@@ -188,14 +188,14 @@ SELECT 1;
 
     #region E14C-05 role 10 member: counts, no names of the registers
     $text = "counts $(Get-Counts $m.Data); access $(Get-Access $m.Data); sacraments [$(Get-Sacraments $m.Data)]; clergy $(@($m.Data.clergy).Count); clusters $(@($m.Data.clusters).Count); activities $(@($m.Data.upcomingActivities).Count); names in answer $(if ($m.Raw -match 'Gamma|Beta|Groom') { 'yes' } else { 'no' })"
-    $expected = 'counts 1 2 3 1 0 0 0 0 0; access True True True False False False False False False; sacraments []; clergy 1; clusters 1; activities 2; names in answer no'
+    $expected = 'counts 1 2 3 1 0 0 0 0; access True True True False False False False False False; sacraments []; clergy 1; clusters 1; activities 2; names in answer no'
     Add-Case 'E14C-05' 'Role 10 Member (defaults: Our Pastors, Cluster, Activities Read Only, no register): the counts, the clergy, the cluster and the activities; no register entry and no register name anywhere in the answer' $expected $text ($text -eq $expected)
     #endregion
 
     #region E14C-06 a role with the baptism register only
     $rd = Invoke-Api $BaseUrl 'GET' 'Parish360' 'GetParish360' $null $tokens.reader
     $text = "$($rd.Status); counts $(Get-Counts $rd.Data); access $(Get-Access $rd.Data); sacraments $(Get-Sacraments $rd.Data); clergy $(@($rd.Data.clergy).Count); clusters $(@($rd.Data.clusters).Count); activities $(@($rd.Data.upcomingActivities).Count)"
-    $expected = '200; counts 1 2 3 1 0 0 0 0 0; access False False False True False False False False False; sacraments 9:Cy Gamma, 9:Ann Alpha, 9:Bob Beta; clergy 0; clusters 0; activities 0'
+    $expected = '200; counts 1 2 3 1 0 0 0 0; access False False False True False False False False False; sacraments 9:Cy Gamma, 9:Ann Alpha, 9:Bob Beta; clergy 0; clusters 0; activities 0'
     Add-Case 'E14C-06' 'A parish role with Read Only on the 360 View and Baptism only: the counts and the baptisms; no marriage, funeral, clergy, cluster or activity' $expected $text ($text -eq $expected)
     #endregion
 

@@ -18,8 +18,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
         /// <summary>Not used by the access tests.</summary>
         /// <param name="userId">Ignored.</param>
         /// <param name="roleId">Ignored.</param>
+        /// <param name="parishId">Ignored.</param>
         /// <returns>An empty look-up.</returns>
-        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
+        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId, int parishId)
         {
             return Task.FromResult(new AccountLookupResult());
         }
@@ -80,8 +81,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
         /// <summary>Not used by the access tests.</summary>
         /// <param name="userId">Ignored.</param>
         /// <param name="roleId">Ignored.</param>
+        /// <param name="parishId">Ignored.</param>
         /// <returns>An empty look-up.</returns>
-        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
+        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId, int parishId)
         {
             return Task.FromResult(new AccountLookupResult());
         }

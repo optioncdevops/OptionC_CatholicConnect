@@ -26,7 +26,7 @@ export const INSTITUTION_STATUS_OPTIONS: Option[] = [
   { value: 'closed', label: 'Closed' },
 ]
 
-/** The values of the Relation filter (the parish and its missions): 1 owned, 2 located in, 3 supported. */
+/** The values of the Relation filter (to the parish; the server also counts its mission parishes): 1 owned, 2 located in, 3 supported. */
 export const INSTITUTION_RELATION_OPTIONS: Option[] = [
   { value: '1', label: 'Owned' },
   { value: '2', label: 'Located In' },
@@ -54,9 +54,11 @@ export const toInstitutionReportQuery = (state: TableState, filter: InstitutionR
 export const institutionRelationText = (row: Pick<InstitutionReportRow, 'isOwned' | 'isLocatedIn' | 'isSupported'>): string =>
   [row.isOwned ? 'Owned' : undefined, row.isLocatedIn ? 'Located In' : undefined, row.isSupported ? 'Supported' : undefined].filter((part) => part !== undefined).join(', ')
 
-/** A filter list of the API as select options (the id as text; a mission parish shows its main parish). */
-export const toInstitutionReportOptions = (items: readonly InstitutionReportLookup[]): Option[] =>
-  items.map((item) => ({ value: String(item.id), label: item.detail ? `${item.name} (${item.detail})` : item.name }))
+/** A filter list of the API as select options (the id as text). */
+export const toInstitutionReportOptions = (items: readonly InstitutionReportLookup[]): Option[] => items.map((item) => ({ value: String(item.id), label: item.name }))
+
+/** The parishes of the Located In Parish filter: the mission parishes (those with a main parish in `detail`) are left out (owner decision: no mission parish in the Parish app). */
+export const toInstitutionReportParishOptions = (items: readonly InstitutionReportLookup[]): Option[] => toInstitutionReportOptions(items.filter((item) => !item.detail))
 
 /** The status of a row as the column shows it. */
 export const institutionStatusText = (isActive: boolean): string => (isActive ? 'Active' : 'Closed')

@@ -32,7 +32,7 @@ export default function ActivityFormPage() {
 
 /**
  * The activity form (legacy `AddActivities`): the title, the date and start time (not before the parent's establishment date), the status, Headed By (the
- * ministries of the parish for a church or program activity, the active members for a ministry, the members of its families for a base community), the scope,
+ * ministries of the parish for a church or program activity, the active members for a ministry), the scope,
  * the sponsor, the participants, the expenses and the results, saved as one JSON body. Read only when the role may not write on the parent page or the parent
  * is inactive. Cancel and a saved form return to the list of the parent.
  */

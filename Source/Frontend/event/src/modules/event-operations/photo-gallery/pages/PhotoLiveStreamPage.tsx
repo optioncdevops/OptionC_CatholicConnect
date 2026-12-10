@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { LiveStreamsPanel } from '@modules/event-operations/live-streaming'
 import { eventIdFromQuery } from '../utils/photoGalleryUtils'
 import { PhotoEventPicker } from './partials/PhotoEventPicker'
@@ -21,6 +21,7 @@ export default function PhotoLiveStreamPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('photosStreams', eventId)
   // An offline event has no live streaming, so its page is titled for the photo gallery alone (and while the sections load the full title stays).
   const pageTitle = eventId !== undefined && !sections.isPending && !sections.paths.includes('/live-streaming') ? PHOTO_ONLY_TITLE : PAGE_TITLE

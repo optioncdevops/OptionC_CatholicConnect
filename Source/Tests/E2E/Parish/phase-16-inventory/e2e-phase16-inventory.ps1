@@ -200,8 +200,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     $migrationScript = Join-Path $repo 'Source\Database\2.Script\578_Parish_StoreInventory.sql'
     for ($i = 0; $i -lt 2; $i++) { & sqlcmd -S $server -U $user -d $database -C -I -b -i $migrationScript | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Script 578 failed.' } }
     # Script 578 creates usp_StoreStock_Post, usp_StoreInventory_Manage, usp_StoreStock_PostBulk and fn_StoreToday again in their first version; the later scripts replace them (581 and 589 the posting, 584 and 589 the
-    # inventory procedure; 584 also replaces the sale procedure, which 586 then fixes, and 586 to 598 the order, shop and payment procedures), so they are applied again in order and the later phases (and the other e2e scripts) keep running against the current procedures.
-    foreach ($later in @('581_Parish_StoreStock_SaleReturn.sql', '584_Parish_StoreStock_Available.sql', '586_Parish_StoreOrders_SecurityFixes.sql', '587_Parish_StoreShop_ReceiptNumber.sql', '589_Parish_StoreStock_Delivery.sql', '590_Parish_StoreDelivery_Procedures.sql', '591_Parish_StoreDelivery_Shop.sql', '592_Parish_StoreDelivery_Order.sql', '593_Parish_StoreDelivery_ReviewFixes.sql', '594_Parish_StorePayment.sql', '595_Parish_StorePayment_Procedures.sql', '596_Parish_StorePayment_Order.sql', '597_Parish_StorePayment_HandOver.sql', '598_Parish_StorePayment_ReviewFixes.sql'))
+    # inventory procedure; 584 also replaces the sale procedure, which 586 then fixes, and 586 to 598, 600 (online only) and 670 (MattMoney) the order, shop and payment procedures), so they are applied again in order and the later phases (and the other e2e scripts) keep running against the current procedures.
+    foreach ($later in @('581_Parish_StoreStock_SaleReturn.sql', '584_Parish_StoreStock_Available.sql', '586_Parish_StoreOrders_SecurityFixes.sql', '587_Parish_StoreShop_ReceiptNumber.sql', '589_Parish_StoreStock_Delivery.sql', '590_Parish_StoreDelivery_Procedures.sql', '591_Parish_StoreDelivery_Shop.sql', '592_Parish_StoreDelivery_Order.sql', '593_Parish_StoreDelivery_ReviewFixes.sql', '594_Parish_StorePayment.sql', '595_Parish_StorePayment_Procedures.sql', '596_Parish_StorePayment_Order.sql', '597_Parish_StorePayment_HandOver.sql', '598_Parish_StorePayment_ReviewFixes.sql', '600_Parish_StorePayment_OnlineOnly.sql', '670_Parish_StorePaymentMattMoney.sql'))
     {
         & sqlcmd -S $server -U $user -d $database -C -I -b -i (Join-Path $repo "Source\Database\2.Script\$later") | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Script $later failed." }
@@ -433,8 +433,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     #endregion
 
     #region P16-26 messages
-    $bad = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
-    Add-Case 'P16-26' "Messages: every message the API wrote for a posting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($bad.Count) $($bad -join ' | ')" ($bad.Count -eq 0)
+    $bad = @($messages | Where-Object { $_ -and ($_ -cnotmatch '^[A-Z0-9]' -or -not $_.EndsWith('.')) } | Select-Object -Unique)
+    Add-Case 'P16-26' "Messages: every message the API wrote for a posting ($($messages.Count) seen) starts with a capital letter and ends with a period (the shared texts are sentence case, the Parish texts Title Case)" '0 messages that are not' "$($bad.Count) $($bad -join ' | ')" ($bad.Count -eq 0)
     #endregion
 }
 finally

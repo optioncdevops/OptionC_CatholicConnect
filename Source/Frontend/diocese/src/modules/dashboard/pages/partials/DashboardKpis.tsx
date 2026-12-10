@@ -22,10 +22,10 @@ interface KpiDefinition {
 }
 
 const KPIS: readonly KpiDefinition[] = [
-  { key: 'parishes', action: 'parish', singular: 'Parish', icon: Church },
-  { key: 'pastors', action: 'pastor', singular: 'Pastor', icon: UserRound },
-  { key: 'vicariates', action: 'vicariate', singular: 'Deanery', icon: Map },
-  { key: 'institutes', action: 'institute', singular: 'Institute', icon: Landmark },
+  { key: 'parishes', action: 'parish', singular: 'Parish', icon: Church, tone: 'primary' },
+  { key: 'pastors', action: 'pastor', singular: 'Pastor', icon: UserRound, tone: 'info' },
+  { key: 'vicariates', action: 'vicariate', singular: 'Deanery', icon: Map, tone: 'warning' },
+  { key: 'institutes', action: 'institute', singular: 'Institute', icon: Landmark, tone: 'success' },
 ]
 
 /**

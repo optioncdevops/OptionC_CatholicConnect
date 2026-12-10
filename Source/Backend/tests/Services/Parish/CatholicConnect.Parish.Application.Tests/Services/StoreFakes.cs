@@ -442,4 +442,81 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Answer(nameof(SaveAsync), input, Outcome);
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of IStoreUnitRepository: configured answers, a throw switch and a record of the calls and the last argument.
+    /// </summary>
+    public sealed class FakeStoreUnitRepository: IStoreUnitRepository
+    {
+        /// <summary>Gets or sets the page answered by GetListAsync.</summary>
+        public PagedResult<StoreUnitResult> Page { get; set; } = new() { Items = [new StoreUnitResult { Id = 105, Name = "Bottle", IsActive = true, ItemCount = 2 }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+
+        /// <summary>Gets or sets the unit answered by GetByIdAsync.</summary>
+        public StoreUnitResult? Unit { get; set; } = new() { Id = 105, Name = "Bottle", IsActive = true };
+
+        /// <summary>Gets or sets the outcome answered by the writes.</summary>
+        public StoreOutcomeResult Outcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done };
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? ReceivedArgument { get; private set; }
+
+        /// <summary>Records a call and answers the value, or throws when the switch is on.</summary>
+        /// <typeparam name="T">The answer type.</typeparam>
+        /// <param name="name">The method name.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <param name="answer">The configured answer.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<T> Answer<T>(string name, object? argument, T answer)
+        {
+            Calls.Add(name);
+            ReceivedArgument = argument;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(answer);
+        }
+
+        /// <summary>Records the identifier and returns the configured unit.</summary>
+        /// <param name="id">The identifier.</param>
+        /// <returns>The configured unit.</returns>
+        public Task<StoreUnitResult?> GetByIdAsync(int id)
+        {
+            return Answer(nameof(GetByIdAsync), id, Unit);
+        }
+
+        /// <summary>Records the query and returns the configured page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<StoreUnitResult>> GetListAsync(StoreUnitQueryDTO query)
+        {
+            return Answer(nameof(GetListAsync), query, Page);
+        }
+
+        /// <summary>Records the form and returns the configured outcome.</summary>
+        /// <param name="input">The form.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<StoreOutcomeResult> AddAsync(StoreUnitDTO input)
+        {
+            return Answer(nameof(AddAsync), input, Outcome);
+        }
+
+        /// <summary>Records the form and returns the configured outcome.</summary>
+        /// <param name="input">The form.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<StoreOutcomeResult> UpdateAsync(StoreUnitUpdateDTO input)
+        {
+            return Answer(nameof(UpdateAsync), input, Outcome);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<StoreOutcomeResult> DeleteAsync(int id)
+        {
+            return Answer(nameof(DeleteAsync), id, Outcome);
+        }
+    }
 }

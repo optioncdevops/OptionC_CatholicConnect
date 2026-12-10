@@ -139,7 +139,6 @@ export default function BulkEditFamiliesPage() {
           <Stack gap={4}>
             <FormGrid>
               <FormTextField control={control} id="txtBulkHomePhone" name="homePhone" label="Home Phone" type="tel" inputFormat="phone" placeholder="Enter home phone" />
-              <FormSelect control={control} id="ddlBulkMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
               <FormSelect control={control} id="ddlBulkStatus" name="isActive" label="Status" placeholder="Select status" options={STATUS_OPTIONS} />
             </FormGrid>
             <FormCheckbox control={control} id="chkCopyPhysicalToMailing" name="copyPhysicalToMailing" label="Copy The Physical Address To The Mailing Address" hint="The mailing fields below are then ignored." />

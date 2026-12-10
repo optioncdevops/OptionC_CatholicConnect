@@ -9,21 +9,26 @@ import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, Tooltip } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { usePastorTransferList, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
-import type { TransferPastor } from '../types/PastorTransfer.types'
+import { usePastorTransferList, useTransferClusters, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
+import type { TransferPastor, TransferTargetType } from '../types/PastorTransfer.types'
 import {
-  ALL_PARISHES_LABEL,
   PASTOR_TRANSFER_PATHS,
   PASTOR_TRANSFER_ROLE_OPTIONS,
+  DEFAULT_TRANSFER_TYPE,
+  NEW_CLUSTER_PLACEHOLDER,
   NEW_PARISH_PLACEHOLDER,
   SAME_PARISH_LABEL,
+  TRANSFER_TYPE_OPTIONS,
+  currentPostText,
   currentRoleValue,
   pastorRoleText,
   personName,
+  toClusterOptions,
   toParishOptions,
   toPastorTransferQuery,
   toTransferMoves,
   toTransferReviewRows,
+  toTransferType,
   withTransferRole,
   withTransferTarget,
   type TransferSelection,
@@ -35,8 +40,10 @@ const PAGE_TITLE = 'Pastor Transfer'
 
 /**
  * Pastor Transfer (legacy `/pastor-transfer`): the diocese's pastors, associate pastors and assistant pastors with the parish each serves, paged, sorted and
- * searched on the server and limited to one parish by the filter. A person is moved by choosing the parish (and the role) in his row; the choices are kept
- * while the list is paged, sorted, searched or filtered, and one Transfer button sends them all, or none when any move is refused. Read/Write only.
+ * searched on the server. The Type filter (script 857, replacing the parish filter) decides the list and the targets: Parish lists the people who are not posted to
+ * a cluster and moves them to a parish; Cluster Parish lists the people posted to a cluster and moves them to a cluster (its main parish, recorded on the cluster).
+ * A person is moved by choosing the parish or cluster and the role in the row. The choices are kept while the list is paged, sorted, searched or filtered, and one
+ * Transfer button sends them all, or none when any move is refused. Read/Write only.
  */
 export default function PastorTransferPage() {
   //#region Hooks
@@ -46,23 +53,26 @@ export default function PastorTransferPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [parishFilter, setParishFilter] = useState('')
+  const [transferType, setTransferType] = useState<TransferTargetType>(DEFAULT_TRANSFER_TYPE)
   const [selection, setSelection] = useState<TransferSelection>(new Map())
   const [confirming, setConfirming] = useState(false)
   const [effectiveDate, setEffectiveDate] = useState('')
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = usePastorTransferList(toPastorTransferQuery(state, parishFilter))
+  const { data, isLoading, isFetching, error } = usePastorTransferList(toPastorTransferQuery(state, transferType))
   const { data: parishes, error: parishError } = useTransferParishes()
+  const { data: clusters, error: clusterError } = useTransferClusters()
   const parishOptions = useMemo(() => toParishOptions(parishes ?? []), [parishes])
+  const clusterOptions = useMemo(() => toClusterOptions(clusters ?? []), [clusters])
   const moves = toTransferMoves(selection)
-  const reviewRows = useMemo(() => toTransferReviewRows(selection, parishOptions), [selection, parishOptions])
+  const reviewRows = useMemo(() => toTransferReviewRows(selection, parishOptions, clusterOptions), [selection, parishOptions, clusterOptions])
+  const loadError = error ?? parishError ?? clusterError
   //#endregion
 
   //#region Handlers
-  const handleFilterChange = (value: string | null) => {
-    setParishFilter(value ?? '')
+  const handleTypeChange = (value: string | null) => {
+    setTransferType(toTransferType(value))
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -84,10 +94,11 @@ export default function PastorTransferPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<TransferPastor>[]>(() => [
+  const columns = useMemo<ColumnDef<TransferPastor>[]>(() => {
+    return [
     { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
     { id: 'lastName', header: 'Last Name', accessorFn: (pastor) => pastor.lastName ?? '-' },
-    { id: 'parishName', header: 'Current Parish', accessorFn: (pastor) => pastor.parishName ?? '-' },
+    { id: 'parishName', header: 'Current Parish', accessorFn: currentPostText },
     { id: 'roleName', header: 'Current Role', accessorFn: pastorRoleText },
     { id: 'dateFrom', header: 'Years In Post', accessorFn: (pastor) => pastor.yearsInPost || '-' },
     ...(access.canWrite
@@ -97,20 +108,23 @@ export default function PastorTransferPage() {
             header: 'Transfer To',
             enableSorting: false,
             meta: { system: true },
-            cell: ({ row }) => (
-              <Select
-                id={`ddlTransferTo${String(row.original.id)}`}
-                label={`Transfer ${personName(row.original)} To`}
-                hideLabel
-                compact
-                clearable={false}
-                searchable={false}
-                placeholder={NEW_PARISH_PLACEHOLDER}
-                options={[{ value: '', label: SAME_PARISH_LABEL }, ...parishOptions]}
-                value={selection.get(row.original.id)?.parishId ?? ''}
-                onChange={(next) => { setSelection((current) => withTransferTarget(current, row.original, next ?? '')) }}
-              />
-            ),
+            cell: ({ row }) => {
+              const type = selection.get(row.original.id)?.type ?? transferType
+              return (
+                <Select
+                  id={`ddlTransferTo${String(row.original.id)}`}
+                  label={`Transfer ${personName(row.original)} To`}
+                  hideLabel
+                  compact
+                  clearable={false}
+                  searchable={false}
+                  placeholder={type === 'cluster' ? NEW_CLUSTER_PLACEHOLDER : NEW_PARISH_PLACEHOLDER}
+                  options={[{ value: '', label: SAME_PARISH_LABEL }, ...(type === 'cluster' ? clusterOptions : parishOptions)]}
+                  value={selection.get(row.original.id)?.targetId ?? ''}
+                  onChange={(next) => { setSelection((current) => withTransferTarget(current, row.original, type, next ?? '', clusters ?? [])) }}
+                />
+              )
+            },
           } satisfies ColumnDef<TransferPastor>,
           {
             id: 'transferRole',
@@ -133,7 +147,8 @@ export default function PastorTransferPage() {
           } satisfies ColumnDef<TransferPastor>,
         ]
       : []),
-  ], [access.canWrite, parishOptions, selection])
+    ]
+  }, [access.canWrite, parishOptions, clusterOptions, clusters, selection, transferType])
   //#endregion
 
   //#region Render
@@ -147,25 +162,25 @@ export default function PastorTransferPage() {
             <Show when={moves.length > 0}>
               <Button id="btnClearTransfers" variant="outline" startIcon={<Icon as={X} />} disabled={transfer.isPending} onClick={() => { setSelection(new Map()) }}>Clear Selection</Button>
             </Show>
-            <Tooltip content={moves.length === 0 ? 'Choose a new parish in a pastor row first' : `Review and send ${String(moves.length)} ${moves.length === 1 ? 'move' : 'moves'}`}>
+            <Tooltip content={moves.length === 0 ? 'Choose a new parish or cluster in a row first' : `Review and send ${String(moves.length)} ${moves.length === 1 ? 'move' : 'moves'}`}>
             <Button id="btnTransferPastors" startIcon={<Icon as={ArrowRightLeft} />} disabled={moves.length === 0} loading={transfer.isPending} onClick={handleTransferClick}>{moves.length > 0 ? `Transfer (${String(moves.length)})` : 'Transfer'}</Button>
             </Tooltip>
           </>
         ) : undefined}
       />
-      <Show when={error ?? parishError}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? parishError)}</Alert>
+      <Show when={loadError}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(loadError)}</Alert>
       </Show>
       <DataTable
         id="tblPastorTransfer"
-        filters={<Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />}
+        filters={<Select id="ddlFilterType" label="Type" clearable={false} searchable={false} options={TRANSFER_TYPE_OPTIONS} value={transferType} onChange={handleTypeChange} />}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="pastor-transfer"
         emptyTitle="No Pastors Found"
-        emptyDescription="Try a different search or parish."
+        emptyDescription="Try a different search or type."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <PastorTransferReviewModal
