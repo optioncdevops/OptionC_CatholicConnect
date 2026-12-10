@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -64,13 +64,15 @@ function JobRoleForm({ row, pageTitle, onClose }: JobRoleFormProps) {
       <Show when={categories.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(categories.error)}</Alert>
       </Show>
-      <FormTextField id="txtJobRoleName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={JOB_ROLE_FIELD_LIMITS.name} autoComplete="off" />
-      <FormSelect id="ddlJobRoleCategory" control={control} name="roleCategoryId" label="Category" required placeholder="Select category" searchable={false} loading={categories.isLoading} options={categoryOptions} />
-      <FormTextField id="txtJobRoleDisplayOrder" control={control} name="displayOrder" label="Display Order" required placeholder="Enter display order" inputMode="numeric" maxLength={JOB_ROLE_FIELD_LIMITS.displayOrderDigits} />
-      <FormSwitch id="chkJobRoleActive" control={control} name="isActive" label="Active" description="Only active roles are offered on the staff form." />
       <Show when={row?.systemCode}>
         <Alert tone="info" title="Seeded Role">{`This role keeps its system code ${row?.systemCode ?? ''} when it is renamed.`}</Alert>
       </Show>
+      <FormGrid cols={2}>
+        <FormTextField id="txtJobRoleName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={JOB_ROLE_FIELD_LIMITS.name} autoComplete="off" />
+        <FormSelect id="ddlJobRoleCategory" control={control} name="roleCategoryId" label="Category" required placeholder="Select category" searchable={false} loading={categories.isLoading} options={categoryOptions} />
+        <FormTextField id="txtJobRoleDisplayOrder" control={control} name="displayOrder" label="Display Order" required placeholder="Enter display order" inputMode="numeric" maxLength={JOB_ROLE_FIELD_LIMITS.displayOrderDigits} />
+        <FormSwitch id="chkJobRoleActive" control={control} name="isActive" label="Active" description="Only active roles are offered on the staff form." />
+      </FormGrid>
       <FormRequiredNote id="txtJobRoleRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveJobRole" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
@@ -98,7 +100,7 @@ export function JobRoleModal({ open, editId, pageTitle, onClose }: JobRoleModalP
 
   //#region Render
   return (
-    <Modal id="dlgJobRole" open={open} onClose={onClose} title={editId === undefined ? 'Add Job Role' : 'Edit Job Role'}>
+    <Modal id="dlgJobRole" open={open} onClose={onClose} title={editId === undefined ? 'Add Job Role' : 'Edit Job Role'} size="lg">
       <Show when={waiting}>
         <PageSpinner />
       </Show>

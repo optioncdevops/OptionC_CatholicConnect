@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { MultiSelect, Select, toDropdownOptions } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -145,47 +145,48 @@ export default function TalentSearchPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnClearTalentFilters" variant="outline" startIcon={<Icon as={X} />} disabled={!hasTalentFilters(filters)} onClick={clearFilters}>Clear Filters</Button>}
       />
-      {filterOptions.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(filterOptions.error)}</Alert> : null}
-      {places.error ? <Alert tone="warning" title={PAGE_TITLE}>{errorMessage(places.error)}</Alert> : null}
-      <Show when={emptyReach}>
-        <Alert tone="info" title={PAGE_TITLE}>{TALENT_HINTS.emptyReach}</Alert>
-      </Show>
-      <DataTable
-        id="tblTalent"
-        columns={columns}
-        data={list.data?.items ?? []}
-        getRowId={talentRowId}
-        onRowClick={open}
-        loading={list.isLoading || list.isFetching}
-        error={list.error ? errorMessage(list.error) : null}
-        onRetry={() => { void list.refetch() }}
-        hidePrint
-        columnMenu={false}
-        filters={
-          <>
-            {anyPlace ? (
-              <>
-                <Select id="filterTalentPlaceKind" label="Place Type" placeholder="Anywhere In Your Reach" value={filters.placeKind} onChange={changePlaceKind} options={PLACE_KIND_OPTIONS} searchable={false} />
-                <Select id="filterTalentPlace" label="Where" placeholder="Select place" value={idToText(filters.place?.id)} disabled={filters.placeKind === ''}
-                  onChange={(value) => { changeFilters({ place: placePickerChoice(filters.placeKind, value, placeOptions) }) }} onSearch={setPlaceSearch} options={placeOptions} loading={places.isFetching} />
-              </>
-            ) : (
-              <Select id="filterTalentPlace" label="Where" placeholder="Anywhere In Your Reach" value={ownPlaceSelected(filters.place)}
-                onChange={(value) => { changeFilters({ place: ownPlaceChoice(filterOptions.data?.ownPlaces, value) }) }} options={ownPlaces} searchable={false} />
-            )}
-            <MultiSelect name="filterTalentSkills" label="Skills" placeholder={TALENT_HINTS.skills} options={skills} value={filters.skillIds}
-              onValueChange={(value) => { changeFilters({ skillIds: withinMax(value, filters.skillIds, TALENT_LIMITS.skillsMax) }) }} />
-            <MultiSelect name="filterTalentEmploymentTypes" label="Employment Type" placeholder="Any" options={employmentTypes} value={filters.employmentTypeIds}
-              onValueChange={(value) => { changeFilters({ employmentTypeIds: withinMax(value, filters.employmentTypeIds, TALENT_LIMITS.employmentTypesMax) }) }} />
-            <MultiSelect name="filterTalentWorkplaceTypes" label="Workplace Type" placeholder="Any" options={workplaceTypes} value={filters.workplaceTypeIds}
-              onValueChange={(value) => { changeFilters({ workplaceTypeIds: withinMax(value, filters.workplaceTypeIds, TALENT_LIMITS.workplaceTypesMax) }) }} />
-            <Select id="filterTalentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilters({ sortBy: value ?? DEFAULT_TALENT_SORT }) }} options={TALENT_SORT_OPTIONS} searchable={false} clearable={false} />
-          </>
-        }
-        emptyTitle="No People Found"
-        emptyDescription="Try other keywords or fewer filters."
-        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-      />
+      <PagePanel>
+        {filterOptions.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(filterOptions.error)}</Alert> : null}
+        {places.error ? <Alert tone="warning" title={PAGE_TITLE}>{errorMessage(places.error)}</Alert> : null}
+        <Show when={emptyReach}>
+          <Alert tone="info" title={PAGE_TITLE}>{TALENT_HINTS.emptyReach}</Alert>
+        </Show>
+        <FilterBar tight>
+          {anyPlace ? (
+            <>
+              <Select id="filterTalentPlaceKind" label="Place Type" placeholder="Anywhere In Your Reach" value={filters.placeKind} onChange={changePlaceKind} options={PLACE_KIND_OPTIONS} searchable={false} />
+              <Select id="filterTalentPlace" label="Where" placeholder="Select place" value={idToText(filters.place?.id)} disabled={filters.placeKind === ''}
+                onChange={(value) => { changeFilters({ place: placePickerChoice(filters.placeKind, value, placeOptions) }) }} onSearch={setPlaceSearch} options={placeOptions} loading={places.isFetching} />
+            </>
+          ) : (
+            <Select id="filterTalentPlace" label="Where" placeholder="Anywhere In Your Reach" value={ownPlaceSelected(filters.place)}
+              onChange={(value) => { changeFilters({ place: ownPlaceChoice(filterOptions.data?.ownPlaces, value) }) }} options={ownPlaces} searchable={false} />
+          )}
+          <MultiSelect name="filterTalentSkills" label="Skills" placeholder={TALENT_HINTS.skills} options={skills} value={filters.skillIds}
+            onValueChange={(value) => { changeFilters({ skillIds: withinMax(value, filters.skillIds, TALENT_LIMITS.skillsMax) }) }} />
+          <MultiSelect name="filterTalentEmploymentTypes" label="Employment Type" placeholder="Any" options={employmentTypes} value={filters.employmentTypeIds}
+            onValueChange={(value) => { changeFilters({ employmentTypeIds: withinMax(value, filters.employmentTypeIds, TALENT_LIMITS.employmentTypesMax) }) }} />
+          <MultiSelect name="filterTalentWorkplaceTypes" label="Workplace Type" placeholder="Any" options={workplaceTypes} value={filters.workplaceTypeIds}
+            onValueChange={(value) => { changeFilters({ workplaceTypeIds: withinMax(value, filters.workplaceTypeIds, TALENT_LIMITS.workplaceTypesMax) }) }} />
+          <Select id="filterTalentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilters({ sortBy: value ?? DEFAULT_TALENT_SORT }) }} options={TALENT_SORT_OPTIONS} searchable={false} clearable={false} />
+        </FilterBar>
+        <DataTable
+          id="tblTalent"
+          level="secondary"
+          columns={columns}
+          data={list.data?.items ?? []}
+          getRowId={talentRowId}
+          onRowClick={open}
+          loading={list.isLoading || list.isFetching}
+          error={list.error ? errorMessage(list.error) : null}
+          onRetry={() => { void list.refetch() }}
+          hidePrint
+          columnMenu={false}
+          emptyTitle="No People Found"
+          emptyDescription="Try other keywords or fewer filters."
+          server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

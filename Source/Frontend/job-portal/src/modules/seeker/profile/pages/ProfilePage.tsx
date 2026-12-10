@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
+import { CardCell, CardGrid } from '@app/components/workspace'
 import { useMyProfile, useProfileOptions } from '../hooks/useProfile'
 import type { ProfileSectionKey } from '../types/Profile.types'
 import { ProfileBadgesSection } from './partials/ProfileBadgesSection'
@@ -55,8 +56,14 @@ export default function ProfilePage() {
         <ProfileExperienceSection profile={data} {...section('experience')} />
         <ProfileEducationSection profile={data} levels={options.data.educationLevels} {...section('education')} />
         <ProfileCertificationSection profile={data} {...section('certifications')} />
-        <ProfileSkillsSection profile={data} listed={options.data.skills} {...section('skills')} />
-        <ProfileLanguagesSection profile={data} levels={options.data.languageLevels} {...section('languages')} />
+        <CardGrid>
+          <CardCell span="6" stretch>
+            <ProfileSkillsSection profile={data} listed={options.data.skills} {...section('skills')} />
+          </CardCell>
+          <CardCell span="6" stretch>
+            <ProfileLanguagesSection profile={data} levels={options.data.languageLevels} {...section('languages')} />
+          </CardCell>
+        </CardGrid>
         <ProfileBadgesSection profile={data} {...section('badges')} />
       </PagePanel>
     </Stack>

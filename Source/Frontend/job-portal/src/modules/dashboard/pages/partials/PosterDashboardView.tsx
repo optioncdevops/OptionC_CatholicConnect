@@ -120,14 +120,14 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
             icon={<Icon as={Archive} size="lg" />}
           />
         </Show>
-        <CardCell span="7">
+        <CardCell span="7" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <BarChartCard title="Applicants On Open Jobs" description={DASHBOARD_HINTS.applicantsOnOpenJobs} data={chart} emptyTitle="No Applicants Yet" />
           </Show>
         </CardCell>
-        <CardCell span="5">
+        <CardCell span="5" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
-            <Stack gap={4}>
+            <CardGrid>
               <DashboardTile
                 id="cardApplicantsTotal" tone="primary"
                 label="Applicants On Open Jobs"
@@ -148,7 +148,7 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
                 icon={<Icon as={EyeOff} size="lg" />}
                 span="12"
               />
-            </Stack>
+            </CardGrid>
           </Show>
         </CardCell>
         <CardCell span="12">

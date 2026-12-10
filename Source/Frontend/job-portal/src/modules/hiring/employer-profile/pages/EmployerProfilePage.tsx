@@ -12,7 +12,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useEmployerProfile, useSaveEmployerProfile, useUploadEmployerLogo } from '../hooks/useEmployerProfile'
 import type { EmployerProfileFormValues } from '../types/EmployerProfile.types'
 import { emptyEmployerProfile, toEmployerProfileFormValues, toEmployerProfileInput } from '../utils/employerProfileUtils'
-import { EMPLOYER_FIELD_LIMITS, employerProfileSchema } from '../validators/EmployerProfile.validator'
+import { EMPLOYER_FIELD_LIMITS, EMPLOYER_LOGO_HINT, employerProfileSchema } from '../validators/EmployerProfile.validator'
 import { EmployerLogoCard } from './partials/EmployerLogoCard'
 
 const PAGE_TITLE = 'Employer Profile'
@@ -82,7 +82,9 @@ export default function EmployerProfilePage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <EmployerLogoCard hasLogo={profile.data.hasLogo} unitName={profile.data.unitName} pageTitle={PAGE_TITLE} queued={logoQueue} onQueue={setLogoQueue} busy={isSubmitting} />
+        <FormSection id="sectionEmployerLogo" title="Logo" description={EMPLOYER_LOGO_HINT}>
+          <EmployerLogoCard hasLogo={profile.data.hasLogo} unitName={profile.data.unitName} pageTitle={PAGE_TITLE} queued={logoQueue} onQueue={setLogoQueue} busy={isSubmitting} />
+        </FormSection>
         <FormActions>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEmployerProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelEmployerProfile" variant="outline" onClick={() => { void navigate('/') }} disabled={isSubmitting}>Cancel</Button>

@@ -3,7 +3,7 @@ import { Download, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesom
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard, Skeleton, TertiaryCard } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useDeleteSafeEnvironment, useDownloadTrackingCopy, useSafeEnvironment } from '../../hooks/useStaffTracking'
@@ -84,14 +84,26 @@ export function SafeEnvironmentTab({ staffId, pageTitle, canWrite }: SafeEnviron
               </Row>
             </Row>
             <Grid cols={3}>
-              <Fact id="txtBackgroundCheckOn" label="Background Check On" value={formatDate(data?.backgroundCheckOn)} />
-              <Fact id="txtBackgroundCheckResult" label="Background Check Result" value={backgroundCheckName(data?.backgroundCheckResult ?? null)} />
-              <Fact id="txtTrainingProgram" label="Training Program" value={data?.trainingProgram} />
-              <Fact id="txtTrainingCompletedOn" label="Training Completed On" value={formatDate(data?.trainingCompletedOn)} />
-              <Fact id="txtRenewalDueOn" label="Renewal Due On" value={formatDate(data?.renewalDueOn)} />
-              <Fact id="txtSafeEnvironmentCopy" label="Copy" value={data?.originalFileName} />
-              <Fact id="txtSafeEnvironmentUpdatedAt" label="Last Updated" value={formatDateTime(data?.updatedAt)} />
-              <Fact id="txtSafeEnvironmentNotes" label="Notes" value={data?.notes} multiline />
+              <TertiaryCard title="Background Check">
+                <Stack gap={4}>
+                  <Fact id="txtBackgroundCheckOn" label="Background Check On" value={formatDate(data?.backgroundCheckOn)} />
+                  <Fact id="txtBackgroundCheckResult" label="Background Check Result" value={backgroundCheckName(data?.backgroundCheckResult ?? null)} />
+                </Stack>
+              </TertiaryCard>
+              <TertiaryCard title="Training">
+                <Stack gap={4}>
+                  <Fact id="txtTrainingProgram" label="Training Program" value={data?.trainingProgram} />
+                  <Fact id="txtTrainingCompletedOn" label="Training Completed On" value={formatDate(data?.trainingCompletedOn)} />
+                  <Fact id="txtRenewalDueOn" label="Renewal Due On" value={formatDate(data?.renewalDueOn)} />
+                </Stack>
+              </TertiaryCard>
+              <TertiaryCard title="Record">
+                <Stack gap={4}>
+                  <Fact id="txtSafeEnvironmentCopy" label="Copy" value={data?.originalFileName} />
+                  <Fact id="txtSafeEnvironmentUpdatedAt" label="Last Updated" value={formatDateTime(data?.updatedAt)} />
+                  <Fact id="txtSafeEnvironmentNotes" label="Notes" value={data?.notes} multiline />
+                </Stack>
+              </TertiaryCard>
             </Grid>
           </Stack>
         </SecondaryCard>
