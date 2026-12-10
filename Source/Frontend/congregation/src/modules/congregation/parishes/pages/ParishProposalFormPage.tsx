@@ -81,7 +81,7 @@ export default function ParishProposalFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionProposeParish" title="Parish">
           <Text id="txtProposeParishNote" tone="muted" size="sm">The proposal is sent to the diocese and stays Pending until the diocese approves it.</Text>
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormSelect id="ddlProposeParishDiocese" control={control} name="presenceId" label="Diocese" required placeholder="Select diocese" options={toPresenceOptions(presences.data ?? [])} loading={presences.isFetching} />
             <FormSelect id="ddlProposeParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={toParishOptions(parishes.data ?? [])} onSearch={setParishSearch} loading={parishes.isFetching} disabled={presenceId === ''} />
             <FormSelect id="ddlProposeParishLink" control={control} name="linkKind" label="Link" required placeholder="Select link" searchable={false} options={linkKindOptions(role.congregationType)} />

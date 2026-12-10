@@ -144,7 +144,7 @@ function AssignmentForm({ member, assignment, record }: AssignmentFormProps) {
           <Show when={isInstitution}>
             <Text id="txtAssignmentInstitutionNote" tone="muted" size="sm">An assignment to an institution your congregation does not own is sent to the diocese and stays Pending until the diocese approves it; the member is added to the institution's staff once it is current and approved.</Text>
           </Show>
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             {needsMember ? (
               <FormSelect id="ddlAssignmentMember" control={control} name="memberId" label="Member" required placeholder="Select member" options={toMemberOptions(members.data?.items ?? [])} onSearch={setMemberSearch} loading={members.isFetching} />
             ) : (
@@ -200,7 +200,7 @@ function AssignmentForm({ member, assignment, record }: AssignmentFormProps) {
           </FormGrid>
           <FormCheckbox id="chkAssignmentTemporary" control={control} name="isTemporary" label="Temporary" />
           <Show when={isTemporary}>
-            <FormGrid cols={2}>
+            <FormGrid cols={3}>
               <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" required placeholder="Select expected end date" />
             </FormGrid>
           </Show>
