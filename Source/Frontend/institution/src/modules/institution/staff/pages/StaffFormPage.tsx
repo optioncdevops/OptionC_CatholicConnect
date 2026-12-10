@@ -87,7 +87,9 @@ function StaffForm({ row }: StaffFormProps) {
             <FormRadioGroup id="rdoPersonSource" control={control} name="personSource" legend="Who Is The Person" options={PERSON_SOURCE_OPTIONS} inline required />
           </Show>
           <Show when={!row && !entered}>
-            <FormSelect id="ddlStaffPerson" control={control} name="personId" label="Person" required placeholder="Select person" options={personOptions} onSearch={setPersonSearch} loading={people.isFetching} hint="Type at least three letters of the start of the last name, first name or e-mail; the adults of the institution's diocese are searched." />
+            <FormGrid cols={3}>
+              <FormSelect id="ddlStaffPerson" control={control} name="personId" label="Person" required placeholder="Select person" options={personOptions} onSearch={setPersonSearch} loading={people.isFetching} hint="Type at least three letters of the start of the last name, first name or e-mail; the adults of the institution's diocese are searched." />
+            </FormGrid>
           </Show>
           <Show when={entered || row}>
             <FormGrid cols={3}>
