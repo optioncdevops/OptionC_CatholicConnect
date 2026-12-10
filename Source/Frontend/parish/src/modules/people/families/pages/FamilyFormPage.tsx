@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pencil, Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
+import { Pencil, Plus, Save, Trash2, UserCheck, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -17,8 +17,9 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useCreateFamily, useFamily, useFamilyOptions, useUpdateFamily } from '../hooks/useFamilies'
 import type { FamilyFormValues, FamilyMemberDraft, FamilyMemberFormValues, FamilyMemberRow } from '../types/Family.types'
-import { baseCommunityOptions, emptyFamily, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
+import { emptyFamily, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
 import { FAMILY_FIELD_LIMITS, FAMILY_MESSAGES, familySchema } from '../validators/Family.validator'
+import { ChangeFamilyHeadDialog } from './partials/ChangeFamilyHeadDialog'
 import { FamilyMemberDialog } from './partials/FamilyMemberDialog'
 
 const PAGE_TITLE = 'Family Details'
@@ -26,8 +27,8 @@ const PAGE_TITLE = 'Family Details'
 /**
  * Add (`/add-family`) and edit (`/edit-family`, the id in `location.state`) a family of the signed-in user's parish. On an add the members are
  * collected in the dialog and sent with the family (at least one; at most one head); the Id fields are typed only when the parish does not
- * generate codes and never change afterwards. On an edit the head is chosen among the live members and the members are managed on the member
- * form. Cancel and a saved form return to the list.
+ * generate codes and never change afterwards. On an edit the members are managed on the member form and the head is changed with the Change
+ * Head Of Family dialog (an eligible member, the effective date and the reason; phase 16 step A). Cancel and a saved form return to the list.
  */
 export default function FamilyFormPage() {
   //#region Hooks
@@ -47,6 +48,7 @@ export default function FamilyFormPage() {
   const [drafts, setDrafts] = useState<FamilyMemberDraft[]>([])
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingDraft, setEditingDraft] = useState<FamilyMemberDraft | null>(null)
+  const [headDialogOpen, setHeadDialogOpen] = useState(false)
   const draftKey = useRef(1)
   //#endregion
 
@@ -70,8 +72,6 @@ export default function FamilyFormPage() {
   const mailingHasStates = stateRequired(mailingCountryId)
   const mailingCountryStates = useMemo(() => (allStates ?? []).filter((item) => idToText(item.countryId) === mailingCountryId), [allStates, mailingCountryId])
   const countryOptions = useMemo(() => (countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName })), [countries])
-  const communityOptions = useMemo(() => baseCommunityOptions(options.data?.baseCommunities ?? [], existing.data?.family), [options.data, existing.data])
-  const liveMembers = useMemo(() => (existing.data?.members ?? []).filter((member) => member.isActive && !member.isArchived), [existing.data])
   //#endregion
 
   //#region Functions
@@ -181,10 +181,6 @@ export default function FamilyFormPage() {
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={FAMILY_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
-            <FormSelect control={control} id="ddlBaseCommunity" name="baseCommunityId" label="Base Community" placeholder="Select base community" options={communityOptions} />
-            <Show when={isEdit}>
-              <FormSelect control={control} id="ddlHeadMember" name="headMemberId" label="Head Of The Family" placeholder="Select head of the family" options={liveMembers.map((member) => ({ value: idToText(member.id), label: member.fullName }))} />
-            </Show>
           </FormGrid>
           <Show when={isEdit}>
             <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
@@ -237,7 +233,7 @@ export default function FamilyFormPage() {
               </SecondaryCard>
             </Show>
             <Show when={isEdit}>
-              <SecondaryCard title="Members">
+              <SecondaryCard title="Members" actions={access.canWrite ? <Button size="sm" variant="outline" id="btnChangeFamilyHead" startIcon={<Icon as={UserCheck} />} onClick={() => { setHeadDialogOpen(true) }}>Change Head Of Family</Button> : undefined}>
                 <DataTable level="tertiary"
                   id="tblFamilyMembers"
                   columns={memberColumns}
@@ -273,6 +269,7 @@ export default function FamilyFormPage() {
           onClose={closeDialog}
         />
       </Show>
+      <ChangeFamilyHeadDialog familyId={headDialogOpen ? id : undefined} familyName={existing.data?.family.name ?? ''} pageTitle={PAGE_TITLE} onClose={() => { setHeadDialogOpen(false) }} />
     </Stack>
   )
   //#endregion

@@ -227,20 +227,25 @@ export type BookingListQuery = Pick<PageQuery, 'pageNumber' | 'pageSize'>
 
 //#region Payment
 
-/** What the payment provider sent the participant's browser back with (the query string of `/payment-return`), as the API takes it (`PaymentReturnDTO`). */
-export interface PaymentReturnInput {
-  paymentId: number
-  providerReference?: string
-  resultCode: number
-  resultDetails?: string
-  amount?: number
+/** The values of the card payment dialog, as typed: texts (the number may hold spaces). They live in the form only and are cleared when the dialog closes. */
+export interface CardPaymentFormValues {
+  cardNumber: string
+  expirationMonth: string
+  expirationYear: string
+  cvv: string
+  holderFirstName: string
+  holderLastName: string
 }
 
-/** The answer of the API to a payment return, as the return page shows it and sends it to the page that holds its frame; the message is the API's, unchanged. */
-export interface PaymentOutcome {
-  bookingId: number | null
-  statusCode: number
-  statusMessage: string
+/** The body of `ParticipantBooking/PayBooking` (`CardPaymentDTO`): the card type (1 Amex, 2 Discover, 3 MasterCard, 4 Visa), the digits of the number, the expiry, the security code and the holder. Never stored or logged. */
+export interface CardPaymentInput {
+  cardType: number
+  cardNumber: string
+  expirationMonth: number
+  expirationYear: number
+  cvv: string
+  holderFirstName: string
+  holderLastName: string
 }
 
 //#endregion

@@ -1,44 +1,33 @@
 namespace CatholicConnect.Event.Application.Constants
 {
     /// <summary>
-    /// The fixed texts of the call to the payment provider (MattMoney), as the legacy portal wrote them: the paths, the names of the query values and the values that never change.
+    /// The fixed texts of the calls to the payment provider (MattMoney, partner token API, as the Donor service uses it): the two paths of a card payment, the reference
+    /// the provider keeps with a sale, and the texts of the development stub.
     /// </summary>
     public static class PaymentProviderText
     {
-        /// <summary>The path of the access token call at the provider.</summary>
-        public const string TokenPath = "api/MMPayment/MMAccessToken";
+        /// <summary>The path of the call that turns the typed card into a token of the provider.</summary>
+        public const string CreateCardAccountPath = "api/CreateCCAccount";
 
-        /// <summary>The path of the payment page at the provider.</summary>
-        public const string ProfilePath = "profile";
+        /// <summary>The path of the card sale made with the token.</summary>
+        public const string CardSalePath = "api/CCSale";
 
-        /// <summary>The page of the portal the provider sends the participant back to.</summary>
-        public const string ReturnPath = "payment-return";
+        /// <summary>The prefix of the reference MattMoney keeps with a sale (Custom1); the payment identifier follows it.</summary>
+        public const string ReferencePrefix = "EVT-";
 
-        /// <summary>The query name of the access token on the payment page.</summary>
-        public const string AccessTokenName = "AccessToken";
+        /// <summary>The longest e-mail address MattMoney accepts with an account or a sale; a longer address is not sent.</summary>
+        public const int EmailMaxLength = 50;
 
-        /// <summary>The query name of the organisation of the event.</summary>
-        public const string OrgIdName = "OrgId";
+        /// <summary>The reference prefix of a payment of the development stub; the payment identifier follows it.</summary>
+        public const string StubReferencePrefix = "STUB-";
 
-        /// <summary>The query name of the amount.</summary>
-        public const string AmountName = "Amount";
+        /// <summary>The card number the development stub declines; every other valid card is approved.</summary>
+        public const string StubDeclinedCardNumber = "4000000000000002";
 
-        /// <summary>The query name of the payment identifier.</summary>
-        public const string IdName = "Id";
+        /// <summary>The result text of an approved payment of the development stub.</summary>
+        public const string StubApprovedDetails = "Development stub: nothing was charged";
 
-        /// <summary>The query name of the return address.</summary>
-        public const string RedirectUrlName = "RedirectUrl";
-
-        /// <summary>The query name of the provider user.</summary>
-        public const string UserIdName = "MMUserId";
-
-        /// <summary>The query name of the card-account-only flag.</summary>
-        public const string CardAccountOnlyName = "IsCCaccountonly";
-
-        /// <summary>The provider user sent with every call: an Event participant has no provider account.</summary>
-        public const string NoUserId = "0";
-
-        /// <summary>The value of the card-account-only flag.</summary>
-        public const string CardAccountOnly = "true";
+        /// <summary>The result text of a declined payment of the development stub.</summary>
+        public const string StubDeclinedDetails = "Development stub: card declined";
     }
 }

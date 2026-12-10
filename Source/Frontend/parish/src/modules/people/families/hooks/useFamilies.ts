@@ -1,8 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ApiResult } from '@app/api/unwrapEnvelope'
+import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
+import { familyHeadService } from '../services/familyHeadService'
 import { familyService } from '../services/familyService'
+import { familyFormationHistoryService } from '../services/familyFormationHistoryService'
 import { familyTransferService } from '../services/familyTransferService'
-import type { FamilyBulkUpdateInput, FamilyInput, FamilyQuery, FamilyTransferInput, FamilyUpdateInput } from '../types/Family.types'
+import type { FamilyBulkUpdateInput, FamilyHeadChangeInput, FamilyHeadIssueQuery, FamilyInput, FamilyQuery, FamilyTransferInput, FamilyUpdateInput } from '../types/Family.types'
 
 /** Query keys of the Families module: one place, so a mutation invalidates the lists, the rows and the histories. The list key holds the whole query. */
 export const familyKeys = {
@@ -10,8 +12,36 @@ export const familyKeys = {
   list: (query: FamilyQuery) => ['families', 'list', query] as const,
   detail: (id: number) => ['families', 'detail', id] as const,
   options: ['families', 'options'] as const,
-  transferTargets: ['families', 'transfer-targets'] as const,
+  transferDestinations: (query: PageQuery) => ['families', 'transfer-destinations', query] as const,
   history: (familyId: number) => ['families', 'history', familyId] as const,
+  formationHistory: (familyId: number) => ['families', 'formation-history', familyId] as const,
+  headCandidates: (familyId: number) => ['families', 'head-candidates', familyId] as const,
+  headHistory: (familyId: number) => ['families', 'head-history', familyId] as const,
+  headIssues: (query: FamilyHeadIssueQuery) => ['families', 'head-issues', query] as const,
+}
+
+/** The members who may become the head of a family: read every time the Change Head Of Family dialog opens (eligibility depends on today's date and the members). */
+export const useFamilyHeadCandidates = (familyId: number | undefined) =>
+  useQuery({ queryKey: familyKeys.headCandidates(familyId ?? 0), queryFn: () => familyHeadService.candidates(familyId ?? 0), select: (result) => result.data, enabled: familyId !== undefined, gcTime: 0 })
+
+/** The head changes of a family, latest first (the Family History page). */
+export const useFamilyHeadHistory = (familyId: number | undefined) =>
+  useQuery({ queryKey: familyKeys.headHistory(familyId ?? 0), queryFn: () => familyHeadService.history(familyId ?? 0), select: (result) => result.data, enabled: familyId !== undefined })
+
+/** One page of the Head Of Family Report; the previous rows stay on screen while the next page loads. */
+export const useFamilyHeadIssues = (query: FamilyHeadIssueQuery) =>
+  useQuery({ queryKey: familyKeys.headIssues(query), queryFn: () => familyHeadService.issues(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** A head change answers with the `ApiResult` for the page's toast; the family, the lists, the histories and the report refetch. */
+export function useChangeFamilyHead() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: FamilyHeadChangeInput): Promise<ApiResult<null>> => familyHeadService.change(input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: familyKeys.all })
+      void client.invalidateQueries({ queryKey: ['members'] })
+    },
+  })
 }
 
 const FIVE_MINUTES_MS = 5 * 60_000
@@ -28,13 +58,17 @@ export const useFamily = (id: number | undefined) =>
 export const useFamilyOptions = () =>
   useQuery({ queryKey: familyKeys.options, queryFn: () => familyService.options(), select: (result) => result.data, staleTime: FIVE_MINUTES_MS })
 
-/** The parishes of the diocese a family can move to (the dialog lists the main parishes): read when the Transfer Family dialog opens and kept. */
-export const useTransferTargets = (enabled: boolean) =>
-  useQuery({ queryKey: familyKeys.transferTargets, queryFn: () => familyTransferService.targets(), select: (result) => result.data, enabled, staleTime: FIVE_MINUTES_MS })
+/** One page of the destination search of the Request Transfer dialog (live main parishes of any diocese, searched on the server). */
+export const useTransferDestinations = (query: PageQuery) =>
+  useQuery({ queryKey: familyKeys.transferDestinations(query), queryFn: () => familyTransferService.destinations(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** The transfers of a family, latest first (the Family History page). */
+/** The transfer requests and the direct transfers of a family, latest first (the Family History page). */
 export const useFamilyHistory = (familyId: number | undefined) =>
   useQuery({ queryKey: familyKeys.history(familyId ?? 0), queryFn: () => familyTransferService.history(familyId ?? 0), select: (result) => result.data, enabled: familyId !== undefined })
+
+/** The family formations a family was a previous family or the new family of, latest first (the Family History page). */
+export const useFamilyFormationHistory = (familyId: number | undefined) =>
+  useQuery({ queryKey: familyKeys.formationHistory(familyId ?? 0), queryFn: () => familyFormationHistoryService.history(familyId ?? 0), select: (result) => result.data, enabled: familyId !== undefined })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateFamily() {
@@ -82,15 +116,14 @@ export function useDeleteFamily() {
   })
 }
 
-/** A transfer answers with the `ApiResult` for the page's toast; the lists and the histories refetch (the family left the parish). */
-export function useTransferFamily() {
+/** A transfer request answers with the `ApiResult` for the page's toast; the histories and the Family Transfers list refetch (the family stays until accepted). */
+export function useRequestFamilyTransfer() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: FamilyTransferInput): Promise<ApiResult<null>> => familyTransferService.transfer(input),
+    mutationFn: (input: FamilyTransferInput): Promise<ApiResult<number | null>> => familyTransferService.request(input),
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: familyKeys.all })
-      void client.invalidateQueries({ queryKey: ['members'] })
-      void client.invalidateQueries({ queryKey: ['archived-members'] })
+      void client.invalidateQueries({ queryKey: ['families', 'history'] })
+      void client.invalidateQueries({ queryKey: ['family-transfers'] })
     },
   })
 }

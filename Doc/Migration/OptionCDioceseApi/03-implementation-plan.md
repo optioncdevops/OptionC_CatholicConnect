@@ -116,7 +116,7 @@ PARISH
   People (4) > Families (5), Members (6), Religious Men (36), Religious Women (37), Staff (7), Archive Users (86)
   Sacramental Register (8) > Baptism (9), Holy Eucharist (10), Confirmation (11), Matrimony (12),
                              Anointing Of The Sick (14), Bereavement And Funerals (15)
-  Ministries (new group) > Council (40), Associations (42), Communities (43), Groups (102), Base Community (44),
+  Ministries (new group) > Council (40), Associations (42), Communities (43), Groups (102), Base Community (44; removed 2026-12-08, owner request),
                            Programs (106), Activities (98)
 WORSHIP & SCHEDULING
   Mass Schedule (57), Liturgy Calendar (58), Worship Services (92), Song Library (61), Mass Requests (62, re-activated),

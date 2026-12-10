@@ -189,7 +189,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreCategory
         /// Business Logic: The procedure refuses a name another category uses; setting In Use to No hides the category and its items from the members; maps the
         /// procedure outcome (MapRefusal).
         /// Repository Interaction: Calls IStoreCategoryRepository.UpdateAsync().
-        /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; Conflict (the name exists); InternalServerError (logged).
+        /// Response Details: Success with "Updated Successfully.", or "Activated Successfully." / "Deactivated Successfully." when the status changed; UnAuthorized; NotFound; Conflict (the name exists); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The form with the identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -206,8 +206,10 @@ namespace CatholicConnect.Parish.Application.Services.StoreCategory
                 }
                 else
                 {
+                    var before = await repository.GetByIdAsync(input.Id);
                     var saved = await repository.UpdateAsync(input);
-                    (result.StatusCode, result.StatusMessage) = saved.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : MapRefusal((StoreSaveStatus)saved.Result);
+                    string doneMessage = before is null || before.IsInUse == input.IsInUse ? ErrorMessages.UpdatedSuccessfully : input.IsInUse ? ParishMessages.StoreMasterActivated : ParishMessages.StoreMasterDeactivated;
+                    (result.StatusCode, result.StatusMessage) = saved.Result == (int)StoreSaveStatus.Done ? (ErrorCodes.Success, doneMessage) : MapRefusal((StoreSaveStatus)saved.Result);
                 }
             }
             catch (Exception ex)
@@ -279,7 +281,7 @@ namespace CatholicConnect.Parish.Application.Services.StoreCategory
                 StoreSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                 StoreSaveStatus.NameExists => (ErrorCodes.Conflict, ParishMessages.StoreCategoryNameExists),
                 StoreSaveStatus.CategoryInvalid => (ErrorCodes.Conflict, ParishMessages.StoreCategoryHasItems),
-                StoreSaveStatus.CodeExists or StoreSaveStatus.StatusInvalid or StoreSaveStatus.QuantityInvalid or StoreSaveStatus.NotDeletable or StoreSaveStatus.Changed or StoreSaveStatus.UnitInvalid
+                StoreSaveStatus.SystemUnit or StoreSaveStatus.CodeExists or StoreSaveStatus.StatusInvalid or StoreSaveStatus.QuantityInvalid or StoreSaveStatus.NotDeletable or StoreSaveStatus.Changed or StoreSaveStatus.UnitInvalid
                     or StoreSaveStatus.ImagesTooMany or StoreSaveStatus.Done or StoreSaveStatus.DateInvalid or StoreSaveStatus.NotReversible or StoreSaveStatus.ReasonCodeInvalid
                     or StoreSaveStatus.InsufficientStock or StoreSaveStatus.ReasonRequired => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)

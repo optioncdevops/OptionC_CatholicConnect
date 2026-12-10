@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { limitText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
-import type { BookingState, CheckoutLine, CheckoutState, PaymentOutcome, PaymentReturnInput, RegistrationQuestion } from '../types/Booking.types'
+import { digitsOnly } from '@app/utilities/inputFormat'
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
+import type { BookingState, CheckoutLine, CheckoutState, RegistrationQuestion } from '../types/Booking.types'
 
 /** The limits of a booking (`BookingLimits` of the Event API and the nvarchar sizes of Event.Attendee and Event.AttendeeAnswer); the API validator is authoritative. */
 export const BOOKING_FIELD_LIMITS = Object.freeze({
@@ -145,35 +146,79 @@ export const attendeesSchema = (questions: readonly RegistrationQuestion[]) =>
       })
     })
 
-/** The query string names MattMoney sends back to the return page (the legacy Confirmation parameters). */
-export const PAYMENT_PARAMS = Object.freeze({ paymentId: 'Id', providerReference: 'RefId', resultCode: 'ResultCode', resultDetails: 'ResultDetails', amount: 'TotalAmount' } as const)
+/** The card types the payment provider takes (`CardType` of `CardPaymentDTO`, the values of the Donor service): 1 American Express, 2 Discover, 3 MasterCard, 4 Visa. */
+export const CARD_TYPE = Object.freeze({ amex: 1, discover: 2, masterCard: 3, visa: 4 } as const)
 
-/** Column sizes of Event.BookingPayment (`PaymentLimits` of the Event API); the API validator is authoritative. */
-export const PAYMENT_FIELD_LIMITS = Object.freeze({ reference: 100, details: 500 } as const)
+/** The name of each card type, as the read-only Card Type field shows it. */
+export const CARD_TYPE_NAME: Readonly<Record<number, string>> = Object.freeze({ 1: 'American Express', 2: 'Discover', 3: 'MasterCard', 4: 'Visa' })
 
-/** The type of the message the return page sends to the page that holds its frame. */
-export const PAYMENT_MESSAGE_TYPE = 'catholic-connect-payment'
+/** The limits of the card payment (`CardPaymentDTOValidator` of the Event API; the API validator is authoritative): digits of a card number, characters typed in the number field, the security code, the holder name and how many years ahead a card can expire. */
+export const PAYMENT_FIELD_LIMITS = Object.freeze({ numberMinDigits: 13, numberMaxDigits: 19, numberTyped: 23, cvv: 3, cvvAmex: 4, name: 32, expiryYears: 20 } as const)
 
-/** The return values of the payment provider in the query string, or `undefined` when there is no payment or no result code in it. */
-export const parsePaymentReturn = (params: URLSearchParams): PaymentReturnInput | undefined => {
-  const paymentId = toPositiveInt(params.get(PAYMENT_PARAMS.paymentId))
-  const resultCode = toNumberOrUndefined(params.get(PAYMENT_PARAMS.resultCode))
-  if (paymentId === undefined || resultCode === undefined) return undefined
-  const reference = params.get(PAYMENT_PARAMS.providerReference)
-  const details = params.get(PAYMENT_PARAMS.resultDetails)
-  const amount = toNumberOrUndefined(params.get(PAYMENT_PARAMS.amount))
-  return {
-    paymentId,
-    resultCode,
-    ...(reference ? { providerReference: limitText(reference, PAYMENT_FIELD_LIMITS.reference) } : {}),
-    ...(details ? { resultDetails: limitText(details, PAYMENT_FIELD_LIMITS.details) } : {}),
-    ...(amount === undefined ? {} : { amount }),
+/** The texts of the card payment rules. */
+export const PAYMENT_MESSAGES = Object.freeze({
+  numberRequired: 'Card number is required.',
+  numberCharacters: 'Card number can only contain digits, spaces and hyphens.',
+  numberLength: 'Card number must have 13 to 19 digits.',
+  numberType: 'Card number must be an American Express, Discover, MasterCard or Visa card.',
+  numberLuhn: 'Card number is not valid.',
+  monthRequired: 'Expiry month is required.',
+  yearRequired: 'Expiry year is required.',
+  expired: 'The card has expired.',
+  cvvRequired: 'CVV is required.',
+  cvvInvalid: 'CVV must be 3 digits (4 digits for American Express).',
+  firstNameInvalid: 'Card holder first name is required and must be at most 32 characters.',
+  lastNameInvalid: 'Card holder last name is required and must be at most 32 characters.',
+  nameCharacters: 'Card holder name can only contain letters, spaces, apostrophes, hyphens and periods.',
+} as const)
+
+/** The card type of the digits of a card number (American Express 34 / 37, Visa 4, MasterCard 51-55 or 2221-2720, Discover 6011 / 65 / 644-649), or `undefined` when they match none. */
+export const detectCardType = (digits: string): number | undefined => {
+  const two = toNumberOrUndefined(digits.slice(0, 2)) ?? 0
+  const three = toNumberOrUndefined(digits.slice(0, 3)) ?? 0
+  const four = toNumberOrUndefined(digits.slice(0, 4)) ?? 0
+  if (two === 34 || two === 37) return CARD_TYPE.amex
+  if (digits.startsWith('4')) return CARD_TYPE.visa
+  if ((two >= 51 && two <= 55) || (four >= 2221 && four <= 2720)) return CARD_TYPE.masterCard
+  if (four === 6011 || two === 65 || (three >= 644 && three <= 649)) return CARD_TYPE.discover
+  return undefined
+}
+
+/** True when the digits pass the Luhn check digit rule that every card number follows. */
+export const passesLuhn = (digits: string): boolean => {
+  let sum = 0
+  for (let position = 0; position < digits.length; position += 1) {
+    const digit = toNumberOrUndefined(digits.charAt(digits.length - 1 - position)) ?? 0
+    const doubled = position % 2 === 1 ? digit * 2 : digit
+    sum += doubled > 9 ? doubled - 9 : doubled
   }
+  return sum % 10 === 0
 }
 
-/** The outcome in a message from the payment frame, or `undefined` when the message is not one of the return page. */
-export const parsePaymentMessage = (data: unknown): PaymentOutcome | undefined => {
-  const value = data as { type?: unknown; bookingId?: unknown; statusCode?: unknown; statusMessage?: unknown } | null | undefined
-  if (value?.type !== PAYMENT_MESSAGE_TYPE || typeof value.statusCode !== 'number' || typeof value.statusMessage !== 'string') return undefined
-  return { bookingId: isPositiveInt(value.bookingId) ? value.bookingId : null, statusCode: value.statusCode, statusMessage: value.statusMessage }
-}
+/**
+ * The rules of the card payment dialog: the number (digits, spaces and hyphens, 13 to 19 digits, a known card type, the Luhn check), an expiry that is not before this month, a security code of 3 digits
+ * (4 for American Express) and the holder name. It is a preview of the API validator, which checks the same again.
+ */
+export const cardPaymentSchema = z
+  .object({
+    cardNumber: z.string().trim().min(1, PAYMENT_MESSAGES.numberRequired),
+    expirationMonth: z.string().min(1, PAYMENT_MESSAGES.monthRequired),
+    expirationYear: z.string().min(1, PAYMENT_MESSAGES.yearRequired),
+    cvv: z.string().trim().min(1, PAYMENT_MESSAGES.cvvRequired),
+    holderFirstName: z.string().trim().min(1, PAYMENT_MESSAGES.firstNameInvalid).max(PAYMENT_FIELD_LIMITS.name, PAYMENT_MESSAGES.firstNameInvalid).regex(NAME_PATTERN, PAYMENT_MESSAGES.nameCharacters),
+    holderLastName: z.string().trim().min(1, PAYMENT_MESSAGES.lastNameInvalid).max(PAYMENT_FIELD_LIMITS.name, PAYMENT_MESSAGES.lastNameInvalid).regex(NAME_PATTERN, PAYMENT_MESSAGES.nameCharacters),
+  })
+  .superRefine((value, ctx) => {
+    const digits = digitsOnly(value.cardNumber)
+    const cardType = detectCardType(digits)
+    if (!/^[\d -]+$/.test(value.cardNumber)) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberCharacters })
+    else if (digits.length < PAYMENT_FIELD_LIMITS.numberMinDigits || digits.length > PAYMENT_FIELD_LIMITS.numberMaxDigits) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberLength })
+    else if (cardType === undefined) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberType })
+    else if (!passesLuhn(digits)) ctx.addIssue({ code: 'custom', path: ['cardNumber'], message: PAYMENT_MESSAGES.numberLuhn })
+    const month = toNumberOrUndefined(value.expirationMonth) ?? 0
+    const year = toNumberOrUndefined(value.expirationYear) ?? 0
+    const now = new Date()
+    if (year * 12 + month < now.getFullYear() * 12 + now.getMonth() + 1) ctx.addIssue({ code: 'custom', path: ['expirationYear'], message: PAYMENT_MESSAGES.expired })
+    const cvvLength = cardType === CARD_TYPE.amex ? PAYMENT_FIELD_LIMITS.cvvAmex : PAYMENT_FIELD_LIMITS.cvv
+    if (!/^\d+$/.test(value.cvv) || value.cvv.length !== cvvLength) ctx.addIssue({ code: 'custom', path: ['cvv'], message: PAYMENT_MESSAGES.cvvInvalid })
+  })

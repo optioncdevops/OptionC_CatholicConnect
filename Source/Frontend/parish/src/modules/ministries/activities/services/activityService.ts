@@ -10,7 +10,7 @@ const route = (kind: ActivityKind, action: string) => apiPath('parish', ACTIVITY
 
 /**
  * Activities (Parish API, `ActivityController` (church, feature 98), `CouncilActivityController`, `AssociationActivityController`,
- * `CommunityActivityController`, `BaseCommunityActivityController`, `ProgramActivityController` over `ActivityControllerBase`): one controller per parent
+ * `CommunityActivityController`, `ProgramActivityController` over `ActivityControllerBase`): one controller per parent
  * kind, so the right is the parent page's (decision P44). A list is paged, searched and sorted on the server; ids travel in the query string; a save is JSON.
  * The parish is never sent. Every method returns an `ApiResult` with the API's message (rule F-11).
  */

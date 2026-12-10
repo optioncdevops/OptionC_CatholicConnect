@@ -51,8 +51,6 @@ export function DailySalesReport({ pageTitle }: DailySalesReportProps) {
     { id: 'date', header: 'Date', accessorFn: (row) => formatDate(row.reportDate) },
     { id: 'sales', header: 'Sales', accessorKey: 'salesCount', enableSorting: false },
     { id: 'subtotal', header: 'Subtotal', accessorFn: (row) => moneyText(row.subtotal, null), enableSorting: false },
-    { id: 'discount', header: 'Discounts', accessorFn: (row) => moneyText(row.discount, null), enableSorting: false },
-    { id: 'tax', header: 'Tax', accessorFn: (row) => moneyText(row.tax, null), enableSorting: false },
     { id: 'total', header: 'Total', accessorFn: (row) => moneyText(row.total, null) },
     { id: 'returns', header: 'Returns', accessorFn: (row) => moneyText(row.returnsAmount, null), enableSorting: false },
     { id: 'net', header: 'Net Sales', accessorFn: (row) => moneyText(row.netSales, null), enableSorting: false },
@@ -77,8 +75,6 @@ export function DailySalesReport({ pageTitle }: DailySalesReportProps) {
         <StatCard label="Sales" value={String(totals?.salesCount ?? 0)} tone="primary" />
         <StatCard label="Total Sales" value={moneyText(totals?.total ?? 0, null)} tone="info" />
         <StatCard label="Returns" value={moneyText(totals?.returnsAmount ?? 0, null)} tone="danger" muted={(totals?.returnsAmount ?? 0) === 0} />
-        <StatCard label="Discounts" value={moneyText(totals?.discount ?? 0, null)} tone="warning" muted={(totals?.discount ?? 0) === 0} />
-        <StatCard label="Tax" value={moneyText(totals?.tax ?? 0, null)} tone="info" muted={(totals?.tax ?? 0) === 0} />
         <StatCard label="Net Sales" value={moneyText(totals?.netSales ?? 0, null)} tone="primary" />
       </Grid>
       <DataTable

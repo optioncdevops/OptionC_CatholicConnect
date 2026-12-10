@@ -21,7 +21,7 @@ Worked example in this repository: the `parish-acutis` modules `users`, `diocese
       partials/               pieces used only by those report screens (a filter bar, a print sheet)
     types/{Feature}.types.ts  REQUIRED: API rows, inputs, form values (no interface in a page)
     utils/{feature}Utils.ts   REQUIRED: this feature's own mapping (API row -> form values ...); no converters (F-18), no limits or rules (F-17)
-    validators/{Feature}.validator.ts   REQUIRED: every rule and every limit of the feature (F-17)
+    validators/{Feature}.validator.ts   REQUIRED: every rule and every limit of the feature (F-17); a read-only module with no form or input (for example `my-family/family-profile`) has none (owner decision 2026-12-08)
     services/{feature}Service.ts        REQUIRED: one function per backend action (F-2)
     hooks/use{Feature}.ts     TanStack Query hooks and keys (F-2); .tsx only when JSX is returned
     routes/index.tsx          REQUIRED: the feature's lazy routes (F-22)

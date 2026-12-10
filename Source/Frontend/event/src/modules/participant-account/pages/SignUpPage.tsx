@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines, CaptchaField } from '@app/components/form'
@@ -10,6 +10,8 @@ import { Button } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { appConfig } from '@app/config/app.config'
+import { useSession } from '@app/stores/sessionStore'
+import { useParticipantSession } from '@modules/participant-session'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { useCaptcha, useCountries, useSendCode, useSignIn, useSignUp, useStates } from '../hooks/useAccount'
@@ -24,7 +26,7 @@ const VERIFY_TITLE = 'Verify Email'
  * Participant sign-up: one account per e-mail. The answer is the same for a new and a used e-mail and no session is made: the participant is sent to Sign In next. The country and the state are searched on the server; a state that does not
  * belong to the chosen country is cleared. The form shows the built-in image captcha of the API and sends the identifier of the image with the typed characters. A new account is signed in and sent to Verify Email with the code already mailed.
  */
-export default function SignUpPage() {
+function SignUpForm() {
   //#region Hooks
   const navigate = useNavigate()
   const location = useLocation()
@@ -147,4 +149,14 @@ export default function SignUpPage() {
     </NarrowColumn>
   )
   //#endregion
+}
+
+/**
+ * The sign-up route: a visitor sees the Create Account form; a user who is already signed in when the page opens (a staff user, or a member of the event portal) is sent away at once, a staff user to the
+ * Dashboard and a member to Find Events. Only the state at the opening counts: the account just created is signed in by the form, which then sends it on to Verify Email or back to the page it came from.
+ */
+export default function SignUpPage() {
+  const [openedSignedIn] = useState(() => (useSession.getState().token ? '/' : useParticipantSession.getState().token ? '/find-events' : undefined))
+  if (openedSignedIn) return <Navigate to={openedSignedIn} replace />
+  return <SignUpForm />
 }

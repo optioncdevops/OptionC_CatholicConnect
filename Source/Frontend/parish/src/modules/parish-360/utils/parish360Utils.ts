@@ -21,7 +21,6 @@ export const PARISH_360_COUNTS: readonly Parish360CountDefinition[] = Object.fre
   { id: 'Councils', label: 'Councils', countKey: 'councils', path: '/councils' },
   { id: 'Associations', label: 'Associations', countKey: 'associations', path: '/associations' },
   { id: 'Communities', label: 'Communities', countKey: 'communities', path: '/communities' },
-  { id: 'BaseCommunities', label: 'Base Communities', countKey: 'baseCommunities', path: '/base-communities' },
   { id: 'Programs', label: 'Programs', countKey: 'programs', path: '/programs' },
   { id: 'Institutions', label: 'Institutions', countKey: 'institutions', path: '/institutions' },
 ])
@@ -43,7 +42,7 @@ export const PARISH_360_FUNERAL_FEATURE_ID = 15
 export const PARISH_360_KPI_IDS: readonly string[] = Object.freeze(['Families', 'Members'])
 
 /** The counts of the Community And Organizations panel, in the page order. */
-export const PARISH_360_ORGANIZATION_IDS: readonly string[] = Object.freeze(['Councils', 'Associations', 'Communities', 'BaseCommunities', 'Programs', 'Institutions'])
+export const PARISH_360_ORGANIZATION_IDS: readonly string[] = Object.freeze(['Councils', 'Associations', 'Communities', 'Programs', 'Institutions'])
 
 /** The registers the server allowed, in the menu order. */
 export const readableRegisters = (access: Parish360Access): Parish360Register[] =>

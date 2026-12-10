@@ -101,6 +101,8 @@ export interface PublicTicketPage {
   eventName: string
   currencyCode: string
   registrationOpen: boolean
+  /** The organization of the event holds a payment key: a paid ticket can be checked out only then (the API checks it again when booking). */
+  paymentReady: boolean
   tickets: PublicTicket[]
 }
 
@@ -175,4 +177,23 @@ export interface PublicRegistrationForm {
 export interface PublicEventCard extends PublicEventBase {
   coverImageId: number | null
   linkToken: string
+}
+
+/** The values of the pledge form of the public page (the amount is a number, empty until typed). */
+export interface PledgeFormValues {
+  firstName: string
+  lastName: string
+  email: string
+  amount?: number
+  message: string
+}
+
+/** The body of `PublicEvent/Donate`: a pledge of a visitor; nothing is charged. */
+export interface PledgeInput {
+  eventId: number
+  firstName: string
+  lastName: string
+  email: string
+  amount: number
+  message?: string
 }

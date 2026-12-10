@@ -94,11 +94,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         /// <summary>A server without a passphrase passes no passphrase to the procedure (the Fake gateway needs none).</summary>
         /// <returns>A task.</returns>
         [Fact]
-        public async Task StartPayment_NoPassphrase_PassesNull()
+        public async Task StartPayment_NoPassphrase_PassesTheBuiltInPassphrase()
         {
             await Service().StartPaymentAsync(new StorePaymentStartDTO { OrderId = 7, IdempotencyKey = "K1" });
 
-            Assert.Null(((StorePaymentAttemptStartDTO)_repository.Arguments[0]!).EncryptionKey);
+            Assert.Equal(MattMoneyGatewaySetting.DefaultOrgKeyPassphrase, ((StorePaymentAttemptStartDTO)_repository.Arguments[0]!).EncryptionKey);
         }
 
         /// <summary>A provider that refuses or is unavailable records the start failure and answers 503 with the fixed message, with no page.</summary>

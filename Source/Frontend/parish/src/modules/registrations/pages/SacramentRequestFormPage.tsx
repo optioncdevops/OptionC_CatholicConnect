@@ -17,7 +17,7 @@ import { SACRAMENT_REQUEST_FIELD_LIMITS, sacramentRequestSchema } from '../valid
 const PAGE_TITLE = 'Sacramental Request'
 
 /**
- * A request for a certificate or a correction of a register entry (`/sacrament-request`, the entry in `location.state` from the Request item of a register list;
+ * A request for a correction of a register entry (certificates: My Family > Certificate Requests since phase 16 step C) (`/sacrament-request`, the entry in `location.state` from the Request item of a register list;
  * legacy "Request" dialog of the register screens for a parishioner). The API checks the right of the register (Read Only is enough), the own family of a
  * parishioner and that no request of the entry is still open; the pastor of the parish is notified. Cancel and a sent request return to the register list;
  */

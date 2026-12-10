@@ -59,9 +59,6 @@ export const STORE_STOCK_OUT_REASON_LABEL: Record<number, string> = {
 /** The rows of the adjustment grid a page shows. */
 export const STORE_ADJUSTMENT_PAGE_SIZE = 50
 
-/** The name of the exported files. */
-export const STORE_INVENTORY_EXPORT_FILE = Object.freeze({ balance: 'virtual-store-stock-balance.xlsx', lowStock: 'virtual-store-low-stock.xlsx', movements: 'virtual-store-stock-history.xlsx' } as const)
-
 /** The routes the inventory screens use. */
 export const STORE_INVENTORY_PATHS = Object.freeze({ print: '/store-inventory-print', rights: '/virtual-store/inventory' } as const)
 
@@ -73,7 +70,7 @@ export const STORE_INVENTORY_PATHS = Object.freeze({ print: '/store-inventory-pr
 export const storeStaffTabFrom = (state: unknown): StoreStaffTab | undefined => {
   if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
   const { tab } = state
-  return tab === 'overview' || tab === 'items' || tab === 'categories' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'payments' || tab === 'returns' || tab === 'reports' ? tab : undefined
+  return tab === 'overview' || tab === 'items' || tab === 'master' || tab === 'inventory' || tab === 'sales' || tab === 'orders' || tab === 'delivery' || tab === 'payments' || tab === 'returns' || tab === 'reports' ? tab : undefined
 }
 
 /** The sub-tab and the item the Inventory tab opens with (`location.state`: `{ tab: 'inventory', inventoryTab, itemId }`). */

@@ -347,12 +347,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The mission parish of the family (dbo.Parish.Id of the parish), or NULL.</summary>
             public const string MissionParishId = "@MissionParishId";
 
-            /// <summary>The base community of the family (Parish.BaseCommunity.Id of the parish), or NULL.</summary>
-            public const string BaseCommunityId = "@BaseCommunityId";
-
-            /// <summary>The head of the family (Parish.Member.Id), or NULL to keep the current one.</summary>
-            public const string HeadMemberId = "@HeadMemberId";
-
             /// <summary>1 when the mailing address is the physical address (the mailing columns are then NULL).</summary>
             public const string IsMailingSameAsPhysical = "@IsMailingSameAsPhysical";
 
@@ -367,19 +361,148 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the FamilyTransferController procedure (Parish.usp_FamilyTransfer_Manage) that no other controller uses. The parish, the family and the audit
-        /// user are shared.
+        /// Parameters of the family transfer request procedure (Parish.usp_FamilyTransferRequest_Manage, script 855) that no other controller uses. The parish,
+        /// the identifier, the family, the role, the caller (Authentication.UserId) and the paging are shared.
         /// </summary>
         public static class FamilyTransfer
         {
-            /// <summary>The target parish of a transfer (a main parish of the diocese).</summary>
+            /// <summary>The destination parish (int).</summary>
             public const string ToParishId = "@ToParishId";
 
-            /// <summary>The target mission parish (one of the target parish), or NULL.</summary>
-            public const string ToMissionParishId = "@ToMissionParishId";
+            /// <summary>The reason of a request (nvarchar(500)).</summary>
+            public const string Reason = "@Reason";
 
-            /// <summary>The pastor's feedback of a transfer.</summary>
-            public const string PastorFeedback = "@PastorFeedback";
+            /// <summary>The proposed transfer date (date).</summary>
+            public const string ProposedOn = "@ProposedOn";
+
+            /// <summary>The remarks of a request (nvarchar(500)).</summary>
+            public const string Remarks = "@Remarks";
+
+            /// <summary>The note of a decision (nvarchar(500)).</summary>
+            public const string Note = "@Note";
+
+            /// <summary>The box of the staff list (tinyint: 1 outgoing, 2 incoming).</summary>
+            public const string Box = "@Box";
+
+            /// <summary>The status filter of the staff list (tinyint, FamilyTransferState).</summary>
+            public const string Status = "@Status";
+        }
+        /// <summary>
+        /// Parameters of the family formation procedure (Parish.usp_FamilyFormation_Manage, script 857) that no other controller uses. The parish, the identifier,
+        /// the role, the caller (Authentication.UserId), the address, the e-mail, the family and the paging are shared.
+        /// </summary>
+        public static class FamilyFormation
+        {
+            /// <summary>The first member, of the signed-in user's parish (int).</summary>
+            public const string FirstMemberId = "@FirstMemberId";
+
+            /// <summary>The second member (int).</summary>
+            public const string SecondMemberId = "@SecondMemberId";
+
+            /// <summary>The first member's relationship in the new family (int).</summary>
+            public const string FirstRelationshipTypeId = "@FirstRelationshipTypeId";
+
+            /// <summary>The second member's relationship in the new family (int).</summary>
+            public const string SecondRelationshipTypeId = "@SecondRelationshipTypeId";
+
+            /// <summary>The Head of Family of the new family (int).</summary>
+            public const string HeadMemberId = "@HeadMemberId";
+
+            /// <summary>The parish the new family belongs to (int).</summary>
+            public const string DestinationParishId = "@DestinationParishId";
+
+            /// <summary>The new family's name (nvarchar(100)).</summary>
+            public const string FamilyName = "@FamilyName";
+
+            /// <summary>The new family's home phone (nvarchar(20)).</summary>
+            public const string HomePhone = "@HomePhone";
+
+            /// <summary>The proposed effective date (date).</summary>
+            public const string ProposedOn = "@ProposedOn";
+
+            /// <summary>The reason or remarks (nvarchar(500)).</summary>
+            public const string Remarks = "@Remarks";
+
+            /// <summary>The note of a decision (nvarchar(500)).</summary>
+            public const string Note = "@Note";
+
+            /// <summary>The new family's code typed by the destination when it uses manual codes (nvarchar(20)).</summary>
+            public const string NewFamilyCode = "@NewFamilyCode";
+
+            /// <summary>The household of the destination the new family joins (int).</summary>
+            public const string HouseholdId = "@HouseholdId";
+
+            /// <summary>The partner's parish of the lookup (int).</summary>
+            public const string PartnerParishId = "@PartnerParishId";
+
+            /// <summary>The Member Reference of the partner lookup and of a second member of another parish (nvarchar(20)).</summary>
+            public const string MemberCode = "@MemberCode";
+
+            /// <summary>The date of birth of the partner lookup and of a second member of another parish (date).</summary>
+            public const string DateOfBirth = "@DateOfBirth";
+
+            /// <summary>The list of the grid (tinyint: 1 awaiting the caller's parish, 2 every request involving it).</summary>
+            public const string Box = "@Box";
+
+            /// <summary>The status filter of the grid (tinyint, FamilyFormationState).</summary>
+            public const string Status = "@Status";
+        }
+
+        /// <summary>
+        /// Parameters of the certificate request procedure (Parish.usp_CertificateRequest_Manage, script 853) that no other controller uses. The parish, the
+        /// identifier, the role, the caller (Authentication.UserId) and the paging are shared.
+        /// </summary>
+        public static class CertificateRequest
+        {
+            /// <summary>The purpose of a new request (nvarchar(200)).</summary>
+            public const string Purpose = "@Purpose";
+
+            /// <summary>The remarks of a new request (nvarchar(500)).</summary>
+            public const string Remarks = "@Remarks";
+
+            /// <summary>The certificates of a new request: a table-valued parameter of the table type Parish.CertificateItemType.</summary>
+            public const string Items = "@Items";
+
+            /// <summary>The note of a decision or the reason of a reissue (nvarchar(500)).</summary>
+            public const string Note = "@Note";
+
+            /// <summary>The single-use view ticket (uniqueidentifier).</summary>
+            public const string TicketId = "@TicketId";
+
+            /// <summary>The status filter of the lists (tinyint, CertificateItemState).</summary>
+            public const string Status = "@Status";
+        }
+
+        /// <summary>
+        /// Parameters of the HouseholdController procedure (Parish.usp_Household_Manage, script 852) that no other controller uses. The parish, the identifier,
+        /// the name, the address, the family, the status, the caller (Authentication.UserId) and the paging are shared.
+        /// </summary>
+        public static class Household
+        {
+            /// <summary>The Head of Household (Parish.Member.Id of an eligible member of a current family of the household).</summary>
+            public const string HeadMemberId = "@HeadMemberId";
+
+            /// <summary>The families of a new household or of the head candidates: a table-valued parameter of the table type Parish.IdType.</summary>
+            public const string FamilyIds = "@FamilyIds";
+
+            /// <summary>The reason a family is removed from a household (nvarchar(500)).</summary>
+            public const string Reason = "@Reason";
+        }
+
+        /// <summary>
+        /// Parameters of the FamilyHeadController procedure (Parish.usp_FamilyHead_Manage) that no other controller uses. The parish, the family, the member, the
+        /// paging and the audit user are shared.
+        /// </summary>
+        public static class FamilyHead
+        {
+            /// <summary>The date a change of the Head of Family takes effect (date).</summary>
+            public const string EffectiveOn = "@EffectiveOn";
+
+            /// <summary>The reason of a change of the Head of Family (nvarchar(500)).</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The issue filter of the correction report (1 to 5, a FamilyHeadIssueType), or NULL for every issue.</summary>
+            public const string IssueType = "@IssueType";
         }
 
         /// <summary>
@@ -906,26 +1029,11 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the BaseCommunityController procedure (Parish.usp_BaseCommunity_Manage) that no other controller uses.
-        /// </summary>
-        public static class BaseCommunity
-        {
-            /// <summary>The area covered (nvarchar(250)).</summary>
-            public const string AreaCovered = "@AreaCovered";
-
-            /// <summary>The president (Parish.Member.Id of the head of a family of the community), or NULL.</summary>
-            public const string PresidentMemberId = "@PresidentMemberId";
-
-            /// <summary>The description (nvarchar(500)).</summary>
-            public const string Description = "@Description";
-        }
-
-        /// <summary>
         /// Parameters of the activity controllers' procedure (Parish.usp_Activity_Manage).
         /// </summary>
         public static class Activity
         {
-            /// <summary>The parent kind (0 church, 1 association, 2 council, 4 community, 5 base community, 6 program).</summary>
+            /// <summary>The parent kind (0 church, 1 association, 2 council, 4 community, 6 program).</summary>
             public const string ParentKind = "@ParentKind";
 
             /// <summary>The parent of that kind, or NULL for the church.</summary>
@@ -1403,6 +1511,16 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of StoreUnitController's procedure (Parish.usp_StoreUnit_Manage) that no other controller uses; the parish, the identifier, the name and the paging
+        /// are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class StoreUnit
+        {
+            /// <summary>1 when the unit can be chosen on the item form.</summary>
+            public const string IsActive = "@IsActive";
+        }
+
+        /// <summary>
         /// Parameters of StoreItemController's procedure (Parish.usp_StoreItem_Manage) that the member catalogue does not use; the parish, the identifier, the name,
         /// the item code (Common.Code), the category, the availability, the photo and the paging are those of <see cref="Common"/>, the caller is
         /// <see cref="Authentication.UserId"/>.
@@ -1418,7 +1536,7 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The quantity available (int), or the adjustment of a quantity change.</summary>
             public const string Quantity = "@Quantity";
 
-            /// <summary>The unit of an item (tinyint, 1 to 5), or NULL.</summary>
+            /// <summary>The unit of an item (int: a system unit or a unit of the parish), or NULL.</summary>
             public const string UnitId = "@UnitId";
 
             /// <summary>The low stock level (int), or NULL.</summary>
