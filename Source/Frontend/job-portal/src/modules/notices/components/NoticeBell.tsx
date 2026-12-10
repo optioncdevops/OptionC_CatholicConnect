@@ -15,6 +15,6 @@ export function NoticeBell() {
   //#endregion
 
   //#region Render
-  return <IconButton id="ibtnNotices" label="Notices" icon={<Icon as={Bell} size="md" />} badge={count ?? 0} onClick={() => { void navigate(NOTICE_PATHS.list) }} />
+  return <IconButton id="ibtnNotices" label={(count ?? 0) > 0 ? `Notices, ${String(count)} Unread` : "Notices"} icon={<Icon as={Bell} size="md" />} badge={count ?? 0} tooltipSide="left" onClick={() => { void navigate(NOTICE_PATHS.list) }} />
   //#endregion
 }
