@@ -159,4 +159,43 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(CommitImportAsync), input);
         }
     }
+    /// <summary>
+    /// Hand-written fake of IInstitutionInvitationService (DPCommon): revoke and replace answer the configured ResultArgs and record their name and argument; the invitation
+    /// answers Invited.
+    /// </summary>
+    public sealed class FakeInstitutionInvitationService: RecordingFake, IInstitutionInvitationService
+    {
+        /// <summary>Records nothing and answers Invited (the controllers never call it).</summary>
+        /// <param name="institutionId">The institution.</param>
+        /// <returns>Invited.</returns>
+        public Task<InstitutionInvitationOutcome> InviteAdminAsync(int institutionId)
+        {
+            return Task.FromResult(InstitutionInvitationOutcome.Invited);
+        }
+
+        /// <summary>Records nothing and answers Invited (the controllers never call it).</summary>
+        /// <param name="institutionId">The institution.</param>
+        /// <param name="staffId">The staff row, or null for the Admin.</param>
+        /// <returns>Invited.</returns>
+        public Task<InstitutionInvitationOutcome> InviteStaffAsync(int institutionId, int? staffId)
+        {
+            return Task.FromResult(InstitutionInvitationOutcome.Invited);
+        }
+
+        /// <summary>Records RevokeAdminAsync.</summary>
+        /// <param name="input">The institution and the staff row.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RevokeAdminAsync(InstitutionAdministratorRevokeDTO input)
+        {
+            return Record(nameof(RevokeAdminAsync), input);
+        }
+
+        /// <summary>Records ReplaceAdminAsync.</summary>
+        /// <param name="input">The institution and the new Admin.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ReplaceAdminAsync(InstitutionAdministratorReplaceDTO input)
+        {
+            return Record(nameof(ReplaceAdminAsync), input);
+        }
+    }
 }

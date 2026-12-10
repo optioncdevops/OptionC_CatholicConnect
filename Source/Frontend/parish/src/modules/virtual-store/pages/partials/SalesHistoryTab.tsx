@@ -25,7 +25,7 @@ export interface SalesHistoryTabProps {
 
 /**
  * The Sales History tab: the sales of the parish, newest first (search by receipt number or customer; filters Payment Method, Status and a day range; sorted by date, receipt, customer
- * or total), bound on the server, with the cards of the period (sales, gross sales, discounts, tax, total sales, returns and net sales), the receipt on screen, the print page of a
+ * or total), bound on the server, with the cards of the period (sales, net sales and returns), the receipt on screen, the print page of a
  * receipt and Export To Excel. A sale is never edited or deleted: a mistake is corrected by a return.
  */
 export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabProps) {

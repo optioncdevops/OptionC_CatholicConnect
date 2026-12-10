@@ -1,152 +1,135 @@
 namespace CatholicConnect.Parish.API.Tests.Controllers.Institution
 {
     /// <summary>
-    /// Tests for <see cref="InstitutionController"/>: the class is protected by the token and the Institutions feature (100), the saves read a JSON body, each action
-    /// calls its service method once with the request value and maps the status of the ResultArgs to the HTTP answer.
+    /// Tests for <see cref="InstitutionController"/>: the class is protected by the token and the Institutions feature (100), the actions carry their verbs and body sources,
+    /// and each action calls its service method once with its argument and maps the status of the ResultArgs.
     /// </summary>
     public class InstitutionControllerTests
     {
         private readonly FakeInstitutionService _service = new();
+        private readonly FakeInstitutionInvitationService _invitation = new();
 
         private InstitutionController Controller()
         {
-            return new InstitutionController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new InstitutionController(_service, _invitation) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         [Fact]
         public void Class_RequiresATokenAndTheInstitutionsFeature()
         {
-            Assert.NotNull(typeof(InstitutionController).GetCustomAttribute<AuthorizeAttribute>());
-            Assert.Equal(ParishFeature.Institutions, typeof(InstitutionController).GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            var controller = typeof(InstitutionController);
+            Assert.NotNull(controller.GetCustomAttribute<AuthorizeAttribute>());
+            Assert.Equal(ParishFeature.Institutions, controller.GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
+            foreach (var method in controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                Assert.Null(method.GetCustomAttribute<FeatureAccessAttribute>());
+            }
         }
 
         [Fact]
-        public void Actions_CarryTheirVerbs()
+        public void Actions_CarryTheirVerbsAndBodies()
         {
-            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(InstitutionController), nameof(InstitutionController.GetInstitutions)));
-            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(InstitutionController), nameof(InstitutionController.GetInstitution)));
-            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(InstitutionController), nameof(InstitutionController.GetInstitutionOptions)));
-            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(InstitutionController), nameof(InstitutionController.SaveInstitution)));
-            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(InstitutionController), nameof(InstitutionController.UpdateInstitution)));
-            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(InstitutionController), nameof(InstitutionController.DeleteInstitution)));
-        }
-
-        [Theory]
-        [InlineData(nameof(InstitutionController.SaveInstitution))]
-        [InlineData(nameof(InstitutionController.UpdateInstitution))]
-        public void Saves_ReadTheirBodiesAsJson(string action)
-        {
-            var parameter = typeof(InstitutionController).GetMethod(action)!.GetParameters().Single();
-
-            Assert.NotNull(parameter.GetCustomAttribute<FromBodyAttribute>());
-        }
-
-        [Fact]
-        public async Task GetInstitutions_ServiceSucceeds_ReturnsTheStatusAndPassesTheValue()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
-            var input = new InstitutionQueryDTO();
-
-            var result = await Controller().GetInstitutions(input);
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.GetInstitutionListAsync)], _service.Calls);
-            Assert.Same(input, _service.LastArgument);
+            var type = typeof(InstitutionController);
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(type, nameof(InstitutionController.GetInstitutions)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(type, nameof(InstitutionController.GetInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(type, nameof(InstitutionController.GetInstitutionOptions)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(type, nameof(InstitutionController.GetSimilarInstitutions)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(type, nameof(InstitutionController.GetInstitutionAdministrators)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(type, nameof(InstitutionController.SaveInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.UpdateInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.CloseInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.ReopenInstitution)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.RevokeInstitutionAdministrator)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(type, nameof(InstitutionController.ReplaceInstitutionAdministrator)));
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.RevokeInstitutionAdministrator))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.ReplaceInstitutionAdministrator))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(type, nameof(InstitutionController.DeleteInstitution)));
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.SaveInstitution))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.UpdateInstitution))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(InstitutionController.CloseInstitution))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
         }
 
         [Fact]
-        public async Task GetInstitution_ServiceSucceeds_ReturnsOkAndPassesTheId()
+        public async Task InstitutionActions_CallTheirServiceMethodsWithTheirArguments()
         {
-            var result = await Controller().GetInstitution(7);
+            var query = new InstitutionQueryDTO { Search = "St" };
+            var similar = new InstitutionSimilarQueryDTO { Name = "St Mary" };
+            var add = new InstitutionDTO { Name = "St Mary School", InstitutionTypeId = 1, SponsorKind = 2, SponsorParishId = 12 };
+            var update = new InstitutionUpdateDTO { Id = 4, Name = "St Mary School", InstitutionTypeId = 1, SponsorKind = 2, SponsorParishId = 12 };
+            var close = new InstitutionCloseDTO { Id = 4, ClosedOn = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc) };
 
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.GetInstitutionByIdAsync)], _service.Calls);
-            Assert.Equal(7, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().GetInstitutions(query)));
+            Assert.Same(query, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().GetInstitution(4)));
+            Assert.Equal(4, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().GetInstitutionOptions()));
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().GetSimilarInstitutions(similar)));
+            Assert.Same(similar, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().GetInstitutionAdministrators(4)));
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().SaveInstitution(add)));
+            Assert.Same(add, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().UpdateInstitution(update)));
+            Assert.Same(update, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().CloseInstitution(close)));
+            Assert.Same(close, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().ReopenInstitution(4)));
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().DeleteInstitution(4)));
+            Assert.Equal(4, _service.LastArgument);
+            Assert.Equal([nameof(IInstitutionService.GetListAsync), nameof(IInstitutionService.GetByIdAsync), nameof(IInstitutionService.GetOptionsAsync), nameof(IInstitutionService.GetSimilarAsync), nameof(IInstitutionService.GetAdministratorsAsync), nameof(IInstitutionService.AddAsync), nameof(IInstitutionService.UpdateAsync), nameof(IInstitutionService.CloseAsync), nameof(IInstitutionService.ReopenAsync), nameof(IInstitutionService.DeleteAsync)], _service.Calls);
         }
 
         [Fact]
-        public async Task GetInstitution_ServiceAnswersNotFound_Returns404()
+        public async Task SaveInstitution_ServiceConflict_Returns409()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = DPCommonMessages.InstitutionNameExists };
 
-            var result = await Controller().GetInstitution(7);
-
-            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
-        }
-
-        [Fact]
-        public async Task GetInstitutionOptions_ServiceSucceeds_ReturnsOk()
-        {
-            var result = await Controller().GetInstitutionOptions();
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.GetOptionsAsync)], _service.Calls);
-        }
-
-        [Fact]
-        public async Task SaveInstitution_ServiceSucceeds_ReturnsTheStatusAndPassesTheValue()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.Success };
-            var input = new InstitutionDTO { Code = "SCH-1" };
-
-            var result = await Controller().SaveInstitution(input);
-
-            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.AddInstitutionAsync)], _service.Calls);
-            Assert.Same(input, _service.LastArgument);
-        }
-
-        [Fact]
-        public async Task SaveInstitution_ServiceAnswersConflict_Returns409WithTheBody()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ErrorMessages.Success };
-
-            var result = await Controller().SaveInstitution(new InstitutionDTO { Code = "SCH-1" });
+            var result = await Controller().SaveInstitution(new InstitutionDTO());
 
             Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
         }
 
         [Fact]
-        public async Task UpdateInstitution_ServiceSucceeds_ReturnsTheStatusAndPassesTheValue()
+        public async Task UpdateInstitution_ServiceForbidden_Returns403()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
-            var input = new InstitutionUpdateDTO { Id = 7 };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = DPCommonMessages.InstitutionNotOwned };
 
-            var result = await Controller().UpdateInstitution(input);
+            var result = await Controller().UpdateInstitution(new InstitutionUpdateDTO { Id = 4 });
 
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.UpdateInstitutionAsync)], _service.Calls);
-            Assert.Same(input, _service.LastArgument);
+            Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
         }
 
         [Fact]
-        public async Task UpdateInstitution_ServiceAnswersConflict_Returns409WithTheBody()
+        public async Task AdministratorActions_CallTheInvitationServiceWithTheirBodies()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ErrorMessages.Success };
+            var revoke = new InstitutionAdministratorRevokeDTO { InstitutionId = 4, StaffId = 9 };
+            var replace = new InstitutionAdministratorReplaceDTO { InstitutionId = 4, AdminFirstName = "Cy", AdminLastName = "New", AdminEmail = "cy@example.org" };
 
-            var result = await Controller().UpdateInstitution(new InstitutionUpdateDTO { Id = 7 });
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().RevokeInstitutionAdministrator(revoke)));
+            Assert.Same(revoke, _invitation.LastArgument);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(await Controller().ReplaceInstitutionAdministrator(replace)));
+            Assert.Same(replace, _invitation.LastArgument);
+            Assert.Equal([nameof(IInstitutionInvitationService.RevokeAdminAsync), nameof(IInstitutionInvitationService.ReplaceAdminAsync)], _invitation.Calls);
+            Assert.Empty(_service.Calls);
+        }
+
+        [Fact]
+        public async Task RevokeInstitutionAdministrator_NotOwned_Returns403()
+        {
+            _invitation.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = DPCommonMessages.InstitutionNotOwned };
+
+            var result = await Controller().RevokeInstitutionAdministrator(new InstitutionAdministratorRevokeDTO { InstitutionId = 4 });
+
+            Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task ReplaceInstitutionAdministrator_ServiceConflict_Returns409()
+        {
+            _invitation.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = DPCommonMessages.InstitutionAdminInstitutionClosed };
+
+            var result = await Controller().ReplaceInstitutionAdministrator(new InstitutionAdministratorReplaceDTO { InstitutionId = 4 });
 
             Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
-        }
-
-        [Fact]
-        public async Task DeleteInstitution_ServiceSucceeds_ReturnsOkAndPassesTheId()
-        {
-            var result = await Controller().DeleteInstitution(7);
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IInstitutionService.DeleteInstitutionAsync)], _service.Calls);
-            Assert.Equal(7, _service.LastArgument);
-        }
-
-        [Fact]
-        public async Task DeleteInstitution_ServiceAnswersNotFound_Returns404()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
-
-            var result = await Controller().DeleteInstitution(7);
-
-            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
     }
 }

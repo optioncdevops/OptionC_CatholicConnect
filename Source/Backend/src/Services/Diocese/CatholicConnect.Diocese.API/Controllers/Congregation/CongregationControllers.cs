@@ -233,30 +233,4 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
     public sealed class WomenCongregationAbsenceController(ICongregationAbsenceService service): CongregationAbsenceControllerBase(service, CongregationType.Women)
     {
     }
-
-    /// <summary>
-    /// API controller for the works of the congregations of men present in the diocese (menu Religious Men Congregations, feature 71): the actions of
-    /// CongregationWorkControllerBase with the type Men.
-    /// </summary>
-    /// <param name="service">The congregation work service.</param>
-    [Authorize]
-    [FeatureAccess(DioceseFeature.ReligiousMenCongregations)]
-    [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Diocese)]
-    [SwaggerTag(DioceseSwaggerOperationDocs.CongregationWork.MenCongregationWorkControllerDescription)]
-    public sealed class MenCongregationWorkController(ICongregationWorkService service): CongregationWorkControllerBase(service, CongregationType.Men)
-    {
-    }
-
-    /// <summary>
-    /// API controller for the works of the congregations of women present in the diocese (menu Religious Women Congregations, feature 72): the actions of
-    /// CongregationWorkControllerBase with the type Women.
-    /// </summary>
-    /// <param name="service">The congregation work service.</param>
-    [Authorize]
-    [FeatureAccess(DioceseFeature.ReligiousWomenCongregations)]
-    [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Diocese)]
-    [SwaggerTag(DioceseSwaggerOperationDocs.CongregationWork.WomenCongregationWorkControllerDescription)]
-    public sealed class WomenCongregationWorkController(ICongregationWorkService service): CongregationWorkControllerBase(service, CongregationType.Women)
-    {
-    }
 }

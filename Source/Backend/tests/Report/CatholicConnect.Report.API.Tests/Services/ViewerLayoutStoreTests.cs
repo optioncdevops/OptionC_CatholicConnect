@@ -11,7 +11,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 
         private ViewerLayoutStore Storage()
         {
-            return new ViewerLayoutStore(_service, new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator(), new CertificateLayoutDraftValidator());
+            return new ViewerLayoutStore(_service, new BaptismCertificateReportQueryDTOValidator(), new CertificateReportQueryDTOValidator(), new CertificateLayoutDraftValidator(), new CertificateTicketQueryDTOValidator());
         }
 
         [Fact]
@@ -48,6 +48,50 @@ namespace CatholicConnect.Report.API.Tests.Services
 
             Assert.Equal(ReportMessages.BaptismEntryInvalid, error.Message);
             Assert.Null(_service.ReceivedCertificateQuery);
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate", CertificateKind.Baptism)]
+        [InlineData("HolyCommunionCertificate", CertificateKind.HolyCommunion)]
+        [InlineData("ConfirmationCertificate", CertificateKind.Confirmation)]
+        [InlineData("MatrimonyCertificate", CertificateKind.Matrimony)]
+        public async Task AfterGetDataAsync_TicketUrl_PassesTheTicketAndKindAndSetsTheRows(string name, byte kind)
+        {
+            var ticket = Guid.NewGuid();
+            using var report = new XtraReport();
+
+            await Storage().AfterGetDataAsync($"{name}?ticket={ticket}&template=Standard", report);
+
+            Assert.Same(_service.Certificates, report.DataSource);
+            Assert.Equal(ticket, _service.ReceivedTicketQuery!.TicketId);
+            Assert.Equal(kind, _service.ReceivedTicketQuery.Kind);
+            Assert.Null(_service.ReceivedCertificateQuery);
+        }
+
+        [Theory]
+        [InlineData("BaptismCertificate?ticket=")]
+        [InlineData("BaptismCertificate?ticket=not-a-ticket")]
+        [InlineData("BaptismCertificate?ticket=00000000-0000-0000-0000-000000000000")]
+        public async Task AfterGetDataAsync_MalformedTicket_ThrowsTheTicketMessageWithoutCallingTheService(string url)
+        {
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync(url, report));
+
+            Assert.Equal(ReportMessages.CertificateTicketMalformed, error.Message);
+            Assert.Null(_service.ReceivedTicketQuery);
+        }
+
+        [Fact]
+        public async Task AfterGetDataAsync_RefusedTicket_ThrowsTheServiceMessage()
+        {
+            _service.TicketAnswer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ReportMessages.CertificateTicketInvalid };
+            using var report = new XtraReport();
+
+            var error = await Assert.ThrowsAsync<FaultException>(() => Storage().AfterGetDataAsync($"BaptismCertificate?ticket={Guid.NewGuid()}", report));
+
+            Assert.Equal(ReportMessages.CertificateTicketInvalid, error.Message);
+            Assert.Null(report.DataSource);
         }
 
         [Fact]
@@ -484,6 +528,23 @@ namespace CatholicConnect.Report.API.Tests.Services
             {
                 ReceivedSacramentQuery = query;
                 return Task.FromResult(Answer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Matrimonies });
+            }
+
+            /// <summary>Gets or sets the answer of a ticket view (null: success with <see cref="Certificates"/>).</summary>
+            public ResultArgs? TicketAnswer { get; set; }
+
+            /// <summary>Gets the query of the last ticket view, or null when it was not called.</summary>
+            public CertificateTicketQueryDTO? ReceivedTicketQuery { get; private set; }
+
+            /// <summary>
+            /// Records the ticket and answers <see cref="TicketAnswer"/>, or success with <see cref="Certificates"/>.
+            /// </summary>
+            /// <param name="query">The ticket and the kind.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetTicketCertificateReportAsync(CertificateTicketQueryDTO query)
+            {
+                ReceivedTicketQuery = query;
+                return Task.FromResult(TicketAnswer ?? new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = Certificates });
             }
         }
     }

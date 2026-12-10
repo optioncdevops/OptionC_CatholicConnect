@@ -144,7 +144,6 @@ function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
         <FormSection id="sectionCartSummary" title="Order Summary">
         <Stack gap={1}>
           <Text id="txtCartSubtotal">{`Subtotal: ${moneyText(totals.subtotal, currency)}`}</Text>
-          <Text id="txtCartTax">{`Tax (${String(totals.taxRate)} Percent): ${moneyText(totals.taxAmount, currency)}`}</Text>
           <Show when={feeData}>
             <Text id="txtCartDeliveryFee">{`Delivery Fee (${feeData?.zoneName ?? ''}): ${feeData?.isFree ? 'Free' : moneyText(feeData?.deliveryFee, currency)}`}</Text>
           </Show>

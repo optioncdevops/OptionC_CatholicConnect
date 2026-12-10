@@ -125,6 +125,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationApprov
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-1, ErrorCodes.Conflict, DPCommonMessages.ApprovalNotPending)]
         [InlineData(-2, ErrorCodes.BadRequest, DPCommonMessages.ApprovalNoteRequired)]
+        [InlineData(-3, ErrorCodes.Conflict, DPCommonMessages.AssignmentStaffExists)]
         [InlineData(-50, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task Decisions_Refused_MapTheOutcome(int outcome, int status, string message)
         {

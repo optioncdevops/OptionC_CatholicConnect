@@ -118,6 +118,16 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Theory]
+        [InlineData(7, 7)]
+        [InlineData(1, 1)]
+        [InlineData(0, null)]
+        [InlineData(-3, null)]
+        public void ToPositiveIdOrNull_Value_ReturnsIdOrNull(int value, int? expected)
+        {
+            Assert.Equal(expected, ConversionHelper.ToPositiveIdOrNull(value));
+        }
+
+        [Theory]
         [InlineData("9223372036854775807", long.MaxValue)]
         [InlineData("2147483648", 2147483648L)]
         [InlineData("-9", -9L)]

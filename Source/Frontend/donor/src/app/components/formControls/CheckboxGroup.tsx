@@ -99,9 +99,11 @@ const CheckboxGroupInner = <TFieldValues extends FieldValues = FieldValues>({
     const currentSelected = fieldValue ?? selected;
     const mergedError = fieldError ?? error;
 
+    // A horizontal group sits centred in a row of the input height, as the horizontal `RadioGroup` of this app does, so radios and checkboxes side by side
+    // (and the text fields beside them) line up (2026-12-08).
     const groupClasses =
       direction === "horizontal"
-        ? "flex flex-wrap gap-3"
+        ? "flex min-h-10 flex-wrap items-center gap-3"
         : "flex flex-col gap-2";
 
     return (

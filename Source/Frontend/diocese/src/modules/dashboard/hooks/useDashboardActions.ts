@@ -31,7 +31,7 @@ export const useDashboardActions = (): DashboardActions => {
   const candidates: (DashboardAction & { allowed: boolean })[] = [
     { key: 'parish', label: 'Add Parish', icon: Church, to: '/add-parish', allowed: parish.canWrite },
     { key: 'pastor', label: 'Add Pastor', icon: UserPlus, to: '/add-priest', allowed: pastor.canWrite },
-    { key: 'vicariate', label: 'Add Vicariate', icon: Map, to: '/add-vicariate', allowed: vicariate.canWrite },
+    { key: 'vicariate', label: 'Add Deanery', icon: Map, to: '/add-vicariate', allowed: vicariate.canWrite },
     { key: 'institute', label: 'Add Institute', icon: Landmark, to: '/add-institute', allowed: institute.canWrite },
     { key: 'announcement', label: 'Create Announcement', icon: Megaphone, to: ANNOUNCEMENT_PATHS.add, allowed: announcement.canWrite },
   ]

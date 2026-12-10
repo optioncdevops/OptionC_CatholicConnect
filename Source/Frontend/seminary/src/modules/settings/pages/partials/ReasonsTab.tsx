@@ -89,7 +89,7 @@ export function ReasonsTab({ rows }: { rows: MasterValue[] }) {
           </FormGrid>
         </Form>
       </SettingsFormModal>
-      <ConfirmDialog id="dlgDeleteReason" open={toDelete !== null} title="Delete Category" message={`Delete ${toDelete?.value ?? 'this category'}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
+      <ConfirmDialog id="dlgDeleteReason" open={toDelete !== null} title="Delete Category" message="Are you sure to delete this category?" recordName={toDelete?.value} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
     </>
   )
   //#endregion

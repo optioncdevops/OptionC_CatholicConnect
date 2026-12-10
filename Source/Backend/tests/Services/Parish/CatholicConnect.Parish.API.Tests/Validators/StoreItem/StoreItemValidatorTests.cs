@@ -109,7 +109,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreItem
             Assert.Equal(message is null ? [] : [message], Messages(result));
         }
 
-        /// <summary>The unit is 1 to 5 and the low stock level 0 to 99,998 when given.</summary>
+        /// <summary>The unit is a positive id and the low stock level 0 to 99,998 when given.</summary>
         [Fact]
         public void Add_UnitAndLowStockLevel_AreChecked()
         {
@@ -117,9 +117,9 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreItem
             var form = Form();
             form.UnitId = 0;
             Assert.Equal([ParishMessages.StoreUnitInvalid], Messages(validator.Validate(form)));
-            form.UnitId = 6;
+            form.UnitId = -1;
             Assert.Equal([ParishMessages.StoreUnitInvalid], Messages(validator.Validate(form)));
-            form.UnitId = StoreLimits.UnitMax;
+            form.UnitId = 100;
             Assert.True(validator.Validate(form).IsValid);
             form.UnitId = null;
             form.LowStockLevel = -1;

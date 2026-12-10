@@ -12,7 +12,6 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
         public static TheoryData<string, DioceseFeature, string> Actions { get; } = new()
         {
             { nameof(ReportController.GetDirectoryParishes), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryParishListAsync) },
-            { nameof(ReportController.GetDirectoryMissionParishes), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryMissionParishListAsync) },
             { nameof(ReportController.GetDirectoryAssociations), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryAssociationListAsync) },
             { nameof(ReportController.GetDirectoryCommunities), DioceseFeature.DirectoryReport, nameof(IReportService.GetDirectoryCommunityListAsync) },
             { nameof(ReportController.GetInstituteReport), DioceseFeature.CongregationReport, nameof(IReportService.GetInstituteReportListAsync) },
@@ -50,7 +49,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
 
             string[] expected =
             [
-                nameof(ReportController.GetDirectoryParishes), nameof(ReportController.GetDirectoryMissionParishes), nameof(ReportController.GetDirectoryAssociations), nameof(ReportController.GetDirectoryCommunities),
+                nameof(ReportController.GetDirectoryParishes), nameof(ReportController.GetDirectoryAssociations), nameof(ReportController.GetDirectoryCommunities),
                 nameof(ReportController.GetInstituteReport), nameof(ReportController.GetInstituteMemberReport), nameof(ReportController.GetInstitutionReport), nameof(ReportController.GetPastorTransferReport),
                 nameof(ReportController.GetPastorTransferReportOptions)
             ];
@@ -78,7 +77,6 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
             var transfers = new PastorTransferReportQueryDTO { ParishId = 2 };
             var controller = new ReportController(_service);
 
-            await controller.GetDirectoryMissionParishes(plain);
             await controller.GetDirectoryAssociations(plain);
             await controller.GetDirectoryCommunities(plain);
             await controller.GetInstituteReport(plain);
@@ -89,7 +87,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Report
 
             Assert.Equal(
             [
-                nameof(IReportService.GetDirectoryMissionParishListAsync), nameof(IReportService.GetDirectoryAssociationListAsync), nameof(IReportService.GetDirectoryCommunityListAsync),
+                nameof(IReportService.GetDirectoryAssociationListAsync), nameof(IReportService.GetDirectoryCommunityListAsync),
                 nameof(IReportService.GetInstituteReportListAsync), nameof(IReportService.GetInstituteMemberReportListAsync), nameof(IReportService.GetInstitutionReportListAsync),
                 nameof(IReportService.GetPastorTransferReportListAsync), nameof(IReportService.GetPastorTransferReportOptionsAsync)
             ], _service.Calls);

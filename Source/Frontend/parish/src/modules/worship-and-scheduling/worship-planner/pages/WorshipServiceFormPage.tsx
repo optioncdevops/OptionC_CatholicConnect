@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, CalendarClock, FileText, Music, UsersRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ButtonNavbar, Icon, PageSpinner, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useWorshipDefaults, useWorshipService } from '../hooks/useWorshipPlanner'
@@ -67,7 +67,9 @@ function WorshipServicePage({ mode, route }: { mode: 'add' | 'edit' | 'clone'; r
         <Alert tone="warning" title={title}>{errorMessage(defaults.error)}</Alert>
       </Show>
       <Show when={serviceId !== undefined}>
-        <ButtonNavbar id="navWorshipService" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <PagePanel>
+          <ButtonNavbar id="navWorshipService" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        </PagePanel>
       </Show>
       <Show when={tab === 'details'}>
         <WorshipServiceDetailsForm mode={mode} service={existing.data} sourceId={route.sourceId} defaults={defaults.data} canWrite={access.canWrite} pageTitle={title} />

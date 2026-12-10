@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { eventIdFromQuery } from '../utils/promotionUtils'
 import { InvitationsPanel } from './partials/InvitationsPanel'
@@ -12,12 +12,13 @@ const PAGE_TITLE = 'Promotions'
 /**
  * Promotions (the Events right; no menu entry, opened from the event page; `/marketing` and `/send-invitations` open this one page): the Promotion Links section (registration and
  * invitation links, share buttons) and the Send Invitations section (the form and the history), one under the other, for one event. The event comes from the address
- * (`?eventId=12`); without it the page shows the event picker. Both sections show for an event that is not Completed, the legacy rule of the event tab.
+ * (`?eventId=12`); without it the page opens the event used last and shows the event picker only when there is none. Both sections show for an event that is not Completed, the legacy rule of the event tab.
  */
 export default function PromotionsPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('promotions', eventId)
   //#endregion
 

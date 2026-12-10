@@ -123,6 +123,8 @@ INSERT INTO Parish.Member (ParishId, FamilyId, UserId, Code, FirstName, LastName
  (@ParishId, @Family1, (SELECT Id FROM dbo.UserDetails WHERE Email = N'$($mail.member)'), N'$tag-M1', N'Zoe', N'Zed$tag', '1980-01-01', 1, 1, 1, N'5551110001', 1, 1),
  (@ParishId, @Family1, NULL, N'$tag-M3', N'Zack', N'Zed$tag', '2019-03-02', 0, 1, 1, N'5551110003', 1, 0),
  (@ParishId, @Family3, NULL, N'$tag-M4', N'Xena', N'Xan$tag', '2018-02-03', 1, 1, 1, N'5553330001', 1, 0);
+-- Zoe is the head of her family: since scripts 849 and 850 (phase 16 step B, F4) only the head asks about another family member's entry.
+UPDATE Parish.Family SET HeadMemberId = (SELECT Id FROM Parish.Member WHERE Code = N'$tag-M1') WHERE Id = @Family1;
 SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member WHERE Code = N'$tag-M3') AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member WHERE Code = N'$tag-M4') AS varchar(12));
 "@
     $ids = (Get-Scalar $setup).Split('|')
@@ -147,20 +149,22 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member
 
     #region Access and validation
     $n0 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null ''
-    $r0 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 1; reason = 'School.' } ''
-    $re = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestEucharistEntry' @{ entryId = 1; requestFor = 1; reason = 'School.' } $tokens.member
-    $rr = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 1; reason = 'School.' } $tokens.reader
+    $r0 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'School.' } ''
+    $re = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestEucharistEntry' @{ entryId = 1; requestFor = 2; reason = 'School.' } $tokens.member
+    $rr = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'School.' } $tokens.reader
     $rv = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 3; reason = '' } $tokens.member
-    Add-Case 'E6A-02' 'No token on the bell and on a request; the parishioner asks about the eucharist register (no right); the reader (no right on Baptism) asks; an invalid body (request for 3, no reason)' '401, 401; 403; 403; 400 with both messages' "$($n0.Status), $($r0.Status); $($re.Status); $($rr.Status); $($rv.Status)" ($n0.Status -eq 401 -and $r0.Status -eq 401 -and $re.Status -eq 403 -and $rr.Status -eq 403 -and $rv.Status -eq 400 -and $rv.Raw -like '*Request For Must Be Certificate Or Correction.*' -and $rv.Raw -like '*Request Reason Is Required.*')
+    Add-Case 'E6A-02' 'No token on the bell and on a request; the parishioner asks about the eucharist register (no right); the reader (no right on Baptism) asks; an invalid body (request for 3, no reason)' '401, 401; 403; 403; 400 with both messages' "$($n0.Status), $($r0.Status); $($re.Status); $($rr.Status); $($rv.Status)" ($n0.Status -eq 401 -and $r0.Status -eq 401 -and $re.Status -eq 403 -and $rr.Status -eq 403 -and $rv.Status -eq 400 -and $rv.Raw -like '*Request For Must Be Correction.*' -and $rv.Raw -like '*Request Reason Is Required.*')
+    $rc = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 1; reason = 'For the school admission.' } $tokens.member
+    Add-Case 'E6A-02b' 'A request for a certificate is refused: certificates are asked through My Family > Certificate Requests since phase 16 step C (F8)' '400 Certificates Are Requested Through My Family > Certificate Requests.' "$($rc.Status)" ($rc.Status -eq 400 -and $rc.Raw -like '*Certificates Are Requested Through My Family > Certificate Requests.*')
     #endregion
 
     #region Requests
-    $q1 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 1; reason = 'For the school admission.' } $tokens.member
+    $q1 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'For the school admission.' } $tokens.member
     $q1Id = [int]$q1.Data
     $q2 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'The name is misspelt.' } $tokens.member
-    $q3 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $xenaBaptism; requestFor = 1; reason = 'For a visa.' } $tokens.member
-    $q4 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestFuneralEntry' @{ entryId = 2147483000; requestFor = 1; reason = 'For the records.' } $tokens.member
-    $q5 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 1; reason = 'Again.' } $tokens.admin2
+    $q3 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $xenaBaptism; requestFor = 2; reason = 'For a visa.' } $tokens.member
+    $q4 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestFuneralEntry' @{ entryId = 2147483000; requestFor = 2; reason = 'For the records.' } $tokens.member
+    $q5 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'Again.' } $tokens.admin2
     Add-Case 'E6A-03' 'RequestBaptismEntry by the parishioner: the baptism of Zack (own family); again while open; the baptism of Xena (another family); a funeral that does not exist; the administrator of parish two asks about the entry of parish one' '201 Request Sent Successfully.; 409 A Request For This Entry Is Already Open.; 404; 404; 404' "$($q1.Status) $($q1.Message); $($q2.Status) $($q2.Message); $($q3.Status); $($q4.Status); $($q5.Status)" ($q1.Status -eq 201 -and $q1.Message -eq 'Request Sent Successfully.' -and $q1Id -gt 0 -and $q2.Status -eq 409 -and $q2.Message -eq 'A Request For This Entry Is Already Open.' -and $q3.Status -eq 404 -and $q4.Status -eq 404 -and $q5.Status -eq 404)
 
     $b1 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null $tokens.admin
@@ -168,7 +172,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member
     $b2 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null $tokens.admin2
     $b3 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null $tokens.member
     $latest = @($b1.Data.latest)[0]
-    $expectedTitle = "Request For A Certificate Of Baptism $zackCode"
+    $expectedTitle = "Request For A Correction Of Baptism $zackCode"
     Add-Case 'E6A-04' 'The pastor (administrator of parish one) is told: the bell (count, title, text, link, sender); the list; nobody else is told' "1, $expectedTitle, For the school admission., /registrations, Zoe Zed$tag; 1; 0, 0" "$($b1.Data.unreadCount), $($latest.title), $($latest.content), $($latest.linkPath), $($latest.fromName); $($l1.Data.totalCount); $($b2.Data.unreadCount), $($b3.Data.unreadCount)" ($b1.Status -eq 200 -and $b1.Data.unreadCount -eq 1 -and $latest.title -eq $expectedTitle -and $latest.content -eq 'For the school admission.' -and $latest.linkPath -eq '/registrations' -and $latest.fromName -eq "Zoe Zed$tag" -and $l1.Data.totalCount -eq 1 -and $b2.Data.unreadCount -eq 0 -and $b3.Data.unreadCount -eq 0)
     #endregion
 
@@ -180,7 +184,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member
     $g4 = Invoke-Api $BaseUrl 'GET' 'SacramentRequest' 'GetSacramentRequests' $null $tokens.admin '?kind=6'
     $g5 = Invoke-Api $BaseUrl 'GET' 'SacramentRequest' 'GetSacramentRequests' $null $tokens.member
     $g6 = Invoke-Api $BaseUrl 'GET' 'SacramentRequest' 'GetSacramentRequests' $null $tokens.admin2
-    Add-Case 'E6A-05' 'GetSacramentRequests: the reader (Read Only on New Registrations) sees the request (register, code, person, what, reason, status, requester); approved only; search by the requester name with the filters; a register 6; the parishioner; parish two' "1: 1 $zackCode Zack Zed$tag 1 For the school admission. 1 Zoe Zed$tag; 0; 1; 400; 403; 0" "$($g1.Data.totalCount): $($row.kind) $($row.entryCode) $($row.personName) $($row.requestFor) $($row.reason) $($row.status) $($row.requestedByName); $($g2.Data.totalCount); $($g3.Data.totalCount); $($g4.Status); $($g5.Status); $($g6.Data.totalCount)" ($g1.Status -eq 200 -and $g1.Data.totalCount -eq 1 -and $row.kind -eq 1 -and $row.entryCode -eq $zackCode -and $row.personName -eq "Zack Zed$tag" -and $row.requestFor -eq 1 -and $row.reason -eq 'For the school admission.' -and $row.status -eq 1 -and $row.requestedByName -eq "Zoe Zed$tag" -and $g2.Data.totalCount -eq 0 -and $g3.Data.totalCount -eq 1 -and $g4.Status -eq 400 -and $g4.Raw -like '*The Register Is Not Valid.*' -and $g5.Status -eq 403 -and $g6.Data.totalCount -eq 0)
+    Add-Case 'E6A-05' 'GetSacramentRequests: the reader (Read Only on New Registrations) sees the request (register, code, person, what, reason, status, requester); approved only; search by the requester name with the filters; a register 6; the parishioner; parish two' "1: 1 $zackCode Zack Zed$tag 1 For the school admission. 1 Zoe Zed$tag; 0; 1; 400; 403; 0" "$($g1.Data.totalCount): $($row.kind) $($row.entryCode) $($row.personName) $($row.requestFor) $($row.reason) $($row.status) $($row.requestedByName); $($g2.Data.totalCount); $($g3.Data.totalCount); $($g4.Status); $($g5.Status); $($g6.Data.totalCount)" ($g1.Status -eq 200 -and $g1.Data.totalCount -eq 1 -and $row.kind -eq 1 -and $row.entryCode -eq $zackCode -and $row.personName -eq "Zack Zed$tag" -and $row.requestFor -eq 2 -and $row.reason -eq 'For the school admission.' -and $row.status -eq 1 -and $row.requestedByName -eq "Zoe Zed$tag" -and $g2.Data.totalCount -eq 0 -and $g3.Data.totalCount -eq 1 -and $g4.Status -eq 400 -and $g4.Raw -like '*The Register Is Not Valid.*' -and $g5.Status -eq 403 -and $g6.Data.totalCount -eq 0)
     #endregion
 
     #region Decisions
@@ -209,7 +213,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member
     $k7 = Invoke-Api $BaseUrl 'DELETE' 'Notification' 'DeleteNotification' $null $tokens.member "?id=$($mine.id)"
     $m4 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotifications' $null $tokens.member
     $read = @($m3.Data.items)[0]
-    Add-Case 'E6A-07' 'The parishioner is told the decision (title, note); another parish marks it read and another user deletes it; the parishioner marks it read, again, an id 0; the bell and the list after; deletes it twice; the list' '1 Your Certificate Request For Baptism Was Approved / Collect it after Sunday Mass.; 404; 404; 200 Updated successfully.; 404; 400; 0, 1 read; 200 Deleted successfully.; 404; 0' "$($m1.Data.unreadCount) $($mine.title) / $($mine.content); $($k1.Status); $($k2.Status); $($k3.Status) $($k3.Message); $($k4.Status); $($k5.Status); $($m2.Data.unreadCount), $($m3.Data.totalCount) $(if ($read.readAt) { 'read' } else { 'unread' }); $($k6.Status) $($k6.Message); $($k7.Status); $($m4.Data.totalCount)" ($m1.Data.unreadCount -eq 1 -and $mine.title -eq 'Your Certificate Request For Baptism Was Approved' -and $mine.content -eq 'Collect it after Sunday Mass.' -and $k1.Status -eq 404 -and $k2.Status -eq 404 -and $k3.Status -eq 200 -and $k3.Message -eq 'Updated successfully.' -and $k4.Status -eq 404 -and $k5.Status -eq 400 -and $k5.Raw -like '*The Selected Notification Is Not Valid.*' -and $m2.Data.unreadCount -eq 0 -and $m3.Data.totalCount -eq 1 -and $read.readAt -and $k6.Status -eq 200 -and $k6.Message -eq 'Deleted successfully.' -and $k7.Status -eq 404 -and $m4.Data.totalCount -eq 0)
+    Add-Case 'E6A-07' 'The parishioner is told the decision (title, note); another parish marks it read and another user deletes it; the parishioner marks it read, again, an id 0; the bell and the list after; deletes it twice; the list' '1 Your Correction Request For Baptism Was Approved / Collect it after Sunday Mass.; 404; 404; 200 Updated successfully.; 404; 400; 0, 1 read; 200 Deleted successfully.; 404; 0' "$($m1.Data.unreadCount) $($mine.title) / $($mine.content); $($k1.Status); $($k2.Status); $($k3.Status) $($k3.Message); $($k4.Status); $($k5.Status); $($m2.Data.unreadCount), $($m3.Data.totalCount) $(if ($read.readAt) { 'read' } else { 'unread' }); $($k6.Status) $($k6.Message); $($k7.Status); $($m4.Data.totalCount)" ($m1.Data.unreadCount -eq 1 -and $mine.title -eq 'Your Correction Request For Baptism Was Approved' -and $mine.content -eq 'Collect it after Sunday Mass.' -and $k1.Status -eq 404 -and $k2.Status -eq 404 -and $k3.Status -eq 200 -and $k3.Message -eq 'Updated successfully.' -and $k4.Status -eq 404 -and $k5.Status -eq 400 -and $k5.Raw -like '*The Selected Notification Is Not Valid.*' -and $m2.Data.unreadCount -eq 0 -and $m3.Data.totalCount -eq 1 -and $read.readAt -and $k6.Status -eq 200 -and $k6.Message -eq 'Deleted successfully.' -and $k7.Status -eq 404 -and $m4.Data.totalCount -eq 0)
     #endregion
 
     #region A second request, the rejection and mark all read
@@ -253,6 +257,7 @@ DELETE x FROM Parish.Baptism AS x INNER JOIN dbo.Parish AS p ON p.Id = x.ParishI
 DELETE c FROM Parish.CodeCounter AS c INNER JOIN dbo.Parish AS p ON p.Id = c.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE s FROM Parish.ParishSetting AS s INNER JOIN dbo.Parish AS p ON p.Id = s.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE ms FROM Parish.MemberSacrament AS ms INNER JOIN Parish.Member AS m ON m.Id = ms.MemberId INNER JOIN dbo.Parish AS p ON p.Id = m.ParishId WHERE p.DioceseId = @DioceseId;
+UPDATE f SET f.HeadMemberId = NULL FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE m FROM Parish.Member AS m INNER JOIN dbo.Parish AS p ON p.Id = m.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE f FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE mr FROM Parish.ModuleRight AS mr INNER JOIN dbo.Parish AS p ON p.Id = mr.ParishId WHERE p.DioceseId = @DioceseId;

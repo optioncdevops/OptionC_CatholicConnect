@@ -6,7 +6,7 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormSelect, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -52,7 +52,7 @@ export function VotesCard({ petition, votes }: { petition: Petition; votes: Peti
 
   //#region Render
   return (
-    <PrimaryCard
+    <SecondaryCard
       id="cardVotes"
       title="Votes"
       description={`${intToText(votes.length)} of ${intToText(petition.votersTotal)} Formators and Faculty have voted.`}
@@ -88,7 +88,7 @@ export function VotesCard({ petition, votes }: { petition: Petition; votes: Peti
           </Alert>
         </Show>
         <Show when={petition.canVote}>
-          <SecondaryCard id="cardMyVote" title={petition.myVote ? 'Change My Vote' : 'My Vote'}>
+          <TertiaryCard id="cardMyVote" title={petition.myVote ? 'Change My Vote' : 'My Vote'}>
             <Form id="formVote" onSubmit={(e) => { void submit(e) }}>
               <FormGrid cols={2}>
                 <FormSelect control={control} id="ddlVote" name="vote" label="Vote" placeholder="Select vote" options={VOTE_OPTIONS} searchable={false} required />
@@ -99,13 +99,13 @@ export function VotesCard({ petition, votes }: { petition: Petition; votes: Peti
                 <Button id="btnCancelVote" variant="outline" startIcon={<Icon as={X} />} onClick={() => { reset(mine()) }}>Cancel</Button>
               </FormActions>
             </Form>
-          </SecondaryCard>
+          </TertiaryCard>
         </Show>
         <Show when={!petition.canVote && !petition.excludedAsDirector && votingOpen}>
           <Row gap={2}><Icon as={ThumbsUp} /><Text size="sm" tone="muted">Formators and Faculty vote here.</Text></Row>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

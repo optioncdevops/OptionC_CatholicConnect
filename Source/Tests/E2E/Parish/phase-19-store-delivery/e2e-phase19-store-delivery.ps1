@@ -410,7 +410,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     #endregion
 
     #region Online payment (the only way to pay)
-    $acct = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $merchantKey; isActive = $true; isCardEnabled = $true } $admin
+    $acct = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 501; orgKey = $merchantKey; appKey = "ak-$merchantKey"; isActive = $true; isCardEnabled = $true } $admin
     $payOn = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentSettings' @{ onlinePaymentEnabled = $true; allowPayAtPickup = $false; paymentHoldMinutes = 30 } $admin
     $payAtPickup = Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentSettings' @{ onlinePaymentEnabled = $true; allowPayAtPickup = $true; paymentHoldMinutes = 30 } $admin
     #endregion
@@ -925,7 +925,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     $r.return = (Send-Return $other $orderD2 @()).Status
     $r.saveZone = (Save-Zone $other $nearId 'Taken' '9800' 1.00).Status
     $r.deleteZone = (Invoke-Api $BaseUrl 'DELETE' 'StoreDelivery' 'DeleteDeliveryZone' $null $other "?zoneId=$nearId").Status
-    Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 502; orgKey = "$merchantKey-2"; isActive = $true; isCardEnabled = $true } $other | Out-Null
+    Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentAccount' @{ providerOrganizationId = 502; orgKey = "$merchantKey-2"; appKey = "ak-$merchantKey-2"; isActive = $true; isCardEnabled = $true } $other | Out-Null
     Invoke-Api $BaseUrl 'POST' 'StorePaymentOffice' 'SavePaymentSettings' @{ onlinePaymentEnabled = $true; allowPayAtPickup = $false; paymentHoldMinutes = 30 } $other | Out-Null
     Send-OrderSettings $other $true $false | Out-Null
     $own = Save-Zone $other $null "Own Zone $tag" '968' 3.00
@@ -999,8 +999,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', (SELECT Id FROM dbo.UserDetails W
     #endregion
 
     #region E19-37 messages
-    $badMessages = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
-    Add-Case 'E19-37' "Messages: every message the API wrote for a delivery action, an order or a setting ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($badMessages.Count) $($badMessages -join ' | ')" ($badMessages.Count -eq 0)
+    $badMessages = @($messages | Where-Object { $_ -and ($_ -cnotmatch '^[A-Z0-9]' -or -not $_.EndsWith('.')) } | Select-Object -Unique)
+    Add-Case 'E19-37' "Messages: every message the API wrote for a delivery action, an order or a setting ($($messages.Count) seen) starts with a capital letter and ends with a period (the shared texts are sentence case, the Parish texts Title Case)" '0 messages that are not' "$($badMessages.Count) $($badMessages -join ' | ')" ($badMessages.Count -eq 0)
     #endregion
 }
 catch

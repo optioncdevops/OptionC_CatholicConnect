@@ -16,7 +16,6 @@ import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualS
 import { StoreItemThumb } from './StoreItemImageTile'
 import { StoreItemStatusBadge } from './StoreStatusBadges'
 
-
 /** How many recently modified items the Dashboard lists. */
 const RECENT_ITEM_COUNT = 5
 
@@ -30,7 +29,7 @@ export interface StoreOverviewTabProps {
 }
 
 /**
- * The Virtual Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
+ * The Parish Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
  * Availability (the donut with its legend), Items By Category (the bars) and the five Recently Modified Items (a click opens the item details) with a row menu (Edit, Publish or Unpublish).
  */
 export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory, onSelectTab }: StoreOverviewTabProps) {
@@ -90,7 +89,7 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
           <Stack gap={2}>
             <Button id="btnQuickAddStoreItem" variant="outline" fullWidth startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-store-item') }}>Add New Item</Button>
             <Button id="btnQuickManageStoreItems" variant="outline" fullWidth startIcon={<Icon as={Layers} />} onClick={() => { onSelectTab('items') }}>Manage Items</Button>
-            <Button id="btnQuickManageStoreCategories" variant="outline" fullWidth startIcon={<Icon as={Store} />} onClick={() => { onSelectTab('categories') }}>Manage Categories</Button>
+            <Button id="btnQuickManageStoreCategories" variant="outline" fullWidth startIcon={<Icon as={Store} />} onClick={() => { onSelectTab('master') }}>Manage Categories</Button>
             <Show when={canOpenInventory}>
               <Button id="btnQuickUpdateStoreStock" variant="outline" fullWidth startIcon={<Icon as={Pencil} />} onClick={() => { onSelectTab('inventory') }}>Update Stock</Button>
             </Show>

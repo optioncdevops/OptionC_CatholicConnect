@@ -15,6 +15,7 @@ namespace CatholicConnect.Diocese.API.Validators.PastorTransfer
             RuleFor(move => move.UserId).GreaterThan(0).WithMessage(DioceseMessages.TransferUserRequired);
             RuleFor(move => move.TargetParishId).GreaterThan(0).WithMessage(DioceseMessages.TransferParishRequired);
             RuleFor(move => move.TargetRoleId).Must(role => role is PriestLimits.PastorRoleId or PriestLimits.AssociatePastorRoleId or PriestLimits.AssistantPastorRoleId).WithMessage(DioceseMessages.TransferRoleInvalid);
+            RuleFor(move => move.TargetClusterId).GreaterThan(0).WithMessage(DioceseMessages.TransferClusterInvalid).When(move => move.TargetClusterId.HasValue);
         }
     }
 
@@ -49,7 +50,7 @@ namespace CatholicConnect.Diocese.API.Validators.PastorTransfer
     }
 
     /// <summary>
-    /// FluentValidation validator for PastorTransferQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator) and a parish filter that is not negative.
+    /// FluentValidation validator for PastorTransferQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator) and a Type filter that is Parish or Cluster.
     /// </summary>
     public class PastorTransferQueryDTOValidator: AbstractValidator<PastorTransferQueryDTO>
     {
@@ -60,7 +61,7 @@ namespace CatholicConnect.Diocese.API.Validators.PastorTransfer
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(query => query.ParishId).GreaterThanOrEqualTo(0).WithMessage(DioceseMessages.TransferFilterParishInvalid).When(query => query.ParishId is not null);
+            RuleFor(query => query.TransferType).IsInEnum().WithMessage(DioceseMessages.TransferTypeInvalid).When(query => query.TransferType is not null);
         }
     }
 }

@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { participantHttp } from '@modules/participant-session'
-import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, BookingProfile, MyBooking, PaymentReturnInput, PricePreview, PricePreviewQuery, PublicTicketPage, RegistrationForm } from '../types/Booking.types'
+import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, BookingProfile, CardPaymentInput, MyBooking, PricePreview, PricePreviewQuery, PublicTicketPage, RegistrationForm } from '../types/Booking.types'
 
 const route = (action: string) => apiPath('event', 'ParticipantBooking', action)
 const publicRoute = (action: string) => apiPath('event', 'PublicEvent', action)
@@ -39,11 +39,7 @@ export const bookingService = {
   updateAttendees: async (id: number, input: BookingAttendeesInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await participantHttp.put<ApiResponse<null>>(route('UpdateAttendees'), input, { params: { id } })),
 
-  /** Starts the payment of a booking that waits for it; answers the payment page address (the API answers 409 while no provider is set up). */
-  startPayment: async (id: number): Promise<ApiResult<string>> =>
-    unwrapEnvelope(await participantHttp.post<ApiResponse<string>>(route('StartPayment'), undefined, { params: { id } })),
-
-  /** Hands the API what the payment provider sent back; the API alone decides whether the booking is paid. Answers the booking (the API answers 409 for a payment that was not completed). */
-  completePayment: async (input: PaymentReturnInput): Promise<ApiResult<number | null>> =>
-    unwrapEnvelope(await participantHttp.post<ApiResponse<number | null>>(route('CompletePayment'), input)),
+  /** Pays the booking by card (`PayBooking`); answers the refreshed booking, any other outcome is an error whose message is shown unchanged. The card data goes in this one call and is never kept. */
+  payBooking: async (id: number, input: CardPaymentInput): Promise<ApiResult<BookingDetail>> =>
+    unwrapEnvelope(await participantHttp.post<ApiResponse<BookingDetail>>(route('PayBooking'), input, { params: { id } })),
 }

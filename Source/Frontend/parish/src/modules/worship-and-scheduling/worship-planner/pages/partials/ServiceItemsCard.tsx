@@ -88,7 +88,8 @@ export function ServiceItemsCard({ serviceId, canWrite, pageTitle }: ServiceItem
         id="dlgDeleteWorshipItem"
         open={toDelete !== null}
         title="Delete Schedule Item"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Schedule Item? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

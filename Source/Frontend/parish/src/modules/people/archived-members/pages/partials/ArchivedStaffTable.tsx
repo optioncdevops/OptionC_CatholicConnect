@@ -13,7 +13,7 @@ import type { ArchivedStaffRow } from '../../types/ArchivedMember.types'
 import { toArchivedMemberQuery } from '../../utils/archivedMemberUtils'
 
 export interface ArchivedStaffTableProps {
-  /** True when the signed-in role may restore (Read/Write on Archive Users). */
+  /** True when the signed-in role may restore (Read/Write on Disabled Users). */
   canWrite: boolean
   pageTitle: string
 }
@@ -55,7 +55,7 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
     { id: 'name', header: 'Name', accessorFn: (row) => joinFilled([row.lastName, row.firstName]) },
     { id: 'roleName', header: 'Role', accessorKey: 'roleName', enableSorting: false },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (row) => row.mobile ?? '-', enableSorting: false },
-    { id: 'archivedOn', header: 'Archived At', accessorFn: (row) => formatDateTime(row.archivedAt) },
+    { id: 'archivedOn', header: 'Disabled At', accessorFn: (row) => formatDateTime(row.archivedAt) },
     actionsColumn<ArchivedStaffRow>((row) => [
       ...(canWrite
         ? [{ key: 'restore', id: 'menuItemRestoreStaff', label: 'Restore', icon: <Icon as={ArchiveRestore} />, onSelect: () => { setToRestore(row) } }]
@@ -77,8 +77,8 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        exportFileName="archived-staff"
-        emptyTitle="No Archived Staff Found"
+        exportFileName="disabled-staff"
+        emptyTitle="No Disabled Staff Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
@@ -86,8 +86,9 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
         id="dlgRestoreStaff"
         open={toRestore !== null}
         title="Restore Staff"
-        message={toRestore ? `${joinFilled([toRestore.firstName, toRestore.lastName], ' ')} Will Be Restored To The Staff Screen With The Account Active.` : ''}
+        message="Are you sure to restore this Staff Member to the Staff screen? Their account is made active."
         confirmLabel="Restore"
+        tone="success"
         loading={restore.isPending}
         onConfirm={confirmRestore}
         onCancel={() => { setToRestore(null) }}

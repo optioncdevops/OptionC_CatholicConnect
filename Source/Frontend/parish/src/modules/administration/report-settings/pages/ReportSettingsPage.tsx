@@ -2,8 +2,8 @@ import { useCallback, useState } from 'react'
 import { Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCertificateTemplates } from '../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateDialogMode } from '../types/ReportSetting.types'
@@ -12,7 +12,6 @@ import { CertificateTemplateDialog } from './partials/CertificateTemplateDialog'
 import { CertificateTemplateList } from './partials/CertificateTemplateList'
 
 const PAGE_TITLE = 'Report Settings'
-const TABS_ID = 'tabsCertificateTemplates'
 
 /**
  * Report Settings (menu "Report Settings" under Administration, feature 127): one tab per sacrament certificate, each listing the built-in layouts and the parish's
@@ -55,12 +54,10 @@ export default function ReportSettingsPage() {
         description="Design the parish's certificate templates and choose the layout each sacrament certificate is printed with."
         actions={access.canWrite ? <Button id="btnNewTemplate" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ kind: 'create' }) }}>New Template</Button> : undefined}
       />
-      <Stack gap={0}>
-        <Tabs id={TABS_ID} items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
-        <TabPanel tabsId={TABS_ID} tabKey={section.key} tabId={`tab${section.key}`}>
-          <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
-        </TabPanel>
-      </Stack>
+      <PagePanel>
+        <ButtonNavbar id="navCertificateTemplates" ariaLabel="Choose Certificate" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
+        <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
+      </PagePanel>
       <Show when={dialog !== null}>
         {dialog && <CertificateTemplateDialog mode={dialog} templates={all} pageTitle={PAGE_TITLE} onClose={() => { setDialog(null) }} onCreated={handleCreated} />}
       </Show>

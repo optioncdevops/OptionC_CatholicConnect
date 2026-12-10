@@ -119,7 +119,7 @@ function JobAlertForm({ id, defaults, options, optionsError, summary, pageTitle 
       <Form id="formJobAlert" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionJobAlertDetails" title="Alert Details">
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormTextField control={control} id="txtJobAlertName" name="name" label="Alert Name" required autoFocus placeholder="Enter alert name" maxLength={JOB_ALERT_LIMITS.name} />
             <FormRadioGroup control={control} id="rdoJobAlertFrequency" name="frequency" legend="Frequency" options={JOB_ALERT_FREQUENCY_OPTIONS} inline required />
             <FormSpan>
@@ -129,7 +129,7 @@ function JobAlertForm({ id, defaults, options, optionsError, summary, pageTitle 
         </FormSection>
         <FormSection id="sectionJobAlertFilters" title="Filters">
           <Text id="txtJobAlertFormHint" tone="muted">{JOB_ALERT_HINTS.form}</Text>
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormSelect control={control} id="ddlJobAlertCategory" name="categoryId" label="Category" placeholder="Select category" options={categories} />
             <FormSelect control={control} id="ddlJobAlertHiringKind" name="hiringKind" label="Hiring For" placeholder="Select hiring for" options={HIRING_KIND_OPTIONS} searchable={false} />
             <FormMultiSelect control={control} id="ddlJobAlertEmploymentTypes" name="employmentTypeIds" label="Employment Type" placeholder="Select employment type" options={employmentTypes} />

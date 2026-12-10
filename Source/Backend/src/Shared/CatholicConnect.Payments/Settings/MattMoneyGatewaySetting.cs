@@ -2,8 +2,8 @@ namespace CatholicConnect.Payments.Settings
 {
     /// <summary>
     /// The settings of the MattMoney connection (section MattMoney, the same names as the Donor service). Used when the payment provider is MattMoney; ReturnUrl and
-    /// OrgKeyEncryptionKey are read whatever the provider. AppKey and OrgKeyEncryptionKey are secrets: they come from the user secrets in Development and from the environment
-    /// elsewhere; every committed file holds an empty value.
+    /// OrgKeyEncryptionKey are read whatever the provider. AppKey is a secret (user secrets in Development, the environment elsewhere; every committed file holds an empty value).
+    /// OrgKeyEncryptionKey falls back to the built-in DefaultOrgKeyPassphrase when it is empty.
     /// </summary>
     public class MattMoneyGatewaySetting
     {
@@ -19,8 +19,15 @@ namespace CatholicConnect.Payments.Settings
         /// <summary>Gets or sets the AppKey of the Parish product at MattMoney (secret).</summary>
         public string AppKey { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the passphrase the merchant keys are encrypted with in SQL Server, at least 32 characters (secret).</summary>
-        public string OrgKeyEncryptionKey { get; set; } = string.Empty;
+        /// <summary>
+        /// The built-in passphrase of the Parish store payment keys (owner decision 2026-12-09, as MattMoney keeps its own key in code), used when OrgKeyEncryptionKey is empty. It is
+        /// not the passphrase of the organisation keys of the Event and ParishAcutis APIs: the two systems keep their keys apart. Changing it makes every stored key unreadable until
+        /// the parish enters its keys again.
+        /// </summary>
+        public const string DefaultOrgKeyPassphrase = "5KKBssEDvteozAFBaPAqLnvWV2bKie26vxP8CtB2";
+
+        /// <summary>Gets or sets the passphrase the merchant keys are encrypted with in SQL Server, 32 to 128 characters; empty (not set) uses DefaultOrgKeyPassphrase.</summary>
+        public string OrgKeyEncryptionKey { get; set => field = string.IsNullOrWhiteSpace(value) ? DefaultOrgKeyPassphrase : value.Trim(); } = DefaultOrgKeyPassphrase;
 
         /// <summary>Gets or sets the absolute address of the app's payment return page (the RedirectUrl, allow-listed by MattMoney).</summary>
         public string ReturnUrl { get; set; } = string.Empty;

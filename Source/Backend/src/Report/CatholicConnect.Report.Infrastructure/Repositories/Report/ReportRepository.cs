@@ -44,21 +44,22 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Purpose: The data of the Baptism Certificate report.
         /// Request Flow: IReportService.GetBaptismCertificateReportAsync() -> IReportRepository.GetBaptismCertificateAsync() -> SQL Server.
         /// Validation Details: None; BaptismCertificateReportQueryDTOValidator ran in the report storage before the service was called.
-        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// Business Logic: Passes the parish and role of the entry DTO (the signed-in user's, or the issuing parish and no role for a claimed ticket) and the user of UserContextData; the procedure reads the entry only in that parish,
         /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.BaptismManage (Parish.usp_Baptism_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
-        /// <param name="id">The identifier of the baptism entry.</param>
+        /// <param name="selection">The baptism entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null.</returns>
-        public async Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id)
+        public async Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(CertificateEntryDTO selection)
         {
+            ArgumentNullException.ThrowIfNull(selection);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, selection.ParishId, DbType.Int32);
             parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
-            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, selection.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, selection.Id, DbType.Int32);
             var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.BaptismManage, parameters, async grid =>
             {
                 var entry = await grid.ReadFirstOrDefaultAsync<BaptismCertificateReportResult>();
@@ -88,21 +89,22 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Purpose: The data of the Confirmation Certificate report.
         /// Request Flow: IReportService.GetConfirmationCertificateReportAsync() -> IReportRepository.GetConfirmationCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
-        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// Business Logic: Passes the parish and role of the entry DTO (the signed-in user's, or the issuing parish and no role for a claimed ticket) and the user of UserContextData; the procedure reads the entry only in that parish,
         /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.ConfirmationManage (Parish.usp_Confirmation_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
-        /// <param name="id">The identifier of the confirmation entry.</param>
+        /// <param name="selection">The confirmation entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null.</returns>
-        public async Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id)
+        public async Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(CertificateEntryDTO selection)
         {
+            ArgumentNullException.ThrowIfNull(selection);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, selection.ParishId, DbType.Int32);
             parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
-            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, selection.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, selection.Id, DbType.Int32);
             var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.ConfirmationManage, parameters, async grid =>
             {
                 var entry = await grid.ReadFirstOrDefaultAsync<ConfirmationCertificateReportResult>();
@@ -132,21 +134,22 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Purpose: The data of the First Holy Communion Certificate report.
         /// Request Flow: IReportService.GetHolyCommunionCertificateReportAsync() -> IReportRepository.GetHolyCommunionCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
-        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// Business Logic: Passes the parish and role of the entry DTO (the signed-in user's, or the issuing parish and no role for a claimed ticket) and the user of UserContextData; the procedure reads the entry only in that parish,
         /// and only in the own family for a parishioner (role 10). The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.EucharistManage (Parish.usp_Eucharist_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
-        /// <param name="id">The identifier of the first holy communion entry.</param>
+        /// <param name="selection">The first holy communion entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null.</returns>
-        public async Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(int id)
+        public async Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(CertificateEntryDTO selection)
         {
+            ArgumentNullException.ThrowIfNull(selection);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, selection.ParishId, DbType.Int32);
             parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
-            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, selection.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, selection.Id, DbType.Int32);
             var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.EucharistManage, parameters, async grid =>
             {
                 var entry = await grid.ReadFirstOrDefaultAsync<HolyCommunionCertificateReportResult>();
@@ -176,21 +179,22 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         /// Purpose: The data of the Holy Matrimony Certificate report.
         /// Request Flow: IReportService.GetMatrimonyCertificateReportAsync() -> IReportRepository.GetMatrimonyCertificateAsync() -> SQL Server.
         /// Validation Details: None; CertificateReportQueryDTOValidator ran in the report storage before the service was called.
-        /// Business Logic: Passes the parish, user and role from UserContextData (never the request); the procedure reads the entry only in that parish,
+        /// Business Logic: Passes the parish and role of the entry DTO (the signed-in user's, or the issuing parish and no role for a claimed ticket) and the user of UserContextData; the procedure reads the entry only in that parish,
         /// and for a parishioner (role 10) only when the groom or the bride is of the own family. The parish header of result set 2 (read as a CertificateBaseResult) is copied onto the entry row (with the file names of the parish logo and the parish priest's signature, which the service reads), so the report binds one flat row.
         /// Repository Interaction: Runs StoredProcedure.MatrimonyManage (Parish.usp_Matrimony_Manage) with ActionId DefaultNumber.Seven (certificate) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The certificate row, or null when the procedure finds no entry.
         /// </remarks>
-        /// <param name="id">The identifier of the matrimony entry.</param>
+        /// <param name="selection">The matrimony entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null.</returns>
-        public async Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id)
+        public async Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(CertificateEntryDTO selection)
         {
+            ArgumentNullException.ThrowIfNull(selection);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, selection.ParishId, DbType.Int32);
             parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
-            parameters.Add(Params.Report.Id, id, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, selection.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.Id, selection.Id, DbType.Int32);
             var certificate = await dapperHandler.QueryMultipleAsync(StoredProcedure.MatrimonyManage, parameters, async grid =>
             {
                 var entry = await grid.ReadFirstOrDefaultAsync<MatrimonyCertificateReportResult>();
@@ -270,6 +274,57 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             parameters.Add(Params.Report.UpdatedBy, userContext.UserId, DbType.Int32);
             int saved = await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
             return saved;
+        }
+
+        /// <summary>
+        /// Claims the single-use view ticket of a certificate a member views once (phase 16 step C, F9).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Authorise one view of an approved certificate in the Report viewer.
+        /// Request Flow: IReportService.GetTicketCertificateReportAsync() -> IReportRepository.ClaimCertificateTicketAsync() -> SQL Server.
+        /// Validation Details: None; CertificateTicketQueryDTOValidator ran in the report storage before the service was called.
+        /// Business Logic: Passes the ticket, the kind and the user of UserContextData; the procedure moves the certificate of that kind from Approved to Viewed
+        /// with one conditional UPDATE (concurrent claims: one wins) and lets the same ticket of the same user refill the viewer for 10 minutes (not a first claim).
+        /// Repository Interaction: Runs StoredProcedure.CertificateRequestManage with ActionId DefaultNumber.Eleven (claim ticket) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome with the kind, the entry and the issuing parish.
+        /// </remarks>
+        /// <param name="query">The ticket and the kind of the report URL.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<CertificateTicketClaimResult> ClaimCertificateTicketAsync(CertificateTicketQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.TicketId, query.TicketId, DbType.Guid);
+            parameters.Add(Params.Report.Kind, query.Kind, DbType.Byte);
+            var claim = await dapperHandler.QuerySingleAsync<CertificateTicketClaimResult>(StoredProcedure.CertificateRequestManage, parameters, CommandType.StoredProcedure);
+            return claim;
+        }
+
+        /// <summary>
+        /// Releases a claimed ticket after a failed render: the certificate goes back to Approved, so the member can view it again.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Keep a failed render from using up the member's one view (F9).
+        /// Request Flow: IReportService.GetTicketCertificateReportAsync() -> IReportRepository.ReleaseCertificateTicketAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Only the certificate viewed with this ticket, by this user, within a minute of its first claim (a refill is never released).
+        /// Repository Interaction: Runs StoredProcedure.CertificateRequestManage with ActionId DefaultNumber.Twelve (release ticket) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 released, 0 nothing to release.
+        /// </remarks>
+        /// <param name="ticketId">The ticket.</param>
+        /// <returns>1 released, 0 nothing to release.</returns>
+        public async Task<int> ReleaseCertificateTicketAsync(Guid ticketId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Twelve, DbType.Int32);
+            parameters.Add(Params.Report.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.TicketId, ticketId, DbType.Guid);
+            int released = await dapperHandler.QueryFirstOrDefaultAsync<int>(StoredProcedure.CertificateRequestManage, parameters, CommandType.StoredProcedure);
+            return released;
         }
 
         #endregion PUT Methods

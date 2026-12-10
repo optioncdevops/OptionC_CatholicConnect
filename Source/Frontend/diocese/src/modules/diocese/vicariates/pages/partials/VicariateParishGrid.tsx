@@ -61,11 +61,11 @@ export function VicariateParishGrid({ vicariateId, title, canWrite }: VicariateP
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         onRowClick={access.canRead ? (row) => { void navigate(VICARIATE_PARISH_PATHS.edit, { state: { id: row.id, returnTo: VICARIATE_PATHS.edit, returnId: vicariateId } }) } : undefined}
-        toolbarActions={canWrite ? <Button id="btnAddParishToVicariate" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setPicking(true) }}>Add Parish To The Vicariate</Button> : undefined}
+        toolbarActions={canWrite ? <Button id="btnAddParishToVicariate" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setPicking(true) }}>Add Parish To The Deanery</Button> : undefined}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         emptyTitle="No Parishes"
-        emptyDescription="No parish belongs to this vicariate yet."
+        emptyDescription="No parish belongs to this deanery yet."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       {picking ? <AddParishToVicariateModal vicariateId={vicariateId} title={title} onClose={() => { setPicking(false) }} /> : null}

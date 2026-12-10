@@ -1,68 +1,103 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Select } from '@app/components/formControls'
+import { FilterBar, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDate } from '@app/utilities/dateFormat'
-import { useDeleteInstitution, useInstitutions } from '../hooks/useInstitutions'
-import type { InstitutionRow } from '../types/Institution.types'
-import { managedByText, toInstitutionQuery } from '../utils/institutionUtils'
-
-const PAGE_TITLE = 'Institutions'
+import { useDeleteInstitution, useInstitutionList, useInstitutionOptions } from '../hooks/useInstitutions'
+import type { InstitutionSummary } from '../types/Institution.types'
+import { DEFAULT_LIST_TAB, DEFAULT_STATUS, INSTITUTION_LIST_TABS, INSTITUTION_PATHS, INSTITUTIONS_TITLE, STATUS_OPTIONS, ownerLabel, ownerTone, relationOfTab, statusLabel, toInstitutionQuery, toLookupOptions } from '../utils/institutionUtils'
 
 /**
- * Institutions (legacy `institutions`, "Institutions Details"): the schools, hospitals and similar bodies of the signed-in user's parish, paged, searched
- * (prefix of the name or the id) and sorted on the server (the column ids are the sort keys the API whitelists: `code`, `name`, `managedBy`,
- * `establishedOn`, `city`). A delete removes the office bearers with the institution.
+ * Institutions (feature 100, phase IN1): the institutions of the register the parish reads, in three tabs bound on the server (`ParishRelation`): Owned (by the parish; the
+ * server's tab also holds those of its mission parishes, decision IN24, which the Parish app no longer offers as owners), Lies In (located in the parish) and Supported
+ * (an open supporting-parish link); each paged, sorted and searched on the server with Type and Status filters. The parish adds institutions it owns and edits or deletes only those (`canEdit`); any other row is View only. The write buttons need Read/Write on the menu; the server
+ * checks the right and the owner again.
  */
 export default function InstitutionListPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/institutions')
+  const access = useFeatureAccess(INSTITUTION_PATHS.list)
+  const options = useInstitutionOptions()
   const remove = useDeleteInstitution()
   //#endregion
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [toDelete, setToDelete] = useState<InstitutionRow | null>(null)
-  const { data, isLoading, isFetching, error } = useInstitutions(toInstitutionQuery(state))
+  const [tab, setTab] = useState<string>(DEFAULT_LIST_TAB)
+  const [type, setType] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(DEFAULT_STATUS)
+  const [toDelete, setToDelete] = useState<InstitutionSummary | null>(null)
+  //#endregion
+
+  //#region Functions
+  const { data, isLoading, isFetching, error } = useInstitutionList(toInstitutionQuery(state, relationOfTab(tab), type, status))
   //#endregion
 
   //#region Handlers
-  const confirmDelete = () => {
+  const handleFilter = (set: (value: string | null) => void) => (value: string | null) => {
+    set(value)
+    setState({ ...state, pageIndex: 0 })
+  }
+
+  const handleTab = (key: string) => {
+    setTab(key)
+    setState({ ...state, pageIndex: 0 })
+  }
+
+  const handleConfirmDelete = () => {
     if (!toDelete) return
     remove.mutate(toDelete.id, {
-      onSuccess: (result) => {
-        notify.result(PAGE_TITLE, result)
-        setToDelete(null)
-        if (data?.items.length === 1 && state.pageIndex > 0) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
-      },
-      onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
+      onSuccess: (result) => { notify.result(INSTITUTIONS_TITLE, result); setToDelete(null) },
+      onError: (e) => { notify.failure(INSTITUTIONS_TITLE, e); setToDelete(null) },
     })
   }
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<InstitutionRow>[]>(() => [
-    { id: 'code', header: 'Institution Id', accessorKey: 'code' },
-    { id: 'name', header: 'Institution Name', accessorKey: 'name' },
-    { id: 'managedBy', header: 'Managed By', accessorFn: (row) => managedByText(row.isManagedByParish) },
-    { id: 'establishedOn', header: 'Establishment Date', accessorFn: (row) => formatDate(row.establishedOn) },
-    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
-    { id: 'city', header: 'City', accessorKey: 'city' },
-    { id: 'members', header: 'Active Members', accessorKey: 'activeMemberCount', enableSorting: false },
-    actionsColumn<InstitutionRow>((row) => [
-      { key: 'edit', id: access.canWrite ? 'menuItemEditInstitution' : 'menuItemViewInstitution', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-institution', { state: { id: row.id } }) } },
-      ...(access.canWrite
-        ? [{ key: 'delete', id: 'menuItemDeleteInstitution', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
+  const columns = useMemo<ColumnDef<InstitutionSummary>[]>(() => [
+    actionsColumn<InstitutionSummary>((row) => [
+      { key: 'view', id: 'menuItemViewInstitution', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(INSTITUTION_PATHS.detail, { state: { id: row.id } }) } },
+      ...(access.canWrite && row.canEdit
+        ? [
+            { key: 'edit', id: 'menuItemEditInstitution', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(INSTITUTION_PATHS.edit, { state: { id: row.id } }) } },
+            { key: 'delete', id: 'menuItemDeleteInstitution', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+          ]
         : []),
     ]),
-  ], [navigate, access.canWrite])
+    {
+      id: 'name',
+      header: 'Institution',
+      accessorKey: 'name',
+      cell: ({ row }) => (
+        <Stack gap={0}>
+          <Text weight="semibold">{row.original.name}</Text>
+          <Text size="xs" tone="muted">{row.original.code ?? '-'}</Text>
+        </Stack>
+      ),
+    },
+    { id: 'type', header: 'Type', accessorKey: 'institutionTypeName' },
+    {
+      id: 'owner',
+      header: 'Owner',
+      accessorFn: (row) => ownerLabel(row.sponsorKind, row.ownerName),
+      cell: ({ row }) => <Badge tone={ownerTone(row.original.sponsorKind)}>{ownerLabel(row.original.sponsorKind, row.original.ownerName)}</Badge>,
+    },
+    { id: 'parish', header: 'Lies In Parish', accessorFn: (row) => row.locatedInParishName ?? '-' },
+    { id: 'staff', header: 'Staff', accessorKey: 'staffCount', enableSorting: false },
+    { id: 'admin', header: 'Admin', accessorFn: (row) => row.adminName ?? '-', enableSorting: false },
+    {
+      id: 'status',
+      header: 'Status',
+      accessorFn: (row) => statusLabel(row.isActive, row.closedOn),
+      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{statusLabel(row.original.isActive, row.original.closedOn)}</Badge>,
+    },
+  ], [access.canWrite, navigate])
   //#endregion
 
   //#region Render
@@ -70,22 +105,26 @@ export default function InstitutionListPage() {
     <Stack gap={6}>
       <PageHeader
         id="txtPageTitle"
-        title={PAGE_TITLE}
-        actions={
-          <Show when={access.canWrite}>
-            <Button id="btnAddInstitution" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-institution') }}>Add Institution</Button>
-          </Show>
-        }
+        title={INSTITUTIONS_TITLE}
+        actions={access.canWrite ? (
+          <Button id="btnAddInstitution" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(INSTITUTION_PATHS.add) }}>Add Institution</Button>
+        ) : undefined}
       />
+      <PagePanel>
+        <ButtonNavbar id="navInstitutions" ariaLabel="Choose Section" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
+      </PagePanel>
+      <FilterBar>
+        <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
+        <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable searchable={false} options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
+      </FilterBar>
       <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+        <Alert tone="danger" title={INSTITUTIONS_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
         id="tblInstitutions"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
-        onRowClick={(row) => { void navigate('/edit-institution', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
         exportFileName="institutions"
         emptyTitle="No Institutions Found"
@@ -96,11 +135,12 @@ export default function InstitutionListPage() {
         id="dlgDeleteInstitution"
         open={toDelete !== null}
         title="Delete Institution"
-        message={toDelete ? `${toDelete.name} Will Be Deleted With Its Office Bearers. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Institution? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
-        onConfirm={confirmDelete}
+        onConfirm={handleConfirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
     </Stack>

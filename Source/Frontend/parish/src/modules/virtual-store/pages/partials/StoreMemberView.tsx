@@ -17,13 +17,13 @@ import { STORE_CATALOG_PAGE_SIZE, STORE_CATALOG_SORT_OPTIONS, catalogCategoryChi
 import { StoreInfoPanel } from './StoreInfoPanel'
 import { StoreItemCard } from './StoreItemCard'
 
-const PAGE_TITLE = 'Virtual Store'
+const PAGE_TITLE = 'Parish Store'
 
 /** The two ways to lay the items out. */
 type StoreView = 'grid' | 'list'
 
 /**
- * The member page of the Virtual Store (a Read Only role): the Parish Store banner, the category chips with their counts, the search, the sort (Newest is the default) and
+ * The member page of the Parish Store (a Read Only role): the Parish Store banner, the category chips with their counts, the search, the sort (Newest is the default) and
  * the grid or list toggle, the Featured and New Arrivals strips (only on the first page with no filter), the items bound on the server (24 a page), and, on the right, Our
  * Parish Store and the Purchase In Person Only note. While the store is switched off the API still answers the banner, and the page says so instead of listing items.
  */
@@ -64,7 +64,7 @@ export function StoreMemberView() {
   //#region Render
   if (banner.isLoading) return <PageSpinner />
   if (banner.error || !banner.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(banner.error)}</Alert>
-  if (!enabled) return <EmptyState title="The Virtual Store Is Not Available Right Now" description="Please check again later, or contact the parish office." />
+  if (!enabled) return <EmptyState title="The Parish Store Is Not Available Right Now" description="Please check again later, or contact the parish office." />
 
   const currency = banner.data.showPrices ? banner.data.currency : null
   const totalPages = Math.max(1, Math.ceil((items.data?.totalCount ?? 0) / STORE_CATALOG_PAGE_SIZE))
@@ -89,7 +89,7 @@ export function StoreMemberView() {
               <Button key={chip.id === '' ? 'all' : chip.id} id={`btnStoreCategory${chip.id === '' ? 'All' : chip.id}`} size="sm" variant={filters.categoryId === chip.id ? 'primary' : 'outline'} onClick={() => { change({ categoryId: chip.id }) }}>{chip.label}</Button>
             ))}
           </Row>
-          <FilterBar>
+          <FilterBar fit>
             <InputField id="txtSearchStoreItems" label="Search" placeholder="Search items by name, code or keyword..." value={searchText} onChange={(e) => { setSearchText(e.target.value); setFilters((current) => ({ ...current, pageIndex: 0 })) }} />
             <Select id="filterStoreSort" label="Sort By" value={filters.sortBy} onChange={(value) => { change({ sortBy: value ?? 'newest' }) }} options={[...STORE_CATALOG_SORT_OPTIONS]} clearable={false} />
             <FilterAction>

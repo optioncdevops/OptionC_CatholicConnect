@@ -428,21 +428,14 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(SaveBookingAsync), eventId, 0);
         }
 
-        /// <summary>Records StartPaymentAsync.</summary>
+        /// <summary>Records PayBookingAsync.</summary>
         /// <param name="id">The booking identifier.</param>
+        /// <param name="input">The card.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> StartPaymentAsync(int id)
-        {
-            return Record(nameof(StartPaymentAsync), 0, id);
-        }
-
-        /// <summary>Records CompletePaymentAsync.</summary>
-        /// <param name="input">The body.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input)
+        public Task<ResultArgs> PayBookingAsync(int id, CardPaymentDTO input)
         {
             LastArgument = input;
-            return Record(nameof(CompletePaymentAsync), 0, 0);
+            return Record(nameof(PayBookingAsync), 0, id);
         }
 
         /// <summary>Records UpdateAttendeesAsync.</summary>
@@ -453,6 +446,14 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             LastArgument = input;
             return Record(nameof(UpdateAttendeesAsync), 0, id);
+        }
+
+        /// <summary>Records CancelOrderAsync.</summary>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CancelOrderAsync(int id)
+        {
+            return Record(nameof(CancelOrderAsync), 0, id);
         }
     }
 }

@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router-dom'
 const formPage = async () => ({ Component: (await import('../pages/MassScheduleFormPage')).default })
 
 /**
- * The Mass Schedule screens (menu feature 57): the parish and its mission parishes (`/mass-schedule`), the read-only schedule of a church
+ * The Mass Schedule screens (menu feature 57): the parish's church (`/mass-schedule`), the read-only schedule of a church
  * (`/view-mass-schedule`), its management with the places (`/edit-mass-schedule`) and the schedule form (`/add-mass-schedule-entry`,
  * `/edit-mass-schedule-entry`); the church travels in `location.state`.
  */

@@ -1,8 +1,8 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.Activity
 {
     /// <summary>
-    /// Tests for the activity validators: a valid activity, update, query and calendar range pass, and each failing rule gives its catalog message (the title, the
-    /// start, the status, the texts, the participants, the expenses, the organisers, the parent, the identifier and the calendar range rules).
+    /// Tests for the activity validators: a valid activity, update and query pass, and each failing rule gives its catalog message (the title, the start, the
+    /// status, the texts, the participants, the expenses, the organisers, the parent and the identifier rules).
     /// </summary>
     public class ActivityValidatorTests
     {
@@ -28,11 +28,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Activity
             return new ActivityUpdateDTO { Id = 9, Title = "Parish Retreat", StartsAt = new DateTime(2026, 3, 14, 9, 30, 0), OrganizerIds = [3] };
         }
 
-        private static ActivityCalendarQueryDTO Range(DateTime? from, DateTime? to)
-        {
-            return new ActivityCalendarQueryDTO { FromDate = from, ToDate = to };
-        }
-
         private static string[] Messages(ActivityDTO input)
         {
             return [.. new ActivityDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
@@ -46,11 +41,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Activity
         private static string[] Messages(ActivityQueryDTO input)
         {
             return [.. new ActivityQueryDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
-        }
-
-        private static string[] Messages(ActivityCalendarQueryDTO input)
-        {
-            return [.. new ActivityCalendarQueryDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
         }
 
         [Fact]
@@ -246,36 +236,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Activity
         public void Query_PageSizeAboveTheMaximum_IsRefused()
         {
             Assert.False(new ActivityQueryDTOValidator().Validate(new ActivityQueryDTO { PageSize = Constant.Paging.MaxPageSize + 1 }).IsValid);
-        }
-
-        [Fact]
-        public void Calendar_AMonth_IsValid()
-        {
-            Assert.Empty(Messages(Range(new DateTime(2026, 11, 1), new DateTime(2026, 11, 30))));
-            Assert.Empty(Messages(Range(new DateTime(2026, 11, 1), new DateTime(2026, 11, 1))));
-        }
-
-        [Fact]
-        public void Calendar_MissingDays_GiveTheRangeMessage()
-        {
-            Assert.Equal([ParishMessages.ActivityCalendarRangeInvalid], Messages(Range(null, new DateTime(2026, 11, 30))));
-            Assert.Equal([ParishMessages.ActivityCalendarRangeInvalid], Messages(Range(new DateTime(2026, 11, 1), null)));
-            Assert.Equal([ParishMessages.ActivityCalendarRangeInvalid, ParishMessages.ActivityCalendarRangeInvalid], Messages(Range(null, null)));
-        }
-
-        [Fact]
-        public void Calendar_ToBeforeFrom_GivesTheRangeMessage()
-        {
-            Assert.Equal([ParishMessages.ActivityCalendarRangeInvalid], Messages(Range(new DateTime(2026, 11, 2), new DateTime(2026, 11, 1))));
-        }
-
-        [Fact]
-        public void Calendar_SpanOfTheMaximumDays_IsRefusedAndOneLessIsValid()
-        {
-            var from = new DateTime(2026, 10, 26);
-
-            Assert.Equal([ParishMessages.ActivityCalendarRangeInvalid], Messages(Range(from, from.AddDays(ActivityLimits.CalendarMaxDays))));
-            Assert.Empty(Messages(Range(from, from.AddDays(ActivityLimits.CalendarMaxDays - 1))));
         }
     }
 }

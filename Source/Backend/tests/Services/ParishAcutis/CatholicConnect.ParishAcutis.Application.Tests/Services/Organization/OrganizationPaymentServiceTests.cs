@@ -132,7 +132,6 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Organization
 
         [Theory]
         [InlineData("", Passphrase)]
-        [InlineData("https://mm.test", "")]
         [InlineData("https://mm.test", "too-short")]
         [InlineData("http://mm.test", Passphrase)]
         [InlineData("not a url", Passphrase)]
@@ -144,6 +143,25 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Organization
             Assert.Equal(OrganizationMessages.PaymentSettingsIncomplete, result.StatusMessage);
             Assert.Empty(_mattMoney.Checked);
             Assert.Equal(0, _repository.Calls);
+        }
+
+        /// <summary>An empty MattMoney:OrgKeyEncryptionKey falls back to the built-in passphrase, so the settings count as configured and Event opens the keys with the same value.</summary>
+        [Fact]
+        public void MattMoneySetting_EmptyPassphrase_UsesTheBuiltInPassphrase()
+        {
+            var setting = new MattMoneySetting { BaseUrl = "https://mm.test", OrgKeyEncryptionKey = "" };
+
+            Assert.Equal(CatholicConnect.Unified.EventPortal.MattMoneyKeyDefaults.OrgKeyPassphrase, setting.OrgKeyEncryptionKey);
+            Assert.True(setting.IsConfigured);
+        }
+
+        /// <summary>A passphrase in the settings overrides the built-in one.</summary>
+        [Fact]
+        public void MattMoneySetting_PassphraseSet_OverridesTheBuiltInPassphrase()
+        {
+            var setting = new MattMoneySetting { BaseUrl = "https://mm.test", OrgKeyEncryptionKey = Passphrase };
+
+            Assert.Equal(Passphrase, setting.OrgKeyEncryptionKey);
         }
 
         [Theory]

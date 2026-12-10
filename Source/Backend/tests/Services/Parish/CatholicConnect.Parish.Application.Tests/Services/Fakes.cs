@@ -21,6 +21,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets the role asked for by the last GetAccountByIdAsync call.</summary>
         public int RequestedRoleId { get; private set; }
 
+        /// <summary>Gets the parish of the last account look-up.</summary>
+        public int RequestedParishId { get; private set; }
+
         /// <summary>Gets the password passed to the last GetAccountByEmailAsync call.</summary>
         public string? SignInPassword { get; private set; }
 
@@ -44,14 +47,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Task.FromResult(Lookup);
         }
 
-        /// <summary>Records the role and returns the configured look-up.</summary>
-        /// <param name="userId">Ignored.</param>
+        /// <summary>Records the user, the role and the parish and returns the configured look-up.</summary>
+        /// <param name="userId">The account asked for.</param>
         /// <param name="roleId">The role asked for.</param>
+        /// <param name="parishId">The parish asked for.</param>
         /// <returns>The configured look-up.</returns>
-        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
+        public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId, int parishId)
         {
             RequestedRoleId = roleId;
             RequestedUserId = userId;
+            RequestedParishId = parishId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Lookup);
         }
 

@@ -66,6 +66,35 @@ namespace CatholicConnect.Parish.Application.Contracts.ParishProfile
         /// <returns>ResultArgs containing the clergy.</returns>
         Task<ResultArgs> GetPastorsAsync();
 
+        /// <summary>
+        /// Returns the cluster of the parish with its parishes and the clergy serving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the read-only Cluster card of the Parish page.
+        /// Request Flow: ParishProfileController.GetParishCluster() -> IParishProfileService.GetClusterAsync() -> IParishProfileRepository.GetClusterAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A parish in no cluster is a normal answer (Cluster null); clusters are kept by the Diocese portal.
+        /// Repository Interaction: Calls IParishProfileRepository.GetClusterAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the card; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the cluster card.</returns>
+        Task<ResultArgs> GetClusterAsync();
+
+        /// <summary>
+        /// Returns one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: ParishProfileController.GetPastorHistory() -> IParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync().
+        /// Validation Details: PastorHistoryQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The postings of priests to the parish, paged, searched and sorted on the server, newest first by default.
+        /// Repository Interaction: Calls IParishProfileRepository.GetPastorHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>ResultArgs containing a PagedResult of PastorHistoryResult.</returns>
+        Task<ResultArgs> GetPastorHistoryAsync(PastorHistoryQueryDTO query);
+
         #endregion GET Methods
 
         #region PUT Methods

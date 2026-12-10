@@ -12,29 +12,36 @@ import { announcementRoutes } from '@modules/communication/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
 import { cfrLaunchRoutes } from '@modules/cfr-launch'
 import { baptismRoutes } from '@modules/sacramental-register/baptism'
-import { baseCommunityRoutes } from '@modules/ministries/base-communities'
 import { churchProfileRoutes } from '@modules/parish/church-profile'
 import { confirmationRoutes } from '@modules/sacramental-register/confirmation'
 import { connectCardRoutes } from '@modules/communication/connect-cards'
 import { dailyReadingRoutes } from '@modules/worship-and-scheduling/daily-readings'
 import { dashboardRoutes } from '@modules/dashboard'
+import { clusterDashboardRoutes } from '@modules/cluster-dashboard'
 import { dataAcquisitionRoutes } from '@modules/administration/data-acquisition'
 import { eucharistRoutes } from '@modules/sacramental-register/eucharist'
 import { eventRoutes } from '@modules/communication/events'
 import { familyRoutes } from '@modules/people/families'
+import { householdRoutes } from '@modules/people/households'
 import { familyImportRoutes } from '@modules/people/family-import'
+import { familyProfileRoutes } from '@modules/my-family/family-profile'
+import { sacramentalRecordRoutes } from '@modules/my-family/sacramental-records'
+import { certificateRequestRoutes } from '@modules/my-family/certificate-requests'
+import { certificateApprovalRoutes } from '@modules/certificate-approvals'
+import { myFamilyTransferRoutes } from '@modules/my-family/family-transfer'
+import { familyTransferRoutes } from '@modules/family-transfers'
+import { familyFormationRoutes } from '@modules/family-formations'
 import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
 import { reportSettingRoutes } from '@modules/administration/report-settings'
 import { institutionRoutes } from '@modules/parish/institutions'
-import { liturgyCalendarRoutes } from '@modules/worship-and-scheduling/liturgy-calendar'
+import { parishCalendarRoutes } from '@modules/worship-and-scheduling/parish-calendar'
 import { massRequestRoutes } from '@modules/worship-and-scheduling/mass-requests'
 import { massScheduleRoutes } from '@modules/worship-and-scheduling/mass-schedule'
 import { matrimonyRoutes } from '@modules/sacramental-register/matrimony'
 import { meetingRoutes } from '@modules/ministries/meetings'
 import { memberRoutes } from '@modules/people/members'
 import { ministryRoutes } from '@modules/ministries/ministries'
-import { missionParishRoutes } from '@modules/parish/mission-parishes'
 import { myMinistryRoutes } from '@modules/ministries/my-ministries'
 import { newsRoutes } from '@modules/communication/news'
 import { newsletterRoutes } from '@modules/communication/newsletters'
@@ -80,6 +87,7 @@ export const router = createBrowserRouter([
         element: <AppLayout headerActions={<NotificationBell />} />,
         children: [
           ...dashboardRoutes,
+          ...clusterDashboardRoutes,
           ...parish360Routes,
           ...userRightRoutes,
           ...dataAcquisitionRoutes,
@@ -88,8 +96,15 @@ export const router = createBrowserRouter([
           ...profileRoutes,
           ...churchProfileRoutes,
           ...parishProfileRoutes,
-          ...missionParishRoutes,
           ...familyRoutes,
+          ...householdRoutes,
+          ...familyProfileRoutes,
+          ...sacramentalRecordRoutes,
+          ...certificateRequestRoutes,
+          ...certificateApprovalRoutes,
+          ...myFamilyTransferRoutes,
+          ...familyTransferRoutes,
+          ...familyFormationRoutes,
           ...memberRoutes,
           ...archivedMemberRoutes,
           ...staffRoutes,
@@ -99,7 +114,6 @@ export const router = createBrowserRouter([
           ...institutionRoutes,
           ...religiousCongregationRoutes,
           ...ministryRoutes,
-          ...baseCommunityRoutes,
           ...programRoutes,
           ...activityRoutes,
           ...meetingRoutes,
@@ -108,7 +122,7 @@ export const router = createBrowserRouter([
           ...songRoutes,
           ...massScheduleRoutes,
           ...massRequestRoutes,
-          ...liturgyCalendarRoutes,
+          ...parishCalendarRoutes,
           ...worshipPlannerRoutes,
           ...pastorMessageRoutes,
           ...announcementRoutes,

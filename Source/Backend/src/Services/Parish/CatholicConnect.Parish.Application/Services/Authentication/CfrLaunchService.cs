@@ -59,7 +59,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
                     else
                     {
                         int userId = await repository.FindLaunchUserIdAsync(email);
-                        var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero) : new AccountLookupResult();
+                        var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero, (int)DefaultNumber.Zero) : new AccountLookupResult();
                         var account = lookup.Account;
                         if (account is null)
                         {

@@ -724,3 +724,289 @@ Files: `Source/Frontend/{parish-acutis,congregation}/src/app/components/ui/{acti
 Owner request: the Filter and Reset buttons sat higher than the From and To date fields. Their `FilterAction` now has `flush` (as on Announcements), so the buttons' edges match the date fields. This supersedes the note above that Pastor Transfer Report keeps its row. The filter and reset work as before.
 
 File: `Source/Frontend/diocese/src/modules/reports/reports/pages/PastorTransferReportPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Save first, Cancel last, in every page bar and dialog footer (all seven apps)
+
+Owner request: footers of dialogs and pages show Save (or the other actions) first and Cancel last, the same in every app. This withdraws the Cancel-first order of 2026-12-07 (entries above) and matches rule F-21 again.
+
+- `ui/actionOrder.tsx` `inActionOrder`: the dismiss button moves to the end; the other buttons keep the order the page writes them. `diocese`, `parish-acutis`, `congregation`, `parish`, `seminary` share one identical copy (id `btnCancel...` with the caption Cancel); `event`, `donor` share theirs (id contains `cancel` or caption Cancel). A button such as "Cancel Order" is an action of its own and keeps its place.
+- `event`, `donor` `form/Form.tsx`: the page bar's own `cancelFirst` is removed; it uses `inActionOrder`.
+- `donor`: Donor Import (Back / Next / Save, then Cancel) and the Share Event social tab (Facebook, Twitter, then Cancel) written by hand in the new order.
+- Comments in `ui/Modal.tsx` (`diocese`, `parish-acutis`, `congregation`, `donor`) and Donor Change Password updated.
+
+Handlers, ids, labels, loading and disabled states and validation are unchanged. Confirmation dialogs keep No on the left and Yes on the right. `npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Add Parish To The Vicariate dialog and Student Search panel (`diocese`; `DataTable` in all apps)
+
+- Shared `DataTable` takes an optional `fitDialog` prop (off by default): inside a dialog the rows scroll in a box that leaves room for the dialog's header and footer, so the dialog body does not scroll too. Add Parish To The Vicariate uses it and is `2xl` wide.
+- Student Search sits in one `PagePanel` with the title band, the search bar and the empty state or a secondary results table.
+
+`npm run check` passes in all seven apps. Not browser-verified.
+
+## 2026-12-08: Date and time fields use the app's own picker (`diocese`, `parish`, `parish-acutis`, `congregation`, `seminary`, `donor`)
+
+Owner request: the Expires At field opened the browser's own calendar and clock, unlike the app's date and time pickers. `FormTextField` with `type="datetime-local"` now shows the shared `DateTimePicker` (the app's calendar with hour, minute and AM/PM lists, Clear and Today, shown as `MM/dd/yyyy hh:mm a`). The value the form keeps and sends is unchanged (`yyyy-MM-ddTHH:mm`, an empty string when cleared); `min` and `max` still limit the days, and the validators still check the times.
+
+Pages: Diocese Events, News, Newsletters, Circulars, Training sessions; Parish Events, News, Newsletters, Circulars, Activities, Meetings. File: `src/app/components/formControls/bound.tsx` in each app. `npm run check` passes in the six apps. Not browser-verified.
+
+## 2026-12-08: Checkbox rows line up with radio rows (`diocese`, `parish-acutis`, `congregation`, `donor`)
+
+Owner request: on the Parish Notification form the Parish Users checkboxes sat higher than the Send To radios beside them. A horizontal radio group sits centred in a row the height of a text field; a horizontal checkbox group now does the same (`CheckboxGroup.tsx`, identical in the four apps whose radio group has that row). Checking, values, labels, required marks and errors are unchanged. `parish`, `seminary`, `job-portal` and `institution` are not changed: their radio and checkbox rows are both plain and already line up. `npm run check` passes in the four apps. Not browser-verified.
+
+## 2026-12-08: Data Request form, Mandatory Submission in line with Due Date (`diocese`)
+
+Owner request: the Mandatory Submission checkbox sat on the label line above the Due Date field. It now uses `FormCheckbox fieldAligned` (as on File Library, Priest and Staff forms): an empty label row, then the checkbox centred in a row of the input height. Its value, default and saving are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/communication/data-requests/pages/DataRequestFormPage.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Bishop's Message, Message History inside the page panel (`diocese`)
+
+Owner request: Message History sat in its own card under the message form, and its time-zone note, date filters and table did not line up. The page is now one `PagePanel`, as other diocese pages with several blocks: the title band at the top, the message form (a secondary section) with Save and Cancel right under the editor, then Message History as a secondary card. In that card the note, the Updated From / Updated To filters (moved from the table's filter slot to a `FilterBar` above the table) and the table now start at the same edge. The view-only layout follows the same panel. Saving, the unsaved-changes guard, the conflict dialog, Use My Text, the history filters, paging, view, compare and restore are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/communication/bishop-message/pages/BishopMessagePage.tsx`, `partials/BishopMessageHistoryCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings, Time Zone card button and field width (`diocese`)
+
+Owner request: the Save Time Zone button stretched across the whole card under a full-width dropdown. The Diocese Time Zone dropdown now takes half the row, the same width as the two-per-row fields above it, and Save Time Zone is a normal-size button centred in the card's footer band, like the page's own Save bar. The warning, the saved-zone hint, who may save, when the button is enabled and what is saved are unchanged.
+
+File: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/partials/TimeZoneCard.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: General Settings in one page panel (`diocese`)
+
+Owner request: align General Settings and make it easier to use, following the other pages changed today. The page is one `PagePanel` with the title band at the top:
+
+- the settings form (Prefix Settings and Google Calendar as sections of the panel) with Save and Cancel centred right under it;
+- Time Zone, then Diocese Logo and Digital Signature side by side, then Banner Images, each an inner card of the panel;
+- every card action is a normal-size button centred in that card's footer band: Save Time Zone, Upload Diocese Logo / Upload Digital Signature (once a file is chosen) and Upload N Images (once files are chosen and there is room). Before, the upload buttons sat under the drop zone at the width of their text, and Save Time Zone was a full-width bar.
+
+Saving the settings, the Id Format switch, the required prefixes, the time zone save, the uploads, the banner delete confirmation and the view-only mode are unchanged.
+
+Files: `Source/Frontend/diocese/src/modules/administration/general-settings/pages/GeneralSettingPage.tsx`, `partials/{TimeZoneCard,DioceseImageCard,BannerImagesCard}.tsx`. `npm run check` passes in `diocese`. Not browser-verified.
+
+## 2026-12-08: Parish brought to the Diocese / Parish-Acutis / Congregation look (`parish`)
+
+Owner brief: full UI/UX standardization of the Parish app against EventGive, Donor, Parish-Acutis, Congregation and Diocese. Full report with the page coverage table: `PARISH-UIUX-REPORT.md`.
+
+| Area | Change |
+|---|---|
+| Shared code | 29 files of `parish/src/app` (table, pagination, row actions, form controls, date picker, layout, title band, page panel, cards, alerts, buttons, dialogs, compact modal `modalLayout.ts`, tooltip, unsaved-changes guard, date formats) copied from `diocese`, the standard of its family; every Parish-only line was checked first and was an older version |
+| Confirmation dialogs | All 84: a sentence-case question "Are you sure to <verb> this <Record>?" keeping the old consequences, the record in `recordName`, no person names, tone by action; titles, labels and handlers unchanged |
+| Page panels | News, Newsletter and Post view and Mass Schedule Manage in one `PagePanel` with secondary cards (the duplicate Places wrapper removed) |
+| Footer order | Save, Cancel kept (owner decision; the brief's Cancel, Save not applied) |
+
+`npm run check` passes in `parish`. Not browser-verified (no Parish test sign-in). Nothing committed.
+
+## 2026-12-08: Parish dashboard KPI cards in the Event / Donor look (`parish`)
+
+Owner request: the Parish dashboard KPI boxes follow the other apps in style, design and height. The Parish cards were the tall Diocese version (a 2.4 rem figure, a 44 px icon tile, neutral colour, a text View All). They now use the compact card of Event and Donor: smaller padding, a 1.75 rem figure, a 36 px icon tile, a soft tone per card (Mission Parishes primary, Families warning, Members info, Councils success, Associations warning, Communities success, Institutions info; only tones of the theme, which has no secondary scale, each with its dark-theme counterpart) and View All as a small outline button. The figures, which cards a role sees, their links and their order are unchanged.
+
+Files: `Source/Frontend/parish/src/app/components/workspace/{KpiCard,CardLink}.tsx` (copied from `donor` / `event`), `src/modules/dashboard/{types/Dashboard.types.ts,utils/dashboardUtils.ts,pages/DashboardPage.tsx}`. `npm run check` passes in `parish`. Not browser-verified (no Parish test sign-in). The same day `diocese` took the same two files (byte-identical again) and toned its four KPI cards (Parishes primary, Pastors info, Vicariates warning, Institutes success; View All outline, Add `xs`, `DashboardKpis.tsx`); `npm run check` passes in `diocese`.
+
+## 2026-12-08: Overview counts in the dashboard KPI card (`parish`)
+
+Owner request: the large count boxes of Parish 360 View look like the dashboard KPI boxes, and every page with such boxes follows. Three pages used the large `FigureTile`: Parish 360 View (Families, Members, Cluster), Diocese (Parishes, Mission Parishes, Vicariates) and Vicariate (Parishes, Mission Parishes). Each count is now a `KpiCard`, the same card as the dashboard:
+- the soft tone and thin border (primary, info, warning);
+- the compact figure and icon tile;
+- its old hint line ("Households of this parish") on the left of the bottom row;
+- on Parish 360, where the role may open the list, View All as an outline button on the right.
+
+The counts, the links and their ids, and the rights that show View All are unchanged. `FigureTile` is no longer used by any page.
+
+Files: `Source/Frontend/parish/src/modules/parish-360/pages/Parish360Page.tsx`, `parish/church-profile/pages/{DiocesePage,VicariatePage}.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish tab menus follow the other apps (`parish`)
+
+Owner request: the tab menus are consistent with the other apps. `diocese`, `parish-acutis` and `congregation` draw every page-level tab strip as `ButtonNavbar` in the page panel. Parish had five strips that did not:
+
+| Page | Before | Now |
+|---|---|---|
+| Institutions list | Folder `Tabs` | `ButtonNavbar` in the panel |
+| Institution Details | Folder `Tabs` in a panel, with the tab bodies outside it | The Diocese layout: owner notice, `ButtonNavbar` with tab icons and the tab body in one panel. The Profile cards are now `SecondaryCard`, and the Supporting Parishes and Administrators tables are at the secondary level |
+| Report Settings | Folder `Tabs` with a tab panel | `ButtonNavbar` and the template card (`SecondaryCard`) in one panel |
+| Virtual Store, Worship Service | `ButtonNavbar` outside any panel | `ButtonNavbar` in a panel |
+
+Unchanged:
+- The tab button ids.
+- Which tab opens first and how a link opens a tab.
+- The rights that show a tab.
+- Every tab body.
+
+The underline sub-tabs inside a Virtual Store section stay; they are a second level.
+
+Files are in `Source/Frontend/parish/src/modules/`:
+- `parish/institutions/pages/{InstitutionListPage,InstitutionDetailPage}.tsx` and `partials/{InstitutionProfileTab,SupportingParishesTab,AdministratorsTab}.tsx`
+- `administration/report-settings/pages/ReportSettingsPage.tsx` and `partials/CertificateTemplateList.tsx`
+- `virtual-store/pages/VirtualStorePage.tsx`
+- `worship-and-scheduling/worship-planner/pages/WorshipServiceFormPage.tsx`
+
+`npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish General Settings section titles follow Diocese (`parish`)
+
+Owner request: the Prefix Settings section title follows the other apps' section titles, with a light rule. The cause: Parish drew its sections as primary panel sections, with a bold title over a 2 px strong rule. Diocese draws them as secondary sections inside the page panel, with a medium title over a thin light rule.
+
+The page now follows the Diocese General Settings:
+- One page panel under the title band.
+- Prefix Settings and Registration Link are secondary sections.
+- Save and Cancel are in the form's footer band.
+- Banner Images is a secondary card, with Upload N Images centred in its footer.
+- The MattMoney form is a secondary section with footer actions, in the same panel.
+
+Unchanged:
+- The fields, the validation and the ids.
+- The Id Format switch.
+- Saving, the uploads and the banner delete.
+
+Files are in `Source/Frontend/parish/src/modules/`:
+- `administration/general-settings/pages/GeneralSettingPage.tsx`
+- `administration/general-settings/pages/partials/BannerImagesCard.tsx`
+- `virtual-store/pages/partials/PaymentAccountForm.tsx`
+
+`npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Announcement form, four fields in one row (`parish`)
+
+Owner request: Post To, Announcement Title, Date From and Date To sit in one row. The Announcement section grid is `FormGrid cols={4}`: four per row on a wide screen, three or two on a narrower one, one on a phone. The editor stays full width under them. Fields, validation and saving are unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/announcements/pages/AnnouncementFormPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Connect Card form, three fields in one row (`parish`)
+
+Owner request: Card Type, Card Name and Show To sit in one row. They fill the row in three equal columns (the layout `Grid cols={3}`, which stays at three on a very wide screen instead of growing to four, so there is no empty space at the right); Show To no longer spans the full width. Date From and Date To sit under the first two in the same three columns, and the fields that depend on the card type follow in the form grid. The fields, the type-driven fields, validation and saving are unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/connect-cards/pages/ConnectCardFormPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Circulars filters, the switch in line with the dropdowns (`parish`)
+
+Owner request: bring the Pending Acknowledgment switch down so it lines up with the Source and Status dropdowns. A `FilterAction` normally lifts its content by the 26 px line a field reserves for its message. A `Select` reserves no such line when it has no helper text or error, so the switch sat about 26 px too high. It is now `FilterAction flush`: no lift, and as high as an input box, so the switch is centred on the dropdowns. Filtering is unchanged.
+
+File: `Source/Frontend/parish/src/modules/communication/circulars/pages/CircularListPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Audit Report, Show Report on the filter row (`parish`)
+
+Owner request: Show Report sits after Category, on the same row as the filters. The filter row is now `FilterBar wide`: one row from a large screen, with From Year and Category wide, To Year narrower and the button at its own width. The button is in `FilterAction flush`, so it lines up with the input boxes, as on the other report filters (`RangeFilterForm`). On a medium screen the row wraps to two per row, and on a phone to one. Validation, the report and its table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/church-health/audit-report/pages/AuditReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified (the browser pane has no Parish sign-in).
+
+## 2026-12-08: Mailing Labels in a page panel, Generate Labels in line (`parish`)
+
+Owner request: put the page in a page panel, and line Generate Labels up with the filters on one row.
+
+- The Target and Label Format filters, Generate Labels and the error message now sit in one page panel, with the title band on top.
+- Generate Labels is in `FilterAction flush`, so it is level with the dropdowns. A `Select` reserves no message line, so the default lift had put the button about 26 px too high.
+- The label sheet stays under the panel, outside it. Its print shows only the `.print-area`, placed absolutely at the top of the sheet, and a panel around it could shift or clip that print.
+
+Generating and printing the labels are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/MailingLabelsPage.tsx`. `npm run check` passes in `parish`. Not browser-verified (the browser pane has no Parish sign-in).
+
+## 2026-12-08: Mass Request Report, Show Report on the filter row (`parish`)
+
+Owner request: Show Report sits after Status, on the same row as the filters. The change is the same as on the Audit Report:
+- `FilterBar wide`: one row from a large screen, Date From and Status wide, Date To narrower, and the button at its own width.
+- The button is in `FilterAction flush`, so it is level with the input boxes.
+
+Filtering, validation and the report table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/MassRequestReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+## 2026-12-08: Parish Member Report, Show Report after Marital Status (`parish`)
+
+Owner request: Show Report sits after Marital Status and lines up with the controls. The six filters and the button are now in four columns from a large screen:
+- First row: Registered From, Registered To, Date Of Birth From and Date Of Birth To.
+- Second row: Gender, Marital Status and Show Report.
+
+Show Report is level with the input boxes (`FilterAction flush`). On a small screen the filters wrap two per row, and on a phone one.
+
+The four columns are a layout `Grid cols={4} align="end"` in a full-width `FormSpan` inside the `FilterBar`. The filter bar still appears inside the table panel, as before. Filtering, the dates and the report table are unchanged.
+
+File: `Source/Frontend/parish/src/modules/reports/reports/pages/ParishMemberReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+
+## 2026-12-09: Seminary brought to the Diocese / Parish look (`seminary`)
+
+Owner brief: full UI/UX standardization of the Seminary app against EventGive, Donor, Parish-Acutis, Congregation, Diocese and Parish. Full report with the page coverage table: `SEMINARY-UIUX-REPORT.md`.
+
+| Area | Change |
+|---|---|
+| Shared code | 37 files of `seminary/src/app`, the new `ui/modalLayout.ts` and `designSystem/theme/styles/componentStyle.ts` copied from `diocese` (identical in `parish`). The Seminary features kept: `FormTextField clearable`, `FilterAction end`, and the `PhotoPicker`, `FilterButtons` and `FileFrame` exports. Left as they were: `base.css` (the Diocese landscape print rules would change the report printouts), `theme.css` and the per-app config files |
+| Dashboard | Six compact toned `KpiCard`s (primary, warning, info, danger, success, primary; no `secondary` tone, because the Seminary theme has no secondary scale), outline View All, a 3-column grid; the Staff card's View All is outline too |
+| Tabs and panels | Admissions, Evaluations, Internships, Milestones, Settings, Academics, User Details and Formation: the title band and a `ButtonNavbar` in one `PagePanel` (User Details and Formation moved from folder `Tabs`). Seminarian Profile, Course Enroll and Course Grades: one panel with secondary cards, and the button rows in the panel footer band. User Rights: Save / Cancel in the table footer band |
+| Confirmation dialogs | All 12: "Are you sure to <verb> this <record>?" in sentence case, with no person names, the course code, site, value or stage change in `recordName`, and tones by action (End Access is now warning) |
+| Other | Year Levels row actions Edit first; `footerAlign` removed from four dialogs; the Add Site row centred |
+
+Kept on purpose: the workflow detail pages (Review Application, Evaluation Detail, Petition Details, Placement Details) keep their independent cards, and row clicks stay, as in Diocese and Parish. `npm run check` passes in `seminary`. Not browser-verified past the sign-in page (no Seminary API running, no test sign-in). No other app was changed. Nothing committed.
+
+
+## 2026-12-09: Add Application, the Add School and Remove School icons in line with the fields (`seminary`)
+
+Owner request: in Education History the Remove School bin sat on the label line, above the boxes, and Add School sat on its own line below. Each school row now lines up on its bottom edge, and the bin is in a `FilterAction flush` cell (input height, 40 px), right after the Years Attended box, level with the three boxes. Add School is now an icon button (plus, primary tone, tooltip and accessible name "Add School", id `ibtnAddSchool`) placed first in the same cell, before the bin, on the last school row only, the inline repeater pattern of current form designs: one compact pair of icons that sits level with the boxes. Both icons are 40 px (the input height) and use the new `IconButton outlined` option (Seminary only, not in the F-15 apps): at rest a light fill and a border in the icon's own colour (`bg-current/10`, `border-current/40`, so no colour is hard-coded and it follows light and dark), the primary colour for Add and the danger colour for Remove. Every other IconButton is unchanged (the option is off by default). On a narrow screen the row still wraps. Adding and removing schools, the limit on rows, the disabled bin when only one school is left, the fields, validation and saving are unchanged.
+
+Files: `Source/Frontend/seminary/src/modules/admissions/pages/ApplicationFormPage.tsx`, `Source/Frontend/seminary/src/app/components/ui/IconButton.tsx`. `npm run check` passes in `seminary`. Not browser-verified (no Seminary API or test sign-in).
+
+
+## 2026-12-09: Not Available Yet pages in a page panel (`seminary`)
+
+Owner request: the Reports page (and every other menu whose Seminary API is not built yet, all served by `ComingSoonPage`) showed its Not Available Yet message in a plain `PrimaryCard`. It is now in `PagePanel`, the page card the other Seminary pages use, so it looks like them. The title, breadcrumb, message, routing and access checks are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/portal-shell/pages/ComingSoonPage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Form notes inside the page panel (`seminary`)
+
+Owner request: on Seminary Profile the note "You have view-only access to this record." sat above the panel, outside the card. `Form` now passes its notes (the view-only note and the refused-save message) to the first form panel, which draws them at the top of the card, under the title band and above the first section (`FormPanel notice`). A form with no panel (a dialog, the sign-in page) still shows them above its fields. The refused-save message still scrolls into view. Pages affected: Seminary Profile, Add Application, Add / Edit Staff, Open Cycle and the evaluation draft form. On Evaluations the Evaluations Missing warning moved into the page panel, under the status buttons. The texts, view-only mode, saving and validation are unchanged.
+
+Files: `Source/Frontend/seminary/src/app/components/formControls/Form.tsx`, `FormPanel.tsx`, `Source/Frontend/seminary/src/modules/evaluations/pages/EvaluationsListPage.tsx`. Seminary only (diocese keeps the notes above the form). `npm run check` passes in `seminary`. Not browser-verified (sign-in page only, no test sign-in).
+
+
+## 2026-12-09: Open Cycle, the Seminarians picker one column wide (`seminary`)
+
+Owner request: with Pick Seminarians chosen, the Seminarians picker ran the full width of the form. It now takes one of the three form columns, the width of the Stage and Year Level pickers beside it; the chosen names wrap onto more lines inside the box. On a narrow screen it is still full width. The options, the required check and opening a cycle are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/evaluations/pages/OpenCyclePage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Review Application in a page panel (`seminary`)
+
+Owner request: Review Application showed its identity card, status note and cards loose on the page. They are now in one `PagePanel`, like Seminarian Profile: the page title and the Accept / Return With Reason buttons draw in its title band, and the cards inside are one level down (F-28): Applicant, Checklist and Activity `SecondaryCard`, Parent Or Guardian, Education History and Prior Formation `TertiaryCard`. The data, the checklist updates and uploads, Accept, Return With Reason and their rules are unchanged. Evaluation Detail, Petition Details and Placement Details keep their independent cards.
+
+Files: `Source/Frontend/seminary/src/modules/admissions/pages/ReviewApplicationPage.tsx`, `partials/ChecklistCard.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Evaluation Detail, Petition Details and Placement Details in a page panel (`seminary`)
+
+Owner request, after Review Application: the other three workflow detail pages are now each in one `PagePanel` too. The page title and its action buttons draw in the panel's title band, and the identity card, stepper, status notes, tab buttons and cards sit inside. Cards are one level down (F-28): Primary became Secondary and Secondary became Tertiary in ReviewPanel, SignCard, ChecksCard, DecisionCard, VotesCard, OverviewTab, ReviewTab and SupervisorEvaluationsTab; the Weekly Logs table is `level="secondary"`. The Evaluation Draft and Placement Review forms keep their own form panel, so saving, Submit For Review, view-only mode and validation are unchanged. Dialogs stay outside the panel. Votes, signatures, decisions, ceremonies, checks, tabs and their rules are unchanged.
+
+Files: `EvaluationDetailPage.tsx`, `PetitionDetailsPage.tsx`, `PlacementDetailsPage.tsx` and the partials named above, under `Source/Frontend/seminary/src/modules`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Dashboard, the Staff card full width (`seminary`)
+
+Owner request: the Staff card took two thirds of its row (beside Recent Activity, which shows only with the audit right). The row is now one column (`Grid cols={1}`), so Staff runs the full width and Recent Activity, when shown, sits full width below it. The data, View All and the table are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/dashboard/pages/DashboardPage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Add / Edit Staff, the photo upload in the shared look (`seminary`)
+
+Owner request: the staff photo was a tall square frame with a Browse button (`PhotoPicker`), unlike the other apps. It now uses the shared upload of Parish Staff and the other apps: the round `Avatar` preview (the stored or chosen photo, the initials when there is none) at the start of the `FileDropzone` drop area (drag a file or Browse), full width in the Photo section, and an outline Remove Photo button under it for a stored photo on an edit. A chosen file on an add shows in the drop area's list with its own remove button. A person without write access sees the preview only. Unchanged: on an edit the file uploads as soon as it is chosen and Remove Photo deletes it; on an add it uploads after the first save; PNG or JPEG of at most 1 MB, a refused file shows a warning toast.
+
+Files: `Source/Frontend/seminary/src/modules/user-details/pages/partials/StaffImageField.tsx`, `StaffFormPage.tsx`. `PhotoPicker` stays in `src/app` (no page uses it now). `npm run check` passes in `seminary`. Not browser-verified.
+
+## 2026-12-09: Seminary Academics, semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester moved from the filter row of Courses And Grades to the right of the Academics title band (the `PageHeader` `actions` slot, like every Add button). `CoursesTab` draws the page header while it is shown (`AcademicsPage` draws it on the Transcripts tab and while loading). Same permission (`canAdminister`), disabled rules and dialogs. `npm run check` passes in `seminary`.
+
+## 2026-12-09: Seminary Academics: semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester sat in a row of their own under the filters of Courses And Grades. `CoursesTab` now draws the page header with the three buttons on the right of the title band; `AcademicsPage` draws its own header only when the Courses tab is not shown. Ids, permissions (`canAdminister`), disabled rules and handlers unchanged. `npm run check` passes; not checked signed in.
+
+## 2026-12-09: Seminary New Placement as a page (`seminary`)
+
+Owner request: New Placement opened in a right-hand drawer. It is now the page `/add-placement` (`PlacementFormPage`): one form panel with the sections Seminarian And Site, Supervisor, and Term And Hours, the Save | Cancel bar, breadcrumbs to Internships, the Add New Site card below; after the save it opens Placement Details, Cancel returns to Internships. Only the Administration group reaches it (others are sent back to the list; the API checks it again). Edit Placement keeps the drawer. The form logic moved into `hooks/usePlacementForm.ts` and `partials/PlacementFormSections.tsx`, shared by both, so fields, validation and saves are unchanged. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (the id in `location.state`), the same `PlacementFormPage`. The Edit button of Placement Details (Proposed only) opens it; the page opens only for a Proposed placement the caller can manage. After the save it returns to Placement Details. The drawer `PlacementFormModal` is removed. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
+
+Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.

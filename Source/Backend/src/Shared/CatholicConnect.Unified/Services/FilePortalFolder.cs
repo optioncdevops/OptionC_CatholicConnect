@@ -25,6 +25,8 @@ namespace CatholicConnect.Unified.Services
 
         /// <summary>The folder of the Congregation API.</summary>
         public const string Congregation = "Congregation";
+        /// <summary>The folder of the Institution API (the institution portal: logos and documents of the institutions, Institutions IN3).</summary>
+        public const string Institution = "Institution";
 
         /// <summary>The folder of the Seminary API.</summary>
         public const string Seminary = "Seminary";

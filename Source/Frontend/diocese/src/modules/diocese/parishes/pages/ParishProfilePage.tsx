@@ -7,14 +7,13 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useParish } from '../hooks/useParishes'
-import { CLERGY_ROLE, PARISH_MISSION_PATHS, PARISH_PATHS, clergyNames, parishAddress, parishIdFromState } from '../utils/parishUtils'
-import { MissionParishGrid } from './partials/MissionParishGrid'
+import { CLERGY_ROLE, PARISH_PATHS, clergyNames, parishAddress, parishIdFromState } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Profile'
 
 /**
  * The profile of one parish (legacy `/parish-profile/:id`, read only; here `/parish-profile` with the id in `location.state`): its details,
- * administrator login, pastor and clergy, history and mission parishes, from one call. The legacy count tiles and the pastor history come
+ * administrator login, pastor and clergy, history, from one call. The legacy count tiles and the pastor history come
  * with the modules that own that data.
  */
 export default function ParishProfilePage() {
@@ -22,7 +21,6 @@ export default function ParishProfilePage() {
   const navigate = useNavigate()
   const id = parishIdFromState(useLocation().state)
   const access = useFeatureAccess(PARISH_PATHS.list)
-  const missionAccess = useFeatureAccess(PARISH_MISSION_PATHS.list)
   const { data, isLoading, error } = useParish(id)
   //#endregion
 
@@ -30,7 +28,7 @@ export default function ParishProfilePage() {
   if (id === undefined) return <Navigate to={PARISH_PATHS.list} replace />
   if (isLoading) return <PageSpinner />
   if (error || !data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-  const { parish, administrator, clergy, missionParishes } = data
+  const { parish, administrator, clergy } = data
 
   return (
     <Stack gap={6}>
@@ -49,7 +47,7 @@ export default function ParishProfilePage() {
           <SecondaryCard title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
             <Grid cols={3}>
               <Fact id="factPatron" label="Patron" value={parish.patron} />
-              <Fact id="factVicariateName" label="Vicariate Name" value={parish.vicariateName} />
+              <Fact id="factVicariateName" label="Deanery Name" value={parish.vicariateName} />
               <Fact id="factPastor" label="Parish Priest" value={parish.pastorName} />
               <Fact id="factStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
               <Fact id="factEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
@@ -84,9 +82,6 @@ export default function ParishProfilePage() {
         </SecondaryCard>
         <SecondaryCard title="History">
           <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
-        </SecondaryCard>
-        <SecondaryCard title="Cluster Details" flush>
-          <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
         </SecondaryCard>
       </PagePanel>
     </Stack>

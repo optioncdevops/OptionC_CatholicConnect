@@ -19,30 +19,30 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <summary>
         /// Reads one baptism entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
-        /// <param name="id">The identifier of the baptism entry.</param>
+        /// <param name="selection">The baptism entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
-        Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id);
+        Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(CertificateEntryDTO selection);
 
         /// <summary>
         /// Reads one confirmation entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
-        /// <param name="id">The identifier of the confirmation entry.</param>
+        /// <param name="selection">The confirmation entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
-        Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id);
+        Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(CertificateEntryDTO selection);
 
         /// <summary>
         /// Reads one first holy communion entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
-        /// <param name="id">The identifier of the first holy communion entry.</param>
+        /// <param name="selection">The first holy communion entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null when the entry is not in the parish (or not in a parishioner's own family).</returns>
-        Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(int id);
+        Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(CertificateEntryDTO selection);
 
         /// <summary>
         /// Reads one matrimony entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
-        /// <param name="id">The identifier of the matrimony entry.</param>
+        /// <param name="selection">The matrimony entry, and the parish and role it is read for.</param>
         /// <returns>The certificate row, or null when the entry is not in the parish (or, for a parishioner, neither the groom nor the bride is of the own family).</returns>
-        Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id);
+        Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(CertificateEntryDTO selection);
 
         /// <summary>
         /// Reads the stored state of an active certificate template of the signed-in user's parish: its saved layout, or where an unsaved template starts from.
@@ -61,6 +61,20 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <param name="input">The sacrament, the template code and the layout.</param>
         /// <returns>1 when the layout is saved, 0 when the parish has no active template with that code for the sacrament.</returns>
         Task<int> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input);
+
+        /// <summary>
+        /// Claims the single-use view ticket of a certificate a member views once: the certificate goes from Approved to Viewed.
+        /// </summary>
+        /// <param name="query">The ticket and the kind of the report URL (a ticket of another kind is refused).</param>
+        /// <returns>The outcome with whether this call made the claim, the kind, the entry and the issuing parish.</returns>
+        Task<CertificateTicketClaimResult> ClaimCertificateTicketAsync(CertificateTicketQueryDTO query);
+
+        /// <summary>
+        /// Releases a claimed ticket after a failed render: the certificate goes back to Approved.
+        /// </summary>
+        /// <param name="ticketId">The ticket.</param>
+        /// <returns>1 released, 0 nothing to release.</returns>
+        Task<int> ReleaseCertificateTicketAsync(Guid ticketId);
 
         #endregion PUT Methods
     }

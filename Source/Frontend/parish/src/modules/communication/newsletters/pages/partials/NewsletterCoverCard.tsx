@@ -73,7 +73,7 @@ export function NewsletterCoverCard({ control, newsletterId, hasCover, coverName
         id="dlgRemoveNewsletterCover"
         open={confirmRemove}
         title="Remove Cover"
-        message="The Cover Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Cover? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

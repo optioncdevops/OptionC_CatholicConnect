@@ -116,7 +116,8 @@ export default function MatrimonyListPage() {
         id="dlgDeleteMatrimony"
         open={toDelete !== null}
         title="Delete Matrimony"
-        message={toDelete ? `The Matrimony Entry ${toDelete.code} Of ${matrimonySpouseName(toDelete, 'groom')} And ${matrimonySpouseName(toDelete, 'bride')} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Matrimony Entry?"
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

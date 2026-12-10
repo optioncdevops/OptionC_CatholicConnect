@@ -24,7 +24,6 @@ export const STORE_SHOP_TABS: readonly { key: StoreShopTab; id: string; label: s
   { key: 'returns', id: 'tabStoreShopReturns', label: 'My Returns' },
 ])
 
-
 /** The label and tone of the status of an order. */
 export const STORE_ORDER_STATUS_VIEW: Record<number, { label: string; tone: BadgeTone }> = {
   [STORE_ORDER_STATUS.new]: { label: 'New', tone: 'info' },
@@ -46,7 +45,6 @@ export const STORE_ORDER_STATUS_OPTIONS: readonly { value: string; label: string
   [STORE_ORDER_STATUS.new, STORE_ORDER_STATUS.awaitingPayment, STORE_ORDER_STATUS.packed, STORE_ORDER_STATUS.ready, STORE_ORDER_STATUS.shipped, STORE_ORDER_STATUS.outForDelivery, STORE_ORDER_STATUS.delivered, STORE_ORDER_STATUS.completed, STORE_ORDER_STATUS.deliveryFailed, STORE_ORDER_STATUS.returned, STORE_ORDER_STATUS.cancelled]
     .map((status) => ({ value: String(status), label: STORE_ORDER_STATUS_VIEW[status]?.label ?? '' })),
 )
-
 
 /** The statuses of the office grid: the same list without Awaiting Payment (an order appears for the office once the member has paid). */
 export const STORE_STAFF_ORDER_STATUS_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(

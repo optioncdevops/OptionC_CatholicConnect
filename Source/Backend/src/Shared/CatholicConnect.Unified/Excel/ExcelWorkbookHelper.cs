@@ -15,6 +15,11 @@ namespace CatholicConnect.Unified.Excel
     public static class ExcelWorkbookHelper
     {
         /// <summary>
+        /// The largest total uncompressed size (50 MB) of the parts of an uploaded workbook; a package declaring more is refused before it is expanded (a zip bomb).
+        /// </summary>
+        public const long MaxUncompressedBytes = 50L * 1024 * 1024;
+
+        /// <summary>
         /// The row of the column headers.
         /// </summary>
         public const int HeaderRow = 1;
@@ -89,16 +94,63 @@ namespace CatholicConnect.Unified.Excel
         }
 
         /// <summary>
+        /// Checks the zip directory of an uploaded workbook before any library expands it: the parts may declare at most MaxUncompressedBytes in total. The stream
+        /// position is restored. A stream that cannot seek is not checked here (an IFormFile stream always can).
+        /// </summary>
+        /// <param name="content">The uploaded file.</param>
+        /// <returns>True when the package is within the limit (or the stream cannot seek); false when it declares more, or is not a zip package.</returns>
+        public static bool IsWithinUncompressedLimit(Stream content)
+        {
+            ArgumentNullException.ThrowIfNull(content);
+            if (!content.CanSeek)
+            {
+                return true;
+            }
+
+            long start = content.Position;
+            try
+            {
+                using var package = new System.IO.Compression.ZipArchive(content, System.IO.Compression.ZipArchiveMode.Read, true);
+                long total = 0;
+                foreach (var entry in package.Entries)
+                {
+                    total += entry.Length;
+                    if (total > MaxUncompressedBytes)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or ArgumentException)
+            {
+                // A stream too short for a zip directory raises IOException (seek before the start); garbage raises InvalidDataException.
+                return false;
+            }
+            finally
+            {
+                content.Position = start;
+            }
+        }
+
+        /// <summary>
         /// Reads an uploaded workbook against its template: every sheet must exist with the template headers in row 1 (in order) and at most its DataRows
         /// filled rows; the filled rows of each sheet are returned as text (ConversionHelper.ToCellText), empty rows skipped.
         /// </summary>
         /// <param name="content">The uploaded file.</param>
         /// <param name="sheets">The sheets of the template.</param>
-        /// <returns>The rows of every sheet, or the reason the file cannot be read (not a workbook, a sheet missing, other headers, too many rows).</returns>
+        /// <returns>The rows of every sheet, or the reason the file cannot be read (not a workbook or larger than MaxUncompressedBytes once expanded, a sheet missing,
+        /// other headers, too many rows).</returns>
         public static ExcelReadResult ReadSheets(Stream content, IReadOnlyList<ExcelSheetDefinition> sheets)
         {
             ArgumentNullException.ThrowIfNull(content);
             ArgumentNullException.ThrowIfNull(sheets);
+            if (!IsWithinUncompressedLimit(content))
+            {
+                return new ExcelReadResult { Status = ExcelReadStatus.NotAWorkbook };
+            }
+
             SpreadsheetDocument document;
             try
             {

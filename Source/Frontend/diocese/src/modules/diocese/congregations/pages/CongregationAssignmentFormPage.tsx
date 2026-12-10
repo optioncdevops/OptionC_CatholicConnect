@@ -14,10 +14,11 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useRecordWriteAccess } from '../hooks/useCongregationApprovals'
-import { useCongregationAssignmentOptions, useCongregationMember, useCongregationMembers, useSaveCongregationAssignment } from '../hooks/useCongregationDetails'
+import { useCongregationAssignmentJobRoles, useCongregationAssignmentOptions, useCongregationMember, useCongregationMembers, useSaveCongregationAssignment } from '../hooks/useCongregationDetails'
 import type { CongregationAssignment, CongregationAssignmentFormValues } from '../types/Congregation.types'
 import {
   ASSIGNMENT_KIND_EXTERNAL,
+  ASSIGNMENT_KIND_INSTITUTION,
   ASSIGNMENT_KIND_OPTIONS,
   ASSIGNMENT_KIND_RESIDENCE,
   EMPTY_ASSIGNMENT,
@@ -51,10 +52,11 @@ interface AssignmentFormProps {
 }
 
 /**
- * Add Assignment and Edit Assignment (decision RC7): the member (on Congregation Details), the kind, the place of the kind (a house of the congregation, a work, a parish
- * institution or a parish of the diocese searched on the server, or a typed place with city and, for Other / External, the country), the role of the kind (with a note for Other),
- * Temporary with the Expected End Date, the Start Date and notes. Congregation Work (RC5) offers the works of every congregation of the diocese, searched on the server. Save and
- * Cancel return to the Assignments tab of Congregation Details or of Member Details, where the form was opened.
+ * Add Assignment and Edit Assignment (decision RC7, IN1): the member (on Congregation Details), the kind, the place of the kind (a house of the congregation, an institution of
+ * the register or a parish of the diocese searched on the server, or a typed place with city and, for Other / External, the country), the role of the kind (with a note for
+ * Other), Temporary with the Expected End Date, the Start Date and notes. Institution (kind 2) offers every live institution of the diocese, whoever owns it, searched on the
+ * server, and its Job Role select is filled from the chosen institution's own job roles (IN32); a current Institution assignment adds the institution's staff row (IN25, server).
+ * Save and Cancel return to the Assignments tab of Congregation Details or of Member Details, where the form was opened.
  */
 function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProps) {
   //#region Hooks
@@ -71,16 +73,19 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
 
   //#region Form
   const needsMember = member === undefined && assignment === undefined
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationAssignmentFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting, errors } } = useForm<CongregationAssignmentFormValues>({
     resolver: zodResolver(congregationAssignmentSchema(needsMember)),
     defaultValues: assignment ? toAssignmentFormValues(assignment) : EMPTY_ASSIGNMENT,
   })
   const assignmentKind = useWatch({ control, name: 'assignmentKind' })
   const roleId = useWatch({ control, name: 'roleId' })
+  const targetId = useWatch({ control, name: 'targetId' })
   const isTemporary = useWatch({ control, name: 'isTemporary' })
   const debouncedTarget = useDebounce(targetSearch, appConfig.searchDebounceMs)
   const debouncedMember = useDebounce(memberSearch, appConfig.searchDebounceMs)
   const options = useCongregationAssignmentOptions(kind, target.presenceId, toPositiveInt(assignmentKind) ?? 0, assignmentKind === ASSIGNMENT_KIND_RESIDENCE ? '' : debouncedTarget)
+  const isInstitution = assignmentKind === ASSIGNMENT_KIND_INSTITUTION
+  const jobRoles = useCongregationAssignmentJobRoles(kind, target.presenceId, isInstitution ? toPositiveInt(targetId) ?? 0 : 0)
   const members = useCongregationMembers(kind, { ...toMemberQuery(target.presenceId, { ...INITIAL_TABLE_STATE, pageSize: 20, search: debouncedMember }, null), sortBy: 'name' })
   //#endregion
 
@@ -88,8 +93,13 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
   const pageTitle = assignment ? 'Edit Assignment' : 'Add Assignment'
   const targetOptions = toTargetOptions(options.data?.targets ?? [])
   if (assignment && assignment.targetName && isListKind(String(assignment.assignmentKind)) && String(assignment.assignmentKind) === assignmentKind) {
-    const current = String(assignment.houseId ?? assignment.workId ?? assignment.parishInstitutionId ?? assignment.parishId ?? '')
+    const current = String(assignment.houseId ?? assignment.institutionId ?? assignment.parishId ?? '')
     if (current && !targetOptions.some((option) => option.value === current)) targetOptions.unshift({ value: current, label: assignment.targetName })
+  }
+  const jobRoleOptions = toLookupOptions(jobRoles.data ?? [])
+  if (assignment && isInstitution && String(assignment.assignmentKind) === ASSIGNMENT_KIND_INSTITUTION && String(assignment.institutionId ?? '') === targetId) {
+    const currentRole = String(assignment.institutionJobRoleId ?? '')
+    if (currentRole && !jobRoleOptions.some((option) => option.value === currentRole)) jobRoleOptions.unshift({ value: currentRole, label: assignment.roleName })
   }
   const goBack = () => {
     const back = recordReturnTarget(kind, 'assignment', target)
@@ -103,6 +113,11 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
     setValue('targetId', '')
     setValue('roleId', '')
     setTargetSearch('')
+  }
+
+  const handleInstitutionChange = (value: string | null) => {
+    setValue('targetId', value ?? '', { shouldDirty: true, shouldValidate: true })
+    setValue('roleId', '')
   }
 
   const handleValid = async (values: CongregationAssignmentFormValues) => {
@@ -137,7 +152,22 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
               <InputField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
             <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} disabled={!canWrite} />
-            <Show when={isListKind(assignmentKind)}>
+            <Show when={isInstitution}>
+              <Select
+                id="ddlAssignmentInstitution"
+                label="Institution"
+                required
+                placeholder="Select institution"
+                options={targetOptions}
+                value={targetId}
+                onChange={handleInstitutionChange}
+                onSearch={setTargetSearch}
+                loading={options.isFetching}
+                error={errors.targetId?.message}
+                disabled={!canWrite}
+              />
+            </Show>
+            <Show when={isListKind(assignmentKind) && !isInstitution}>
               <FormSelect
                 id="ddlAssignmentPlace"
                 control={control}
@@ -157,8 +187,13 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
             <Show when={assignmentKind === ASSIGNMENT_KIND_EXTERNAL}>
               <FormSelect id="ddlAssignmentCountry" control={control} name="placeCountryId" label="Country" placeholder="Select country" options={toLookupOptions(options.data?.countries ?? [])} loading={options.isFetching} />
             </Show>
-            <FormSelect id="ddlAssignmentRole" control={control} name="roleId" label="Role" required placeholder="Select role" searchable={false} options={toLookupOptions(options.data?.roles ?? [])} loading={options.isFetching} />
-            <Show when={roleId === ROLE_OTHER_VALUE}>
+            <Show when={isInstitution}>
+              <FormSelect id="ddlAssignmentJobRole" control={control} name="roleId" label="Job Role" required placeholder="Select job role" searchable={false} options={jobRoleOptions} loading={jobRoles.isFetching} />
+            </Show>
+            <Show when={!isInstitution}>
+              <FormSelect id="ddlAssignmentRole" control={control} name="roleId" label="Role" required placeholder="Select role" searchable={false} options={toLookupOptions(options.data?.roles ?? [])} loading={options.isFetching} />
+            </Show>
+            <Show when={!isInstitution && roleId === ROLE_OTHER_VALUE}>
               <FormTextField id="txtAssignmentRoleNote" control={control} name="roleNote" label="Role Note" required placeholder="Enter role note" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.roleNote} />
             </Show>
             <FormTextField id="dtpAssignmentStartDate" control={control} name="startDate" label="Start Date" type="date" required autoFocus placeholder="Select start date" />

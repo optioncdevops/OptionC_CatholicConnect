@@ -73,7 +73,8 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
         /// Purpose: The selects of the assignment dialog.
         /// Request Flow: AssignmentService.GetTargetOptionsAsync() -> AssignmentRepository.GetTargetOptionsAsync() -> SQL Server.
         /// Validation Details: None; CongregationAssignmentTargetQueryDTO is validated before the action.
-        /// Business Logic: The Diocese options of the presence's diocese, at most CongregationLimits.TargetOptionsMaxRows targets; empty outside the scope.
+        /// Business Logic: The Diocese options of the presence's diocese, at most CongregationLimits.TargetOptionsMaxRows targets (kind 2: the institution picker, live, active
+        /// institutions of the diocese of an active presence); empty outside the scope.
         /// Repository Interaction: Runs StoredProcedure.AssignmentManage with ActionId DefaultNumber.Seven through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A CongregationAssignmentOptionsResult.
         /// </remarks>
@@ -95,6 +96,28 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
             }, CommandType.StoredProcedure);
         }
 
+        /// <summary>
+        /// Reads the active job roles of one institution of the diocese of a presence in scope (kind 2 Institution, IN32).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select of the assignment dialog.
+        /// Request Flow: AssignmentService.GetJobRoleOptionsAsync() -> AssignmentRepository.GetJobRoleOptionsAsync() -> SQL Server.
+        /// Validation Details: None; CongregationAssignmentJobRoleQueryDTOValidator ran before the action.
+        /// Business Logic: Empty outside the scope, for a withdrawn presence, or for an institution of another diocese.
+        /// Repository Interaction: Runs StoredProcedure.AssignmentManage with ActionId DefaultNumber.Eight through IDapperHandler.QueryAsync.
+        /// Response Details: The job roles (Id, Name) in display order.
+        /// </remarks>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>The job roles.</returns>
+        public async Task<IReadOnlyList<CongregationLookupOptionResult>> GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = Scope(DefaultNumber.Eight);
+            parameters.Add(Params.Common.PresenceId, query.PresenceId, DbType.Int32);
+            parameters.Add(Params.Assignment.InstitutionId, query.InstitutionId, DbType.Int32);
+            return [.. await dapperHandler.QueryAsync<CongregationLookupOptionResult>(StoredProcedure.AssignmentManage, parameters, CommandType.StoredProcedure)];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -106,7 +129,7 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
         /// Purpose: The Add Assignment dialog (a Provincial).
         /// Request Flow: AssignmentService.AddAssignmentAsync() -> AssignmentRepository.AddAsync() -> SQL Server.
         /// Validation Details: None; CongregationAssignmentDTOValidator ran before the action.
-        /// Business Logic: The Diocese rules; kinds 3 to 5 start Pending (RC19).
+        /// Business Logic: The Diocese rules; kinds 4 and 5, and kind 2 unless the institution is the congregation's own, start Pending (RC19, script 802).
         /// Repository Interaction: Runs StoredProcedure.AssignmentManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new identifier or a CongregationAssignmentOutcome.
         /// </remarks>
@@ -132,7 +155,7 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
         /// Purpose: The Edit Assignment dialog (a Provincial).
         /// Request Flow: AssignmentService.UpdateAssignmentAsync() -> AssignmentRepository.UpdateAsync() -> SQL Server.
         /// Validation Details: None; CongregationAssignmentUpdateDTOValidator ran before the action.
-        /// Business Logic: The Diocese rules; a material change of a kind 3 to 5 assignment sets it back to Pending.
+        /// Business Logic: The Diocese rules; a material change of an assignment that needs approval sets it back to Pending (its staff row then ends).
         /// Repository Interaction: Runs StoredProcedure.AssignmentManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
         /// Response Details: A CongregationAssignmentOutcome.
         /// </remarks>
@@ -226,8 +249,8 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.Assignment
             var parameters = Scope(action);
             parameters.Add(Params.Assignment.AssignmentKind, input.AssignmentKind, DbType.Byte);
             parameters.Add(Params.Assignment.TargetHouseId, input.HouseId, DbType.Int32);
-            parameters.Add(Params.Assignment.WorkId, input.WorkId, DbType.Int32);
-            parameters.Add(Params.Common.ParishInstitutionId, input.ParishInstitutionId, DbType.Int32);
+            parameters.Add(Params.Assignment.InstitutionId, input.InstitutionId, DbType.Int32);
+            parameters.Add(Params.Assignment.InstitutionJobRoleId, input.InstitutionJobRoleId, DbType.Int32);
             parameters.Add(Params.Common.ParishId, input.ParishId, DbType.Int32);
             parameters.Add(Params.Assignment.PlaceName, input.PlaceName, DbType.String, size: CongregationLimits.PlaceNameMaxLength);
             parameters.Add(Params.Assignment.PlaceCity, input.PlaceCity, DbType.String, size: CongregationLimits.CityMaxLength);

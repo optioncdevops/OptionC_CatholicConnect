@@ -96,7 +96,8 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
         id="dlgDeleteActivity"
         open={toDelete !== null}
         title="Delete Activity"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Activity? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

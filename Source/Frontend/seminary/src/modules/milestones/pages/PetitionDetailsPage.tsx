@@ -1,8 +1,8 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { BookMarked, History } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, IdentityCard, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Fact, Grid, IdentityCard, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { usePetition } from '../hooks/useMilestones'
 import { MILESTONES_PATHS, milestoneName, petitionTone, sponsorTypeName, statusName } from '../utils/milestonesUtils'
@@ -39,47 +39,49 @@ export default function PetitionDetailsPage() {
       </Show>
       {data && petition ? (
         <>
-          <IdentityCard
-            id="cardPetition"
-            title={petition.seminarianName}
-            subtitle={`Petition for ${milestoneName(petition.milestone)}`}
-            icon={<Icon as={BookMarked} size="lg" />}
-            facts={[
-              { label: 'Sponsor', value: `${petition.sponsorName ?? '-'} (${sponsorTypeName(petition)})` },
-              { label: 'Petition Date', value: formatDate(petition.petitionDate) },
-              { label: 'Planned Date', value: formatDate(petition.plannedDate) },
-            ]}
-            aside={<Badge tone={petitionTone(petition.status)} dot>{statusName(petition.status)}</Badge>}
-          />
-          <Grid cols="2-1">
-            <Stack gap={4}>
-              <PrimaryCard id="cardPetitionLetter" title="Petition Letter" description="Written by the seminarian; read only.">
-                <Stack gap={3}>
-                  <Fact id="txtPetitionLetter" label="Letter" value={petition.petitionLetter} multiline />
-                  <Grid cols={2}>
-                    <Fact id="txtPetitionDate" label="Petition Date" value={formatDate(petition.petitionDate)} />
-                    <Fact id="txtPlannedDate" label="Planned Date" value={formatDate(petition.plannedDate)} />
-                  </Grid>
-                </Stack>
-              </PrimaryCard>
-              <ChecksCard petition={petition} checks={data.checks} />
-              <DecisionCard petition={petition} checks={data.checks} />
-            </Stack>
-            <Stack gap={4}>
-              <VotesCard petition={petition} votes={data.votes} />
-              <PrimaryCard id="cardPetitionActivity" title="Activity" actions={<Icon as={History} />}>
-                <Stack gap={3}>
-                  <Show when={data.history.length === 0}><Text tone="muted">No activity yet.</Text></Show>
-                  {data.history.map((entry) => (
-                    <Stack key={`${entry.at}${entry.text ?? ''}`} gap={0}>
-                      <Text>{entry.text ?? '-'}</Text>
-                      <Text size="xs" tone="muted">{entry.by ?? '-'} · {formatDateTimeMedium(entry.at)}</Text>
-                    </Stack>
-                  ))}
-                </Stack>
-              </PrimaryCard>
-            </Stack>
-          </Grid>
+          <PagePanel>
+            <IdentityCard
+              id="cardPetition"
+              title={petition.seminarianName}
+              subtitle={`Petition for ${milestoneName(petition.milestone)}`}
+              icon={<Icon as={BookMarked} size="lg" />}
+              facts={[
+                { label: 'Sponsor', value: `${petition.sponsorName ?? '-'} (${sponsorTypeName(petition)})` },
+                { label: 'Petition Date', value: formatDate(petition.petitionDate) },
+                { label: 'Planned Date', value: formatDate(petition.plannedDate) },
+              ]}
+              aside={<Badge tone={petitionTone(petition.status)} dot>{statusName(petition.status)}</Badge>}
+            />
+            <Grid cols="2-1">
+              <Stack gap={4}>
+                <SecondaryCard id="cardPetitionLetter" title="Petition Letter" description="Written by the seminarian; read only.">
+                  <Stack gap={3}>
+                    <Fact id="txtPetitionLetter" label="Letter" value={petition.petitionLetter} multiline />
+                    <Grid cols={2}>
+                      <Fact id="txtPetitionDate" label="Petition Date" value={formatDate(petition.petitionDate)} />
+                      <Fact id="txtPlannedDate" label="Planned Date" value={formatDate(petition.plannedDate)} />
+                    </Grid>
+                  </Stack>
+                </SecondaryCard>
+                <ChecksCard petition={petition} checks={data.checks} />
+                <DecisionCard petition={petition} checks={data.checks} />
+              </Stack>
+              <Stack gap={4}>
+                <VotesCard petition={petition} votes={data.votes} />
+                <SecondaryCard id="cardPetitionActivity" title="Activity" actions={<Icon as={History} />}>
+                  <Stack gap={3}>
+                    <Show when={data.history.length === 0}><Text tone="muted">No activity yet.</Text></Show>
+                    {data.history.map((entry) => (
+                      <Stack key={`${entry.at}${entry.text ?? ''}`} gap={0}>
+                        <Text>{entry.text ?? '-'}</Text>
+                        <Text size="xs" tone="muted">{entry.by ?? '-'} · {formatDateTimeMedium(entry.at)}</Text>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </SecondaryCard>
+              </Stack>
+            </Grid>
+          </PagePanel>
         </>
       ) : null}
     </Stack>

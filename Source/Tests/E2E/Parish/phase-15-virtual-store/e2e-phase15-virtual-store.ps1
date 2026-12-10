@@ -353,7 +353,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     $dl4 = Invoke-Download $BaseUrl 'StoreCatalog' 'GetCatalogImage' "?itemId=$bible&id=$($photoIds[0])" $tokens.member2
     $dl5 = Invoke-Download $BaseUrl 'StoreItem' 'GetStoreItemImage' "?itemId=$bible&id=$($photoIds[0])" $tokens.admin2
     $dl6 = Invoke-Download $BaseUrl 'StoreItem' 'GetStoreItemImage' "?itemId=$bible&id=999999999" $tokens.staff
-    $files = @($storedFiles | ForEach-Object { $name = $_; Get-ChildItem -Path (Join-Path $docBase 'Store') -Recurse -File -Filter $name -ErrorAction SilentlyContinue }).Count
+    $files = @($storedFiles | ForEach-Object { $name = $_; Get-ChildItem -Path $docBase -Recurse -File -Filter $name -ErrorAction SilentlyContinue }).Count
     Add-Case 'P15-14' 'Photo read: staff gets image/png of 1,500 bytes; the member through the catalogue; the member through the staff action (403); parish two''s member and admin (404); an unknown photo (404); five files exist under the service folder' '200 image/png 1500; 200 image/png 1500; 403; 404; 404; 404; 5 files' "$($dl1.Status) $($dl1.Type) $($dl1.Length); $($dl2.Status) $($dl2.Type) $($dl2.Length); $($dl3.Status); $($dl4.Status); $($dl5.Status); $($dl6.Status); $files files" ($dl1.Status -eq 200 -and $dl1.Type -eq 'image/png' -and $dl1.Length -eq 1500 -and $dl2.Status -eq 200 -and $dl2.Type -eq 'image/png' -and $dl3.Status -eq 403 -and $dl4.Status -eq 404 -and $dl5.Status -eq 404 -and $dl6.Status -eq 404 -and $files -eq 5)
     $m1 = Invoke-Api $BaseUrl 'PUT' 'StoreItem' 'UpdateStoreItemMainImage' @{ itemId = $bible; imageId = $photoIds[2] } $tokens.staff
     $m2 = (Invoke-Api $BaseUrl 'GET' 'StoreItem' 'GetStoreItem' $null $tokens.staff "?id=$bible").Data.images
@@ -364,7 +364,7 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     $m7 = Invoke-Api $BaseUrl 'PUT' 'StoreItem' 'UpdateStoreItemMainImage' @{ itemId = $bible; imageId = 999999999 } $tokens.staff
     $mainNow = ($m2 | Where-Object { $_.isMain }).id
     $mainAfter = @($m4 | Where-Object { $_.isMain }).Count
-    $leftFile = @($storedFiles | ForEach-Object { Get-ChildItem -Path (Join-Path $docBase 'Store') -Recurse -File -Filter $_ -ErrorAction SilentlyContinue }).Count
+    $leftFile = @($storedFiles | ForEach-Object { Get-ChildItem -Path $docBase -Recurse -File -Filter $_ -ErrorAction SilentlyContinue }).Count
     Add-Case 'P15-15' 'Photo main and remove: the main moves to the third; remove the main (200), one main still; parish two removes another''s photo (404); removing it again (404); a main that does not exist (404); the removed file is gone' '200; main is the third; 200, 4 photos, 1 main; 404; 404; 404; 4 files' "$($m1.Status); main is $(if ($mainNow -eq $photoIds[2]) { 'the third' } else { 'another' }); $($m3.Status), $(@($m4).Count) photos, $mainAfter main; $($m5.Status); $($m6.Status); $($m7.Status); $leftFile files" ($m1.Status -eq 200 -and $mainNow -eq $photoIds[2] -and $m3.Status -eq 200 -and @($m4).Count -eq 4 -and $mainAfter -eq 1 -and $m5.Status -eq 404 -and $m6.Status -eq 404 -and $m7.Status -eq 404 -and $leftFile -eq 4)
     #endregion
 
@@ -502,8 +502,8 @@ SELECT CONCAT(@ParishId, '|', @Parish2Id, '|', @NoneRoleId);
     #endregion
 
     #region P15-27 messages
-    $bad = @($messages | Where-Object { $_ -and ((($_ -split '\s+') | Where-Object { $_ -cmatch '^[a-z]' }).Count -gt 0 -or -not $_.EndsWith('.')) } | Select-Object -Unique)
-    Add-Case 'P15-27' "Messages: every message the API wrote for a write ($($messages.Count) seen) is Title Case and ends with a period" '0 messages that are not' "$($bad.Count)$(if ($bad.Count) { ': ' + ($bad -join ' | ') })" ($bad.Count -eq 0 -and $messages.Count -gt 20)
+    $bad = @($messages | Where-Object { $_ -and ($_ -cnotmatch '^[A-Z0-9]' -or -not $_.EndsWith('.')) } | Select-Object -Unique)
+    Add-Case 'P15-27' "Messages: every message the API wrote for a write ($($messages.Count) seen) starts with a capital letter and ends with a period (the shared texts are sentence case, the Parish texts Title Case)" '0 messages that are not' "$($bad.Count)$(if ($bad.Count) { ': ' + ($bad -join ' | ') })" ($bad.Count -eq 0 -and $messages.Count -gt 20)
     #endregion
 }
 finally
@@ -514,7 +514,7 @@ finally
     {
         $storedFiles = @(Invoke-Sql "SELECT i.StoredFileName FROM Parish.StoreItemImage AS i INNER JOIN Parish.StoreItem AS s ON s.Id = i.ItemId INNER JOIN dbo.Parish AS p ON p.Id = s.ParishId WHERE p.DioceseId = $diocese" | Where-Object { $_ -and $_.Trim() } | ForEach-Object { $_.Trim() })
     }
-    foreach ($name in $storedFiles) { Get-ChildItem -Path (Join-Path $docBase 'Store') -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Remove-Item -ErrorAction SilentlyContinue }
+    foreach ($name in $storedFiles) { Get-ChildItem -Path $docBase -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Remove-Item -ErrorAction SilentlyContinue }
     $cleanup = @"
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
 DECLARE @Parishes TABLE (Id int PRIMARY KEY); INSERT INTO @Parishes SELECT Id FROM dbo.Parish WHERE DioceseId = @DioceseId;
@@ -537,7 +537,7 @@ SELECT CAST((SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT CO
      + (SELECT COUNT(*) FROM Parish.StoreSetting WHERE StoreName LIKE N'%$tag') AS varchar(12));
 "@
     $left = Get-Scalar $cleanup
-    $leftFiles = @($storedFiles | ForEach-Object { Get-ChildItem -Path (Join-Path $docBase 'Store') -Recurse -File -Filter $_ -ErrorAction SilentlyContinue }).Count
+    $leftFiles = @($storedFiles | ForEach-Object { Get-ChildItem -Path $docBase -Recurse -File -Filter $_ -ErrorAction SilentlyContinue }).Count
     Add-Case 'P15-99' 'Cleanup: the test diocese, parishes, role, accounts, categories, items, photos, history, settings and the photo files are removed' '0 rows left, 0 files left' "$left rows left, $leftFiles files left" ($left -eq '0' -and $leftFiles -eq 0)
     $env:SQLCMDPASSWORD = $null
     #endregion

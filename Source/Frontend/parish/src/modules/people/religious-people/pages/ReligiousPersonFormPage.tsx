@@ -8,7 +8,6 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
-import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -70,19 +69,9 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
     defaultValues: emptyReligiousPerson(),
     values,
   })
-  const [parishId, missionParishId, isMailingSameAsPhysical, hasPortalAccess, firstName, lastName] = useWatch({
-    control, name: ['parishId', 'missionParishId', 'isMailingSameAsPhysical', 'hasPortalAccess', 'firstName', 'lastName'],
+  const [isMailingSameAsPhysical, hasPortalAccess, firstName, lastName] = useWatch({
+    control, name: ['isMailingSameAsPhysical', 'hasPortalAccess', 'firstName', 'lastName'],
   })
-  const missionParishes = useMemo(
-    () => (options.data?.missionParishes ?? []).filter((mission) => !RELIGIOUS_CHOOSES_PARISH || idToText(mission.mainParishId) === parishId),
-    [options.data?.missionParishes, parishId],
-  )
-  const clearMission = useCallback(() => { setValue('missionParishId', '', { shouldDirty: true }) }, [setValue])
-  //#endregion
-
-  //#region Effects
-  // In the Diocese portal a mission parish that is not one of the chosen parish is cleared (the API refuses the pair).
-  useClearStaleValue(!missionParishes.some((mission) => idToText(mission.id) === missionParishId), missionParishId !== '', clearMission)
   //#endregion
 
   //#region Functions
@@ -134,7 +123,6 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <Show when={RELIGIOUS_CHOOSES_PARISH}>
               <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             </Show>
-            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Mission Parish" placeholder="Select name of mission parish" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
             <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />

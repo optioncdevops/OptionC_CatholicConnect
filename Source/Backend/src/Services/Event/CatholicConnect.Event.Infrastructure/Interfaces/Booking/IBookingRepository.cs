@@ -55,6 +55,22 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Booking
         /// <returns>The page, or null.</returns>
         Task<OrderPage?> GetOrderListAsync(EventContentQueryDTO query);
 
+        /// <summary>
+        /// Tells whether an order holds a paid ticket while the organisation of the event has no payment key.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Refuses a paid line before anything is booked.
+        /// Request Flow: IBookingService.SaveBookingAsync() -> IBookingRepository.HasUnpayableTicketAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: True when a ticket of the order is paid and the payment settings of the event's organisation have no active key.
+        /// Repository Interaction: Runs QueryText.BookingPaidTicketBlocked.
+        /// Response Details: True or false.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="input">The ticket lines.</param>
+        /// <returns>True when the order cannot be paid online.</returns>
+        Task<bool> HasUnpayableTicketAsync(int eventId, BookingDTO input);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -81,7 +97,7 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Booking
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
-        /// Request Flow: IBookingService.StartPaymentAsync() -> IBookingRepository.StartPaymentAsync() -> SQL Server.
+        /// Request Flow: IBookingService.PayBookingAsync() -> IBookingRepository.StartPaymentAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The amount is read by the procedure from the booking; nothing about it comes from the client; the booking is not changed.
         /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.One (start) through IDapperHandler.QuerySingleAsync.
@@ -96,7 +112,7 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Booking
         /// </summary>
         /// <remarks>
         /// Purpose: The payment return page of the portal.
-        /// Request Flow: IBookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync() -> SQL Server.
+        /// Request Flow: IBookingService.PayBookingAsync() -> IBookingRepository.CompletePaymentAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The procedure confirms the booking only for the participant's own Started payment with result 0 and the stored amount, in one transaction.
         /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.Two (complete) through IDapperHandler.QuerySingleAsync.
@@ -125,6 +141,21 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Booking
         /// <param name="input">Every attendee of the booking.</param>
         /// <returns>The outcome row.</returns>
         Task<TicketingSaveResult> UpdateAttendeesAsync(int id, BookingAttendeesDTO input);
+
+        /// <summary>
+        /// Cancels a booking of an event of the signed-in staff user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Cancel action of the staff Orders page (defect D77).
+        /// Request Flow: IBookingService.CancelOrderAsync() -> IBookingRepository.CancelOrderAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The parish is UserContextData.ParishId, never a value of the request.
+        /// Repository Interaction: Runs StoredProcedure.BookingCancel through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or a BookingSaveStatus (0, -6, -21).
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The outcome row.</returns>
+        Task<TicketingSaveResult> CancelOrderAsync(int id);
 
         #endregion PUT Methods
     }

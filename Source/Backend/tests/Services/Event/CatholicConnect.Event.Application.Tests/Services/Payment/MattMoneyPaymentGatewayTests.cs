@@ -1,25 +1,25 @@
 namespace CatholicConnect.Event.Application.Tests.Services.Payment
 {
     /// <summary>
-    /// Tests for <see cref="MattMoneyPaymentGateway"/>: configured only with both addresses, the access token call the legacy made (path, query, no body), the payment page
-    /// address built from the token, and null for a refusal, an answer with no token or a failed call.
+    /// Tests for <see cref="MattMoneyPaymentGateway"/>: configured only with the address and the key passphrase, no call without an active card key, the account call and the sale
+    /// it makes (paths, keys, amount, reference), approval, declines (HTTP 400, status code, no token, no transaction) and a thrown HttpRequestException for a failed call.
     /// </summary>
     public class MattMoneyPaymentGatewayTests
     {
-        /// <summary>
-        /// A message handler that answers a fixed status and body, or fails like a down or slow provider, and remembers the request it was given.
-        /// </summary>
-        /// <param name="status">The status code of the answer.</param>
-        /// <param name="body">The body of the answer.</param>
-        /// <param name="fail">When true the call throws an <see cref="HttpRequestException"/>.</param>
-        /// <param name="timeout">When true the call throws a <see cref="TaskCanceledException"/>, as an HttpClient does when its timeout runs out.</param>
-        private sealed class StubHandler(HttpStatusCode status, string body, bool fail = false, bool timeout = false): HttpMessageHandler
-        {
-            /// <summary>Gets the address of the last request.</summary>
-            public Uri? Requested { get; private set; }
+        private const string Passphrase = "0123456789abcdef0123456789abcdef";
 
-            /// <summary>Gets the method of the last request.</summary>
-            public HttpMethod? Method { get; private set; }
+        /// <summary>
+        /// A message handler that answers in turn the configured status and body, or fails like a down provider, and remembers every request and body it was given.
+        /// </summary>
+        /// <param name="answers">The status and body of each call, in order.</param>
+        /// <param name="fail">When true the call throws an <see cref="HttpRequestException"/>.</param>
+        private sealed class StubHandler(IReadOnlyList<(HttpStatusCode Status, string Body)> answers, bool fail = false): HttpMessageHandler
+        {
+            /// <summary>Gets the addresses requested, in order.</summary>
+            public List<string> Paths { get; } = [];
+
+            /// <summary>Gets the bodies sent, in order.</summary>
+            public List<string> Bodies { get; } = [];
 
             /// <summary>
             /// Remembers the request and answers as configured.
@@ -27,86 +27,171 @@ namespace CatholicConnect.Event.Application.Tests.Services.Payment
             /// <param name="request">The request.</param>
             /// <param name="cancellationToken">The cancellation token.</param>
             /// <returns>The configured answer.</returns>
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                Requested = request.RequestUri;
-                Method = request.Method;
-                if (timeout)
+                Paths.Add(request.RequestUri!.AbsolutePath);
+                Bodies.Add(request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken));
+                if (fail)
                 {
-                    throw new TaskCanceledException("timeout");
+                    throw new HttpRequestException("down");
                 }
 
-                return fail ? throw new HttpRequestException("down") : Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
+                var (status, body) = answers[Math.Min(Paths.Count - 1, answers.Count - 1)];
+                return new HttpResponseMessage(status) { Content = new StringContent(body) };
             }
         }
 
         /// <summary>
-        /// Builds the gateway on a stub handler.
+        /// A fake of the key repository.
         /// </summary>
-        /// <param name="handler">The stub the gateway calls.</param>
-        /// <param name="mattMoney">The MattMoney address.</param>
-        /// <param name="portal">The public address of the portal.</param>
-        /// <returns>The gateway.</returns>
-        private static MattMoneyPaymentGateway Gateway(StubHandler handler, string mattMoney = "https://mm.example.org", string portal = "https://events.example.org/")
+        private sealed class FakeProviders: IPaymentProviderRepository
         {
-            return new MattMoneyPaymentGateway(new HttpClient(handler), Options.Create(new MattMoneySetting { BaseUrl = mattMoney }), Options.Create(new EventPortalSetting { PublicBaseUrl = portal }), NullLogger<MattMoneyPaymentGateway>.Instance);
+            /// <summary>Gets or sets the keys answered (null: none).</summary>
+            public PaymentOrganizationKeyResult? Key { get; set; } = new() { OrganizationId = 3, OrgKey = "org-key", AppKey = "app-key", IsActive = true, IsCardEnabled = true };
+
+            /// <summary>Gets the last query received.</summary>
+            public PaymentOrganizationKeyQueryDTO? Asked { get; private set; }
+
+            /// <summary>Records the query and returns the configured keys.</summary>
+            /// <param name="query">The query.</param>
+            /// <returns>The configured keys.</returns>
+            public Task<PaymentOrganizationKeyResult?> GetOrganizationKeyAsync(PaymentOrganizationKeyQueryDTO query)
+            {
+                Asked = query;
+                return Task.FromResult(Key);
+            }
         }
 
-        /// <summary>
-        /// Builds a started payment.
-        /// </summary>
-        /// <returns>Payment 5 of 75.50 for organisation 3.</returns>
-        private static PaymentStartResult Start()
+        private static MattMoneyPaymentGateway Gateway(StubHandler handler, FakeProviders providers, string baseUrl = "https://mm.example.org")
         {
-            return new PaymentStartResult { Result = 5, Amount = 75.5m, OrgId = 3, BookingCode = "BK0123456789" };
+            return new MattMoneyPaymentGateway(new HttpClient(handler) { BaseAddress = new Uri("https://mm.example.org/") }, providers, Options.Create(new MattMoneySetting { BaseUrl = baseUrl, OrgKeyEncryptionKey = Passphrase }), NullLogger<MattMoneyPaymentGateway>.Instance);
+        }
+
+        private static CardChargeDTO Charge()
+        {
+            return new CardChargeDTO { Card = new CardPaymentDTO { CardType = 4, CardNumber = "4111111111111111", ExpirationMonth = 12, ExpirationYear = 2099, Cvv = "123", HolderFirstName = " Ann ", HolderLastName = "Lee" }, PaymentId = 5, Amount = 75.5m, OrganizationId = 3, Email = "ann@x.org" };
+        }
+
+        private static (HttpStatusCode, string) Ok(string body)
+        {
+            return (HttpStatusCode.OK, body);
         }
 
         [Theory]
-        [InlineData("https://mm.example.org", "https://events.example.org/", true)]
-        [InlineData("", "https://events.example.org/", false)]
-        [InlineData("https://mm.example.org", "", false)]
-        public void IsConfigured_NeedsBothAddresses(string mattMoney, string portal, bool expected)
+        [InlineData("https://mm.example.org", true)]
+        [InlineData("", false)]
+        public void IsConfigured_NeedsTheAddressAndThePassphrase(string baseUrl, bool expected)
         {
-            Assert.Equal(expected, Gateway(new StubHandler(HttpStatusCode.OK, "{}"), mattMoney, portal).IsConfigured);
+            Assert.Equal(expected, Gateway(new StubHandler([Ok("{}")]), new FakeProviders(), baseUrl).IsConfigured);
         }
 
         [Fact]
-        public async Task CreatePaymentUrlAsync_Token_PostsTheLegacyQueryAndReturnsTheProfileAddress()
+        public async Task ChargeCardAsync_Approved_TokenisesThenSellsAndReturnsTheTransactionReference()
         {
-            var handler = new StubHandler(HttpStatusCode.OK, "{\"ResultCode\":0,\"ResultDetail\":\"tok en\"}");
+            var handler = new StubHandler([Ok("{\"statusCode\":0,\"token\":\"tok-1\",\"token_SF\":\"sf-1\"}"), Ok("{\"statusCode\":0,\"transRefID\":9001,\"fuzeID\":7}")]);
+            var providers = new FakeProviders();
 
-            string? url = await Gateway(handler).CreatePaymentUrlAsync(Start());
+            var result = await Gateway(handler, providers).ChargeCardAsync(Charge());
 
-            Assert.Equal(HttpMethod.Post, handler.Method);
-            Assert.Equal("https://mm.example.org/api/MMPayment/MMAccessToken?OrgId=3&Amount=75.50&Id=5&RedirectUrl=https%3A%2F%2Fevents.example.org%2Fpayment-return&MMUserId=0&IsCCaccountonly=true", handler.Requested!.AbsoluteUri);
-            Assert.Equal("https://mm.example.org/profile?AccessToken=tok%20en", url);
+            Assert.Equal(CardChargeStatus.Approved, result.Status);
+            Assert.Equal("9001", result.ProviderReference);
+            Assert.Equal(["/api/CreateCCAccount", "/api/CCSale"], handler.Paths);
+            Assert.Equal((3, Passphrase), (providers.Asked!.OrganizationId, providers.Asked.EncryptionKey));
+            Assert.Contains("\"OrgKey\":\"org-key\"", handler.Bodies[0]);
+            Assert.Contains("\"AppKey\":\"app-key\"", handler.Bodies[0]);
+            Assert.Contains("\"FirstName\":\"Ann\"", handler.Bodies[0]);
+            Assert.Contains("\"CVV\":\"123\"", handler.Bodies[0]);
+            Assert.Contains("\"Token\":\"tok-1\"", handler.Bodies[1]);
+            Assert.Contains("\"Token_SF\":\"sf-1\"", handler.Bodies[1]);
+            Assert.Contains("\"Amount\":75.5", handler.Bodies[1]);
+            Assert.Contains("\"Custom1\":\"EVT-5\"", handler.Bodies[1]);
+            Assert.Contains("\"ReferenceNumber\":5", handler.Bodies[1]);
+            Assert.DoesNotContain("4111111111111111", handler.Bodies[1]);
         }
 
         [Theory]
-        [InlineData(HttpStatusCode.InternalServerError, "{}")]
-        [InlineData(HttpStatusCode.OK, "{\"ResultCode\":1,\"ResultDetail\":\"\"}")]
-        [InlineData(HttpStatusCode.OK, "")]
-        public async Task CreatePaymentUrlAsync_RefusalOrNoToken_ReturnsNull(HttpStatusCode status, string body)
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        public async Task ChargeCardAsync_KeyNotActiveOrCardNotEnabled_IsNotAcceptedWithoutACall(bool active, bool cardEnabled)
         {
-            Assert.Null(await Gateway(new StubHandler(status, body)).CreatePaymentUrlAsync(Start()));
+            var handler = new StubHandler([Ok("{}")]);
+            var providers = new FakeProviders { Key = new PaymentOrganizationKeyResult { OrgKey = "org-key", IsActive = active, IsCardEnabled = cardEnabled } };
+
+            var result = await Gateway(handler, providers).ChargeCardAsync(Charge());
+
+            Assert.Equal(CardChargeStatus.NotAccepted, result.Status);
+            Assert.Empty(handler.Paths);
         }
 
         [Fact]
-        public async Task CreatePaymentUrlAsync_CallFails_ReturnsNull()
+        public async Task ChargeCardAsync_NoKeyOrNoDecryptedOrgKey_IsNotAccepted()
         {
-            Assert.Null(await Gateway(new StubHandler(HttpStatusCode.OK, "{}", fail: true)).CreatePaymentUrlAsync(Start()));
+            var handler = new StubHandler([Ok("{}")]);
+
+            var none = await Gateway(handler, new FakeProviders { Key = null }).ChargeCardAsync(Charge());
+            var undecrypted = await Gateway(handler, new FakeProviders { Key = new PaymentOrganizationKeyResult { OrgKey = null, IsActive = true, IsCardEnabled = true } }).ChargeCardAsync(Charge());
+
+            Assert.Equal(CardChargeStatus.NotAccepted, none.Status);
+            Assert.Equal(CardChargeStatus.NotAccepted, undecrypted.Status);
+            Assert.Empty(handler.Paths);
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest, "{\"statusCode\":2,\"statusMessage\":\"Invalid card\"}")]
+        [InlineData(HttpStatusCode.OK, "{\"statusCode\":1,\"statusMessage\":\"Invalid card\"}")]
+        [InlineData(HttpStatusCode.OK, "{\"statusCode\":0,\"token\":\"\"}")]
+        public async Task ChargeCardAsync_AccountRefused_IsDeclinedAndNoSaleIsMade(HttpStatusCode status, string body)
+        {
+            var handler = new StubHandler([(status, body)]);
+
+            var result = await Gateway(handler, new FakeProviders()).ChargeCardAsync(Charge());
+
+            Assert.Equal(CardChargeStatus.Declined, result.Status);
+            Assert.Single(handler.Paths);
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest, "{\"statusCode\":2,\"statusMessage\":\"Insufficient funds\"}", "Insufficient funds")]
+        [InlineData(HttpStatusCode.OK, "{\"statusCode\":1,\"statusMessage\":\"Declined\"}", "Declined")]
+        [InlineData(HttpStatusCode.OK, "{\"statusCode\":0,\"transRefID\":0}", null)]
+        public async Task ChargeCardAsync_SaleRefusedOrWithoutTransaction_IsDeclinedWithoutAReference(HttpStatusCode status, string body, string? details)
+        {
+            var handler = new StubHandler([Ok("{\"statusCode\":0,\"token\":\"tok-1\"}"), (status, body)]);
+
+            var result = await Gateway(handler, new FakeProviders()).ChargeCardAsync(Charge());
+
+            Assert.Equal(CardChargeStatus.Declined, result.Status);
+            Assert.Null(result.ProviderReference);
+            Assert.Equal(details, result.Details);
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.InternalServerError)]
+        [InlineData(HttpStatusCode.BadGateway)]
+        public async Task ChargeCardAsync_ProviderServerError_Throws(HttpStatusCode status)
+        {
+            var handler = new StubHandler([(status, string.Empty)]);
+
+            await Assert.ThrowsAsync<HttpRequestException>(() => Gateway(handler, new FakeProviders()).ChargeCardAsync(Charge()));
         }
 
         [Fact]
-        public async Task CreatePaymentUrlAsync_CallTimesOut_ReturnsNull()
+        public async Task ChargeCardAsync_ProviderDown_Throws()
         {
-            Assert.Null(await Gateway(new StubHandler(HttpStatusCode.OK, "{}", timeout: true)).CreatePaymentUrlAsync(Start()));
+            await Assert.ThrowsAsync<HttpRequestException>(() => Gateway(new StubHandler([Ok("{}")], fail: true), new FakeProviders()).ChargeCardAsync(Charge()));
         }
 
         [Fact]
-        public async Task CreatePaymentUrlAsync_NullStart_Throws()
+        public async Task ChargeCardAsync_LongEmail_IsNotSent()
         {
-            await Assert.ThrowsAsync<ArgumentNullException>(() => Gateway(new StubHandler(HttpStatusCode.OK, "{}")).CreatePaymentUrlAsync(null!));
+            var handler = new StubHandler([Ok("{\"statusCode\":0,\"token\":\"tok-1\"}"), Ok("{\"statusCode\":0,\"transRefID\":1}")]);
+            var charge = Charge();
+            charge.Email = new string('a', PaymentProviderText.EmailMaxLength) + "@x.org";
+
+            await Gateway(handler, new FakeProviders()).ChargeCardAsync(charge);
+
+            Assert.DoesNotContain("aaaa", handler.Bodies[0]);
+            Assert.Contains("\"EmailAddress\":null", handler.Bodies[0]);
         }
     }
 }

@@ -83,7 +83,7 @@ namespace CatholicConnect.Parish.API.Validators.Ministry
         public MinistryMemberBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.PersonType).Must(type => InstitutionPersonType.All.Contains(type)).WithMessage(ParishMessages.PersonTypeInvalid);
+            RuleFor(input => input.PersonType).Must(type => PersonSearchType.All.Contains(type)).WithMessage(ParishMessages.PersonTypeInvalid);
             RuleFor(input => input.PersonId).GreaterThan(0).WithMessage(ParishMessages.PersonRequired);
             RuleFor(input => input.ManagementRoleId).GreaterThan(0).WithMessage(ParishMessages.ManagementRoleRequired);
             RuleFor(input => input.DateFrom).NotNull().WithMessage(ParishMessages.JoiningDateRequired).LessThanOrEqualTo(_ => DateTime.UtcNow.AddHours(ParishPlaceLimits.LatestUtcOffsetHours).Date).WithMessage(ParishMessages.JoiningDateInFuture);

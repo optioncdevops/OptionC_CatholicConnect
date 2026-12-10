@@ -1,5 +1,5 @@
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, PrimaryCard, SecondaryCard, TertiaryCard } from '@app/components/ui'
+import { Badge, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import type { SnapshotItemView, SnapshotView } from '../../utils/applicantUtils'
 
 export interface ProfileSnapshotViewProps {
@@ -11,7 +11,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
   //#region Render
   return (
     <Show when={items.length > 0}>
-      <SecondaryCard id={id} title={title}>
+      <TertiaryCard id={id} title={title}>
         <Stack gap={3}>
           {items.map((item) => (
             <TertiaryCard key={item.key} id={`${id}${item.key}`} title={item.title} description={item.subtitle}>
@@ -21,7 +21,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
             </TertiaryCard>
           ))}
         </Stack>
-      </SecondaryCard>
+      </TertiaryCard>
     </Show>
   )
   //#endregion
@@ -34,7 +34,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
 export function ProfileSnapshotView({ view }: ProfileSnapshotViewProps) {
   //#region Render
   return (
-    <PrimaryCard id="cardApplicantProfile" title="Profile" description="As sent with the application.">
+    <SecondaryCard id="cardApplicantProfile" title="Profile" description="As sent with the application.">
       <Stack gap={4}>
         <Grid cols={3}>
           {view.facts.map((fact) => <Fact key={fact.key} id={`txtApplicantProfile${fact.key}`} label={fact.label} value={fact.value} />)}
@@ -58,7 +58,7 @@ export function ProfileSnapshotView({ view }: ProfileSnapshotViewProps) {
           </Stack>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

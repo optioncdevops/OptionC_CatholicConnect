@@ -60,8 +60,8 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
     { id: 'name', header: 'Name', accessorFn: (row) => joinFilled([row.lastName, row.firstName]) },
     { id: 'designation', header: 'Designation', accessorKey: 'designationName' },
     ...(RELIGIOUS_CHOOSES_PARISH || kind === 'seminarians'
-      ? [{ id: 'parishName', header: 'Parish', accessorFn: (row: ReligiousPersonRow) => joinFilled([row.parishName, row.missionParishName], ' / ') || '-' }]
-      : [{ id: 'missionParish', header: 'Mission Parish', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
+      ? [{ id: 'parishName', header: 'Parish', accessorFn: (row: ReligiousPersonRow) => row.parishName ?? '-' }]
+      : []),
     { id: 'congregation', header: 'Congregation', accessorFn: (row) => congregationText(row), enableSorting: false },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
@@ -108,7 +108,7 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
         id="dlgDeletePerson"
         open={toDelete !== null}
         title={`Delete ${config.singular}`}
-        message={toDelete ? `${joinFilled([toDelete.firstName, toDelete.lastName], ' ')} Will Be Deleted With The Sign-In Account And The Photo. This Cannot Be Undone.` : ''}
+        message={`Are you sure to delete this ${config.singular}? Their sign-in account and photo are deleted too. This cannot be undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

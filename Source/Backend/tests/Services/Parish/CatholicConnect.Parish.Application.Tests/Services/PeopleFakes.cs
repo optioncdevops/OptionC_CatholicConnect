@@ -96,18 +96,21 @@ namespace CatholicConnect.Parish.Application.Tests.Services
     }
 
     /// <summary>
-    /// Hand-written fake of IFamilyTransferRepository: answers with the values a test sets and records what it was asked.
+    /// Hand-written fake of IFamilyHeadRepository: answers with the values a test sets and records what it was asked.
     /// </summary>
-    public sealed class FakeFamilyTransferRepository: IFamilyTransferRepository
+    public sealed class FakeFamilyHeadRepository: IFamilyHeadRepository
     {
-        /// <summary>Gets or sets the targets answered by GetTargetsAsync.</summary>
-        public List<TransferTargetResult> Targets { get; set; } = [];
+        /// <summary>Gets or sets the members answered by GetCandidatesAsync.</summary>
+        public List<FamilyHeadCandidateResult> Candidates { get; set; } = [];
 
-        /// <summary>Gets or sets the transfers answered by GetHistoryAsync.</summary>
-        public List<FamilyTransferHistoryResult> History { get; set; } = [];
+        /// <summary>Gets or sets the head changes answered by GetHistoryAsync.</summary>
+        public List<FamilyHeadHistoryResult> History { get; set; } = [];
 
-        /// <summary>Gets or sets the outcome answered by TransferAsync.</summary>
-        public FamilyTransferSaveResult Outcome { get; set; } = new() { Result = 1 };
+        /// <summary>Gets or sets the page answered by GetIssuesAsync.</summary>
+        public PagedResult<FamilyHeadIssueResult> Issues { get; set; } = new();
+
+        /// <summary>Gets or sets the outcome answered by ChangeHeadAsync.</summary>
+        public FamilyHeadSaveResult Outcome { get; set; } = new() { Result = 1 };
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
@@ -115,31 +118,43 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets the number of calls of any method.</summary>
         public int Calls { get; private set; }
 
-        /// <summary>Gets the last identifier or form received.</summary>
+        /// <summary>Gets the last identifier, query or form received.</summary>
         public object? ReceivedArgument { get; private set; }
 
-        /// <summary>Counts the call and returns the configured targets.</summary>
-        /// <returns>The configured targets.</returns>
-        public Task<List<TransferTargetResult>> GetTargetsAsync()
+        /// <summary>Records the family and returns the configured members.</summary>
+        /// <param name="familyId">The family identifier.</param>
+        /// <returns>The configured members.</returns>
+        public Task<List<FamilyHeadCandidateResult>> GetCandidatesAsync(int familyId)
         {
             Calls++;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Targets);
+            ReceivedArgument = familyId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Candidates);
         }
 
-        /// <summary>Records the family and returns the configured transfers.</summary>
+        /// <summary>Records the family and returns the configured head changes.</summary>
         /// <param name="familyId">The family identifier.</param>
-        /// <returns>The configured transfers.</returns>
-        public Task<List<FamilyTransferHistoryResult>> GetHistoryAsync(int familyId)
+        /// <returns>The configured head changes.</returns>
+        public Task<List<FamilyHeadHistoryResult>> GetHistoryAsync(int familyId)
         {
             Calls++;
             ReceivedArgument = familyId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
         }
 
+        /// <summary>Records the query and returns the configured page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<FamilyHeadIssueResult>> GetIssuesAsync(FamilyHeadIssueQueryDTO query)
+        {
+            Calls++;
+            ReceivedArgument = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Issues);
+        }
+
         /// <summary>Records the form and returns the configured outcome.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<FamilyTransferSaveResult> TransferAsync(FamilyTransferDTO input)
+        public Task<FamilyHeadSaveResult> ChangeHeadAsync(FamilyHeadChangeDTO input)
         {
             Calls++;
             ReceivedArgument = input;

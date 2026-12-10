@@ -124,56 +124,32 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantBooking
         }
 
         /// <summary>
-        /// Starts the payment of a booking of the participant that waits for payment.
+        /// Pays a booking of the participant that waits for payment with the card the participant typed.
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
-        /// Request Flow: Client API POST -> ParticipantBookingController.StartPayment() -> IBookingService.StartPaymentAsync() -> Database and the payment provider.
-        /// Validation Details: The Participant scheme validates the token.
-        /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IBookingService.StartPaymentAsync().
-        /// Response Details: Standard ResultArgs holding the payment page address with status 200, or 401, 404, 409, 500.
+        /// Request Flow: Client API POST -> ParticipantBookingController.PayBooking() -> IBookingService.PayBookingAsync() -> Database and the payment provider.
+        /// Validation Details: The Participant scheme validates the token; CardPaymentDTOValidator checks the card.
+        /// Business Logic: None at the controller level; delegates to the service layer. The card is never stored, logged or echoed.
+        /// Service Interaction: Calls IBookingService.PayBookingAsync().
+        /// Response Details: Standard ResultArgs holding the refreshed booking with status 200, or 400, 401, 404, 409, 500, 503.
         /// </remarks>
         /// <param name="id">The booking identifier.</param>
-        /// <returns>The payment page address.</returns>
-        /// <response code="200">The payment page address.</response>
+        /// <param name="input">The card.</param>
+        /// <returns>The refreshed booking.</returns>
+        /// <response code="200">The payment was received and the booking is Confirmed.</response>
+        /// <response code="400">The card details are not valid.</response>
         /// <response code="401">No valid participant token.</response>
         /// <response code="404">No such booking of the participant.</response>
-        /// <response code="409">The booking does not wait for payment, or no payment provider is set up.</response>
+        /// <response code="409">The card was declined, the booking does not wait for payment, or the organization takes no card payments.</response>
         /// <response code="500">Internal server error occurred.</response>
+        /// <response code="503">The payment provider is not available.</response>
         [HttpPost]
-        [ActionName(ApiActionName.Event.StartPayment)]
-        [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantBooking.StartPaymentSummary, Description = EventSwaggerOperationDocs.ParticipantBooking.StartPaymentDescription)]
-        public async Task<IActionResult> StartPayment([FromQuery] int id)
+        [ActionName(ApiActionName.Event.PayBooking)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantBooking.PayBookingSummary, Description = EventSwaggerOperationDocs.ParticipantBooking.PayBookingDescription)]
+        public async Task<IActionResult> PayBooking([FromQuery] int id, [FromBody] CardPaymentDTO input)
         {
-            return ApiResultArgs(await service.StartPaymentAsync(id), APIHttpType.HttpPost);
-        }
-
-        /// <summary>
-        /// Takes the result the payment provider sent back and confirms the booking when it was paid.
-        /// </summary>
-        /// <remarks>
-        /// Purpose: The payment return page of the portal.
-        /// Request Flow: Client API POST -> ParticipantBookingController.CompletePayment() -> IBookingService.CompletePaymentAsync() -> Database.
-        /// Validation Details: The Participant scheme validates the token; PaymentReturnDTOValidator checks the values.
-        /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IBookingService.CompletePaymentAsync().
-        /// Response Details: Standard ResultArgs holding the booking identifier with status 200, or 400, 401, 404, 409, 500.
-        /// </remarks>
-        /// <param name="input">What the provider sent back.</param>
-        /// <returns>The booking identifier.</returns>
-        /// <response code="200">The payment was received and the booking is Confirmed.</response>
-        /// <response code="400">The values are not valid.</response>
-        /// <response code="401">No valid participant token.</response>
-        /// <response code="404">No such payment of the participant.</response>
-        /// <response code="409">The payment was not completed, was already closed or does not match the booking.</response>
-        /// <response code="500">Internal server error occurred.</response>
-        [HttpPost]
-        [ActionName(ApiActionName.Event.CompletePayment)]
-        [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantBooking.CompletePaymentSummary, Description = EventSwaggerOperationDocs.ParticipantBooking.CompletePaymentDescription)]
-        public async Task<IActionResult> CompletePayment([FromBody] PaymentReturnDTO input)
-        {
-            return ApiResultArgs(await service.CompletePaymentAsync(input), APIHttpType.HttpPost);
+            return ApiResultArgs(await service.PayBookingAsync(id, input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

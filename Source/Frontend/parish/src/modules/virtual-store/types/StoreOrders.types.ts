@@ -453,7 +453,6 @@ export type StoreMemberPage<T> = PagedResult<T>
 /** The tabs of the shopping area. */
 export type StoreShopTab = 'shop' | 'cart' | 'orders' | 'receipts' | 'returns'
 
-
 /** What a member's receipt print page and receipt dialog read (`location.state`): the sale and whether it is read through the member's own endpoint. */
 export interface StoreMyReceiptOpen {
   mine: boolean

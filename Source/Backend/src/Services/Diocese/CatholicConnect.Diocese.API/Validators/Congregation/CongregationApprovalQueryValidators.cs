@@ -18,7 +18,7 @@ namespace CatholicConnect.Diocese.API.Validators.Congregation
                 .WithMessage(DPCommonMessages.ApprovalItemKindInvalid).When(input => input.ItemKind.HasValue);
             RuleFor(input => input.ApprovalStatus).Must(status => status is >= (byte)CongregationApprovalStatus.Pending and <= (byte)CongregationApprovalStatus.Declined)
                 .WithMessage(DPCommonMessages.ApprovalStatusInvalid).When(input => input.ApprovalStatus.HasValue);
-            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= 3 and <= 5).WithMessage(DPCommonMessages.ApprovalAssignmentKindInvalid)
+            RuleFor(input => input.AssignmentKind).Must(kind => kind is (byte)CongregationAssignmentKind.Institution or (byte)CongregationAssignmentKind.ParishMinistry or (byte)CongregationAssignmentKind.DiocesanInstitutionOrOffice).WithMessage(DPCommonMessages.ApprovalAssignmentKindInvalid)
                 .When(input => input.AssignmentKind.HasValue);
         }
     }

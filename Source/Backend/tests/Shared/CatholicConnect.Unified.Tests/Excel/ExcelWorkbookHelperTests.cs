@@ -193,6 +193,50 @@ namespace CatholicConnect.Unified.Tests.Excel
             Assert.NotEqual(ExcelReadStatus.Read, result.Status);
         }
 
+        private static MemoryStream ZipBomb()
+        {
+            var buffer = new MemoryStream();
+            using (var zip = new System.IO.Compression.ZipArchive(buffer, System.IO.Compression.ZipArchiveMode.Create, true))
+            {
+                using var part = zip.CreateEntry("xl/bomb.xml", System.IO.Compression.CompressionLevel.SmallestSize).Open();
+                byte[] block = new byte[1024 * 1024];
+                for (long written = 0; written <= ExcelWorkbookHelper.MaxUncompressedBytes; written += block.Length)
+                {
+                    part.Write(block, 0, block.Length);
+                }
+            }
+
+            buffer.Position = 0;
+            return buffer;
+        }
+
+        [Fact]
+        public void ReadSheets_PartsLargerThanTheLimitOnceExpanded_IsNotAWorkbook()
+        {
+            using var bomb = ZipBomb();
+
+            Assert.Equal(ExcelReadStatus.NotAWorkbook, ExcelWorkbookHelper.ReadSheets(bomb, [_people]).Status);
+        }
+
+        [Fact]
+        public void IsWithinUncompressedLimit_Template_IsTrueAndKeepsThePosition()
+        {
+            using var file = new MemoryStream(ExcelWorkbookHelper.BuildTemplate([_people]));
+
+            Assert.True(ExcelWorkbookHelper.IsWithinUncompressedLimit(file));
+            Assert.Equal(0, file.Position);
+        }
+
+        [Fact]
+        public void IsWithinUncompressedLimit_ZipBombOrText_IsFalse()
+        {
+            using var bomb = ZipBomb();
+            using var text = new MemoryStream(Encoding.UTF8.GetBytes("not a zip"));
+
+            Assert.False(ExcelWorkbookHelper.IsWithinUncompressedLimit(bomb));
+            Assert.False(ExcelWorkbookHelper.IsWithinUncompressedLimit(text));
+        }
+
         [Theory]
         [InlineData("A1", 1)]
         [InlineData("Z9", 26)]

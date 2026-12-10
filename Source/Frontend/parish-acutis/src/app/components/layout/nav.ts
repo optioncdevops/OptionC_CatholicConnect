@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Building, CalendarDays, Church, ClipboardCheck, Database, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
+import { Building, CalendarDays, Church, ClipboardCheck, Database, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, School, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -22,6 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Congregation Requests', to: '/congregation-requests', icon: ClipboardCheck },
   { label: 'Organizations', to: '/organizations', icon: Handshake },
   { label: 'Organization Rights', to: '/organization-access-rights', icon: ListChecks },
+  { label: 'Institutions', to: '/institutions', icon: School },
   { label: 'User Details', to: '/user-details', icon: Users, section: 'People' },
   { label: 'User Rights', to: '/user-rights', icon: ShieldCheck },
   { label: 'Data Acquisition', to: '/data-acquisition', icon: Database, section: 'Administration' },

@@ -1,7 +1,7 @@
 /** The counts of the diocese (`DashboardCountsResult`): `families` and `members` are `null` when the Parish portal tables do not exist (the card shows "-", never zero). */
 export interface DashboardCounts {
   parishes: number
-  missionParishes: number
+  clusters: number
   vicariates: number
   pastors: number
   staff: number
@@ -140,4 +140,30 @@ export interface DashboardDateRow {
   detail: string
   note?: string
   id?: string
+}
+
+/** One type of the Institutions card (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */
+export interface DashboardInstitutionType {
+  institutionTypeId: number | null
+  institutionTypeName: string
+  institutionCount: number
+}
+
+/** The Institutions card (`InstitutionReport/GetInstitutionReportSummary`, Institutions phase IN4): the counts of every institution of the diocese, by owner kind and by type. */
+export interface DashboardInstitutions {
+  total: number
+  active: number
+  closed: number
+  dioceseOwned: number
+  parishOwned: number
+  congregationOwned: number
+  independentOwned: number
+  types: DashboardInstitutionType[]
+}
+
+/** One figure of the Institutions card. */
+export interface DashboardInstitutionFigure {
+  key: string
+  label: string
+  value: number
 }

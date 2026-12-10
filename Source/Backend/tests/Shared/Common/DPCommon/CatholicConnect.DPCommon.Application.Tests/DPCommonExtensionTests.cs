@@ -28,9 +28,16 @@ namespace CatholicConnect.DPCommon.Application.Tests
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionService) && descriptor.ImplementationType == typeof(InstitutionService) && descriptor.Lifetime == ServiceLifetime.Scoped);
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionParishService) && descriptor.ImplementationType == typeof(InstitutionParishService) && descriptor.Lifetime == ServiceLifetime.Scoped);
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionImportService) && descriptor.ImplementationType == typeof(InstitutionImportService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionInvitationRepository) && descriptor.ImplementationType == typeof(InstitutionInvitationRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionInvitationService) && descriptor.ImplementationType == typeof(InstitutionInvitationService) && descriptor.Lifetime == ServiceLifetime.Scoped);
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionDTO>) && descriptor.ImplementationType == typeof(InstitutionDTOValidator));
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionCloseDTO>) && descriptor.ImplementationType == typeof(InstitutionCloseDTOValidator));
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionParishDTO>) && descriptor.ImplementationType == typeof(InstitutionParishDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionAdministratorRevokeDTO>) && descriptor.ImplementationType == typeof(InstitutionAdministratorRevokeDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionAdministratorReplaceDTO>) && descriptor.ImplementationType == typeof(InstitutionAdministratorReplaceDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionReportRepository) && descriptor.ImplementationType == typeof(InstitutionReportRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IInstitutionReportService) && descriptor.ImplementationType == typeof(InstitutionReportService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<InstitutionReportQueryDTO>) && descriptor.ImplementationType == typeof(InstitutionReportQueryDTOValidator));
         }
 
         [Fact]
@@ -129,18 +136,14 @@ namespace CatholicConnect.DPCommon.Application.Tests
         }
 
         [Fact]
-        public void AddDPCommonSetup_Services_RegistersTheRC5WorkAndParishViewRepositoriesServicesAndValidators()
+        public void AddDPCommonSetup_Services_RegistersTheRC5ParishViewRepositoryAndService()
         {
             var services = new ServiceCollection();
 
             services.AddDPCommonSetup();
 
-            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationWorkRepository) && descriptor.ImplementationType == typeof(CongregationWorkRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishViewRepository) && descriptor.ImplementationType == typeof(CongregationParishViewRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
-            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationWorkService) && descriptor.ImplementationType == typeof(CongregationWorkService) && descriptor.Lifetime == ServiceLifetime.Scoped);
             Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishViewService) && descriptor.ImplementationType == typeof(CongregationParishViewService) && descriptor.Lifetime == ServiceLifetime.Scoped);
-            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationWorkDTO>) && descriptor.ImplementationType == typeof(CongregationWorkDTOValidator));
-            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationWorkUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationWorkUpdateDTOValidator));
         }
 
         [Fact]
