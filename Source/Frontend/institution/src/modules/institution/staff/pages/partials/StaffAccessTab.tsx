@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormActions, Select } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Button, Icon, TertiaryCard, Skeleton } from '@app/components/ui'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { useSaveStaffAccess, useStaffAccess } from '../../hooks/useStaff'
 import { ACCESS_LEVEL_OPTIONS, ADMIN_PORTAL_ROLE } from '../../utils/staffUtils'
@@ -61,7 +61,7 @@ export function StaffAccessTab({ staffId, pageTitle }: StaffAccessTabProps) {
         <Alert tone="info" title="Institution Admin">This person is an Institution Admin and has access to every module.</Alert>
       </Show>
       <Show when={access.data && !isAdmin}>
-        <SecondaryCard>
+        <TertiaryCard>
           <Stack gap={3}>
             <Text id="txtAccessHint" tone="muted">View lets the person open a module; Manage also lets the person change it. The menu follows on the next sign-in.</Text>
             <Grid cols={2}>
@@ -80,7 +80,7 @@ export function StaffAccessTab({ staffId, pageTitle }: StaffAccessTabProps) {
               ))}
             </Grid>
           </Stack>
-        </SecondaryCard>
+        </TertiaryCard>
         <FormActions variant="inline">
           <Button id="btnSaveAccess" variant="primary" startIcon={<Icon as={Save} />} loading={save.isPending} onClick={handleSave}>Save</Button>
           <Button id="btnCancelAccess" variant="outline" startIcon={<Icon as={X} />} disabled={save.isPending || Object.keys(levels).length === 0} onClick={handleCancel}>Cancel</Button>

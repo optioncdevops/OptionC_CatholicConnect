@@ -54,6 +54,7 @@ export function BlockedEmployerTable({ pageTitle }: BlockedEmployerTableProps) {
   return (
     <>
       <DataTable
+        level="secondary"
         id="tblBlockedEmployers"
         columns={columns}
         data={list.data?.items ?? []}
@@ -72,7 +73,7 @@ export function BlockedEmployerTable({ pageTitle }: BlockedEmployerTableProps) {
         id="dlgUnblockEmployer"
         open={toUnblock !== null}
         title="Unblock Employer"
-        message={INVITATION_HINTS.unblock}
+        message={`Are you sure to unblock this employer? ${INVITATION_HINTS.unblock}`}
         confirmLabel="Unblock"
         confirmIcon={<Icon as={RotateCcw} />}
         loading={unblock.isPending}

@@ -45,9 +45,9 @@ function SideLink({ place, node, nested, activePath, onNavigate }: { place: stri
   const Icon = navIcon(node.icon)
   const isActive = node.to === activePath
   return (
-    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'py-1 pl-3 font-normal')}>
-      {!nested && <Icon className="size-5" aria-hidden />}
-      {node.label}
+    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'gap-2.5 py-1 pr-2 pl-2.5 text-[13px] font-normal')}>
+      <Icon className={nested ? 'size-4 shrink-0' : 'size-5 shrink-0'} aria-hidden />
+      <span className="min-w-0 truncate">{node.label}</span>
     </Link>
   )
 }
@@ -72,7 +72,7 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
         <span className="flex-1 text-left">{node.label}</span>
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
-      {open && <div className="mt-0.5 ml-[1.375rem] flex flex-col gap-0.5 border-l border-line pl-2">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
+      {open && <div className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-line pl-1">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
     </div>
   )
 }
@@ -263,7 +263,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
     : []
 
   return (
-    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64'))}>
+    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-72'))}>
       <a
         id="lnkSkipToMain"
         href="#main-content"
@@ -273,7 +273,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         Skip To Main Content
       </a>
       {!topNav && (
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-line-strong/15 shadow-[1px_0_6px_rgb(16_24_40/0.04)] dark:bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-64')}>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-line-strong/15 shadow-[1px_0_6px_rgb(16_24_40/0.04)] dark:bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-72')}>
           <div className={cn('flex h-16 shrink-0 items-center border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
           <div className="flex min-h-0 flex-1 flex-col"><SideNav place="Side" collapsed={collapsed} onExpand={toggleCollapsed} /></div>
         </aside>
@@ -294,20 +294,20 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
       )}
 
       <div className="sticky top-0 z-20 print:hidden">
-        <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-white shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface px-4 sm:px-6 lg:px-8">
-          <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
+        <header className={cn('relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-white px-4 shadow-[0_2px_12px_rgb(16_24_40/0.08)] dark:bg-surface sm:px-6 lg:pr-8', topNav ? 'lg:pl-8' : 'lg:pl-2')}>
+          <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} tooltipSide="right" className="lg:hidden" />
+          {/* On a phone the organisation chip is hidden, so the header shows the app's mark beside the menu button (the Event app's mobile header). */}
+          <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
-          {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} className="hidden lg:inline-flex" />}
-          <div className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="text-xs font-medium text-fg-muted">Organization</span>
-              <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
-            </span>
+          {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
+          {/* On a phone the name is plain text beside the app mark (it shrinks and is cut short with an ellipsis); from a tablet up it is a bordered chip with a church tile. */}
+          <div id="txtOrganizationName" className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold text-fg sm:max-w-80 sm:flex-none sm:rounded-xl sm:border sm:border-line/70 sm:bg-white sm:px-3 sm:py-1.5 sm:shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:dark:bg-surface-raised">
+            <span className="hidden size-9 shrink-0 sm:flex items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800" aria-hidden><Church className="size-[1.125rem]" /></span>
+            <span className="min-w-0 truncate leading-tight">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
-            <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
+            <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} tooltipSide="left" />
             <MenuDropdown
               id="menuAccount"
               header={user && (

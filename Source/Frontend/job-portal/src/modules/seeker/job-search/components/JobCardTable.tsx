@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon } from '@app/components/ui'
+import { Badge, Button, Icon, type CardLevel } from '@app/components/ui'
 import { useToggleSavedJob } from '../hooks/useJobSearch'
 import type { JobCard } from '../types/JobSearch.types'
 import { dateText, jobPagePath, salaryText, withinPageSize } from '../utils/jobSearchUtils'
@@ -44,6 +44,8 @@ export interface JobCardTableProps<T extends JobCard> {
   infoColumn?: JobCardInfoColumn<T>
   emptyTitle: string
   emptyDescription: string
+  /** The card level of the table: `secondary` when the page draws it inside a page panel. */
+  level?: CardLevel
 }
 
 /**
@@ -51,7 +53,7 @@ export interface JobCardTableProps<T extends JobCard> {
  * location, the salary when shown, posted and closing dates and a Save toggle; a click opens the job page. Paged on the server (at most 50 a page).
  */
 export function JobCardTable<T extends JobCard>({
-  id, pageTitle, rows, total, state, onStateChange, loading, error, onRetry, searchable = false, filters, dateColumn, infoColumn, emptyTitle, emptyDescription,
+  id, pageTitle, rows, total, state, onStateChange, loading, error, onRetry, searchable = false, filters, dateColumn, infoColumn, emptyTitle, emptyDescription, level,
 }: JobCardTableProps<T>) {
   //#region Hooks
   const navigate = useNavigate()
@@ -118,6 +120,7 @@ export function JobCardTable<T extends JobCard>({
   //#region Render
   return (
     <DataTable
+      level={level}
       id={id}
       columns={columns}
       data={rows}

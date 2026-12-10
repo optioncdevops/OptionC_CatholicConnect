@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { ButtonNavbar } from '@app/components/ui'
 import type { ReportTab, ReportsRouteState } from '../types/Report.types'
 import { REPORT_PATHS, REPORT_TABS, tabFromState } from '../utils/reportUtils'
 import { REPORT_HINTS } from '../validators/Report.validator'
@@ -36,17 +36,19 @@ export default function ReportsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Text id="txtReportsHint" tone="muted">{`${REPORT_HINTS.times} ${REPORT_HINTS.underAge}`}</Text>
-      <Tabs id="tabsReports" items={[...REPORT_TABS]} value={tab} onChange={changeTab} wrap />
-      <Show when={tab === 'job'}>
-        <JobReportTab pageTitle={PAGE_TITLE} />
-      </Show>
-      <Show when={tab === 'applicant'}>
-        <ApplicantReportTab pageTitle={PAGE_TITLE} />
-      </Show>
-      <Show when={tab === 'interview'}>
-        <InterviewReportTab pageTitle={PAGE_TITLE} />
-      </Show>
+      <PagePanel>
+        <Text id="txtReportsHint" tone="muted">{`${REPORT_HINTS.times} ${REPORT_HINTS.underAge}`}</Text>
+        <ButtonNavbar id="navReports" ariaLabel="Choose Report" items={[...REPORT_TABS]} value={tab} onChange={changeTab} />
+        <Show when={tab === 'job'}>
+          <JobReportTab pageTitle={PAGE_TITLE} />
+        </Show>
+        <Show when={tab === 'applicant'}>
+          <ApplicantReportTab pageTitle={PAGE_TITLE} />
+        </Show>
+        <Show when={tab === 'interview'}>
+          <InterviewReportTab pageTitle={PAGE_TITLE} />
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

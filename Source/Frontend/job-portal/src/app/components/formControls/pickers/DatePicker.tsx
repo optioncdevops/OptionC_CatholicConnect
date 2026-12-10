@@ -51,7 +51,9 @@ import {
 import {
   formatDateInputMask,
   isDateWithinAllowedRange,
+  formatMdyInputMask,
   isDmySlashDisplayFormat,
+  isMdySlashDisplayFormat,
   parseManualDateInput,
 } from "./dateInputMask";
 import {
@@ -147,6 +149,11 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   const effectiveOrder = formatConfig?.order ?? displayOrder;
   const effectiveSeparator = formatConfig?.separator ?? separator;
   const usesDmyMask = isDmySlashDisplayFormat(
+    effectiveOrder,
+    effectiveSeparator,
+  );
+  // The US MM/dd/yyyy form of every date field (2026-12-04) gets its own typing mask.
+  const usesMdyMask = isMdySlashDisplayFormat(
     effectiveOrder,
     effectiveSeparator,
   );
@@ -324,7 +331,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     );
 
     if (!parsed.ok) {
-      setLocalError(DATE_PICKER_INVALID_MESSAGE);
+      setLocalError(usesDmyMask ? DATE_PICKER_INVALID_MESSAGE : `Enter a valid date in ${effectiveDisplayFormat} format.`);
       revertDraftToCommitted();
       return;
     }
@@ -350,7 +357,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     setViewMonth(parsed.date.getMonth());
   };
 
-  const effectivePlaceholder = placeholder ?? DEFAULT_DATE_FORMAT;
+  const effectivePlaceholder = placeholder ?? effectiveDisplayFormat;
   const mergedError = error ?? localError;
   const isExplicitReadOnly = readOnly === true;
   const isDisabled = Boolean(disabled);
@@ -363,7 +370,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     (hasValue || Boolean(draftText.trim()));
 
   const applyDraftValue = (raw: string) => {
-    const next = usesDmyMask ? formatDateInputMask(raw) : raw;
+    const next = usesDmyMask ? formatDateInputMask(raw) : usesMdyMask ? formatMdyInputMask(raw) : raw;
     setDraftText(next);
     requestAnimationFrame(() => {
       const input = inputRef.current;
@@ -594,7 +601,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
             readOnly={isExplicitReadOnly || undefined}
             placeholder={effectivePlaceholder}
             value={draftText}
-            maxLength={usesDmyMask ? 10 : undefined}
+            maxLength={usesDmyMask || usesMdyMask ? 10 : undefined}
             tabIndex={tabIndex}
             onChange={handleDraftChange}
             onFocus={openCalendar}

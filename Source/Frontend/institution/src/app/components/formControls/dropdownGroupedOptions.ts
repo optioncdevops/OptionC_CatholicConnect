@@ -178,6 +178,10 @@ export const getSelectableOptions = (
   );
 };
 
+/** Lower-case text with the spaces trimmed and runs of spaces collapsed, for comparing a typed text with an option label. */
+export const normalizeSearchText = (text: string | undefined): string =>
+  (text ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+
 export const filterFlatOptions = (
   options: NormalizedSelectOption[],
   search: string,

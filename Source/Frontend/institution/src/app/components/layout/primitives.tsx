@@ -37,16 +37,21 @@ const COLS = {
   2: 'grid-cols-1 sm:grid-cols-2',
   3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
   4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5',
   6: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6',
   kpi: 'grid-cols-2 xl:grid-cols-4',
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
+  '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
+  /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide detail cards side by side (the Donor Details dialog pattern, 2026-12-04). */
+  'pair-lg': 'grid-cols-1 lg:grid-cols-2',
+  'pair-xl': 'grid-cols-1 xl:grid-cols-2',
 }
 
 /** Responsive grid: `cols` is the column count from a large screen up; it collapses on a phone. */
-export function Grid({ cols = 2, gap = 4, children, ...rest }: Omit<BoxProps, 'align' | 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
-  return <div className={cn('grid', COLS[cols], GAP[gap])} {...rest}>{children}</div>
+export function Grid({ cols = 2, gap = 4, align, children, ...rest }: Omit<BoxProps, 'justify' | 'as'> & { cols?: keyof typeof COLS }) {
+  return <div className={cn('grid', COLS[cols], GAP[gap], align && ALIGN[align])} {...rest}>{children}</div>
 }
 
 /** A grid item spanning the whole row. */
@@ -66,7 +71,7 @@ export function Divider({ label }: { label?: string }) {
   )
 }
 
-const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg' }
+const TEXT_SIZE = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-lg', xl: 'text-xl', '2xl': 'text-2xl' }
 const TEXT_TONE = { default: 'text-fg', muted: 'text-fg-muted', subtle: 'text-fg-subtle', danger: 'text-danger-600', success: 'text-success-600', primary: 'text-primary-600 dark:text-primary-300' }
 const WEIGHT = { normal: 'font-normal', medium: 'font-medium', semibold: 'font-semibold', bold: 'font-bold' }
 
@@ -78,12 +83,12 @@ export interface TextProps {
   mono?: boolean
   /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
   breakWords?: boolean
-  as?: 'p' | 'span' | 'strong' | 'code'
+  as?: 'p' | 'span' | 'strong' | 'code' | 'h1' | 'h2' | 'h3'
   children?: ReactNode
 }
 
 export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
+  return <Tag id={id} className={cn('font-sans', TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -104,17 +109,19 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children, fit = false, tight = false }: {
+export function FilterBar({ children, fit = false, tight = false, wide = false }: {
   children?: ReactNode
   /** The fields reserve a short message line (8 px, not 20 px) under the control, so the row has only a small space beneath it (a filter row has no field messages). */
   tight?: boolean
   /** Each control takes the width of its longest text (a `Select` measures its label, placeholder and options) and the controls sit side by side from the left; full width on a phone. */
   fit?: boolean
+  /** One row from a large screen, weighted: the first and third filters wide, the second narrow (a year, a term, a date) and the button at its own width, so a row of three filters and their button stays on one line. */
+  wide?: boolean
 }) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = fit
     ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
-    : <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   const tightBar = tight ? <FilterBarTightContext.Provider value><div className="pb-3">{bar}</div></FilterBarTightContext.Provider> : bar
   return slot ? createPortal(tightBar, slot) : tightBar
