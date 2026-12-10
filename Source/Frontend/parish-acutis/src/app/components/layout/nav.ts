@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Building, CalendarDays, Church, ClipboardCheck, Database, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
+import { Activity, BookMarked, BookOpenText, Building, CalendarDays, Church, ClipboardCheck, ClipboardList, Database, Gavel, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, Settings, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -27,6 +27,14 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Data Acquisition', to: '/data-acquisition', icon: Database, section: 'Administration' },
   { label: 'Liturgy Calendar', to: '/liturgy-calendar', icon: CalendarDays },
   { label: 'CFR Sync', to: '/cfr-sync', icon: RefreshCw },
+  { label: 'AI Customers', to: '/ai-customers', icon: Activity, section: 'AI Integration' },
+  { label: 'AI Usage', to: '/ai-usage', icon: ClipboardList },
+  { label: 'AI Keys', to: '/ai-keys', icon: ShieldCheck },
+  { label: 'AI Providers & Models', to: '/ai-providers', icon: Database },
+  { label: 'AI Knowledge', to: '/ai-knowledge', icon: BookOpenText },
+  { label: 'AI Rules', to: '/ai-rules', icon: Gavel },
+  { label: 'AI FAQ', to: '/ai-faq', icon: BookMarked },
+  { label: 'AI Settings', to: '/ai-settings', icon: Settings },
 ]
 
 /**
@@ -34,4 +42,8 @@ export const NAV_ITEMS: NavItem[] = [
  * the route of the menu link, the value the routes of those pages (a page under a listed route counts too). Add / edit pages named after their
  * feature (`/edit-speaker` for `/speakers`) are found by name and need no entry here.
  */
-export const NAV_ACTIVE_FOR: NavActiveFor = {}
+export const NAV_ACTIVE_FOR: NavActiveFor = {
+  '/ai-customers': ['/ai-customer-users'],
+  '/ai-faq': ['/ai-questions'],
+  '/ai-knowledge': ['/ai-knowledge-version', '/ai-knowledge-page', '/ai-knowledge-freshness'],
+}

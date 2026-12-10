@@ -184,3 +184,9 @@ export const isoYear = (value: string | null | undefined): number | undefined =>
   const date = isoDatePart(value)
   return date === '' ? undefined : Number(date.slice(0, 4))
 }
+
+/** The short date `18 Nov 2026` of a UTC audit timestamp (the API sends it without `Z`; it is read as UTC and shown in the browser's time zone); `-` when empty. */
+export const formatUtcDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateMedium(HAS_OFFSET.test(text) ? text : `${text}Z`)
+}

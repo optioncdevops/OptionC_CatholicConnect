@@ -197,6 +197,19 @@ namespace CatholicConnect.Unified.Tests.Models
             Assert.Equal(nameof(UserContextData.SeminarianId), Constant.SessionField.SeminarianId);
         }
 
+        /// <summary>
+        /// The Portal claim is read as written, and a token without it (an Event or staff token) has an empty portal.
+        /// </summary>
+        [Fact]
+        public void FromClaims_PortalClaim_IsReadAndEmptyWhenMissing()
+        {
+            var withPortal = UserContextData.FromClaims(new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "1"), new Claim(Constant.SessionField.Portal, Constant.PortalName.Parish)], "Test")));
+            var withoutPortal = UserContextData.FromClaims(new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "1")], "Test")));
+
+            Assert.Equal(Constant.PortalName.Parish, withPortal.Portal);
+            Assert.Equal(string.Empty, withoutPortal.Portal);
+        }
+
         [Fact]
         public void FromClaims_SeminaryToken_ReadsTheSeminaryClaimsAndNoOtherScope()
         {

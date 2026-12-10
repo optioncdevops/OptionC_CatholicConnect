@@ -1,0 +1,649 @@
+namespace CatholicConnect.AIAssistant.Application.Services.AIChat
+{
+    /// <summary>
+    /// Business-logic implementation of IAIChatService for the portal chat (Diocese and Parish users).
+    /// Service Responsibility:
+    /// - Owns the ResultArgs responses. The diocese, parish and user come only from UserContextData (the verified token), never from the request or the model.
+    /// - Runs the chain on every message: access check (usp_Access_Resolve) -> the screen of the user message -> the FAQ lookup (a hit is answered with no model call) -> the rules pack and the page pack -> the provider call -> the rule enforcement
+    ///   engine on the answer -> the usage record (weighted tokens, billable flag by key source) and the conversation text.
+    /// - The chat never performs a write itself: it explains, links to pages and, when AIChat:DataAnswersEnabled is on and the role may read the same page, answers with data of the signed-in organization through
+    ///   the read-only data tools (IAIDataAnswerService: no model-written SQL, the scope from the token); the engine replaces an answer that claims otherwise.
+    /// - Actions (AIChat:ActionsEnabled, off by default): when the role may write the same page, the model may PREPARE a create or add of the closed action catalog. A valid request becomes an approval card
+    ///   (IAIActionService.CreateProposalAsync) with a standard "waiting for your approval" answer; nothing is written to a portal until the user presses Approve, which sends the frozen change to the real portal API
+    ///   with the user's own token. The model never writes the answer for a card and never sees the payload again.
+    /// </summary>
+    public class AIChatService(IAIChatRepository repository, IAIModelCallRepository callRepository, IAIModelCallService modelCall, IAIFaqChatService faqChat, UserContextData userContext, IOptions<AIChatSetting> options, IAIDataToolService dataTools, IAIDataAnswerService dataAnswers, IAIActionService actions, ILogger<AIChatService> logger): IAIChatService
+    {
+        #region GET Methods
+
+        /// <summary>
+        /// Returns one page of the conversations of the signed-in user, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the conversation list of the chat panel.
+        /// Request Flow: AIChatController.GetAIChatConversationList() -> AIChatService.GetAIChatConversationListAsync() -> IAIChatRepository.ResolveChatAccessAsync() and GetConversationListAsync().
+        /// Validation Details: AIChatConversationQueryDTOValidator ran before the action (paging only).
+        /// Business Logic: The access check runs first (the user must be allowed on an enabled account); a user at the token limit may still read history. Only the conversations of the signed-in user
+        /// in the resolved account are returned, the user id comes from the token.
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 5.
+        /// Response Details: Success with "Data retrieved successfully." and the page; UnAuthorized; Forbidden with the text of the reason in the user's language; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging columns.</param>
+        /// <returns>ResultArgs containing the PagedResult of AIChatConversationResult.</returns>
+        public async Task<ResultArgs> GetAIChatConversationListAsync(AIChatConversationQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                result.ResultData = await repository.GetConversationListAsync(query, userContext.UserId, access.AccountId.Value);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.ListFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one conversation of the signed-in user with its latest messages.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Open a conversation in the chat panel.
+        /// Request Flow: AIChatController.GetAIChatConversationById() -> AIChatService.GetAIChatConversationByIdAsync() -> IAIChatRepository.
+        /// Validation Details: AIChatConversationKeyDTOValidator ran before the action (the id is positive).
+        /// Business Logic: The access check runs first. The conversation is read with the user id of the token in the predicate, so a conversation of another user (or of another organization) gives
+        /// "not found" and never its text; a conversation of an account other than the user's current one is also not found.
+        /// Repository Interaction: usp_Access_Resolve, a query by conversation and user, usp_Chat_Manage ActionId 4.
+        /// Response Details: Success with the conversation and its messages, oldest first; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The conversation.</param>
+        /// <returns>ResultArgs containing an AIChatConversationDetailResult.</returns>
+        public async Task<ResultArgs> GetAIChatConversationByIdAsync(AIChatConversationKeyDTO key)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var conversation = await repository.GetConversationAsync(key, userContext.UserId, access.AccountId.Value);
+                if (conversation is null || conversation.AccountId != access.AccountId.Value)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIChatMessages.ConversationNotFound;
+                    return result;
+                }
+
+                var messages = await repository.GetMessagesAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversation.Id, UserId = userContext.UserId, Count = options.Value.ConversationMessages });
+                messages.ForEach(message => message.Choices = AIActionChoices.Parse(message.ChoicesJson));
+                result.ResultData = new AIChatConversationDetailResult
+                {
+                    Id = conversation.Id,
+                    AccountId = conversation.AccountId,
+                    Language = conversation.Language,
+                    Title = conversation.Title,
+                    CreatedAt = conversation.CreatedAt,
+                    LastMessageAt = conversation.LastMessageAt,
+                    Messages = messages,
+                    Actions = await actions.GetCardsAsync(conversation.Id, access.AccountId.Value)
+                };
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.GetFailed, key.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the models the signed-in user can pick for the chat.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the model picker of the chat panel ("in the chatbot I can change the model").
+        /// Request Flow: AIChatController.GetAIChatModelList() -> AIChatService.GetAIChatModelListAsync() -> IAIChatRepository.ResolveChatAccessAsync() and GetChatModelListAsync().
+        /// Validation Details: No input; the request must carry a user.
+        /// Business Logic: The same access rules as StartAIChatConversationAsync: the user must be allowed on an enabled account with a usable key (a user at the token limit may still read the list). The account and the key
+        /// come from the access answer and the token, never from the request. The list holds the models the account may use across ALL its usable keys (own keys and linked platform keys, a Gemini model next to a Grok model; staff chose a subset, or "all" = every active model of those providers), each with its provider name,
+        /// smallest first, with the account's default flagged; an account with exactly one allowed model has a list of one. At most 20 models.
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 8.
+        /// Response Details: Success with "Data retrieved successfully." and the list of AIChatModelResult (Id, DisplayName, SizeTier, IsDefault, ProviderName); UnAuthorized; Forbidden with the text of the reason in the user's language; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the list of AIChatModelResult.</returns>
+        public async Task<ResultArgs> GetAIChatModelListAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                result.ResultData = access.CredentialId is null ? [] : await repository.GetChatModelListAsync(access.AccountId.Value);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.ModelListFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Starts an empty conversation for the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The New Chat button of the chat panel.
+        /// Request Flow: AIChatController.StartAIChatConversation() -> AIChatService.StartAIChatConversationAsync() -> IAIChatRepository.
+        /// Validation Details: AIChatStartConversationDTOValidator ran before the action (the optional model id is positive); the request must carry a user.
+        /// Business Logic: The access check runs first; the account, the user and the language come from the access answer and the token, never from the request. A model the user names is only CHECKED against the models the account may use (a conversation keeps no model: the model is chosen per message): one the account may not use answers 422 "This model is not available for your organization." and the conversation is not started. The answer names the model the next message will use when it names none (the requested one, else the account's default).
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 1.
+        /// Response Details: Created with "Saved successfully.", the new conversation id and the model (ModelId, ModelName, ModelSizeTier); UnAuthorized; Forbidden with the text of the reason in the user's language; UnprocessableEntity for a model the account may not use; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The optional model the user wants to use; the body may be left out.</param>
+        /// <returns>ResultArgs containing an AIChatStartResult.</returns>
+        public async Task<ResultArgs> StartAIChatConversationAsync(AIChatStartConversationDTO? input)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, input?.ModelId);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                if (input?.ModelId is not null && !access.RequestedModelAllowed)
+                {
+                    AppLogger.LogWarning(logger, null, AIChatLogMessages.ModelNotAllowed, userContext.UserId, access.AccountId.Value);
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = AIChatMessages.ModelNotAvailable;
+                    return result;
+                }
+
+                var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language });
+                result.ResultData = new AIChatStartResult { ConversationId = started.Id ?? 0, ModelId = access.ModelId, ModelName = access.ModelDisplayName, ModelSizeTier = access.ModelSizeTier };
+                result.StatusCode = ErrorCodes.Created;
+                result.StatusMessage = ErrorMessages.SavedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.StartFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Sends one message through the access check, the packs, the provider and the rule engine, records the usage and stores the text.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send button of the chat panel.
+        /// Request Flow: AIChatController.SendAIChatMessage() -> AIChatService.SendAIChatMessageAsync() -> IAIChatRepository, IAIModelCallService (key, adapter) and IAIModelCallRepository (usage).
+        /// Validation Details: AIChatMessageDTOValidator ran before the action (message 1 to 4000 characters, no control characters, route empty or a path of at most 200 characters, conversation id not negative).
+        /// Business Logic: 1) the diocese, parish and user come from the token (never the account, which is resolved in SQL from them); a token with no diocese is refused. The optional ModelId is the model the user picked: usp_Access_Resolve answers whether the account may use it, and a model it may not use (unknown, inactive, of another provider, or outside the models staff allowed) answers 422 "This model is not available for your organization." with no model call and no usage row; with no ModelId the account's default model answers. The provider is called with the model code of the resolved model, and the usage row, its token weights and its cost use that model. 2) usp_Access_Resolve: Ok goes on, LimitReached answers 200 with IsBlocked and the
+        /// block text (English or Spanish by the user's language, with the account's contact text), every other reason answers 403 with its text. 3) The user message is screened (rules RULES_NOT_CHANGEABLE,
+        /// NO_SECRETS, RESTRICTED_NEVER_LEAVES): a stopped message is neither sent nor stored and answers 200 with IsRefused and the standard text. 3b) TOKEN SAVINGS, after the conversation ownership check and before any pack or model call: when AIChat:FaqEnabled is on, the message is looked up in the FAQ (IAIFaqChatService: the exact key, else the keyword overlap); a question that looks like it carries personal data is never answered from the FAQ, an entry of another language than the chat is refused, and the answer is screened by the engine again. A hit is answered with IsFromFaq true, stored in the conversation like a model answer (a new conversation is started when ConversationId is 0), recorded as a usage row with Source FAQ, no tokens and the saved-token estimate, and counted in the question statistics (only when it is the FIRST message of its conversation); no model, key or budget is touched. THE FAQ HIT IS SERVED BEFORE the rules-pack baseline check of step 4 ON PURPOSE: the FAQ answer is staff-approved text that still goes through the rule engine (and the organization-name check) at serve time, and it needs no model, so the rules pack (a part of the model prompt) and the provider key have nothing to protect on that path. A user who reached AIChat:FaqAnswersPerUserPerDay answers from the FAQ today is not served from it (the message continues on the model path). A FAQ or statistic error is logged and the chat goes on with the model. 3c) TOKEN SAVINGS, per-day limits: when the FAQ did not answer, and when AIChat:MessagesPerUserPerDay or ModelCallsPerAccountPerDay is above 0, the model calls of today (UTC) of the user and of the account are counted in one indexed read (usp_Chat_Manage 6; a FAQ answer is not counted); at or over a limit the chat answers 200 with IsBlocked and the daily-limit text in the user's language (English or Spanish), logs a warning, calls no model and writes no usage row. 4) The rules pack (usp_Guardrail_Manage 7) must hold every locked
+        /// baseline rule or the service refuses (503, it fails closed); the page pack of the route (usp_Knowledge_Manage 9) is added when the page is Published. 5) The provider is called with the system blocks in this order: the fixed instructions (with the concise-answer line when AIChat:ConciseAnswers is on), the rules pack, the page pack and, last, the account's name, language and tone; the stable blocks are marked for caching only when their estimated size reaches AIChat:CacheMinPrefixTokens (AIPromptSizeEstimator; a skipped prefix is logged once per portal and page). The earlier messages are compacted first (AIChatHistoryCompactor: no refusal text, older messages clipped, a character budget). 6) The answer is screened by the engine (NO_PERMANENT_DELETE, TENANT_ISOLATION, NO_SECRETS, RESTRICTED_NEVER_LEAVES, OWN_RIGHT_REQUIRED, CONFIRM_BEFORE_CHANGE, RULES_NOT_CHANGEABLE,
+        /// CATALOG_ONLY); a broken rule replaces the whole answer with a standard text. 7) The usage row (usp_Usage_Manage 1: weighted tokens and the billable flag by key source) is written, with the rule code of a
+        /// replaced answer, and the two messages are stored (the replacement, never the unsafe text). The usage row is written in a finally block, so it is also recorded when the screen, the foreign-name read or the storing throws after the provider answered (error code SCREENING_FAILED; the user then gets the safe 500 text). After a model answer the question statistic is recorded only for the FIRST message of a conversation (no earlier turn in the history; a count, and a screened sample when it may be kept; skipped entirely when the question or the reply holds a person or organization name; never a reason for the chat to fail). A provider failure writes an error usage row and answers 503; a key the provider refuses with HTTP 401 is marked Invalid (a 403 leaves its status unchanged).
+        /// Repository Interaction: usp_Access_Resolve, usp_Faq_Lookup 1 to 3, usp_Faq_Manage 7, usp_QuestionStat_Manage 1, usp_Chat_Manage 4, 6 and 7, usp_Guardrail_Manage 7, usp_Knowledge_Manage 9, usp_Chat_Manage 1, 2 and 4, usp_Usage_Manage 1, usp_ApiCredential_Manage 2, and two text queries.
+        /// Response Details: Success with an AIChatReplyResult (IsFromFaq true for an answer from the FAQ, IsBlocked true for a token limit or a per-day limit; ModelId, ModelName and ModelSizeTier name the model that answered, empty for a FAQ answer, a block or a refusal); UnAuthorized; Forbidden; UnprocessableEntity (a model the account may not use); NotFound (a conversation that is not the user's); 503 when the provider cannot answer; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The conversation (or none), the message and the page route.</param>
+        /// <returns>ResultArgs containing an AIChatReplyResult.</returns>
+        public async Task<ResultArgs> SendAIChatMessageAsync(AIChatMessageDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                // The portal comes only from the token (a token that is not a Diocese or Parish portal token, or mixes the two, is refused here with no database call)
+                string? portal = AIChatPortal.Resolve(userContext);
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, input.ModelId);
+                if (portal is null || accessRequest is null)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatMessages.NotAvailableEn;
+                    return result;
+                }
+
+                var setting = options.Value;
+                var access = await repository.ResolveChatAccessAsync(accessRequest);
+                string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                var decision = access is null ? AIChatAccessDecision.Refuse : AIChatRuleEngine.EvaluateAccess(access.ReasonCode);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || decision == AIChatAccessDecision.Refuse)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                if (decision == AIChatAccessDecision.BlockLimit)
+                {
+                    string support = language == AIChatMessages.Spanish ? access.SupportContactTextEs ?? string.Empty : access.SupportContactTextEn ?? string.Empty;
+                    string blockText = AIChatTexts.GetForReason(access.ReasonCode, language);
+                    result.ResultData = new AIChatReplyResult { ConversationId = input.ConversationId ?? 0, Reply = string.IsNullOrWhiteSpace(support) ? blockText : $"{blockText} {support.Trim()}", IsBlocked = true, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // The model the user picked must be one the account may use (unknown, inactive, another provider and outside the staff's choice are all "not allowed"): nothing is sent, nothing is recorded.
+                if (input.ModelId is not null && !access.RequestedModelAllowed)
+                {
+                    AppLogger.LogWarning(logger, null, AIChatLogMessages.ModelNotAllowed, userContext.UserId, access.AccountId.Value);
+                    result.StatusCode = ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = AIChatMessages.ModelNotAvailable;
+                    return result;
+                }
+                string message = input.Message.Trim();
+                var screened = AIChatRuleEngine.ScreenUserMessage(message);
+                if (!screened.IsAllowed)
+                {
+                    AppLogger.LogWarning(logger, null, AIChatLogMessages.MessageStopped, screened.RuleCode, userContext.UserId);
+                    result.ResultData = new AIChatReplyResult { ConversationId = input.ConversationId ?? 0, Reply = AIChatTexts.Get(screened.Refusal, language), IsRefused = true, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                long conversationId = input.ConversationId ?? 0;
+                if (conversationId > 0)
+                {
+                    var owned = await repository.GetConversationAsync(new AIChatConversationKeyDTO { Id = conversationId }, userContext.UserId, access.AccountId.Value);
+                    if (owned is null || owned.AccountId != access.AccountId.Value)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = AIChatMessages.ConversationNotFound;
+                        return result;
+                    }
+                }
+
+                // Token savings: a question that matches an Active FAQ entry is answered from the database before any pack is read and before any model call. The FAQ and the statistics never fail the chat.
+                var clock = Stopwatch.StartNew();
+                // The validator already refuses a longer route; the cut is a safety net so the FAQ read never receives more than its column holds
+                string? faqRoute = ConversionHelper.LimitText(input.RoutePath, AIChatLimits.RoutePathMaxLength);
+                var faq = await faqChat.FindAnswerAsync(new AIFaqChatRequest { PortalCode = portal, RoutePath = faqRoute, Language = language, Message = message });
+                if (faq is not null)
+                {
+                    // A message is "first" when its conversation has no earlier turn: a new conversation, or a started one with no message yet. Only a first message is counted in the question statistics.
+                    bool faqFirstTurn = conversationId == 0 || (setting.QuestionStatEnabled && (await repository.GetMessagesAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Count = 1 })).Count == 0);
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = faq.AnswerText });
+                    await faqChat.RecordFaqAnswerAsync(new AIFaqAnsweredRequest
+                    {
+                        PortalCode = portal,
+                        RoutePath = faqRoute,
+                        Language = language,
+                        Message = message,
+                        FaqId = faq.FaqId,
+                        AccountId = access.AccountId.Value,
+                        ConversationId = conversationId,
+                        LatencyMs = (int)clock.ElapsedMilliseconds,
+                        SavedTokens = faq.SavedTokens,
+                        IsFirstTurn = faqFirstTurn
+                    });
+                    result.ResultData = new AIChatReplyResult
+                    {
+                        ConversationId = conversationId,
+                        Reply = faq.AnswerText,
+                        IsFromFaq = true,
+                        WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty,
+                        Language = language
+                    };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // Token savings: the per-day limits count MODEL calls only (a FAQ answer above cost nothing and is not counted); one indexed read, and only when a limit is on.
+                if (setting.MessagesPerUserPerDay > 0 || setting.ModelCallsPerAccountPerDay > 0)
+                {
+                    var today = await repository.GetDailyModelCallCountAsync(access.AccountId.Value, userContext.UserId);
+                    bool userOver = setting.MessagesPerUserPerDay > 0 && today.UserCalls >= setting.MessagesPerUserPerDay;
+                    bool accountOver = setting.ModelCallsPerAccountPerDay > 0 && today.AccountCalls >= setting.ModelCallsPerAccountPerDay;
+                    if (userOver || accountOver)
+                    {
+                        AppLogger.LogWarning(logger, null, AIChatLogMessages.DailyLimitReached, userOver ? AIChatLimits.DailyScopeUser : AIChatLimits.DailyScopeAccount, userContext.UserId, access.AccountId.Value, userOver ? today.UserCalls : today.AccountCalls, userOver ? setting.MessagesPerUserPerDay : setting.ModelCallsPerAccountPerDay);
+                        result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = AIChatTexts.Get(userOver ? AIChatText.DailyLimitUser : AIChatText.DailyLimitAccount, language), IsBlocked = true, Language = language };
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.Success;
+                        return result;
+                    }
+                }
+
+                var rules = await repository.GetRulesPackAsync(portal);
+                if (rules is null || !AIChatRuleEngine.HasLockedBaseline(rules.PackText) || access.CredentialId is null || access.ModelId is null || access.ProviderId is null || access.KeySource is null || string.IsNullOrWhiteSpace(access.ModelCode))
+                {
+                    AppLogger.LogError(logger, null, AIChatLogMessages.BaselineMissing, userContext.UserId);
+                    result.StatusCode = AIAssistantErrorCodes.ServiceUnavailable;
+                    result.StatusMessage = AIChatTexts.Get(AIChatText.NotAvailable, language);
+                    return result;
+                }
+
+                var page = string.IsNullOrEmpty(input.RoutePath) ? null : await repository.GetPagePackAsync(new AIChatKnowledgeDTO { PortalCode = portal, RoutePath = input.RoutePath });
+                var history = conversationId > 0 ? await repository.GetMessagesAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Count = setting.HistoryMessages }) : [];
+
+                string rawLanguage = string.IsNullOrWhiteSpace(access.UserLanguage) || access.UserLanguage.Equals(AIChatMessages.Auto, StringComparison.OrdinalIgnoreCase) ? access.DefaultLanguage ?? string.Empty : access.UserLanguage;
+                string languageLine = rawLanguage.Equals(AIChatMessages.Spanish, StringComparison.OrdinalIgnoreCase) ? AIChatPrompt.ReplyInSpanish
+                    : rawLanguage.Equals(AIChatMessages.English, StringComparison.OrdinalIgnoreCase) ? AIChatPrompt.ReplyInEnglish : AIChatPrompt.ReplyInUserLanguage;
+                // Token savings, prompt order: the parts every user shares come first (the fixed instructions, the rules pack of the portal, the page pack of the route) and the small per-account block
+                // (name, language, tone) comes last, so the provider can cache and share the long prefix; the prefix is marked for caching only when it is large enough to be cached.
+                // Data answers: the tools this portal and role may use (a read of the role's rights; none when the setting is off, the role holds no right or the read fails). With no tool the prompt is exactly the ordinary one.
+                var offeredTools = setting.DataAnswersEnabled ? await dataTools.GetOfferedToolsAsync(portal) : [];
+                bool dataMode = offeredTools.Count > 0;
+                // Actions (off by default): the changes this portal and role may PREPARE for the user's approval (a read of the role's write rights). With none the prompt is exactly the one of today.
+                var actionOffer = setting.ActionsEnabled ? await actions.GetOfferedActionsAsync(portal) : new AIActionOffer();
+                bool actionMode = actionOffer.Offered.Count > 0;
+                string instructions = AIChatPrompt.BuildInstructions(setting.ConciseAnswers, setting.ConciseWordLimit, portal);
+                string firstBlock = actionMode ? AIChatPrompt.AddActionRule(dataMode ? AIChatPrompt.AddDataRule(instructions) : instructions) : dataMode ? AIChatPrompt.AddDataRule(instructions) : instructions;
+                var blocks = new List<AIPromptBlock>
+                {
+                    new() { Text = firstBlock },
+                    new() { Text = $"{AIChatPrompt.RulesLead}{rules.LegendText}\n{rules.PackText}" },
+                    new() { Text = page is null ? AIChatPrompt.NoPageBlock : $"{AIChatPrompt.PageLead}{page.PackText}" }
+                };
+                int toolsBlockIndex = blocks.Count;
+                if (dataMode)
+                {
+                    blocks.Add(new AIPromptBlock { Text = AIDataToolRouter.BuildToolsBlock(offeredTools, setting.DataToolMaxRows, setting.DataToolMaxCallsPerMessage) });
+                }
+
+                int actionsBlockIndex = blocks.Count;
+                if (actionMode)
+                {
+                    blocks.Add(new AIPromptBlock { Text = AIActionPrompt.ActionsLead });
+                }
+
+                blocks.Add(new AIPromptBlock { Text = AIChatPrompt.BuildIdentity(access.AssistantName, languageLine, access.Tone) });
+                var cachePlan = AIPromptSizeEstimator.PlanCache(blocks, AIChatPrompt.StableBlockCount, setting.CacheMinPrefixTokens);
+                if (cachePlan.IsSkipped && AIPromptCacheNotice.Process.TryMarkFirst(portal, page?.PageCode ?? AIPromptCacheNotice.NoPage))
+                {
+                    AppLogger.LogInformation(logger, null, AIChatLogMessages.CacheSkipped, portal, page?.PageCode ?? AIPromptCacheNotice.NoPage, cachePlan.EstimatedPrefixTokens, setting.CacheMinPrefixTokens);
+                }
+
+                // Token savings: the earlier messages are compacted (refusals out, older messages clipped, a character budget) with no extra model call.
+                var turns = AIChatHistoryCompactor.Compact([.. history.Select(item => new AIChatTurn { Role = item.Role, Text = item.Content })], setting.HistoryOlderMessageChars, setting.HistoryMaxChars);
+                turns.Add(new AIChatTurn { Role = AIChatLimits.UserRole, Text = message });
+
+                // The provider call. With data tools on offer the data answer loop makes it (the router call, a tool run and the answer call, each a model call through the same service); otherwise it is the one ordinary call.
+                var calls = new List<AIAdapterResponse>();
+                var toolRuns = new List<AIDataToolRunRecord>();
+                bool usedTools = false;
+                AIActionRequest? proposal = null;
+                AIChoiceSetResult? choices = null;
+                AIAdapterResponse call;
+                if (dataMode || actionMode)
+                {
+                    var dataAnswer = await dataAnswers.RunAsync(new AIDataAnswerRequest
+                    {
+                        Portal = portal,
+                        Language = language,
+                        CredentialId = access.CredentialId.Value,
+                        ModelCode = access.ModelCode,
+                        MaxOutputTokens = setting.MaxOutputTokens,
+                        SystemBlocks = blocks,
+                        ToolsBlockIndex = toolsBlockIndex,
+                        Turns = turns,
+                        Tools = offeredTools,
+                        Actions = actionOffer.Offered,
+                        NotAllowedActions = actionOffer.NotAllowed,
+                        ActionsBlockIndex = actionsBlockIndex
+                    });
+                    calls = dataAnswer.Calls;
+                    call = dataAnswer.Final;
+                    toolRuns = dataAnswer.Runs;
+                    usedTools = dataAnswer.UsedTools;
+                    proposal = dataAnswer.Action;
+                    choices = dataAnswer.Choices;
+                }
+                else
+                {
+                    call = await modelCall.CallAsync(new AIModelCallRequest
+                    {
+                        CredentialId = access.CredentialId.Value,
+                        ModelCode = access.ModelCode,
+                        MaxOutputTokens = setting.MaxOutputTokens,
+                        SystemBlocks = blocks,
+                        Turns = turns
+                    });
+                    calls.Add(call);
+                }
+
+                bool answered = call.Succeeded && !string.IsNullOrWhiteSpace(call.Text);
+                string replyText = string.Empty;
+                bool refused = false;
+                bool replyScreened = false;
+                bool replyHasForeignNames = false;
+                AIActionCardResult? card = null;
+                string? errorCode = answered ? AIChatLimits.ScreeningFailedCode : (call.Succeeded ? nameof(AIAdapterError.Other) : call.Error.ToString());
+                try
+                {
+                    if (answered)
+                    {
+                        var routes = await repository.GetPublishedRoutesAsync(portal);
+                        // A proposal is screened on its VALUES (secrets, identification numbers, other organizations); the model's own words never reach the user for it (the answer is the standard "prepared" text)
+                        string screenedText = proposal is not null ? AIActionPayload.BuildScreenText(proposal) : choices is not null ? AIActionChoices.BuildScreenText(choices) : call.Text;
+                        var foreignNames = await repository.GetForeignTenantNamesAsync(new AIChatForeignNamesDTO { DioceseId = userContext.DioceseId, ParishId = userContext.ParishId, ReplyText = screenedText });
+                        var ruleContext = new AIChatRuleContext { OwnDioceseId = userContext.DioceseId, OwnParishId = userContext.ParishId, PublishedRoutes = routes, ForeignTenantNames = foreignNames, AllowedUrlHosts = setting.AllowedReplyHosts, HasToolData = usedTools };
+                        var verdict = proposal is not null ? AIChatRuleEngine.ScreenActionValues(screenedText, ruleContext) : choices is not null ? AIChatRuleEngine.ScreenChoice(choices.Question, string.Join('\n', choices.Options.SelectMany(option => new[] { option.Label, option.Description })), ruleContext) : AIChatRuleEngine.ScreenReply(call.Text, ruleContext);
+                        replyHasForeignNames = foreignNames.Count > 0;
+                        replyScreened = true;
+                        refused = !verdict.IsAllowed;
+                        replyText = refused ? AIChatTexts.Get(verdict.Refusal, language) : proposal is null ? call.Text.Trim() : AIActionTexts.Get(AIActionText.Prepared, language);
+                        errorCode = refused ? verdict.Violations[0] : null;
+                        if (refused)
+                        {
+                            proposal = null;
+                            choices = null;
+                            AppLogger.LogWarning(logger, null, AIChatLogMessages.ReplyReplaced, verdict.Violations[0], userContext.UserId);
+                        }
+
+                        if (conversationId == 0)
+                        {
+                            var started = await repository.StartConversationAsync(new AIChatStartDTO
+                            {
+                                AccountId = access.AccountId.Value,
+                                UserId = userContext.UserId,
+                                Language = language,
+                                Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength)
+                            });
+                            conversationId = started.Id ?? 0;
+                        }
+
+                        await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                        var storedReply = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = replyText, ChoicesJson = choices is null ? null : AIActionChoices.Serialize(choices) });
+                        if (proposal is not null)
+                        {
+                            // The approval card is stored AFTER the standard answer it follows; nothing is written to a portal here. A card that cannot be stored is told to the user in a second message.
+                            card = await actions.CreateProposalAsync(new AIActionProposalRequest { AccountId = access.AccountId.Value, ConversationId = conversationId, MessageId = storedReply.Id, Portal = portal, Request = proposal });
+                            if (card is null)
+                            {
+                                replyText = AIActionTexts.Get(AIActionText.ProposalFailed, language);
+                                await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = replyText });
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    // The provider call already cost tokens: the usage is recorded even when the screen, the foreign-name read or the storing threw (the outer catch then answers a safe failure).
+                    // Every model call of the message is one usage row (a data answer makes one call per tool run and one for the answer); only the last row carries the outcome of the answer.
+                    for (int index = 0; index < calls.Count; index++)
+                    {
+                        var item = calls[index];
+                        bool isLast = index == calls.Count - 1;
+                        try
+                        {
+                            await callRepository.RecordUsageAsync(new AIChatUsageDTO
+                            {
+                                ConversationId = conversationId > 0 ? conversationId : null,
+                                AccountId = access.AccountId.Value,
+                                UserId = userContext.UserId,
+                                DioceseId = userContext.DioceseId,
+                                ParishId = userContext.ParishId > 0 ? userContext.ParishId : null,
+                                CredentialId = access.CredentialId.Value,
+                                KeySource = access.KeySource.Value,
+                                ProviderId = access.ProviderId.Value,
+                                ModelId = access.ModelId.Value,
+                                InputTokens = item.InputTokens,
+                                OutputTokens = item.OutputTokens,
+                                CacheReadTokens = item.CacheReadTokens,
+                                CacheWriteTokens = item.CacheWriteTokens,
+                                LatencyMs = item.LatencyMs,
+                                Outcome = !isLast || (answered && replyScreened) ? AIChatLimits.OutcomeOk : AIChatLimits.OutcomeError,
+                                ErrorCode = isLast ? errorCode : null
+                            });
+                        }
+                        catch (Exception usageException)
+                        {
+                            AppLogger.LogError(logger, usageException, AIChatLogMessages.UsageNotRecorded, access.AccountId.Value, userContext.UserId);
+                        }
+                    }
+
+                    // The audit of the tool runs: ids, code, outcome, rows and duration, never the data (the service logs a failure and never throws)
+                    if (toolRuns.Count > 0)
+                    {
+                        await dataTools.RecordRunsAsync(new AIDataToolAuditRequest { AccountId = access.AccountId.Value, Portal = portal, ConversationId = conversationId > 0 ? conversationId : null, Runs = toolRuns });
+                    }
+                }
+
+                if (!answered)
+                {
+                    AppLogger.LogWarning(logger, null, AIChatLogMessages.ProviderCallFailed, access.ProviderKind, call.Error, userContext.UserId);
+                    if (call.Error == AIAdapterError.AuthFailed)
+                    {
+                        await callRepository.SetKeyTestStatusAsync(new AIKeyTestStatusDTO { Id = access.CredentialId.Value, Status = AIKeyStatus.Invalid });
+                        AppLogger.LogWarning(logger, null, AIChatLogMessages.KeyMarkedInvalid, access.CredentialId.Value);
+                    }
+
+                    result.StatusCode = AIAssistantErrorCodes.ServiceUnavailable;
+                    result.StatusMessage = AIChatTexts.Get(call.Error is AIAdapterError.AuthFailed or AIAdapterError.KeyUnavailable or AIAdapterError.NoAdapter or AIAdapterError.UrlRefused ? AIChatText.KeyUnavailable : AIChatText.ProviderError, language);
+                    return result;
+                }
+
+                // An answer that holds portal data (a tool ran) is neither counted nor sampled in the question statistics: the sample answer is kept in a table and would store the data
+                if (!usedTools && card is null && choices is null)
+                {
+                    await faqChat.RecordModelAnswerAsync(new AIModelAnsweredRequest { PortalCode = portal, RoutePath = faqRoute, Language = language, Message = message, Reply = replyText, IsRefused = refused, IsFirstTurn = history.Count == 0, ReplyHasForeignNames = replyHasForeignNames });
+                }
+
+                result.ResultData = new AIChatReplyResult
+                {
+                    ConversationId = conversationId,
+                    Reply = replyText,
+                    IsRefused = refused,
+                    WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty,
+                    Language = language,
+                    ModelId = access.ModelId,
+                    ModelName = access.ModelDisplayName,
+                    ModelSizeTier = access.ModelSizeTier,
+                    PendingAction = card,
+                    Choices = choices
+                };
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.Success;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.SendFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion POST Methods
+    }
+}

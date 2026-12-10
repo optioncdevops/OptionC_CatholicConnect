@@ -5,6 +5,14 @@ import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { RequireRead } from './RequireRead'
+import { AI_CUSTOMER_PATHS, aiCustomerRoutes } from '@modules/ai-customers'
+import { AI_FAQ_PATHS, aiFaqRoutes } from '@modules/ai-faq'
+import { AI_KEY_PATHS, aiKeyRoutes } from '@modules/ai-keys'
+import { AI_KNOWLEDGE_PATHS, aiKnowledgeRoutes } from '@modules/ai-knowledge'
+import { AI_PROVIDER_PATHS, aiProviderRoutes } from '@modules/ai-providers'
+import { AI_RULE_PATHS, aiRuleRoutes } from '@modules/ai-rules'
+import { AI_SETTING_PATHS, aiSettingRoutes } from '@modules/ai-settings'
+import { AI_USAGE_PATHS, aiUsageRoutes } from '@modules/ai-usage'
 import { cfrSyncRoutes } from '@modules/settings/cfr-sync'
 import { CONGREGATION_REQUEST_PATHS, congregationRequestRoutes } from '@modules/administration/congregation-requests'
 import { CONGREGATION_PATHS, congregationRoutes } from '@modules/administration/congregations'
@@ -38,6 +46,14 @@ export const router = createBrowserRouter([
         children: [
           ...dashboardRoutes,
           ...cfrSyncRoutes.map((route) => guarded(`/${route.path ?? ''}`, [route])),
+          guarded(AI_CUSTOMER_PATHS.list, aiCustomerRoutes),
+          guarded(AI_USAGE_PATHS.list, aiUsageRoutes),
+          guarded(AI_KEY_PATHS.list, aiKeyRoutes),
+          guarded(AI_PROVIDER_PATHS.list, aiProviderRoutes),
+          guarded(AI_KNOWLEDGE_PATHS.list, aiKnowledgeRoutes),
+          guarded(AI_RULE_PATHS.list, aiRuleRoutes),
+          guarded(AI_FAQ_PATHS.list, aiFaqRoutes),
+          guarded(AI_SETTING_PATHS.list, aiSettingRoutes),
           guarded(CONGREGATION_PATHS.list, congregationRoutes),
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),

@@ -13,6 +13,7 @@ Run the pre-release checklist for the current branch. This project has no pipeli
 6. **Dependencies:** `dotnet list package --vulnerable --include-transitive` (backend) and `npm audit --omit=dev` (each app).
 7. **Database scripts:** list the scripts added since the last release tag or the last release commit, check the numbers are unique and ascending, and that none edits an applied script (`git diff --name-status <base>.. -- Source/Database` must show only added files). Remind the owner that scripts are applied by hand, after a backup.
 8. **Environment files:** the Live and Pilot `appsettings` hold placeholders, not real secrets (`git diff <base>.. -- "**/appsettings.Live.json" "**/appsettings.Pilot.json"`).
-9. **Notes:** `git status` shows the architecture notes and `Doc/` changed together with the code that needed it.
+9. **AI knowledge catalog:** `powershell -NoProfile -File scripts/ai-knowledge/Test-AIKnowledgeDrift.ps1` must exit 0 (the Diocese and Parish code still matches the published catalog's snapshots). Fail on any difference, and on a portal that is not Up To Date on the AI Knowledge page.
+10. **Notes:** `git status` shows the architecture notes and `Doc/` changed together with the code that needed it.
 
 End with a go / no-go line and the list of failed or not-run items. Do not commit, tag or deploy.

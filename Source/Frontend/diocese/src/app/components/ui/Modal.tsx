@@ -13,6 +13,12 @@ export interface ModalProps {
   onClose: () => void
   title: string
   description?: string
+  /** An icon on a soft tile before the title (what the dialog is about). */
+  icon?: ReactNode
+  /** A small element after the title (a `Badge`). */
+  badge?: ReactNode
+  /** Controls before the Close button, at the end of the header (a width toggle); the Close button stays last. */
+  headerActions?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   /** Buttons at the bottom right. */
   footer?: ReactNode
@@ -30,7 +36,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * a press on the backdrop or the Escape key does not close it but gives the panel a short highlight (a ring that flashes and a small swell), so the
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
  */
-export function Modal({ id, open, onClose, title, description, size = 'md', footer, placement = 'center', children }: ModalProps) {
+export function Modal({ id, open, onClose, title, description, badge, headerActions, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -74,11 +80,17 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
         )}
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>
-            {description && <p id={descriptionId} className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+          <div className="flex min-w-0 items-start gap-3">
+            {icon ? <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-base text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
+            <div className="min-w-0">
+              {badge ? <div className="flex flex-wrap items-center gap-2"><h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>{badge}</div> : <h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>}
+              {description && <p id={descriptionId} className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+            </div>
           </div>
-          <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
+          <div className="flex shrink-0 items-center gap-1">
+            {headerActions}
+            <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
+          </div>
         </header>
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
         {footer && <footer ref={footerRef} className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}

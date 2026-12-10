@@ -1,0 +1,5 @@
+export { aiFaqRoutes } from './routes'
+export * from './types/AIFaq.types'
+export * from './services/aiFaqService'
+export * from './utils/aiFaqUtils'
+export * from './validators/AIFaq.validator'

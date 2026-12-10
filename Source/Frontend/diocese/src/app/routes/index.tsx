@@ -3,6 +3,7 @@ import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
+import { AIAssistantButton } from '@modules/ai-assistant'
 import { loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/communication/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
@@ -54,7 +55,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <AppLayout />,
+        element: <AppLayout headerActions={<AIAssistantButton />} />,
         children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...institutionRoutes, ...seminaryRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],

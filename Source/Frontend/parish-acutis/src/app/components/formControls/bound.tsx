@@ -3,6 +3,7 @@ import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { Search } from '@app/components/icons/fontAwesome'
+import { ComposeBox, type ComposeBoxProps } from '@app/components/ui/ComposeBox'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
 import { CheckboxGroup } from './CheckboxGroup'
@@ -157,6 +158,16 @@ export function FormTextarea<T extends FieldValues>({ control, name, id, label, 
   )
 }
 
+/** The compose box (a rounded message box with a bar for controls and a round submit button): the form keeps the text. `id` is the id of the text box. */
+export function FormComposeBox<T extends FieldValues>({ control, name, disabled, ...box }: Bind<T> & Omit<ComposeBoxProps, 'value' | 'onValueChange' | 'onBlur' | 'error'>) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <ComposeBox {...box} disabled={disabled || readOnly} value={(field.value as string | undefined) ?? ''} onValueChange={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
 /** The rich-text field: the form keeps the HTML ('' when the editor holds no text). */
 export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled }: Bind<T> & {
   id?: string
@@ -240,7 +251,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   )
 }
 
-export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, scrollable }: Bind<T> & {
+export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, loading, onSearch, scrollable, createdName, createLabel, createValidate, createMaxLength, createMatches }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -254,15 +265,32 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   onSearch?: (text: string) => void
   /** Cap the height of the selected chips, so a long selection scrolls inside the field. */
   scrollable?: boolean
+  /** Creatable mode: the form field (a `string[]`) that keeps the texts the person typed and added, shown as chips after the chosen options; the field of `name` keeps the ids of the chosen options. Giving it turns the add button on (see `MultiSelect`). */
+  createdName?: FieldPath<T>
+  /** The noun in the add button: `Add "x" as new {createLabel}`. */
+  createLabel?: string
+  /** Refuses a text to add with an inline message (returns it), or accepts it (returns nothing). */
+  createValidate?: (text: string) => string | undefined
+  /** The longest text the person may type to add. */
+  createMaxLength?: number
+  /** Tells that a typed text is the same as an option besides the label comparison (for example the code inside a label). */
+  createMatches?: (text: string, optionLabel: string) => boolean
 }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
-    <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch} scrollable={scrollable}
-        value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
-    )} />
+    <Controller control={control} name={name} render={({ field, fieldState }) => {
+      const select = (created?: { items: string[]; onChange: (items: string[]) => void; error?: string }) => (
+        <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} loading={loading} onSearchChange={onSearch} scrollable={scrollable}
+          creatable={created !== undefined} createLabel={createLabel} createValidate={createValidate} createMaxLength={createMaxLength} createMatches={createMatches} createdItems={created?.items} onCreatedItemsChange={created?.onChange}
+          value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message ?? created?.error} />
+      )
+      if (createdName === undefined) return select()
+      return (
+        <Controller control={control} name={createdName} render={({ field: createdField, fieldState: createdState }) => select({ items: (createdField.value as string[] | undefined) ?? [], onChange: (items) => { createdField.onChange(items) }, error: createdState.error?.message })} />
+      )
+    }} />
     </>
   )
 }

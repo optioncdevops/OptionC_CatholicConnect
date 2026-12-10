@@ -6,7 +6,7 @@ All SQL of the system is kept here, in **the folders below**, and **not** inside
 |---|---|---|
 | `1.GoLiveScript/` | One-time go-live scripts, run by hand on the target database after a backup, never as part of a deployment | `CatholicConnect` |
 | `2.Script/` | Every table, schema, index, constraint, view, function, stored procedure and seed row, as numbered, re-runnable T-SQL scripts applied in number order (except the Religious Congregations scripts: their own order, applied by `ReligiousCongregation-RunScripts.ps1`, see `2.Script/README.md`) | `CatholicConnect` |
-| `AIAssistant/` | The scripts of the AI Integration module (schema `AIAssistant`, Acutis menu rows 18 to 22), **own number sequence from `001`**, own index in `AIAssistant/README.md` (owner decision 2026-12-08); applied **after** `2.Script/`, same database. Not yet applied to the shared development database | `CatholicConnect` (`optionccom_parish`) |
+| `AIAssistant/` | The scripts of the AI Integration module (schema `AIAssistant`, Acutis menu rows 19 to 26; scripts 001 to 058, 070 to 072 and 074), **own number sequence from `001`**, own index in `AIAssistant/README.md` (owner decision 2026-12-08); applied **after** `2.Script/`, same database. **Applied to the shared development database: 001 to 052 on 2026-12-08, 053 to 058 and 070 to 072 on 2026-12-09** (`scripts/Apply-AIAssistantScripts.ps1`; the next free number is 073); not to Pilot, Staging or Live | `CatholicConnect` (`optionccom_parish`) |
 
 Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `CatholicConnect` has scripts: the audit tables (`{Name}_audit_log`, `_error_logs`, `_warning_logs`, `_debug_logs`) are created by Serilog at start-up.
 

@@ -47,7 +47,8 @@ namespace CatholicConnect.Diocese.API.Security
                     new Claim(SessionField.FirstName, account.FirstName),
                     new Claim(SessionField.LastName, account.LastName),
                     new Claim(SessionField.RoleId, ConversionHelper.ToText(account.RoleId)),
-                    new Claim(SessionField.DioceseId, ConversionHelper.ToText(account.DioceseId))
+                    new Claim(SessionField.DioceseId, ConversionHelper.ToText(account.DioceseId)),
+                    new Claim(SessionField.Portal, PortalName.Diocese)
                 ])
             };
             string token = new JsonWebTokenHandler().CreateToken(descriptor);
