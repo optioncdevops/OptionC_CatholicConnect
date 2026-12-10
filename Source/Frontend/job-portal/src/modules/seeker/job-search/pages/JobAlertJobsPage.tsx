@@ -3,7 +3,7 @@ import { ArrowLeft, Pencil, Search } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { PageHeader, Row, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { JobCardTable, type JobCardDateColumn } from '../components/JobCardTable'
 import { useJobAlert, useJobAlertJobs } from '../hooks/useJobAlerts'
@@ -59,24 +59,24 @@ export default function JobAlertJobsPage() {
         }
       />
       {alert.error ? <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(alert.error)}</Alert> : null}
-      <Stack gap={1}>
-        <Text id="txtAlertJobsName" weight="semibold" breakWords>{data?.alert.name ?? alert.data?.name ?? ''}</Text>
-        <Text id="txtAlertJobsHint" tone="muted">{JOB_ALERT_HINTS.alertJobs}</Text>
-      </Stack>
-      <JobCardTable
-        id="tblAlertJobs"
-        pageTitle={PAGE_TITLE}
-        rows={data?.page.items ?? []}
-        total={data?.page.totalCount ?? 0}
-        state={state}
-        onStateChange={setState}
-        loading={isLoading || isFetching}
-        error={error ? errorMessage(error) : null}
-        onRetry={() => { void refetch() }}
-        dateColumn={FOUND_COLUMN}
-        emptyTitle="No Jobs Found Yet"
-        emptyDescription="New jobs that match this alert show here after its next run."
-      />
+      <PagePanel>
+        <Alert tone="info" title={data?.alert.name ?? alert.data?.name ?? undefined}>{JOB_ALERT_HINTS.alertJobs}</Alert>
+        <JobCardTable
+          level="secondary"
+          id="tblAlertJobs"
+          pageTitle={PAGE_TITLE}
+          rows={data?.page.items ?? []}
+          total={data?.page.totalCount ?? 0}
+          state={state}
+          onStateChange={setState}
+          loading={isLoading || isFetching}
+          error={error ? errorMessage(error) : null}
+          onRetry={() => { void refetch() }}
+          dateColumn={FOUND_COLUMN}
+          emptyTitle="No Jobs Found Yet"
+          emptyDescription="New jobs that match this alert show here after its next run."
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion
