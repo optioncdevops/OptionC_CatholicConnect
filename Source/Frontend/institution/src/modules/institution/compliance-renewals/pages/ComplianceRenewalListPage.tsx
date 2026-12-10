@@ -5,8 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon, Skeleton } from '@app/components/ui'
+import { CardCell, CardGrid, KpiCard } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useComplianceRenewalList, useComplianceSummary } from '../hooks/useComplianceRenewals'
@@ -82,12 +83,20 @@ export default function ComplianceRenewalListPage() {
         </Grid>
       </Show>
       <Show when={counts}>
-        <Grid cols="kpi">
-          <StatCard label="Overdue" value={intToText(counts?.overdue ?? 0)} icon={<Icon as={TriangleAlert} />} tone="danger" muted={!counts?.overdue} />
-          <StatCard label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} icon={<Icon as={CalendarClock} />} tone="warning" muted={!counts?.dueIn30} />
-          <StatCard label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} icon={<Icon as={CalendarClock} />} tone="info" muted={!counts?.dueIn90} />
-          <StatCard label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} icon={<Icon as={ShieldCheck} />} tone="danger" hint={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} muted={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} />
-        </Grid>
+        <CardGrid>
+          <CardCell span="3" stretch>
+            <KpiCard id="crdComplianceOverdue" label="Overdue" value={intToText(counts?.overdue ?? 0)} zero={!counts?.overdue} icon={<Icon as={TriangleAlert} size="lg" />} tone="danger" />
+          </CardCell>
+          <CardCell span="3" stretch>
+            <KpiCard id="crdComplianceDue30" label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} zero={!counts?.dueIn30} icon={<Icon as={CalendarClock} size="lg" />} tone="warning" />
+          </CardCell>
+          <CardCell span="3" stretch>
+            <KpiCard id="crdComplianceDue90" label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} zero={!counts?.dueIn90} icon={<Icon as={CalendarClock} size="lg" />} tone="info" />
+          </CardCell>
+          <CardCell span="3" stretch>
+            <KpiCard id="crdComplianceSafeEnvironment" label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} zero={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} icon={<Icon as={ShieldCheck} size="lg" />} tone="danger" description={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} />
+          </CardCell>
+        </CardGrid>
       </Show>
       <FilterBar>
         <Select id="filterComplianceWindow" label="Window" placeholder="Overdue And Next 90 Days" clearable searchable={false} options={COMPLIANCE_WINDOW_OPTIONS} value={windowFilter} onChange={handleWindowChange} />

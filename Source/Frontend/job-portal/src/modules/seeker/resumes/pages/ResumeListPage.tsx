@@ -4,8 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn, type RowActionItem } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Stack, Text } from '@app/components/layout'
-import { Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { PageHeader, PagePanel, Row, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
@@ -96,28 +96,31 @@ export default function ResumeListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnUploadResume" startIcon={<Icon as={Upload} />} disabled={full || isLoading} onClick={() => { setUploading(true) }}>Upload Résumé</Button>}
       />
-      <Text id="txtResumeLibraryHint" tone="muted">{full ? RESUME_HINTS.full : RESUME_HINTS.library}</Text>
-      <DataTable
-        id="tblResumes"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        error={error ? errorMessage(error) : null}
-        onRetry={() => { void refetch() }}
-        searchable={false}
-        hidePrint
-        columnMenu={false}
-        emptyTitle="No Résumés Yet"
-        emptyDescription="Upload a PDF, DOC or DOCX file to apply with it."
-      />
+      <PagePanel>
+        <Alert tone="info">{full ? RESUME_HINTS.full : RESUME_HINTS.library}</Alert>
+        <DataTable
+          level="secondary"
+          id="tblResumes"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          error={error ? errorMessage(error) : null}
+          onRetry={() => { void refetch() }}
+          searchable={false}
+          hidePrint
+          columnMenu={false}
+          emptyTitle="No Résumés Yet"
+          emptyDescription="Upload a PDF, DOC or DOCX file to apply with it."
+        />
+      </PagePanel>
       <ResumeUploadModal open={uploading} pageTitle={PAGE_TITLE} onClose={() => { setUploading(false) }} />
       <ResumeRenameModal resume={toRename} pageTitle={PAGE_TITLE} onClose={() => { setToRename(null) }} />
       <ConfirmDialog
         id="dlgDeleteResume"
         open={toDelete !== null}
         title="Delete Résumé"
-        message={toDelete?.isDefault ? 'This résumé will be deleted and your newest remaining résumé becomes the default. This cannot be undone.' : 'This résumé will be deleted. This cannot be undone.'}
+        message={toDelete?.isDefault ? 'Are you sure to delete this résumé? Your newest remaining résumé becomes the default. This cannot be undone.' : 'Are you sure to delete this résumé? This cannot be undone.'}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

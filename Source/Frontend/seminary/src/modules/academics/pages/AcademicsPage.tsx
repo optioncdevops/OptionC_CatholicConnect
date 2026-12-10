@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { FileText, GraduationCap } from '@app/components/icons/fontAwesome'
 import { Alert, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useAcademicsLookups } from '../hooks/useAcademics'
@@ -25,20 +25,26 @@ export default function AcademicsPage() {
 
   //#region Render
   const showTranscripts = lookups?.caller.isAdmin ?? false
+  const showCourses = !isLoading && (tab === 'courses' || !showTranscripts)
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      {/* The Courses tab draws the page header itself, with its semester actions in the title band. */}
+      <Show when={!showCourses}>
+        <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      </Show>
       <Show when={showTranscripts}>
-        <ButtonNavbar
-          id="navAcademics"
-          ariaLabel="Choose Section"
-          value={tab}
-          onChange={setTab}
-          items={[
-            { key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades', icon: <Icon as={GraduationCap} /> },
-            { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts', icon: <Icon as={FileText} /> },
-          ]}
-        />
+        <PagePanel>
+          <ButtonNavbar
+            id="navAcademics"
+            ariaLabel="Choose Section"
+            value={tab}
+            onChange={setTab}
+            items={[
+              { key: 'courses', id: 'tabCoursesAndGrades', label: 'Courses And Grades', icon: <Icon as={GraduationCap} /> },
+              { key: 'transcripts', id: 'tabTranscripts', label: 'Transcripts', icon: <Icon as={FileText} /> },
+            ]}
+          />
+        </PagePanel>
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -46,8 +52,8 @@ export default function AcademicsPage() {
       <Show when={isLoading}>
         <PageSpinner />
       </Show>
-      <Show when={!isLoading && (tab === 'courses' || !showTranscripts)}>
-        <CoursesTab lookups={lookups} />
+      <Show when={showCourses}>
+        <CoursesTab lookups={lookups} pageTitle={PAGE_TITLE} />
       </Show>
       <Show when={showTranscripts && tab === 'transcripts'}>
         <TranscriptsTab />

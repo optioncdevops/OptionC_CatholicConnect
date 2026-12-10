@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteStaffRecognition, useServiceRecord, useStaffRecognitions } from '../../hooks/useStaffTracking'
@@ -72,7 +72,7 @@ export function RecognitionTab({ staffId, pageTitle, canWrite }: RecognitionTabP
         <Alert tone="danger" title={pageTitle}>{errorMessage(record.error)}</Alert>
       </Show>
       <Show when={milestones.length > 0}>
-        <PrimaryCard>
+        <SecondaryCard>
           <Stack gap={3}>
             <Text id="txtMilestoneHint" tone="muted">This person has reached a milestone of service without an award.</Text>
             <Row gap={2} wrap>
@@ -90,7 +90,7 @@ export function RecognitionTab({ staffId, pageTitle, canWrite }: RecognitionTabP
               ))}
             </Row>
           </Stack>
-        </PrimaryCard>
+        </SecondaryCard>
       </Show>
       <Show when={canWrite}>
         <Row gap={2} justify="end">
@@ -101,6 +101,7 @@ export function RecognitionTab({ staffId, pageTitle, canWrite }: RecognitionTabP
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblStaffRecognitions"
         columns={columns}
         data={data?.items ?? []}
@@ -115,7 +116,8 @@ export function RecognitionTab({ staffId, pageTitle, canWrite }: RecognitionTabP
         id="dlgDeleteRecognition"
         open={toDelete !== null}
         title="Delete Recognition"
-        message={`Delete ${toDelete?.title ?? 'This Recognition'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this recognition? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

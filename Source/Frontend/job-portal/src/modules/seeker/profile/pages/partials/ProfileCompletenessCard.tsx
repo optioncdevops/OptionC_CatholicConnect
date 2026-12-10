@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, PrimaryCard, ProgressBar } from '@app/components/ui'
+import { Badge, SecondaryCard, ProgressBar } from '@app/components/ui'
 import type { SeekerProfile } from '../../types/Profile.types'
 import { accountName, completenessTone, missingItemLabels } from '../../utils/profileUtils'
 
@@ -17,7 +17,7 @@ export function ProfileCompletenessCard({ profile }: ProfileCompletenessCardProp
 
   //#region Render
   return (
-    <PrimaryCard id="cardProfileCompleteness" title="Profile Completeness">
+    <SecondaryCard id="cardProfileCompleteness" title="Profile Completeness">
       <Stack gap={4}>
         <Grid cols={3} gap={4}>
           <Fact id="txtProfileName" label="Name" value={accountName(profile)} />
@@ -43,7 +43,7 @@ export function ProfileCompletenessCard({ profile }: ProfileCompletenessCardProp
           </Stack>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

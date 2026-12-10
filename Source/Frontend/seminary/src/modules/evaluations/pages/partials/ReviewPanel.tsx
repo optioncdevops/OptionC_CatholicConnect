@@ -1,6 +1,6 @@
 import { History, ThumbsUp, UserCheck } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import type { EvaluationDetail } from '../../types/Evaluations.types'
@@ -18,7 +18,7 @@ export function ReviewPanel({ detail, onVote }: ReviewPanelProps) {
   const self = evaluation.selfEvaluationStatus
   return (
     <Stack gap={4}>
-      <PrimaryCard id="cardSelfEvaluation" title="Self-Evaluation" actions={<Badge tone={SELF_TONE[self] ?? 'neutral'} dot>{SELF_LABEL[self]}</Badge>}>
+      <SecondaryCard id="cardSelfEvaluation" title="Self-Evaluation" actions={<Badge tone={SELF_TONE[self] ?? 'neutral'} dot>{SELF_LABEL[self]}</Badge>}>
         <Stack gap={2}>
           <Show when={self === 3}>
             <Text size="sm" tone="muted">Self-evaluation waived by Admin: {evaluation.selfWaiveReason}</Text>
@@ -48,8 +48,8 @@ export function ReviewPanel({ detail, onVote }: ReviewPanelProps) {
             })}
           </Show>
         </Stack>
-      </PrimaryCard>
-      <PrimaryCard
+      </SecondaryCard>
+      <SecondaryCard
         id="cardFacultyReview"
         title="Faculty Review"
         description={`Votes ${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)}${evaluation.reviewClosedAt ? ' · Review closed' : ''}`}
@@ -69,8 +69,8 @@ export function ReviewPanel({ detail, onVote }: ReviewPanelProps) {
             <Text size="sm" tone="muted">No vote yet.</Text>
           </Show>
         </Stack>
-      </PrimaryCard>
-      <PrimaryCard id="cardEvaluationActivity" title="Activity" actions={<Icon as={History} />}>
+      </SecondaryCard>
+      <SecondaryCard id="cardEvaluationActivity" title="Activity" actions={<Icon as={History} />}>
         <Stack gap={3}>
           {detail.history.map((entry) => (
             <Stack key={`${entry.at}${entry.text ?? ''}`} gap={0}>
@@ -82,7 +82,7 @@ export function ReviewPanel({ detail, onVote }: ReviewPanelProps) {
             <Text size="sm" tone="muted">No activity yet.</Text>
           </Show>
         </Stack>
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

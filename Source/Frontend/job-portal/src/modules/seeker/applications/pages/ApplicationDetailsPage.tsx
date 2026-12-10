@@ -3,9 +3,9 @@ import { ArrowLeft, Briefcase, Check, Undo2 } from '@app/components/icons/fontAw
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { RowList, type RowListItem } from '@app/components/workspace'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useAcceptInterview, useMyApplication, useWithdrawApplication } from '../hooks/useApplications'
 import type { SeekerInterviewView } from '../types/Application.types'
 import {
@@ -100,50 +100,52 @@ export default function ApplicationDetailsPage() {
           </Row>
         }
       />
-      <PrimaryCard
-        id="cardApplicationSummary"
-        title={detail.jobTitle}
-        description={detail.hiringName}
-        actions={
-          <Row gap={2} wrap>
-            <Badge tone={applicationStatusTone(detail.status)} dot>{applicationStatusName(detail.status)}</Badge>
-            {detail.viewedByEmployer ? <Badge tone="info">Viewed By Employer</Badge> : null}
-            {detail.unreadMessages > 0 ? <Badge tone="primary">New Messages</Badge> : null}
-          </Row>
-        }
-      >
-        <Grid cols={3}>
-          <Fact id="txtApplicationAppliedAt" label="Applied On" value={instantText(detail.appliedAt)} />
-          <Fact id="txtApplicationResume" label="Résumé" value={detail.resumeName ?? ''} />
-          <Fact id="txtApplicationStatus" label="Status" value={applicationStatusName(detail.status)} />
-        </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardApplicationHistory" title="History">
-        <Show when={history.length > 0} fallback={<Text tone="subtle">-</Text>}>
-          <RowList id="rowApplicationHistory" items={history} />
+      <PagePanel>
+        <SecondaryCard
+          id="cardApplicationSummary"
+          title={detail.jobTitle}
+          description={detail.hiringName}
+          actions={
+            <Row gap={2} wrap>
+              <Badge tone={applicationStatusTone(detail.status)} dot>{applicationStatusName(detail.status)}</Badge>
+              {detail.viewedByEmployer ? <Badge tone="info">Viewed By Employer</Badge> : null}
+              {detail.unreadMessages > 0 ? <Badge tone="primary">New Messages</Badge> : null}
+            </Row>
+          }
+        >
+          <Grid cols={3}>
+            <Fact id="txtApplicationAppliedAt" label="Applied On" value={instantText(detail.appliedAt)} />
+            <Fact id="txtApplicationResume" label="Résumé" value={detail.resumeName ?? ''} />
+            <Fact id="txtApplicationStatus" label="Status" value={applicationStatusName(detail.status)} />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard id="cardApplicationHistory" title="History">
+          <Show when={history.length > 0} fallback={<Text tone="subtle">-</Text>}>
+            <RowList id="rowApplicationHistory" items={history} />
+          </Show>
+        </SecondaryCard>
+        <Show when={detail.coverLetter}>
+          <SecondaryCard id="cardApplicationCoverLetter" title="Cover Letter">
+            <Fact id="txtApplicationCoverLetter" label="Cover Letter" value={detail.coverLetter ?? ''} multiline />
+          </SecondaryCard>
         </Show>
-      </PrimaryCard>
-      <Show when={detail.coverLetter}>
-        <PrimaryCard id="cardApplicationCoverLetter" title="Cover Letter">
-          <Fact id="txtApplicationCoverLetter" label="Cover Letter" value={detail.coverLetter ?? ''} multiline />
-        </PrimaryCard>
-      </Show>
-      <Show when={answers.length > 0}>
-        <PrimaryCard id="cardApplicationAnswers" title="Answers">
-          <Stack gap={4}>
-            {answers.map((answer, index) => (
-              <Fact key={answer.key} id={`txtApplicationAnswer${String(index + 1)}`} label={answer.question} value={answer.answer} multiline />
-            ))}
-          </Stack>
-        </PrimaryCard>
-      </Show>
-      <MessageThread applicationId={detail.id} canSend={detail.canMessage} pageTitle={PAGE_TITLE} />
-      <ApplicationInterviews interviews={detail.interviews} onAccept={setToAccept} onAskAnotherTime={setToAskAnotherTime} />
+        <Show when={answers.length > 0}>
+          <SecondaryCard id="cardApplicationAnswers" title="Answers">
+            <Stack gap={4}>
+              {answers.map((answer, index) => (
+                <Fact key={answer.key} id={`txtApplicationAnswer${String(index + 1)}`} label={answer.question} value={answer.answer} multiline />
+              ))}
+            </Stack>
+          </SecondaryCard>
+        </Show>
+        <MessageThread applicationId={detail.id} canSend={detail.canMessage} pageTitle={PAGE_TITLE} />
+        <ApplicationInterviews interviews={detail.interviews} onAccept={setToAccept} onAskAnotherTime={setToAskAnotherTime} />
+      </PagePanel>
       <ConfirmDialog
         id="dlgAcceptInterview"
         open={toAccept !== null}
         title="Accept Interview"
-        message={HIRING_HINTS.accept}
+        message={`Are you sure to accept this interview? ${HIRING_HINTS.accept}`}
         confirmLabel="Accept"
         confirmIcon={<Icon as={Check} />}
         loading={accept.isPending}
@@ -155,7 +157,7 @@ export default function ApplicationDetailsPage() {
         id="dlgWithdrawApplication"
         open={confirming}
         title="Withdraw Application"
-        message={APPLY_HINTS.withdraw}
+        message={`Are you sure to withdraw this application? ${APPLY_HINTS.withdraw}`}
         confirmLabel="Withdraw"
         tone="danger"
         confirmIcon={<Icon as={Undo2} />}

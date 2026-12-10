@@ -134,10 +134,10 @@ export default function StaffListPage() {
   //#region Render
   const confirmTitle = pending?.kind === 'delete' ? 'Delete Staff Row' : pending?.kind === 'signIn' ? (pending.value ? 'Give Sign In' : 'Remove Sign In') : pending?.value ? 'Make Admin' : 'Remove Admin'
   const confirmMessage = pending?.kind === 'delete'
-    ? `Delete ${pending.row.name} (${pending.row.jobRoleName})? Use End Role when the person has left; Delete is for a row entered by mistake.`
+    ? 'Are you sure to delete this staff row? Use End Role when the person has left; Delete is for a row entered by mistake.'
     : pending?.kind === 'signIn'
-      ? (pending.value ? `Give ${pending.row.name} sign-in access? An invitation is sent to the e-mail of the row.` : `Remove the sign-in access of ${pending.row.name}?`)
-      : `${pending?.value ? 'Make' : 'Remove'} ${pending?.row.name ?? ''} ${pending?.value ? 'an Institution Admin' : 'as Institution Admin'}?`
+      ? (pending.value ? 'Are you sure to give sign-in access to this staff member? An invitation is sent to the email of the row.' : 'Are you sure to remove the sign-in access of this staff member?')
+      : pending?.value ? 'Are you sure to make this staff member an institution admin?' : 'Are you sure to remove this staff member as institution admin?'
 
   return (
     <Stack gap={6}>
@@ -176,6 +176,7 @@ export default function StaffListPage() {
         open={pending !== null}
         title={confirmTitle}
         message={confirmMessage}
+        recordName={pending?.row.name}
         confirmLabel={pending?.kind === 'delete' ? 'Delete' : 'Confirm'}
         tone={pending?.kind === 'delete' ? 'danger' : undefined}
         loading={busy}

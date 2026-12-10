@@ -8,7 +8,7 @@ import type {
   InternshipOption, NewSiteValues, Placement, PlacementFormValues, PlacementInput, SiteInput, SiteOption, SupervisorEvaluation, SupervisorEvaluationInput, SupervisorEvaluationValues,
 } from '../types/Internships.types'
 
-export const INTERNSHIPS_PATHS = { list: '/internships', details: '/placement-details' } as const
+export const INTERNSHIPS_PATHS = { list: '/internships', add: '/add-placement', edit: '/edit-placement', details: '/placement-details' } as const
 
 /** The placement status codes of the API (`Placement.Status`). */
 export const PLACEMENT_STATUS = { proposed: 1, sponsorApproved: 2, running: 3, finalSubmitted: 4, reviewed: 5 } as const

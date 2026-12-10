@@ -4,7 +4,7 @@ import { Lock, Save, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonCheckbox } from '@app/components/formControls'
+import { CommonCheckbox, FormActions } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useSaveUserRights, useUserRights } from '../../hooks/useStaffRights'
@@ -131,12 +131,13 @@ export function UserRightsMatrix() {
         columnMenu={false}
         hidePrint
         emptyTitle="No Staff"
+        footer={(
+          <FormActions variant="footer" status={<Text size="xs" tone="muted">Changes take effect at the next sign-in.</Text>}>
+            <Button id="btnSaveUserRights" startIcon={<Icon as={Save} />} loading={save.isPending} disabled={draft === null} onClick={handleSave}>Save</Button>
+            <Button id="btnCancelUserRights" variant="outline" startIcon={<Icon as={X} />} disabled={draft === null || save.isPending} onClick={() => { setDraft(null) }}>Cancel</Button>
+          </FormActions>
+        )}
       />
-      <Row justify="center" gap={2}>
-        <Text size="xs" tone="muted">Changes take effect at the next sign-in.</Text>
-        <Button id="btnSaveUserRights" startIcon={<Icon as={Save} />} loading={save.isPending} disabled={draft === null} onClick={handleSave}>Save</Button>
-        <Button id="btnCancelUserRights" variant="outline" startIcon={<Icon as={X} />} disabled={draft === null || save.isPending} onClick={() => { setDraft(null) }}>Cancel</Button>
-      </Row>
     </Stack>
   )
   //#endregion

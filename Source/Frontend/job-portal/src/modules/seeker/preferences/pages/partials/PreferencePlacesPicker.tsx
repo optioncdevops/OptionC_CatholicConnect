@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { useFormState, useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn, type RowActionItem } from '@app/components/dataTable'
-import { FormGrid, FormSection, Select } from '@app/components/formControls'
+import { FormGrid, Select } from '@app/components/formControls'
 import { Row, Show, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -13,7 +13,7 @@ import { toPositiveInt } from '@app/utilities/valueConvert'
 import { usePreferencePlaces } from '../../hooks/usePreferences'
 import type { PreferencePlace, PreferencesFormValues } from '../../types/Preference.types'
 import { arrayErrorMessage, placeKey, placeKindName, placeOptions, placePlaceholder, toPlaceQuery } from '../../utils/preferenceUtils'
-import { PLACE_KIND, PLACE_KIND_OPTIONS, PREFERENCE_HINTS, PREFERENCE_LIMITS } from '../../validators/Preference.validator'
+import { PLACE_KIND, PLACE_KIND_OPTIONS, PREFERENCE_LIMITS } from '../../validators/Preference.validator'
 
 export interface PreferencePlacesPickerProps {
   control: Control<PreferencesFormValues>
@@ -102,7 +102,7 @@ export function PreferencePlacesPicker({ control, setValue, pageTitle, busy }: P
 
   //#region Render
   return (
-    <FormSection id="sectionPreferencePlaces" title="Places I Would Work" description={PREFERENCE_HINTS.places}>
+    <>
       <Show when={loadError}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(loadError)}</Alert>
       </Show>
@@ -133,7 +133,7 @@ export function PreferencePlacesPicker({ control, setValue, pageTitle, busy }: P
       <Show when={listError}>
         <Text id="txtPreferencePlacesError" tone="danger">{listError}</Text>
       </Show>
-    </FormSection>
+    </>
   )
   //#endregion
 }

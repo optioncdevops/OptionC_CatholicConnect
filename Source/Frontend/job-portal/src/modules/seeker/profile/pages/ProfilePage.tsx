@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useMyProfile, useProfileOptions } from '../hooks/useProfile'
 import type { ProfileSectionKey } from '../types/Profile.types'
@@ -49,14 +49,16 @@ export default function ProfilePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <ProfileCompletenessCard profile={data} />
-      <ProfileSummarySection profile={data} {...section('summary')} />
-      <ProfileExperienceSection profile={data} {...section('experience')} />
-      <ProfileEducationSection profile={data} levels={options.data.educationLevels} {...section('education')} />
-      <ProfileCertificationSection profile={data} {...section('certifications')} />
-      <ProfileSkillsSection profile={data} listed={options.data.skills} {...section('skills')} />
-      <ProfileLanguagesSection profile={data} levels={options.data.languageLevels} {...section('languages')} />
-      <ProfileBadgesSection profile={data} {...section('badges')} />
+      <PagePanel>
+        <ProfileCompletenessCard profile={data} />
+        <ProfileSummarySection profile={data} {...section('summary')} />
+        <ProfileExperienceSection profile={data} {...section('experience')} />
+        <ProfileEducationSection profile={data} levels={options.data.educationLevels} {...section('education')} />
+        <ProfileCertificationSection profile={data} {...section('certifications')} />
+        <ProfileSkillsSection profile={data} listed={options.data.skills} {...section('skills')} />
+        <ProfileLanguagesSection profile={data} levels={options.data.languageLevels} {...section('languages')} />
+        <ProfileBadgesSection profile={data} {...section('badges')} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

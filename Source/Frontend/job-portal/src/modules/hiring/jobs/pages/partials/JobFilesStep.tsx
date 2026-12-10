@@ -143,7 +143,7 @@ export function JobFilesStep({ job, pageTitle, busy }: JobFilesStepProps) {
         id="dlgRemoveJobFile"
         open={toRemove !== null}
         title={toRemove === 'cover' ? 'Remove Cover Photo' : 'Remove Job Description'}
-        message={toRemove === 'cover' ? 'The cover photo will be deleted. This cannot be undone.' : 'The job description file will be deleted. This cannot be undone.'}
+        message={toRemove === 'cover' ? 'Are you sure to delete this cover photo? This cannot be undone.' : 'Are you sure to delete this job description file? This cannot be undone.'}
         confirmLabel="Delete"
         tone="danger"
         loading={removeCover.isPending || removeFile.isPending}

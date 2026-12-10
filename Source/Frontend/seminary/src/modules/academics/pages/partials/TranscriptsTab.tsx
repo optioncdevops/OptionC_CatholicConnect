@@ -90,7 +90,7 @@ export function TranscriptsTab() {
         id="dlgReleaseTranscript"
         open={toRelease !== null}
         title="Release Transcript To Sponsor"
-        message={`Release the transcript of ${toRelease?.name ?? 'this seminarian'} to his sponsor? Grades follow FERPA guidance; the release is written to the Audit Log.`}
+        message="Are you sure to release this transcript to the sponsor? Grades follow FERPA guidance; the release is written to the Audit Log."
         confirmLabel="Release"
         confirmIcon={<Icon as={Send} />}
         loading={release.isPending}

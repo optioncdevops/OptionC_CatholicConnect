@@ -103,7 +103,8 @@ export function ProposalsTab({ canDecide }: { canDecide: boolean }) {
         id="dlgApproveProposal"
         open={toApprove !== null}
         title="Approve Proposal"
-        message={`Move ${toApprove?.seminarianName ?? ''} from ${toApprove?.fromStageName ?? '-'} to ${toApprove?.toStageName ?? ''}${toApprove?.yearLevel ? ` (${toApprove.yearLevel})` : ''} on ${formatDate(toApprove?.effectiveDate)}?`}
+        message="Are you sure to approve this proposal? The seminarian moves to the new stage on the effective date."
+        recordName={`${toApprove?.fromStageName ?? '-'} to ${toApprove?.toStageName ?? ''}${toApprove?.yearLevel ? ` (${toApprove.yearLevel})` : ''}, ${formatDate(toApprove?.effectiveDate)}`}
         confirmLabel="Approve"
         loading={approve.isPending}
         onConfirm={handleApprove}

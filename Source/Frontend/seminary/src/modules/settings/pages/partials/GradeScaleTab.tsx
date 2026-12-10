@@ -93,7 +93,7 @@ export function GradeScaleTab({ rows }: { rows: GradeScaleRow[] }) {
           </FormGrid>
         </Form>
       </SettingsFormModal>
-      <ConfirmDialog id="dlgDeleteGrade" open={toDelete !== null} title="Delete Grade" message={`Delete the grade ${toDelete?.grade ?? ''}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
+      <ConfirmDialog id="dlgDeleteGrade" open={toDelete !== null} title="Delete Grade" message="Are you sure to delete this grade?" recordName={toDelete?.grade} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
     </Stack>
   )
   //#endregion

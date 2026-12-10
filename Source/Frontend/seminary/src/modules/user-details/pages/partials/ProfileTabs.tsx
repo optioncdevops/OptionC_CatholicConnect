@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import type { SeminarianDetail, StageHistoryRow } from '../../types/Seminarians.types'
@@ -28,7 +28,7 @@ export function PersonalTab({ detail: { profile } }: TabProps) {
   const full = profile.access === 1
   const address = [profile.addressLine, profile.city, profile.stateName].filter((part) => part && part.trim() !== '').join(', ')
   return (
-    <PrimaryCard id="cardPersonal" title="Personal">
+    <SecondaryCard id="cardPersonal" title="Personal">
       <Stack gap={4}>
         <Alert tone="info" title="Read Only">Personal details belong to the sponsor and are edited in the sponsor&apos;s portal.</Alert>
         <Grid cols={3}>
@@ -45,16 +45,16 @@ export function PersonalTab({ detail: { profile } }: TabProps) {
           </Show>
         </Grid>
         <Show when={full && profile.guardianName}>
-          <SecondaryCard id="cardGuardian" title="Parent Or Guardian" description="A minor: Safe Environment applies." actions={<Badge tone="warning">Minor</Badge>}>
+          <TertiaryCard id="cardGuardian" title="Parent Or Guardian" description="A minor: Safe Environment applies." actions={<Badge tone="warning">Minor</Badge>}>
             <Grid cols={3}>
               <Fact id="txtGuardianName" label="Name" value={profile.guardianName} />
               <Fact id="txtGuardianEmail" label="Email" value={profile.guardianEmail} />
               <Fact id="txtGuardianPhone" label="Phone" value={profile.guardianPhone} />
             </Grid>
-          </SecondaryCard>
+          </TertiaryCard>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }
@@ -63,7 +63,7 @@ export function PersonalTab({ detail: { profile } }: TabProps) {
 export function SponsorTab({ detail: { profile } }: TabProps) {
   //#region Render
   return (
-    <PrimaryCard id="cardSponsor" title="Sponsor" actions={<Badge tone={sponsorTypeTone(profile.sponsorType)}>{sponsorTypeLabel(profile.sponsorType)}</Badge>}>
+    <SecondaryCard id="cardSponsor" title="Sponsor" actions={<Badge tone={sponsorTypeTone(profile.sponsorType)}>{sponsorTypeLabel(profile.sponsorType)}</Badge>}>
       <Grid cols={3}>
         <Fact id="txtSponsorName" label="Sponsor" value={profile.sponsorName} />
         <Fact id="txtSponsorType" label="Sponsor Type" value={sponsorTypeLabel(profile.sponsorType)} />
@@ -72,7 +72,7 @@ export function SponsorTab({ detail: { profile } }: TabProps) {
           <Fact id="txtProfessedReligious" label="Professed Religious" value="Yes" />
         </Show>
       </Grid>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }
@@ -84,7 +84,7 @@ export function FormationTab({ detail: { profile, stageHistory } }: TabProps) {
   const days = profile.daysInStage === null ? '' : `${intToText(profile.daysInStage)} Days`
   return (
     <Stack gap={4}>
-      <PrimaryCard id="cardFormationNow" title="Current Formation">
+      <SecondaryCard id="cardFormationNow" title="Current Formation">
         <Grid cols={4}>
           <Fact id="txtStage" label="Stage" value={profile.stageName} />
           <Fact id="txtYearLevel" label="Year Level" value={profile.yearLevel} />
@@ -95,10 +95,10 @@ export function FormationTab({ detail: { profile, stageHistory } }: TabProps) {
             <Fact id="txtSpiritualDirectorFrom" label="Spiritual Director Since" value={formatDate(profile.spiritualDirectorFrom)} />
           </Show>
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardStageHistory" title="Stage History" description="Days of leave do not count as time in stage." flush>
+      </SecondaryCard>
+      <SecondaryCard id="cardStageHistory" title="Stage History" description="Days of leave do not count as time in stage." flush>
         <DataTable id="tblStageHistory" columns={STAGE_COLUMNS} data={stageHistory} getRowId={(entry) => String(entry.id)} searchable={false} columnMenu={false} hidePrint embedded emptyTitle="No Stage History" />
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion
@@ -108,7 +108,7 @@ export function FormationTab({ detail: { profile, stageHistory } }: TabProps) {
 export function HistoryTab({ detail: { history } }: TabProps) {
   //#region Render
   return (
-    <PrimaryCard id="cardHistory" title="History">
+    <SecondaryCard id="cardHistory" title="History">
       <Stack gap={3}>
         <Show when={history.length === 0}><Text tone="muted">No History Yet</Text></Show>
         {history.map((entry) => (
@@ -118,7 +118,7 @@ export function HistoryTab({ detail: { history } }: TabProps) {
           </Stack>
         ))}
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

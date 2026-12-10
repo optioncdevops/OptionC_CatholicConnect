@@ -87,7 +87,7 @@ export function CourseAreasTab({ rows }: { rows: MasterValue[] }) {
           </FormGrid>
         </Form>
       </SettingsFormModal>
-      <ConfirmDialog id="dlgDeleteCourseArea" open={toDelete !== null} title="Delete Course Area" message={`Delete ${toDelete?.value ?? 'this course area'}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
+      <ConfirmDialog id="dlgDeleteCourseArea" open={toDelete !== null} title="Delete Course Area" message="Are you sure to delete this course area?" recordName={toDelete?.value} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
     </>
   )
   //#endregion
