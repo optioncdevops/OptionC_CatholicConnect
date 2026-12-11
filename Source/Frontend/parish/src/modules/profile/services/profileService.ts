@@ -3,7 +3,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangePasswordInput, ContactInput, Profile, ProfileOptions } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, MobileInput, Profile, ProfileOptions } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
@@ -25,6 +25,14 @@ export const profileService = {
 
   updateContact: async (input: ContactInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateContact'), input)),
+
+  /** Saves only the mobile number (the Communication Center's Change Number dialog). */
+  updateMobile: async (input: MobileInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateMobile'), input)),
+
+  /** Changes the sign-in email; a wrong current password is a 422, an email another account uses a 409, each with the API's text. */
+  changeEmail: async (input: ChangeEmailInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('ChangeEmail'), input)),
 
   /** Uploads the photo (PNG or JPEG, at most 1 MB); the previous one is replaced. */
   uploadPhoto: async (photo: File): Promise<ApiResult<null>> =>

@@ -1,4 +1,4 @@
-global using System.Data;
+﻿global using System.Data;
 global using System.Globalization;
 global using System.Net;
 global using System.Security.Cryptography;
@@ -51,6 +51,7 @@ global using CatholicConnect.Parish.Application.Services.CommunityDirectory;
 global using CatholicConnect.Parish.Application.Services.MissionParish;
 global using CatholicConnect.Parish.Application.Services.MyMinistry;
 global using CatholicConnect.Parish.Application.Services.Notification;
+global using CatholicConnect.Parish.Application.Services.CommunicationCenter;
 global using CatholicConnect.Parish.Application.Services.Parish360;
 global using CatholicConnect.Parish.Application.Services.ParishCalendar;
 global using CatholicConnect.Parish.Application.Services.ParishProfile;
@@ -124,6 +125,7 @@ global using CatholicConnect.Parish.Infrastructure.Interfaces.CommunityDirectory
 global using CatholicConnect.Parish.Infrastructure.Interfaces.MissionParish;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.MyMinistry;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Notification;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.CommunicationCenter;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Parish360;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.ParishCalendar;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile;
@@ -194,6 +196,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Input.CommunityDirecto
 global using CatholicConnect.Parish.Infrastructure.Models.Input.MissionParish;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.MyMinistry;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.Notification;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.CommunicationCenter;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.ParishCalendar;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.ParishProfile;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.ParishProgram;
@@ -266,6 +269,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirect
 global using CatholicConnect.Parish.Infrastructure.Models.Output.MissionParish;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.MyMinistry;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.Notification;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.CommunicationCenter;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.Parish360;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.ParishCalendar;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile;
@@ -324,6 +328,7 @@ global using Microsoft.Extensions.Options;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
 global using CatholicConnect.DPCommon.Application.Settings;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CfrLaunch;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CfrLaunch;
 global using CatholicConnect.Parish.Application.Contracts.StorePayment;
 global using CatholicConnect.Parish.Application.Services.StorePayment;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment;

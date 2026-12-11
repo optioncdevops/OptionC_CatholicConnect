@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useFormState, useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
 import { CheckboxGroup, FormCheckbox, FormRadioGroup, FormSection, FormSwitch, toDropdownOptions } from '@app/components/formControls'
 import { Show, Text } from '@app/components/layout'
@@ -11,6 +11,8 @@ import { JobAudienceOwnPlaces } from './JobAudienceOwnPlaces'
 import { JobAudiencePicker } from './JobAudiencePicker'
 
 export interface JobAudienceStepProps {
+  /** The step bar (Back, Next, Save, Publish, Cancel), drawn as the footer of this step's panel. */
+  footer?: ReactNode
   control: Control<JobFormValues>
   setValue: UseFormSetValue<JobFormValues>
   /** The saved job; `undefined` on the add page before the first save (the audience needs the job id). */
@@ -30,7 +32,7 @@ export interface JobAudienceStepProps {
  * `GetJobAudience`'s `groupKinds`, never from a constant, and the section is hidden when the API offers none and the job holds none. Turning the switch off keeps
  * the picks but sends no group. Saved after the job (`SaveJobAudience`) when it changed; before the first save the step only says so.
  */
-export function JobAudienceStep({ control, setValue, job, audience, pageTitle, busy }: JobAudienceStepProps) {
+export function JobAudienceStep({ footer, control, setValue, job, audience, pageTitle, busy }: JobAudienceStepProps) {
   //#region Hooks
   const scope = useWatch({ control, name: 'audienceScope' })
   const limitGroups = useWatch({ control, name: 'audienceLimitGroups' })
@@ -55,14 +57,14 @@ export function JobAudienceStep({ control, setValue, job, audience, pageTitle, b
   //#region Render
   if (!job || !audience) {
     return (
-      <FormSection id="sectionJobAudience" title="Who Can See It">
+      <FormSection footer={footer} id="sectionJobAudience" title="Who Can See It">
         <Alert tone="info" title="Who Can See It">Save the draft first: who can see the job can be chosen once the job is saved.</Alert>
       </FormSection>
     )
   }
 
   return (
-    <FormSection id="sectionJobAudience" title="Who Can See It" description="Everyone means every person in the Catholic Connect ecosystem. A change to a scheduled or open job is logged.">
+    <FormSection footer={footer} id="sectionJobAudience" title="Who Can See It" description="Everyone means every person in the Catholic Connect ecosystem. A change to a scheduled or open job is logged.">
       <FormSection id="sectionJobAudienceWhere" title="Where" level="secondary">
         <FormRadioGroup control={control} id="rdoJobAudienceScope" name="audienceScope" legend="Who Can See It" required inline options={AUDIENCE_SCOPE_OPTIONS} disabled={busy} />
         <Show when={scope === AUDIENCE_SCOPE.places}>

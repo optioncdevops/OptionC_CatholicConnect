@@ -25,7 +25,10 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         PostCategory = 6,
 
         /// <summary>Blogs and Forums Tag (Parish.PostTag).</summary>
-        PostTag = 7
+        PostTag = 7,
+
+        /// <summary>Newsletter Category: the parish's own rows of dbo.NewsletterPublication, shown with the read-only system and diocese publications (script 702).</summary>
+        NewsletterCategory = 8
     }
 
     /// <summary>

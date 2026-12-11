@@ -71,6 +71,36 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Profile
         Task<ProfileSaveResult> UpdateContactAsync(ContactDTO input);
 
         /// <summary>
+        /// Changes the sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Change Email dialog.
+        /// Request Flow: IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the current password and that no other account uses the e-mail.
+        /// Repository Interaction: Runs StoredProcedure.ProfileChangeEmail through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileEmailStatus.
+        /// </remarks>
+        /// <param name="input">The new e-mail and the current password.</param>
+        /// <returns>The outcome of the change.</returns>
+        Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input);
+
+        /// <summary>
+        /// Saves only the mobile number of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Change Number dialog.
+        /// Request Flow: IProfileService.UpdateMobileAsync() -> IProfileRepository.UpdateMobileAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the addresses are not touched.
+        /// Repository Interaction: Runs StoredProcedure.ProfileUpdateMobile through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileSaveStatus (Done or NotFound).
+        /// </remarks>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>The outcome of the save.</returns>
+        Task<ProfileSaveResult> UpdateMobileAsync(MobileDTO input);
+
+        /// <summary>
         /// Records a photo the service has stored for the signed-in user.
         /// </summary>
         /// <remarks>

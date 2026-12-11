@@ -2006,6 +2006,12 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
+            /// <summary>Changes the sign-in e-mail of the signed-in user, with the current password (ProfileController).</summary>
+            public const string ChangeEmail = nameof(ChangeEmail);
+
+            /// <summary>Saves only the mobile number of the signed-in user (ProfileController).</summary>
+            public const string UpdateMobile = nameof(UpdateMobile);
+
             /// <summary>Removes the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
 
@@ -2713,6 +2719,54 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes one notification of the signed-in user (NotificationController).</summary>
             public const string DeleteNotification = nameof(DeleteNotification);
+
+            /// <summary>Returns the alert preferences and news category switches of the signed-in user (CommunicationCenterController).</summary>
+            public const string GetCommunicationPreferences = nameof(GetCommunicationPreferences);
+
+            /// <summary>Saves the alert preferences and news category switches of the signed-in user (CommunicationCenterController).</summary>
+            public const string SaveCommunicationPreferences = nameof(SaveCommunicationPreferences);
+
+            /// <summary>Returns one page of the live prayer wall of the parish (CommunicationCenterController).</summary>
+            public const string GetPrayerWall = nameof(GetPrayerWall);
+
+            /// <summary>Returns one page of the signed-in user's prayer requests (CommunicationCenterController).</summary>
+            public const string GetMyPrayerRequests = nameof(GetMyPrayerRequests);
+
+            /// <summary>Returns one page of the prayer requests the clergy see (CommunicationCenterController).</summary>
+            public const string GetClergyPrayerRequests = nameof(GetClergyPrayerRequests);
+
+            /// <summary>Submits a prayer request (CommunicationCenterController).</summary>
+            public const string SavePrayerRequest = nameof(SavePrayerRequest);
+
+            /// <summary>Turns "I prayed" on or off for a wall request (CommunicationCenterController).</summary>
+            public const string TogglePrayerRequestPrayed = nameof(TogglePrayerRequestPrayed);
+
+            /// <summary>Returns one page of the conversations of the signed-in user (CommunicationCenterController).</summary>
+            public const string GetConversations = nameof(GetConversations);
+
+            /// <summary>Returns the pastor and associate pastors a new message can go to (CommunicationCenterController).</summary>
+            public const string GetMessageRecipients = nameof(GetMessageRecipients);
+
+            /// <summary>Returns one page of the messages of a conversation (CommunicationCenterController).</summary>
+            public const string GetConversationMessages = nameof(GetConversationMessages);
+
+            /// <summary>Starts a conversation with the parish office (CommunicationCenterController).</summary>
+            public const string StartConversation = nameof(StartConversation);
+
+            /// <summary>Adds a message to a conversation (CommunicationCenterController).</summary>
+            public const string ReplyConversation = nameof(ReplyConversation);
+
+            /// <summary>Marks the messages of a conversation read (CommunicationCenterController).</summary>
+            public const string MarkConversationRead = nameof(MarkConversationRead);
+
+            /// <summary>Returns the newsletter publications with the signed-in user's subscriptions (CommunicationCenterController).</summary>
+            public const string GetNewsletterSubscriptions = nameof(GetNewsletterSubscriptions);
+
+            /// <summary>Saves one newsletter subscription of the signed-in user (CommunicationCenterController).</summary>
+            public const string SaveNewsletterSubscription = nameof(SaveNewsletterSubscription);
+
+            /// <summary>Turns every newsletter subscription of the signed-in user off (CommunicationCenterController).</summary>
+            public const string UnsubscribeAllNewsletters = nameof(UnsubscribeAllNewsletters);
 
             /// <summary>Returns one page of the register requests of the parish (SacramentRequestController).</summary>
             public const string GetSacramentRequests = nameof(GetSacramentRequests);

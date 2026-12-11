@@ -5,6 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard, Skeleton } from '@app/components/ui'
+import { CardCell, CardGrid, KpiCard } from '@app/components/workspace'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -142,22 +143,28 @@ export default function JobDetailsPage() {
             </Show>
           }
         >
-          <Grid cols={4}>
-            <Fact id="txtJobPostedBy" label="Posted By" value={detail.postedByName} />
-            <Fact id="txtJobCreatedAt" label="Created" value={formatUtcDateTime(detail.createdAt)} />
-            <Fact id="txtJobPublishAt" label="Published" value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
-            <Fact id="txtJobUpdatedAt" label="Last Changed" value={detail.updatedAt ? formatUtcDateTime(detail.updatedAt) : ''} />
-            <Fact id="txtJobApplicants" label="Applicants" value={activeApplicantCountText(applicantCounts.data)} />
-            <Show when={detail.closedAt}>
-              <Fact id="txtJobClosedAt" label="Closed" value={formatUtcDateTime(detail.closedAt)} />
-            </Show>
-            <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.externalLink}>
-              <Fact id="txtJobExternalClicks" label="Link Opened" value={intToText(detail.externalClickCount)} />
-            </Show>
-            <Show when={detail.descriptionFileTitle}>
-              <Fact id="txtJobDescriptionFile" label="Job Description File" value={detail.descriptionFileTitle} />
-            </Show>
-          </Grid>
+          <CardGrid>
+            <CardCell span="5" stretch>
+              <KpiCard id="crdJobApplicants" label="Applicants" value={activeApplicantCountText(applicantCounts.data)} icon={<Icon as={Users} size="lg" />} tone="info" />
+            </CardCell>
+            <CardCell span="7">
+              <Grid cols={3}>
+                <Fact id="txtJobPostedBy" label="Posted By" value={detail.postedByName} />
+                <Fact id="txtJobCreatedAt" label="Created" value={formatUtcDateTime(detail.createdAt)} />
+                <Fact id="txtJobPublishAt" label="Published" value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
+                <Fact id="txtJobUpdatedAt" label="Last Changed" value={detail.updatedAt ? formatUtcDateTime(detail.updatedAt) : ''} />
+                <Show when={detail.closedAt}>
+                  <Fact id="txtJobClosedAt" label="Closed" value={formatUtcDateTime(detail.closedAt)} />
+                </Show>
+                <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.externalLink}>
+                  <Fact id="txtJobExternalClicks" label="Link Opened" value={intToText(detail.externalClickCount)} />
+                </Show>
+                <Show when={detail.descriptionFileTitle}>
+                  <Fact id="txtJobDescriptionFile" label="Job Description File" value={detail.descriptionFileTitle} />
+                </Show>
+              </Grid>
+            </CardCell>
+          </CardGrid>
         </SecondaryCard>
         <JobReadView idPrefix="jobDetails" view={toJobViewFromDetail(detail)} level="secondary" />
         <Show when={idToText(detail.applyMethod) === JOB_APPLY_METHOD.jobPortal}>

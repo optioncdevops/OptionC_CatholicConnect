@@ -12,6 +12,27 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class ParishMessages
     {
+        /// <summary>The alert preferences were saved and the SMS and Email choices were passed on to Arc Alerts (Communication Center).</summary>
+        public const string PreferencesSavedWithArcAlerts = "Updated Successfully. Your SMS And Email Choices Were Also Applied To Arc Alerts.";
+
+        /// <summary>The alert preferences were saved but Arc Alerts could not be updated; the reason follows this text (Communication Center).</summary>
+        public const string PreferencesSavedArcAlertsFailed = "Updated Successfully, But Arc Alerts Was Not Updated: ";
+
+        /// <summary>The mobile number or sign-in email was saved and also changed in Arc Alerts (Communication Center).</summary>
+        public const string ContactSavedWithArcAlerts = "Updated Successfully. Arc Alerts Was Also Updated.";
+
+        /// <summary>The mobile number or sign-in email was saved but Arc Alerts could not be updated; the reason follows this text.</summary>
+        public const string ContactSavedArcAlertsFailed = "Saved Here, But Arc Alerts Was Not Updated: ";
+
+        /// <summary>Added after EmailChanged when Arc Alerts got the new email too.</summary>
+        public const string ArcAlertsAlsoUpdated = "Arc Alerts Was Also Updated.";
+
+        /// <summary>Added after EmailChanged when Arc Alerts could not be updated; the reason follows this text.</summary>
+        public const string ArcAlertsNotUpdated = "Arc Alerts Was Not Updated: ";
+
+        /// <summary>The reason used when CFR gave none.</summary>
+        public const string ArcAlertsUnavailable = "Arc Alerts Could Not Be Reached. Please Try Again Later.";
+
         /// <summary>The sacrament of a certificate template save is not one of the four (Report Settings).</summary>
         public const string CertificateSacramentInvalid = "Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.";
 
@@ -200,6 +221,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>A global role is read only: it cannot be renamed or deleted from a parish.</summary>
         public const string SystemRoleReadOnly = "A System Role Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>A system or diocese newsletter category is read only in the parish.</summary>
+        public const string SystemRecordReadOnly = "A System Or Diocese Record Is Read Only And Cannot Be Renamed Or Deleted.";
 
         /// <summary>A role that users or rights hold cannot be deleted.</summary>
         public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
@@ -761,6 +785,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The sign-in e-mail is used by another account.</summary>
         public const string LoginEmailExists = "An Account With This Sign-In Email Already Exists.";
 
+        /// <summary>The sign-in e-mail was changed; it is also the address the next sign-in uses.</summary>
+        public const string EmailChanged = "Email Changed Successfully. Use The New Email The Next Time You Sign In.";
+
         /// <summary>The password does not meet the policy.</summary>
         public const string PasswordInvalid = "Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
 
@@ -1234,6 +1261,57 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The notification identifier is not valid.</summary>
         public const string NotificationInvalid = "The Selected Notification Is Not Valid.";
+
+        /// <summary>The identifier of a prayer request or a conversation is not valid.</summary>
+        public const string CommunicationIdInvalid = "The Selected Item Is Not Valid.";
+
+        /// <summary>The subject of a new conversation is empty.</summary>
+        public const string CommunicationSubjectRequired = "Subject Is Required.";
+
+        /// <summary>The subject of a new conversation is too long.</summary>
+        public const string CommunicationSubjectTooLong = "Subject Must Be At Most 150 Characters.";
+
+        /// <summary>A message is empty.</summary>
+        public const string CommunicationMessageRequired = "Message Is Required.";
+
+        /// <summary>A message is too long.</summary>
+        public const string CommunicationMessageTooLong = "Message Must Be At Most 2000 Characters.";
+
+        /// <summary>The chosen recipient is not the parish office, the pastor or an associate pastor of the parish.</summary>
+        public const string CommunicationRecipientInvalid = "Choose The Parish Office, The Pastor, An Associate Pastor Or An Assistant Pastor Of Your Parish.";
+
+        /// <summary>Whom a prayer request is for is too long.</summary>
+        public const string CommunicationPrayForTooLong = "Pray For Must Be At Most 100 Characters.";
+
+        /// <summary>The category of a prayer request is empty.</summary>
+        public const string CommunicationPrayerCategoryRequired = "Category Is Required.";
+
+        /// <summary>The category of a prayer request is too long.</summary>
+        public const string CommunicationPrayerCategoryTooLong = "Category Must Be At Most 50 Characters.";
+
+        /// <summary>The intention of a prayer request is empty.</summary>
+        public const string CommunicationIntentionRequired = "Your Intention Is Required.";
+
+        /// <summary>The intention of a prayer request is too long.</summary>
+        public const string CommunicationIntentionTooLong = "Your Intention Must Be At Most 400 Characters.";
+
+        /// <summary>The visibility of a prayer request is not one of the four choices.</summary>
+        public const string CommunicationVisibilityInvalid = "Who May See It Is Required.";
+
+        /// <summary>The last day of a prayer request is before today.</summary>
+        public const string CommunicationValidUntilPast = "Valid Until Cannot Be Before Today.";
+
+        /// <summary>A quiet hour is not a time of the day.</summary>
+        public const string CommunicationQuietHoursInvalid = "Enter The Quiet Hours As HH:mm.";
+
+        /// <summary>Only one of the two quiet hours is given.</summary>
+        public const string CommunicationQuietHoursIncomplete = "Enter Both Quiet Hours Or Neither.";
+
+        /// <summary>A news category identifier is not valid.</summary>
+        public const string CommunicationNewsCategoryInvalid = "The Selected News Category Is Not Valid.";
+
+        /// <summary>A newsletter publication identifier is not valid.</summary>
+        public const string CommunicationPublicationInvalid = "The Selected Newsletter Is Not Valid.";
 
         /// <summary>A register request was saved.</summary>
         public const string SacramentRequestSent = "Request Sent Successfully.";
@@ -3065,6 +3143,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Saving the contact details failed with an exception.</summary>
         public const string UpdateContactFailed = "Error while saving the contact details of user {UserId}";
 
+        /// <summary>Changing the sign-in e-mail failed with an exception.</summary>
+        public const string ChangeEmailFailed = "Error while changing the sign-in email of user {UserId}";
+
+        /// <summary>Saving the mobile number failed with an exception.</summary>
+        public const string UpdateMobileFailed = "Error while saving the mobile number of user {UserId}";
+
         /// <summary>Removing the photo failed with an exception.</summary>
         public const string RemovePhotoFailed = "Error while removing the photo of user {UserId}";
 
@@ -3546,6 +3630,18 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a notification could not be deleted.</summary>
         public const string DeleteNotificationFailed = "Error while deleting notification {Id} of user {UserId}";
+
+        /// <summary>Log text: a part of the Communication Center could not be read. {Part} names it (preferences, prayer requests, conversations, newsletters).</summary>
+        public const string GetCommunicationCenterFailed = "Error while reading the communication center {Part} of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: a change of the Communication Center could not be saved. {Part} names it.</summary>
+        public const string SaveCommunicationCenterFailed = "Error while saving the communication center {Part} of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: CFR could not be asked whether the parish holds Arc Alerts, or could not pass the SMS and Email choices on (the local save is kept).</summary>
+        public const string ArcAlertsSyncFailed = "Arc Alerts {Part} through CFR failed for user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: CFR refused to pass the SMS and Email choices on to Arc Alerts. {Reason} is CFR's message.</summary>
+        public const string ArcAlertsSyncRefused = "Arc Alerts refused the SMS and Email choices of user {UserId} of parish {ParishId}: {Reason}";
 
         /// <summary>Log text: the register requests could not be read.</summary>
         public const string GetSacramentRequestsFailed = "Error while reading the register requests of parish {ParishId}";

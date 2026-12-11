@@ -92,7 +92,7 @@ export default function ProfilePage() {
           </Grid>
         </FormSection>
         <Show when={access.canWrite}>
-          <FormActions variant="inline">
+          <FormActions>
             <Button startIcon={<Icon as={Save} />} id="btnSaveProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelProfile" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>

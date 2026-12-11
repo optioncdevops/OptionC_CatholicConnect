@@ -32,6 +32,38 @@ namespace CatholicConnect.Parish.API.Validators.Profile
     }
 
     /// <summary>
+    /// FluentValidation validator for MobileDTO (the Change Number dialog): the same mobile number rules as the Contact Details dialog.
+    /// </summary>
+    public class MobileDTOValidator: AbstractValidator<MobileDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the dialog.
+        /// </summary>
+        public MobileDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Mobile).NotEmpty().WithMessage(ParishMessages.MobileRequired).MaximumLength(ProfileLimits.PhoneMaxLength).WithMessage(ParishMessages.MobileInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.MobileInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.MobileInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for ChangeEmailDTO (the Change Email dialog): an e-mail address of at most 255 characters and the current password.
+    /// Whether the password is right and the e-mail is free are business rules of the procedure.
+    /// </summary>
+    public class ChangeEmailDTOValidator: AbstractValidator<ChangeEmailDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the dialog.
+        /// </summary>
+        public ChangeEmailDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishMessages.EmailTooLong).EmailAddress().WithMessage(ParishMessages.EmailInvalid);
+            RuleFor(input => input.CurrentPassword).NotEmpty().WithMessage(ParishMessages.CurrentPasswordRequired).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(ParishMessages.PasswordTooLong);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for ProfilePhotoDTO (a photo upload): one image, at most 1 MB, a PNG or JPEG by its signature and its extension.
     /// </summary>
     public class ProfilePhotoDTOValidator: AbstractValidator<ProfilePhotoDTO>

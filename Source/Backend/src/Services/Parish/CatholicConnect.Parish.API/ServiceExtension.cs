@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.API
+﻿namespace CatholicConnect.Parish.API
 {
     /// <summary>
     /// Dependency injection registrations for the Parish API host.
@@ -52,6 +52,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFuneralRepository, FuneralRepository>();
             services.AddScoped<ISacramentImportRepository, SacramentImportRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<ICommunicationCenterRepository, CommunicationCenterRepository>();
             services.AddScoped<ISacramentalRecordRepository, SacramentalRecordRepository>();
             services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
@@ -141,6 +142,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFuneralService, FuneralService>();
             services.AddScoped<ISacramentImportService, SacramentImportService>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<ICommunicationCenterService, CommunicationCenterService>();
             services.AddScoped<ISacramentalRecordService, SacramentalRecordService>();
             services.AddScoped<ISacramentRequestService, SacramentRequestService>();
             services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();

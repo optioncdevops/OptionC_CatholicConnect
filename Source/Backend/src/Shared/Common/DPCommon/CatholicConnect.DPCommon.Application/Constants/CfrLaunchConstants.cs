@@ -32,6 +32,15 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>CFR path that exchanges the one-time code of an app hub launch.</summary>
         public const string ExchangeTokenPath = "/api/v1/CFRLaunch/ExchangeToken";
 
+        /// <summary>CFR path that tells whether a parish holds Arc Alerts (query productParishId).</summary>
+        public const string ArcAlertsAccessPath = "/api/v1/ArcAlerts/GetAccess";
+
+        /// <summary>CFR path that turns a person's Arc Alerts text and email alerts on or off.</summary>
+        public const string ArcAlertsSavePreferencesPath = "/api/v1/ArcAlerts/SaveAlertPreferences";
+
+        /// <summary>The CFR DataSync path that changes a person's mobile number and / or sign-in e-mail in Arc Alerts (PUT).</summary>
+        public const string ArcAlertsSaveContactPath = "/api/v1/ArcAlerts/SaveContact";
+
         /// <summary>The launch page of the Diocese and Parish apps (CFR sends a person here with a code).</summary>
         public const string LaunchPagePath = "/sso/authorization";
 

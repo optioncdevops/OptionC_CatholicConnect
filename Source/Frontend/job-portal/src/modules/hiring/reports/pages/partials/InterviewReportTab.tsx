@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select } from '@app/components/formControls'
-import { Row, Text } from '@app/components/layout'
+import { FilterBar, Row, Text } from '@app/components/layout'
 import { Badge, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -101,70 +101,70 @@ export function InterviewReportTab({ pageTitle }: InterviewReportTabProps) {
 
   //#region Render
   return (
-    <DataTable
-      level="secondary"
-      id="tblInterviewReport"
-      columns={columns}
-      data={list.data?.items ?? []}
-      getRowId={(row) => idToText(row.interviewId)}
-      onRowClick={open}
-      loading={list.isLoading || list.isFetching}
-      error={list.error ? errorMessage(list.error) : null}
-      onRetry={() => { void list.refetch() }}
-      searchable={false}
-      hidePrint
-      columnMenu={false}
-      toolbarActions={(
-        <Button id="btnExportInterviewReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={!isValid} onClick={exportExcel}>
-          Export To Excel
-        </Button>
-      )}
-      filters={
-        <>
-          <DatePicker
-            id="dtpInterviewReportStartsFrom"
-            name="dtpInterviewReportStartsFrom"
-            label="Starts From"
-            placeholder="Select starts from"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            required
-            maxDate={filters.startsTo || undefined}
-            value={filters.startsFrom}
-            error={filterErrors.startsFrom}
-            onChange={(value) => { changeFilter('startsFrom', value) }}
-          />
-          <DatePicker
-            id="dtpInterviewReportStartsTo"
-            name="dtpInterviewReportStartsTo"
-            label="Starts To"
-            placeholder="Select starts to"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            required
-            minDate={filters.startsFrom || undefined}
-            value={filters.startsTo}
-            error={filterErrors.startsTo}
-            onChange={(value) => { changeFilter('startsTo', value) }}
-          />
-          <ReportJobFilter id="filterInterviewReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
-          <Select id="filterInterviewReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_INTERVIEW_STATUS_OPTIONS} searchable={false} />
-          <Select id="filterInterviewReportMode" label="Mode" placeholder="All" value={filters.mode} onChange={(value) => { changeFilter('mode', value ?? '') }} options={REPORT_INTERVIEW_MODE_OPTIONS} searchable={false} />
-          <Select
-            id="filterInterviewReportSort"
-            label="Sort By"
-            value={filters.sortBy}
-            onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
-            options={INTERVIEW_REPORT_SORT_OPTIONS}
-            searchable={false}
-            clearable={false}
-          />
-        </>
-      }
-      emptyTitle="No Interviews Found"
-      emptyDescription="The interviews of your hiring team in the chosen dates show here."
-      server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-    />
+    <>
+      <FilterBar tight>
+        <DatePicker
+          id="dtpInterviewReportStartsFrom"
+          name="dtpInterviewReportStartsFrom"
+          label="Starts From"
+          placeholder="Select starts from"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          required
+          maxDate={filters.startsTo || undefined}
+          value={filters.startsFrom}
+          error={filterErrors.startsFrom}
+          onChange={(value) => { changeFilter('startsFrom', value) }}
+        />
+        <DatePicker
+          id="dtpInterviewReportStartsTo"
+          name="dtpInterviewReportStartsTo"
+          label="Starts To"
+          placeholder="Select starts to"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          required
+          minDate={filters.startsFrom || undefined}
+          value={filters.startsTo}
+          error={filterErrors.startsTo}
+          onChange={(value) => { changeFilter('startsTo', value) }}
+        />
+        <ReportJobFilter id="filterInterviewReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
+        <Select id="filterInterviewReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_INTERVIEW_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterInterviewReportMode" label="Mode" placeholder="All" value={filters.mode} onChange={(value) => { changeFilter('mode', value ?? '') }} options={REPORT_INTERVIEW_MODE_OPTIONS} searchable={false} />
+        <Select
+          id="filterInterviewReportSort"
+          label="Sort By"
+          value={filters.sortBy}
+          onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
+          options={INTERVIEW_REPORT_SORT_OPTIONS}
+          searchable={false}
+          clearable={false}
+        />
+      </FilterBar>
+      <DataTable
+        level="secondary"
+        id="tblInterviewReport"
+        columns={columns}
+        data={list.data?.items ?? []}
+        getRowId={(row) => idToText(row.interviewId)}
+        onRowClick={open}
+        loading={list.isLoading || list.isFetching}
+        error={list.error ? errorMessage(list.error) : null}
+        onRetry={() => { void list.refetch() }}
+        searchable={false}
+        hidePrint
+        columnMenu={false}
+        toolbarActions={(
+          <Button id="btnExportInterviewReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={!isValid} onClick={exportExcel}>
+            Export To Excel
+          </Button>
+        )}
+        emptyTitle="No Interviews Found"
+        emptyDescription="The interviews of your hiring team in the chosen dates show here."
+        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+      />
+    </>
   )
   //#endregion
 }

@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn, type RowActionItem } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Stack, Text } from '@app/components/layout'
-import { Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { PageHeader, PagePanel, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useDeleteJobAlert, useJobAlerts, useSetJobAlertPaused } from '../hooks/useJobAlerts'
 import type { JobAlertRow } from '../types/JobAlert.types'
 import {
@@ -103,22 +103,25 @@ export default function JobAlertListPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnAddJobAlert" startIcon={<Icon as={Plus} />} disabled={full || isLoading} onClick={() => { void navigate(JOB_ALERT_PATHS.add) }}>Add Alert</Button>}
       />
-      <Text id="txtJobAlertListHint" tone="muted">{full ? JOB_ALERT_HINTS.full : JOB_ALERT_HINTS.list}</Text>
-      <DataTable
-        id="tblJobAlerts"
-        columns={columns}
-        data={rows}
-        getRowId={jobAlertRowId}
-        onRowClick={openJobs}
-        loading={isLoading || isFetching}
-        error={error ? errorMessage(error) : null}
-        onRetry={() => { void refetch() }}
-        searchable={false}
-        hidePrint
-        columnMenu={false}
-        emptyTitle="No Job Alerts Yet"
-        emptyDescription="Add an alert, or use Save As Alert on Find Jobs, to hear about new jobs that match your search."
-      />
+      <PagePanel>
+        <Alert tone="info">{full ? JOB_ALERT_HINTS.full : JOB_ALERT_HINTS.list}</Alert>
+        <DataTable
+          level="secondary"
+          id="tblJobAlerts"
+          columns={columns}
+          data={rows}
+          getRowId={jobAlertRowId}
+          onRowClick={openJobs}
+          loading={isLoading || isFetching}
+          error={error ? errorMessage(error) : null}
+          onRetry={() => { void refetch() }}
+          searchable={false}
+          hidePrint
+          columnMenu={false}
+          emptyTitle="No Job Alerts Yet"
+          emptyDescription="Add an alert, or use Save As Alert on Find Jobs, to hear about new jobs that match your search."
+        />
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteJobAlert"
         open={toDelete !== null}
