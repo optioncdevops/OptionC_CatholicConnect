@@ -946,6 +946,65 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>1 to list only the unread notifications.</summary>
             public const string UnreadOnly = "@UnreadOnly";
         }
+        /// <summary>
+        /// Parameters of the CommunicationCenterController procedures (script 698) that no other controller uses.
+        /// </summary>
+        public static class CommunicationCenter
+        {
+            /// <summary>The master switch of text messages (bit).</summary>
+            public const string SmsOn = "@SmsOn";
+
+            /// <summary>The master switch of emails (bit).</summary>
+            public const string EmailOn = "@EmailOn";
+
+            /// <summary>The master switch of in-app notifications (bit).</summary>
+            public const string NotificationOn = "@NotificationOn";
+
+            /// <summary>The start of the quiet hours, HH:mm (time(0)).</summary>
+            public const string QuietFrom = "@QuietFrom";
+
+            /// <summary>The end of the quiet hours, HH:mm (time(0)).</summary>
+            public const string QuietUntil = "@QuietUntil";
+
+            /// <summary>The news category switches as JSON [{CategoryId, Sms, Email, Notification}] (nvarchar(max)).</summary>
+            public const string Categories = "@Categories";
+
+            /// <summary>Whom a prayer request is for (nvarchar(100)).</summary>
+            public const string PrayFor = "@PrayFor";
+
+            /// <summary>The category of a prayer request (nvarchar(50)).</summary>
+            public const string Category = "@Category";
+
+            /// <summary>The intention of a prayer request (nvarchar(400)).</summary>
+            public const string Intention = "@Intention";
+
+            /// <summary>Who may see a prayer request: 1 all, 2 wall, 3 prayer chain, 4 clergy (tinyint).</summary>
+            public const string Visibility = "@Visibility";
+
+            /// <summary>The last day a prayer request is shown (date).</summary>
+            public const string ValidUntil = "@ValidUntil";
+
+            /// <summary>Whether a prayer request is read at Sunday Mass (bit).</summary>
+            public const string IncludeAtMass = "@IncludeAtMass";
+
+            /// <summary>Whether a priest is asked to contact the requester (bit).</summary>
+            public const string PriestContact = "@PriestContact";
+
+            /// <summary>The subject of a conversation (nvarchar(150)).</summary>
+            public const string Subject = "@Subject";
+
+            /// <summary>A message of a conversation (nvarchar(2000)).</summary>
+            public const string Body = "@Body";
+
+            /// <summary>The priest a new conversation goes to, or NULL for the parish office (int).</summary>
+            public const string RecipientUserId = "@RecipientUserId";
+
+            /// <summary>A newsletter publication (int).</summary>
+            public const string PublicationId = "@PublicationId";
+
+            /// <summary>Whether the user receives a newsletter publication (bit).</summary>
+            public const string IsSubscribed = "@IsSubscribed";
+        }
 
         /// <summary>
         /// Parameters of the SacramentRequestController procedure (Parish.usp_SacramentRequest_Manage) that the other procedures do not take.

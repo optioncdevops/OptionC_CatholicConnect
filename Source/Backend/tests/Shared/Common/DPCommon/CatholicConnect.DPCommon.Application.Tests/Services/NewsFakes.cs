@@ -161,6 +161,24 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(ConversionOutcome);
         }
 
+        /// <summary>Gets or sets the users answered by SendCategoryAlertAsync.</summary>
+        public List<NewsAlertRecipientResult> AlertRecipients { get; set; } = [];
+
+        /// <summary>Gets or sets a value indicating whether SendCategoryAlertAsync throws.</summary>
+        public bool AlertThrows { get; set; }
+
+        /// <summary>Gets the news items SendCategoryAlertAsync was called for, in order (kept apart from the other calls).</summary>
+        public List<int> AlertedNewsIds { get; } = [];
+
+        /// <summary>Records the news item and returns the configured users, or throws.</summary>
+        /// <param name="newsId">The news item.</param>
+        /// <returns>The configured users.</returns>
+        public Task<List<NewsAlertRecipientResult>> SendCategoryAlertAsync(int newsId)
+        {
+            AlertedNewsIds.Add(newsId);
+            return AlertThrows ? throw new InvalidOperationException("test") : Task.FromResult(AlertRecipients);
+        }
+
         /// <summary>Records the call and returns the configured outcome.</summary>
         /// <param name="canManage">The right.</param>
         /// <param name="input">The form.</param>

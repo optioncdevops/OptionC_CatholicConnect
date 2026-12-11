@@ -179,7 +179,7 @@ Modules (`Source/Frontend/parish/src/modules/`):
 | Diff review | In the dialogs, only `message`, `recordName` and `tone` changed. CRLF line endings are kept. No import, handler, state or route changed |
 | Cross-app | No other app was touched. The F-15 comparison is in D |
 | Browser | **Not performed.** There is no test sign-in for the Parish app here, and using real accounts or production data is not allowed. No Parish screenshots were taken |
-| Light and dark themes, responsive layout | Not checked in Parish. The changed components are the same ones that were browser-checked for Diocese (`screenshots/`) |
+| Light and dark themes, responsive layout | Not checked in Parish. The changed components are the same ones that were browser-checked for Diocese |
 
 ## F. Blockers, decisions, pending items and git status
 

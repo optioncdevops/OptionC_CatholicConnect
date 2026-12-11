@@ -93,6 +93,7 @@ namespace CatholicConnect.DPCommon.Application
             services.AddHttpBearerTokenCacheSetup();
             services.AddHttpClient(CfrLaunchConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrLaunchConstants.TimeoutSeconds));
             services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
+            services.AddSingleton<ICfrArcAlertsClient, CfrArcAlertsClient>();
 
             return services;
         }

@@ -661,6 +661,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>News: the category is not a live system category or one of the diocese.</summary>
         public const string NewsCategoryInvalid = "The Selected Category Is Not Valid.";
 
+        /// <summary>Start of the subject of the news category alert mail; the title of the news item follows.</summary>
+        public const string NewsAlertMailSubjectPrefix = "News: ";
+
         /// <summary>News: the type is not allowed for the portal (Diocese: Vatican or Diocese; Parish: Vatican or Parish).</summary>
         public const string NewsTypeNotAllowed = "The Selected Type Is Not Allowed In This Portal.";
 
@@ -1509,6 +1512,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a news item could not be added.</summary>
         public const string SaveNewsFailed = "Error while adding a news item to diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Log text: the category alert of a saved news item (notifications or mails) failed; the item stays saved.</summary>
+        public const string SendNewsAlertFailed = "Error while sending the category alert of news item {NewsId} by user {UserId}";
 
         /// <summary>Log text: a news item could not be updated.</summary>
         public const string UpdateNewsFailed = "Error while updating news item {Id} by user {UserId}";

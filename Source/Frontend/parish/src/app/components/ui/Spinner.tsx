@@ -16,7 +16,7 @@ export function PageSpinner() {
     <div role="status" className="loader-delay flex min-h-48 items-center justify-center">
       <span className="relative flex size-16 items-center justify-center" aria-hidden>
         <span className="loader-ring absolute inset-0 text-primary-600 dark:text-primary-300" />
-        <img src="/favicon.svg" alt="" width={28} height={28} className="loader-pulse size-7" />
+        <img src="/favicon.png" alt="" width={28} height={28} className="loader-pulse size-7" />
       </span>
       <span className="sr-only">Loading</span>
     </div>

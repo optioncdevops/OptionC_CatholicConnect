@@ -47,7 +47,7 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>
         /// Data Acquisition operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 study level options) over the
-        /// node @SupportDataId (1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag).
+        /// node @SupportDataId (1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag, 8 Newsletter Category).
         /// Parameters: @ActionId, @ParishId, @SupportDataId, @Id, @Name, @StudyLevelId, @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string SupportDataManage = "Parish.usp_SupportData_Manage";
@@ -74,6 +74,16 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @UserId, @Mobile, the mailing and physical address columns, @IsPhysicalSameAsMailing, @PhotoFileName, @UpdatedBy.
         /// </summary>
         public const string ProfileManage = "Parish.usp_Profile_Manage";
+
+        /// <summary>
+        /// The signed-in user's change of their own sign-in e-mail, the current password checked in SQL Server (script 699).
+        /// </summary>
+        public const string ProfileChangeEmail = "Parish.usp_Profile_ChangeEmail";
+
+        /// <summary>
+        /// The signed-in user's change of their own mobile number only (script 700).
+        /// </summary>
+        public const string ProfileUpdateMobile = "Parish.usp_Profile_UpdateMobile";
 
         /// <summary>
         /// The diocese (ActionId 1) and the vicariate (2) of the signed-in user's parish, read only. Parameters: @ActionId, @ParishId.
@@ -326,6 +336,30 @@ namespace CatholicConnect.Parish.Infrastructure
         /// 4 one page then the count). Parameters: @ActionId, @ParishId, @UserId, @Id, @UnreadOnly, @PageNumber, @PageSize.
         /// </summary>
         public const string NotificationManage = "Parish.usp_Notification_Manage";
+
+        /// <summary>
+        /// The alert preferences of the signed-in user selected by @ActionId (1 get the preferences then the news categories of the diocese, 2 save them and the
+        /// category switches of @Categories). Parameters: @ActionId, @ParishId, @UserId, @SmsOn, @EmailOn, @NotificationOn, @QuietFrom, @QuietUntil, @Categories.
+        /// </summary>
+        public const string CommunicationPreferenceManage = "Parish.usp_CommunicationPreference_Manage";
+
+        /// <summary>
+        /// The prayer requests selected by @ActionId (1 insert, 2 toggle I prayed, 3 the live wall page, 4 the user's own page, 5 the clergy page; each page then the
+        /// count). Parameters: @ActionId, @ParishId, @UserId, @Id, @PrayFor, @Category, @Intention, @Visibility, @ValidUntil, @IncludeAtMass, @PriestContact, paging.
+        /// </summary>
+        public const string PrayerRequestManage = "Parish.usp_CommunityPrayer_Manage";
+
+        /// <summary>
+        /// The conversations with the parish office selected by @ActionId (1 start, 2 reply, 3 mark read, 4 the list page, 5 the messages page; each page then the
+        /// count). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Subject, @Body, @PageNumber, @PageSize, @Search.
+        /// </summary>
+        public const string ConversationManage = "Parish.usp_Conversation_Manage";
+
+        /// <summary>
+        /// The newsletter subscriptions of the signed-in user selected by @ActionId (1 list, 2 save one, 3 unsubscribe all). Parameters: @ActionId, @ParishId,
+        /// @UserId, @PublicationId, @IsSubscribed.
+        /// </summary>
+        public const string NewsletterSubscriptionManage = "Parish.usp_NewsletterSubscription_Manage";
 
         /// <summary>
         /// The register requests of the parish selected by @ActionId (1 a request about an entry, with a notification to the pastor; 2 approve or reject, with a

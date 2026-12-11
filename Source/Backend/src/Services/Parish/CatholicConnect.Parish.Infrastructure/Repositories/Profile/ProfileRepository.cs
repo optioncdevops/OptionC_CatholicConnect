@@ -119,6 +119,55 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Profile
         }
 
         /// <summary>
+        /// Changes the sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Change Email dialog.
+        /// Request Flow: IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the current password and that no other account uses the e-mail.
+        /// Repository Interaction: Runs StoredProcedure.ProfileChangeEmail through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileEmailStatus.
+        /// </remarks>
+        /// <param name="input">The new e-mail and the current password.</param>
+        /// <returns>The outcome of the change.</returns>
+        public async Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<ProfileSaveResult>(StoredProcedure.ProfileChangeEmail, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Saves only the mobile number of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the Change Number dialog.
+        /// Request Flow: IProfileService.UpdateMobileAsync() -> IProfileRepository.UpdateMobileAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the addresses are not touched.
+        /// Repository Interaction: Runs StoredProcedure.ProfileUpdateMobile through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileSaveStatus (Done or NotFound).
+        /// </remarks>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>The outcome of the save.</returns>
+        public async Task<ProfileSaveResult> UpdateMobileAsync(MobileDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Mobile, input.Mobile, DbType.String, size: ProfileLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<ProfileSaveResult>(StoredProcedure.ProfileUpdateMobile, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
         /// Records a photo the service has stored for the signed-in user.
         /// </summary>
         /// <remarks>

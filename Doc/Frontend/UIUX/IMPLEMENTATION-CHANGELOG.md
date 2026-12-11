@@ -48,8 +48,7 @@ Every list gets the new table look; every form section on a page 1280 px or wide
 
 ## 2026-11-18: Light theme pilot (Dashboard and Diocese Details)
 
-Brief: replace the dark-purple, boxed administrative look with a premium light theme; pilot on the Dashboard and Diocese Details, then wait for approval before the other pages. The shell, tokens and shared components are shared code, so the change reaches every page of every app (rule F-15); the two pilot pages are the ones reviewed in detail. Screenshots are in `Doc/Frontend/UIUX/screenshots/`: `before-dashboard-1440.webp` (supplied), `before-diocese-details-1440.jpg` (the previous round, dark band), and the `after-*` files.
-
+Brief: replace the dark-purple, boxed administrative look with a premium light theme; pilot on the Dashboard and Diocese Details, then wait for approval before the other pages. The shell, tokens and shared components are shared code, so the change reaches every page of every app (rule F-15); the two pilot pages are the ones reviewed in detail.
 | Area | Change |
 |---|---|
 | Design tokens | New palette in `theme.css` (page #F7F7FB, text #344054, secondary text #5B6478, hairline #EAECF0, purple scale on #6D45C5, soft gold #D8B66A, field border #858D9D, very light shadows). Values and measured contrast in `DESIGN-SYSTEM.md`. The secondary text is #5B6478 instead of the brief's #667085 because the latter is 4.24:1 on lavender |

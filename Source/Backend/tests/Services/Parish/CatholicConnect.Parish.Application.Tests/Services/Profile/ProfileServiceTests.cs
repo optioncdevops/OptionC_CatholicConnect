@@ -10,10 +10,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
 
         private readonly FakeProfileRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
+        private readonly CommunicationCenter.FakeCfrArcAlertsClient _arcAlerts = new();
 
         private ProfileService Service(UserContextData? user = null)
         {
-            return new ProfileService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<ProfileService>.Instance);
+            return new ProfileService(_repository, _files, user ?? TestUsers.SignedIn(), _arcAlerts, NullLogger<ProfileService>.Instance);
         }
 
         private static FormFile Photo(string name)
@@ -355,6 +356,96 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
             var result = await Service().RemovePhotoAsync();
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task UpdateMobileAsync_SendsTheCurrentEmailAndNumberSoArcAlertsFindsTheSamePerson()
+        {
+            _repository.Profile = new ProfileResult { UserId = 7, FirstName = "Ann", Email = "ann@example.org", Mobile = "(555) 000-1111", RoleName = "Member" };
+
+            await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal("ann@example.org", _arcAlerts.ReceivedContact?.Email);
+            Assert.Equal("(555) 000-1111", _arcAlerts.ReceivedContact?.Phone);
+            Assert.Equal("(555) 123-4567", _arcAlerts.ReceivedContact?.NewPhone);
+        }
+        [Fact]
+        public async Task UpdateMobileAsync_ParishWithoutArcAlerts_SavesWithThePlainMessage()
+        {
+            var result = await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal("(555) 123-4567", _arcAlerts.ReceivedContact?.NewPhone);
+            Assert.Null(_arcAlerts.ReceivedContact?.NewEmail);
+        }
+
+        [Fact]
+        public async Task UpdateMobileAsync_ArcAlertsUpdated_SaysSo()
+        {
+            _arcAlerts.Save = new CfrArcAlertsCallResult { Succeeded = true, Data = new CfrArcAlertsResult { HasArcAlerts = true } };
+
+            var result = await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.ContactSavedWithArcAlerts, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateMobileAsync_ArcAlertsRefused_KeepsTheSaveAndGivesTheReason()
+        {
+            _arcAlerts.Save = new CfrArcAlertsCallResult { Succeeded = false, Message = "Not an Arc Alerts user.", Data = new CfrArcAlertsResult { HasArcAlerts = true } };
+
+            var result = await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.ContactSavedArcAlertsFailed + "Not an Arc Alerts user.", result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateMobileAsync_CfrUnreachable_KeepsTheSaveAndSaysArcAlertsWasNotUpdated()
+        {
+            _arcAlerts.Throws = true;
+
+            var result = await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.ContactSavedArcAlertsFailed + ParishMessages.ArcAlertsUnavailable, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateMobileAsync_UserGone_ReturnsNotFoundAndDoesNotCallArcAlerts()
+        {
+            _repository.Outcome = new ProfileSaveResult { Result = 0 };
+
+            var result = await Service().UpdateMobileAsync(new MobileDTO { Mobile = "(555) 123-4567" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Null(_arcAlerts.ReceivedContact);
+        }
+
+        [Fact]
+        public async Task ChangeEmailAsync_Changed_SendsTheNewEmailToArcAlerts()
+        {
+            _arcAlerts.Save = new CfrArcAlertsCallResult { Succeeded = true, Data = new CfrArcAlertsResult { HasArcAlerts = true } };
+
+            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = " new@example.org ", CurrentPassword = "x" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.EmailChanged + " " + ParishMessages.ArcAlertsAlsoUpdated, result.StatusMessage);
+            Assert.Equal("new@example.org", _arcAlerts.ReceivedContact?.NewEmail);
+        }
+
+        [Fact]
+        public async Task ChangeEmailAsync_WrongPassword_Returns422AndDoesNotCallArcAlerts()
+        {
+            _repository.Outcome = new ProfileSaveResult { Result = -1 };
+
+            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = "new@example.org", CurrentPassword = "x" });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishMessages.CurrentPasswordIncorrect, result.StatusMessage);
+            Assert.Null(_arcAlerts.ReceivedContact);
         }
     }
 }

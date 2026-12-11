@@ -1,7 +1,7 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** The seven lists of Data Acquisition (`supportDataId`): 1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs & Forums Category, 7 Blogs & Forums Tag. */
-export type SupportDataNodeId = 1 | 2 | 3 | 4 | 5 | 6 | 7
+/** The seven lists of Data Acquisition (`supportDataId`): 1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs & Forums Category, 7 Blogs & Forums Tag, 8 Newsletter Category. */
+export type SupportDataNodeId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 /**
  * One of the seven lists of the page: its id for the API, its label (the tab, the title, the "Add" button, the name field), the placeholder of

@@ -87,4 +87,33 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Profile
         /// </summary>
         public IFormFile? Photo { get; set; }
     }
+
+    /// <summary>
+    /// Input DTO of the Change Number dialog of the Communication Center: only the mobile number. The user is the signed-in user.
+    /// Bound from the JSON body of ProfileController.UpdateMobile.
+    /// </summary>
+    public class MobileDTO
+    {
+        /// <summary>
+        /// Gets or sets the mobile number (required, at least 10 digits).
+        /// </summary>
+        public string Mobile { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Input DTO of the Change Email dialog: the new sign-in e-mail and the current password that proves it is the account's owner.
+    /// The user is never part of the request (it is the signed-in user). Bound from the JSON body of ProfileController.ChangeEmail.
+    /// </summary>
+    public class ChangeEmailDTO
+    {
+        /// <summary>
+        /// Gets or sets the new sign-in e-mail (required, an e-mail address, at most 255 characters).
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the current password (required); the procedure checks it and never returns it.
+        /// </summary>
+        public string CurrentPassword { get; set; } = string.Empty;
+    }
 }
