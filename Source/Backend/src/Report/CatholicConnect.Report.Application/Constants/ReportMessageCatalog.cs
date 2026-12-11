@@ -21,6 +21,12 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>The entry id of a Confirmation, First Holy Communion or Holy Matrimony Certificate is missing or is not a positive number.</summary>
         public const string CertificateEntryInvalid = "The Certificate Entry Is Not Valid.";
 
+        /// <summary>The ticket of a certificate a member views once is unknown, expired, already used, of another user, or its certificate is no longer approved (F9).</summary>
+        public const string CertificateTicketInvalid = "This Certificate Link Has Expired Or The Certificate Was Already Downloaded.";
+
+        /// <summary>The ticket parameter of a certificate view is missing or is not a valid ticket, or the report is not a certificate kind.</summary>
+        public const string CertificateTicketMalformed = "The Certificate Link Is Not Valid.";
+
         /// <summary>The parish has no active certificate template with the code of the report URL for the sacrament (deleted, of another parish, or a built-in one).</summary>
         public const string CertificateTemplateNotFound = "The Certificate Template Was Not Found.";
 
@@ -57,6 +63,15 @@ namespace CatholicConnect.Report.Application.Constants
     /// </summary>
     public static class ReportLogMessages
     {
+        /// <summary>A ticket view of a certificate was refused (unknown, expired, used, of another user, or the certificate is not approved).</summary>
+        public const string CertificateTicketRefused = "User {UserId} of parish {ParishId} was refused a certificate ticket.";
+
+        /// <summary>Reading a certificate through a claimed ticket failed.</summary>
+        public const string GetTicketCertificateReportFailed = "Reading a certificate through a ticket failed for user {UserId}.";
+
+        /// <summary>Releasing a claimed ticket after a failed render failed.</summary>
+        public const string ReleaseCertificateTicketFailed = "Releasing a certificate ticket failed for user {UserId}.";
+
         /// <summary>Reading the Baptism Certificate failed.</summary>
         public const string GetBaptismCertificateReportFailed = "Reading the Baptism Certificate of entry {Id} failed for user {UserId} of parish {ParishId}.";
 

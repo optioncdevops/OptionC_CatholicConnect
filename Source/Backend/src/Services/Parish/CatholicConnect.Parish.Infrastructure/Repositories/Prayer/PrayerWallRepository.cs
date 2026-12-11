@@ -113,7 +113,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// </remarks>
         /// <param name="input">The form.</param>
         /// <returns>The new identifier in Result.</returns>
-        public async Task<PrayerSaveResult> AddAsync(PrayerRequestDTO input)
+        public async Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();

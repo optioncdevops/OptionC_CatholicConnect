@@ -1,10 +1,10 @@
-# End-to-end checks of Parish phase 7 step C (the activities of the church, the councils, the base communities and the programs; decisions
+# End-to-end checks of Parish phase 7 step C (the activities of the church, the councils and the programs; decisions
 # P43 and P44) against a running Parish API and the development database.
 # Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-phase7-activities.ps1 [-BaseUrl http://localhost:5084]
 # The connection string is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString); nothing secret is printed or written.
 # The script creates a fictional diocese with two parishes, a reader role with Read Only on Council (40) only, two administrators and a reader with sign-in
-# (e-mails ending @e2e.catholicconnect.local, random passwords generated here), a family in a base community, a council with a member, a program and a council of
+# (e-mails ending @e2e.catholicconnect.local, random passwords generated here), a family in a base community (kept data: the base community activities were removed by script 851), a council with a member, a program and a council of
 # parish two, and removes everything it created in the finally block. No existing row is changed.
 param([string]$BaseUrl = 'http://localhost:5084')
 
@@ -170,12 +170,12 @@ SELECT CONCAT(@Bec, '|', @Anna, '|', @Council, '|', @OtherCouncil, '|', @AnnaRow
     Add-Case 'E7C-04' 'Council: options (the council, Anna); SaveActivity headed by Anna''s row; by the council itself; before the establishment; through the association controller; the list read by the reader' "Council $tag, 1 choice; 201; 422; 422 The Activity Cannot Start Before The Establishment Date.; 404; 1 row headed by Act$tag, Anna" "$($m1.Data.parent.name), $(@($m1.Data.headedBy).Count) choice; $($m2.Status); $($m3.Status); $($m4.Status) $($m4.Message); $($m5.Status); $($m6.Data.totalCount) row headed by $(@($m6.Data.items)[0].headedBy)" ($m1.Data.parent.name -eq "Council $tag" -and @($m1.Data.headedBy).Count -eq 1 -and $m2.Status -eq 201 -and $m3.Status -eq 422 -and $m4.Status -eq 422 -and $m4.Message -eq 'The Activity Cannot Start Before The Establishment Date.' -and $m5.Status -eq 404 -and $m6.Data.totalCount -eq 1 -and @($m6.Data.items)[0].headedBy -eq "Act$tag, Anna")
     #endregion
 
-    #region E7C-05 base community and program
+    #region E7C-05 program, and the removed base community activities
     $b1 = Invoke-Api $BaseUrl 'POST' 'BaseCommunityActivity' 'SaveActivity' @{ parentId = $bec; title = "Rosary $tag"; startsAt = '2024-10-01T19:00:00'; organizerIds = @($anna) } $tokens.admin
     $b2 = Invoke-Api $BaseUrl 'POST' 'ProgramActivity' 'SaveActivity' @{ parentId = $program; title = "Early $tag"; startsAt = '2019-11-01T19:00:00'; organizerIds = @($council) } $tokens.admin
     $b3 = Invoke-Api $BaseUrl 'POST' 'ProgramActivity' 'SaveActivity' @{ parentId = $program; title = "Kickoff $tag"; startsAt = '2024-10-20T19:00:00'; organizerIds = @($council) } $tokens.admin
     $b4 = Invoke-Api $BaseUrl 'GET' 'BaseCommunityActivity' 'GetActivityOptions' $null $tokens.admin "?parentId=$bec"
-    Add-Case 'E7C-05' 'Base community activity headed by a member of its family; program activity before the program; program activity; the base community''s choices' '201; 422; 201; 1 choice' "$($b1.Status); $($b2.Status); $($b3.Status); $(@($b4.Data.headedBy).Count) choice" ($b1.Status -eq 201 -and $b2.Status -eq 422 -and $b3.Status -eq 201 -and @($b4.Data.headedBy).Count -eq 1)
+    Add-Case 'E7C-05' 'Base community activity (removed, script 851); program activity before the program; program activity; the base community''s choices (removed)' '404; 422; 201; 404' "$($b1.Status); $($b2.Status); $($b3.Status); $($b4.Status)" ($b1.Status -eq 404 -and $b2.Status -eq 422 -and $b3.Status -eq 201 -and $b4.Status -eq 404)
     #endregion
 
     #region E7C-06 an inactive council

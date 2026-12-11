@@ -392,11 +392,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     const nextIndex =
       preferredIndex !== undefined
         ? preferredIndex
-        : selectedIdx >= 0
-          ? selectedIdx
-          : navigableCount > 0
-            ? 0
-            : -1;
+        : selectedIdx; // nothing is highlighted until the person moves or types, so Enter alone never picks an option
     setActiveIndex(nextIndex);
   };
 
@@ -464,7 +460,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         return -1;
       }
       if (prev < 0) {
-        return 0;
+        return -1;
       }
       return Math.min(prev, navigableCount - 1);
     });
@@ -533,6 +529,8 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     };
 
     const handleMenuKeyDown = (event: KeyboardEvent) => {
+      // A key the trigger already handled (Enter that opened the menu) is not handled again here.
+      if (event.defaultPrevented) { return; }
       if (event.key === "Escape") {
         event.preventDefault();
         closeMenuRef.current(true);
@@ -594,7 +592,9 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
       }
 
       if (event.key === "Enter") {
-        const index = activeIndex >= 0 ? activeIndex : 0;
+        // Enter picks the highlighted option; with none highlighted, the first match only after a search was typed.
+        const typed = (searchInputRef.current?.value ?? "").trim() !== "";
+        const index = activeIndex >= 0 ? activeIndex : typed ? 0 : -1;
         // Enter on the create action is the explicit creation; typing text and pressing Enter never creates by itself.
         if (createIndex >= 0 && index === createIndex) {
           event.preventDefault();
@@ -698,10 +698,23 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         return;
       }
 
+      // Typing on the closed field opens it with the typed character in the search box.
+      if (searchable && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (isOpen) {
+          setSearch(search + event.key);
+        } else {
+          openMenu();
+          setSearch(event.key);
+        }
+        searchInputRef.current?.focus();
+        return;
+      }
+
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (isOpen) {
-          const index = activeIndex >= 0 ? activeIndex : 0;
+          const index = activeIndex;
           const option = selectableOptions[index];
           if (createIndex >= 0 && index === createIndex) {
             runCreate();

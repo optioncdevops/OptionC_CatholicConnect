@@ -36,7 +36,7 @@ namespace CatholicConnect.Parish.Application.Contracts.Prayer
         /// </summary>
         /// <param name="input">The form.</param>
         /// <returns>A ResultArgs holding the new identifier with status 201.</returns>
-        Task<ResultArgs> AddAsync(PrayerRequestDTO input);
+        Task<ResultArgs> AddAsync(PrayerWallRequestDTO input);
 
         /// <summary>
         /// Records that the caller prayed for an intention on the wall.

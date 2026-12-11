@@ -56,7 +56,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Records AddAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<PrayerSaveResult> AddAsync(PrayerRequestDTO input)
+        public Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input)
         {
             return Record(nameof(AddAsync), input, new PrayerSaveResult { Result = SaveResult });
         }
@@ -92,7 +92,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
     public sealed class FakePrayerRequestRepository: IPrayerRequestRepository
     {
         /// <summary>Gets or sets the row of the get by id, or null for none.</summary>
-        public PrayerRequestResult? Row { get; set; } = new() { Id = 3, RequesterName = "Karen Miller" };
+        public PrayerWallRequestResult? Row { get; set; } = new() { Id = 3, RequesterName = "Karen Miller" };
 
         /// <summary>Gets or sets the outcome of the changes.</summary>
         public int SaveResult { get; set; } = 1;
@@ -130,7 +130,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Records GetByIdAsync.</summary>
         /// <param name="id">The argument.</param>
         /// <returns>The configured row.</returns>
-        public Task<PrayerRequestResult?> GetByIdAsync(int id)
+        public Task<PrayerWallRequestResult?> GetByIdAsync(int id)
         {
             return Record(nameof(GetByIdAsync), id, Row);
         }

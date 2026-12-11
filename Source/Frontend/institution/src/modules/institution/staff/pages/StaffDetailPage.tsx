@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, ButtonNavbar, Icon, PageSpinner, SecondaryCard, TabPanel } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -72,86 +72,120 @@ export default function StaffDetailPage() {
           </Row>
         }
       />
-      <Tabs
-        id={TABS_ID}
-        value={tab}
-        onChange={setTab}
-        items={[
-          { key: 'profile', id: 'tabStaffProfile', label: 'Profile' },
-          { key: 'roleHistory', id: 'tabStaffRoleHistory', label: 'Role History' },
-          ...(safeAccess.canRead ? [{ key: 'safeEnvironment' as const, id: 'tabStaffSafeEnvironment', label: 'Safe Environment' }] : []),
-          ...(credentialAccess.canRead
-            ? [
-                { key: 'credentials' as const, id: 'tabStaffCredentials', label: 'Licences And Certifications' },
-                { key: 'catechist' as const, id: 'tabStaffCatechist', label: 'Catechist Certification' },
-              ]
-            : []),
-          { key: 'recognition', id: 'tabStaffRecognition', label: 'Recognition' },
-          { key: 'exit', id: 'tabStaffExit', label: 'Exit' },
-          ...(showAccess ? [{ key: 'access' as const, id: 'tabStaffAccess', label: 'Access' }] : []),
-        ]}
-      />
-      <Show when={tab === 'profile'}>
-        <TabPanel tabsId={TABS_ID} tabKey="profile" tabId="tabStaffProfile">
-          <Stack gap={6}>
-            <PrimaryCard>
+      <PagePanel>
+        <SecondaryCard id="cardStaffHero">
+          <Row gap={4} wrap>
+            <Avatar name={`${staff.firstName} ${staff.lastName}`} size="lg" />
+            <Stack gap={1}>
+              <Text id="txtStaffHeroName" size="xl" weight="semibold">{`${staff.firstName} ${staff.lastName}`}</Text>
+              <Text id="txtStaffHeroRole" tone="muted">{staff.jobRoleName}</Text>
+              <Row gap={2} wrap>
+                <Badge tone={staff.dateTo === null ? 'success' : 'neutral'} dot>{staff.dateTo === null ? 'Current' : 'Ended'}</Badge>
+                <Show when={staff.canSignIn}>
+                  <Badge tone="info">Can Sign In</Badge>
+                </Show>
+                <Show when={staff.isPortalAdmin}>
+                  <Badge tone="primary">Admin</Badge>
+                </Show>
+                <Badge tone="neutral">{sourceLabel}</Badge>
+              </Row>
+            </Stack>
+          </Row>
+        </SecondaryCard>
+        <ButtonNavbar
+          id={TABS_ID}
+          ariaLabel="Choose Section"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'profile', id: 'tabStaffProfile', label: 'Profile' },
+            { key: 'roleHistory', id: 'tabStaffRoleHistory', label: 'Role History' },
+            ...(safeAccess.canRead ? [{ key: 'safeEnvironment' as const, id: 'tabStaffSafeEnvironment', label: 'Safe Environment' }] : []),
+            ...(credentialAccess.canRead
+              ? [
+                  { key: 'credentials' as const, id: 'tabStaffCredentials', label: 'Licences And Certifications' },
+                  { key: 'catechist' as const, id: 'tabStaffCatechist', label: 'Catechist Certification' },
+                ]
+              : []),
+            { key: 'recognition', id: 'tabStaffRecognition', label: 'Recognition' },
+            { key: 'exit', id: 'tabStaffExit', label: 'Exit' },
+            ...(showAccess ? [{ key: 'access' as const, id: 'tabStaffAccess', label: 'Access' }] : []),
+          ]}
+        />
+        <Show when={tab === 'profile'}>
+          <TabPanel tabsId={TABS_ID} tabKey="profile" tabId="tabStaffProfile">
+            <Stack gap={6}>
               <Grid cols={3}>
-                <Fact id="txtStaffName" label="Name" value={`${staff.firstName} ${staff.lastName}`} />
-                <Fact id="txtStaffEmail" label="Email" value={staff.email ?? '-'} />
-                <Fact id="txtStaffPhone" label="Phone" value={staff.phone ?? '-'} />
-                <Fact id="txtStaffJobRole" label="Job Role" value={staff.jobRoleName} />
-                <Fact id="txtStaffSource" label="Source" value={sourceLabel} />
-                <Fact id="txtStaffDates" label="Date From" value={formatDate(staff.dateFrom)} />
-                <Fact id="txtStaffDateTo" label="Date To" value={staff.dateTo ? formatDate(staff.dateTo) : 'Current'} />
-                <Fact id="txtStaffCanSignIn" label="Can Sign In" value={staff.canSignIn ? 'Yes' : 'No'} />
-                <Fact id="txtStaffAdmin" label="Admin" value={staff.isPortalAdmin ? 'Yes' : 'No'} />
-                <Fact id="txtStaffNotes" label="Notes" value={staff.notes ?? '-'} multiline />
+                <SecondaryCard title="Contact">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffName" label="Name" value={`${staff.firstName} ${staff.lastName}`} />
+                    <Fact id="txtStaffEmail" label="Email" value={staff.email ?? '-'} />
+                    <Fact id="txtStaffPhone" label="Phone" value={staff.phone ?? '-'} />
+                  </Stack>
+                </SecondaryCard>
+                <SecondaryCard title="Role">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffJobRole" label="Job Role" value={staff.jobRoleName} />
+                    <Fact id="txtStaffSource" label="Source" value={sourceLabel} />
+                    <Fact id="txtStaffDates" label="Date From" value={formatDate(staff.dateFrom)} />
+                    <Fact id="txtStaffDateTo" label="Date To" value={staff.dateTo ? formatDate(staff.dateTo) : 'Current'} />
+                  </Stack>
+                </SecondaryCard>
+                <SecondaryCard title="Sign In">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffCanSignIn" label="Can Sign In" value={staff.canSignIn ? 'Yes' : 'No'} />
+                    <Fact id="txtStaffAdmin" label="Admin" value={staff.isPortalAdmin ? 'Yes' : 'No'} />
+                  </Stack>
+                </SecondaryCard>
               </Grid>
-            </PrimaryCard>
-            <Show when={staff.isReadOnly}>
-              <Alert tone="info" title="Assigned By Congregation">This row is kept by the congregation&apos;s assignment; only Can Sign In and Admin are changed here.</Alert>
-            </Show>
-          </Stack>
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'roleHistory'}>
-        <TabPanel tabsId={TABS_ID} tabKey="roleHistory" tabId="tabStaffRoleHistory">
-          <RoleHistoryTab staffId={staff.id} pageTitle={PAGE_TITLE} />
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'safeEnvironment' && safeAccess.canRead}>
-        <TabPanel tabsId={TABS_ID} tabKey="safeEnvironment" tabId="tabStaffSafeEnvironment">
-          <SafeEnvironmentTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={safeAccess.canWrite} />
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'credentials' && credentialAccess.canRead}>
-        <TabPanel tabsId={TABS_ID} tabKey="credentials" tabId="tabStaffCredentials">
-          <Stack gap={6}>
-            <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.licence} title="Licences" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
-            <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.certification} title="Certifications" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
-          </Stack>
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'catechist' && credentialAccess.canRead}>
-        <TabPanel tabsId={TABS_ID} tabKey="catechist" tabId="tabStaffCatechist">
-          <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.catechist} title="Catechist Certifications" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'recognition'}>
-        <TabPanel tabsId={TABS_ID} tabKey="recognition" tabId="tabStaffRecognition">
-          <RecognitionTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'exit'}>
-        <TabPanel tabsId={TABS_ID} tabKey="exit" tabId="tabStaffExit">
-          <ExitTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={access.canWrite} isAdmin={isAdmin} />
-        </TabPanel>
-      </Show>
-      <Show when={tab === 'access' && showAccess}>
-        <TabPanel tabsId={TABS_ID} tabKey="access" tabId="tabStaffAccess">
-          <StaffAccessTab staffId={staff.id} pageTitle={PAGE_TITLE} />
-        </TabPanel>
-      </Show>
+              <SecondaryCard title="Notes">
+                <Fact id="txtStaffNotes" label="Notes" value={staff.notes ?? '-'} multiline />
+              </SecondaryCard>
+              <Show when={staff.isReadOnly}>
+                <Alert tone="info" title="Assigned By Congregation">This row is kept by the congregation&apos;s assignment; only Can Sign In and Admin are changed here.</Alert>
+              </Show>
+            </Stack>
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'roleHistory'}>
+          <TabPanel tabsId={TABS_ID} tabKey="roleHistory" tabId="tabStaffRoleHistory">
+            <RoleHistoryTab staffId={staff.id} pageTitle={PAGE_TITLE} />
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'safeEnvironment' && safeAccess.canRead}>
+          <TabPanel tabsId={TABS_ID} tabKey="safeEnvironment" tabId="tabStaffSafeEnvironment">
+            <SafeEnvironmentTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={safeAccess.canWrite} />
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'credentials' && credentialAccess.canRead}>
+          <TabPanel tabsId={TABS_ID} tabKey="credentials" tabId="tabStaffCredentials">
+            <Stack gap={6}>
+              <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.licence} title="Licences" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
+              <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.certification} title="Certifications" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
+            </Stack>
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'catechist' && credentialAccess.canRead}>
+          <TabPanel tabsId={TABS_ID} tabKey="catechist" tabId="tabStaffCatechist">
+            <StaffCredentialTable staffId={staff.id} kind={CREDENTIAL_KIND.catechist} title="Catechist Certifications" pageTitle={PAGE_TITLE} canWrite={credentialAccess.canWrite} />
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'recognition'}>
+          <TabPanel tabsId={TABS_ID} tabKey="recognition" tabId="tabStaffRecognition">
+            <RecognitionTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'exit'}>
+          <TabPanel tabsId={TABS_ID} tabKey="exit" tabId="tabStaffExit">
+            <ExitTab staffId={staff.id} pageTitle={PAGE_TITLE} canWrite={access.canWrite} isAdmin={isAdmin} />
+          </TabPanel>
+        </Show>
+        <Show when={tab === 'access' && showAccess}>
+          <TabPanel tabsId={TABS_ID} tabKey="access" tabId="tabStaffAccess">
+            <StaffAccessTab staffId={staff.id} pageTitle={PAGE_TITLE} />
+          </TabPanel>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

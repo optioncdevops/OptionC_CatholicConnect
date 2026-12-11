@@ -36,7 +36,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
         /// </summary>
         /// <param name="input">The form.</param>
         /// <returns>The new identifier in Result.</returns>
-        Task<PrayerSaveResult> AddAsync(PrayerRequestDTO input);
+        Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input);
 
         /// <summary>
         /// Records that the caller prayed for a request on the wall.

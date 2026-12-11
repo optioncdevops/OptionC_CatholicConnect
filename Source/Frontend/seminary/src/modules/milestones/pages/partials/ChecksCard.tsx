@@ -5,7 +5,7 @@ import { CheckCircle2, CircleDashed, Save, XCircle } from '@app/components/icons
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormTextField } from '@app/components/formControls'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText } from '@app/utilities/valueConvert'
@@ -79,7 +79,7 @@ export function ChecksCard({ petition, checks }: { petition: Petition; checks: M
 
   //#region Render
   return (
-    <PrimaryCard
+    <SecondaryCard
       id="cardCanonicalChecks"
       title="Canonical Checks"
       description={`Measured on the planned date of the ${milestoneName(petition.milestone).toLowerCase()}.`}
@@ -87,7 +87,7 @@ export function ChecksCard({ petition, checks }: { petition: Petition; checks: M
     >
       <Stack gap={4}>
         <Stack gap={3}>{checks.map(renderCheck)}</Stack>
-        <SecondaryCard id="cardPetitionFacts" title="Documents And Dates" description={editable ? 'Record each date when it is known; the checks are measured again.' : undefined}>
+        <TertiaryCard id="cardPetitionFacts" title="Documents And Dates" description={editable ? 'Record each date when it is known; the checks are measured again.' : undefined}>
           <Show
             when={editable}
             fallback={(
@@ -114,9 +114,9 @@ export function ChecksCard({ petition, checks }: { petition: Petition; checks: M
               </FormActions>
             </Form>
           </Show>
-        </SecondaryCard>
+        </TertiaryCard>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

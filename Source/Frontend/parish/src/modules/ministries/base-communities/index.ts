@@ -1,5 +1,0 @@
-export { baseCommunityRoutes } from './routes'
-export * from './types/BaseCommunity.types'
-export * from './services/baseCommunityService'
-export * from './utils/baseCommunityUtils'
-export * from './validators/BaseCommunity.validator'

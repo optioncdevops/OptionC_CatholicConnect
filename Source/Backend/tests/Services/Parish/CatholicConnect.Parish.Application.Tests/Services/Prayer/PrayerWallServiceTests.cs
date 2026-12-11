@@ -32,7 +32,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
                 "GetWall" => service.GetWallAsync(new PrayerWallQueryDTO()),
                 "GetSummary" => service.GetSummaryAsync(),
                 "GetMine" => service.GetMineAsync(new PrayerMineQueryDTO()),
-                "Add" => service.AddAsync(new PrayerRequestDTO { PrayFor = "Lisa", Category = PrayerCategory.Healing, Intention = "Strength", Audience = PrayerAudience.PrayerWall }),
+                "Add" => service.AddAsync(new PrayerWallRequestDTO { PrayFor = "Lisa", Category = PrayerCategory.Healing, Intention = "Strength", Audience = PrayerAudience.PrayerWall }),
                 "Pray" => service.PrayAsync(5),
                 "Close" => service.CloseAsync(5),
                 _ => service.DeleteAsync(5)
@@ -91,9 +91,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
         public async Task Add_AnswersCreatedWithTheNewId_OrSaveFailed()
         {
             _repository.SaveResult = 9;
-            var created = await Service().AddAsync(new PrayerRequestDTO());
+            var created = await Service().AddAsync(new PrayerWallRequestDTO());
             _repository.SaveResult = 0;
-            var failed = await Service().AddAsync(new PrayerRequestDTO());
+            var failed = await Service().AddAsync(new PrayerWallRequestDTO());
 
             Assert.Equal(ErrorCodes.Created, created.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, created.StatusMessage);

@@ -47,7 +47,7 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>
         /// Data Acquisition operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 study level options) over the
-        /// node @SupportDataId (1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag).
+        /// node @SupportDataId (1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag, 8 Newsletter Category).
         /// Parameters: @ActionId, @ParishId, @SupportDataId, @Id, @Name, @StudyLevelId, @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string SupportDataManage = "Parish.usp_SupportData_Manage";
@@ -74,6 +74,16 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @UserId, @Mobile, the mailing and physical address columns, @IsPhysicalSameAsMailing, @PhotoFileName, @UpdatedBy.
         /// </summary>
         public const string ProfileManage = "Parish.usp_Profile_Manage";
+
+        /// <summary>
+        /// The signed-in user's change of their own sign-in e-mail, the current password checked in SQL Server (script 699).
+        /// </summary>
+        public const string ProfileChangeEmail = "Parish.usp_Profile_ChangeEmail";
+
+        /// <summary>
+        /// The signed-in user's change of their own mobile number only (script 700).
+        /// </summary>
+        public const string ProfileUpdateMobile = "Parish.usp_Profile_UpdateMobile";
 
         /// <summary>
         /// The diocese (ActionId 1) and the vicariate (2) of the signed-in user's parish, read only. Parameters: @ActionId, @ParishId.
@@ -133,10 +143,60 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string FamilyBulkUpdate = "Parish.usp_Family_BulkUpdate";
 
         /// <summary>
-        /// Family transfer operations of the signed-in user's parish selected by @ActionId (1 transfer in one transaction, 2 the parishes and mission parishes of the diocese,
-        /// 3 the history of a family). Parameters: @ActionId, @ParishId, @FamilyId, @ToParishId, @ToMissionParishId, @PastorFeedback, @CreatedBy.
+        /// Head of Family operations of the signed-in user's parish selected by @ActionId (1 the eligible members of a family, 2 change the head in one transaction,
+        /// 3 the head history of a family, 4 the correction report of the families without a valid head, paged). Parameters: @ActionId, @ParishId, @FamilyId,
+        /// @MemberId, @EffectiveOn, @Reason, @UpdatedBy, @IssueType, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending. Script 748.
         /// </summary>
-        public const string FamilyTransferManage = "Parish.usp_FamilyTransfer_Manage";
+        public const string FamilyHeadManage = "Parish.usp_FamilyHead_Manage";
+
+        /// <summary>
+        /// The Family Profile of the Member Portal: the family of the member linked to the signed-in account, read only (result set 1 the family, result set 2
+        /// the members, another member's private columns blanked). One job, no ActionId. Parameters: @ParishId, @UserId. Script 848.
+        /// </summary>
+        public const string FamilyProfileGet = "Parish.usp_FamilyProfile_Get";
+
+        /// <summary>
+        /// The Sacramental Records of the Member Portal selected by @ActionId (1 the members whose records the caller may see, 2 their register entries in every
+        /// parish). Parameters: @ActionId, @ParishId, @UserId, @MemberId. Script 848.
+        /// </summary>
+        public const string SacramentalRecordManage = "Parish.usp_SacramentalRecord_Manage";
+
+        /// <summary>
+        /// Household operations of the signed-in user's parish selected by @ActionId (1 add, 2 update, 3 delete, 4 details, 5 list, 6 options, 7 family choices,
+        /// 8 head candidates, 9 associate family, 10 remove family, 11 change head, 12 set status). Parameters: @ActionId, @ParishId, @Id, @Name, the address
+        /// columns, @HeadMemberId, @FamilyId, @FamilyIds (table type <see cref="IdType"/>), @Reason, @IsActive, @UserId, @PageNumber, @PageSize, @Search, @SortBy,
+        /// @SortDescending. Script 852.
+        /// </summary>
+        public const string HouseholdManage = "Parish.usp_Household_Manage";
+
+        /// <summary>
+        /// Certificate request operations selected by @ActionId (1 add, 2 cancel, 3 eligible entries, 4 history, 5 my items, 6 parish items, 7 approve, 8 reject,
+        /// 9 reissue, 10 issue view ticket, 11 claim view ticket, 12 release view ticket). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Purpose,
+        /// @Remarks, @Items (table type <see cref="CertificateItemType"/>), @Note, @TicketId, @Status, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// Script 853.
+        /// </summary>
+        public const string CertificateRequestManage = "Parish.usp_CertificateRequest_Manage";
+
+        /// <summary>
+        /// The table type of the certificates of a new request (Kind tinyint, EntryId int; primary key on both). Script 853.
+        /// </summary>
+        public const string CertificateItemType = "Parish.CertificateItemType";
+
+        /// <summary>
+        /// Family transfer request operations selected by @ActionId (1 add, 2 update (resubmit), 3 cancel, 4 details, 5 staff list, 6 my family's requests, 7 approve,
+        /// 8 return, 9 reject, 10 accept (the family moves), 11 destinations, 12 family transfer history). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id,
+        /// @FamilyId, @ToParishId, @Reason, @ProposedOn, @Remarks, @Note, @Box, @Status, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending. Script 855.
+        /// </summary>
+        public const string FamilyTransferRequestManage = "Parish.usp_FamilyTransferRequest_Manage";
+        /// <summary>
+        /// Family formation requests of the signed-in user's parish selected by @ActionId (1 add, 2 cancel, 3 own-parish candidates, 4 details (3 result sets), 5
+        /// list (keys first), 6 approve (the partner parish, or the destination, which completes the formation), 7 reject, 8 partner lookup, 9 parishes, 10
+        /// households, 11 the formations of a family, 12 options). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @FirstMemberId, @SecondMemberId,
+        /// @FirstRelationshipTypeId, @SecondRelationshipTypeId, @HeadMemberId, @DestinationParishId, @FamilyName, @HomePhone, @Email, @AddressLine1, @AddressLine2,
+        /// @City, @StateId, @ZipCode, @CountryId, @ProposedOn, @Remarks, @Note, @NewFamilyCode, @HouseholdId, @PartnerParishId, @MemberCode, @DateOfBirth,
+        /// @FamilyId, @Box, @Status, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending. Script 857.
+        /// </summary>
+        public const string FamilyFormationManage = "Parish.usp_FamilyFormation_Manage";
 
         /// <summary>
         /// Member operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update returning the previous photo file name, 3 delete, 4 get by id with the
@@ -278,6 +338,30 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string NotificationManage = "Parish.usp_Notification_Manage";
 
         /// <summary>
+        /// The alert preferences of the signed-in user selected by @ActionId (1 get the preferences then the news categories of the diocese, 2 save them and the
+        /// category switches of @Categories). Parameters: @ActionId, @ParishId, @UserId, @SmsOn, @EmailOn, @NotificationOn, @QuietFrom, @QuietUntil, @Categories.
+        /// </summary>
+        public const string CommunicationPreferenceManage = "Parish.usp_CommunicationPreference_Manage";
+
+        /// <summary>
+        /// The prayer requests selected by @ActionId (1 insert, 2 toggle I prayed, 3 the live wall page, 4 the user's own page, 5 the clergy page; each page then the
+        /// count). Parameters: @ActionId, @ParishId, @UserId, @Id, @PrayFor, @Category, @Intention, @Visibility, @ValidUntil, @IncludeAtMass, @PriestContact, paging.
+        /// </summary>
+        public const string PrayerRequestManage = "Parish.usp_CommunityPrayer_Manage";
+
+        /// <summary>
+        /// The conversations with the parish office selected by @ActionId (1 start, 2 reply, 3 mark read, 4 the list page, 5 the messages page; each page then the
+        /// count). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Subject, @Body, @PageNumber, @PageSize, @Search.
+        /// </summary>
+        public const string ConversationManage = "Parish.usp_Conversation_Manage";
+
+        /// <summary>
+        /// The newsletter subscriptions of the signed-in user selected by @ActionId (1 list, 2 save one, 3 unsubscribe all). Parameters: @ActionId, @ParishId,
+        /// @UserId, @PublicationId, @IsSubscribed.
+        /// </summary>
+        public const string NewsletterSubscriptionManage = "Parish.usp_NewsletterSubscription_Manage";
+
+        /// <summary>
         /// The register requests of the parish selected by @ActionId (1 a request about an entry, with a notification to the pastor; 2 approve or reject, with a
         /// notification to the requester; 3 one page then the count). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Kind, @EntryId, @RequestFor,
         /// @Reason, @Status, @DecisionNote, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
@@ -309,13 +393,6 @@ namespace CatholicConnect.Parish.Infrastructure
         /// @ParishId, @Kind, @MinistryId, @Id, @PersonType, @PersonId, @ManagementRoleId, @DateFrom, @DateTo, @Status, @CreatedBy, @UpdatedBy.
         /// </summary>
         public const string MinistryMemberManage = "Parish.usp_MinistryMember_Manage";
-
-        /// <summary>
-        /// The base communities selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 one page then the count, 6 the families of one, 7 one page of its
-        /// members then the count, 8 the heads of its families). Parameters: @ActionId, @ParishId, @Id, @Name, @AreaCovered, @PresidentMemberId, @EstablishedOn,
-        /// @IsActive, @Description, @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string BaseCommunityManage = "Parish.usp_BaseCommunity_Manage";
 
         /// <summary>
         /// The programs selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 one page then the count). Parameters: @ActionId, @ParishId, @Id, @Name,
@@ -392,7 +469,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// The staff prayer requests selected by @ActionId (1 get by id, 2 list with the count, 3 set the status, 4 set the Mass intention flag, 5 delete).
         /// Parameters: @ActionId, @ParishId, @UserId, @Id, @Audience, @Category, @Status, @IncludedInMassIntentions, the paging parameters.
         /// </summary>
-        public const string PrayerRequestManage = "Parish.usp_PrayerRequest_Manage";
+        public const string PrayerAdminRequestManage = "Parish.usp_PrayerRequest_Manage";
 
         /// <summary>
         /// The prayer chain members selected by @ActionId (1 add, 2 remove, 3 list with the count). Parameters: @ActionId, @ParishId, @UserId, @Id, @MemberId,

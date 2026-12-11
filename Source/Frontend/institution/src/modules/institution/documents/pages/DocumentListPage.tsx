@@ -128,7 +128,8 @@ export default function DocumentListPage() {
         id="dlgDeleteDocument"
         open={toDelete !== null}
         title="Delete Document"
-        message={`Delete ${toDelete?.title ?? 'This Document'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this document? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

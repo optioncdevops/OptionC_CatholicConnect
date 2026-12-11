@@ -120,7 +120,7 @@ export default function SentInvitationsPage() {
         id="dlgWithdrawInvitation"
         open={toWithdraw !== null}
         title="Withdraw Invitation"
-        message={TALENT_HINTS.withdraw}
+        message={`Are you sure to withdraw this invitation? ${TALENT_HINTS.withdraw}`}
         confirmLabel="Withdraw"
         tone="danger"
         confirmIcon={<Icon as={Undo2} />}

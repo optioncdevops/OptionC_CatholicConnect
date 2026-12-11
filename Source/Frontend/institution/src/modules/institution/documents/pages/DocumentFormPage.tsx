@@ -83,7 +83,7 @@ function DocumentForm({ row }: DocumentFormProps) {
       <Form id="formDocument" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty || file !== undefined} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionDocument" title="Document">
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" searchable={false} options={typeOptions} loading={types.isFetching} />
             <FormTextField id="txtDocumentTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={DOCUMENT_FIELD_LIMITS.title} />
             <FormTextField id="dtpIssuedOn" control={control} name="documentDate" label="Issued On" type="date" placeholder="Select issued on" />

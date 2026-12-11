@@ -6,6 +6,7 @@
     <RootNamespace>CatholicConnect.JobPortal.API</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UserSecretsId>c9dd191a-7655-45ab-b41f-5af5a1aee7a2</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

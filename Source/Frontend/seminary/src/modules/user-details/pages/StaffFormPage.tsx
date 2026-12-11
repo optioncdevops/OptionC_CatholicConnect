@@ -54,7 +54,7 @@ export default function StaffFormPage() {
   const today = todayIsoDate()
   const schema = useMemo(() => staffSchema(today), [today])
   const { control, handleSubmit, reset, setValue, formState: { isDirty } } = useForm<StaffFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: toStaffFormValues(undefined) })
-  const [roleId, countryId, stateId, mailingCountryId, mailingStateId, mailingSameAsAddress] = useWatch({ control, name: ['roleId', 'countryId', 'stateId', 'mailingCountryId', 'mailingStateId', 'mailingSameAsAddress'] })
+  const [roleId, countryId, stateId, mailingCountryId, mailingStateId, mailingSameAsAddress, firstName, lastName] = useWatch({ control, name: ['roleId', 'countryId', 'stateId', 'mailingCountryId', 'mailingStateId', 'mailingSameAsAddress', 'firstName', 'lastName'] })
   const roleChoices = useMemo(() => roleOptions(options?.roles), [options])
   const prefixChoices = useMemo(() => staffOptionList(options?.prefixes), [options])
   const countryChoices = useMemo(() => staffOptionList(options?.countries), [options])
@@ -148,21 +148,20 @@ export default function StaffFormPage() {
           </FormGrid>
         </FormSection>
         <FormSection id="sectionPhoto" title="Photo" icon={<Icon as={Image} />}>
-          <FormGrid cols={3}>
-            <StaffImageField
-                    saved={photo.data}
-                    hasSaved={staff?.hasPhoto ?? false}
-                    loading={photo.isLoading}
-                    pending={pendingPhoto}
-                    onPendingChange={setPendingPhoto}
-                    canWrite={access.canWrite}
-                    immediate={editing}
-                    busy={removePhoto.isPending || uploadPhoto.isPending}
-                    onUpload={sendPhoto}
-                    onRemove={dropPhoto}
-                    pageTitle={title}
-                  />
-          </FormGrid>
+          <StaffImageField
+            name={[firstName, lastName].filter(Boolean).join(' ') || 'Staff'}
+            saved={photo.data}
+            hasSaved={staff?.hasPhoto ?? false}
+            loading={photo.isLoading}
+            pending={pendingPhoto}
+            onPendingChange={setPendingPhoto}
+            canWrite={access.canWrite}
+            immediate={editing}
+            busy={removePhoto.isPending || uploadPhoto.isPending}
+            onUpload={sendPhoto}
+            onRemove={dropPhoto}
+            pageTitle={title}
+          />
         </FormSection>
         <FormSection id="sectionPhysicalAddress" title="Address" icon={<Icon as={MapPin} />}>
           <FormGrid cols={3}>

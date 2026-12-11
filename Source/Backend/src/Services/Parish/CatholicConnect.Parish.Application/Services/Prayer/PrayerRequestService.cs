@@ -63,7 +63,7 @@ namespace CatholicConnect.Parish.Application.Services.Prayer
         /// Response Details: Status 200 with the request, 401, 404 or 500.
         /// </remarks>
         /// <param name="id">The request identifier.</param>
-        /// <returns>A ResultArgs holding a PrayerRequestResult, or status 404.</returns>
+        /// <returns>A ResultArgs holding a PrayerWallRequestResult, or status 404.</returns>
         public async Task<ResultArgs> GetByIdAsync(int id)
         {
             var result = new ResultArgs();

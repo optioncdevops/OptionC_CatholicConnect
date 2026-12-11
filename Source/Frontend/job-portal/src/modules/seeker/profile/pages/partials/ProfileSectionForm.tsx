@@ -39,7 +39,7 @@ export function ProfileSectionForm({ name, title, description, pageTitle, onSubm
   return (
     <>
       <Form id={`formProfile${name}`} onSubmit={onSubmit} error={error} errorTitle={pageTitle} dirty={dirty} submitting={submitting}>
-        <FormSection id={`sectionProfile${name}`} title={title} description={description}>
+        <FormSection id={`sectionProfile${name}`} title={title} description={description} level="secondary">
           {children}
         </FormSection>
         <FormActions>

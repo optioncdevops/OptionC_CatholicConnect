@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone, FormSection } from '@app/components/formControls'
@@ -12,6 +12,8 @@ import { jobDescriptionFileName } from '../../utils/jobUtils'
 import { JOB_FILE_LIMITS, JOB_HINTS, validateJobCover, validateJobDescriptionFile } from '../../validators/Job.validator'
 
 export interface JobFilesStepProps {
+  /** The step bar (Back, Next, Save, Publish, Cancel), drawn as the footer of this step's panel. */
+  footer?: ReactNode
   /** The saved job; `undefined` on the add page before the first save (an upload needs the job id). */
   job: JobDetail | undefined
   pageTitle: string
@@ -26,7 +28,7 @@ type RemoveTarget = 'cover' | 'file' | null
  * Step 8, Files: the cover photo (JPEG, PNG or WebP) and the job-description PDF (sizes in `JOB_FILE_LIMITS`). A chosen file is sent at once and replaces the
  * stored one; Remove deletes the stored file after a confirmation; the PDF is downloaded through the API. Before the first save the step only says so.
  */
-export function JobFilesStep({ job, pageTitle, busy }: JobFilesStepProps) {
+export function JobFilesStep({ footer, job, pageTitle, busy }: JobFilesStepProps) {
   //#region Hooks
   const jobId = job?.id ?? 0
   const cover = useJobCover(jobId, job?.hasCover ?? false)
@@ -88,14 +90,14 @@ export function JobFilesStep({ job, pageTitle, busy }: JobFilesStepProps) {
   //#region Render
   if (!job) {
     return (
-      <FormSection id="sectionJobFiles" title="Files">
+      <FormSection footer={footer} id="sectionJobFiles" title="Files">
         <Alert tone="info" title="Files">Save the draft first: the cover photo and the job description can be added once the job is saved.</Alert>
       </FormSection>
     )
   }
 
   return (
-    <FormSection id="sectionJobFiles" title="Files">
+    <FormSection footer={footer} id="sectionJobFiles" title="Files">
       <FormSection id="sectionJobCover" title="Cover Photo" description={JOB_HINTS.cover} level="secondary">
         <Stack gap={4}>
           <Show when={job.hasCover} fallback={<Text id="txtNoJobCover" tone="muted">No cover photo yet.</Text>}>
@@ -143,7 +145,7 @@ export function JobFilesStep({ job, pageTitle, busy }: JobFilesStepProps) {
         id="dlgRemoveJobFile"
         open={toRemove !== null}
         title={toRemove === 'cover' ? 'Remove Cover Photo' : 'Remove Job Description'}
-        message={toRemove === 'cover' ? 'The cover photo will be deleted. This cannot be undone.' : 'The job description file will be deleted. This cannot be undone.'}
+        message={toRemove === 'cover' ? 'Are you sure to delete this cover photo? This cannot be undone.' : 'Are you sure to delete this job description file? This cannot be undone.'}
         confirmLabel="Delete"
         tone="danger"
         loading={removeCover.isPending || removeFile.isPending}

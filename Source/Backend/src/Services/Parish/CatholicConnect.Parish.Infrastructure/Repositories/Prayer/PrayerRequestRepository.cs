@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Request Flow: IPrayerRequestService.GetListAsync() -> IPrayerRequestRepository.GetListAsync() -> SQL Server.
         /// Validation Details: None; the query was validated before the action ran.
         /// Business Logic: Passes the filters, the search, the sort and the paging as given; the page and the count come in one round trip.
-        /// Repository Interaction: Runs StoredProcedure.PrayerRequestManage with ActionId DefaultNumber.Two through IDapperHandler.QueryMultipleAsync.
+        /// Repository Interaction: Runs StoredProcedure.PrayerAdminRequestManage with ActionId DefaultNumber.Two through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of PrayerRequestListResult.
         /// </remarks>
         /// <param name="query">The paging, search, sort and filters.</param>
@@ -37,7 +37,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
-            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.PrayerRequestManage, parameters, async grid => new PagedResult<PrayerRequestListResult>
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.PrayerAdminRequestManage, parameters, async grid => new PagedResult<PrayerRequestListResult>
             {
                 Items = [.. await grid.ReadAsync<PrayerRequestListResult>()],
                 TotalCount = await grid.ReadSingleAsync<int>(),
@@ -55,18 +55,18 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Request Flow: IPrayerRequestService.GetByIdAsync() -> IPrayerRequestRepository.GetByIdAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: A request of another parish or a deleted one is not found.
-        /// Repository Interaction: Runs StoredProcedure.PrayerRequestManage with ActionId DefaultNumber.One through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Repository Interaction: Runs StoredProcedure.PrayerAdminRequestManage with ActionId DefaultNumber.One through IDapperHandler.QueryFirstOrDefaultAsync.
         /// Response Details: The request, or null.
         /// </remarks>
         /// <param name="id">The request identifier.</param>
         /// <returns>The request, or null.</returns>
-        public async Task<PrayerRequestResult?> GetByIdAsync(int id)
+        public async Task<PrayerWallRequestResult?> GetByIdAsync(int id)
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
-            var row = await dapperHandler.QueryFirstOrDefaultAsync<PrayerRequestResult>(StoredProcedure.PrayerRequestManage, parameters, CommandType.StoredProcedure);
+            var row = await dapperHandler.QueryFirstOrDefaultAsync<PrayerWallRequestResult>(StoredProcedure.PrayerAdminRequestManage, parameters, CommandType.StoredProcedure);
             return row;
         }
 
@@ -143,7 +143,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Request Flow: IPrayerRequestService.SetStatusAsync() -> IPrayerRequestRepository.SetStatusAsync() -> SQL Server.
         /// Validation Details: None; the form was validated before the action ran.
         /// Business Logic: Only a live request of the parish is changed.
-        /// Repository Interaction: Runs StoredProcedure.PrayerRequestManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
+        /// Repository Interaction: Runs StoredProcedure.PrayerAdminRequestManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
         /// Response Details: Result is 1 (changed) or 0 (not found).
         /// </remarks>
         /// <param name="input">The request and its new status.</param>
@@ -157,7 +157,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.Status, (byte)input.Status, DbType.Byte);
-            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerRequestManage, parameters, CommandType.StoredProcedure);
+            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerAdminRequestManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -169,7 +169,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Request Flow: IPrayerRequestService.SetMassIntentionAsync() -> IPrayerRequestRepository.SetMassIntentionAsync() -> SQL Server.
         /// Validation Details: None; the form was validated before the action ran.
         /// Business Logic: Only a live request of the parish is changed.
-        /// Repository Interaction: Runs StoredProcedure.PrayerRequestManage with ActionId DefaultNumber.Four through IDapperHandler.QuerySingleAsync.
+        /// Repository Interaction: Runs StoredProcedure.PrayerAdminRequestManage with ActionId DefaultNumber.Four through IDapperHandler.QuerySingleAsync.
         /// Response Details: Result is 1 (changed) or 0 (not found).
         /// </remarks>
         /// <param name="input">The request and the flag.</param>
@@ -183,7 +183,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.PrayerRequest.IncludedInMassIntentions, input.IncludedInMassIntentions, DbType.Boolean);
-            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerRequestManage, parameters, CommandType.StoredProcedure);
+            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerAdminRequestManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -199,7 +199,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Request Flow: IPrayerRequestService.DeleteAsync() -> IPrayerRequestRepository.DeleteAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: Only a live request of the parish is deleted.
-        /// Repository Interaction: Runs StoredProcedure.PrayerRequestManage with ActionId DefaultNumber.Five through IDapperHandler.QuerySingleAsync.
+        /// Repository Interaction: Runs StoredProcedure.PrayerAdminRequestManage with ActionId DefaultNumber.Five through IDapperHandler.QuerySingleAsync.
         /// Response Details: Result is 1 (deleted) or 0 (not found).
         /// </remarks>
         /// <param name="id">The request identifier.</param>
@@ -211,7 +211,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
-            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerRequestManage, parameters, CommandType.StoredProcedure);
+            var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerAdminRequestManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

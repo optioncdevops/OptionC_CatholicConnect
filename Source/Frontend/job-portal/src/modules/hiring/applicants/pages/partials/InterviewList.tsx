@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Ban, CalendarPlus } from '@app/components/icons/fontAwesome'
 import { Fact, Grid, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard, TertiaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
 import type { ApplicantInterview, InterviewView } from '../../types/Applicant.types'
 import { interviewStatusName, interviewStatusTone, toInterviewView } from '../../utils/applicantUtils'
@@ -26,7 +26,7 @@ export function InterviewList({ interviews, canPropose, onPropose, onCancel }: I
 
   //#region Render
   return (
-    <PrimaryCard
+    <SecondaryCard
       id="cardApplicantInterviews"
       title="Interviews"
       actions={
@@ -57,7 +57,7 @@ export function InterviewList({ interviews, canPropose, onPropose, onCancel }: I
           </TertiaryCard>
         ))}
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

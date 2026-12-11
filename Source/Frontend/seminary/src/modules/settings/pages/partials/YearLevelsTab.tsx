@@ -67,9 +67,9 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
     actionsColumn<YearLevel>((level) => {
       const report = { onSuccess: (result: { statusCode: number; statusMessage: string }) => { notify.result(TITLE, result) }, onError: (e: unknown) => { notify.failure(TITLE, e) } }
       return [
+        { key: 'edit', id: 'menuItemEditYearLevel', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(level); setOpen(true) } },
         { key: 'up', id: 'menuItemMoveUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: level.id === firstId, disabledReason: 'Already First.', onSelect: () => { move({ id: level.id, step: -1 }, report) } },
         { key: 'down', id: 'menuItemMoveDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: level.id === lastId, disabledReason: 'Already Last.', onSelect: () => { move({ id: level.id, step: 1 }, report) } },
-        { key: 'edit', id: 'menuItemEditYearLevel', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(level); setOpen(true) } },
         { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(level) } },
       ]
     }, (level) => level.name),
@@ -98,7 +98,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
           </FormGrid>
         </Form>
       </SettingsFormModal>
-      <ConfirmDialog id="dlgDeleteYearLevel" open={toDelete !== null} title="Delete Year Level" message={`Delete ${toDelete?.name ?? 'this year level'}?`} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
+      <ConfirmDialog id="dlgDeleteYearLevel" open={toDelete !== null} title="Delete Year Level" message="Are you sure to delete this year level?" recordName={toDelete?.name} confirmLabel="Delete" tone="danger" loading={remove.isPending} onConfirm={handleDelete} onCancel={() => { setToDelete(null) }} />
     </>
   )
   //#endregion

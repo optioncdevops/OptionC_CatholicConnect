@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select } from '@app/components/formControls'
-import { Stack, Text } from '@app/components/layout'
+import { FilterBar, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -109,54 +109,55 @@ export function JobReportTab({ pageTitle }: JobReportTabProps) {
 
   //#region Render
   return (
-    <DataTable
-      id="tblJobReport"
-      columns={columns}
-      data={list.data?.items ?? []}
-      getRowId={(row) => idToText(row.jobId)}
-      loading={list.isLoading || list.isFetching}
-      error={list.error ? errorMessage(list.error) : null}
-      onRetry={() => { void list.refetch() }}
-      hidePrint
-      columnMenu={false}
-      toolbarActions={(
-        <Button id="btnExportJobReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={filterError !== undefined} onClick={exportExcel}>
-          Export To Excel
-        </Button>
-      )}
-      filters={
-        <>
-          <Select id="filterJobReportState" label="State" placeholder="All" value={filters.state} onChange={(value) => { changeFilter('state', value ?? '') }} options={REPORT_JOB_STATE_OPTIONS} searchable={false} />
-          <DatePicker
-            id="dtpJobReportPostedFrom"
-            name="dtpJobReportPostedFrom"
-            label="Posted From"
-            placeholder="Select posted from"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            maxDate={filters.postedTo || undefined}
-            value={filters.postedFrom}
-            onChange={(value) => { changeFilter('postedFrom', value) }}
-          />
-          <DatePicker
-            id="dtpJobReportPostedTo"
-            name="dtpJobReportPostedTo"
-            label="Posted To"
-            placeholder="Select posted to"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            minDate={filters.postedFrom || undefined}
-            value={filters.postedTo}
-            error={filterError}
-            onChange={(value) => { changeFilter('postedTo', value) }}
-          />
-          <Select id="filterJobReportSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }} options={JOB_REPORT_SORT_OPTIONS} searchable={false} clearable={false} />
-        </>
-      }
-      emptyTitle="No Jobs Found"
-      emptyDescription="The jobs of your hiring team that match the filters show here."
-      server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-    />
+    <>
+      <FilterBar fill tight>
+        <Select id="filterJobReportState" label="State" placeholder="All" value={filters.state} onChange={(value) => { changeFilter('state', value ?? '') }} options={REPORT_JOB_STATE_OPTIONS} searchable={false} />
+        <DatePicker
+          id="dtpJobReportPostedFrom"
+          name="dtpJobReportPostedFrom"
+          label="Posted From"
+          placeholder="Select posted from"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          maxDate={filters.postedTo || undefined}
+          value={filters.postedFrom}
+          onChange={(value) => { changeFilter('postedFrom', value) }}
+        />
+        <DatePicker
+          id="dtpJobReportPostedTo"
+          name="dtpJobReportPostedTo"
+          label="Posted To"
+          placeholder="Select posted to"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          minDate={filters.postedFrom || undefined}
+          value={filters.postedTo}
+          error={filterError}
+          onChange={(value) => { changeFilter('postedTo', value) }}
+        />
+        <Select id="filterJobReportSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }} options={JOB_REPORT_SORT_OPTIONS} searchable={false} clearable={false} />
+      </FilterBar>
+      <DataTable
+        level="secondary"
+        id="tblJobReport"
+        columns={columns}
+        data={list.data?.items ?? []}
+        getRowId={(row) => idToText(row.jobId)}
+        loading={list.isLoading || list.isFetching}
+        error={list.error ? errorMessage(list.error) : null}
+        onRetry={() => { void list.refetch() }}
+        hidePrint
+        columnMenu={false}
+        toolbarActions={(
+          <Button id="btnExportJobReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={filterError !== undefined} onClick={exportExcel}>
+            Export To Excel
+          </Button>
+        )}
+        emptyTitle="No Jobs Found"
+        emptyDescription="The jobs of your hiring team that match the filters show here."
+        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+      />
+    </>
   )
   //#endregion
 }

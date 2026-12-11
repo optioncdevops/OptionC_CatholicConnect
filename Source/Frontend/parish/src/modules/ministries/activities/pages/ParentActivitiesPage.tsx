@@ -10,7 +10,7 @@ import { ACTIVITY_PARENTS, activityStateFrom } from '../utils/activityUtils'
 import { ActivitiesTable } from './partials/ActivitiesTable'
 
 /**
- * The activities of one council, association, community, base community or program (`/parent-activities`, the parent in `location.state`; legacy the
+ * The activities of one council, association, community or program (`/parent-activities`, the parent in `location.state`; legacy the
  * Activities tab of each form), opened from the Activities item of that page's list. The right is the parent page's (decision P44); an inactive parent keeps
  * its activities read only.
  */

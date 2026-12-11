@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Icon, PrimaryCard, Skeleton, Tabs } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, ButtonNavbar, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -45,7 +45,7 @@ export default function ApplicantListPage() {
   //#region Functions
   const open = (row: ApplicantRow) => { void navigate(APPLICANT_PATHS.details, { state: { id: row.applicationId } }) }
   const jobOptions = useMemo(() => jobPickerOptions(jobs.data, counts.data), [jobs.data, counts.data])
-  const tabs = useMemo(() => statusTabs(counts.data).map((tab) => ({ ...tab, badge: <Badge tone="neutral">{tab.badge}</Badge> })), [counts.data])
+  const tabs = useMemo(() => statusTabs(counts.data).map(({ badge, label, ...tab }) => ({ ...tab, label: <Row gap={2}>{label}<Badge tone="neutral">{badge}</Badge></Row> })), [counts.data])
   //#endregion
 
   //#region Handlers
@@ -118,47 +118,50 @@ export default function ApplicantListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard id="cardApplicantJob" title="Job">
-        <Stack gap={4}>
-          <Select id="ddlApplicantJob" label="Job" placeholder="Select job" options={jobOptions} value={idToText(jobId)} onChange={changeJob} onSearch={setJobSearch} loading={jobs.isFetching} />
-          {counts.isLoading ? <Skeleton height="md" /> : null}
-          {counts.error ? <Alert tone="warning" title={PAGE_TITLE}>{errorMessage(counts.error)}</Alert> : null}
-          {counts.data ? (
-            <Grid cols={3}>
-              <Fact id="txtApplicantJobTitle" label="Job Title" value={counts.data.jobTitle} />
-              <Fact id="txtApplicantJobOpenings" label="Openings Filled" value={openingsFilledText(counts.data)} />
-            </Grid>
-          ) : null}
-          <Show when={jobId === undefined}>
-            <Text tone="muted">{HIRING_HINTS.noJob}</Text>
-          </Show>
-        </Stack>
-      </PrimaryCard>
-      <Show when={jobId !== undefined && !counts.error}>
-        <Tabs id="tabsApplicantStatus" items={tabs} value={filters.statusTab} onChange={(key) => { changeFilter('statusTab', key) }} wrap />
-        <DataTable
-          id="tblApplicants"
-          columns={columns}
-          data={list.data?.items ?? []}
-          getRowId={applicantRowId}
-          onRowClick={open}
-          loading={list.isLoading || list.isFetching}
-          error={list.error ? errorMessage(list.error) : null}
-          onRetry={() => { void list.refetch() }}
-          hidePrint
-          columnMenu={false}
-          filters={
-            <>
-              <Select id="filterApplicantQualified" label="Qualification" placeholder="All" value={filters.notQualified} onChange={(value) => { changeFilter('notQualified', value ?? '') }} options={QUALIFIED_FILTER_OPTIONS} searchable={false} />
-              <Select id="filterApplicantViewed" label="Viewed" placeholder="All" value={filters.notViewed} onChange={(value) => { changeFilter('notViewed', value ?? '') }} options={VIEWED_FILTER_OPTIONS} searchable={false} />
-              <Select id="filterApplicantSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_APPLICANT_SORT) }} options={APPLICANT_SORT_OPTIONS} searchable={false} clearable={false} />
-            </>
-          }
-          emptyTitle="No Applicants Found"
-          emptyDescription="The applications to this job show here."
-          server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-        />
-      </Show>
+      <PagePanel>
+        <SecondaryCard id="cardApplicantJob" title="Job">
+          <Stack gap={4}>
+            <Select id="ddlApplicantJob" label="Job" placeholder="Select job" options={jobOptions} value={idToText(jobId)} onChange={changeJob} onSearch={setJobSearch} loading={jobs.isFetching} />
+            {counts.isLoading ? <Skeleton height="md" /> : null}
+            {counts.error ? <Alert tone="warning" title={PAGE_TITLE}>{errorMessage(counts.error)}</Alert> : null}
+            {counts.data ? (
+              <Grid cols={3}>
+                <Fact id="txtApplicantJobTitle" label="Job Title" value={counts.data.jobTitle} />
+                <Fact id="txtApplicantJobOpenings" label="Openings Filled" value={openingsFilledText(counts.data)} />
+              </Grid>
+            ) : null}
+            <Show when={jobId === undefined}>
+              <Text tone="muted">{HIRING_HINTS.noJob}</Text>
+            </Show>
+          </Stack>
+        </SecondaryCard>
+        <Show when={jobId !== undefined && !counts.error}>
+          <ButtonNavbar id="navApplicantStatus" ariaLabel="Choose Status" items={tabs} value={filters.statusTab} onChange={(key) => { changeFilter('statusTab', key) }} />
+          <DataTable
+            level="secondary"
+            id="tblApplicants"
+            columns={columns}
+            data={list.data?.items ?? []}
+            getRowId={applicantRowId}
+            onRowClick={open}
+            loading={list.isLoading || list.isFetching}
+            error={list.error ? errorMessage(list.error) : null}
+            onRetry={() => { void list.refetch() }}
+            hidePrint
+            columnMenu={false}
+            filters={
+              <>
+                <Select id="filterApplicantQualified" label="Qualification" placeholder="All" value={filters.notQualified} onChange={(value) => { changeFilter('notQualified', value ?? '') }} options={QUALIFIED_FILTER_OPTIONS} searchable={false} />
+                <Select id="filterApplicantViewed" label="Viewed" placeholder="All" value={filters.notViewed} onChange={(value) => { changeFilter('notViewed', value ?? '') }} options={VIEWED_FILTER_OPTIONS} searchable={false} />
+                <Select id="filterApplicantSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_APPLICANT_SORT) }} options={APPLICANT_SORT_OPTIONS} searchable={false} clearable={false} />
+              </>
+            }
+            emptyTitle="No Applicants Found"
+            emptyDescription="The applications to this job show here."
+            server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+          />
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

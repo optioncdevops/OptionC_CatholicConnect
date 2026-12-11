@@ -108,11 +108,11 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
           when={data}
           fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}
         >
-          <DashboardTile id="cardOpenJobs" label="Open Jobs" value={countText(data?.jobs.open)} zero={isZero(data?.jobs.open)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={Briefcase} size="lg" />} />
-          <DashboardTile id="cardScheduledJobs" label="Scheduled" value={countText(data?.jobs.scheduled)} zero={isZero(data?.jobs.scheduled)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={CalendarClock} size="lg" />} />
-          <DashboardTile id="cardDraftJobs" label="Drafts" value={countText(data?.jobs.draft)} zero={isZero(data?.jobs.draft)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={FilePen} size="lg" />} />
+          <DashboardTile id="cardOpenJobs" tone="success" label="Open Jobs" value={countText(data?.jobs.open)} zero={isZero(data?.jobs.open)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={Briefcase} size="lg" />} />
+          <DashboardTile id="cardScheduledJobs" tone="info" label="Scheduled" value={countText(data?.jobs.scheduled)} zero={isZero(data?.jobs.scheduled)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={CalendarClock} size="lg" />} />
+          <DashboardTile id="cardDraftJobs" tone="warning" label="Drafts" value={countText(data?.jobs.draft)} zero={isZero(data?.jobs.draft)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={FilePen} size="lg" />} />
           <DashboardTile
-            id="cardClosedJobs"
+            id="cardClosedJobs" tone="primary"
             label="Closed (Last 30 Days)"
             value={countText(data?.jobs.closedLast30Days)}
             zero={isZero(data?.jobs.closedLast30Days)}
@@ -120,16 +120,16 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
             icon={<Icon as={Archive} size="lg" />}
           />
         </Show>
-        <CardCell span="7">
+        <CardCell span="7" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <BarChartCard title="Applicants On Open Jobs" description={DASHBOARD_HINTS.applicantsOnOpenJobs} data={chart} emptyTitle="No Applicants Yet" />
           </Show>
         </CardCell>
-        <CardCell span="5">
+        <CardCell span="5" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
-            <Stack gap={4}>
+            <CardGrid>
               <DashboardTile
-                id="cardApplicantsTotal"
+                id="cardApplicantsTotal" tone="primary"
                 label="Applicants On Open Jobs"
                 value={countText(data?.applicants.total)}
                 zero={isZero(data?.applicants.total)}
@@ -139,7 +139,7 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
                 span="12"
               />
               <DashboardTile
-                id="cardApplicantsNotViewed"
+                id="cardApplicantsNotViewed" tone="warning"
                 label="Not Yet Viewed"
                 value={countText(data?.applicants.notViewed)}
                 zero={isZero(data?.applicants.notViewed)}
@@ -148,7 +148,7 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
                 icon={<Icon as={EyeOff} size="lg" />}
                 span="12"
               />
-            </Stack>
+            </CardGrid>
           </Show>
         </CardCell>
         <CardCell span="12">
@@ -203,7 +203,7 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
         </CardCell>
         <Show when={data}>
           <DashboardTile
-            id="cardInvitationsPending"
+            id="cardInvitationsPending" tone="info"
             label="Pending Invitations"
             value={countText(data?.invitations.pending)}
             zero={isZero(data?.invitations.pending)}
@@ -212,7 +212,7 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
             span="4"
           />
           <DashboardTile
-            id="cardInvitationsApplied"
+            id="cardInvitationsApplied" tone="success"
             label="Applied (Last 30 Days)"
             value={countText(data?.invitations.appliedLast30Days)}
             zero={isZero(data?.invitations.appliedLast30Days)}

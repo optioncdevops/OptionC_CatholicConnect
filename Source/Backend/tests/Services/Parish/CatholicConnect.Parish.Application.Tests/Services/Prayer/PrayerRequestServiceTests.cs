@@ -85,7 +85,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
 
             Assert.Equal(ErrorCodes.Success, list.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, chain.StatusMessage);
-            Assert.Equal("Karen Miller", Assert.IsType<PrayerRequestResult>(row.ResultData).RequesterName);
+            Assert.Equal("Karen Miller", Assert.IsType<PrayerWallRequestResult>(row.ResultData).RequesterName);
             Assert.Equal(ErrorCodes.NotFound, missing.StatusCode);
             Assert.Equal(ErrorMessages.NoRecordFound, missing.StatusMessage);
             Assert.Equal(ErrorCodes.NotFound, noId.StatusCode);

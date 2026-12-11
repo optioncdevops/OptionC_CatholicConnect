@@ -175,6 +175,15 @@ namespace CatholicConnect.Report.API.Tests.Controllers.CertificateDesigner
             {
                 throw new NotSupportedException();
             }
+
+            /// <summary>Not used by the designer controller.</summary>
+            /// <param name="query">The ticket and the kind.</param>
+            /// <returns>Never returns.</returns>
+            /// <exception cref="NotSupportedException">Always.</exception>
+            public Task<ResultArgs> GetTicketCertificateReportAsync(CertificateTicketQueryDTO query)
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 

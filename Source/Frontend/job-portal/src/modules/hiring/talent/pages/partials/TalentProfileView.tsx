@@ -1,5 +1,5 @@
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, PrimaryCard, SecondaryCard, TertiaryCard } from '@app/components/ui'
+import { Badge, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import type { SnapshotItemView, SnapshotView } from '../../utils/talentUtils'
 import { TALENT_HINTS } from '../../validators/Talent.validator'
 
@@ -12,7 +12,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
   //#region Render
   return (
     <Show when={items.length > 0}>
-      <SecondaryCard id={id} title={title}>
+      <TertiaryCard id={id} title={title}>
         <Stack gap={3}>
           {items.map((item) => (
             <TertiaryCard key={item.key} id={`${id}${item.key}`} title={item.title} description={item.subtitle}>
@@ -22,7 +22,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
             </TertiaryCard>
           ))}
         </Stack>
-      </SecondaryCard>
+      </TertiaryCard>
     </Show>
   )
   //#endregion
@@ -37,7 +37,7 @@ function SnapshotList({ id, title, items }: { id: string; title: string; items: 
 export function TalentProfileView({ view }: TalentProfileViewProps) {
   //#region Render
   return (
-    <PrimaryCard id="cardTalentProfile" title="Profile" description={TALENT_HINTS.profile}>
+    <SecondaryCard id="cardTalentProfile" title="Profile" description={TALENT_HINTS.profile}>
       <Stack gap={4}>
         <Grid cols={3}>
           {view.facts.map((fact) => <Fact key={fact.key} id={`txtTalentProfile${fact.key}`} label={fact.label} value={fact.value} />)}
@@ -61,7 +61,7 @@ export function TalentProfileView({ view }: TalentProfileViewProps) {
           </Stack>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

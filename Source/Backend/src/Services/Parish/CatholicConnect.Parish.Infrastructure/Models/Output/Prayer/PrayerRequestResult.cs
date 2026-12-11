@@ -63,7 +63,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Prayer
     /// <summary>
     /// One prayer request read by its identifier: the same columns as a list row.
     /// </summary>
-    public class PrayerRequestResult: PrayerRequestListResult
+    public class PrayerWallRequestResult: PrayerRequestListResult
     {
     }
 

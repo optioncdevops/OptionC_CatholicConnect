@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
         /// </summary>
         /// <param name="id">The request identifier.</param>
         /// <returns>The request, or null.</returns>
-        Task<PrayerRequestResult?> GetByIdAsync(int id);
+        Task<PrayerWallRequestResult?> GetByIdAsync(int id);
 
         /// <summary>
         /// Reads one page of the prayer chain members of the parish and the total count.

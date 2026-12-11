@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { PageHeader, Stack, Text } from '@app/components/layout'
-import { Badge, Icon, Tabs } from '@app/components/ui'
+import { PageHeader, PagePanel, Stack, Text } from '@app/components/layout'
+import { Badge, ButtonNavbar, Icon } from '@app/components/ui'
 import { useMyInvitations } from '../hooks/useInvitations'
 import type { MyInvitationFilters, MyInvitationRow } from '../types/Invitation.types'
 import {
@@ -103,27 +103,29 @@ export default function InvitationListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={INVITATION_HINTS.list} />
-      <Tabs id="tabsInvitations" items={TABS} value={tab} onChange={setTab} />
-      {tab === INVITATION_TAB.invitations ? (
-        <DataTable
-          id="tblMyInvitations"
-          columns={columns}
-          data={list.data?.items ?? []}
-          getRowId={invitationRowId}
-          loading={list.isLoading || list.isFetching}
-          error={list.error ? errorMessage(list.error) : null}
-          onRetry={() => { void list.refetch() }}
-          searchable={false}
-          hidePrint
-          columnMenu={false}
-          filters={<Select id="filterInvitationShow" label="Show" value={filters.show} onChange={changeShow} options={INVITATION_SHOW_OPTIONS} searchable={false} clearable={false} />}
-          emptyTitle="No Invitations"
-          emptyDescription="Invitations to apply from employers show here."
-          server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-        />
-      ) : (
-        <BlockedEmployerTable pageTitle={PAGE_TITLE} />
-      )}
+      <PagePanel>
+        <ButtonNavbar id="navInvitations" ariaLabel="Choose List" items={TABS} value={tab} onChange={setTab} />
+        {tab === INVITATION_TAB.invitations ? (
+          <DataTable
+            id="tblMyInvitations"
+            columns={columns}
+            data={list.data?.items ?? []}
+            getRowId={invitationRowId}
+            loading={list.isLoading || list.isFetching}
+            error={list.error ? errorMessage(list.error) : null}
+            onRetry={() => { void list.refetch() }}
+            searchable={false}
+            hidePrint
+            columnMenu={false}
+            filters={<Select id="filterInvitationShow" label="Show" value={filters.show} onChange={changeShow} options={INVITATION_SHOW_OPTIONS} searchable={false} clearable={false} />}
+            emptyTitle="No Invitations"
+            emptyDescription="Invitations to apply from employers show here."
+            server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+          />
+        ) : (
+          <BlockedEmployerTable pageTitle={PAGE_TITLE} />
+        )}
+      </PagePanel>
       <DeclineInvitationModal invitation={toDecline} pageTitle={PAGE_TITLE} onClose={() => { setToDecline(null) }} />
     </Stack>
   )

@@ -3,9 +3,9 @@ import { ArrowLeft, Ban, FileDown, NotebookPen, UserCheck } from '@app/component
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { RowList } from '@app/components/workspace'
-import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { useAddApplicantNote, useApplicant, useApplicantFileDownload, useCancelInterview, useChangeApplicantStatus } from '../hooks/useApplicants'
 import type { InterviewView, NoteFormValues, StatusChangeTarget } from '../types/Applicant.types'
@@ -137,81 +137,83 @@ export default function ApplicantDetailsPage() {
       <Show when={detail.isUnderAge}>
         <Alert tone="warning" title="Under 18">{HIRING_HINTS.underAge}</Alert>
       </Show>
-      <PrimaryCard
-        id="cardApplicantSummary"
-        title={applicantNameOf(detail, snapshot)}
-        description={detail.jobTitle}
-        actions={
-          <Row gap={2} wrap>
-            <Badge tone={applicantStatusTone(detail.status)} dot>{applicantStatusName(detail.status)}</Badge>
-            {detail.isNotQualified ? <Badge tone="warning">Not Qualified</Badge> : null}
-            {detail.isUnderAge ? <Badge tone="danger">Under 18</Badge> : null}
-          </Row>
-        }
-      >
-        <Grid cols={3}>
-          <Fact id="txtApplicantAppliedAt" label="Applied" value={instantText(detail.appliedAt)} />
-          <Fact id="txtApplicantFirstViewedAt" label="First Viewed" value={instantText(detail.firstViewedAt)} />
-          <Fact id="txtApplicantStatus" label="Status" value={applicantStatusName(detail.status)} />
-          <Show when={withdrawn}>
-            <Fact id="txtApplicantWithdrawnAt" label="Withdrawn" value={instantText(detail.withdrawnAt)} />
-          </Show>
-        </Grid>
-      </PrimaryCard>
-      {snapshotView ? <ProfileSnapshotView view={snapshotView} /> : null}
-      <Show when={!withdrawn}>
-        <PrimaryCard
-          id="cardApplicantApplication"
-          title="Application"
+      <PagePanel>
+        <SecondaryCard
+          id="cardApplicantSummary"
+          title={applicantNameOf(detail, snapshot)}
+          description={detail.jobTitle}
           actions={
-            <Show when={resume}>
-              <Button id="btnDownloadResume" variant="outline" startIcon={<Icon as={FileDown} />} loading={downloading}
-                onClick={() => { if (resume) downloadFile(resume.fileId, resume.displayName, DEFAULT_RESUME_FILE) }}>Download Résumé</Button>
-            </Show>
+            <Row gap={2} wrap>
+              <Badge tone={applicantStatusTone(detail.status)} dot>{applicantStatusName(detail.status)}</Badge>
+              {detail.isNotQualified ? <Badge tone="warning">Not Qualified</Badge> : null}
+              {detail.isUnderAge ? <Badge tone="danger">Under 18</Badge> : null}
+            </Row>
           }
         >
+          <Grid cols={3}>
+            <Fact id="txtApplicantAppliedAt" label="Applied" value={instantText(detail.appliedAt)} />
+            <Fact id="txtApplicantFirstViewedAt" label="First Viewed" value={instantText(detail.firstViewedAt)} />
+            <Fact id="txtApplicantStatus" label="Status" value={applicantStatusName(detail.status)} />
+            <Show when={withdrawn}>
+              <Fact id="txtApplicantWithdrawnAt" label="Withdrawn" value={instantText(detail.withdrawnAt)} />
+            </Show>
+          </Grid>
+        </SecondaryCard>
+        {snapshotView ? <ProfileSnapshotView view={snapshotView} /> : null}
+        <Show when={!withdrawn}>
+          <SecondaryCard
+            id="cardApplicantApplication"
+            title="Application"
+            actions={
+              <Show when={resume}>
+                <Button id="btnDownloadResume" variant="outline" startIcon={<Icon as={FileDown} />} loading={downloading}
+                  onClick={() => { if (resume) downloadFile(resume.fileId, resume.displayName, DEFAULT_RESUME_FILE) }}>Download Résumé</Button>
+              </Show>
+            }
+          >
+            <Stack gap={4}>
+              <Grid cols={2}>
+                <Fact id="txtApplicantResume" label="Résumé" value={resumeText(detail)} />
+              </Grid>
+              <Fact id="txtApplicantCoverLetter" label="Cover Letter" value={detail.coverLetter ?? ''} multiline />
+              <Show when={answers.length > 0}>
+                <TertiaryCard id="cardApplicantAnswers" title="Answers">
+                  <Stack gap={4}>
+                    {answers.map((answer, index) => (
+                      <Stack key={answer.key} gap={2}>
+                        <Fact id={`txtApplicantAnswer${String(index + 1)}`} label={answer.question} value={answer.answer} multiline />
+                        <Row gap={2} wrap>
+                          {answer.screenedOut ? <Badge tone="warning">Screen Out</Badge> : null}
+                          {answer.file ? (
+                            <Button id={`btnDownloadAnswer${String(index + 1)}`} variant="outline" size="sm" startIcon={<Icon as={FileDown} />} loading={downloading}
+                              onClick={() => { if (answer.file) downloadFile(answer.file.fileId, answer.file.displayName, DEFAULT_ANSWER_FILE) }}>Download File</Button>
+                          ) : null}
+                        </Row>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </TertiaryCard>
+              </Show>
+            </Stack>
+          </SecondaryCard>
+        </Show>
+        <MessageThread applicationId={detail.applicationId} canSend={detail.canMessage} pageTitle={PAGE_TITLE} />
+        <InterviewList interviews={detail.interviews} canPropose={detail.canProposeInterview} onPropose={() => { setProposeFor(detail.applicationId) }} onCancel={setToCancel} />
+        <SecondaryCard id="cardApplicantNotesHistory" title="Notes And History" description={HIRING_HINTS.notePrivate}>
           <Stack gap={4}>
-            <Grid cols={2}>
-              <Fact id="txtApplicantResume" label="Résumé" value={resumeText(detail)} />
-            </Grid>
-            <Fact id="txtApplicantCoverLetter" label="Cover Letter" value={detail.coverLetter ?? ''} multiline />
-            <Show when={answers.length > 0}>
-              <SecondaryCard id="cardApplicantAnswers" title="Answers">
-                <Stack gap={4}>
-                  {answers.map((answer, index) => (
-                    <Stack key={answer.key} gap={2}>
-                      <Fact id={`txtApplicantAnswer${String(index + 1)}`} label={answer.question} value={answer.answer} multiline />
-                      <Row gap={2} wrap>
-                        {answer.screenedOut ? <Badge tone="warning">Screen Out</Badge> : null}
-                        {answer.file ? (
-                          <Button id={`btnDownloadAnswer${String(index + 1)}`} variant="outline" size="sm" startIcon={<Icon as={FileDown} />} loading={downloading}
-                            onClick={() => { if (answer.file) downloadFile(answer.file.fileId, answer.file.displayName, DEFAULT_ANSWER_FILE) }}>Download File</Button>
-                        ) : null}
-                      </Row>
-                    </Stack>
-                  ))}
-                </Stack>
-              </SecondaryCard>
-            </Show>
+            <TertiaryCard id="cardApplicantNotes" title="Notes">
+              <Show when={notes.length > 0} fallback={<Text tone="subtle">-</Text>}>
+                <RowList id="rowApplicantNotes" items={notes} />
+              </Show>
+            </TertiaryCard>
+            <TertiaryCard id="cardApplicantHistory" title="History">
+              <Show when={history.length > 0} fallback={<Text tone="subtle">-</Text>}>
+                <RowList id="rowApplicantHistory" items={history} />
+              </Show>
+            </TertiaryCard>
           </Stack>
-        </PrimaryCard>
-      </Show>
-      <MessageThread applicationId={detail.applicationId} canSend={detail.canMessage} pageTitle={PAGE_TITLE} />
-      <InterviewList interviews={detail.interviews} canPropose={detail.canProposeInterview} onPropose={() => { setProposeFor(detail.applicationId) }} onCancel={setToCancel} />
-      <PrimaryCard id="cardApplicantNotesHistory" title="Notes And History" description={HIRING_HINTS.notePrivate}>
-        <Stack gap={4}>
-          <SecondaryCard id="cardApplicantNotes" title="Notes">
-            <Show when={notes.length > 0} fallback={<Text tone="subtle">-</Text>}>
-              <RowList id="rowApplicantNotes" items={notes} />
-            </Show>
-          </SecondaryCard>
-          <SecondaryCard id="cardApplicantHistory" title="History">
-            <Show when={history.length > 0} fallback={<Text tone="subtle">-</Text>}>
-              <RowList id="rowApplicantHistory" items={history} />
-            </Show>
-          </SecondaryCard>
-        </Stack>
-      </PrimaryCard>
+        </SecondaryCard>
+      </PagePanel>
       <NoteModal
         id="dlgChangeApplicantStatus"
         idName="ChangeApplicantStatus"

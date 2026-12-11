@@ -96,16 +96,17 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
 
   //#region Form
   const units = useMemo(() => options?.hiringUnits ?? [], [options])
-  const values = useMemo(() => (job ? toJobFormValues(job, form, audience) : undefined), [job, form, audience])
+  // The starting values are taken once, when the page opens: a later read of the job (a refresh after Duplicate, a file upload, the window regaining focus)
+  // never replaces what the poster typed. A save resets the form to what was saved.
+  const [startValues] = useState(() => (job ? toJobFormValues(job, form, audience) : emptyJob(options)))
   // The questions are checked only when people apply in Job Portal (the builder is hidden otherwise); a locked form takes only optional new questions.
   const formLocked = form?.isLocked ?? false
   const resolver = useCallback<Resolver<JobFormValues>>(
     (data, context, resolverOptions) => zodResolver(jobSchema(formLocked, data.applyMethod === JOB_APPLY_METHOD.jobPortal))(data, context, resolverOptions),
     [formLocked],
   )
-  // A file upload or removal refetches the job; `keepDirtyValues` keeps what was typed and not saved yet.
   const { control, handleSubmit, trigger, getValues, getFieldState, setValue, reset, formState: { isSubmitting, isDirty, errors } } = useForm<JobFormValues>({
-    resolver, defaultValues: emptyJob(options), values, resetOptions: { keepDirtyValues: true },
+    resolver, defaultValues: startValues,
   })
   const hiringUnit = useWatch({ control, name: 'hiringUnit' })
   const applyMethod = useWatch({ control, name: 'applyMethod' })
@@ -182,29 +183,43 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   //#endregion
 
   //#region Render
+  const actions = (
+    <FormActions variant="footer">
+      <Button startIcon={<Icon as={ArrowLeft} />} id="btnJobStepBack" variant="outline" disabled={step === 0 || isSubmitting} onClick={() => { setStep((current) => Math.max(current - 1, 0)) }}>Back</Button>
+      <Show when={!isLastStep}>
+        <Button endIcon={<Icon as={ArrowRight} />} id="btnJobStepNext" variant="outline" disabled={isSubmitting} onClick={() => { void goNext() }}>Next</Button>
+      </Show>
+      <Button startIcon={<Icon as={Save} />} id="btnSaveJob" type="submit" variant="primary" loading={isSubmitting}>{saveLabel}</Button>
+      <Show when={canPublish}>
+        <Button startIcon={<Icon as={Send} />} id="btnPublishJob" variant="success" disabled={isSubmitting} onClick={() => { void handleSubmit(saveWith(true), handleInvalid)() }}>Publish</Button>
+      </Show>
+      <Button startIcon={<Icon as={X} />} id="btnCancelJob" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+    </FormActions>
+  )
+
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Stepper steps={[...JOB_STEP_LABELS]} current={step} />
+      <Stepper steps={[...JOB_STEP_LABELS]} current={step} onStepClick={setStep} idPrefix="btnJobStep" />
       <Form id="formJob" onSubmit={(e) => { void handleSubmit(saveWith(false), handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={step === STEP.basics}>
-          <JobBasicsStep control={control} hiringUnits={lookups.hiringUnits} categories={lookups.categories} employmentTypes={lookups.employmentTypes} showCuriaOffice={isDioceseHiring(units, hiringUnit)} />
+          <JobBasicsStep footer={actions} control={control} hiringUnits={lookups.hiringUnits} categories={lookups.categories} employmentTypes={lookups.employmentTypes} showCuriaOffice={isDioceseHiring(units, hiringUnit)} />
         </Show>
         <Show when={step === STEP.description}>
-          <JobDescriptionStep control={control} />
+          <JobDescriptionStep footer={actions} control={control} />
         </Show>
         <Show when={step === STEP.requirements}>
-          <JobRequirementsStep control={control} experienceLevels={lookups.experienceLevels} educationLevels={lookups.educationLevels} skills={lookups.skills} />
+          <JobRequirementsStep footer={actions} control={control} experienceLevels={lookups.experienceLevels} educationLevels={lookups.educationLevels} skills={lookups.skills} />
         </Show>
         <Show when={step === STEP.placePay}>
-          <JobPlacePayStep control={control} workplaceTypes={lookups.workplaceTypes} />
+          <JobPlacePayStep footer={actions} control={control} workplaceTypes={lookups.workplaceTypes} />
         </Show>
         <Show when={step === STEP.datesContact}>
-          <JobDatesContactStep control={control} />
+          <JobDatesContactStep footer={actions} control={control} />
         </Show>
         <Show when={step === STEP.apply}>
-          <JobApplyStep
+          <JobApplyStep footer={actions}
             control={control}
             external={applyMethod === JOB_APPLY_METHOD.externalLink}
             job={job}
@@ -218,25 +233,14 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
           />
         </Show>
         <Show when={step === STEP.audience}>
-          <JobAudienceStep control={control} setValue={setValue} job={job} audience={audience} pageTitle={pageTitle} busy={isSubmitting} />
+          <JobAudienceStep footer={actions} control={control} setValue={setValue} job={job} audience={audience} pageTitle={pageTitle} busy={isSubmitting} />
         </Show>
         <Show when={step === STEP.files}>
-          <JobFilesStep job={job} pageTitle={pageTitle} busy={isSubmitting} />
+          <JobFilesStep footer={actions} job={job} pageTitle={pageTitle} busy={isSubmitting} />
         </Show>
         <Show when={step === STEP.preview}>
-          <JobPreviewStep control={control} options={options} job={job} />
+          <JobPreviewStep footer={actions} control={control} options={options} job={job} />
         </Show>
-        <FormActions>
-          <Button startIcon={<Icon as={ArrowLeft} />} id="btnJobStepBack" variant="outline" disabled={step === 0 || isSubmitting} onClick={() => { setStep((current) => Math.max(current - 1, 0)) }}>Back</Button>
-          <Show when={!isLastStep}>
-            <Button endIcon={<Icon as={ArrowRight} />} id="btnJobStepNext" variant="outline" disabled={isSubmitting} onClick={() => { void goNext() }}>Next</Button>
-          </Show>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveJob" type="submit" variant="primary" loading={isSubmitting}>{saveLabel}</Button>
-          <Show when={canPublish}>
-            <Button startIcon={<Icon as={Send} />} id="btnPublishJob" variant="success" disabled={isSubmitting} onClick={() => { void handleSubmit(saveWith(true), handleInvalid)() }}>Publish</Button>
-          </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelJob" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
-        </FormActions>
       </Form>
       <JobPublishModal
         job={toPublish}

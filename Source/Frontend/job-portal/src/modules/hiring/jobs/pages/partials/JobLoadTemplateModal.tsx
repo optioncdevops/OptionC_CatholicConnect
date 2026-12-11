@@ -82,7 +82,7 @@ function JobLoadTemplateForm({ pageTitle, replaces, onClose, onLoad }: Omit<JobL
         id="dlgReplaceQuestions"
         open={confirming}
         title="Replace Questions"
-        message="The questions and the résumé and cover-letter settings will be replaced by the template. Nothing is saved until you save the job."
+        message="Are you sure to replace the questions and the résumé and cover-letter settings with this template? Nothing is saved until you save the job."
         confirmLabel="Replace"
         tone="warning"
         loading={load.isPending}

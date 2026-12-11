@@ -1,14 +1,14 @@
 namespace CatholicConnect.Parish.API.Validators.Prayer
 {
     /// <summary>
-    /// FluentValidation validator for PrayerRequestDTO: "Pray for" is required, "Pray for", the optional intention and the optional "Posted as" name fit their columns, the category and the audience are known values.
+    /// FluentValidation validator for PrayerWallRequestDTO: "Pray for" is required, "Pray for", the optional intention and the optional "Posted as" name fit their columns, the category and the audience are known values.
     /// </summary>
-    public class PrayerRequestDTOValidator: AbstractValidator<PrayerRequestDTO>
+    public class PrayerWallRequestDTOValidator: AbstractValidator<PrayerWallRequestDTO>
     {
         /// <summary>
         /// Declares the rules of the prayer request form.
         /// </summary>
-        public PrayerRequestDTOValidator()
+        public PrayerWallRequestDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.PrayFor).NotEmpty().WithMessage(ParishMessages.PrayerPrayForRequired).MaximumLength(PrayerLimits.PrayForMaxLength).WithMessage(ParishMessages.PrayerPrayForTooLong);

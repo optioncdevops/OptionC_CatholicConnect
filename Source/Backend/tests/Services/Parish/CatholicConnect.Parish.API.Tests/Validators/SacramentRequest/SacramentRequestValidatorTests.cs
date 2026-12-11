@@ -9,7 +9,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.SacramentRequest
     {
         private static SacramentRequestDTO Request()
         {
-            return new SacramentRequestDTO { EntryId = 3, RequestFor = (byte)SacramentRequestFor.Certificate, Reason = "For a school admission." };
+            return new SacramentRequestDTO { EntryId = 3, RequestFor = (byte)SacramentRequestFor.Correction, Reason = "The godmother's name is misspelled." };
         }
 
         private static string[] Messages(SacramentRequestDTO input)
@@ -17,15 +17,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.SacramentRequest
             return [.. new SacramentRequestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
         }
 
-        [Theory]
-        [InlineData((byte)1)]
-        [InlineData((byte)2)]
-        public void Request_Valid_IsValid(byte requestFor)
+        [Fact]
+        public void Request_Valid_IsValid()
+        {
+            Assert.Empty(Messages(Request()));
+        }
+
+        [Fact]
+        public void Request_Certificate_GivesTheRetiredMessage()
         {
             var input = Request();
-            input.RequestFor = requestFor;
+            input.RequestFor = (byte)SacramentRequestFor.Certificate;
 
-            Assert.Empty(Messages(input));
+            Assert.Equal([ParishMessages.SacramentRequestCertificateRetired], Messages(input));
         }
 
         [Fact]

@@ -28,6 +28,9 @@ namespace CatholicConnect.Report.API.Reports
         /// </summary>
         public const string TemplateParameter = "template";
 
+        /// <summary>The parameter of the single-use view ticket of a certificate a member views once (phase 16 step C, F9); with it the entry comes from the claimed ticket, not from IdParameter.</summary>
+        public const string TicketParameter = "ticket";
+
         /// <summary>The template code of the first layout of each certificate (the Parish.CertificateTemplate default row of each sacrament).</summary>
         public const string StandardTemplate = "Standard";
 

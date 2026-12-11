@@ -85,7 +85,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Prayer
         [Fact]
         public void Requests_DoNotCarryAParishAUserAMemberOrAnAuditValue()
         {
-            Type[] requests = [typeof(PrayerRequestDTO), typeof(PrayerWallQueryDTO), typeof(PrayerMineQueryDTO)];
+            Type[] requests = [typeof(PrayerWallRequestDTO), typeof(PrayerWallQueryDTO), typeof(PrayerMineQueryDTO)];
             string[] names = [.. requests.SelectMany(type => type.GetProperties()).Select(property => property.Name)];
 
             Assert.DoesNotContain("ParishId", names);
@@ -103,7 +103,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Prayer
             var controller = Create();
             var wall = new PrayerWallQueryDTO { Category = PrayerCategory.Healing };
             var mine = new PrayerMineQueryDTO();
-            var form = new PrayerRequestDTO { PrayFor = "Lisa", Category = PrayerCategory.Healing, Intention = "Strength", Audience = PrayerAudience.PrayerWall };
+            var form = new PrayerWallRequestDTO { PrayFor = "Lisa", Category = PrayerCategory.Healing, Intention = "Strength", Audience = PrayerAudience.PrayerWall };
 
             await controller.GetPrayerWall(wall);
             Assert.Same(wall, _service.LastArgument);
@@ -135,7 +135,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Prayer
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 4 };
 
-            var result = await Create().SavePrayerRequest(new PrayerRequestDTO());
+            var result = await Create().SavePrayerRequest(new PrayerWallRequestDTO());
 
             Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
             Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
@@ -160,7 +160,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Prayer
             IActionResult[] results =
             [
                 await controller.GetPrayerWall(new PrayerWallQueryDTO()), await controller.GetPrayerWallSummary(), await controller.GetMyPrayerRequests(new PrayerMineQueryDTO()),
-                await controller.PrayForRequest(7), await controller.SavePrayerRequest(new PrayerRequestDTO()), await controller.CloseMyPrayerRequest(3)
+                await controller.PrayForRequest(7), await controller.SavePrayerRequest(new PrayerWallRequestDTO()), await controller.CloseMyPrayerRequest(3)
             ];
 
             Assert.All(results, result => Assert.Equal(http, ActionResults.StatusOf(result)));

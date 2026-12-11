@@ -125,7 +125,8 @@ export default function JobRoleListPage() {
         id="dlgDeleteJobRole"
         open={toDelete !== null}
         title="Delete Job Role"
-        message={`Delete ${toDelete?.name ?? 'This Job Role'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this job role? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

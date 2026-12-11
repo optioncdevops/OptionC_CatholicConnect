@@ -48,8 +48,7 @@ Every list gets the new table look; every form section on a page 1280 px or wide
 
 ## 2026-11-18: Light theme pilot (Dashboard and Diocese Details)
 
-Brief: replace the dark-purple, boxed administrative look with a premium light theme; pilot on the Dashboard and Diocese Details, then wait for approval before the other pages. The shell, tokens and shared components are shared code, so the change reaches every page of every app (rule F-15); the two pilot pages are the ones reviewed in detail. Screenshots are in `Doc/Frontend/UIUX/screenshots/`: `before-dashboard-1440.webp` (supplied), `before-diocese-details-1440.jpg` (the previous round, dark band), and the `after-*` files.
-
+Brief: replace the dark-purple, boxed administrative look with a premium light theme; pilot on the Dashboard and Diocese Details, then wait for approval before the other pages. The shell, tokens and shared components are shared code, so the change reaches every page of every app (rule F-15); the two pilot pages are the ones reviewed in detail.
 | Area | Change |
 |---|---|
 | Design tokens | New palette in `theme.css` (page #F7F7FB, text #344054, secondary text #5B6478, hairline #EAECF0, purple scale on #6D45C5, soft gold #D8B66A, field border #858D9D, very light shadows). Values and measured contrast in `DESIGN-SYSTEM.md`. The secondary text is #5B6478 instead of the brief's #667085 because the latter is 4.24:1 on lavender |
@@ -921,3 +920,92 @@ Show Report is level with the input boxes (`FilterAction flush`). On a small scr
 The four columns are a layout `Grid cols={4} align="end"` in a full-width `FormSpan` inside the `FilterBar`. The filter bar still appears inside the table panel, as before. Filtering, the dates and the report table are unchanged.
 
 File: `Source/Frontend/parish/src/modules/reports/reports/pages/ParishMemberReportPage.tsx`. `npm run check` passes in `parish`. Not browser-verified.
+
+
+## 2026-12-09: Seminary brought to the Diocese / Parish look (`seminary`)
+
+Owner brief: full UI/UX standardization of the Seminary app against EventGive, Donor, Parish-Acutis, Congregation, Diocese and Parish. Full report with the page coverage table: `SEMINARY-UIUX-REPORT.md`.
+
+| Area | Change |
+|---|---|
+| Shared code | 37 files of `seminary/src/app`, the new `ui/modalLayout.ts` and `designSystem/theme/styles/componentStyle.ts` copied from `diocese` (identical in `parish`). The Seminary features kept: `FormTextField clearable`, `FilterAction end`, and the `PhotoPicker`, `FilterButtons` and `FileFrame` exports. Left as they were: `base.css` (the Diocese landscape print rules would change the report printouts), `theme.css` and the per-app config files |
+| Dashboard | Six compact toned `KpiCard`s (primary, warning, info, danger, success, primary; no `secondary` tone, because the Seminary theme has no secondary scale), outline View All, a 3-column grid; the Staff card's View All is outline too |
+| Tabs and panels | Admissions, Evaluations, Internships, Milestones, Settings, Academics, User Details and Formation: the title band and a `ButtonNavbar` in one `PagePanel` (User Details and Formation moved from folder `Tabs`). Seminarian Profile, Course Enroll and Course Grades: one panel with secondary cards, and the button rows in the panel footer band. User Rights: Save / Cancel in the table footer band |
+| Confirmation dialogs | All 12: "Are you sure to <verb> this <record>?" in sentence case, with no person names, the course code, site, value or stage change in `recordName`, and tones by action (End Access is now warning) |
+| Other | Year Levels row actions Edit first; `footerAlign` removed from four dialogs; the Add Site row centred |
+
+Kept on purpose: the workflow detail pages (Review Application, Evaluation Detail, Petition Details, Placement Details) keep their independent cards, and row clicks stay, as in Diocese and Parish. `npm run check` passes in `seminary`. Not browser-verified past the sign-in page (no Seminary API running, no test sign-in). No other app was changed. Nothing committed.
+
+
+## 2026-12-09: Add Application, the Add School and Remove School icons in line with the fields (`seminary`)
+
+Owner request: in Education History the Remove School bin sat on the label line, above the boxes, and Add School sat on its own line below. Each school row now lines up on its bottom edge, and the bin is in a `FilterAction flush` cell (input height, 40 px), right after the Years Attended box, level with the three boxes. Add School is now an icon button (plus, primary tone, tooltip and accessible name "Add School", id `ibtnAddSchool`) placed first in the same cell, before the bin, on the last school row only, the inline repeater pattern of current form designs: one compact pair of icons that sits level with the boxes. Both icons are 40 px (the input height) and use the new `IconButton outlined` option (Seminary only, not in the F-15 apps): at rest a light fill and a border in the icon's own colour (`bg-current/10`, `border-current/40`, so no colour is hard-coded and it follows light and dark), the primary colour for Add and the danger colour for Remove. Every other IconButton is unchanged (the option is off by default). On a narrow screen the row still wraps. Adding and removing schools, the limit on rows, the disabled bin when only one school is left, the fields, validation and saving are unchanged.
+
+Files: `Source/Frontend/seminary/src/modules/admissions/pages/ApplicationFormPage.tsx`, `Source/Frontend/seminary/src/app/components/ui/IconButton.tsx`. `npm run check` passes in `seminary`. Not browser-verified (no Seminary API or test sign-in).
+
+
+## 2026-12-09: Not Available Yet pages in a page panel (`seminary`)
+
+Owner request: the Reports page (and every other menu whose Seminary API is not built yet, all served by `ComingSoonPage`) showed its Not Available Yet message in a plain `PrimaryCard`. It is now in `PagePanel`, the page card the other Seminary pages use, so it looks like them. The title, breadcrumb, message, routing and access checks are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/portal-shell/pages/ComingSoonPage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Form notes inside the page panel (`seminary`)
+
+Owner request: on Seminary Profile the note "You have view-only access to this record." sat above the panel, outside the card. `Form` now passes its notes (the view-only note and the refused-save message) to the first form panel, which draws them at the top of the card, under the title band and above the first section (`FormPanel notice`). A form with no panel (a dialog, the sign-in page) still shows them above its fields. The refused-save message still scrolls into view. Pages affected: Seminary Profile, Add Application, Add / Edit Staff, Open Cycle and the evaluation draft form. On Evaluations the Evaluations Missing warning moved into the page panel, under the status buttons. The texts, view-only mode, saving and validation are unchanged.
+
+Files: `Source/Frontend/seminary/src/app/components/formControls/Form.tsx`, `FormPanel.tsx`, `Source/Frontend/seminary/src/modules/evaluations/pages/EvaluationsListPage.tsx`. Seminary only (diocese keeps the notes above the form). `npm run check` passes in `seminary`. Not browser-verified (sign-in page only, no test sign-in).
+
+
+## 2026-12-09: Open Cycle, the Seminarians picker one column wide (`seminary`)
+
+Owner request: with Pick Seminarians chosen, the Seminarians picker ran the full width of the form. It now takes one of the three form columns, the width of the Stage and Year Level pickers beside it; the chosen names wrap onto more lines inside the box. On a narrow screen it is still full width. The options, the required check and opening a cycle are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/evaluations/pages/OpenCyclePage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Review Application in a page panel (`seminary`)
+
+Owner request: Review Application showed its identity card, status note and cards loose on the page. They are now in one `PagePanel`, like Seminarian Profile: the page title and the Accept / Return With Reason buttons draw in its title band, and the cards inside are one level down (F-28): Applicant, Checklist and Activity `SecondaryCard`, Parent Or Guardian, Education History and Prior Formation `TertiaryCard`. The data, the checklist updates and uploads, Accept, Return With Reason and their rules are unchanged. Evaluation Detail, Petition Details and Placement Details keep their independent cards.
+
+Files: `Source/Frontend/seminary/src/modules/admissions/pages/ReviewApplicationPage.tsx`, `partials/ChecklistCard.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Evaluation Detail, Petition Details and Placement Details in a page panel (`seminary`)
+
+Owner request, after Review Application: the other three workflow detail pages are now each in one `PagePanel` too. The page title and its action buttons draw in the panel's title band, and the identity card, stepper, status notes, tab buttons and cards sit inside. Cards are one level down (F-28): Primary became Secondary and Secondary became Tertiary in ReviewPanel, SignCard, ChecksCard, DecisionCard, VotesCard, OverviewTab, ReviewTab and SupervisorEvaluationsTab; the Weekly Logs table is `level="secondary"`. The Evaluation Draft and Placement Review forms keep their own form panel, so saving, Submit For Review, view-only mode and validation are unchanged. Dialogs stay outside the panel. Votes, signatures, decisions, ceremonies, checks, tabs and their rules are unchanged.
+
+Files: `EvaluationDetailPage.tsx`, `PetitionDetailsPage.tsx`, `PlacementDetailsPage.tsx` and the partials named above, under `Source/Frontend/seminary/src/modules`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Dashboard, the Staff card full width (`seminary`)
+
+Owner request: the Staff card took two thirds of its row (beside Recent Activity, which shows only with the audit right). The row is now one column (`Grid cols={1}`), so Staff runs the full width and Recent Activity, when shown, sits full width below it. The data, View All and the table are unchanged.
+
+File: `Source/Frontend/seminary/src/modules/dashboard/pages/DashboardPage.tsx`. `npm run check` passes in `seminary`. Not browser-verified.
+
+
+## 2026-12-09: Add / Edit Staff, the photo upload in the shared look (`seminary`)
+
+Owner request: the staff photo was a tall square frame with a Browse button (`PhotoPicker`), unlike the other apps. It now uses the shared upload of Parish Staff and the other apps: the round `Avatar` preview (the stored or chosen photo, the initials when there is none) at the start of the `FileDropzone` drop area (drag a file or Browse), full width in the Photo section, and an outline Remove Photo button under it for a stored photo on an edit. A chosen file on an add shows in the drop area's list with its own remove button. A person without write access sees the preview only. Unchanged: on an edit the file uploads as soon as it is chosen and Remove Photo deletes it; on an add it uploads after the first save; PNG or JPEG of at most 1 MB, a refused file shows a warning toast.
+
+Files: `Source/Frontend/seminary/src/modules/user-details/pages/partials/StaffImageField.tsx`, `StaffFormPage.tsx`. `PhotoPicker` stays in `src/app` (no page uses it now). `npm run check` passes in `seminary`. Not browser-verified.
+
+## 2026-12-09: Seminary Academics, semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester moved from the filter row of Courses And Grades to the right of the Academics title band (the `PageHeader` `actions` slot, like every Add button). `CoursesTab` draws the page header while it is shown (`AcademicsPage` draws it on the Transcripts tab and while loading). Same permission (`canAdminister`), disabled rules and dialogs. `npm run check` passes in `seminary`.
+
+## 2026-12-09: Seminary Academics: semester actions in the title band (`seminary`)
+
+Owner request: Set Up Semester, Add Course and Lock Semester sat in a row of their own under the filters of Courses And Grades. `CoursesTab` now draws the page header with the three buttons on the right of the title band; `AcademicsPage` draws its own header only when the Courses tab is not shown. Ids, permissions (`canAdminister`), disabled rules and handlers unchanged. `npm run check` passes; not checked signed in.
+
+## 2026-12-09: Seminary New Placement as a page (`seminary`)
+
+Owner request: New Placement opened in a right-hand drawer. It is now the page `/add-placement` (`PlacementFormPage`): one form panel with the sections Seminarian And Site, Supervisor, and Term And Hours, the Save | Cancel bar, breadcrumbs to Internships, the Add New Site card below; after the save it opens Placement Details, Cancel returns to Internships. Only the Administration group reaches it (others are sent back to the list; the API checks it again). Edit Placement keeps the drawer. The form logic moved into `hooks/usePlacementForm.ts` and `partials/PlacementFormSections.tsx`, shared by both, so fields, validation and saves are unchanged. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (the id in `location.state`), the same `PlacementFormPage`. The Edit button of Placement Details (Proposed only) opens it; the page opens only for a Proposed placement the caller can manage. After the save it returns to Placement Details. The drawer `PlacementFormModal` is removed. `npm run check` passes; not checked signed in.
+
+Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
+
+Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.

@@ -140,14 +140,14 @@ namespace CatholicConnect.Parish.Application.Services.Prayer
         /// <remarks>
         /// Purpose: Save the request form of the member page.
         /// Request Flow: PrayerWallController.SavePrayerRequest() -> IPrayerWallService.AddAsync() -> IPrayerWallRepository.AddAsync().
-        /// Validation Details: PrayerRequestDTOValidator ran before the action.
+        /// Validation Details: PrayerWallRequestDTOValidator ran before the action.
         /// Business Logic: A caller without a user is refused; a procedure result of zero or less is a failed save.
         /// Repository Interaction: Calls IPrayerWallRepository.AddAsync().
         /// Response Details: Status 201 with the new identifier, 401 or 500.
         /// </remarks>
         /// <param name="input">The form.</param>
         /// <returns>A ResultArgs holding the new identifier with status 201.</returns>
-        public async Task<ResultArgs> AddAsync(PrayerRequestDTO input)
+        public async Task<ResultArgs> AddAsync(PrayerWallRequestDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();

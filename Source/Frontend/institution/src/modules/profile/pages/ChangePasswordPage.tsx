@@ -67,7 +67,7 @@ export default function ChangePasswordPage() {
             <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           </FormGrid>
         </FormSection>
-        <FormActions variant="inline">
+        <FormActions>
           <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

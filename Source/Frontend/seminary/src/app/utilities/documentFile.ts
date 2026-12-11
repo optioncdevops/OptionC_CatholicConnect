@@ -14,6 +14,9 @@ export interface DocumentViewState extends DocumentFileLink {
 /** The app route that shows one document (the relative path follows it): the address bar shows this path, never the token. */
 export const DOCUMENT_VIEW_ROUTE = '/document'
 
+/** The path of the Seminary API's file links under `VITE_DOC_BASE_URL`: the gateway prefix of the API (`/seminary`) and its `/files` endpoint. */
+const DOCUMENT_FILES_PATH = 'seminary/files'
+
 /** The start of the `localStorage` key that hands a link to the document page (the OptionC eForms print pattern): the page reads it once and removes it. */
 const STATE_KEY_PREFIX = 'seminary.document:'
 
@@ -23,8 +26,8 @@ const escapedPath = (relativePath: string): string => relativePath.split('/').fi
 /** The `localStorage` key of one document's link. */
 const stateKey = (relativePath: string): string => `${STATE_KEY_PREFIX}${relativePath.split('/').filter((part) => part !== '').join('/')}`
 
-/** The URL that fetches a linked file: `VITE_DOC_BASE_URL` + the relative path (each part escaped) + `?token=`. The only place a file URL is built; it is never shown in the address bar. */
-export const documentFileUrl = ({ relativePath, token }: DocumentFileLink): string => `${env.docBaseUrl}/${escapedPath(relativePath)}?token=${encodeURIComponent(token)}`
+/** The URL that fetches a linked file: `VITE_DOC_BASE_URL` + `seminary/files` + the relative path (each part escaped) + `?token=`. The only place a file URL is built; it is never shown in the address bar. */
+export const documentFileUrl = ({ relativePath, token }: DocumentFileLink): string => `${env.docBaseUrl}/${DOCUMENT_FILES_PATH}/${escapedPath(relativePath)}?token=${encodeURIComponent(token)}`
 
 /** The link the opening tab left for the document page, or `null` when there is none (the page was reloaded or opened by a copied address). */
 export const readDocumentView = (relativePath: string): DocumentViewState | null => {

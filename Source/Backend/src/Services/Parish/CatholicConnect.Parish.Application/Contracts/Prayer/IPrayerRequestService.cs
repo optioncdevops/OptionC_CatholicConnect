@@ -18,7 +18,7 @@ namespace CatholicConnect.Parish.Application.Contracts.Prayer
         /// Returns one prayer request of the parish.
         /// </summary>
         /// <param name="id">The request identifier.</param>
-        /// <returns>A ResultArgs holding a PrayerRequestResult, or status 404.</returns>
+        /// <returns>A ResultArgs holding a PrayerWallRequestResult, or status 404.</returns>
         Task<ResultArgs> GetByIdAsync(int id);
 
         /// <summary>

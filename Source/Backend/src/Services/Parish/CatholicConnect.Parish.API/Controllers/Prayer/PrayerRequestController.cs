@@ -50,7 +50,7 @@ namespace CatholicConnect.Parish.API.Controllers.Prayer
         /// Validation Details: FeatureAccessFilter checks the right on Prayer Requests.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IPrayerRequestService.GetByIdAsync().
-        /// Response Details: Standard ResultArgs holding a PrayerRequestResult with status 200, or 401, 403, 404, 500.
+        /// Response Details: Standard ResultArgs holding a PrayerWallRequestResult with status 200, or 401, 403, 404, 500.
         /// </remarks>
         /// <param name="id">The request identifier.</param>
         /// <returns>The request.</returns>

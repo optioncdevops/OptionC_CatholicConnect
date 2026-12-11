@@ -87,10 +87,12 @@ function StaffForm({ row }: StaffFormProps) {
             <FormRadioGroup id="rdoPersonSource" control={control} name="personSource" legend="Who Is The Person" options={PERSON_SOURCE_OPTIONS} inline required />
           </Show>
           <Show when={!row && !entered}>
-            <FormSelect id="ddlStaffPerson" control={control} name="personId" label="Person" required placeholder="Select person" options={personOptions} onSearch={setPersonSearch} loading={people.isFetching} hint="Type at least three letters of the start of the last name, first name or e-mail; the adults of the institution's diocese are searched." />
+            <FormGrid cols={3}>
+              <FormSelect id="ddlStaffPerson" control={control} name="personId" label="Person" required placeholder="Select person" options={personOptions} onSearch={setPersonSearch} loading={people.isFetching} hint="Type at least three letters of the start of the last name, first name or e-mail; the adults of the institution's diocese are searched." />
+            </FormGrid>
           </Show>
           <Show when={entered || row}>
-            <FormGrid cols={2}>
+            <FormGrid cols={3}>
               <FormTextField id="txtStaffFirstName" control={control} name="firstName" label="First Name" required autoFocus={!row || entered} placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} disabled={!entered} hint="Needed when the person may sign in." />
@@ -99,14 +101,14 @@ function StaffForm({ row }: StaffFormProps) {
           </Show>
           <Show when={entered}>
             <FormAddressLines control={control} id="txtStaffAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={STAFF_FIELD_LIMITS.addressLine} />
-            <FormGrid cols={2}>
+            <FormGrid cols={3}>
               <FormTextField id="txtStaffCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={STAFF_FIELD_LIMITS.city} />
               <FormTextField id="txtStaffZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={STAFF_FIELD_LIMITS.zipCode} />
             </FormGrid>
           </Show>
         </FormSection>
         <FormSection id="sectionRole" title="Role">
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormSelect id="ddlStaffJobRole" control={control} name="jobRoleId" label="Job Role" required placeholder="Select job role" options={jobRoleOptions} loading={jobRoles.isFetching} hint={row ? 'Another job role ends this row the day before Date From and starts a new one.' : undefined} />
             <FormTextField id="dtpStaffDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" />
             <FormSpan>

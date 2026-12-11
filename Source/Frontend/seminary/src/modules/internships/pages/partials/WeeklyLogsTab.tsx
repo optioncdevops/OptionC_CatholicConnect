@@ -49,6 +49,7 @@ export function WeeklyLogsTab({ placement, logs }: { placement: Placement; logs:
       <Alert tone="info" title="Entered By The Seminarian">He adds a log each week on his own pages; it waits for the supervisor's confirmation.</Alert>
       <DataTable
         id="tblWeeklyLogs"
+        level="secondary"
         columns={columns}
         data={logs}
         getRowId={(log) => String(log.id)}

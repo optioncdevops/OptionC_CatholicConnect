@@ -57,7 +57,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Prayer
     /// <summary>
     /// The form of a new prayer request (the member page). The parish, the user and the audit values are the token's.
     /// </summary>
-    public class PrayerRequestDTO
+    public class PrayerWallRequestDTO
     {
         /// <summary>Gets or sets who the prayer is for.</summary>
         public string PrayFor { get; set; } = string.Empty;

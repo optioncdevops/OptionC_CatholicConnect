@@ -123,7 +123,7 @@ namespace CatholicConnect.Parish.API.Controllers.Prayer
         /// <remarks>
         /// Purpose: The "Submit prayer request" form.
         /// Request Flow: Client API POST (JSON) -> PrayerWallController.SavePrayerRequest() -> IPrayerWallService.AddAsync() -> Database.
-        /// Validation Details: PrayerRequestDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on Prayer Wall.
+        /// Validation Details: PrayerWallRequestDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on Prayer Wall.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IPrayerWallService.AddAsync().
         /// Response Details: Standard ResultArgs holding the new id with status 201, or 400, 401, 403, 500.
@@ -137,7 +137,7 @@ namespace CatholicConnect.Parish.API.Controllers.Prayer
         [HttpPost]
         [ActionName(ApiActionName.Parish.SavePrayerRequest)]
         [SwaggerOperation(Summary = ParishSwaggerOperationDocs.PrayerWall.SavePrayerRequestSummary, Description = ParishSwaggerOperationDocs.PrayerWall.SavePrayerRequestDescription)]
-        public async Task<IActionResult> SavePrayerRequest([FromBody] PrayerRequestDTO input)
+        public async Task<IActionResult> SavePrayerRequest([FromBody] PrayerWallRequestDTO input)
         {
             return ApiResultArgs(await service.AddAsync(input), APIHttpType.HttpPost);
         }

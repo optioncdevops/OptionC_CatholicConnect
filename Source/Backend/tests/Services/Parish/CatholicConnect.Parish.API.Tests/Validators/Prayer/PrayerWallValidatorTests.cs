@@ -8,17 +8,17 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
     {
         /// <summary>A valid form.</summary>
         /// <returns>The form.</returns>
-        private static PrayerRequestDTO Form()
+        private static PrayerWallRequestDTO Form()
         {
-            return new PrayerRequestDTO { PrayFor = "my sister Lisa", Category = PrayerCategory.Healing, Intention = "Strength and peace", Audience = PrayerAudience.PrayerWall };
+            return new PrayerWallRequestDTO { PrayFor = "my sister Lisa", Category = PrayerCategory.Healing, Intention = "Strength and peace", Audience = PrayerAudience.PrayerWall };
         }
 
         /// <summary>The messages of a form.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The messages.</returns>
-        private static string[] Messages(PrayerRequestDTO input)
+        private static string[] Messages(PrayerWallRequestDTO input)
         {
-            return [.. new PrayerRequestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+            return [.. new PrayerWallRequestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
         }
 
         /// <summary>A valid form of each audience, a valid wall query and a valid own query pass.</summary>
@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
         public void ValidInputs_Pass()
         {
             Assert.Empty(Messages(Form()));
-            Assert.Empty(Messages(new PrayerRequestDTO { PrayFor = "x", Category = PrayerCategory.Other, Intention = "y", Audience = PrayerAudience.Clergy, IsAnonymous = true, IncludeInPrayersOfFaithful = true }));
+            Assert.Empty(Messages(new PrayerWallRequestDTO { PrayFor = "x", Category = PrayerCategory.Other, Intention = "y", Audience = PrayerAudience.Clergy, IsAnonymous = true, IncludeInPrayersOfFaithful = true }));
             Assert.True(new PrayerWallQueryDTOValidator().Validate(new PrayerWallQueryDTO { Category = PrayerCategory.Guidance }).IsValid);
             Assert.True(new PrayerWallQueryDTOValidator().Validate(new PrayerWallQueryDTO()).IsValid);
             Assert.True(new PrayerMineQueryDTOValidator().Validate(new PrayerMineQueryDTO()).IsValid);

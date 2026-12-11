@@ -51,7 +51,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         /// <summary>Records AddAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> AddAsync(PrayerRequestDTO input)
+        public Task<ResultArgs> AddAsync(PrayerWallRequestDTO input)
         {
             return Record(nameof(AddAsync), input);
         }

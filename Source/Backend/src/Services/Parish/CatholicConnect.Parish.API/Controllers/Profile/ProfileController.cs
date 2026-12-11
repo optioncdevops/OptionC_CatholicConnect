@@ -191,6 +191,58 @@ namespace CatholicConnect.Parish.API.Controllers.Profile
             return ApiResultArgs(await service.UpdateContactAsync(input), APIHttpType.HttpPut);
         }
 
+        /// <summary>
+        /// Saves only the mobile number of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Number dialog (Communication Center).
+        /// Request Flow: Client API PUT -> ProfileController.UpdateMobile() -> IProfileService.UpdateMobileAsync() -> Database.
+        /// Validation Details: MobileDTOValidator runs before the action; the token must carry a user.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IProfileService.UpdateMobileAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Updated.</response>
+        /// <response code="400">The number is invalid.</response>
+        /// <response code="404">The user no longer exists.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.UpdateMobile)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Profile.UpdateMobileSummary, Description = ParishSwaggerOperationDocs.Profile.UpdateMobileDescription)]
+        public async Task<IActionResult> UpdateMobile([FromBody] MobileDTO input)
+        {
+            return ApiResultArgs(await service.UpdateMobileAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Changes the sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Email dialog (Communication Center and My Profile).
+        /// Request Flow: Client API PUT -> ProfileController.ChangeEmail() -> IProfileService.ChangeEmailAsync() -> Database.
+        /// Validation Details: ChangeEmailDTOValidator runs before the action; the token must carry a user.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IProfileService.ChangeEmailAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 409, 422, 500.
+        /// </remarks>
+        /// <param name="input">The new e-mail and the current password.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Changed (or unchanged).</response>
+        /// <response code="400">The form is invalid.</response>
+        /// <response code="404">The user no longer exists.</response>
+        /// <response code="409">Another account uses the e-mail.</response>
+        /// <response code="422">The current password is incorrect.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.ChangeEmail)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Profile.ChangeEmailSummary, Description = ParishSwaggerOperationDocs.Profile.ChangeEmailDescription)]
+        public async Task<IActionResult> ChangeEmail([FromBody] ChangeEmailDTO input)
+        {
+            return ApiResultArgs(await service.ChangeEmailAsync(input), APIHttpType.HttpPut);
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
