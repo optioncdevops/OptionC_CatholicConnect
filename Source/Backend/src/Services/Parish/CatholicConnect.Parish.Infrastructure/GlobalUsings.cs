@@ -1,4 +1,5 @@
 global using System.Data;
+global using System.Text.Json;
 global using System.Text.Json.Serialization;
 
 global using Dapper;
@@ -216,3 +217,6 @@ global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Prayer;

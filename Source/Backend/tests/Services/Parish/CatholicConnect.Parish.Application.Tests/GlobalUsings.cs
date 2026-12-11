@@ -8,11 +8,8 @@ global using System.Text.Json;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Logging.Abstractions;
-
 global using BSoft.XlsxForge.WorkbookObjectModel;
-
 global using Dapper;
-
 global using CatholicConnect.Parish.Application.Constants;
 global using CatholicConnect.Parish.Application.Contracts.Authentication;
 global using CatholicConnect.Parish.Application.Contracts.Ministry;
@@ -295,7 +292,6 @@ global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified;
-
 global using Xunit;
 global using Microsoft.Extensions.Options;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
@@ -314,3 +310,8 @@ global using CatholicConnect.Parish.Application.Services.StoreUnit;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.StoreUnit;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.StoreUnit;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.StoreUnit;
+global using CatholicConnect.Parish.Application.Contracts.Prayer;
+global using CatholicConnect.Parish.Application.Services.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Prayer;

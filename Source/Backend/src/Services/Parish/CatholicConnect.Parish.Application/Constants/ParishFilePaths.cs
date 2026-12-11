@@ -33,6 +33,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The folder of the certificate template banner images (Report Settings, JPEG or PNG) under the service file root.</summary>
         public const string CertificateBannerFolder = "CertificateTemplates/Banners";
 
+        /// <summary>The folder of the Catholic resource files (Prayer Content: PDF, PNG or JPEG) under the service file root.</summary>
+        public const string ResourceFolder = "Prayer/Resources";
+
         /// <summary>The media type a PDF file is served with.</summary>
         public const string PdfContentType = "application/pdf";
 

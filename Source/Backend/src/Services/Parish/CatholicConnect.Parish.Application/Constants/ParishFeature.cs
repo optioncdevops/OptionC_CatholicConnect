@@ -268,7 +268,16 @@ namespace CatholicConnect.Parish.Application.Constants
         InstitutionReport = 128,
 
         /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
-        ClusterDashboard = 129
+        ClusterDashboard = 129,
+
+        /// <summary>The staff Prayer Requests page (menu "Prayer Requests", script 858; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): every request with its audience, the status, delete and Mass intention actions, and the prayer chain members.</summary>
+        PrayerRequests = 130,
+
+        /// <summary>The member Prayer Wall page (menu "Prayer Wall", script 858; every parish role Read/Write by default): the wall, "I prayed", the request form and "My prayer requests", always the caller's own.</summary>
+        PrayerWall = 131,
+
+        /// <summary>The staff Prayer Content tab (script 866; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): the livestream events, the videos and the adoration hours of the parish.</summary>
+        PrayerContent = 132
     }
 
     /// <summary>

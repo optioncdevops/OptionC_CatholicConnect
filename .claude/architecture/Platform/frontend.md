@@ -512,3 +512,61 @@ D76 (2026-12-09): the public event page (`/registration?e=...`, `modules/public-
 ## Calendar tones, list view and filter chips (2026-12-07, shared in `parish`, `diocese`, `parish-acutis`, `event`, `donor`, `congregation` and `seminary`, F-15)
 
 Added for the Parish Calendar (`../Parish/pages.md`), in `src/app/components/calendar/` of every app of the F-15 set and of `seminary` (`event-acutis` keeps its own calendar copy, untouched): `calendarTones.ts` (the 15 tones `primary`, `success`, `warning`, `danger`, `neutral`, `info`, `indigo`, `teal`, `cyan`, `orange`, `lime`, `fuchsia`, `rose`, `yellow`, `pink`; `CALENDAR_TONE_CLASS` the chip classes, light and dark; `CALENDAR_TONE_DOT` the solid swatch; `toCalendarTone` turns any other name into `neutral`, so a tone stored with the data, such as `Parish.CalendarCategory.Tone`, is safe), `AgendaList.tsx` (the list view of a calendar: `AgendaItem`s grouped under a day heading with today marked, each with its colour dot, time, title, second line and label; `loading` skeletons, `emptyTitle`; no state) and `CalendarFilterChips.tsx` (toggle chips, `aria-pressed`, each with its colour dot, so they double as the legend, an optional count, and an All chip; the page owns the keys that are on). `MonthCalendar` takes its tones from `calendarTones` (`CalendarTone` moved there; the five old tones keep their classes, so existing callers are unchanged), and `index.ts` exports the three files. The files are byte-identical in the seven apps except `MonthCalendar.tsx` of `event`, which already had its own `group` and `renderEventHover` additions (Events Calendar hover card, `../Event/frontend.md`) and now reads the same `calendarTones`. The merge of `dev` into `rea_diocese` (2026-12-08) brought `job-portal` and `institution` (both in the F-15 set) without these files, so the five files (`calendarTones.ts`, `AgendaList.tsx`, `CalendarFilterChips.tsx`, `MonthCalendar.tsx`, `index.ts`) were copied from `parish` into both in the same merge; `institution`'s `MonthCalendar.tsx` also gained the `embedded` prop it was missing, so the calendar folder is byte-identical in the nine apps again, `event`'s `MonthCalendar.tsx` excepted. Control ids: "Control ids" above.
+
+## Prayer pages (2026-12-09, `parish` only)
+
+`modules/communication/prayer-wall` (member part, `/prayer-wall`) and `modules/communication/prayer-requests` (admin part, `/prayer-requests`) join the `communication` group (F-30); the member part composes the demo's Prayer Wall, form and My Prayer Requests, the admin part a server-bound grid with filters plus a Prayer Chain Members tab. No shared component or utility changed, so the F-15 set is untouched; details in `../Parish/pages.md` and `../Parish/frontend.md`. **Single menu (2026-12-09, script `860_Parish_ModuleFeature_PrayerSingleMenu.sql`, applied twice to dev):** one menu item "Prayer" (feature 131, `/prayer`, Kind 1) with the tabs Prayer Wall, Submit A Prayer Request, My Prayer Requests (right on 131; Submit needs Read/Write) and, for roles with a right on feature 130, Prayer Requests and Prayer Chain Members; 130 is now a Kind 2 child row of 131 (route marker `/prayer-requests`, not drawn in the sidebar, rights unchanged); the page is `modules/communication/prayer/pages/PrayerPage.tsx` (route `prayerRoutes`), the old `/prayer-wall` and `/prayer-requests` pages and routes are removed and their partials are reused.
+
+Prayer form changes (2026-12-09, demo parity, `modules/communication/prayer-wall`): the form has an optional Posted As field and an optional intention, the audience lines read "Shared with N prayer-chain members" and "Shared with the priests of the parish", and a wall card shows `postedLabel()` (Today, Yesterday, `Dec 5`, with the year for another year) from `utils/prayerWallUtils.ts` instead of `MM/dd/yyyy` (a local helper, the shared `dateFormat.ts` is untouched); a card with no intention shows no text line.
+
+Rosary and Novenas (2026-12-09, `parish` only): tabs Rosary and Novenas on the Prayer page (`modules/communication/rosary`, `modules/communication/novenas`; feature 131, no new right or menu row); details and the later slices in `../Parish/frontend.md`. `npm run check` passes.
+
+Bible readings (2026-12-09, `parish` only): tab Bible Readings on the Prayer page (`modules/communication/readings`; feature 131, no new right or menu row); details in `../Parish/frontend.md`. `npm run check` passes.
+2026-12-11 (`parish` only): Bible Readings tab shows `DailyReadingsCard`; new route `/bible-readings` (`DailyReadingsPage`, full readings); details in `../Parish/frontend.md`.
+
+Today and Catholic Resources (2026-12-09, `parish` only): tab Today (first, default) and tab Catholic Resources on the Prayer page (`modules/communication/today`, `modules/communication/resources`; feature 131, no new right or menu row); details in `../Parish/frontend.md`. `npm run check` passes.
+
+Livestream & Videos and Eucharistic Adoration (2026-12-09, `parish` only): tab Livestream & Videos on the Prayer page (`modules/communication/livestream`; feature 131, no new right or menu row), plus Livestream and Adoration tiles on the Today tab; details in `../Parish/frontend.md`. `npm run check` passes.
+
+Staff Prayer Content (2026-12-10, `parish` only): tab Prayer Content on the Prayer page (`modules/communication/prayer-content`; feature 132 `/prayer-content`, `canRead` shows it, `canWrite` for changes); details in `../Parish/frontend.md`. `npm run check` passes.
+
+Staff Prayer Content, slice 5b (2026-12-10, `parish` only): five more tabs in the Prayer Content tab (Daily Readings, Reading Plans, Novenas, Liturgical Days, Resources); details in `../Parish/frontend.md`. `npm run check` passes.
+
+Prayer gaps, slice 6 (2026-12-10, `parish` only): rosary gatherings card, Notify Me When We Go Live switch, adoration Previous Day and Next Day, Gospel verse chips, and in the staff Prayer Content tab the Rosary Gatherings section and the Go Live, Members and Adorers actions; details in `../Parish/frontend.md`. `npm run check` passes.
+
+## Prayer & Faith Life prototype parity (2026-12-10, `parish` only, not committed)
+
+The member tabs of `PrayerPage` were rebuilt to match the demo `https://demo.optionc.com/parish/prayer.html` (underline tab bar labelled Today, Prayer Requests & Wall, Rosary, Novenas, Bible Readings, Livestream & Videos, Catholic Resources; the header shows the date, the feast and the season beside the title). New shared folder `src/app/components/prayer` (barrel `index.ts`): `PrayerHero`, `CandlePanel`, `PrayerTile`, `HourButton` / `HourGrid`, `PrayerPassage`, `ScripturePassage`, `SplitGrid` (1.5 : 1), `PillButton` / `PillGroup`, `WallCard`, `ListRow` / `ListRows`, `DevotionCard` / `DayButton` / `DayGrid`, `ReadingRow` / `ReadingRows`, `StreamPlayer`, `VideoTile`, `ResourceLink`. Other shared edits: `PageHeader` has an optional `meta` line beside the title; `designSystem/theme/theme.css` has the `candle-flame` and `candle-glow` utilities. **Parish only, not copied to the other apps (F-15 files already differ there; the change is additive).** Details: `../Parish/pages.md` and `../Parish/frontend.md`.
+
+
+- 2026-12-10 (owner request): the Prayer Content administration is split. Daily Readings, Reading Plans and Liturgical Days stay on the Prayer page (Prayer Content tab, feature 132); Livestream & Videos (two tabs: Livestream Events, Videos), Adoration Hours, Novenas, Rosary Gatherings and Resources are menus of their own under Worship & Scheduling: `Parish.ModuleFeature` 133 to 137 (script `870_Parish_ModuleFeature_PrayerContentMenus.sql`, written, not applied), routes `/prayer-livestream-videos`, `/prayer-adoration-hours`, `/prayer-novenas`, `/prayer-rosary-gatherings`, `/prayer-resources` (`modules/communication/prayer-content/pages`, `prayerContentRoutes`). The API still checks feature 132; the script copies its rights to the new rows. `navIcons.ts` gained Clock, Cross, ExternalLink and Flame.
+
+
+- 2026-12-10 (owner request): the Prayer Requests moderation (staff list, hide/show, close, Mass intention, delete) is now a tab of New Registrations (`/registrations`, `registrations/pages/RegistrationListPage.tsx`), shown to a role with a right on feature 130 (`/prayer-requests`) and written with that right; the Prayer Administration view of the Prayer page keeps Prayer Chain and Prayer Content. No script or API change.
+
+
+- 2026-12-11 (owner request): the Prayer Administration view of the Prayer page is removed (Prayer Chain tab, Prayer Content tab with Daily Readings, Reading Plans and Liturgical Days, the Prayer Administration / Member Prayer switch, the routes `/prayer-requests` and `/prayer-content`); `/prayer` is the member page only. Deleted: PrayerContentTab, DailyReading*, ReadingPlan*, LiturgicalDay* partials and modals (prayer-content), PrayerChainTab and PrayerChainMemberModal (prayer-requests). The five Worship & Scheduling menus (features 133 to 137) and the Prayer Requests tab of New Registrations stay. The API endpoints, hooks, services and rows 130 and 132 are unchanged.
+
+
+- 2026-12-11 (owner request): a resource can carry an uploaded file. Resources admin (Worship & Scheduling > Resources, `ResourceModal`): a file dropzone (PDF, PNG or JPG, 10 MB) with Current file and Remove File; the file is sent after the save (`UploadCatholicResourceFile`, `DeleteCatholicResourceFile`). Member Catholic Resources: a resource with a file opens in a window (`FileViewerModal`, new in `app/components/ui`, image or PDF, Download button; the file is read through `Resource/GetResourceFile`), a resource with only a link still opens it in a new tab; `ResourceLink` has an `onOpen` button mode. Parish app only.
+
+
+- 2026-12-11 (owner request): Prayer Requests wall cards of staff (Registrations > Prayer Requests) drawn exactly like the member wall: category badge, audience and date, praying count and one Delete button (View Details, Hide, Close, Mass intention menu, status badge removed). Member Prayer Wall: the creator's own card and My Prayer Requests rows have a Delete button with a confirmation (`DeleteMyPrayerRequest`). Parish app only.
+
+
+- 2026-12-11 (owner request): the staff Prayer Requests cards show the member wall's I Prayed pill (wall-audience, active requests; it calls `PrayerWall/PrayForRequest`). The staff list (`usp_PrayerRequest_Manage` ActionId 2, script 873, not yet applied) returns `HasPrayed` for the caller; `PrayerRequestListResult.HasPrayed`, the repository sends the user id.
+
+
+- 2026-12-11 (owner request): the member Livestream & Videos tab is one page again (no inner Livestream/Videos tabs): livestream and upcoming broadcasts, Recorded Homilies on the side, Faith Formation Videos below.
+
+
+- 2026-12-11 (owner request): the member Parish Livestream card plays a YouTube stream inside the page (\`StreamPlayer\` \`embedUrl\`, \`streamEmbedUrl\` in livestreamUtils: video, live, youtu.be and channel links via youtube-nocookie); any other link keeps the panel with Watch Live / Watch Replay opening a new tab.
+
+
+- 2026-12-11 (owner request): the staff Resources list also shows the church-wide links members see (ParishId NULL, Kind 1), read-only with a Church-Wide badge and no Edit or Delete (\`usp_CatholicResource_Manage\` ActionId 1 returns \`IsChurchWide\`, script 875, not yet applied; \`CatholicResourceListResult.IsChurchWide\`).
+
+
+- 2026-12-11 (owner request): Reading Plans is a menu of its own again under Worship & Scheduling (`/prayer-reading-plans`, feature 138, script 876, not yet applied; rights copied from 132; icon ListChecks): `ReadingPlansPage`, `ReadingPlansSection` (table: title, dates, passages, status; Add, Edit, Delete) and `ReadingPlanModal` (plan data plus passages in reading order, add and remove) in `modules/communication/prayer-content`. Daily Readings and Liturgical Days still have no admin screen. Parish app only.
+
+
+- 2026-12-11 (owner request): Reading Plans has a View (row click or menu): `ReadingPlanViewModal` shows the dates, status, how many members read the plan and each passage with the number of members who read it. `usp_ParishReadingPlan_Manage` ActionId 1 returns ReaderCount and ActionId 4 returns ReadCount for each passage (script 877, not yet applied; `ParishReadingPlanListResult.ReaderCount`, `ParishReadingPlanItemResult.ReadCount`).

@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react'
+import { Dropdown } from '@app/components/formControls/Dropdown'
 import { cn } from '@app/utilities/cn'
 
 export interface TabItem<K extends string = string> {
@@ -22,6 +23,8 @@ export interface TabsProps<K extends string> {
   wrap?: boolean
   /** `folder` (default): bordered tabs on a shared baseline. `underline`: plain text tabs, the active one carries a brand-colour line under it. */
   variant?: 'folder' | 'underline'
+  /** Optional label for a mobile (`< sm`) dropdown picker when a tab strip has many tabs so tabs never scroll horizontally on phones. */
+  mobilePickerLabel?: string
   className?: string
 }
 
@@ -47,7 +50,7 @@ export function TabPanel({ tabsId, tabKey, tabId, className, children }: TabPane
 }
 
 /** Controlled tab strip drawn as real tabs: each tab is a bordered, rounded-top shape on a shared baseline; the active tab is white, joins the panel under it (it covers the baseline) and carries a 3 px brand-colour top edge; the other tabs are shaded and brighten on hover. A text label with an optional icon and badge, arrow keys, Home and End move between tabs. */
-export function Tabs<K extends string>({ id, items, value, onChange, wrap, variant = 'folder', className }: TabsProps<K>) {
+export function Tabs<K extends string>({ id, items, value, onChange, wrap, variant = 'folder', mobilePickerLabel, className }: TabsProps<K>) {
   const autoId = useId()
   const baseId = id ?? autoId
   const buttons = useRef(new Map<string, HTMLButtonElement>())
@@ -63,10 +66,31 @@ export function Tabs<K extends string>({ id, items, value, onChange, wrap, varia
     select(enabled[(index + step + enabled.length) % enabled.length])
   }
   return (
+    <>
+      {mobilePickerLabel ? (
+        <div className="md:hidden">
+          <Dropdown
+            name={id ? `${id}Mobile` : undefined}
+            label={mobilePickerLabel}
+            options={enabled.map((item) => ({ id: item.key, value: typeof item.label === 'string' ? item.label : item.key }))}
+            value={value}
+            searchable={false}
+            clearable={false}
+            onValueChange={(next) => {
+              if (typeof next === 'string' && next !== '') onChange(next as K)
+            }}
+          />
+        </div>
+      ) : null}
     <div
       id={id}
       role="tablist"
-      className={cn(variant === 'underline' ? 'flex items-end gap-6 border-b border-line' : 'flex items-end gap-1 border-b border-line-strong', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
+      className={cn(
+        mobilePickerLabel && 'hidden md:flex',
+        variant === 'underline' ? 'flex items-end gap-6 border-b border-line' : 'flex items-end gap-1 border-b border-line-strong',
+        wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden',
+        className,
+      )}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
@@ -108,5 +132,6 @@ export function Tabs<K extends string>({ id, items, value, onChange, wrap, varia
         )
       })}
     </div>
+    </>
   )
 }
