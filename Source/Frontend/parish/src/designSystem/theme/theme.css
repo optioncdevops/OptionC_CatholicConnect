@@ -174,3 +174,23 @@
   @keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
   @keyframes shimmer { 50% { opacity: 0.5; } }
 }
+
+/* Votive candle of the Prayer & Faith Life page: the flame and the glow breathe; both stand still for a reader who prefers reduced motion. */
+@keyframes candle-flame {
+  from { transform: scale(1, 1) rotate(-1deg); }
+  to { transform: scale(0.92, 1.08) rotate(1.5deg); }
+}
+@keyframes candle-glow {
+  from { opacity: 0.55; }
+  to { opacity: 0.85; }
+}
+@utility candle-flame {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation: candle-flame 2.2s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility candle-glow {
+  animation: candle-glow 2.2s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}

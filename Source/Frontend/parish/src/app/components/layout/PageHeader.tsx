@@ -29,6 +29,8 @@ export interface PageHeaderProps {
   /** Accepted for compatibility and not shown: the title says what the page is. */
   description?: string
   breadcrumbs?: Crumb[]
+  /** A quiet line beside the title (the date and the liturgical day of Prayer & Faith Life). */
+  meta?: string
   /** The primary action (Add ...), on the right of the title row. */
   actions?: ReactNode
 }
@@ -38,7 +40,7 @@ export interface PageHeaderProps {
  * of the same row, the page actions and (on a form page) the required-field note. Only the title is shown, no label or description, to save the height; breadcrumbs sit above the card.
  * On paper only the title prints.
  */
-export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps) {
+export function PageHeader({ id, title, meta, breadcrumbs, actions }: PageHeaderProps) {
   usePageTitle(title)
   const location = useLocation()
   const preview = appConfig.pagePreview?.(location) ?? null
@@ -60,7 +62,9 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
       <div className="relative flex min-w-0 items-center gap-3">
         <div className="min-w-0">
           <h1 id={id} className="font-sans text-lg leading-7 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.25rem] print:text-black">{title}</h1>
+          {meta ? <p className="text-sm text-fg-muted sm:hidden">{meta}</p> : null}
         </div>
+        {meta ? <span className="hidden text-[0.9375rem] text-fg-muted sm:inline">{meta}</span> : null}
       </div>
       <div className="relative ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
         {(preview || actions) && (
