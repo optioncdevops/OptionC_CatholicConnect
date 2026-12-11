@@ -40,7 +40,7 @@ export function QuestionResultCard({ pageTitle, surveyId, question, responseCoun
             <ProgressBar key={option.id} label={optionCountLabel(option)} value={option.count} max={Math.max(responseCount, 1)} showValue />
           ))}
           <Show when={question.options.length === 0}>
-            <Text tone="muted">This Question Has No Options.</Text>
+            <Text tone="muted">This question has no options.</Text>
           </Show>
         </Stack>
       </Show>

@@ -187,7 +187,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
         [InlineData(ParishSaveStatus.Done, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
         [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(ParishSaveStatus.HasMissionParishes, ErrorCodes.Conflict, DioceseMessages.ParishHasMissionParishes)]
+        [InlineData(ParishSaveStatus.InCluster, ErrorCodes.Conflict, DioceseMessages.ParishInCluster)]
         [InlineData(ParishSaveStatus.HasFamilies, ErrorCodes.Conflict, DioceseMessages.ParishHasFamilies)]
+        [InlineData(ParishSaveStatus.HasInstitutions, ErrorCodes.Conflict, DioceseMessages.ParishHasInstitutions)]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteParishAsync_ProcedureResult_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
         {

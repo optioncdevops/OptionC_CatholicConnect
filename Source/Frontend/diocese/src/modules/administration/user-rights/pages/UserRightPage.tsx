@@ -199,7 +199,7 @@ export default function UserRightPage() {
         title="Switch Role?"
         message="You have changes that are not saved for this role. Switching will discard them."
         confirmLabel="Switch Role"
-        tone="danger"
+        tone="warning"
         onConfirm={confirmSwitchRole}
         onCancel={() => { setPendingRole(null) }}
       />

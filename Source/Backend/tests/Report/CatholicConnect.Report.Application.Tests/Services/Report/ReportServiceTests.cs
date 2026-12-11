@@ -492,6 +492,153 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         /// A signed-in user of a parish (the token the Parish app sends).
         /// </summary>
         /// <returns>The user context.</returns>
+        [Fact]
+        public async Task GetBaptismCertificateReportAsync_ParishUser_ReadsTheEntryForTheTokenParishAndRole()
+        {
+            await Service(ParishUser()).GetBaptismCertificateReportAsync(new BaptismCertificateReportQueryDTO { Id = 7 });
+
+            Assert.Equal(12, _repository.ReceivedSelection!.ParishId);
+            Assert.Equal(3, _repository.ReceivedSelection.RoleId);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_ClaimedBaptismTicket_ReturnsTheRowReadForTheIssuingParishWithoutARole()
+        {
+            var ticket = Guid.NewGuid();
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = ticket, Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var row = Assert.Single(Assert.IsType<List<BaptismCertificateReportResult>>(result.ResultData));
+            Assert.Same(_repository.Certificate, row);
+            Assert.Same(row, _images.Received);
+            Assert.Equal(ticket, _repository.ReceivedTicket);
+            Assert.Equal(CertificateKind.Baptism, _repository.ReceivedClaimKind);
+            Assert.Equal(7, _repository.ReceivedSelection!.Id);
+            Assert.Equal(20, _repository.ReceivedSelection.ParishId);
+            Assert.Null(_repository.ReceivedSelection.RoleId);
+            Assert.Equal(0, _repository.ReceivedFeatureId);
+            Assert.Equal(0, _repository.Releases);
+        }
+
+        [Theory]
+        [InlineData(CertificateKind.HolyCommunion, typeof(List<HolyCommunionCertificateReportResult>))]
+        [InlineData(CertificateKind.Confirmation, typeof(List<ConfirmationCertificateReportResult>))]
+        [InlineData(CertificateKind.Matrimony, typeof(List<MatrimonyCertificateReportResult>))]
+        public async Task GetTicketCertificateReportAsync_OtherKinds_ReturnTheRowOfTheKind(byte kind, Type expected)
+        {
+            _repository.ClaimAnswer = new CertificateTicketClaimResult { Result = 1, IsFirstClaim = true, Kind = kind, EntryId = 7, IssuingParishId = 20 };
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = kind });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.IsType(expected, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_RefusedTicket_ReturnsForbiddenWithTheTicketMessage()
+        {
+            _repository.ClaimAnswer = new CertificateTicketClaimResult { Result = 0 };
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ReportMessages.CertificateTicketInvalid, result.StatusMessage);
+            Assert.Null(_repository.ReceivedSelection);
+            Assert.Equal(0, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_TicketOfAnotherKind_ReleasesAndReturnsNotFound()
+        {
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Matrimony });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(_repository.ReceivedSelection);
+            Assert.Equal(1, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_EntryGone_ReleasesAndReturnsNotFound()
+        {
+            _repository.Certificate = null;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(1, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_ReadFailsAfterTheClaim_ReleasesAndReturnsInternalServerError()
+        {
+            _repository.ReadThrows = true;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Equal(1, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_ReleaseAlsoFails_StillReturnsInternalServerError()
+        {
+            _repository.ReadThrows = true;
+            _repository.ReleaseThrows = true;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(1, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_RefillReadFails_NeverReleases()
+        {
+            _repository.ClaimAnswer = new CertificateTicketClaimResult { Result = 1, IsFirstClaim = false, Kind = 1, EntryId = 7, IssuingParishId = 20 };
+            _repository.ReadThrows = true;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(0, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_RefillOfAGoneEntry_ReturnsNotFoundWithoutARelease()
+        {
+            _repository.ClaimAnswer = new CertificateTicketClaimResult { Result = 1, IsFirstClaim = false, Kind = 1, EntryId = 7, IssuingParishId = 20 };
+            _repository.Certificate = null;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(0, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_ClaimFails_ReturnsInternalServerErrorWithoutARelease()
+        {
+            _repository.Throws = true;
+
+            var result = await Service(ParishUser()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(0, _repository.Releases);
+        }
+
+        [Fact]
+        public async Task GetTicketCertificateReportAsync_NoUser_ReturnsUnAuthorizedWithoutClaiming()
+        {
+            var result = await Service(new UserContextData()).GetTicketCertificateReportAsync(new CertificateTicketQueryDTO { TicketId = Guid.NewGuid(), Kind = CertificateKind.Baptism });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
         private static UserContextData ParishUser()
         {
             return new UserContextData { UserId = 7, RoleId = 3, ParishId = 12 };
@@ -520,6 +667,27 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>Gets the entry id of the last certificate read, or null when it was not read.</summary>
             public int? ReceivedCertificateId { get; private set; }
 
+            /// <summary>Gets the entry, parish and role of the last certificate read, or null when it was not read.</summary>
+            public CertificateEntryDTO? ReceivedSelection { get; private set; }
+
+            /// <summary>Gets or sets a value indicating whether only the certificate reads throw (the ticket claim still answers).</summary>
+            public bool ReadThrows { get; set; }
+
+            /// <summary>Gets or sets the answer of the ticket claim (claimed by default: a Baptism entry 7 of parish 20).</summary>
+            public CertificateTicketClaimResult ClaimAnswer { get; set; } = new() { Result = 1, IsFirstClaim = true, Kind = 1, EntryId = 7, IssuingParishId = 20 };
+
+            /// <summary>Gets the ticket of the last claim, or null when it was not called.</summary>
+            public Guid? ReceivedTicket { get; private set; }
+
+            /// <summary>Gets the kind of the last claim, or null when it was not called.</summary>
+            public byte? ReceivedClaimKind { get; private set; }
+
+            /// <summary>Gets the number of ticket releases.</summary>
+            public int Releases { get; private set; }
+
+            /// <summary>Gets or sets a value indicating whether the ticket release throws.</summary>
+            public bool ReleaseThrows { get; set; }
+
             /// <summary>
             /// Records the call and answers <see cref="AccessRight"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
@@ -536,14 +704,15 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>
             /// Records the call and answers <see cref="Certificate"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
-            /// <param name="id">The entry id.</param>
+            /// <param name="selection">The entry, and the parish and role it is read for.</param>
             /// <returns>The configured certificate row.</returns>
             /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(int id)
+            public Task<BaptismCertificateReportResult?> GetBaptismCertificateAsync(CertificateEntryDTO selection)
             {
                 Calls++;
-                ReceivedCertificateId = id;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Certificate);
+                ReceivedCertificateId = selection.Id;
+                ReceivedSelection = selection;
+                return Throws || ReadThrows ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Certificate);
             }
 
             /// <summary>Gets or sets the answer of the Confirmation Certificate read (null: no such entry in the parish).</summary>
@@ -552,14 +721,15 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>
             /// Records the call and answers <see cref="ConfirmationCertificate"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
-            /// <param name="id">The entry id.</param>
+            /// <param name="selection">The entry, and the parish and role it is read for.</param>
             /// <returns>The configured certificate row.</returns>
             /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(int id)
+            public Task<ConfirmationCertificateReportResult?> GetConfirmationCertificateAsync(CertificateEntryDTO selection)
             {
                 Calls++;
-                ReceivedCertificateId = id;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(ConfirmationCertificate);
+                ReceivedCertificateId = selection.Id;
+                ReceivedSelection = selection;
+                return Throws || ReadThrows ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(ConfirmationCertificate);
             }
 
             /// <summary>Gets or sets the answer of the First Holy Communion Certificate read (null: no such entry in the parish).</summary>
@@ -568,14 +738,15 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>
             /// Records the call and answers <see cref="HolyCommunionCertificate"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
-            /// <param name="id">The entry id.</param>
+            /// <param name="selection">The entry, and the parish and role it is read for.</param>
             /// <returns>The configured certificate row.</returns>
             /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(int id)
+            public Task<HolyCommunionCertificateReportResult?> GetHolyCommunionCertificateAsync(CertificateEntryDTO selection)
             {
                 Calls++;
-                ReceivedCertificateId = id;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(HolyCommunionCertificate);
+                ReceivedCertificateId = selection.Id;
+                ReceivedSelection = selection;
+                return Throws || ReadThrows ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(HolyCommunionCertificate);
             }
 
             /// <summary>Gets or sets the answer of the Holy Matrimony Certificate read (null: no such entry in the parish).</summary>
@@ -584,14 +755,15 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
             /// <summary>
             /// Records the call and answers <see cref="MatrimonyCertificate"/>, or throws when <see cref="Throws"/> is set.
             /// </summary>
-            /// <param name="id">The entry id.</param>
+            /// <param name="selection">The entry, and the parish and role it is read for.</param>
             /// <returns>The configured certificate row.</returns>
             /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
-            public Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(int id)
+            public Task<MatrimonyCertificateReportResult?> GetMatrimonyCertificateAsync(CertificateEntryDTO selection)
             {
                 Calls++;
-                ReceivedCertificateId = id;
-                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(MatrimonyCertificate);
+                ReceivedCertificateId = selection.Id;
+                ReceivedSelection = selection;
+                return Throws || ReadThrows ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(MatrimonyCertificate);
             }
 
             /// <summary>Gets or sets the answer of the certificate template read (null: no such template of the parish).</summary>
@@ -630,6 +802,32 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedLayout = input;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(LayoutSaved);
+            }
+
+            /// <summary>
+            /// Records the ticket and answers <see cref="ClaimAnswer"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="query">The ticket and the kind.</param>
+            /// <returns>The configured claim.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<CertificateTicketClaimResult> ClaimCertificateTicketAsync(CertificateTicketQueryDTO query)
+            {
+                Calls++;
+                ReceivedTicket = query.TicketId;
+                ReceivedClaimKind = query.Kind;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(ClaimAnswer);
+            }
+
+            /// <summary>
+            /// Counts the release, or throws when <see cref="ReleaseThrows"/> is set.
+            /// </summary>
+            /// <param name="ticketId">The ticket.</param>
+            /// <returns>1 released.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="ReleaseThrows"/> is set.</exception>
+            public Task<int> ReleaseCertificateTicketAsync(Guid ticketId)
+            {
+                Releases++;
+                return ReleaseThrows ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(1);
             }
         }
 

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { BudgetsPanel } from '@modules/event-operations/budgets'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { InKindPanel } from '@modules/event-operations/in-kind-gifts'
 import { eventIdFromQuery } from '../utils/donationUtils'
 import { DonationEventPicker } from './partials/DonationEventPicker'
@@ -20,6 +20,7 @@ export default function MoneyPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('money', eventId)
   //#endregion
 
@@ -35,7 +36,7 @@ export default function MoneyPage() {
       ) : (
         <EventBand id="txtMoneyEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Budgets, Donations And In-Kind Gifts Are Switched Off For This Event In Event Settings.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>Budgets, donations and in-kind gifts are switched off for this event in Event Settings.</Alert>}
           {!sections.isPending && sections.paths.includes('/budgets') && <BudgetsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/donations') && <DonationsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/in-kind-gifts') && <InKindPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

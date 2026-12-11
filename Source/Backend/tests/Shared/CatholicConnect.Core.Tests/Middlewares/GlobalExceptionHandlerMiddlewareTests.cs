@@ -1,7 +1,7 @@
 namespace CatholicConnect.Core.Tests.Middlewares
 {
     /// <summary>
-    /// Tests for <see cref="GlobalExceptionHandlerMiddleware"/>: an unhandled exception becomes a JSON 500 without the exception text.
+    /// Tests for <see cref="GlobalExceptionHandlerMiddleware"/>: an unhandled exception becomes a JSON 500 without the exception text; a client BadHttpRequestException answers its own 4xx.
     /// </summary>
     public sealed class GlobalExceptionHandlerMiddlewareTests
     {
@@ -92,6 +92,53 @@ namespace CatholicConnect.Core.Tests.Middlewares
 
             Assert.Equal("late failure", thrown.Message);
             Assert.Single(logger.Entries);
+        }
+
+        [Theory]
+        [InlineData(StatusCodes.Status413PayloadTooLarge, ErrorMessages.RequestTooLarge)]
+        [InlineData(StatusCodes.Status400BadRequest, ErrorMessages.BadRequest)]
+        public async Task InvokeAsync_ClientBadHttpRequest_AnswersItsOwnStatusAndLogsAWarning(int statusCode, string message)
+        {
+            var logger = new CapturingLogger<GlobalExceptionHandlerMiddleware>();
+            var middleware = new GlobalExceptionHandlerMiddleware(_ => throw new BadHttpRequestException("Request body too large.", statusCode), logger);
+            var context = new DefaultHttpContext { TraceIdentifier = "trace-4xx" };
+            context.Response.Body = new MemoryStream();
+
+            await middleware.InvokeAsync(context);
+
+            Assert.Equal(statusCode, context.Response.StatusCode);
+            context.Response.Body.Position = 0;
+            using var json = await JsonDocument.ParseAsync(context.Response.Body);
+            Assert.Equal(statusCode, json.RootElement.GetProperty("statusCode").GetInt32());
+            Assert.Equal(message, json.RootElement.GetProperty("statusMessage").GetString());
+            Assert.Equal("trace-4xx", json.RootElement.GetProperty("traceId").GetString());
+            var entry = Assert.Single(logger.Entries);
+            Assert.Equal(LogLevel.Warning, entry.Level);
+            Assert.Null(entry.Exception);
+        }
+
+        [Fact]
+        public async Task InvokeAsync_BadHttpRequestWithAServerStatus_IsAnInternalServerError()
+        {
+            var logger = new CapturingLogger<GlobalExceptionHandlerMiddleware>();
+            var middleware = new GlobalExceptionHandlerMiddleware(_ => throw new BadHttpRequestException("odd", StatusCodes.Status503ServiceUnavailable), logger);
+            var context = new DefaultHttpContext();
+            context.Response.Body = new MemoryStream();
+
+            await middleware.InvokeAsync(context);
+
+            Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+            Assert.Equal(LogLevel.Error, Assert.Single(logger.Entries).Level);
+        }
+
+        [Fact]
+        public async Task InvokeAsync_ClientBadHttpRequestAfterTheResponseStarted_RethrowsTheException()
+        {
+            var middleware = new GlobalExceptionHandlerMiddleware(_ => throw new BadHttpRequestException("late", StatusCodes.Status413PayloadTooLarge), new CapturingLogger<GlobalExceptionHandlerMiddleware>());
+            var context = new DefaultHttpContext();
+            context.Features.Set<IHttpResponseFeature>(new StartedResponseFeature());
+
+            await Assert.ThrowsAsync<BadHttpRequestException>(() => middleware.InvokeAsync(context));
         }
 
         [Fact]

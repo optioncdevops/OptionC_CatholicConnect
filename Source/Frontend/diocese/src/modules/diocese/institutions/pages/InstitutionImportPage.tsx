@@ -3,9 +3,9 @@ import { ArrowLeft, ArrowRight, Check, Download, X } from '@app/components/icons
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
-import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard, Skeleton, Stepper } from '@app/components/ui'
+import { FileDropzone, FormActions } from '@app/components/formControls'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useCommitInstitutionImport, useDownloadInstitutionTemplate, useValidateInstitutionImport } from '../hooks/useInstitutions'
@@ -119,64 +119,63 @@ export default function InstitutionImportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Stepper steps={[...INSTITUTION_IMPORT_STEPS]} current={step} />
-      <PrimaryCard>
-        <Stack gap={4}>
-          <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template and fill one institution per row; keep the columns marked with * filled. The Type List and Parish List worksheets show the names you can use. Owned By is Diocese or Independent Catholic.</Text>
-            <Row>
-              <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
-            </Row>
-          </Show>
-          <Show when={step === STEP_UPLOAD}>
-            <FileDropzone
-              id="fileInstitutionImport"
-              label="Upload Institutions Excel File"
-              required
-              value={files}
-              onChange={handleFilesChange}
-              extensions={INSTITUTION_IMPORT_LIMITS.extensions}
-              maxSizeMb={INSTITUTION_IMPORT_LIMITS.maxSizeMb}
-              hint={`XLSX up to ${String(INSTITUTION_IMPORT_LIMITS.maxSizeMb)} MB and ${String(INSTITUTION_IMPORT_LIMITS.maxRows)} rows`}
-              error={fileError}
-            />
-          </Show>
-          <Show when={step === STEP_CHECK}>
-            <Show when={validate.isPending}>
-              <Stack gap={3}>
-                <Skeleton height="md" />
-                <Skeleton height="lg" />
-                <Skeleton height="lg" />
-              </Stack>
+      <PagePanel
+        footer={(
+          <FormActions variant="footer">
+            <Show when={step > STEP_DOWNLOAD}>
+              <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
             </Show>
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step < STEP_CONFIRM}>
+              <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
             </Show>
-            {result ? <InstitutionImportResultView result={result} /> : null}
-          </Show>
-          <Show when={step === STEP_CONFIRM}>
-            <Fact id="txtImportRowsToSave" label="Rows To Import" value={result?.validRows} />
-            <Text id="txtImportConfirmHint" tone="muted">Rows with an error are skipped; rows with a similar-name warning are imported. Each imported institution gets the starter job roles of its type and its first administrator when one is given.</Text>
-            <Show when={problem}>
-              <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
+            <Show when={step === STEP_CONFIRM}>
+              <Button id="btnConfirmImport" variant="primary" startIcon={<Icon as={Check} />} loading={commit.isPending} onClick={handleConfirm}>Confirm</Button>
             </Show>
+            <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(INSTITUTION_PATHS.list) }}>Cancel</Button>
+          </FormActions>
+        )}
+      >
+        <Stepper steps={[...INSTITUTION_IMPORT_STEPS]} current={step} />
+        <Show when={step === STEP_DOWNLOAD}>
+          <Text id="txtImportDownloadHint" tone="muted">Download the template and fill one institution per row; keep the columns marked with * filled. The Type List and Parish List worksheets show the names you can use. Owned By is Diocese or Independent Catholic.</Text>
+          <Row>
+            <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
+          </Row>
+        </Show>
+        <Show when={step === STEP_UPLOAD}>
+          <FileDropzone
+            id="fileInstitutionImport"
+            label="Upload Institutions Excel File"
+            required
+            value={files}
+            onChange={handleFilesChange}
+            extensions={INSTITUTION_IMPORT_LIMITS.extensions}
+            maxSizeMb={INSTITUTION_IMPORT_LIMITS.maxSizeMb}
+            hint={`XLSX up to ${String(INSTITUTION_IMPORT_LIMITS.maxSizeMb)} MB and ${String(INSTITUTION_IMPORT_LIMITS.maxRows)} rows`}
+            error={fileError}
+          />
+        </Show>
+        <Show when={step === STEP_CHECK}>
+          <Show when={validate.isPending}>
+            <Stack gap={3}>
+              <Skeleton height="md" />
+              <Skeleton height="lg" />
+              <Skeleton height="lg" />
+            </Stack>
           </Show>
-        </Stack>
-      </PrimaryCard>
-      <Row justify="center" wrap>
-        <Row>
-          <Show when={step > STEP_DOWNLOAD}>
-            <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step < STEP_CONFIRM}>
-            <Button id="btnNextImport" variant="primary" endIcon={<Icon as={ArrowRight} />} disabled={!canGoNext} loading={validate.isPending} onClick={handleNext}>Next</Button>
+          {result ? <InstitutionImportResultView result={result} /> : null}
+        </Show>
+        <Show when={step === STEP_CONFIRM}>
+          <Fact id="txtImportRowsToSave" label="Rows To Import" value={result?.validRows} />
+          <Text id="txtImportConfirmHint" tone="muted">Rows with an error are skipped; rows with a similar-name warning are imported. Each imported institution gets the starter job roles of its type and its first administrator when one is given.</Text>
+          <Show when={problem}>
+            <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>
-          <Show when={step === STEP_CONFIRM}>
-            <Button id="btnConfirmImport" variant="primary" startIcon={<Icon as={Check} />} loading={commit.isPending} onClick={handleConfirm}>Confirm</Button>
-          </Show>
-        </Row>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(INSTITUTION_PATHS.list) }}>Cancel</Button>
-      </Row>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

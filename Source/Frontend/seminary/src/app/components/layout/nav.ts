@@ -27,6 +27,6 @@ export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/user-details': ['/seminarians', '/seminarian-profile', '/add-staff', '/edit-staff'],
   '/evaluations': ['/open-cycle', '/evaluation-details', '/evaluation-report'],
   '/academics': ['/course-grades', '/course-enroll', '/transcript-report'],
-  '/internships': ['/placement-details'],
+  '/internships': ['/add-placement', '/edit-placement', '/placement-details'],
   '/milestones': ['/petition-details'],
 }

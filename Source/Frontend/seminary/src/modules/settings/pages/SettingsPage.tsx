@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Archive, Award, BookOpen, Layers, ListChecks, Tags } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
 import { useSettings } from '../hooks/useSettings'
 import type { SettingsTab } from '../types/Settings.types'
@@ -40,7 +40,9 @@ export default function SettingsPage() {
   return (
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} breadcrumbs={[{ label: 'Administration' }, { label: PAGE_TITLE }]} />
-      <ButtonNavbar id="navSettings" ariaLabel="Choose Section" value={tab} onChange={setTab} items={SETTINGS_TABS.map((item) => ({ key: item.key, label: item.label, icon: SETTINGS_TAB_ICONS[item.key] }))} />
+      <PagePanel>
+        <ButtonNavbar id="navSettings" ariaLabel="Choose Section" value={tab} onChange={setTab} items={SETTINGS_TABS.map((item) => ({ key: item.key, label: item.label, icon: SETTINGS_TAB_ICONS[item.key] }))} />
+      </PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

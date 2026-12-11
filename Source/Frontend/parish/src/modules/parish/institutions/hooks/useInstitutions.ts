@@ -1,53 +1,94 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { institutionService } from '../services/institutionService'
-import type { InstitutionInput, InstitutionQuery, InstitutionUpdateInput } from '../types/Institution.types'
+import type { InstitutionInput, InstitutionQuery } from '../types/Institution.types'
 
-/** Query keys of the Institutions module: one place, so a mutation invalidates the lists and the rows. The list key holds the whole query. */
+/** Query keys of the institution module: one place, so a mutation invalidates exactly what it changed. */
 export const institutionKeys = {
   all: ['institutions'] as const,
   list: (query: InstitutionQuery) => ['institutions', 'list', query] as const,
   detail: (id: number) => ['institutions', 'detail', id] as const,
   options: ['institutions', 'options'] as const,
+  similar: (name: string, id: number | undefined) => ['institutions', 'similar', name, id ?? 0] as const,
+  administrators: (id: number) => ['institutions', 'administrators', id] as const,
+  parishes: (id: number) => ['institutions', 'parishes', id] as const,
 }
 
-const FIVE_MINUTES_MS = 5 * 60_000
-
-/** One page of the grid; the previous rows stay on screen while the next page loads. */
-export const useInstitutions = (query: InstitutionQuery) =>
+export const useInstitutionList = (query: InstitutionQuery) =>
   useQuery({ queryKey: institutionKeys.list(query), queryFn: () => institutionService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
-/** The institution of the edit form, read from the API every time the form opens (never from a cache). */
+/** One institution; nothing is read without an id. */
 export const useInstitution = (id: number | undefined) =>
-  useQuery({ queryKey: institutionKeys.detail(id ?? 0), queryFn: () => institutionService.get(id ?? 0), select: (result) => result.data, enabled: id !== undefined, gcTime: 0 })
+  useQuery({ queryKey: institutionKeys.detail(id ?? 0), queryFn: () => institutionService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
-/** The lists of the form and of the office bearer dialog: read when the form opens and kept. */
+/** The types, parishes, job role categories, document types and owners (the API answers the parish and its missions; the form keeps the parish) of the forms and filters. */
 export const useInstitutionOptions = () =>
-  useQuery({ queryKey: institutionKeys.options, queryFn: () => institutionService.options(), select: (result) => result.data, staleTime: FIVE_MINUTES_MS })
+  useQuery({ queryKey: institutionKeys.options, queryFn: () => institutionService.options(), select: (result) => result.data })
 
-/** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
-export function useCreateInstitution() {
+/** The live institutions with the same or a similar name; asked only for a name of `minLength` characters or more (the name is debounced by the page). */
+export const useSimilarInstitutions = (name: string, id: number | undefined, minLength: number) =>
+  useQuery({ queryKey: institutionKeys.similar(name, id), queryFn: () => institutionService.similar(name, id), select: (result) => result.data ?? [], enabled: name.trim().length >= minLength, placeholderData: keepPreviousData })
+
+export const useInstitutionAdministrators = (id: number) =>
+  useQuery({ queryKey: institutionKeys.administrators(id), queryFn: () => institutionService.administrators(id), select: (result) => result.data ?? [] })
+
+export const useSupportingParishes = (id: number) =>
+  useQuery({ queryKey: institutionKeys.parishes(id), queryFn: () => institutionService.supportingParishes(id), select: (result) => result.data ?? [] })
+
+/** Adds (`id` undefined, owner fields and first Admin) or updates an institution (owner fields only; the API ignores the Admin fields); the answer carries the API message. */
+export function useSaveInstitution(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: InstitutionInput): Promise<ApiResult<number>> => institutionService.create(input),
+    mutationFn: (input: InstitutionInput): Promise<ApiResult<number | null>> =>
+      id === undefined ? institutionService.create(input) : institutionService.update(id, input),
     onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
   })
 }
 
-/** An update answers with the `ApiResult` for the page's toast; the lists refetch. */
-export function useUpdateInstitution() {
+export function useCloseInstitution() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: InstitutionUpdateInput): Promise<ApiResult<null>> => institutionService.update(input),
+    mutationFn: ({ id, closedOn, closedReason }: { id: number; closedOn: string; closedReason: string | null }) => institutionService.close(id, closedOn, closedReason),
     onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
   })
 }
 
-/** A delete answers with the `ApiResult` for the page's toast; the lists refetch. */
+export function useReopenInstitution() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => institutionService.reopen(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
+  })
+}
+
 export function useDeleteInstitution() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: number): Promise<ApiResult<null>> => institutionService.remove(id),
+    mutationFn: (id: number) => institutionService.remove(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
+  })
+}
+
+export function useAddSupportingParish(institutionId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ parishId, startedOn, notes }: { parishId: number; startedOn: string; notes: string | null }) => institutionService.addSupportingParish(institutionId, parishId, startedOn, notes),
+    onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
+  })
+}
+
+export function useEndSupportingParish() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, endedOn }: { id: number; endedOn: string }) => institutionService.endSupportingParish(id, endedOn),
+    onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
+  })
+}
+
+export function useDeleteSupportingParish() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => institutionService.removeSupportingParish(id),
     onSuccess: () => client.invalidateQueries({ queryKey: institutionKeys.all }),
   })
 }

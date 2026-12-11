@@ -12,7 +12,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useCongregationHouseOptions, useCongregationMembers, useDeleteCongregationMember } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationMemberSummary } from '../../types/Congregation.types'
-import { MEMBER_KIND_OPTIONS, MEMBER_STATUS_OPTIONS, congregationRecordPath, memberName, memberStatusTone, statusText, toLookupOptions, toMemberQuery, toRecordState } from '../../utils/congregationUtils'
+import { MEMBER_KIND_OPTIONS, MEMBER_STATUS_OPTIONS, congregationRecordPath, memberStatusTone, statusText, toLookupOptions, toMemberQuery, toRecordState } from '../../utils/congregationUtils'
 
 /**
  * The Members tab: the members of the congregation in the diocese (religious persons and, on the Men menu, pastors), paged, sorted and searched (first or last name prefix) on the
@@ -118,7 +118,7 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
         id={`dlgDelete${kind.label}Member`}
         open={toDelete !== null}
         title="Delete Member"
-        message={`Remove ${toDelete ? memberName(toDelete) : 'This Member'} From The Congregation? The Person Is Kept.`}
+        message="Are you sure to remove this Member from the congregation? The person is kept."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

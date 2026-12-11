@@ -24,8 +24,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreItem
         /// <summary>Gets or sets the opening stock of a new item, 0 to 99,999 (an item edit ignores it: only the stock ledger changes the quantity of an existing item).</summary>
         public int Quantity { get; set; }
 
-        /// <summary>Gets or sets the unit: 1 Piece, 2 Pair, 3 Box, 4 Set, 5 Copy, or null.</summary>
-        public byte? UnitId { get; set; }
+        /// <summary>Gets or sets the unit: a system unit (1 Piece, 2 Pair, 3 Box, 4 Set, 5 Copy) or a unit of the parish, or null.</summary>
+        public int? UnitId { get; set; }
 
         /// <summary>Gets or sets the quantity at or below which the item is Low Stock, 0 to 99,998, or null for never.</summary>
         public int? LowStockLevel { get; set; }

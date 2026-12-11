@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.Authentication
 {
     /// <summary>
-    /// Tests for <see cref="SignInDTOValidator"/>, <see cref="SwitchRoleDTOValidator"/> and <see cref="ChangePasswordDTOValidator"/>:
+    /// Tests for <see cref="SignInDTOValidator"/>, <see cref="SwitchRoleDTOValidator"/>, <see cref="SwitchParishDTOValidator"/> and <see cref="ChangePasswordDTOValidator"/>:
     /// a valid input passes and each failing rule gives its catalog message (one message per field).
     /// </summary>
     public class AuthenticationValidatorTests
@@ -40,6 +40,18 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Authentication
 
             Assert.Equal(valid, result.IsValid);
             Assert.All(result.Errors, error => Assert.Equal(ParishMessages.RoleRequired, error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(-3, false)]
+        [InlineData(15, true)]
+        public void SwitchParish_ParishId_MustBePositive(int parishId, bool valid)
+        {
+            var result = new SwitchParishDTOValidator().Validate(new SwitchParishDTO { ParishId = parishId });
+
+            Assert.Equal(valid, result.IsValid);
+            Assert.All(result.Errors, error => Assert.Equal(ParishMessages.SwitchParishRequired, error.ErrorMessage));
         }
 
         [Fact]

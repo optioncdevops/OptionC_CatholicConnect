@@ -8,7 +8,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
     /// </summary>
     public class PastorTransferAccessTests
     {
-        private static readonly string[] _readActions = [nameof(PastorTransferController.GetTransferPastors), nameof(PastorTransferController.GetTransferParishes)];
+        private static readonly string[] _readActions = [nameof(PastorTransferController.GetTransferPastors), nameof(PastorTransferController.GetTransferParishes), nameof(PastorTransferController.GetTransferClusters)];
         private static readonly string[] _writeActions = [nameof(PastorTransferController.TransferPastors)];
 
         private readonly FakeServices _service = new();

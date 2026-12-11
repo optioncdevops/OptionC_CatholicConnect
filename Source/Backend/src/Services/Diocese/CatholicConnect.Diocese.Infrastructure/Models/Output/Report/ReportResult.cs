@@ -70,22 +70,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Report
     }
 
     /// <summary>
-    /// A mission parish of the directory (Diocese.usp_Report_Manage ActionId 2).
-    /// </summary>
-    public class DirectoryMissionParishResult: ReportCodedResult
-    {
-        /// <summary>
-        /// Gets or sets the name of the main parish the mission parish belongs to.
-        /// </summary>
-        public string ParishName { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the city.
-        /// </summary>
-        public string City { get; set; } = string.Empty;
-    }
-
-    /// <summary>
     /// A ministry body of the directory with its active member count: the base of the association and community rows.
     /// </summary>
     public class DirectoryMinistryResult: ReportNamedResult

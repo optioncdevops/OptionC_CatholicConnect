@@ -138,38 +138,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
     }
 
     /// <summary>
-    /// A mission parish as the parish edit page and profile list it (result 2 of Diocese.usp_Parish_Manage ActionId 4).
-    /// </summary>
-    public class MissionParishLinkResult
-    {
-        /// <summary>
-        /// Gets or sets the mission parish identifier.
-        /// </summary>
-        public int Id { get; set; }
-
-        /// <summary>
-        /// Gets or sets the mission parish code.
-        /// </summary>
-        public string Code { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the name.
-        /// </summary>
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the patron saint.
-        /// </summary>
-        public string Patron { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the city.
-        /// </summary>
-        public string City { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// The parish administrator account as the edit form shows it (result 3 of Diocese.usp_Parish_Manage ActionId 4); never a password.
+    /// The parish administrator account as the edit form shows it (result 2 of Diocese.usp_Parish_Manage ActionId 4); never a password.
     /// </summary>
     public class ParishAdministratorResult
     {
@@ -195,7 +164,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
     }
 
     /// <summary>
-    /// A pastor who is not the parish priest (role 6), an associate (role 11) or an assistant (role 12) pastor of the parish (result 4 of Diocese.usp_Parish_Manage ActionId 4).
+    /// A pastor who is not the parish priest (role 6), an associate (role 11) or an assistant (role 12) pastor of the parish (result 3 of Diocese.usp_Parish_Manage ActionId 4).
     /// </summary>
     public class ParishClergyResult
     {
@@ -216,7 +185,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
     }
 
     /// <summary>
-    /// Everything the parish edit page and profile show (Diocese.usp_Parish_Manage ActionId 4, four result sets).
+    /// Everything the parish edit page and profile show (Diocese.usp_Parish_Manage ActionId 4, three result sets since script 852).
     /// </summary>
     public class ParishDetailResult
     {
@@ -224,11 +193,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
         /// Gets or sets the parish.
         /// </summary>
         public ParishResult Parish { get; set; } = new();
-
-        /// <summary>
-        /// Gets or sets the mission parishes of the parish.
-        /// </summary>
-        public List<MissionParishLinkResult> MissionParishes { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the parish administrator account, or null when the parish has none.
@@ -273,7 +237,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
     }
 
     /// <summary>
-    /// The result codes of the add, update and delete actions of Diocese.usp_Parish_Manage and Diocese.usp_MissionParish_Manage (an add returns
+    /// The result codes of the add, update and delete actions of Diocese.usp_Parish_Manage (an add returns
     /// the new id when positive).
     /// </summary>
     public enum ParishSaveStatus
@@ -286,6 +250,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Parish
 
         /// <summary>An account with the administrator's login e-mail exists.</summary>
         AdminEmailExists = -96,
+
+        /// <summary>The parish is in a cluster (dbo.ClusterParish; script 852), so it cannot be deleted until it is removed from the cluster.</summary>
+        InCluster = -11,
+
+        /// <summary>The parish or mission parish owns or houses a live institution of the register (dbo.Institution; scripts 806 and 807), so it cannot be deleted.</summary>
+        HasInstitutions = -10,
 
         /// <summary>Live families of the Parish portal belong to the parish or mission parish, so it cannot be deleted.</summary>
         HasFamilies = -9,

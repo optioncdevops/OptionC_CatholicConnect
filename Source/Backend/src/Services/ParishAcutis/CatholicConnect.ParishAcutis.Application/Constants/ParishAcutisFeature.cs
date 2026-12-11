@@ -47,7 +47,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         Roles = 17,
 
         /// <summary>The seminaries of every diocese and congregation (menu "Seminaries", script 637): list, add with the first Administrator, edit, activate or deactivate and transfer ownership.</summary>
-        Seminaries = 18
+        Seminaries = 18,
+        /// <summary>The platform admin's read-only list of the institutions of every diocese (menu "Institutions", script 836; on dev 17 is Role Details, 18 Seminaries (and the AI Integration group), 19 to 22 the AI pages; Institutions phase IN4).</summary>
+        Institutions = 23
     }
 
     /// <summary>

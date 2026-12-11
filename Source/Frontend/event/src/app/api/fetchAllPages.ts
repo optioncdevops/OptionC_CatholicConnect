@@ -5,7 +5,7 @@ export const EXPORT_PAGE_SIZE = 100
 export const EXPORT_MAX_PAGES = 100
 
 /** The text of the refusal when the list is bigger than the export limit: it tells the person what to do. */
-export const EXPORT_TOO_MANY_ROWS = 'Too Many Rows To Export. Narrow The Search And Try Again.'
+export const EXPORT_TOO_MANY_ROWS = 'Too many rows to export. Narrow the search and try again.'
 
 /** What a page of a server list holds: the rows of the page and the total of rows that match. */
 export interface PageOfRows<T> {

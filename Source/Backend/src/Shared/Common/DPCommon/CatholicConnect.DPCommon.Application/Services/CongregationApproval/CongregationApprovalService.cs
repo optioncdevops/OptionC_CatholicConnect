@@ -279,6 +279,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationApproval
                 CongregationApprovalOutcome.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                 CongregationApprovalOutcome.NotPending => (ErrorCodes.Conflict, DPCommonMessages.ApprovalNotPending),
                 CongregationApprovalOutcome.NoteRequired => (ErrorCodes.BadRequest, DPCommonMessages.ApprovalNoteRequired),
+                CongregationApprovalOutcome.JobRoleHeld => (ErrorCodes.Conflict, DPCommonMessages.AssignmentStaffExists),
                 CongregationApprovalOutcome.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };

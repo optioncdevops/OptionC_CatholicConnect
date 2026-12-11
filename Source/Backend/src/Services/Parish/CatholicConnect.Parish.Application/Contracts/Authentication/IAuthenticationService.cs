@@ -74,6 +74,21 @@ namespace CatholicConnect.Parish.Application.Contracts.Authentication
         Task<ResultArgs> SwitchRoleAsync(SwitchRoleDTO input);
 
         /// <summary>
+        /// Switches the signed-in user to another parish of the cluster the user's own parish belongs to and issues a token for it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The parish switch of the Cluster Dashboard.
+        /// Request Flow: AuthenticationController.SwitchParish() -> IAuthenticationService.SwitchParishAsync() -> IAuthenticationRepository.GetAccountByIdAsync().
+        /// Validation Details: SwitchParishDTOValidator ran before the action.
+        /// Business Logic: Only the own parish or a live parish of its live cluster, with Read/Write on the Cluster Dashboard (decided in the database); the role stays.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() with the requested parish.
+        /// Response Details: ResultArgs with a SignInResult, UnAuthorized, Forbidden or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The parish to switch to.</param>
+        /// <returns>ResultArgs containing the new session and token.</returns>
+        Task<ResultArgs> SwitchParishAsync(SwitchParishDTO input);
+
+        /// <summary>
         /// Changes the password of the signed-in user.
         /// </summary>
         /// <remarks>

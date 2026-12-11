@@ -89,7 +89,7 @@ export function NewsletterIssueFileCard({ control, newsletterId, issueFile, requ
         id="dlgRemoveNewsletterIssueFile"
         open={confirmRemove}
         title="Remove Newsletter File"
-        message="The Newsletter File Will Be Deleted. This Cannot Be Undone."
+        message="Are you sure to delete this Newsletter File? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

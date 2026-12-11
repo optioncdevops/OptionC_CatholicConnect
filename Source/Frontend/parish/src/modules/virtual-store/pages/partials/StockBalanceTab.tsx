@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Download, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
+import { ClipboardList, Download } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { notify } from '@app/components/feedback'
+
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { FilterBar, Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { Alert, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { saveFile } from '@app/utilities/fileDownload'
-import { useStockBalance, useStockBalanceExport, useStockSummary, useStoreItemOptions } from '../../hooks/useVirtualStore'
+
+import { useStockBalance, useStockSummary, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreInventoryTab, StoreStockBalanceRow } from '../../types/VirtualStore.types'
-import { STORE_INVENTORY_EXPORT_FILE, STORE_INVENTORY_PATHS, emptyStoreBalanceFilters, toStockBalanceQuery } from '../../utils/storeInventoryUtils'
+import { emptyStoreBalanceFilters, toStockBalanceQuery } from '../../utils/storeInventoryUtils'
 import { lookupOptions, quantityText } from '../../utils/virtualStoreUtils'
 import { StoreAvailabilityBadge } from './StoreStatusBadges'
 
@@ -30,10 +29,8 @@ export interface StockBalanceTabProps {
  */
 export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTabProps) {
   //#region Hooks
-  const navigate = useNavigate()
   const options = useStoreItemOptions()
   const summary = useStockSummary()
-  const exportBalance = useStockBalanceExport()
   //#endregion
 
   //#region States
@@ -49,11 +46,6 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
-  const print = () => { void navigate(STORE_INVENTORY_PATHS.print, { state: { kind: 'balance', query, backTo: '/virtual-store' } }) }
-
-  const download = () => {
-    exportBalance.mutate(query, { onSuccess: (file) => { saveFile(file, STORE_INVENTORY_EXPORT_FILE.balance) }, onError: (e) => { notify.failure(pageTitle, e) } })
-  }
   //#endregion
 
   //#region Columns
@@ -97,12 +89,7 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
         loading={isLoading || isFetching}
         emptyTitle="No Items Found"
         emptyDescription="Try a different search or filter, or add the first item."
-        toolbarActions={(
-          <Row gap={2} wrap>
-            <Button id="btnPrintStockBalance" size="sm" variant="outline" startIcon={<Icon as={Printer} />} disabled={!data || data.totalCount === 0} onClick={print}>Print</Button>
-            <Button id="btnExportStockBalance" size="sm" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} disabled={!data || data.totalCount === 0} loading={exportBalance.isPending} onClick={download}>Export To Excel</Button>
-          </Row>
-        )}
+        exportFileName="stock-balance"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
     </Stack>

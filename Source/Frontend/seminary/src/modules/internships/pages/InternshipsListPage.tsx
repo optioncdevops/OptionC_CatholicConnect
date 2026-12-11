@@ -4,13 +4,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { Briefcase, CheckCircle2, ClipboardCheck, Eye, FileText, List, Play, Plus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
 import { INTERNSHIPS_PATHS, INTERNSHIPS_TABS, hoursText, methodLabel, placementStatusLabel, placementTone, termLabel, toPlacementQuery } from '../utils/internshipsUtils'
-import { PlacementFormModal } from './partials/PlacementFormModal'
 
 const PAGE_TITLE = 'Internships'
 
@@ -36,7 +35,6 @@ export default function InternshipsListPage() {
   //#region States
   const [tab, setTab] = useState<InternshipsTab>('0')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [formOpen, setFormOpen] = useState(false)
   //#endregion
 
   //#region Functions
@@ -76,15 +74,17 @@ export default function InternshipsListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { setFormOpen(true) }}>New Placement</Button> : undefined}
+        actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(INTERNSHIPS_PATHS.add) }}>New Placement</Button> : undefined}
       />
-      <ButtonNavbar
-        id="navInternships"
-        ariaLabel="Choose Status"
-        value={tab}
-        onChange={changeTab}
-        items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}
-      />
+      <PagePanel>
+        <ButtonNavbar
+          id="navInternships"
+          ariaLabel="Choose Status"
+          value={tab}
+          onChange={changeTab}
+          items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}
+        />
+      </PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -102,7 +102,6 @@ export default function InternshipsListPage() {
         emptyTitle={`No ${tab === '0' ? '' : `${tabLabel} `}Placements`}
         emptyDescription="A placement starts as Proposed; the Admin records the sponsor's approval of the site."
       />
-      <PlacementFormModal open={formOpen} placement={null} onClose={() => { setFormOpen(false) }} onSaved={(id) => { void navigate(INTERNSHIPS_PATHS.details, { state: { id } }) }} />
     </Stack>
   )
   //#endregion

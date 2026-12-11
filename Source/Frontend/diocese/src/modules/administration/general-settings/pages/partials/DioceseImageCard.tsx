@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { UploadCloud } from '@app/components/icons/fontAwesome'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileDropzone } from '@app/components/formControls'
+import { FileDropzone, FormActions } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
-import { Button, PrimaryCard, Icon, ImagePreview } from '@app/components/ui'
+import { Button, Icon, ImagePreview, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { LOGO_FILE_LIMITS } from '../../validators/GeneralSetting.validator'
 
@@ -52,7 +52,14 @@ export function DioceseImageCard({ title, idStem, image, loading, canWrite, uplo
 
   //#region Render
   return (
-    <PrimaryCard title={title}>
+    <SecondaryCard
+      title={title}
+      footer={canWrite && files.length > 0 ? (
+        <FormActions variant="inline">
+          <Button id={`btnUpload${idStem}`} startIcon={<Icon as={UploadCloud} />} size="md" loading={uploading} onClick={() => { void handleUpload() }}>{`Upload ${title}`}</Button>
+        </FormActions>
+      ) : undefined}
+    >
       <Stack gap={4}>
         <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="photo" />
         <Show when={canWrite}>
@@ -65,12 +72,9 @@ export function DioceseImageCard({ title, idStem, image, loading, canWrite, uplo
             maxSizeMb={LOGO_FILE_LIMITS.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
           />
-          <Show when={files.length > 0}>
-            <Button id={`btnUpload${idStem}`} startIcon={<Icon as={UploadCloud} />} loading={uploading} onClick={() => { void handleUpload() }}>{`Upload ${title}`}</Button>
-          </Show>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

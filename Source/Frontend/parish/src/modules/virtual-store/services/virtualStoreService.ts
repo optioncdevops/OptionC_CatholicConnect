@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  StoreCatalogBanner, StoreCatalogCategory, StoreCatalogHighlights, StoreCatalogItem, StoreCatalogItemDetail, StoreCatalogQuery, StoreCategory, StoreCategoryInput, StoreCategoryQuery,
+  StoreCatalogBanner, StoreCatalogCategory, StoreCatalogHighlights, StoreCatalogItem, StoreCatalogItemDetail, StoreCatalogQuery, StoreCategory, StoreCategoryInput, StoreCategoryQuery, StoreUnit, StoreUnitInput, StoreUnitQuery,
   StoreItem, StoreItemAnnouncement, StoreItemHistory, StoreItemInput, StoreItemMainImageInput, StoreItemOptions, StoreItemPrint, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery,
   StoreItemRow, StoreItemStatusInput, StoreOverview, StoreSetting, StoreSettingInput, StoreBulkAdjustmentInput, StoreInventoryPrint, StoreLowStockQuery, StoreMovementReport,
   StoreMovementReportQuery, StoreReversalInput, StoreStockBalanceQuery, StoreStockBalanceRow, StoreBulkStockInInput, StoreStockItemOption, StoreStockItemOptionsQuery, StoreStockMovement,
@@ -11,13 +11,14 @@ import type {
 } from '../types/VirtualStore.types'
 
 const categoryRoute = (action: string) => apiPath('parish', 'StoreCategory', action)
+const unitRoute = (action: string) => apiPath('parish', 'StoreUnit', action)
 const itemRoute = (action: string) => apiPath('parish', 'StoreItem', action)
 const catalogRoute = (action: string) => apiPath('parish', 'StoreCatalog', action)
 const settingRoute = (action: string) => apiPath('parish', 'StoreSetting', action)
 const inventoryRoute = (action: string) => apiPath('parish', 'StoreInventory', action)
 
 /**
- * The Virtual Store (Parish API; menu feature 117, the settings feature 118): `StoreCategoryController` and `StoreItemController` for the staff (Read/Write),
+ * The Parish Store (Parish API; menu feature 117, the settings feature 118): `StoreCategoryController` and `StoreItemController` for the staff (Read/Write),
  * `StoreCatalogController` for everyone with the right (Read Only is enough: the Member), `StoreSettingController` for the Store Settings tab. The parish and the
  * user are the token's, never sent. Every list is bound on the server; the photos are read back through the API; a print answers every row (at most 2,000) and an
  * export the `.xlsx` file (at most 20,000 rows).
@@ -41,6 +42,20 @@ export const virtualStoreService = {
 
   catalogImage: async (itemId: number, id: number): Promise<Blob> =>
     await httpClient.get<Blob>(catalogRoute('GetCatalogImage'), { params: { itemId, id }, responseType: 'blob' }),
+  //#endregion
+
+  //#region Units
+  units: async (query: StoreUnitQuery): Promise<ApiResult<PagedResult<StoreUnit>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<StoreUnit>>>(unitRoute('GetStoreUnits'), { params: query })),
+
+  createUnit: async (input: StoreUnitInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(unitRoute('SaveStoreUnit'), input)),
+
+  updateUnit: async (input: StoreUnitInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(unitRoute('UpdateStoreUnit'), input)),
+
+  removeUnit: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(unitRoute('DeleteStoreUnit'), { params: { id } })),
   //#endregion
 
   //#region Categories
@@ -143,20 +158,11 @@ export const virtualStoreService = {
   printStockBalance: async (query: StoreStockBalanceQuery): Promise<ApiResult<StoreInventoryPrint<StoreStockBalanceRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StoreInventoryPrint<StoreStockBalanceRow>>>(inventoryRoute('PrintStockBalance'), { params: query })),
 
-  exportStockBalance: async (query: StoreStockBalanceQuery): Promise<Blob> =>
-    await httpClient.get<Blob>(inventoryRoute('ExportStockBalance'), { params: query, responseType: 'blob' }),
-
   printStockMovements: async (query: StoreStockMovementQuery): Promise<ApiResult<StoreInventoryPrint<StoreStockMovement>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StoreInventoryPrint<StoreStockMovement>>>(inventoryRoute('PrintStockMovements'), { params: query })),
 
-  exportStockMovements: async (query: StoreStockMovementQuery): Promise<Blob> =>
-    await httpClient.get<Blob>(inventoryRoute('ExportStockMovements'), { params: query, responseType: 'blob' }),
-
   printLowStock: async (query: StoreLowStockQuery): Promise<ApiResult<StoreInventoryPrint<StoreStockBalanceRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StoreInventoryPrint<StoreStockBalanceRow>>>(inventoryRoute('PrintLowStock'), { params: query })),
-
-  exportLowStock: async (query: StoreLowStockQuery): Promise<Blob> =>
-    await httpClient.get<Blob>(inventoryRoute('ExportLowStock'), { params: query, responseType: 'blob' }),
 
   stockInBulk: async (input: StoreBulkStockInInput): Promise<ApiResult<StoreStockPost>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<StoreStockPost>>(inventoryRoute('SaveBulkStockIn'), input)),

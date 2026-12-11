@@ -115,7 +115,8 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
         id={`dlgDelete${kind.label}Congregation`}
         open={toDelete !== null}
         title="Delete Congregation"
-        message={`Delete ${toDelete?.congregationName ?? 'This Congregation'} From The Diocese? This Cannot Be Undone.`}
+        message="Are you sure to delete this Congregation from the diocese? This cannot be undone."
+        recordName={toDelete?.congregationName}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

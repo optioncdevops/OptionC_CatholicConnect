@@ -47,7 +47,7 @@ export default function ParishListPage() {
     { id: 'code', header: 'Id', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'patron', header: 'Patron', accessorKey: 'patron' },
-    { id: 'vicariateName', header: 'Vicariate Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
+    { id: 'vicariateName', header: 'Deanery Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
     { id: 'pastorName', header: 'Parish Priest', accessorFn: (parish) => parish.pastorName ?? '-' },
     { id: 'address', header: 'Address', accessorFn: (parish) => parishAddressLines(parish) },
@@ -101,7 +101,8 @@ export default function ParishListPage() {
         id="dlgDeleteParish"
         open={toDelete !== null}
         title="Delete Parish"
-        message={`Delete ${toDelete?.name ?? 'This Parish'}? Its Administrator Login Is Closed As Well. This Cannot Be Undone.`}
+        message="Are you sure to delete this Parish? Its administrator login is closed as well. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

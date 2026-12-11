@@ -24,6 +24,8 @@ namespace CatholicConnect.Diocese.API.Tests.Security
             (typeof(InstitutionController), nameof(InstitutionController.UpdateInstitution)),
             (typeof(InstitutionController), nameof(InstitutionController.CloseInstitution)),
             (typeof(InstitutionController), nameof(InstitutionController.ReopenInstitution)),
+            (typeof(InstitutionController), nameof(InstitutionController.RevokeInstitutionAdministrator)),
+            (typeof(InstitutionController), nameof(InstitutionController.ReplaceInstitutionAdministrator)),
             (typeof(InstitutionController), nameof(InstitutionController.DeleteInstitution)),
             (typeof(InstitutionParishController), nameof(InstitutionParishController.SaveSupportingParish)),
             (typeof(InstitutionParishController), nameof(InstitutionParishController.EndSupportingParish)),

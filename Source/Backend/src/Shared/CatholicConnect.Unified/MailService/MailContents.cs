@@ -167,6 +167,97 @@ namespace CatholicConnect.Unified.MailService
             return body.ToString();
         }
 
+        /// <summary>The subject of the invitation to the Institution portal (a new account: the mail carries the set-password link).</summary>
+        public const string InstitutionInvitationSubject = "You Are Invited To The Catholic Connect Institution Portal";
+
+        /// <summary>
+        /// Builds the invitation of a new Institution portal account (Institutions IN8 / IN10): the institution's name and the one-time link of the Set Password page.
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="institutionName">The name of the institution the account opens.</param>
+        /// <param name="setPasswordLink">The full address of the Set Password page with the token.</param>
+        /// <param name="expiryDays">Days the link stays valid.</param>
+        /// <returns>The HTML body.</returns>
+        public static string InstitutionInvitation(string? firstName, string institutionName, string setPasswordLink, int expiryDays)
+        {
+            ArgumentNullException.ThrowIfNull(institutionName);
+            ArgumentNullException.ThrowIfNull(setPasswordLink);
+
+            var body = new StringBuilder();
+            body.Append("<h2>Welcome to the Institution portal</h2>");
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>You have been given access to <strong>").Append(HtmlEncode(institutionName.Trim())).Append("</strong> in the Catholic Connect Institution portal. Use the link below to choose your password and sign in.</p>");
+            body.Append("<p><a href=\"").Append(HtmlEncode(setPasswordLink.Trim())).Append("\">Set my password</a></p>");
+            body.Append("<p>The link expires in ").Append(expiryDays).Append(" days and can only be used once. Never share it with anyone.</p>");
+            body.Append("<p>If you did not expect this invitation, you can ignore this email.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
+        /// <summary>The subject of the mail that tells an existing Catholic Connect account it was given access to an institution.</summary>
+        public const string InstitutionAccessSubject = "You Have Access To An Institution In Catholic Connect";
+
+        /// <summary>
+        /// Builds the mail that tells an existing Catholic Connect account it was given access to an institution (Institutions IN19: no second account, the password is unchanged).
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="institutionName">The name of the institution the account now opens.</param>
+        /// <param name="signInUrl">The address of the Sign In page of the institution app.</param>
+        /// <returns>The HTML body.</returns>
+        public static string InstitutionAccessGranted(string? firstName, string institutionName, string signInUrl)
+        {
+            ArgumentNullException.ThrowIfNull(institutionName);
+            ArgumentNullException.ThrowIfNull(signInUrl);
+
+            var body = new StringBuilder();
+            body.Append("<h2>New institution access</h2>");
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>Your Catholic Connect account has been given access to <strong>").Append(HtmlEncode(institutionName.Trim())).Append("</strong> in the Institution portal. Sign in with your usual email and password.</p>");
+            body.Append("<p><a href=\"").Append(HtmlEncode(signInUrl.Trim())).Append("\">Sign in to the Institution portal</a></p>");
+            body.Append("<p>If you do not know your password, use Forgot Password on the sign-in page.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
+        /// <summary>The subject of the compliance reminder of the Institution portal.</summary>
+        public const string InstitutionComplianceReminderSubject = "Compliance Renewals Due In Your Institution";
+
+        /// <summary>
+        /// Builds the compliance reminder of the Institution portal (Institutions IN29, phase IN5): the items of one institution that reached 90, 60 or 30 days before their
+        /// renewal date, or are due today, and a link to the Sign In page. The recipient is an Institution Admin or a person given access to Compliance Renewals or the module.
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="institutionName">The name of the institution.</param>
+        /// <param name="lines">The items to renew.</param>
+        /// <param name="signInUrl">The address of the Sign In page of the institution app, or null / empty for no link.</param>
+        /// <returns>The HTML body.</returns>
+        public static string InstitutionComplianceReminder(string? firstName, string institutionName, IReadOnlyCollection<ComplianceReminderMailLine> lines, string? signInUrl)
+        {
+            ArgumentNullException.ThrowIfNull(institutionName);
+            ArgumentNullException.ThrowIfNull(lines);
+
+            var body = new StringBuilder();
+            body.Append("<h2>Compliance renewals</h2>");
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>The following items of <strong>").Append(HtmlEncode(institutionName.Trim())).Append("</strong> are due for renewal:</p>");
+            body.Append("<table cellpadding=\"6\" cellspacing=\"0\" border=\"1\"><tr><th>Person</th><th>Item</th><th>Due on</th><th>Days left</th></tr>");
+            foreach (var line in lines)
+            {
+                body.Append("<tr><td>").Append(HtmlEncode(line.PersonName)).Append("</td><td>").Append(HtmlEncode(line.ItemName)).Append("</td><td>").Append(HtmlEncode(line.DueOn))
+                    .Append("</td><td>").Append(line.DaysLeft <= 0 ? "Today" : line.DaysLeft.ToString(CultureInfo.InvariantCulture)).Append("</td></tr>");
+            }
+
+            body.Append("</table>");
+            if (!string.IsNullOrWhiteSpace(signInUrl))
+            {
+                body.Append("<p><a href=\"").Append(HtmlEncode(signInUrl.Trim())).Append("\">Open Compliance Renewals in the Institution portal</a></p>");
+            }
+
+            body.Append("<p>You receive this email because you keep the staff records of this institution.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
         private static string HtmlEncode(string? value)
         {
             return WebUtility.HtmlEncode(value ?? string.Empty);

@@ -3,19 +3,19 @@ import { z } from 'zod'
 /** The column sizes of Parish.SacramentRequest (`SacramentRequestLimits.TextMaxLength`: the reason and the decision note); the API validators are authoritative. */
 export const SACRAMENT_REQUEST_FIELD_LIMITS = Object.freeze({ reason: 500, note: 500 } as const)
 
-/** The values Request For accepts (1 certificate, 2 correction; `SacramentRequestFor` of the API). */
-const REQUEST_FOR_VALUES: readonly string[] = ['1', '2']
+/** The values Request For accepts: 2 correction only (`SacramentRequestFor` of the API; certificates are asked through My Family > Certificate Requests since phase 16 step C, decision F8). */
+const REQUEST_FOR_VALUES: readonly string[] = ['2']
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const SACRAMENT_REQUEST_MESSAGES = Object.freeze({
-  requestForInvalid: 'Request For Must Be Certificate Or Correction.',
+  requestForInvalid: 'Request For Must Be Correction.',
   reasonRequired: 'Request Reason Is Required.',
   reasonTooLong: 'Request Reason Must Be 500 Characters Or Fewer.',
   rejectionReasonRequired: 'A Reason For The Rejection Is Required.',
   noteTooLong: 'The Note Must Be 500 Characters Or Fewer.',
 } as const)
 
-/** The request form: certificate or correction, and the reason (required, at most 500 characters). */
+/** The request form: a correction, and the reason (required, at most 500 characters). */
 export const sacramentRequestSchema = () =>
   z.object({
     requestFor: z.string().refine((value) => REQUEST_FOR_VALUES.includes(value), SACRAMENT_REQUEST_MESSAGES.requestForInvalid),

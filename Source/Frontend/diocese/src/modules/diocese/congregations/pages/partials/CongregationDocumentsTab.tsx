@@ -100,7 +100,8 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
         id={`dlgDelete${kind.label}Document`}
         open={toDelete !== null}
         title="Delete Document"
-        message={`Delete ${toDelete?.title ?? 'This Document'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Document? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

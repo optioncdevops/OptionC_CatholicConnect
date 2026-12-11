@@ -20,6 +20,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest token the reset form may send (a generated token is 64 characters).</summary>
         public const int TokenMaxLength = 256;
 
+        /// <summary>The path of the reset page of the Event app; the mailed link is the trusted origin of the request plus this path and the token.</summary>
+        public const string ResetPagePath = "/reset-password";
+
         /// <summary>The length of the SHA-256 hash of a token in hexadecimal (Access.PasswordResetRequests.TokenHash char(64)).</summary>
         public const int TokenHashLength = 64;
     }

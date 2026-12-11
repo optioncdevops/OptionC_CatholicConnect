@@ -68,13 +68,13 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string StateNotInCountry = "The Selected State Does Not Belong To The Selected Country.";
 
         /// <summary>A vicariate with the same code exists in the diocese.</summary>
-        public const string VicariateCodeExists = "A Vicariate With This Id Already Exists.";
+        public const string VicariateCodeExists = "A Deanery With This Id Already Exists.";
 
         /// <summary>A vicariate with the same name exists in the diocese.</summary>
-        public const string VicariateNameExists = "A Vicariate With This Name Already Exists.";
+        public const string VicariateNameExists = "A Deanery With This Name Already Exists.";
 
         /// <summary>A vicariate with the same e-mail exists in the diocese.</summary>
-        public const string VicariateEmailExists = "A Vicariate With This Email Already Exists.";
+        public const string VicariateEmailExists = "A Deanery With This Email Already Exists.";
 
         /// <summary>The vicar chosen is not an active pastor of the diocese.</summary>
         public const string VicarInvalid = "The Selected Vicar General Is Not An Active Pastor Of This Diocese.";
@@ -191,10 +191,10 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string VicarRequired = "Vicar General Is Required.";
 
         /// <summary>Validation: vicariate identifier missing.</summary>
-        public const string VicariateIdRequired = "Vicariate Is Required.";
+        public const string VicariateIdRequired = "Deanery Is Required.";
 
         /// <summary>A vicariate used by parishes cannot be deleted (the legacy "Record referred").</summary>
-        public const string VicariateInUse = "This Vicariate Is Used By Parishes And Cannot Be Deleted.";
+        public const string VicariateInUse = "This Deanery Is Used By Parishes And Cannot Be Deleted.";
 
         /// <summary>Validation: Add Parish To The Vicariate was sent without a parish.</summary>
         public const string VicariateParishesRequired = "Select At Least One Parish.";
@@ -206,7 +206,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string VicariateParishInvalid = "A Selected Parish Is Not A Parish Of This Diocese.";
 
         /// <summary>Add Parish To The Vicariate: a chosen parish already belongs to another vicariate and is not moved (procedure result -6).</summary>
-        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Vicariate.";
+        public const string VicariateParishInOtherVicariate = "A Selected Parish Already Belongs To Another Deanery.";
 
         /// <summary>An institute with the same code exists in the diocese.</summary>
         public const string InstituteCodeExists = "Institute Id Already Exists.";
@@ -235,32 +235,80 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: institute identifier missing.</summary>
         public const string InstituteIdRequired = "Institute Is Required.";
 
-        /// <summary>A parish or mission parish with the same code exists in the diocese.</summary>
-        public const string ParishCodeExists = "A Parish Or Cluster With This Id Already Exists.";
+        /// <summary>A parish (or a mission parish of the Parish portal, a dbo.Parish row too) with the same code exists in the diocese.</summary>
+        public const string ParishCodeExists = "A Parish With This Id Already Exists.";
 
-        /// <summary>A parish or mission parish with the same e-mail exists.</summary>
-        public const string ParishEmailExists = "A Parish Or Cluster With This Email Already Exists.";
+        /// <summary>A parish (or a mission parish of the Parish portal, a dbo.Parish row too) with the same e-mail exists.</summary>
+        public const string ParishEmailExists = "A Parish With This Email Already Exists.";
 
         /// <summary>An account with the login e-mail of the parish administrator exists.</summary>
         public const string ParishAdminEmailExists = "An Account With This Login Email Already Exists.";
 
         /// <summary>The vicariate is not one of the diocese.</summary>
-        public const string ParishVicariateInvalid = "The Selected Vicariate Is Not Valid For This Diocese.";
+        public const string ParishVicariateInvalid = "The Selected Deanery Is Not Valid For This Diocese.";
 
-        /// <summary>The parish of a mission parish is not one of the diocese.</summary>
-        public const string MainParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
-
-        /// <summary>A parish with mission parishes cannot be deleted.</summary>
-        public const string ParishHasMissionParishes = "This Parish Has Clusters And Cannot Be Deleted.";
+        /// <summary>A parish whose mission parishes are live in the Parish portal cannot be deleted.</summary>
+        public const string ParishHasMissionParishes = "This Parish Has Mission Parishes In The Parish Portal And Cannot Be Deleted.";
 
         /// <summary>A parish with live families of the Parish portal cannot be deleted.</summary>
         public const string ParishHasFamilies = "This Parish Has Families And Cannot Be Deleted.";
 
-        /// <summary>A mission parish with live families of the Parish portal cannot be deleted.</summary>
-        public const string MissionParishHasFamilies = "This Cluster Has Families And Cannot Be Deleted.";
+        /// <summary>A parish that owns or houses an institution of the register cannot be deleted.</summary>
+        public const string ParishHasInstitutions = "This Parish Has Institutions And Cannot Be Deleted.";
 
-        /// <summary>The parish or mission parish code is required because the diocese does not generate codes.</summary>
+        /// <summary>A parish that is one of the parishes of a cluster cannot be deleted (script 852, code -11).</summary>
+        public const string ParishInCluster = "This Parish Is In A Cluster And Cannot Be Deleted. Remove It From The Cluster First.";
+
+        /// <summary>The parish or cluster code is required because the diocese does not generate codes.</summary>
         public const string ParishCodeRequired = "Id Is Required.";
+
+        /// <summary>A cluster with the same Id exists in the diocese (Diocese.usp_Cluster_Manage, code -99).</summary>
+        public const string ClusterCodeExists = "A Cluster With This Id Already Exists.";
+
+        /// <summary>The cluster holds fewer than two parishes (code -7, and the validator).</summary>
+        public const string ClusterTooFewParishes = "Select At Least Two Parishes For The Cluster.";
+
+        /// <summary>Validation: the cluster holds more parishes than ClusterLimits.MaxParishes.</summary>
+        public const string ClusterTooManyParishes = "A Cluster Can Hold At Most 50 Parishes.";
+
+        /// <summary>Validation: a parish of the cluster is not a valid id or is chosen twice.</summary>
+        public const string ClusterParishesInvalid = "The Selected Parishes Are Not Valid.";
+
+        /// <summary>A parish of the cluster is not a live parish of the diocese (code -6).</summary>
+        public const string ClusterParishInvalid = "A Selected Parish Is Not Valid For This Diocese.";
+
+        /// <summary>Validation: the main parish of the cluster is missing.</summary>
+        public const string ClusterMainParishRequired = "Main Parish Is Required.";
+
+        /// <summary>The main parish is not one of the parishes of the cluster (code -5, and the validator).</summary>
+        public const string ClusterMainParishNotInCluster = "The Main Parish Must Be One Of The Selected Parishes.";
+
+        /// <summary>A parish of the cluster already belongs to another cluster (code -4); {0} is the parish name, or a general text when the procedure names none.</summary>
+        public static readonly System.Text.CompositeFormat ClusterParishInOtherCluster = System.Text.CompositeFormat.Parse("{0} Is Already In Another Cluster.");
+
+        /// <summary>The parish named in ClusterParishInOtherCluster when the procedure could not name it (a parallel save took the parish).</summary>
+        public const string ClusterParishInOtherClusterUnnamed = "A Selected Parish";
+
+        /// <summary>The main parish cannot change while clergy serve the cluster (code -8).</summary>
+        public const string ClusterMainParishLocked = "The Main Parish Cannot Be Changed While Clergy Are Assigned To The Cluster. Transfer Them First.";
+
+        /// <summary>A parish added to the cluster, or its main parish, already has a parish priest (code -10, script 857); {0} is the parish name, or a general text.</summary>
+        public static readonly System.Text.CompositeFormat ClusterParishHasPriest = System.Text.CompositeFormat.Parse("{0} Already Has A Parish Priest.");
+
+        /// <summary>The parish priest chosen for the cluster is no longer a free pastor (code -11, script 857).</summary>
+        public const string ClusterPastorNotAvailable = "The Selected Parish Priest Is Not Available. Choose A Pastor Who Serves No Parish.";
+
+        /// <summary>Validation: the parish priest of the cluster is not a positive id.</summary>
+        public const string ClusterPastorInvalid = "Parish Priest Is Not Valid.";
+
+        /// <summary>A cluster served by clergy cannot be deleted (code -9).</summary>
+        public const string ClusterHasClergy = "This Cluster Has Clergy Assigned And Cannot Be Deleted. Transfer Them First.";
+
+        /// <summary>Validation: the cluster to update is missing.</summary>
+        public const string ClusterIdRequired = "Cluster Is Required.";
+
+        /// <summary>Validation: the parish filter of the cluster list is not a valid id.</summary>
+        public const string ClusterFilterParishInvalid = "Parish Is Not Valid.";
 
         /// <summary>The parish priest or a priest of the clergy is not valid for the new parish, or a person is in two lists.</summary>
         public const string ParishClergyInvalid = "The Selected Parish Priest, Pastors, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.";
@@ -289,14 +337,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: a text field too long (website, landmark, address).</summary>
         public const string TextTooLong = "The Text Is Too Long.";
 
-        /// <summary>Validation: the parish of a mission parish missing.</summary>
-        public const string MainParishRequired = "Parish Is Required.";
-
         /// <summary>Validation: the parish to update missing.</summary>
         public const string ParishIdRequired = "Parish Is Required.";
-
-        /// <summary>Validation: the mission parish to update missing.</summary>
-        public const string MissionParishIdRequired = "Cluster Is Required.";
 
         /// <summary>Validation: first name of the administrator missing.</summary>
         public const string FirstNameRequired = "First Name Is Required.";
@@ -407,7 +449,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ImportVicarUnknown = "Vicar General Must Be A Pastor Of The Vicar General List Worksheet.";
 
         /// <summary>Import Parish: the vicariate is not one of the Vicariate List worksheet.</summary>
-        public const string ImportParishVicariateUnknown = "Vicariate Must Be One Of The Vicariate List Worksheet.";
+        public const string ImportParishVicariateUnknown = "Deanery Must Be One Of The Deanery List Worksheet.";
 
         /// <summary>Import Parish: the pastor is not one of the Pastor List worksheet.</summary>
         public const string ImportParishPastorUnknown = "Pastor Must Be One Of The Pastor List Worksheet.";
@@ -458,7 +500,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string PriestPasswordNeeded = "A Password Is Required For Sign-In Access.";
 
         /// <summary>The person is the pastor or clergy of a parish or the vicar of a vicariate.</summary>
-        public const string PriestReferred = "This Person Is Assigned To A Parish Or A Vicariate And Cannot Be Deleted.";
+        public const string PriestReferred = "This Person Is Assigned To A Parish Or A Deanery And Cannot Be Deleted.";
 
         /// <summary>The pastor id is missing.</summary>
         public const string PriestIdRequired = "Pastor Is Required.";
@@ -595,6 +637,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Transfer refused: a target parish is not a parish of the diocese.</summary>
         public const string TransferParishInvalid = "The Parish To Transfer To Is Not Valid.";
 
+        /// <summary>Transfer refused: a target cluster is not a live cluster of the diocese (script 851, code -9), or its id is not positive.</summary>
+        public const string TransferClusterInvalid = "The Cluster To Transfer To Is Not Valid.";
+
         /// <summary>Transfer refused: two parish priests were sent to the same parish.</summary>
         public const string TransferPastorConflict = "Only One Parish Priest Can Be Assigned To A Parish.";
 
@@ -619,8 +664,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: a person is in the transfer twice.</summary>
         public const string TransferPersonDuplicate = "A Pastor Can Be Transferred Only Once.";
 
-        /// <summary>Validation: the list filter names a parish that is not a positive id.</summary>
-        public const string TransferFilterParishInvalid = "Parish Is Not Valid.";
+        /// <summary>Validation: the Type filter of the transfer list is neither Parish (1) nor Cluster Parish (2) (script 857).</summary>
+        public const string TransferTypeInvalid = "Type Is Not Valid.";
 
         /// <summary>A staff member with the same login e-mail exists among the accounts.</summary>
         public const string StaffLoginEmailExists = "Login Email Already Exists.";
@@ -1348,7 +1393,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string LegacyUserNotLinked = "Your Account Could Not Be Linked To The School System. Please Try Again Later.";
 
         /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
-        public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";
+        public const string ParishNotificationVicariateInvalid = "The Deanery Is Not One Of The Diocese's.";
 
         /// <summary>Parish notifications: a chosen parish is not a live parish of the signed-in user's diocese.</summary>
         public const string ParishNotificationParishInvalid = "A Parish Is Not One Of The Diocese's.";
@@ -1512,23 +1557,23 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>A replaced or removed parish logo file could not be deleted.</summary>
         public const string ParishLogoCleanupFailed = "The parish logo file {FileName} could not be removed";
 
-        /// <summary>Loading the mission parish list failed with an exception.</summary>
-        public const string GetMissionParishesFailed = "Error while loading the clusters of diocese {DioceseId}";
+        /// <summary>Loading the cluster list failed with an exception.</summary>
+        public const string GetClustersFailed = "Error while loading the clusters of diocese {DioceseId}";
 
-        /// <summary>Loading a mission parish failed with an exception.</summary>
-        public const string GetMissionParishFailed = "Error while loading cluster {MissionParishId}";
+        /// <summary>Loading a cluster failed with an exception.</summary>
+        public const string GetClusterFailed = "Error while loading cluster {ClusterId}";
 
-        /// <summary>Loading the mission parish form lists failed with an exception.</summary>
-        public const string GetMissionParishOptionsFailed = "Error while loading the cluster form lists of diocese {DioceseId}";
+        /// <summary>Loading the cluster form lists failed with an exception.</summary>
+        public const string GetClusterOptionsFailed = "Error while loading the cluster form lists of diocese {DioceseId}";
 
-        /// <summary>Adding a mission parish failed with an exception.</summary>
-        public const string SaveMissionParishFailed = "Error while adding a cluster to diocese {DioceseId}";
+        /// <summary>Adding a cluster failed with an exception.</summary>
+        public const string SaveClusterFailed = "Error while adding a cluster to diocese {DioceseId}";
 
-        /// <summary>Updating a mission parish failed with an exception.</summary>
-        public const string UpdateMissionParishFailed = "Error while updating cluster {MissionParishId}";
+        /// <summary>Updating a cluster failed with an exception.</summary>
+        public const string UpdateClusterFailed = "Error while updating cluster {ClusterId}";
 
-        /// <summary>Deleting a mission parish failed with an exception.</summary>
-        public const string DeleteMissionParishFailed = "Error while deleting cluster {MissionParishId}";
+        /// <summary>Deleting a cluster failed with an exception.</summary>
+        public const string DeleteClusterFailed = "Error while deleting cluster {ClusterId}";
 
         /// <summary>Reading the General Settings failed with an exception.</summary>
         public const string GetSettingFailed = "Error while reading the settings of diocese {DioceseId}";
@@ -1619,6 +1664,9 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the transfer parishes failed.</summary>
         public const string GetTransferParishesFailed = "Error while loading the transfer parishes of diocese {DioceseId}";
+
+        /// <summary>Loading the transfer clusters failed.</summary>
+        public const string GetTransferClustersFailed = "Error while loading the transfer clusters of diocese {DioceseId}";
 
         /// <summary>A transfer failed with an exception.</summary>
         public const string TransferPastorsFailed = "Error while transferring pastors of diocese {DioceseId} by user {UserId}";
@@ -1853,9 +1901,6 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the Parishes tab of the directory failed with an exception.</summary>
         public const string GetDirectoryParishesFailed = "Error while loading the directory of parishes of diocese {DioceseId}";
-
-        /// <summary>Loading the Mission Parishes tab of the directory failed with an exception.</summary>
-        public const string GetDirectoryMissionParishesFailed = "Error while loading the directory of clusters of diocese {DioceseId}";
 
         /// <summary>Loading the Associations tab of the directory failed with an exception.</summary>
         public const string GetDirectoryAssociationsFailed = "Error while loading the directory of associations of diocese {DioceseId}";

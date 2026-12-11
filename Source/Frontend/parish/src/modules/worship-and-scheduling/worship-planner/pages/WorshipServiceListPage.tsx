@@ -96,7 +96,8 @@ export default function WorshipServiceListPage() {
         id="dlgDeleteWorshipService"
         open={toDelete !== null}
         title="Delete Service"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Service? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

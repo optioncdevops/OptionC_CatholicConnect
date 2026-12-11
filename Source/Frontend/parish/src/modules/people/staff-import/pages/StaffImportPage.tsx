@@ -173,7 +173,7 @@ export default function StaffImportPage() {
         id="dlgConfirmStaffImport"
         open={asking === 'confirm'}
         title="Confirm Import"
-        message={pending ? `${rowsToImport(pending)} Rows Will Be Imported As Staff. ${pending.errorRows} Rows With An Error Will Be Skipped.` : ''}
+        message={pending ? `Are you sure to import ${rowsToImport(pending)} rows as Staff? ${pending.errorRows} rows with an error will be skipped.` : ''}
         confirmLabel="Import"
         loading={confirm.isPending}
         onConfirm={confirmImport}
@@ -183,7 +183,7 @@ export default function StaffImportPage() {
         id="dlgDiscardStaffImport"
         open={asking === 'discard'}
         title="Discard Upload"
-        message="The Pending Upload And Its Rows Will Be Removed. Nothing Is Imported."
+        message="Are you sure to discard this Pending Upload? Its rows are removed and nothing is imported."
         confirmLabel="Discard"
         tone="danger"
         loading={discard.isPending}

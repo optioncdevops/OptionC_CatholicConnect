@@ -41,3 +41,40 @@ export const validateQuantity = (quantity: number | undefined, ticket: { name: s
   if (ticket.remaining !== null && quantity > ticket.remaining) return PUBLIC_EVENT_MESSAGES.quantityRemaining
   return undefined
 }
+
+/** The limits of a pledge (`PledgeLimits` of the Event API; the API validator is authoritative). */
+export const PLEDGE_FIELD_LIMITS = Object.freeze({
+  name: 50,
+  email: 255,
+  message: 500,
+  amountMin: 1,
+  amountMax: 99999999.99,
+  amountStep: 0.01,
+} as const)
+
+/** The texts of the pledge rules: the same as the API validator (`PledgeDTOValidator`). */
+export const PLEDGE_MESSAGES = Object.freeze({
+  firstNameInvalid: 'First name is required, at most 50 characters, letters only.',
+  lastNameInvalid: 'Last name is required, at most 50 characters, letters only.',
+  emailInvalid: 'Email must be a valid email address of at most 255 characters.',
+  amountInvalid: 'Amount must be between 1.00 and 99,999,999.99.',
+  messageInvalid: 'Message must be at most 500 characters and cannot contain < or >.',
+} as const)
+
+const PLEDGE_NAME_PATTERN = /^[\p{L}\p{M} '\-.]+$/u
+const PLEDGE_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
+const PLEDGE_MESSAGE_PATTERN = /^[^<>]*$/
+const CENTS_PER_UNIT = 100
+const CENTS_TOLERANCE = 1e-6
+
+/** Form rules of the pledge form, a preview of the API validator with the same texts. */
+export const pledgeSchema = z.object({
+  firstName: z.string().trim().min(1, PLEDGE_MESSAGES.firstNameInvalid).max(PLEDGE_FIELD_LIMITS.name, PLEDGE_MESSAGES.firstNameInvalid).regex(PLEDGE_NAME_PATTERN, PLEDGE_MESSAGES.firstNameInvalid),
+  lastName: z.string().trim().min(1, PLEDGE_MESSAGES.lastNameInvalid).max(PLEDGE_FIELD_LIMITS.name, PLEDGE_MESSAGES.lastNameInvalid).regex(PLEDGE_NAME_PATTERN, PLEDGE_MESSAGES.lastNameInvalid),
+  email: z.string().trim().min(1, PLEDGE_MESSAGES.emailInvalid).max(PLEDGE_FIELD_LIMITS.email, PLEDGE_MESSAGES.emailInvalid).regex(PLEDGE_EMAIL_PATTERN, PLEDGE_MESSAGES.emailInvalid),
+  amount: z.number().optional().superRefine((value, ctx) => {
+    const valid = value !== undefined && Number.isFinite(value) && value >= PLEDGE_FIELD_LIMITS.amountMin && value <= PLEDGE_FIELD_LIMITS.amountMax && Math.abs(value * CENTS_PER_UNIT - Math.round(value * CENTS_PER_UNIT)) < CENTS_TOLERANCE
+    if (!valid) ctx.addIssue({ code: 'custom', message: PLEDGE_MESSAGES.amountInvalid })
+  }),
+  message: z.string().trim().max(PLEDGE_FIELD_LIMITS.message, PLEDGE_MESSAGES.messageInvalid).regex(PLEDGE_MESSAGE_PATTERN, PLEDGE_MESSAGES.messageInvalid),
+})

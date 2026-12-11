@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Tests.Services.Activity
 {
     /// <summary>
-    /// Tests for <see cref="ActivityService"/>: the reads (found, not found, an id 0 without a database call, options without a live parent), the calendar, the
+    /// Tests for <see cref="ActivityService"/>: the reads (found, not found, an id 0 without a database call, options without a live parent), the
     /// writes with the parent kind passed on, every outcome of MapRefusal, the unauthenticated refusal, the exception paths and the null inputs.
     /// </summary>
     public class ActivityServiceTests
@@ -79,31 +79,17 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Activity
         }
 
         [Fact]
-        public async Task GetCalendarAsync_Range_ReturnsSuccessWithoutAKind()
-        {
-            var query = new ActivityCalendarQueryDTO { FromDate = new DateTime(2026, 11, 1), ToDate = new DateTime(2026, 11, 30) };
-
-            var result = await Service().GetCalendarAsync(query);
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Same(_repository.Calendar, result.ResultData);
-            Assert.Equal([nameof(IActivityRepository.GetCalendarAsync)], _repository.Calls);
-            Assert.Null(_repository.ReceivedKind);
-            Assert.Same(query, _repository.ReceivedArgument);
-        }
-
-        [Fact]
         public async Task AddActivityAsync_Saved_ReturnsCreatedWithTheId()
         {
             _repository.Outcome = new ActivitySaveResult { Result = 21 };
             var input = new ActivityDTO { Title = "Parish Retreat", ParentId = 5 };
 
-            var result = await Service().AddActivityAsync(ActivityParentKind.BaseCommunity, input);
+            var result = await Service().AddActivityAsync(ActivityParentKind.Community, input);
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(21, result.ResultData);
-            Assert.Equal(ActivityParentKind.BaseCommunity, _repository.ReceivedKind);
+            Assert.Equal(ActivityParentKind.Community, _repository.ReceivedKind);
             Assert.Same(input, _repository.ReceivedArgument);
         }
 
@@ -181,7 +167,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Activity
             ResultArgs[] results =
             [
                 await service.GetActivitiesAsync(ActivityParentKind.Church, new ActivityQueryDTO()), await service.GetActivityAsync(ActivityParentKind.Church, 3),
-                await service.GetOptionsAsync(ActivityParentKind.Church, null), await service.GetCalendarAsync(new ActivityCalendarQueryDTO()),
+                await service.GetOptionsAsync(ActivityParentKind.Church, null),
                 await service.AddActivityAsync(ActivityParentKind.Church, new ActivityDTO()), await service.UpdateActivityAsync(ActivityParentKind.Church, new ActivityUpdateDTO()),
                 await service.DeleteActivityAsync(ActivityParentKind.Church, 3)
             ];
@@ -200,7 +186,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Activity
             ResultArgs[] results =
             [
                 await service.GetActivitiesAsync(ActivityParentKind.Church, new ActivityQueryDTO()), await service.GetActivityAsync(ActivityParentKind.Church, 3),
-                await service.GetOptionsAsync(ActivityParentKind.Church, null), await service.GetCalendarAsync(new ActivityCalendarQueryDTO()),
+                await service.GetOptionsAsync(ActivityParentKind.Church, null),
                 await service.AddActivityAsync(ActivityParentKind.Church, new ActivityDTO()), await service.UpdateActivityAsync(ActivityParentKind.Church, new ActivityUpdateDTO()),
                 await service.DeleteActivityAsync(ActivityParentKind.Church, 3)
             ];
@@ -213,7 +199,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Activity
         public async Task Methods_NullInput_Throw()
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetActivitiesAsync(ActivityParentKind.Church, null!));
-            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetCalendarAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().AddActivityAsync(ActivityParentKind.Church, null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UpdateActivityAsync(ActivityParentKind.Church, null!));
         }

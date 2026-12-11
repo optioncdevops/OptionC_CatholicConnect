@@ -13,15 +13,6 @@ export interface DirectoryParish {
   pastors: string | null
 }
 
-/** One mission parish of the Directory report: `parishName` is its main parish. */
-export interface DirectoryMissionParish {
-  id: number
-  name: string
-  code: string | null
-  parishName: string | null
-  city: string | null
-}
-
 /** One active association of the Directory report: `officeBearers` is one text (Director, President, Vice President, Secretary and Treasurer), or `null`. */
 export interface DirectoryAssociation {
   id: number
@@ -69,4 +60,4 @@ export interface PastorTransferReportFilter {
 }
 
 /** The tabs of the Directory report. */
-export type DirectoryTabKey = 'parishes' | 'missionParishes' | 'associations' | 'communities'
+export type DirectoryTabKey = 'parishes' | 'associations' | 'communities'

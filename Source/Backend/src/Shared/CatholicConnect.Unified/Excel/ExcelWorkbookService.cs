@@ -77,7 +77,8 @@ namespace CatholicConnect.Unified.Excel
         /// <remarks>
         /// Purpose: Read an uploaded workbook for validation or import.
         /// Request Flow: Feature service -> ExcelWorkbookService.ReadFirstSheet() -> BSoft.XlsxForge Workbook.Open().
-        /// Validation Details: A stream that is not a readable workbook (not a zip package, or a package without a workbook) raises InvalidDataException; the library's own exception is its inner exception.
+        /// Validation Details: A stream that is not a readable workbook (not a zip package, a package whose parts declare more than ExcelWorkbookHelper.MaxUncompressedBytes uncompressed, or a
+        /// package without a workbook) raises InvalidDataException; the library's own exception is its inner exception.
         /// Business Logic: The used range of the worksheet gives the last row and column; the rows are read cell by cell up to the limits. A date cell is written as yyyy-MM-dd (the time is dropped), a number as its invariant text, an empty cell as null.
         /// Response Details: The rows read and whether the worksheet has more rows than the limit.
         /// </remarks>
@@ -91,6 +92,11 @@ namespace CatholicConnect.Unified.Excel
             ArgumentNullException.ThrowIfNull(stream);
             try
             {
+                if (!ExcelWorkbookHelper.IsWithinUncompressedLimit(stream))
+                {
+                    throw new InvalidDataException("The stream is not a zip package or is larger than the allowed uncompressed size.");
+                }
+
                 using var workbook = Workbook.Open(stream);
                 var sheet = workbook.Worksheets[1];
                 var content = new ExcelSheetContent { Name = sheet.Name };

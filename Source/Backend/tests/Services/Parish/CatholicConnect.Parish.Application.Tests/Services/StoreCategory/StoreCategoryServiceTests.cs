@@ -153,6 +153,24 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreCategory
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
         }
 
+        /// <summary>A done update that switches In Use answers "Activated Successfully." or "Deactivated Successfully.".</summary>
+        /// <param name="wasInUse">The current In Use value.</param>
+        /// <param name="isInUse">The new In Use value.</param>
+        /// <param name="message">The expected message.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(false, true, "Activated Successfully.")]
+        [InlineData(true, false, "Deactivated Successfully.")]
+        public async Task UpdateStoreCategoryAsync_StatusChanged_ReturnsActivatedOrDeactivated(bool wasInUse, bool isInUse, string message)
+        {
+            _repository.Category = new StoreCategoryResult { Id = 5, Name = "Books", IsInUse = wasInUse };
+
+            var result = await Service().UpdateStoreCategoryAsync(new StoreCategoryUpdateDTO { Id = 5, Name = "Books", IsInUse = isInUse });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+        }
+
         /// <summary>A delete answers "Deleted successfully.", the category-holds-items refusal, or not found.</summary>
         /// <param name="status">The procedure outcome.</param>
         /// <param name="code">The status code.</param>

@@ -1,8 +1,8 @@
 namespace CatholicConnect.Event.Infrastructure.Models.Input.Booking
 {
     /// <summary>
-    /// Input DTO of the return of a payment: what the payment provider (MattMoney) sent to the portal when it sent the participant back (the legacy Confirmation values Id,
-    /// RefId, ResultCode, ResultDetails and TotalAmount). Bound from the body of ParticipantBookingController.CompletePayment. The booking is confirmed only by the
+    /// What the server itself concluded from the payment provider (MattMoney) for a started payment, handed to Event.usp_Payment_Manage ActionId 2 (the legacy Confirmation values Id,
+    /// RefId, ResultCode, ResultDetails and TotalAmount). Never bound from a request: BookingService.PayBookingAsync fills it from the gateway answer. The booking is confirmed only by the
     /// server's own rules for these values (the payment must be the participant's and still started, the result must be 0 and the amount must be the stored one).
     /// </summary>
     public class PaymentReturnDTO

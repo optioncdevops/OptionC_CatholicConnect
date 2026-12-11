@@ -148,7 +148,8 @@ export default function CircularViewPage() {
           id="dlgAcknowledgeCircular"
           open={confirmAcknowledge}
           title="Acknowledge Circular"
-          message={`${item.title} Will Be Acknowledged For The Whole Parish. This Cannot Be Undone.`}
+          message="Are you sure to acknowledge this Circular for the whole parish? This cannot be undone."
+          recordName={item.title}
           confirmLabel="Acknowledge"
           loading={acknowledge.isPending}
           onConfirm={acknowledgeCircular}

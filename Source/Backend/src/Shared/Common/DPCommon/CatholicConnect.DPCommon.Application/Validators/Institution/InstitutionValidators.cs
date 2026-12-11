@@ -16,7 +16,9 @@ namespace CatholicConnect.DPCommon.Application.Validators.Institution
             RuleFor(input => input.Name).Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage(DPCommonMessages.InstitutionNameRequired).MaximumLength(InstitutionRegisterLimits.NameMaxLength).WithMessage(DPCommonMessages.InstitutionNameTooLong);
             RuleFor(input => input.Code).MaximumLength(InstitutionRegisterLimits.CodeMaxLength).WithMessage(DPCommonMessages.InstitutionCodeTooLong);
             RuleFor(input => input.InstitutionTypeId).GreaterThan(0).WithMessage(DPCommonMessages.InstitutionTypeRequired);
-            RuleFor(input => input.SponsorKind).Must(kind => kind is (byte)InstitutionSponsorKind.Diocese or (byte)InstitutionSponsorKind.IndependentCatholic).WithMessage(DPCommonMessages.InstitutionOwnerInvalid);
+            RuleFor(input => input.SponsorKind).Must(kind => Enum.IsDefined(typeof(InstitutionSponsorKind), kind)).WithMessage(DPCommonMessages.InstitutionOwnerInvalid);
+            RuleFor(input => input.SponsorParishId).Must(id => id > 0).WithMessage(DPCommonMessages.InstitutionOwnerInvalid).When(input => input.SponsorKind == (byte)InstitutionSponsorKind.Parish);
+            RuleFor(input => input.SponsorPresenceId).Must(id => id > 0).WithMessage(DPCommonMessages.InstitutionOwnerInvalid).When(input => input.SponsorKind == (byte)InstitutionSponsorKind.Congregation);
             RuleFor(input => input.LocatedInParishId).GreaterThan(0).WithMessage(DPCommonMessages.SelectionInvalid).When(input => input.LocatedInParishId.HasValue);
             RuleFor(input => input.EstablishedOn).LessThanOrEqualTo(_ => DateTime.UtcNow.AddHours(InstitutionRegisterLimits.LatestUtcOffsetHours).Date).WithMessage(DPCommonMessages.InstitutionEstablishedOnInFuture).When(input => input.EstablishedOn.HasValue);
             RuleFor(input => input.CatholicRecognitionOn).NotNull().WithMessage(DPCommonMessages.InstitutionRecognitionRequired).When(input => input.SponsorKind == (byte)InstitutionSponsorKind.IndependentCatholic);

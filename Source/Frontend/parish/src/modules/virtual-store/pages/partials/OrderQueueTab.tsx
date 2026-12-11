@@ -102,7 +102,7 @@ export function OrderQueueTab({ pageTitle, canWrite, canOpenDelivery = false, ca
         getRowId={(row) => String(row.orderId)}
         loading={isLoading || isFetching}
         emptyTitle="No Orders Found"
-        emptyDescription="Try a different search or filter. Orders members place from the Shop tab appear here."
+        emptyDescription="Try a different search or filter. Orders members place in the shop and the sales you record appear here."
         hidePrint
         toolbarActions={(
           <Row gap={2} wrap>

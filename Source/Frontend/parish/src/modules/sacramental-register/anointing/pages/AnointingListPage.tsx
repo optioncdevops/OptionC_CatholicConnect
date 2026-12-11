@@ -110,7 +110,8 @@ export default function AnointingListPage() {
         id="dlgDeleteAnointing"
         open={toDelete !== null}
         title="Delete Anointing Of The Sick"
-        message={toDelete ? `The Anointing Of The Sick Entry ${toDelete.code} Of ${anointingPersonName(toDelete)} Will Be Deleted.` : ''}
+        message="Are you sure to delete this Anointing Of The Sick Entry?"
+        recordName={toDelete?.code}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

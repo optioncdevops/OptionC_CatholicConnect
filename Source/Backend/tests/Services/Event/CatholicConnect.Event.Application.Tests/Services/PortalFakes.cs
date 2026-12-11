@@ -275,6 +275,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the outcome answered by AddBookingAsync and UpdateAttendeesAsync.</summary>
         public TicketingSaveResult Outcome { get; set; } = new() { Result = 11 };
 
+        /// <summary>Gets or sets a value indicating whether HasUnpayableTicketAsync answers that a paid ticket cannot be paid online.</summary>
+        public bool Unpayable { get; set; }
+
         /// <summary>Gets or sets the row answered by StartPaymentAsync.</summary>
         public PaymentStartResult PaymentStart { get; set; } = new() { Result = 5, Amount = 75, OrgId = 3, BookingCode = "BK0123456789" };
 
@@ -335,6 +338,16 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Records the call and returns the configured answer.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<bool> HasUnpayableTicketAsync(int eventId, BookingDTO input)
+        {
+            CallNames.Add(nameof(HasUnpayableTicketAsync));
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Unpayable);
+        }
+
         /// <summary>Records the booking and returns the configured start row.</summary>
         /// <param name="bookingId">The booking identifier.</param>
         /// <returns>The configured start row.</returns>
@@ -366,6 +379,16 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedArgument = input;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
+
+        /// <summary>Records the booking and returns the configured outcome.</summary>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<TicketingSaveResult> CancelOrderAsync(int id)
+        {
+            CallNames.Add(nameof(CancelOrderAsync));
+            ReceivedId = id;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>
@@ -387,26 +410,30 @@ namespace CatholicConnect.Event.Application.Tests.Services
     }
 
     /// <summary>
-    /// Hand-written fake of IPaymentGateway: configured or not, answering a fixed payment page address.
+    /// Hand-written fake of IPaymentGateway: configured or not, answering a fixed charge outcome or throwing like a provider that is down.
     /// </summary>
     public sealed class FakePaymentGateway: IPaymentGateway
     {
         /// <summary>Gets or sets a value indicating whether a provider is set up.</summary>
         public bool IsConfigured { get; set; }
 
-        /// <summary>Gets or sets the address answered by CreatePaymentUrlAsync.</summary>
-        public string? Url { get; set; } = "https://pay.example.org/p/11";
+        /// <summary>Gets or sets the outcome answered by ChargeCardAsync.</summary>
+        public CardChargeResult Result { get; set; } = new() { Status = CardChargeStatus.Approved, ProviderReference = "R-1" };
 
-        /// <summary>Gets the started payment of the last call.</summary>
-        public PaymentStartResult? Asked { get; private set; }
+        /// <summary>Gets or sets the exception thrown by ChargeCardAsync, or null.</summary>
+        public Exception? Failure { get; set; }
 
-        /// <summary>Records the started payment and returns the configured address.</summary>
-        /// <param name="start">The started payment.</param>
-        /// <returns>The configured address.</returns>
-        public Task<string?> CreatePaymentUrlAsync(PaymentStartResult start)
+        /// <summary>Gets the charge of the last call.</summary>
+        public CardChargeDTO? Asked { get; private set; }
+
+        /// <summary>Records the charge and returns the configured outcome or throws the configured exception.</summary>
+        /// <param name="charge">The charge.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<CardChargeResult> ChargeCardAsync(CardChargeDTO charge, CancellationToken cancellationToken = default)
         {
-            Asked = start;
-            return Task.FromResult(Url);
+            Asked = charge;
+            return Failure is null ? Task.FromResult(Result) : throw Failure;
         }
     }
 }

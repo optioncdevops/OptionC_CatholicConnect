@@ -87,7 +87,8 @@ export function RehearsalsCard({ serviceId, defaults, canWrite, pageTitle }: Reh
         id="dlgDeleteRehearsal"
         open={toDelete !== null}
         title="Delete Rehearsal"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Rehearsal? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

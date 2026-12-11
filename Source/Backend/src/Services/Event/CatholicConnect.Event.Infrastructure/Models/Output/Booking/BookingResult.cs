@@ -358,6 +358,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Booking
         /// <summary>The attendees do not match the tickets (or the booking's attendees).</summary>
         AttendeesMismatch = -20,
 
+        /// <summary>The booking is already cancelled.</summary>
+        AlreadyCancelled = -21,
+
         /// <summary>The event, or the booking, is not found.</summary>
         NotFound = 0,
 

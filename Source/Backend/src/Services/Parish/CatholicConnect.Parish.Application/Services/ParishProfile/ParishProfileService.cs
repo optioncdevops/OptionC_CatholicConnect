@@ -192,6 +192,86 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
             return result;
         }
 
+        /// <summary>
+        /// Returns the cluster of the parish with its parishes and the clergy serving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the read-only Cluster card of the Parish page.
+        /// Request Flow: ParishProfileController.GetParishCluster() -> ParishProfileService.GetClusterAsync() -> IParishProfileRepository.GetClusterAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A parish in no cluster is a normal answer (Cluster null); clusters are kept by the Diocese portal.
+        /// Repository Interaction: Calls IParishProfileRepository.GetClusterAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the card; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the cluster card.</returns>
+        public async Task<ResultArgs> GetClusterAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetClusterAsync();
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetParishClusterFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: ParishProfileController.GetPastorHistory() -> ParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync().
+        /// Validation Details: PastorHistoryQueryDTOValidator ran before the action; a request without a user is refused.
+        /// Business Logic: Passes the paging values on as they arrive (the validator owns the ranges); the parish is UserContextData.ParishId.
+        /// Repository Interaction: Calls IParishProfileRepository.GetPastorHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>ResultArgs containing a PagedResult of PastorHistoryResult.</returns>
+        public async Task<ResultArgs> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetPastorHistoryAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetPastorHistoryFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region PUT Methods

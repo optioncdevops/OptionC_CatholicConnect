@@ -88,7 +88,7 @@ export function CertificateTemplateBannerModal({ template, pageTitle, onClose }:
         id="dlgRemoveBanner"
         open={confirmRemove}
         title="Remove Banner"
-        message="The Banner Of This Template Will Be Removed. Its Tile Shows The Placeholder Again."
+        message="Are you sure to remove the Banner of this Template? Its tile shows the placeholder again."
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}

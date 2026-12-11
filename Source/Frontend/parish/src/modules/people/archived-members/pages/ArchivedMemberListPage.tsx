@@ -6,7 +6,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ArchivedMembersTable } from './partials/ArchivedMembersTable'
 import { ArchivedStaffTable } from './partials/ArchivedStaffTable'
 
-const PAGE_TITLE = 'Archived Users'
+const PAGE_TITLE = 'Disabled Users'
 
 /** The tabs of the page: the archived members and the archived staff (the legacy listed both in one grid). */
 type ArchiveTab = 'members' | 'staff'

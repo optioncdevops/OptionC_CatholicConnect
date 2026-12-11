@@ -61,7 +61,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Parish360
             Assert.Equal(12, view.Counts.Families);
             Assert.Equal(40, view.Counts.Members);
             Assert.Equal(2, view.Counts.Councils);
-            Assert.Equal(4, view.Counts.BaseCommunities);
         }
 
         /// <summary>Each register's entries are answered only with the right on that register.</summary>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRightLeft, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload } from '@app/components/icons/fontAwesome'
+import { ArrowRightLeft, ClipboardList, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -19,12 +19,14 @@ const PAGE_TITLE = 'Families'
 /**
  * Families (legacy `families`): the families of the signed-in user's parish, paged, searched (prefix of the id or name) and sorted on the server
  * (the column ids are the sort keys the API whitelists: `code`, `name`, `headName`, `registeredOn`, `status`). A family with live members cannot
- * be deleted (the API refuses it with its message); a transfer moves the family to another parish of the diocese.
+ * be deleted (the API refuses it with its message). Request Transfer (with Read/Write on Family Transfers, phase 16 step E) asks to move an active family
+ * to a parish of any diocese; the family moves when the destination parish accepts the request.
  */
 export default function FamilyListPage() {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess('/families')
+  const transferAccess = useFeatureAccess('/family-transfers')
   const remove = useDeleteFamily()
   //#endregion
 
@@ -62,14 +64,16 @@ export default function FamilyListPage() {
     actionsColumn<FamilyRow>((row) => [
       { key: 'edit', id: access.canWrite ? 'menuItemEditFamily' : 'menuItemViewFamily', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-family', { state: { id: row.id } }) } },
       { key: 'history', id: 'menuItemFamilyHistory', label: 'History', icon: <Icon as={History} />, onSelect: () => { void navigate('/family-history', { state: { id: row.id } }) } },
+      ...(transferAccess.canWrite && row.isActive
+        ? [{ key: 'transfer', id: 'menuItemTransferFamily', label: 'Request Transfer', icon: <Icon as={ArrowRightLeft} />, onSelect: () => { setToTransfer(row) } }]
+        : []),
       ...(access.canWrite
         ? [
-            { key: 'transfer', id: 'menuItemTransferFamily', label: 'Transfer', icon: <Icon as={ArrowRightLeft} />, onSelect: () => { setToTransfer(row) } },
             { key: 'delete', id: 'menuItemDeleteFamily', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
     ]),
-  ], [navigate, access.canWrite])
+  ], [navigate, access.canWrite, transferAccess.canWrite])
   //#endregion
 
   //#region Render
@@ -79,13 +83,14 @@ export default function FamilyListPage() {
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
-          <Show when={access.canWrite}>
-            <Row gap={2}>
+          <Row gap={2}>
+            <Button id="btnFamilyHeadReport" variant="outline" startIcon={<Icon as={ClipboardList} />} onClick={() => { void navigate('/family-head-report') }}>Head Of Family Report</Button>
+            <Show when={access.canWrite}>
               <Button id="btnImportFamilies" variant="outline" startIcon={<Icon as={Upload} />} onClick={() => { void navigate('/import-families') }}>Import</Button>
               <Button id="btnBulkEditFamilies" variant="outline" startIcon={<Icon as={SlidersHorizontal} />} onClick={() => { void navigate('/bulk-edit-families') }}>Bulk Edit</Button>
               <Button id="btnAddFamily" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-family') }}>Add Family</Button>
-            </Row>
-          </Show>
+            </Show>
+          </Row>
         }
       />
       <Show when={error}>
@@ -107,7 +112,7 @@ export default function FamilyListPage() {
         id="dlgDeleteFamily"
         open={toDelete !== null}
         title="Delete Family"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Family? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

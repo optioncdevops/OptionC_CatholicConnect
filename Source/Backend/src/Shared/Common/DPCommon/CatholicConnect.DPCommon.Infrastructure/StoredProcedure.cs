@@ -80,9 +80,10 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
         /// <summary>
         /// The assignments of the members of a congregation present in the signed-in user's diocese (RC7), selected by @ActionId (1 insert, 2 update, 3 end, 4 delete,
-        /// 5 get by id, 6 get list of a presence or a member, 7 target options of a kind with the roles and, for kind 6, the countries). Parameters: @ActionId, @DioceseId,
-        /// @CongregationType, @Id, @PresenceId, @MemberId, @AssignmentKind, @HouseId, @WorkId, @ParishInstitutionId, @ParishId, @PlaceName, @PlaceCity, @PlaceCountryId,
-        /// @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (scripts 303, 307, 333).
+        /// 5 get by id, 6 get list of a presence or a member, 7 target options of a kind with the roles and, for kind 6, the countries, 8 the job roles of an institution).
+        /// Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, @MemberId, @AssignmentKind, @HouseId, @InstitutionId, @InstitutionJobRoleId, @ParishId,
+        /// @PlaceName, @PlaceCity, @PlaceCountryId, @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the
+        /// paging parameters (scripts 303, 307, 333, 376; version 5 in script 801: kind 2 Institution, the staff row of IN25).
         /// </summary>
         public const string CongregationAssignmentManage = "dbo.usp_CongregationAssignment_Manage";
 
@@ -93,14 +94,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// @ExpectedReturnDate, @ReturnDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (script 303).
         /// </summary>
         public const string CongregationAbsenceManage = "dbo.usp_CongregationAbsence_Manage";
-
-        /// <summary>
-        /// The works of a congregation present in the signed-in user's diocese (phase RC5), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list,
-        /// 6 options: the work types and the active works of every congregation in the diocese). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId,
-        /// @Name, @WorkTypeId, @ParishId, @ParishInstitutionId, @StartedOn, @EndedOn, the address and contact columns, @Website, @Notes, @IsActive, @CreatedBy, @UpdatedBy,
-        /// the paging parameters (script 331).
-        /// </summary>
-        public const string CongregationWorkManage = "dbo.usp_CongregationWork_Manage";
 
         /// <summary>
         /// The institution register of the Diocese portal (phase IN0, script 623): insert, update, delete, get, list, options, similar names, close, reopen and
@@ -117,6 +110,12 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// The Institutions import (script 625): check and commit of a JSON array of rows (ActionIds 1 and 2).
         /// </summary>
         public const string InstitutionImportManage = "dbo.usp_InstitutionImport_Manage";
+
+        /// <summary>
+        /// The account and the Institution portal access of an institution's Admin (Institutions phase IN2, script 822; a procedure of the Institution schema called by the owner
+        /// portals right after they create an institution): ActionId 1 invite.
+        /// </summary>
+        public const string InstitutionInvitationManage = "Institution.usp_Invitation_Manage";
 
         /// <summary>
         /// The read-only congregation view of the Parish portal (decision RC12), selected by @ActionId (1 congregations related to the parish, 2 religious serving in the
@@ -144,6 +143,18 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// (each a page, then the total count). Scope from the token: @DioceseId (the Diocese CongregationReportController) or @CongregationId, @ProvinceId, @HouseId (the Congregation ReportController).
         /// </summary>
         public const string CongregationReportGet = "dbo.usp_CongregationReport_Get";
+
+        /// <summary>
+        /// The Institutions report of the owner portals (dbo, Institutions phase IN4, script 831) selected by @ActionId: 1 the report (a page, then the total count), 2 the dashboard
+        /// counts (one row, then the types). Scope from the token: @DioceseId, @ParishId, @CongregationId, @ProvinceId, @HouseId (the rule of dbo.usp_Institution_Manage v3).
+        /// </summary>
+        public const string InstitutionReportGet = "dbo.usp_InstitutionReport_Get";
+
+        /// <summary>
+        /// The Safe Environment Compliance report of the owner portals (dbo, Institutions phase IN5, script 847) selected by @ActionId: 1 the report (a page, then the total
+        /// count), 2 the totals. Counts only. Scope from the token, the rule of dbo.usp_InstitutionReport_Get (831).
+        /// </summary>
+        public const string InstitutionComplianceGet = "dbo.usp_InstitutionCompliance_Get";
 
         /// <summary>
         /// News operations of the Diocese and Parish portals (script 158), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the parishes, roles, tags

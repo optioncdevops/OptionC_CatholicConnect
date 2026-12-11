@@ -24,7 +24,6 @@ export interface DioceseProfile {
   bishopName: string
   bishopEmail: string | null
   parishCount: number
-  missionParishCount: number
   vicariateCount: number
 }
 
@@ -43,5 +42,4 @@ export interface VicariateProfile {
   email: string
   notes: string | null
   parishCount: number
-  missionParishCount: number
 }

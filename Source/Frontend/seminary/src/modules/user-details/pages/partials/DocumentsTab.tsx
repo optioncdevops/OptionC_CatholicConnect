@@ -3,7 +3,7 @@ import { Eye, Lock } from '@app/components/icons/fontAwesome'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Icon, PrimaryCard } from '@app/components/ui'
+import { Badge, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { intToText } from '@app/utilities/valueConvert'
@@ -57,15 +57,15 @@ export function DocumentsTab({ detail: { profile, documents } }: { detail: Semin
   const consentDate = profile.consentStatus === 2 ? profile.consentRevokedOn : profile.consentSignedOn
   return (
     <Stack gap={4}>
-      <PrimaryCard id="cardConsent" title="Consent Form" description="Evaluations and transcripts are released to the sponsor only while the consent is signed.">
+      <SecondaryCard id="cardConsent" title="Consent Form" description="Evaluations and transcripts are released to the sponsor only while the consent is signed.">
         <Grid cols={3}>
           <Fact id="txtConsentStatus" label="Status" value={<Badge tone={consentTone(profile.consentStatus)} dot>{consentLabel(profile.consentStatus)}</Badge>} />
           <Fact id="txtConsentDate" label="Date" value={formatDate(consentDate)} />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardDocuments" title="Documents" description="From his admission file." flush>
+      </SecondaryCard>
+      <SecondaryCard id="cardDocuments" title="Documents" description="From his admission file." flush>
         <DataTable id="tblSeminarianDocuments" columns={columns} data={documents} getRowId={(item) => String(item.id)} searchable={false} columnMenu={false} hidePrint embedded emptyTitle="No Documents" />
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

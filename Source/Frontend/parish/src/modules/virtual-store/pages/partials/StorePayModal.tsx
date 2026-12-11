@@ -153,7 +153,7 @@ function StorePayForm({ orderId, pageTitle, totalText, onClose, onPaid }: Omit<S
 }
 
 /**
- * The payment dialog of the Virtual Store (the model of the booking payment of Event, MattMoney's own rules): Payment Type Credit Card or eCheck; a card asks the holder's names, Card
+ * The payment dialog of the Parish Store (the model of the booking payment of Event, MattMoney's own rules): Payment Type Credit Card or eCheck; a card asks the holder's names, Card
  * Type, Card Number, Expiry Month and Year and CVV, an eCheck (a checking account) the holder's names, Account Holder Type, Routing Number and Account Number. The rules are a preview of
  * the API's; the numbers are never stored in the browser and are wiped from the form after every submit. The API stores the account at MattMoney and charges the stored order total; a
  * refusal stays in the dialog.

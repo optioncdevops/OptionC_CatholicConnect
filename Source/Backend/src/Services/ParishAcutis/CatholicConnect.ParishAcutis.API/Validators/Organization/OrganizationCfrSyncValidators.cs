@@ -16,16 +16,18 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Organization
     }
 
     /// <summary>
-    /// FluentValidation validator for the EDCommon CfrEnableDTO: the organisation rule of OrganizationCfrOrganizationDTOValidator; the switch is a boolean and needs no rule.
+    /// FluentValidation validator for the EDCommon CfrEnableDTO: the organisation rule of OrganizationCfrOrganizationDTOValidator; the switch is a boolean and needs no rule; the
+    /// product, when given, must be Event or Donor (an absent product means both).
     /// </summary>
     public class OrganizationCfrEnableDTOValidator: AbstractValidator<EdCfrEnableDTO>
     {
         /// <summary>
-        /// Includes the organisation rule.
+        /// Includes the organisation rule and declares the product rule.
         /// </summary>
         public OrganizationCfrEnableDTOValidator()
         {
             Include(new OrganizationCfrOrganizationDTOValidator());
+            RuleFor(input => input.ProductId).Must(productId => Enum.IsDefined((EdApp)productId!.Value)).WithMessage(EdCommonMessages.CfrSyncProductInvalid).When(input => input.ProductId is not null);
         }
     }
 

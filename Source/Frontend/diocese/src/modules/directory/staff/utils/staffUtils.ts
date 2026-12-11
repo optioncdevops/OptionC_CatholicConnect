@@ -4,7 +4,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  StaffDetail, StaffFormValues, StaffGender, StaffImportResult, StaffInput, StaffLookup, StaffMissionParishOption, StaffParishOption, StaffQuery, StaffStateOption, StaffSummary,
+  StaffDetail, StaffFormValues, StaffGender, StaffImportResult, StaffInput, StaffLookup, StaffParishOption, StaffQuery, StaffStateOption, StaffSummary,
 } from '../types/Staff.types'
 
 /** The routes of the staff screens (rule F-22): the list, and the add and edit form (the id travels in `location.state`). */
@@ -44,10 +44,6 @@ export const toPrimaryRoleOptions = (roles: readonly StaffLookup[], selectedIds:
 
 /** The parishes as select options: "Name, City". */
 export const toParishOptions = (parishes: readonly StaffParishOption[]) => parishes.map((parish) => ({ value: idToText(parish.id), label: `${parish.name}, ${parish.city}` }))
-
-/** The mission parishes of the chosen parish as select options (all of them while no parish is chosen). */
-export const toMissionParishOptions = (missionParishes: readonly StaffMissionParishOption[], parishId: string) =>
-  toParishOptions(missionParishes.filter((missionParish) => parishId === '' || idToText(missionParish.parishId) === parishId))
 
 /** The states of the chosen country as select options (a state belongs to one country; the API refuses the pair otherwise). */
 export const toStateOptions = (states: readonly StaffStateOption[], countryId: string) =>

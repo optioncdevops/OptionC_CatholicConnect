@@ -1,10 +1,11 @@
 namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
 {
     /// <summary>
-    /// FluentValidation rules of the assignment fields shared by the add and the edit validator (decision RC7): the kind is 1 to 6, the target of the kind is given and no
-    /// column of another kind, the texts fit their columns, a role is given (with a note for the role Other), the start date is given and a temporary assignment has an
-    /// expected end not before the start (an assignment that is not temporary has none). Whether the target is in the diocese, the role fits the kind and the member has a
-    /// current residence are rules of the procedure (-5, -6, -98); a kind 2 work must be a live work of the diocese (procedure v3, -5).
+    /// FluentValidation rules of the assignment fields shared by the add and the edit validator (decision RC7, phase IN1): the kind is 1, 2, 4, 5 or 6 (3 Parish Institution
+    /// is retired), the target of the kind is given and no column of another kind, the texts fit their columns, a role is given for kinds 1 and 4 to 6 (with a note for the
+    /// role Other) and a job role for kind 2 Institution, the start date is given and a temporary assignment has an expected end not before the start (an assignment that is
+    /// not temporary has none). Whether the target is in the diocese, the role fits the kind, the job role belongs to the institution, the member has a current residence or
+    /// already holds the job role are rules of the procedure (-5, -6, -8, -98, -96).
     /// </summary>
     public class CongregationAssignmentFieldsDTOValidator: AbstractValidator<CongregationAssignmentFieldsDTO>
     {
@@ -14,15 +15,18 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
         public CongregationAssignmentFieldsDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal).WithMessage(DPCommonMessages.AssignmentKindInvalid);
+            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal and not (byte)CongregationAssignmentKind.RetiredParishInstitution).WithMessage(DPCommonMessages.AssignmentKindInvalid);
             RuleFor(input => input).Must(HasTarget).WithName(nameof(CongregationAssignmentFieldsDTO.AssignmentKind)).WithMessage(DPCommonMessages.AssignmentPlaceRequired)
                 .Must(HasOnlyKindColumns).WithMessage(DPCommonMessages.AssignmentPlaceMismatch);
             RuleFor(input => input.PlaceName).MaximumLength(CongregationLimits.PlaceNameMaxLength).WithMessage(DPCommonMessages.PlaceNameTooLong);
             RuleFor(input => input.PlaceCity).MaximumLength(CongregationLimits.CityMaxLength).WithMessage(DPCommonMessages.CityTooLong);
             RuleFor(input => input.PlaceCountryId).GreaterThan(0).WithMessage(DPCommonMessages.CountryInvalid).When(input => input.PlaceCountryId.HasValue);
-            RuleFor(input => input.RoleId).GreaterThan(0).WithMessage(DPCommonMessages.RoleRequired);
+            RuleFor(input => input.RoleId).GreaterThan(0).WithMessage(DPCommonMessages.RoleRequired).When(input => input.AssignmentKind != (byte)CongregationAssignmentKind.Institution);
+            RuleFor(input => input.InstitutionJobRoleId).NotNull().WithMessage(DPCommonMessages.AssignmentJobRoleRequired)
+                .GreaterThan(0).WithMessage(DPCommonMessages.AssignmentJobRoleRequired).When(input => input.AssignmentKind == (byte)CongregationAssignmentKind.Institution);
             RuleFor(input => input.RoleNote).MaximumLength(CongregationLimits.RoleNoteMaxLength).WithMessage(DPCommonMessages.RoleNoteTooLong);
-            RuleFor(input => input.RoleNote).NotEmpty().WithMessage(DPCommonMessages.RoleNoteRequired).When(input => input.RoleId == CongregationLimits.RoleOtherId);
+            RuleFor(input => input.RoleNote).NotEmpty().WithMessage(DPCommonMessages.RoleNoteRequired)
+                .When(input => input.RoleId == CongregationLimits.RoleOtherId && input.AssignmentKind != (byte)CongregationAssignmentKind.Institution);
             RuleFor(input => input.StartDate).NotNull().WithMessage(DPCommonMessages.StartDateRequired);
             RuleFor(input => input.ExpectedEndDate).NotNull().WithMessage(DPCommonMessages.ExpectedEndDateRequired)
                 .GreaterThanOrEqualTo(input => input.StartDate).WithMessage(DPCommonMessages.ExpectedEndDateBeforeStart).When(input => input.IsTemporary);
@@ -31,7 +35,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
         }
 
         /// <summary>
-        /// Tells whether the target of the kind is given: the house (1), the work (2), the parish institution (3), the parish (4) or the place name (5, 6).
+        /// Tells whether the target of the kind is given: the house (1), the institution (2), the parish (4) or the place name (5, 6).
         /// </summary>
         /// <param name="input">The assignment fields.</param>
         /// <returns>True when the target is given (or the kind is not valid, which its own rule reports).</returns>
@@ -41,17 +45,17 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
             return (CongregationAssignmentKind)input.AssignmentKind switch
             {
                 CongregationAssignmentKind.Residence => input.HouseId > 0,
-                CongregationAssignmentKind.CongregationWork => input.WorkId > 0,
-                CongregationAssignmentKind.ParishInstitution => input.ParishInstitutionId > 0,
+                CongregationAssignmentKind.Institution => input.InstitutionId > 0,
                 CongregationAssignmentKind.ParishMinistry => input.ParishId > 0,
                 CongregationAssignmentKind.DiocesanInstitutionOrOffice or CongregationAssignmentKind.OtherExternal => !string.IsNullOrWhiteSpace(input.PlaceName),
+                CongregationAssignmentKind.RetiredParishInstitution => true,
                 _ => true
             };
         }
 
         /// <summary>
-        /// Tells whether only the target columns of the kind are filled (the CHECK of dbo.CongregationAssignment): no place for kinds 1 to 4, no country for kind 5, and no id
-        /// of another kind.
+        /// Tells whether only the target columns of the kind are filled (the CHECK of dbo.CongregationAssignment, script 638): no place for kinds 1, 2 and 4, no country for
+        /// kind 5, no institution or job role outside kind 2, and no id of another kind.
         /// </summary>
         /// <param name="input">The assignment fields.</param>
         /// <returns>True when no column of another kind is filled.</returns>
@@ -61,11 +65,27 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
             var kind = (CongregationAssignmentKind)input.AssignmentKind;
             bool hasPlace = input.PlaceName is not null || input.PlaceCity is not null || input.PlaceCountryId.HasValue;
             return (input.HouseId is null || kind == CongregationAssignmentKind.Residence)
-                && (input.WorkId is null || kind == CongregationAssignmentKind.CongregationWork)
-                && (input.ParishInstitutionId is null || kind == CongregationAssignmentKind.ParishInstitution)
+                && (input.InstitutionId is null || kind == CongregationAssignmentKind.Institution)
+                && (input.InstitutionJobRoleId is null || kind == CongregationAssignmentKind.Institution)
                 && (input.ParishId is null || kind == CongregationAssignmentKind.ParishMinistry)
                 && (!hasPlace || kind is CongregationAssignmentKind.DiocesanInstitutionOrOffice or CongregationAssignmentKind.OtherExternal)
                 && (input.PlaceCountryId is null || kind == CongregationAssignmentKind.OtherExternal);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for CongregationAssignmentJobRoleQueryDTO (the Job Role select of the assignment dialog, kind 2 Institution): a presence and an institution
+    /// are given. Whether the institution is in the presence's diocese is a rule of the procedure (no row otherwise).
+    /// </summary>
+    public class CongregationAssignmentJobRoleQueryDTOValidator: AbstractValidator<CongregationAssignmentJobRoleQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the job role options query.
+        /// </summary>
+        public CongregationAssignmentJobRoleQueryDTOValidator()
+        {
+            RuleFor(input => input.PresenceId).GreaterThan(0).WithMessage(DPCommonMessages.CongregationRequired);
+            RuleFor(input => input.InstitutionId).GreaterThan(0).WithMessage(DPCommonMessages.AssignmentInstitutionRequired);
         }
     }
 

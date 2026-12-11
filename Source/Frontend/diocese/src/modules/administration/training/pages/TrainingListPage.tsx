@@ -117,7 +117,8 @@ export default function TrainingListPage() {
         id="dlgDeleteTrainingEvent"
         open={toDelete !== null}
         title="Delete Training Event"
-        message={`Delete ${toDelete?.title ?? 'This Training Event'}? Its Registrations And Attendance Are Kept.`}
+        message="Are you sure to delete this Training Event? Its registrations and attendance are kept."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

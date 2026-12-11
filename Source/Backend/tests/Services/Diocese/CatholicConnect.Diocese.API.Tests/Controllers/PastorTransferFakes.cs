@@ -40,6 +40,13 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(GetParishListAsync));
         }
 
+        /// <summary>Records GetClusterListAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetClusterListAsync()
+        {
+            return Record(nameof(GetClusterListAsync));
+        }
+
         /// <summary>Records TransferPastorsAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>

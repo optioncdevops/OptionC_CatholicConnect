@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 
-/** The column sizes of the Virtual Store tables (script 485) and the limits of `StoreLimits`; the API validators are authoritative. */
+/** The column sizes of the Parish Store tables (script 485) and the limits of `StoreLimits`; the API validators are authoritative. */
 export const STORE_FIELD_LIMITS = Object.freeze({
   categoryName: 100,
   categoryDescription: 500,
+  unitName: 30,
   displayOrderMax: 999,
   displayOrderDigits: 3,
   itemName: 150,
@@ -66,6 +67,7 @@ export const STORE_SORT = Object.freeze({
   items: { name: 'name', code: 'code', category: 'category', quantity: 'quantity', status: 'status', updated: 'updated' },
   catalog: { featured: 'featured', name: 'name', recent: 'recent', newest: 'newest', price: 'price' },
   categories: { name: 'name', order: 'order' },
+  units: { name: 'name', items: 'items', status: 'status' },
   balance: { name: 'name', code: 'code', category: 'category', quantity: 'quantity' },
   movements: { date: 'date', item: 'item', type: 'type', quantity: 'quantity' },
   report: { name: 'name', code: 'code', closing: 'closing' },
@@ -76,6 +78,8 @@ export const STORE_MESSAGES = Object.freeze({
   categoryNameRequired: 'Category Name Is Required.',
   categoryNameTooLong: 'Category Name Must Be 100 Characters Or Fewer.',
   categoryDescriptionTooLong: 'Description Must Be 500 Characters Or Fewer.',
+  unitNameRequired: 'Unit Name Is Required.',
+  unitNameTooLong: 'Unit Name Must Be 30 Characters Or Fewer.',
   displayOrderInvalid: 'Display Order Must Be A Whole Number From 1 To 999.',
   categoryRequired: 'Category Is Required.',
   itemNameRequired: 'Item Name Is Required.',
@@ -85,6 +89,8 @@ export const STORE_MESSAGES = Object.freeze({
   fullDescriptionTooLong: 'Description Must Be 2000 Characters Or Fewer.',
   quantityRequired: 'Quantity Available Is Required.',
   quantityInvalid: 'Quantity Available Must Be A Whole Number From 0 To 99999.',
+  openingStockRequired: 'Opening Stock Is Required.',
+  openingStockInvalid: 'Opening Stock Must Be A Whole Number From 0 To 99999.',
   lowStockLevelInvalid: 'Low Stock Level Must Be A Whole Number From 0 To 99998.',
   priceRequired: 'Price Is Required.',
   priceInvalid: 'Price Must Be An Amount From 0.00 To 999999.99 With Two Decimals At Most.',
@@ -145,6 +151,12 @@ const numberOf = (text: string): number => toNumberOrUndefined(text) ?? Number.N
 /** True when `text` is a whole number from 0 to `max`. */
 const isWholeNumberUpTo = (text: string, max: number): boolean => WHOLE_NUMBER.test(text) && numberOf(text) <= max
 
+/** The schema of the unit dialog. */
+export const storeUnitSchema = z.object({
+  name: z.string().trim().min(1, STORE_MESSAGES.unitNameRequired).max(STORE_FIELD_LIMITS.unitName, STORE_MESSAGES.unitNameTooLong),
+  isActive: z.boolean(),
+})
+
 /** The schema of the category dialog. */
 export const storeCategorySchema = z.object({
   name: z.string().trim().min(1, STORE_MESSAGES.categoryNameRequired).max(STORE_FIELD_LIMITS.categoryName, STORE_MESSAGES.categoryNameTooLong),
@@ -164,7 +176,7 @@ export const storeItemSchema = (photosAllowed: number) =>
     code: z.string().trim().max(STORE_FIELD_LIMITS.itemCode, STORE_MESSAGES.itemCodeTooLong),
     shortDescription: z.string().trim().max(STORE_FIELD_LIMITS.shortDescription, STORE_MESSAGES.shortDescriptionTooLong),
     fullDescription: z.string().trim().max(STORE_FIELD_LIMITS.fullDescription, STORE_MESSAGES.fullDescriptionTooLong),
-    quantity: z.string().trim().min(1, STORE_MESSAGES.quantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.quantityInvalid),
+    quantity: z.string().trim().min(1, STORE_MESSAGES.openingStockRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.openingStockInvalid),
     unitId: z.string(),
     lowStockLevel: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.lowStockLevelMax), STORE_MESSAGES.lowStockLevelInvalid),
     price: z.string().trim().min(1, STORE_MESSAGES.priceRequired).refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),

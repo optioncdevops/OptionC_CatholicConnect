@@ -57,5 +57,11 @@ namespace CatholicConnect.Report.Infrastructure
         /// (DefaultNumber.Five, the layout of an active template of the parish by sacrament and code) and ActionId 6 (DefaultNumber.Six, save that layout).
         /// </summary>
         public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
+
+        /// <summary>
+        /// The Parish certificate request procedure (owned by the Parish service, script 853). The Report API uses ActionId 11 (DefaultNumber.Eleven, claim a
+        /// single-use view ticket: the certificate goes from Approved to Viewed) and ActionId 12 (DefaultNumber.Twelve, release it after a failed render).
+        /// </summary>
+        public const string CertificateRequestManage = "Parish.usp_CertificateRequest_Manage";
     }
 }

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import type { Control, ControllerFieldState, ControllerRenderProps, FieldValues, Path, RegisterOptions } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { cn } from "@app/utilities/cn";
+import { useFilterBarFit } from "@app/components/layout/filterBarFit";
 import { Tooltip } from "@app/components/tooltips/Tooltip";
 import {
   themeFieldWrapperClass,
@@ -133,6 +134,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
   /** Always holds the latest controlled value — used by undo/redo to avoid DOM-read lag. */
   const currentValueRef = useRef<string>("");
   const reactId = useId();
+  const filterBarFit = useFilterBarFit();
   const fieldId =
     name ??
     (typeof props.id === "string"
@@ -234,6 +236,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
           themeFieldWrapperClass,
           hideLabel && "gap-0!",
           wrapperClassName,
+          filterBarFit && type === "date" && "sm:w-56",
         )}
       >
         <FormFieldLabel

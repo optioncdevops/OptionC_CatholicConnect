@@ -28,6 +28,13 @@ namespace CatholicConnect.Congregation.Application.Contracts.Assignment
         /// <returns>ResultArgs containing the options.</returns>
         Task<ResultArgs> GetTargetOptionsAsync(CongregationAssignmentTargetQueryDTO query);
 
+        /// <summary>
+        /// Returns the active job roles of one institution of the diocese of a presence in the token's scope (kind 2 Institution).
+        /// </summary>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>ResultArgs containing the job roles.</returns>
+        Task<ResultArgs> GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
