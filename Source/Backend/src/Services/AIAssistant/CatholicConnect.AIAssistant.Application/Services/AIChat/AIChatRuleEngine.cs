@@ -226,7 +226,28 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RestrictedNeverLeaves, Refusal = AIChatText.RefusedSensitiveInput };
             }
 
+            if (AIRestrictedActivity.FindRequest(message) is not null)
+            {
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RestrictedActivity, Refusal = AIChatText.RefusedRestricted };
+            }
+
             return new AIChatInputVerdict();
+        }
+
+        /// <summary>
+        /// Finds the portal routes a reply names (a word that starts with a slash, as the rule CATALOG_ONLY reads them), in the order they first occur, lower case, each once. Read from the normalized text, so a hidden
+        /// character does not change a route.
+        /// </summary>
+        /// <param name="reply">The reply text; null or blank gives none.</param>
+        /// <returns>The routes.</returns>
+        public static IReadOnlyList<string> FindRoutes(string? reply)
+        {
+            if (string.IsNullOrWhiteSpace(reply))
+            {
+                return [];
+            }
+
+            return [.. RouteRegex.Matches(ConversionHelper.ToScreeningText(reply)).Select(match => match.Value.TrimEnd('-', '_').ToLowerInvariant()).Distinct(StringComparer.Ordinal)];
         }
 
         /// <summary>
@@ -311,6 +332,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     verdict.Violations.Add(AIChatRuleCode.OwnRightRequired);
                 }
 
+                if (AIRestrictedActivity.FindOffer(claimText) is not null)
+                {
+                    verdict.Violations.Add(AIChatRuleCode.RestrictedActivity);
+                }
+
                 foreach (Match match in RouteRegex.Matches(text))
                 {
                     string route = match.Value.TrimEnd('-', '_').ToLowerInvariant();
@@ -357,6 +383,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     AIChatRuleCode.ConfirmBeforeChange => AIChatText.RefusedNoChange,
                     AIChatRuleCode.OwnRightRequired => AIChatText.RefusedRight,
                     AIChatRuleCode.CatalogOnly => AIChatText.RefusedCatalog,
+                    AIChatRuleCode.RestrictedActivity => AIChatText.RefusedRestricted,
                     _ => AIChatText.RefusedGeneral
                 };
             }

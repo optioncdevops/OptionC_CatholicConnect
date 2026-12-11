@@ -153,7 +153,7 @@ namespace CatholicConnect.Diocese.Application.Services.Announcement
         /// Purpose: Save the add form.
         /// Request Flow: AnnouncementController.SaveAnnouncement() -> AnnouncementService.AddAnnouncementAsync() -> IAnnouncementRepository.AddAnnouncementAsync().
         /// Validation Details: AnnouncementDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A positive result is the new id (Created, "Saved Successfully."); an audience that is not offered is UnprocessableEntity; a duplicate title is Conflict.
+        /// Business Logic: The text is reduced with ConversionHelper.ToSafeRichText before the save (the Parish portal shows a diocese announcement as rich text). A positive result is the new id (Created, "Saved Successfully."); an audience that is not offered is UnprocessableEntity; a duplicate title is Conflict.
         /// Repository Interaction: Calls IAnnouncementRepository.AddAnnouncementAsync().
         /// Response Details: Created with the new id; UnAuthorized; UnprocessableEntity; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -172,6 +172,7 @@ namespace CatholicConnect.Diocese.Application.Services.Announcement
                 }
                 else
                 {
+                    input.Content = ConversionHelper.ToSafeRichText(input.Content) ?? string.Empty;
                     int saved = await repository.AddAnnouncementAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (AnnouncementSaveStatus)saved switch
                     {
@@ -204,7 +205,7 @@ namespace CatholicConnect.Diocese.Application.Services.Announcement
         /// Purpose: Save the edit form.
         /// Request Flow: AnnouncementController.UpdateAnnouncement() -> AnnouncementService.UpdateAnnouncementAsync() -> IAnnouncementRepository.UpdateAnnouncementAsync().
         /// Validation Details: AnnouncementUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Done is "Updated Successfully."; NotFound is "No Record Found."; another user's announcement is Forbidden; an audience that is not offered is UnprocessableEntity;
+        /// Business Logic: The text is reduced with ConversionHelper.ToSafeRichText before the save (the Parish portal shows a diocese announcement as rich text). Done is "Updated Successfully."; NotFound is "No Record Found."; another user's announcement is Forbidden; an audience that is not offered is UnprocessableEntity;
         /// a duplicate title is Conflict.
         /// Repository Interaction: Calls IAnnouncementRepository.UpdateAnnouncementAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Forbidden; UnprocessableEntity; Conflict; InternalServerError (logged).
@@ -224,6 +225,7 @@ namespace CatholicConnect.Diocese.Application.Services.Announcement
                 }
                 else
                 {
+                    input.Content = ConversionHelper.ToSafeRichText(input.Content) ?? string.Empty;
                     var status = await repository.UpdateAnnouncementAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

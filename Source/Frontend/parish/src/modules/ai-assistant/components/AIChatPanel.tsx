@@ -8,9 +8,10 @@ import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Icon, IconButton, PinnedPanel, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { firstNameOf } from '@app/utilities/valueConvert'
-import { useAIChatConversation, useAIChatHistory, useAIChatModels, useDecideAIChatAction, useSendAIChatMessage } from '../hooks/useAIAssistant'
-import type { AIActionCard, AIActionDecision, AIAssistantStatus, AIChatFormValues, AIChatSendResult } from '../types/AIAssistant.types'
-import { AI_CHAT_AUTO_MODEL, resolveChatModelKey, toBubbles, toSendInput } from '../utils/aiAssistantUtils'
+import { useAIChatConversation, useAIChatHistory, useAIChatModels, useDecideAIChatAction, usePrepareAIChatAction, useSendAIChatMessage } from '../hooks/useAIAssistant'
+import { AI_CHAT_ROLE, type AIActionCard, type AIActionDecision, type AIAssistantStatus, type AIChatFieldError, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatSendResult } from '../types/AIAssistant.types'
+import { AI_CHAT_AUTO_MODEL, resolveChatModelKey, toBubbles, toPrepareInput, toSendInput } from '../utils/aiAssistantUtils'
+import { AIChatActionForm } from './AIChatActionForm'
 import { AIChatComposer } from './AIChatComposer'
 import { AIChatHistory } from './AIChatHistory'
 import { AIChatModelMenu } from './AIChatModelMenu'
@@ -42,7 +43,8 @@ export interface AIChatPanelProps {
 /**
  * The chat of the AI Assistant: the open conversation with its composer, a history tab and a prompts tab. It opens on the latest conversation of the person (or an empty one when there is none);
  * New Chat starts an empty one, which the API creates with its first message. An empty conversation shows the welcome view with a card for each group of suggested questions; a card or a prompt sends its
- * question at once. The assistant's text is drawn as plain text; every message of the screen comes from the API.
+ * question at once. The assistant's text is drawn as plain text with its bold labels; every message of the screen comes from the API. There is no form menu: the person says what to add and the assistant
+ * opens the form under its answer (the API keeps it with the message, so a refresh shows it again while it is still waiting).
  */
 export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   //#region Hooks
@@ -51,6 +53,7 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const history = useAIChatHistory()
   const send = useSendAIChatMessage()
   const models = useAIChatModels()
+  const prepare = usePrepareAIChatAction(status.language)
   //#endregion
 
   //#region States
@@ -63,6 +66,8 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const [locked, setLocked] = useState(false)
   /** The choice of the model menu: Auto (no model is sent, the API uses the default one) or a model id as text. It applies to the next message. */
   const [chosenModel, setChosenModel] = useState(AI_CHAT_AUTO_MODEL)
+  /** How many messages the conversation had when the person closed the form under the last answer: the form stays hidden until the conversation grows. */
+  const [formClosedAt, setFormClosedAt] = useState<number>()
   //#endregion
 
   //#region Functions
@@ -79,11 +84,17 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const composerOff = locked || send.isPending
   const cards = conversation.data?.actions ?? []
   const deciding = decide.isPending ? decide.variables : undefined
+  // The form of the last answer (kept with the stored message, so a refresh shows it again) stays under it while it is the last message and the person has not closed it
+  const messageList = conversation.data?.messages ?? []
+  const messageCount = messageList.length
+  const lastMessage = messageList.at(-1)
+  const threadForm = lastMessage?.role === AI_CHAT_ROLE.assistant && formClosedAt !== messageCount ? lastMessage.form ?? undefined : undefined
 
   const choose = (next: number | 'new') => {
     setChosen(next)
     setOutcome(undefined)
     send.reset()
+    setFormClosedAt(undefined)
     setTab('chat')
   }
   //#endregion
@@ -119,6 +130,23 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
     setTab('chat')
     void onSend({ message: question })
   }
+
+  /**
+   * The Prepare Change button of the form under an answer. A stored card shows the conversation with the card (the form goes with the new messages); the values the API refused come back to the form, which shows them
+   * under their fields. A role with no right (403) or a failed call shows the API's text in a toast and keeps the form.
+   */
+  const onPrepare = async (form: AIChatForm, values: AIChatFormFieldValues): Promise<AIChatFieldError[]> => {
+    try {
+      const result = await prepare.mutateAsync(toPrepareInput(conversationId, form, values))
+      if (result.data.errors.length > 0) return result.data.errors
+      setChosen(result.data.conversationId)
+      setOutcome(undefined)
+      return []
+    } catch (e) {
+      notify.failure(pageTitle, e)
+      return []
+    }
+  }
   //#endregion
 
   //#region Render
@@ -141,7 +169,13 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
         pageTitle={pageTitle}
         disabled={composerOff}
         focusKey={conversationId ?? 0}
-        actions={canChooseModel ? <AIChatModelMenu models={modelList} selectedKey={selectedModel} disabled={send.isPending} onChoose={setChosenModel} /> : undefined}
+        actions={
+          <Row gap={2}>
+            <Show when={canChooseModel}>
+              <AIChatModelMenu models={modelList} selectedKey={selectedModel} disabled={send.isPending} onChoose={setChosenModel} />
+            </Show>
+          </Row>
+        }
         onSend={onSend}
       />
       <Text size="xs" tone="muted">{APPROVAL_HINT}</Text>
@@ -176,6 +210,7 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
             loading={waitingForLatest || (conversationId !== undefined && conversation.isLoading)}
             error={conversation.error ? errorMessage(conversation.error) : undefined}
             pageTitle={pageTitle}
+            formSlot={threadForm ? <AIChatActionForm key={`form-${String(messageCount)}`} form={threadForm} pageTitle={pageTitle} inline onPrepare={onPrepare} onCancel={() => { setFormClosedAt(messageCount) }} /> : undefined}
           />
         </TabPanel>
       </Show>

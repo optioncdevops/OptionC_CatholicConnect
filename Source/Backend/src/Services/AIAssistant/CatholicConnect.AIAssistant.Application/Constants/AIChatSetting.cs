@@ -68,8 +68,8 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// </summary>
         public int CacheMinPrefixTokens { get; set => field = value < 1 ? 1024 : value; } = 1024;
 
-        /// <summary>Gets or sets how many messages the conversation read returns (the default is 50).</summary>
-        public int ConversationMessages { get; set => field = value < 1 ? 50 : value; } = 50;
+        /// <summary>Gets or sets how many messages the conversation read returns (the default is 500).</summary>
+        public int ConversationMessages { get; set => field = value < 1 ? 500 : value; } = 500;
 
         /// <summary>Gets or sets the most tokens a connection test answer may have (the default is 16).</summary>
         public int ConnectionTestMaxTokens { get; set => field = value < 1 ? 16 : value; } = 16;
@@ -165,6 +165,43 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// Gets or sets a value indicating whether the chat counts the questions asked (the top questions staff turn into FAQ entries; the default is true). A statistic never blocks or fails the chat.
         /// </summary>
         public bool QuestionStatEnabled { get; set; } = true;
+
+        /// <summary>The fewest times a question must have been asked before the automatic FAQ job may make an entry of it (the lowest value of <see cref="FaqAutoLearnMinAsks"/>).</summary>
+        public const int FaqAutoLearnMinAsksMin = 2;
+
+        /// <summary>The most times a question may be required to be asked by <see cref="FaqAutoLearnMinAsks"/>.</summary>
+        public const int FaqAutoLearnMinAsksMax = 1000;
+
+        /// <summary>The shortest wait between two runs of the automatic FAQ job, in minutes (the lowest value of <see cref="FaqAutoLearnIntervalMinutes"/>).</summary>
+        public const int FaqAutoLearnIntervalMin = 5;
+
+        /// <summary>The longest wait between two runs of the automatic FAQ job, in minutes: one day.</summary>
+        public const int FaqAutoLearnIntervalMax = 1440;
+
+        /// <summary>The most questions one run of the automatic FAQ job handles (the highest value of <see cref="FaqAutoLearnBatchSize"/>).</summary>
+        public const int FaqAutoLearnBatchMax = 100;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the automatic FAQ job runs (the default is true): it makes a FAQ entry of a question that was asked often enough, with the sample answer the model gave,
+        /// screens it like a staff-written answer and activates it, with no human step. Off, only staff make entries from the Top Questions list. The job also does nothing while
+        /// <see cref="QuestionStatEnabled"/> or <see cref="FaqEnabled"/> is off (there is nothing to learn from, or nothing would answer from the entry).
+        /// </summary>
+        public bool FaqAutoLearnEnabled { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets how many times a question must have been asked before the automatic FAQ job makes an entry of it (the default is 3; a value below 2 gives the default and a value above 1000 gives 1000).
+        /// </summary>
+        public int FaqAutoLearnMinAsks { get; set => field = value < FaqAutoLearnMinAsksMin ? 3 : Math.Min(value, FaqAutoLearnMinAsksMax); } = 3;
+
+        /// <summary>
+        /// Gets or sets the minutes the automatic FAQ job waits between two runs (the default is 30; a value below 5 gives the default and a value above 1440 gives 1440).
+        /// </summary>
+        public int FaqAutoLearnIntervalMinutes { get; set => field = value < FaqAutoLearnIntervalMin ? 30 : Math.Min(value, FaqAutoLearnIntervalMax); } = 30;
+
+        /// <summary>
+        /// Gets or sets the most questions one run of the automatic FAQ job handles (the default is 20; a value below 1 gives the default and a value above 100 gives 100). What is left is handled by the next run.
+        /// </summary>
+        public int FaqAutoLearnBatchSize { get; set => field = value < 1 ? 20 : Math.Min(value, FaqAutoLearnBatchMax); } = 20;
 
         /// <summary>The fewest rows a data tool may return in one call (the lowest value of <see cref="DataToolMaxRows"/>).</summary>
         public const int DataToolRowsMin = 1;

@@ -84,6 +84,50 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
         }
 
         /// <summary>
+        /// Reads the pages a navigation card is built for (QueryText.AIChatNavigationPages).
+        /// </summary>
+        /// <param name="input">The portal code and the comma list of routes.</param>
+        /// <returns>The rows of the pages, their parents and their add pages.</returns>
+        public async Task<List<AIChatNavigationRowResult>> GetNavigationPagesAsync(AIChatNavigationDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.PortalCode, input.PortalCode, DbType.String, size: AIChatLimits.PortalCodeMaxLength);
+            parameters.Add(Params.AIChat.Routes, input.Routes, DbType.String, size: AIChatLimits.NavigationRoutesMaxLength);
+            var rows = await dapperHandler.QueryAsync<AIChatNavigationRowResult>(QueryText.AIChatNavigationPages, parameters);
+            return [.. rows];
+        }
+
+        /// <summary>
+        /// Reads the number of the Published knowledge version of a portal (QueryText.AIChatPublishedVersion).
+        /// </summary>
+        /// <param name="portalCode">The portal code, diocese or parish.</param>
+        /// <returns>The version number; null when nothing is Published.</returns>
+        public async Task<int?> GetPublishedVersionAsync(string portalCode)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(portalCode);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.PortalCode, portalCode, DbType.String, size: AIChatLimits.PortalCodeMaxLength);
+            int? version = await dapperHandler.ExecuteScalarAsync<int?>(QueryText.AIChatPublishedVersion, parameters);
+            return version;
+        }
+
+        /// <summary>
+        /// Reads every Published page of a portal for the page finder (QueryText.AIChatFinderPages, at most AIChatLimits.FinderMaxPages rows).
+        /// </summary>
+        /// <param name="input">The portal code.</param>
+        /// <returns>The pages; empty when nothing is Published.</returns>
+        public async Task<List<AIChatFinderPageResult>> GetFinderPagesAsync(AIChatFinderDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.PortalCode, input.PortalCode, DbType.String, size: AIChatLimits.PortalCodeMaxLength);
+            parameters.Add(Params.AIChat.MaxRows, AIChatLimits.FinderMaxPages, DbType.Int32);
+            var rows = await dapperHandler.QueryAsync<AIChatFinderPageResult>(QueryText.AIChatFinderPages, parameters);
+            return [.. rows];
+        }
+
+        /// <summary>
         /// Finds the names of other organizations that occur in a reply (QueryText.AIChatForeignTenantNames).
         /// </summary>
         /// <param name="input">The user's diocese and parish and the reply text.</param>
@@ -239,6 +283,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
             parameters.Add(Params.AIChat.Role, input.Role, DbType.Byte);
             parameters.Add(Params.AIChat.Content, input.Content, DbType.String, size: -1);
             parameters.Add(Params.AIChat.ChoicesJson, input.ChoicesJson, DbType.String, size: -1);
+            parameters.Add(Params.AIChat.ExtrasJson, input.ExtrasJson, DbType.String, size: -1);
             var added = await dapperHandler.QuerySingleAsync<AIChatIdResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
             return added;
         }

@@ -39,7 +39,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                 $"{AIActionPrompt.TodayLead}{today.ToString(AIActionRequestLimits.DateFormat, CultureInfo.InvariantCulture)}{AIActionPrompt.TodayTail}",
                 AIActionPrompt.ActionListLead
             };
-            lines.AddRange(offered.Select(action => $"- {action.Code}: {action.Description} Fields: {string.Join("; ", action.Fields.Where(field => !field.Derived).Select(DescribeField))}."));
+            lines.AddRange(offered.Select(action => $"- {action.Code}{(action.HasForm() ? AIActionPrompt.FormMark : string.Empty)}: {action.Description} Fields: {string.Join("; ", action.Fields.Where(field => !field.Derived).Select(DescribeField))}."));
             if (notAllowed.Count > 0)
             {
                 lines.Add($"{AIActionPrompt.NotAllowedLead}{string.Join(", ", notAllowed.Select(action => action.Title))}.");
@@ -62,6 +62,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                 AIActionFieldType.Text => $"text, at most {field.MaxLength.ToString(CultureInfo.InvariantCulture)} characters{(field.MultiLine ? ", may have several lines" : string.Empty)}{(field.PatternHint is null ? string.Empty : $", written like {field.PatternHint}")}",
                 AIActionFieldType.Number => $"whole number from {field.Min.ToString(CultureInfo.InvariantCulture)} to {field.Max.ToString(CultureInfo.InvariantCulture)}",
                 AIActionFieldType.Bool when field.DefaultValue is null && field.TrueLabel == AIActionRequestLimits.DefaultTrueLabel => "true or false",
+                AIActionFieldType.Bool when field.TrueOnly => $"{field.TrueLabel} only (always {field.TrueLabel}; leave it out)",
                 AIActionFieldType.Bool => $"one of: {field.TrueLabel}, {field.FalseLabel}{(field.DefaultValue is null ? string.Empty : $", default {(field.DefaultValue == AIActionRequestLimits.TrueText ? field.TrueLabel : field.FalseLabel)}")}",
                 AIActionFieldType.Date => $"date as the user wrote it{(field.NotInFuture ? ", not later than today" : string.Empty)}",
                 AIActionFieldType.Choice => $"one of: {string.Join(", ", field.Options.Select(option => option.Label))}",
@@ -466,6 +467,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                         {
                             problems.Add($"{field.Name}: must be plain text{(field.MultiLine ? string.Empty : " on one line")}");
                         }
+                        else if (!field.Derived && text.AsSpan().ContainsAny(AIActionRequestLimits.MarkupCharacters))
+                        {
+                            problems.Add($"{field.Name}: must be plain text without the characters < and >");
+                        }
                         else if (text.Length > field.MaxLength)
                         {
                             problems.Add($"{field.Name}: too long ({text.Length.ToString(CultureInfo.InvariantCulture)} characters, at most {field.MaxLength.ToString(CultureInfo.InvariantCulture)})");
@@ -495,6 +500,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                         if (text.Equals(AIActionRequestLimits.TrueText, StringComparison.OrdinalIgnoreCase) || text.Equals("yes", StringComparison.OrdinalIgnoreCase) || text.Equals(field.TrueLabel, StringComparison.OrdinalIgnoreCase))
                         {
                             values[field.Name] = AIActionRequestLimits.TrueText;
+                        }
+                        else if (field.TrueOnly && !field.Derived && (text.Equals(AIActionRequestLimits.FalseText, StringComparison.OrdinalIgnoreCase) || text.Equals("no", StringComparison.OrdinalIgnoreCase) || text.Equals(field.FalseLabel, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            problems.Add($"{field.Name}: the chat always creates it {field.TrueLabel}; it cannot be set to {field.FalseLabel} (the user can change it on the portal page)");
                         }
                         else if (text.Equals(AIActionRequestLimits.FalseText, StringComparison.OrdinalIgnoreCase) || text.Equals("no", StringComparison.OrdinalIgnoreCase) || text.Equals(field.FalseLabel, StringComparison.OrdinalIgnoreCase))
                         {

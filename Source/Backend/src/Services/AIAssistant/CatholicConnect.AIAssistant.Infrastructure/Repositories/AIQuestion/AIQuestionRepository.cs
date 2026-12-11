@@ -53,6 +53,21 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIQuestion
             return question;
         }
 
+        /// <summary>
+        /// Returns the questions the automatic FAQ job may turn into a FAQ entry by QueryText.AIQuestionAutoLearnCandidates: asked at least MinAskCount times, no entry yet, a sample held, most asked first, at most BatchSize rows.
+        /// </summary>
+        /// <param name="query">The fewest asks and the most rows.</param>
+        /// <returns>The candidates with their samples; empty when there is none.</returns>
+        public async Task<List<AIQuestionResult>> GetAIQuestionAutoLearnCandidatesAsync(AIQuestionAutoLearnQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.AIQuestion.MinAskCount, query.MinAskCount, DbType.Int64);
+            parameters.Add(Params.AIQuestion.BatchSize, query.BatchSize, DbType.Int32);
+            var candidates = await dapperHandler.QueryAsync<AIQuestionResult>(QueryText.AIQuestionAutoLearnCandidates, parameters, CommandType.Text);
+            return [.. candidates];
+        }
+
         #endregion GET Methods
 
         #region POST Methods

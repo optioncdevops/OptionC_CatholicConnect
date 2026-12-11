@@ -281,6 +281,18 @@ namespace CatholicConnect.AIAssistant.API.Constants
             /// <summary>Description of RejectAIChatAction.</summary>
             public const string RejectAIChatActionDescription = "Rejects a change the assistant prepared on an approval card; nothing is sent to the portal. Only the user the card belongs to can reject it, and only while it waits.";
 
+            /// <summary>Summary of GetAIChatActionFormList.</summary>
+            public const string GetAIChatActionFormListSummary = "List the in-chat forms I can use";
+
+            /// <summary>Description of GetAIChatActionFormList.</summary>
+            public const string GetAIChatActionFormListDescription = "Returns the in-chat forms (a create or add of the Diocese or Parish portal, for example a new announcement) the signed-in user's role holds the Read/Write right for, with each field's label, kind and limits, and the forms it does not (so the chat can tell the user to ask for access). The rights are read fresh; the portal and the user come from the token.";
+
+            /// <summary>Summary of PrepareAIChatAction.</summary>
+            public const string PrepareAIChatActionSummary = "Prepare a change from a form";
+
+            /// <summary>Description of PrepareAIChatAction.</summary>
+            public const string PrepareAIChatActionDescription = "Checks the values of an in-chat form with the same rules as a change the assistant prepares itself and, when they are valid, stores the change as an approval card (nothing is saved until the card is approved). A value that is not valid is returned against its field, with no card; a role without the Read/Write right gets 403 and the notice to ask for access.";
+
             /// <summary>Summary of GetAIChatModelList.</summary>
             public const string GetAIChatModelListSummary = "List the models I can use";
 

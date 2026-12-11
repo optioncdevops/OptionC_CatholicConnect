@@ -53,6 +53,9 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <summary>Gets the input of the last status change.</summary>
         public AIFaqStatusDTO? StatusInput { get; private set; }
 
+        /// <summary>Gets every status change, in order.</summary>
+        public List<AIFaqStatusDTO> StatusInputs { get; } = [];
+
         /// <summary>Gets every lookup input, in order.</summary>
         public List<AIFaqLookupDTO> Lookups { get; } = [];
 
@@ -158,6 +161,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         {
             Record(nameof(UpdateAIFaqStatusAsync));
             StatusInput = input;
+            StatusInputs.Add(input);
             return Task.FromResult(StatusChanged);
         }
     }
@@ -194,6 +198,24 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <summary>Gets the input of the last dismiss.</summary>
         public AIQuestionDismissDTO? DismissInput { get; private set; }
 
+        /// <summary>Gets or sets the candidates the automatic FAQ read returns.</summary>
+        public List<AIQuestionResult> Candidates { get; set; } = [];
+
+        /// <summary>Gets the last automatic FAQ read.</summary>
+        public AIQuestionAutoLearnQueryDTO? CandidateQuery { get; private set; }
+
+        /// <summary>Gets or sets the promote outcome per question identifier; a question not listed gets <see cref="Promoted"/>.</summary>
+        public Dictionary<long, AIIdResult> PromotedById { get; } = [];
+
+        /// <summary>Gets or sets the question identifiers whose promote throws.</summary>
+        public HashSet<long> PromoteThrowsFor { get; } = [];
+
+        /// <summary>Gets every question identifier that was promoted (the call was made), in order.</summary>
+        public List<long> PromoteCalls { get; } = [];
+
+        /// <summary>Gets every dismiss, in order.</summary>
+        public List<AIQuestionDismissDTO> Dismisses { get; } = [];
+
         /// <summary>
         /// Records the call and throws when told to.
         /// </summary>
@@ -215,6 +237,17 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             Record(nameof(GetAIQuestionListAsync));
             Query = query;
             return Task.FromResult(Page);
+        }
+
+        /// <summary>Returns the configured candidates the way the SQL read does: asked at least MinAskCount times, in the order given, at most BatchSize rows.</summary>
+        /// <param name="query">The fewest asks and the most rows.</param>
+        /// <returns>The candidates.</returns>
+        public Task<List<AIQuestionResult>> GetAIQuestionAutoLearnCandidatesAsync(AIQuestionAutoLearnQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            Record(nameof(GetAIQuestionAutoLearnCandidatesAsync));
+            CandidateQuery = query;
+            return Task.FromResult(Candidates.Where(candidate => candidate.AskCount >= query.MinAskCount).Take(query.BatchSize).ToList());
         }
 
         /// <summary>Returns the configured question.</summary>
@@ -241,8 +274,10 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <returns>The outcome.</returns>
         public Task<AIIdResult> PromoteAIQuestionAsync(AIQuestionIdDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             Record(nameof(PromoteAIQuestionAsync));
-            return Task.FromResult(Promoted);
+            PromoteCalls.Add(input.Id);
+            return PromoteThrowsFor.Contains(input.Id) ? throw new InvalidOperationException("fake failure") : Task.FromResult(PromotedById.TryGetValue(input.Id, out var outcome) ? outcome : Promoted);
         }
 
         /// <summary>Returns the configured dismiss outcome.</summary>
@@ -252,6 +287,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         {
             Record(nameof(DismissAIQuestionAsync));
             DismissInput = input;
+            Dismisses.Add(input);
             return Task.FromResult(Dismissed);
         }
     }

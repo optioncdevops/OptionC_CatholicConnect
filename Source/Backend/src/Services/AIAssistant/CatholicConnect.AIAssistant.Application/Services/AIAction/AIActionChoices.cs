@@ -35,7 +35,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             try
             {
                 var choices = JsonSerializer.Deserialize<AIChoiceSetResult>(json, JsonOptions);
-                return choices is not null && IsValid(choices) ? choices : null;
+                return choices is not null && IsValid(choices, AIActionRequestLimits.StoredMinOptions) ? choices : null;
             }
             catch (JsonException)
             {
@@ -47,12 +47,13 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
         /// Tells whether a choice keeps the limits of a choice: a question of at most 200 characters, two to four options with a label of at most 80 and a description of at most 160 characters, at most one recommended.
         /// </summary>
         /// <param name="choices">The choice.</param>
+        /// <param name="minOptions">The fewest options allowed: two for a choice the model writes, one for a stored choice read back.</param>
         /// <returns>True when the choice is valid.</returns>
-        public static bool IsValid(AIChoiceSetResult choices)
+        public static bool IsValid(AIChoiceSetResult choices, int minOptions = AIActionRequestLimits.AskMinOptions)
         {
             ArgumentNullException.ThrowIfNull(choices);
             return !string.IsNullOrWhiteSpace(choices.Question) && choices.Question.Length <= AIActionRequestLimits.AskQuestionMaxLength
-                && choices.Options is { Count: >= AIActionRequestLimits.AskMinOptions and <= AIActionRequestLimits.AskMaxOptions }
+                && choices.Options is { Count: var count } && count >= minOptions && count <= AIActionRequestLimits.AskMaxOptions
                 && choices.Options.All(option => option is not null && !string.IsNullOrWhiteSpace(option.Label) && option.Label.Length <= AIActionRequestLimits.AskLabelMaxLength && option.Description is { } description && description.Length <= AIActionRequestLimits.AskDescriptionMaxLength)
                 && choices.Options.Count(option => option.Recommended) <= 1;
         }

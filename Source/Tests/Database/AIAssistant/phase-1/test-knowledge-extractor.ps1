@@ -77,6 +77,22 @@ foreach ($portal in $Portals) {
     Test-Check "$portal a deactivate / archive / withdraw / cancel action is never marked destructive" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgeAction a INNER JOIN AIAssistant.KnowledgePage p ON p.Id = a.PageId WHERE p.VersionId = $draft AND a.IsDestructive = 1 AND (a.Code LIKE 'Deactivate%' OR a.Code LIKE 'Archive%' OR a.Code LIKE 'Withdraw%' OR a.Code LIKE 'Cancel%')") 0
     Test-Check "$portal no GET endpoint is a change action" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgeAction a INNER JOIN AIAssistant.KnowledgePage p ON p.Id = a.PageId INNER JOIN AIAssistant.KnowledgeEndpoint e ON e.VersionId = p.VersionId AND e.Code = a.EndpointCode WHERE p.VersionId = $draft AND e.HttpMethod = 'GET' AND a.Verb <> 'read'") 0
 
+    # ---- 2b. the facts of the screen are in the pack: menu path, buttons and where they lead, row actions, the opener of a sub-page, the form fields ----------------------------------------------------
+    # (the pack is rendered by usp_Knowledge_RenderPacks; the facts travel in the purpose text of the P line, so no line kind of the database changed)
+    $packOf = { param($route) [string](Invoke-Sql "SELECT PackText FROM AIAssistant.KnowledgePage WHERE VersionId = $draft AND RoutePath = N'$route'") }
+    $menuProbe = if ($portal -eq 'Diocese') { @{ list = '/vicariates'; add = '/add-vicariate'; edit = '/edit-vicariate'; import = '/import-vicariate' } } else { @{ list = '/members'; add = '/add-member'; edit = '/edit-member'; import = '/import-baptism' } }
+    $listPack = & $packOf $menuProbe.list; $addPack = & $packOf $menuProbe.add; $editPack = & $packOf $menuProbe.edit; $importPack = & $packOf $menuProbe.import
+    Test-True "$portal list page pack names its menu path (Main Menu > ...)" ($listPack -match 'Menu: Main Menu > .+ > ')
+    Test-True "$portal list page pack lists the add button with the route it opens" ($listPack -match ('Buttons: .*Add .*-> ' + [regex]::Escape($menuProbe.add)))
+    Test-True "$portal list page pack lists row actions with the edit route or a row click" ($listPack -match ('(Row menu|Clicking a row opens)[^.]*' + [regex]::Escape($menuProbe.edit)))
+    Test-True "$portal add form pack says which page and button opens it" ($addPack -match 'Menu: not a menu item\. Open it from .+ with the .+ button')
+    Test-True "$portal edit form pack says it is opened from a row of the list" ($editPack -match 'Open it from .+ with .*(row action|row)')
+    Test-True "$portal the add and edit forms carry the form fields (F lines)" (([regex]::Matches($addPack, '(?m)^F\|').Count -ge 5) -and ([regex]::Matches($editPack, '(?m)^F\|').Count -ge 5))
+    Test-True "$portal the import page pack names the Import button page and its steps or buttons" ($importPack -match 'Open it from .+ with the .*Import' -and ($importPack -match 'Steps: ' -or $importPack -match 'Buttons: .*Upload'))
+    Test-Check "$portal no purpose text is longer than its 1000 character column" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgePage WHERE VersionId = $draft AND LEN(PurposeEn) > 1000") 0
+    Test-Check "$portal every menu page of a Draft (a page with a menu id) states its menu path" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgePage WHERE VersionId = $draft AND Kind = 1 AND SourceFeatureId IS NOT NULL AND RoutePath <> N'/' AND PurposeEn NOT LIKE N'%Menu: Main Menu > %'") 0
+    Test-Check "$portal every pack of a Draft is within 9000 characters (the largest pack is a page of tabs)" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgePage WHERE VersionId = $draft AND LEN(PackText) > 9000") 0
+    Test-Check "$portal a page that is not available yet keeps the words the page finder looks for" (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.KnowledgePage WHERE VersionId = $draft AND PurposeEn LIKE N'%Coming Soon%' AND PurposeEn NOT LIKE N'%not built yet%' AND PurposeEn NOT LIKE N'%not available in the portal yet%' AND PurposeEn NOT LIKE N'%no screen of its own%'") 0
     # ---- 3. no secret in any stored text ---------------------------------------------------------------------------------------------------------------------------------------------------
     $textQuery = @"
 SELECT CONCAT_WS(NCHAR(10), p.Code, p.RoutePath, p.TitleEn, p.PurposeEn, p.PackText) FROM AIAssistant.KnowledgePage p WHERE p.VersionId = $draft

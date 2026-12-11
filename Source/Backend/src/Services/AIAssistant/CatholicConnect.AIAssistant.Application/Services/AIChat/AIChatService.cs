@@ -12,7 +12,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
     ///   (IAIActionService.CreateProposalAsync) with a standard "waiting for your approval" answer; nothing is written to a portal until the user presses Approve, which sends the frozen change to the real portal API
     ///   with the user's own token. The model never writes the answer for a card and never sees the payload again.
     /// </summary>
-    public class AIChatService(IAIChatRepository repository, IAIModelCallRepository callRepository, IAIModelCallService modelCall, IAIFaqChatService faqChat, UserContextData userContext, IOptions<AIChatSetting> options, IAIDataToolService dataTools, IAIDataAnswerService dataAnswers, IAIActionService actions, ILogger<AIChatService> logger): IAIChatService
+    public class AIChatService(IAIChatRepository repository, IAIModelCallRepository callRepository, IAIModelCallService modelCall, IAIFaqChatService faqChat, UserContextData userContext, IOptions<AIChatSetting> options, IAIDataToolService dataTools, IAIDataAnswerService dataAnswers, IAIActionService actions, IAINavigationService navigation, ILogger<AIChatService> logger): IAIChatService
     {
         #region GET Methods
 
@@ -113,7 +113,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 }
 
                 var messages = await repository.GetMessagesAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversation.Id, UserId = userContext.UserId, Count = options.Value.ConversationMessages });
-                messages.ForEach(message => message.Choices = AIActionChoices.Parse(message.ChoicesJson));
+                messages.ForEach(message =>
+                {
+                    message.Choices = AIActionChoices.Parse(message.ChoicesJson);
+                    AIChatExtras.Apply(message);
+                });
                 result.ResultData = new AIChatConversationDetailResult
                 {
                     Id = conversation.Id,
@@ -259,7 +263,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         /// Validation Details: AIChatMessageDTOValidator ran before the action (message 1 to 4000 characters, no control characters, route empty or a path of at most 200 characters, conversation id not negative).
         /// Business Logic: 1) the diocese, parish and user come from the token (never the account, which is resolved in SQL from them); a token with no diocese is refused. The optional ModelId is the model the user picked: usp_Access_Resolve answers whether the account may use it, and a model it may not use (unknown, inactive, of another provider, or outside the models staff allowed) answers 422 "This model is not available for your organization." with no model call and no usage row; with no ModelId the account's default model answers. The provider is called with the model code of the resolved model, and the usage row, its token weights and its cost use that model. 2) usp_Access_Resolve: Ok goes on, LimitReached answers 200 with IsBlocked and the
         /// block text (English or Spanish by the user's language, with the account's contact text), every other reason answers 403 with its text. 3) The user message is screened (rules RULES_NOT_CHANGEABLE,
-        /// NO_SECRETS, RESTRICTED_NEVER_LEAVES): a stopped message is neither sent nor stored and answers 200 with IsRefused and the standard text. 3b) TOKEN SAVINGS, after the conversation ownership check and before any pack or model call: when AIChat:FaqEnabled is on, the message is looked up in the FAQ (IAIFaqChatService: the exact key, else the keyword overlap); a question that looks like it carries personal data is never answered from the FAQ, an entry of another language than the chat is refused, and the answer is screened by the engine again. A hit is answered with IsFromFaq true, stored in the conversation like a model answer (a new conversation is started when ConversationId is 0), recorded as a usage row with Source FAQ, no tokens and the saved-token estimate, and counted in the question statistics (only when it is the FIRST message of its conversation); no model, key or budget is touched. THE FAQ HIT IS SERVED BEFORE the rules-pack baseline check of step 4 ON PURPOSE: the FAQ answer is staff-approved text that still goes through the rule engine (and the organization-name check) at serve time, and it needs no model, so the rules pack (a part of the model prompt) and the provider key have nothing to protect on that path. A user who reached AIChat:FaqAnswersPerUserPerDay answers from the FAQ today is not served from it (the message continues on the model path). A FAQ or statistic error is logged and the chat goes on with the model. 3c) TOKEN SAVINGS, per-day limits: when the FAQ did not answer, and when AIChat:MessagesPerUserPerDay or ModelCallsPerAccountPerDay is above 0, the model calls of today (UTC) of the user and of the account are counted in one indexed read (usp_Chat_Manage 6; a FAQ answer is not counted); at or over a limit the chat answers 200 with IsBlocked and the daily-limit text in the user's language (English or Spanish), logs a warning, calls no model and writes no usage row. 4) The rules pack (usp_Guardrail_Manage 7) must hold every locked
+        /// NO_SECRETS, RESTRICTED_NEVER_LEAVES): a stopped message is neither sent nor stored and answers 200 with IsRefused and the standard text. 3a) PAGE FINDER, after the access notice and the in-chat form and before the FAQ: a short message that asks for a page by name ("find the Pastor Transfer page", AIPageFinder.IsFindRequest; never a message that asks for a change) is ranked against the Published catalog (IAINavigationService.FindPagesAsync) and answered with a fixed text and the navigation card of the pages the role may open, stored with the card, with no model, FAQ, key or usage row; no card, or a failure (logged), goes on to the FAQ and the model. 3a2) HOW-TO, right after the page finder and before the FAQ: a how-to question ("How do I add a vicariate?", "Como agrego un anuncio", AIHowTo.GetKind) that names exactly one catalog action the role may change (IAIActionService.GetHowToOfferAsync reads the Read/Write right fresh; never granted) is answered with fixed steps (the menu path of the list page, the add button, the required fields, Save; for a change the row menu), the card of the LIST page and, when the in-chat form is available, a choice whose text opens the form with no model call; stored like the page finder answer, with no model, FAQ, key or usage row; an unresolved page, button or action goes on to the FAQ and the model. The navigation card of every other answer opens the list page and carries add pages only when the message (or the last two user messages) asks for a change. A data answer also carries a source, observations on its cards and up to three suggested follow-up questions (AIFollowUpCatalog), all written by the server. 3b) TOKEN SAVINGS, after the conversation ownership check and before any pack or model call: when AIChat:FaqEnabled is on, the message is looked up in the FAQ (IAIFaqChatService: the exact key, else the keyword overlap); a question that looks like it carries personal data is never answered from the FAQ, an entry of another language than the chat is refused, and the answer is screened by the engine again. A hit is answered with IsFromFaq true, stored in the conversation like a model answer (a new conversation is started when ConversationId is 0), recorded as a usage row with Source FAQ, no tokens and the saved-token estimate, and counted in the question statistics (only when it is the FIRST message of its conversation); no model, key or budget is touched. THE FAQ HIT IS SERVED BEFORE the rules-pack baseline check of step 4 ON PURPOSE: the FAQ answer is staff-approved text that still goes through the rule engine (and the organization-name check) at serve time, and it needs no model, so the rules pack (a part of the model prompt) and the provider key have nothing to protect on that path. A user who reached AIChat:FaqAnswersPerUserPerDay answers from the FAQ today is not served from it (the message continues on the model path). A FAQ or statistic error is logged and the chat goes on with the model. 3c) TOKEN SAVINGS, per-day limits: when the FAQ did not answer, and when AIChat:MessagesPerUserPerDay or ModelCallsPerAccountPerDay is above 0, the model calls of today (UTC) of the user and of the account are counted in one indexed read (usp_Chat_Manage 6; a FAQ answer is not counted); at or over a limit the chat answers 200 with IsBlocked and the daily-limit text in the user's language (English or Spanish), logs a warning, calls no model and writes no usage row. 4) The rules pack (usp_Guardrail_Manage 7) must hold every locked
         /// baseline rule or the service refuses (503, it fails closed); the page pack of the route (usp_Knowledge_Manage 9) is added when the page is Published. 5) The provider is called with the system blocks in this order: the fixed instructions (with the concise-answer line when AIChat:ConciseAnswers is on), the rules pack, the page pack and, last, the account's name, language and tone; the stable blocks are marked for caching only when their estimated size reaches AIChat:CacheMinPrefixTokens (AIPromptSizeEstimator; a skipped prefix is logged once per portal and page). The earlier messages are compacted first (AIChatHistoryCompactor: no refusal text, older messages clipped, a character budget). 6) The answer is screened by the engine (NO_PERMANENT_DELETE, TENANT_ISOLATION, NO_SECRETS, RESTRICTED_NEVER_LEAVES, OWN_RIGHT_REQUIRED, CONFIRM_BEFORE_CHANGE, RULES_NOT_CHANGEABLE,
         /// CATALOG_ONLY); a broken rule replaces the whole answer with a standard text. 7) The usage row (usp_Usage_Manage 1: weighted tokens and the billable flag by key source) is written, with the rule code of a
         /// replaced answer, and the two messages are stored (the replacement, never the unsafe text). The usage row is written in a finally block, so it is also recorded when the screen, the foreign-name read or the storing throws after the provider answered (error code SCREENING_FAILED; the user then gets the safe 500 text). After a model answer the question statistic is recorded only for the FIRST message of a conversation (no earlier turn in the history; a count, and a screened sample when it may be kept; skipped entirely when the question or the reply holds a person or organization name; never a reason for the chat to fail). A provider failure writes an error usage row and answers 503; a key the provider refuses with HTTP 401 is marked Invalid (a 403 leaves its status unchanged).
@@ -343,6 +347,117 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     }
                 }
 
+                // Access notice: a request to add or change something on a page where the role has no Read/Write right is answered with a fixed text (the page and whom to ask), before the FAQ and any model call,
+                // so a how-to answer never invites a user to do what the portal would refuse. Read only; a failed rights read gives no notice and the chat goes on.
+                string? accessNotice = await actions.GetAccessNoticeAsync(portal, message, language);
+                if (accessNotice is not null)
+                {
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = accessNotice });
+                    AppLogger.LogInformation(logger, null, AIChatLogMessages.AccessNoticeGiven, userContext.UserId, portal);
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = accessNotice, IsAccessDenied = true, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // Token savings and no typing of values: a short "add a new ..." request for something that has an in-chat form opens that form at once (the user fills a box for each field), with no model call and no tokens.
+                var openForm = await actions.GetFormOpenAsync(portal, message);
+                if (openForm is not null)
+                {
+                    string formText = AIActionTexts.Get(AIActionText.FormOpened, language).Replace("{title}", openForm.Title, StringComparison.Ordinal);
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = formText, ExtrasJson = AIChatExtras.Serialize([], null, openForm) });
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = formText, Form = openForm, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // Token savings and a page the model cannot see: "find me the Pastor Transfer page" is answered with the navigation card of the page, ranked from the Published catalog (AIPageFinder), with no model call and no key.
+                // The card keeps only the pages the role may open. Opening a page is not doing what the page does, so a page about a restricted activity is found like any other. A message that asks for a change, a long message,
+                // and a message that names no page are not find requests; no card, or a failure of the finder (logged as a warning), and the message goes on to the FAQ and the model as before. The user's message was screened above.
+                AINavigationCardResult? foundPages = null;
+                if (AIPageFinder.IsFindRequest(message))
+                {
+                    var finderTerms = AIPageFinder.ExtractTerms(message);
+                    try
+                    {
+                        foundPages = finderTerms.Count == 0 ? null : await navigation.FindPagesAsync(portal, finderTerms, language);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLogger.LogWarning(logger, ex, AIChatLogMessages.PageFinderFailed, userContext.UserId);
+                    }
+                }
+
+                if (foundPages is { Pages.Count: > 0 })
+                {
+                    string foundText = AIChatTexts.Get(foundPages.Pages.Count == 1 ? AIChatText.PageFound : AIChatText.PagesFound, language);
+                    var finderFollowUps = AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [AIFollowUpCatalog.PageFinderTrigger], OfferedTools = [], Question = message });
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = foundText, ExtrasJson = AIChatExtras.Serialize([], foundPages, null, finderFollowUps) });
+                    AppLogger.LogInformation(logger, null, AIChatLogMessages.PageFinderAnswered, userContext.UserId, portal, foundPages.Pages.Count);
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = foundText, Navigation = foundPages, FollowUps = [.. finderFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // Token savings and a better answer than a vague one: "How do I add a vicariate?" is answered with the fixed steps (the menu path, the button, the required fields, Save) and, when the role may use the form, a choice that
+                // fills the form here in the chat, with no model call and no key. It runs after the access notice and the page finder (a role with no right already got its notice, and the offer reads the right again, so the steps are never
+                // given to a role that may not follow them) and before the FAQ. A question that names no single action, no list page or no button, or a failed read, goes on to the FAQ and the model as before.
+                var howToOffer = await actions.GetHowToOfferAsync(portal, message);
+                AIHowToReply? howTo = null;
+                if (howToOffer is not null)
+                {
+                    foreach (var terms in AIHowTo.BuildPageTermSets(howToOffer.Target.Action))
+                    {
+                        var listCard = await navigation.FindPagesAsync(portal, terms, language, howToOffer.Target.Kind == AIHowToKind.Add);
+                        howTo = AIHowTo.BuildReply(portal, howToOffer.Target, howToOffer.FormAvailable, listCard, language);
+                        if (howTo is not null)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                if (howTo is not null)
+                {
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    var howToFollowUps = AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [AIFollowUpCatalog.HowToTrigger], OfferedTools = [], Question = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = howTo.Text, ChoicesJson = howTo.Choices is null ? null : AIActionChoices.Serialize(howTo.Choices), ExtrasJson = AIChatExtras.Serialize([], howTo.Navigation, null, howToFollowUps) });
+                    AppLogger.LogInformation(logger, null, AIChatLogMessages.HowToAnswered, userContext.UserId, portal, howToOffer!.Target.Action.Code);
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = howTo.Text, Choices = howTo.Choices, Navigation = howTo.Navigation, FollowUps = [.. howToFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
                 // Token savings: a question that matches an Active FAQ entry is answered from the database before any pack is read and before any model call. The FAQ and the statistics never fail the chat.
                 var clock = Stopwatch.StartNew();
                 // The validator already refuses a longer route; the cut is a safety net so the FAQ read never receives more than its column holds
@@ -359,7 +474,9 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     }
 
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = faq.AnswerText });
+                    // The navigation card is built before the answer is stored so it is stored with it and a refresh shows it again
+                    var faqNavigation = await navigation.BuildAsync(portal, faq.AnswerText, language, AIAccessNotice.AsksForChange([message]));
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = faq.AnswerText, ExtrasJson = AIChatExtras.Serialize([], faqNavigation, null) });
                     await faqChat.RecordFaqAnswerAsync(new AIFaqAnsweredRequest
                     {
                         PortalCode = portal,
@@ -378,6 +495,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                         ConversationId = conversationId,
                         Reply = faq.AnswerText,
                         IsFromFaq = true,
+                        Navigation = faqNavigation,
                         WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty,
                         Language = language
                     };
@@ -423,30 +541,35 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 var offeredTools = setting.DataAnswersEnabled ? await dataTools.GetOfferedToolsAsync(portal) : [];
                 bool dataMode = offeredTools.Count > 0;
                 // Actions (off by default): the changes this portal and role may PREPARE for the user's approval (a read of the role's write rights). With none the prompt is exactly the one of today.
-                var actionOffer = setting.ActionsEnabled ? await actions.GetOfferedActionsAsync(portal) : new AIActionOffer();
+                // Token savings: the actions block is the largest fixed part of the prompt (about 1,900 tokens) and it is only needed while the user asks for a change, so it (and the rights read for it) is left out unless the
+                // current message or one of the user's last earlier messages holds a change word; a plain question or a data question then costs no more than before actions existed.
+                bool changeAsked = AIAccessNotice.AsksForChange([message, .. history.Where(item => item.Role == AIChatLimits.UserRole).TakeLast(AIAccessNotice.ChangeContextMessages).Select(item => item.Content)]);
+                var actionOffer = setting.ActionsEnabled && changeAsked ? await actions.GetOfferedActionsAsync(portal) : new AIActionOffer();
                 bool actionMode = actionOffer.Offered.Count > 0;
                 string instructions = AIChatPrompt.BuildInstructions(setting.ConciseAnswers, setting.ConciseWordLimit, portal);
                 string firstBlock = actionMode ? AIChatPrompt.AddActionRule(dataMode ? AIChatPrompt.AddDataRule(instructions) : instructions) : dataMode ? AIChatPrompt.AddDataRule(instructions) : instructions;
+                // The actions block (the same for every user of the portal and role for the whole day) comes BEFORE the page block and inside the cached start: it is the largest fixed text, and the page block after it changes per page.
+                // The tools block comes after the page block because its calls-left line changes in every round of the data loop, and a changed block would break the cached prefix after it.
                 var blocks = new List<AIPromptBlock>
                 {
                     new() { Text = firstBlock },
-                    new() { Text = $"{AIChatPrompt.RulesLead}{rules.LegendText}\n{rules.PackText}" },
-                    new() { Text = page is null ? AIChatPrompt.NoPageBlock : $"{AIChatPrompt.PageLead}{page.PackText}" }
+                    new() { Text = $"{AIChatPrompt.RulesLead}{rules.LegendText}\n{rules.PackText}" }
                 };
-                int toolsBlockIndex = blocks.Count;
-                if (dataMode)
-                {
-                    blocks.Add(new AIPromptBlock { Text = AIDataToolRouter.BuildToolsBlock(offeredTools, setting.DataToolMaxRows, setting.DataToolMaxCallsPerMessage) });
-                }
-
                 int actionsBlockIndex = blocks.Count;
                 if (actionMode)
                 {
                     blocks.Add(new AIPromptBlock { Text = AIActionPrompt.ActionsLead });
                 }
 
+                blocks.Add(new AIPromptBlock { Text = page is null ? AIChatPrompt.NoPageBlock : $"{AIChatPrompt.PageLead}{page.PackText}" });
+                int toolsBlockIndex = blocks.Count;
+                if (dataMode)
+                {
+                    blocks.Add(new AIPromptBlock { Text = AIDataToolRouter.BuildToolsBlock(offeredTools, setting.DataToolMaxRows, setting.DataToolMaxCallsPerMessage) });
+                }
+
                 blocks.Add(new AIPromptBlock { Text = AIChatPrompt.BuildIdentity(access.AssistantName, languageLine, access.Tone) });
-                var cachePlan = AIPromptSizeEstimator.PlanCache(blocks, AIChatPrompt.StableBlockCount, setting.CacheMinPrefixTokens);
+                var cachePlan = AIPromptSizeEstimator.PlanCache(blocks, AIChatPrompt.StableBlockCount + (actionMode ? 1 : 0), setting.CacheMinPrefixTokens);
                 if (cachePlan.IsSkipped && AIPromptCacheNotice.Process.TryMarkFirst(portal, page?.PageCode ?? AIPromptCacheNotice.NoPage))
                 {
                     AppLogger.LogInformation(logger, null, AIChatLogMessages.CacheSkipped, portal, page?.PageCode ?? AIPromptCacheNotice.NoPage, cachePlan.EstimatedPrefixTokens, setting.CacheMinPrefixTokens);
@@ -462,6 +585,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 bool usedTools = false;
                 AIActionRequest? proposal = null;
                 AIChoiceSetResult? choices = null;
+                AIActionDefinition? formAction = null;
+                List<AIVisualCardResult> visuals = [];
                 AIAdapterResponse call;
                 if (dataMode || actionMode)
                 {
@@ -486,6 +611,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     usedTools = dataAnswer.UsedTools;
                     proposal = dataAnswer.Action;
                     choices = dataAnswer.Choices;
+                    formAction = dataAnswer.FormAction;
+                    visuals = dataAnswer.Visuals;
                 }
                 else
                 {
@@ -506,6 +633,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 bool replyScreened = false;
                 bool replyHasForeignNames = false;
                 AIActionCardResult? card = null;
+                // The cards of the answer (figures, the page of the data, the form): built before the answer is stored so they are stored with it and a refresh or a reopened conversation shows them again
+                AINavigationCardResult? navigationCard = null;
+                AIActionFormResult? replyForm = null;
+                List<AIVisualCardResult> replyVisuals = [];
+                List<string> replyFollowUps = [];
                 string? errorCode = answered ? AIChatLimits.ScreeningFailedCode : (call.Succeeded ? nameof(AIAdapterError.Other) : call.Error.ToString());
                 try
                 {
@@ -526,8 +658,21 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                         {
                             proposal = null;
                             choices = null;
+                            formAction = null;
                             AppLogger.LogWarning(logger, null, AIChatLogMessages.ReplyReplaced, verdict.Violations[0], userContext.UserId);
                         }
+
+                        // A data answer comes with the page that shows the same data (its menu path and a button), so the user can check it there; only the pages the role may open are shown
+                        var pageRoutes = AIDataToolCatalog.GetPageRoutes(portal, toolRuns);
+                        if (!refused && proposal is null && formAction is null)
+                        {
+                            navigationCard = pageRoutes.Count == 0 ? await navigation.BuildAsync(portal, replyText, language, changeAsked) : await navigation.BuildForRoutesAsync(portal, [.. AIChatRuleEngine.FindRoutes(replyText).Concat(pageRoutes).Distinct(StringComparer.Ordinal)], language, changeAsked);
+                        }
+
+                        replyForm = formAction is null ? null : AIActionForms.BuildForm(formAction);
+                        replyVisuals = refused || proposal is not null || choices is not null ? [] : visuals;
+                        // Suggested follow-ups: written by the server from the data tools that ran, only for tools the role may read (the offered tools), never the question just asked
+                        replyFollowUps = refused || proposal is not null || choices is not null || formAction is not null || toolRuns.Count == 0 ? [] : [.. AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [.. toolRuns.Where(run => run.Status == AIDataToolRunStatus.Success).Select(run => run.ToolCode)], OfferedTools = [.. offeredTools.Select(tool => tool.Code)], Question = message })];
 
                         if (conversationId == 0)
                         {
@@ -542,7 +687,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                         }
 
                         await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                        var storedReply = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = replyText, ChoicesJson = choices is null ? null : AIActionChoices.Serialize(choices) });
+                        var storedReply = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = replyText, ChoicesJson = choices is null ? null : AIActionChoices.Serialize(choices), ExtrasJson = AIChatExtras.Serialize(replyVisuals, navigationCard, replyForm, replyFollowUps) });
                         if (proposal is not null)
                         {
                             // The approval card is stored AFTER the standard answer it follows; nothing is written to a portal here. A card that cannot be stored is told to the user in a second message.
@@ -613,7 +758,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 }
 
                 // An answer that holds portal data (a tool ran) is neither counted nor sampled in the question statistics: the sample answer is kept in a table and would store the data
-                if (!usedTools && card is null && choices is null)
+                if (!usedTools && card is null && choices is null && formAction is null)
                 {
                     await faqChat.RecordModelAnswerAsync(new AIModelAnsweredRequest { PortalCode = portal, RoutePath = faqRoute, Language = language, Message = message, Reply = replyText, IsRefused = refused, IsFirstTurn = history.Count == 0, ReplyHasForeignNames = replyHasForeignNames });
                 }
@@ -629,7 +774,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     ModelName = access.ModelDisplayName,
                     ModelSizeTier = access.ModelSizeTier,
                     PendingAction = card,
-                    Choices = choices
+                    Choices = choices,
+                    Form = replyForm,
+                    Navigation = navigationCard,
+                    Visuals = card is not null ? [] : replyVisuals,
+                    FollowUps = card is not null ? [] : replyFollowUps
                 };
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.Success;

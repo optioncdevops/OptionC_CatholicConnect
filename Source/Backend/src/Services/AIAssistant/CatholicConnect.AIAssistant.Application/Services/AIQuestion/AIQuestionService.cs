@@ -133,17 +133,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIQuestion
                     // The chat-derived text is screened at promote time with the same checks as a staff-written answer, including the names of EVERY organization (the in-memory list): the sample
                     // question (which becomes the question and the phrase of the entry) and the sample answer. A hit is refused with the standard message and nothing is made.
                     var sample = await repository.GetAIQuestionByIdAsync(input);
-                    string? refusedBy = null;
-                    if (sample is not null && !string.IsNullOrWhiteSpace(sample.SampleQuestion))
-                    {
-                        var questionVerdict = await screening.ScreenAnswerAsync(new AIFaqScreenRequest { AnswerText = sample.SampleQuestion.Trim(), PortalCode = sample.PortalCode });
-                        refusedBy = questionVerdict.IsAllowed ? null : questionVerdict.RuleCode ?? string.Empty;
-                        if (refusedBy is null && !string.IsNullOrWhiteSpace(sample.SampleAnswer))
-                        {
-                            var answerVerdict = await screening.ScreenAnswerAsync(new AIFaqScreenRequest { AnswerText = sample.SampleAnswer.Trim(), PortalCode = sample.PortalCode });
-                            refusedBy = answerVerdict.IsAllowed ? null : answerVerdict.RuleCode ?? string.Empty;
-                        }
-                    }
+                    string? refusedBy = sample is null ? null : await AIFaqSampleScreening.ScreenSampleAsync(screening, sample.SampleQuestion, sample.SampleAnswer, sample.PortalCode);
 
                     if (refusedBy is not null)
                     {

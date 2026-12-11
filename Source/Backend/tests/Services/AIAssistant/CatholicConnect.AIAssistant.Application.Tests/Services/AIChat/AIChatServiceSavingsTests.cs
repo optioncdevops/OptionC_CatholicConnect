@@ -14,7 +14,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
         private AIChatService Service(AIChatSetting? setting = null)
         {
-            return new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(setting ?? new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(setting ?? new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private static AIChatMessageDTO Message(string text = "How do I add a family?", long? conversationId = null)

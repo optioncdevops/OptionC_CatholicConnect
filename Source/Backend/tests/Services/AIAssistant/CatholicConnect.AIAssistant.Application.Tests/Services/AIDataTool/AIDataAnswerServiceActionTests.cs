@@ -9,6 +9,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
     {
         private const string Valid = "{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"Christmas Masses\",\"postTo\":\"All\",\"dateFrom\":\"2026-12-12\",\"content\":\"Join us.\"}}";
         private const string MissingFields = "{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"Christmas Masses\"}}";
+        private const string NoFormMissing = "{\"action\":\"CreateCommission\",\"fields\":{\"name\":\"Youth\"}}";
+        private const string NoFormValid = "{\"action\":\"CreateCommission\",\"fields\":{\"name\":\"Youth\",\"establishedOn\":\"2026-01-01\"}}";
 
         private readonly ScriptedModelCallService _model = new();
         private readonly FakeDataToolService _tools = new();
@@ -66,7 +68,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal("instructions", snapshot.Blocks[0]);
             Assert.StartsWith(AIActionPrompt.ActionsLead, snapshot.Blocks[4], StringComparison.Ordinal);
             Assert.Contains("Today is 2026-12-10", snapshot.Blocks[4], StringComparison.Ordinal);
-            Assert.Contains("- CreateAnnouncement:", snapshot.Blocks[4], StringComparison.Ordinal);
+            Assert.Contains("- CreateAnnouncement [form]:", snapshot.Blocks[4], StringComparison.Ordinal);
             Assert.Equal("tools placeholder", snapshot.Blocks[3]);
             Assert.Equal("identity", snapshot.Blocks[5]);
         }
@@ -91,7 +93,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         [Fact]
         public async Task RunAsync_MissingValues_SendsTheModelBackToAskTheUser()
         {
-            Script(MissingFields, "What date should the announcement start, and who should it be posted to?");
+            Script(NoFormMissing, "What date should the announcement start, and who should it be posted to?");
 
             var result = await Service().RunAsync(Request());
 
@@ -100,9 +102,9 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal("What date should the announcement start, and who should it be posted to?", result.Final.Text);
             var second = _model.Snapshots[1];
             Assert.Equal(3, second.Turns.Count);
-            Assert.Equal((AIChatLimits.AssistantRole, MissingFields), second.Turns[1]);
+            Assert.Equal((AIChatLimits.AssistantRole, NoFormMissing), second.Turns[1]);
             Assert.Equal(AIChatLimits.UserRole, second.Turns[2].Role);
-            Assert.Contains("postTo: required, missing; dateFrom: required, missing; content: required, missing", second.Turns[2].Text, StringComparison.Ordinal);
+            Assert.Contains("establishedOn: required, missing", second.Turns[2].Text, StringComparison.Ordinal);
             Assert.Contains("ask the user for it in plain text", second.Turns[2].Text, StringComparison.Ordinal);
         }
 
@@ -110,7 +112,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         [Fact]
         public async Task RunAsync_ModelCorrectsItself_EndsWithTheRequest()
         {
-            Script(MissingFields, Valid);
+            Script(NoFormMissing, NoFormValid);
 
             var result = await Service().RunAsync(Request());
 
@@ -122,7 +124,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         [Fact]
         public async Task RunAsync_NeverUsable_BecomesTheStandardTextAfterTwoRounds()
         {
-            Script(MissingFields, MissingFields, MissingFields);
+            Script(NoFormMissing, NoFormMissing, NoFormMissing);
 
             var result = await Service().RunAsync(Request());
 
@@ -162,7 +164,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         [Fact]
         public async Task RunAsync_RejectedRequestEcho_IsClipped()
         {
-            string noisy = "{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"" + new string('a', 4000) + "\"}}";
+            string noisy = "{\"action\":\"CreateCommission\",\"fields\":{\"name\":\"" + new string('a', 4000) + "\"}}";
             Script(noisy, "Please shorten the title.");
 
             await Service().RunAsync(Request());
@@ -170,9 +172,12 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.True(_model.Snapshots[1].Turns[1].Text.Length <= AIActionRequestLimits.RejectedEchoMaxChars);
         }
 
-        /// <summary>With tools offered as well, a tool request still runs the tool and the next reply may be an action: the request is returned and the run is kept for the audit.</summary>
+        /// <summary>
+        /// With tools offered as well, a tool request still runs the tool, but once portal data was read in this message NO action or choice is taken from the next reply (text that came from data could have carried the request):
+        /// the standard "could not prepare" text is the answer, no card is made, and the run is kept for the audit.
+        /// </summary>
         [Fact]
-        public async Task RunAsync_ToolThenAction_BothWork()
+        public async Task RunAsync_ToolThenAction_ActionAfterDataIsNotTaken()
         {
             _tools.Run = new AIDataToolRunResult { Status = AIDataToolRunStatus.Success, Result = new AIDataToolResult() };
             Script("{\"tool\":\"GetBishopMessage\",\"args\":{}}", Valid);
@@ -182,7 +187,9 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal(2, result.Calls.Count);
             Assert.Single(result.Runs);
             Assert.True(result.UsedTools);
-            Assert.NotNull(result.Action);
+            Assert.Null(result.Action);
+            Assert.True(result.ActionFailed);
+            Assert.Equal(AIActionTexts.ProposalFailedEn, result.Final.Text);
             Assert.StartsWith("Data tools.", _model.Snapshots[0].Blocks[3], StringComparison.Ordinal);
             Assert.StartsWith(AIActionPrompt.ActionsLead, _model.Snapshots[0].Blocks[4], StringComparison.Ordinal);
         }
@@ -230,6 +237,35 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
 
             Assert.Null(result.Action);
             Assert.Equal("The Bishop wrote about Advent.", result.Final.Text);
+        }
+
+        /// <summary>A request for an action with a form but with a missing value opens the form at once: one model call, no feedback round, no question in text, no request and no failure; the text is the standard "fill in the form" text.</summary>
+        [Fact]
+        public async Task RunAsync_MissingValuesOfAFormAction_OpensTheForm()
+        {
+            Script(MissingFields);
+
+            var result = await Service().RunAsync(Request());
+
+            Assert.Single(result.Calls);
+            Assert.Null(result.Action);
+            Assert.False(result.ActionFailed);
+            Assert.Equal("CreateAnnouncement", result.FormAction?.Code);
+            Assert.Contains("New Announcement", result.Final.Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("{title}", result.Final.Text, StringComparison.Ordinal);
+        }
+
+        /// <summary>An action that is not offered never opens a form, even when its name is the one of a form action.</summary>
+        [Fact]
+        public async Task RunAsync_FormActionNotOffered_OpensNoForm()
+        {
+            Script("{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"x\"}}", "I cannot do that from the chat.");
+            var request = Request();
+            request.Actions = [.. _actions.Where(action => action.Code != "CreateAnnouncement")];
+
+            var result = await Service().RunAsync(request);
+
+            Assert.Null(result.FormAction);
         }
     }
 }

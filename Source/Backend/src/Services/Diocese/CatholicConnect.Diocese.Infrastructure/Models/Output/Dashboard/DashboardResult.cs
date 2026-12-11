@@ -181,7 +181,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Dashboard
         public string Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the announcement text (plain text, shown as text, never as HTML).
+        /// Gets or sets the announcement text: rich-text HTML cleaned by the announcement save (or plain text saved before); the dashboard shows it as text without the markup.
         /// </summary>
         public string Content { get; set; } = string.Empty;
 

@@ -64,7 +64,16 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         DailyLimitAccount = 19,
 
         /// <summary>A data lookup could not be completed (the model asked for a tool it may not use, or the answer was not usable); nothing is shown from it.</summary>
-        DataLookupFailed = 20
+        DataLookupFailed = 20,
+
+        /// <summary>The user asked for a restricted activity, or the answer offered one (nothing was sent or shown).</summary>
+        RefusedRestricted = 21,
+
+        /// <summary>The page finder found one page for the message and the navigation card shows it (no model call).</summary>
+        PageFound = 22,
+
+        /// <summary>The page finder found several pages for the message and the navigation card shows them (no model call).</summary>
+        PagesFound = 23
     }
 
     /// <summary>
@@ -143,6 +152,24 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>Spanish: no permanent deletion.</summary>
         public const string RefusedDeleteEs = "El asistente nunca elimina registros de forma permanente. Abra la página y use su opción de desactivar o archivar, si la tiene.";
+
+        /// <summary>English: a restricted activity.</summary>
+        public const string RefusedRestrictedEn = "I cannot do that from the chat. The assistant only prepares new records, or changes to existing ones, for your approval. It never deletes, deactivates or restores anything, and it never changes users, roles, passwords, security, settings, payments or the database. If your role allows it, please use the page in the portal.";
+
+        /// <summary>Spanish: a restricted activity.</summary>
+        public const string RefusedRestrictedEs = "No puedo hacerlo desde el chat. El asistente solo prepara registros nuevos, o cambios en registros existentes, para su aprobación. Nunca elimina, desactiva ni restaura nada, y nunca cambia usuarios, roles, contraseñas, seguridad, configuración, pagos ni la base de datos. Si su rol lo permite, use la página del portal.";
+
+        /// <summary>English: the page finder found one page.</summary>
+        public const string PageFoundEn = "Here is the page I found. Use the card to open it.";
+
+        /// <summary>Spanish: the page finder found one page.</summary>
+        public const string PageFoundEs = "Esta es la página que encontré. Use la tarjeta para abrirla.";
+
+        /// <summary>English: the page finder found several pages.</summary>
+        public const string PagesFoundEn = "Here are the pages I found. Use the card to open the one you need.";
+
+        /// <summary>Spanish: the page finder found several pages.</summary>
+        public const string PagesFoundEs = "Estas son las páginas que encontré. Use la tarjeta para abrir la que necesita.";
 
         /// <summary>English: another organization.</summary>
         public const string RefusedTenantEn = "I can only help with the information of your own organization.";
@@ -365,6 +392,21 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>The model's reply looked like a tool request but could not be used (a tool that is not offered, a bad argument, junk, or more than one request) and nothing was run; the argument is the reason code.</summary>
         public const string DataToolRequestRejected = "An AI data tool request from the model was rejected for user {UserId}: {Reason}.";
+
+        /// <summary>Building the navigation card of a reply failed for the user; the reply is shown without a card.</summary>
+        public const string NavigationFailed = "Building the navigation card failed for user {UserId}; the reply is shown without it.";
+
+        /// <summary>A user asked to add or change something on a page where the role has no Read/Write right and was given the access notice with no model call; the arguments are the user and the portal.</summary>
+        public const string AccessNoticeGiven = "An access notice was given to user {UserId} on the {Portal} portal: the role has no Read/Write right for the requested change; no model call was made.";
+
+        /// <summary>A user asked for a page by name and the page finder answered with the navigation card, with no model call; the arguments are the user, the portal and the number of pages on the card.</summary>
+        public const string PageFinderAnswered = "The page finder answered user {UserId} on the {Portal} portal with {Pages} page(s); no model call was made.";
+
+        /// <summary>The page finder failed for the user; the message goes on to the FAQ and the model as if no page had been looked for.</summary>
+        public const string PageFinderFailed = "The page finder failed for user {UserId}; the message goes on to the ordinary chat.";
+
+        /// <summary>A user asked how to add or change something and the fixed how-to steps answered, with no model call; the arguments are the user, the portal and the action code.</summary>
+        public const string HowToAnswered = "A how-to answer was given to user {UserId} on the {Portal} portal for the action {ActionCode}; no model call was made.";
 
         /// <summary>The model asked for another tool after it had used every tool call it may make for one message; nothing was run.</summary>
         public const string DataToolLimitReached = "The model asked for more data tools than the limit of {Limit} per message for user {UserId}; nothing was run.";

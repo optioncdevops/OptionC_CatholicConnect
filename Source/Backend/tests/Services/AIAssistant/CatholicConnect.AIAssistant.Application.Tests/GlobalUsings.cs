@@ -10,10 +10,14 @@ global using System.Net;
 global using System.Reflection;
 global using System.Security.Cryptography;
 global using System.Text;
+global using System.Text.RegularExpressions;
 
 global using CatholicConnect.AIAssistant.Application.Constants;
 global using CatholicConnect.AIAssistant.Application.Contracts.AIDataTool;
 global using CatholicConnect.AIAssistant.Application.Contracts.AIAction;
+global using CatholicConnect.AIAssistant.Application.Contracts.AINavigation;
+global using CatholicConnect.AIAssistant.Application.Services.AINavigation;
+global using CatholicConnect.AIAssistant.Application.Services.AIVisual;
 global using CatholicConnect.AIAssistant.Application.Models.AIAction;
 global using CatholicConnect.AIAssistant.Application.Services.AIAction;
 global using CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIAction;

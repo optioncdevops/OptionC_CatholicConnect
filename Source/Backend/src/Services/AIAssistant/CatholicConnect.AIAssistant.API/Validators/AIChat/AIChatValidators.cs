@@ -53,6 +53,27 @@ namespace CatholicConnect.AIAssistant.API.Validators.AIChat
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(AIActionMessages.ActionIdRequired);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for AIChatActionPrepareDTO, the body of PrepareAIChatAction: the action code is required and at most 60 characters, the conversation id is not negative, there are at most 30 values and each
+    /// is at most 4000 characters with no control character (a line break is allowed). The action then checks each value with its own rules.
+    /// </summary>
+    public class AIChatActionPrepareDTOValidator: AbstractValidator<AIChatActionPrepareDTO>
+    {
+        /// <summary>
+        /// Creates the validator for the in-chat form body.
+        /// </summary>
+        public AIChatActionPrepareDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.ActionCode).NotEmpty().WithMessage(AIActionMessages.FormActionRequired).MaximumLength(AIActionLimits.ActionCodeMaxLength).WithMessage(AIActionMessages.FormActionRequired);
+            RuleFor(input => input.ConversationId).GreaterThanOrEqualTo(0).When(input => input.ConversationId.HasValue).WithMessage(AIChatMessages.ConversationIdInvalid);
+            RuleFor(input => input.Values).NotNull().WithMessage(AIActionMessages.FormValuesInvalid)
+                .Must(values => values.Count <= AIActionLimits.FormValuesMaxCount).WithMessage(AIActionMessages.FormValuesInvalid)
+                .Must(values => values.Values.All(value => value is null || (value.Length <= AIActionLimits.FormValueMaxLength && !value.Any(character => char.IsControl(character) && character is not ('\n' or '\r' or '\t'))))).WithMessage(AIActionMessages.FormValuesInvalid);
+        }
+    }
+
     /// <summary>
     /// FluentValidation validator for AIChatConversationKeyDTO: the conversation id is positive.
     /// </summary>

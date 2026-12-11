@@ -45,12 +45,9 @@ function Test-Throws([string]$Name, [scriptblock]$Block) {
     catch { Write-Host "ok    $Name" }
 }
 
-# ---- 0. no price is seeded by any script ---------------------------------------------------------------------------------------------------------------
-Test-Check 'no script seeds a model price (rows with no creator)' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ModelPrice WHERE CreatedBy IS NULL") 0
-
 # ---- clean start ----------------------------------------------------------------------------------------------------------------------------------------
 foreach ($table in 'TenantAiAccountKey', 'TokenLedger', 'AssistantRequest', 'ConversationMessage', 'Conversation', 'ApiCredentialEvent', 'ApiCredentialModel', 'TenantAiAccountEvent', 'TenantAiUserAccess',
-                   'TenantConsent', 'TokenBudget', 'ConfigAuditLog', 'ModelPrice') { [void](Invoke-Sql "DELETE FROM AIAssistant.$table") }
+                   'TenantConsent', 'TokenBudget', 'ConfigAuditLog') { [void](Invoke-Sql "DELETE FROM AIAssistant.$table") }
 [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = NULL")
 [void](Invoke-Sql "DELETE FROM AIAssistant.ApiCredential")
 [void](Invoke-Sql "DELETE FROM AIAssistant.TenantAiAccount")
@@ -203,29 +200,9 @@ Test-Check 'model list (script 056): there is no HasPrice column and the list do
 Test-Throws 'model: ActionId 3 is reserved' { Invoke-Proc 'AIAssistant.usp_Model_Manage' @{ ActionId = 3 } }
 Test-Throws 'model: ActionId 4 is reserved' { Invoke-Proc 'AIAssistant.usp_Model_Manage' @{ ActionId = 4 } }
 
-# ---- 6. prices (script 023): effective dated, no overlap ------------------------------------------------------------------------------------------------
-$p1 = (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2026-01-01'; InputPerMillion = 10; OutputPerMillion = 20; CacheReadPerMillion = 1; CacheWritePerMillion = 12; CreatedBy = 900 })[0].Rows[0].Id
-Test-Check 'price add returns an id' ($p1 -gt 0) $true
-Test-Check 'price add: the same effective date returns -2' (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2026-01-01'; InputPerMillion = 11; OutputPerMillion = 21; CreatedBy = 900 })[0].Rows[0].Id -2
-Test-Check 'price add: an earlier effective date than the latest returns -2 (never in the middle of the history)' (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2025-06-01'; InputPerMillion = 11; OutputPerMillion = 21; CreatedBy = 900 })[0].Rows[0].Id -2
-Test-Check 'price add: an unknown model returns -1' (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = 99999; EffectiveFrom = [datetime]'2026-01-01'; InputPerMillion = 1; OutputPerMillion = 1; CreatedBy = 900 })[0].Rows[0].Id -1
-$p2 = (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2026-06-01'; InputPerMillion = 8; OutputPerMillion = 16; CreatedBy = 900 })[0].Rows[0].Id
-Test-Check 'price add: a later effective date is added' ($p2 -gt $p1) $true
-$future = (Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2099-01-01'; InputPerMillion = 5; OutputPerMillion = 10; CreatedBy = 900 })[0].Rows[0].Id
-$prices = Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 5; ModelId = $m1 }
-Test-Check 'price list: three rows, newest effective date first' "$($prices[0].Rows.Count)/$($prices[0].Rows[0].EffectiveFrom.ToString('yyyy-MM-dd'))" '3/2099-01-01'
-Test-Check 'price list: the price in force today is the 2026-06-01 one (the future price is not current)' ($prices[0].Rows | Where-Object { $_.IsCurrent -eq $true }).Id $p2
-Test-Check 'price list: exactly one current price' @($prices[0].Rows | Where-Object { $_.IsCurrent -eq $true }).Count 1
-Test-Check 'price list: the currency is USD' $prices[0].Rows[0].Currency 'USD'
-Test-Check 'price add: the CreatedBy is the staff user' (Invoke-Sql "SELECT CreatedBy FROM AIAssistant.ModelPrice WHERE Id = $p1") 900
-Test-Check 'price add: an audit row is written' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ConfigAuditLog WHERE TableName = N'ModelPrice' AND ActionName = N'Insert'") 3
-Test-Throws 'price add: a negative price is refused by the table' { Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 1; ModelId = $m1; EffectiveFrom = [datetime]'2100-01-01'; InputPerMillion = -1; OutputPerMillion = 1; CreatedBy = 900 } }
-Test-Check 'model list: a price row in force changes nothing (no HasPrice column, same models)' "$((Invoke-Proc 'AIAssistant.usp_Model_Manage' @{ ActionId = 5; ProviderId = $openai })[0].Columns.Contains('HasPrice'))" 'False'
+# ---- 6. prices: removed by script 081 (the table ModelPrice and usp_ModelPrice_Manage no longer exist) ---------------------------------------------------------
 $usage = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 1; AccountId = $d1; UserId = 111; DioceseId = 1; CredentialId = $platform; KeySource = 1; ProviderId = $openai; ModelId = $m1; InputTokens = 1000000; OutputTokens = 0; Outcome = 1 }
-Test-Check 'a price in force is NOT used any more (script 056): the usage row has no cost and the result has no Cost column' "$($usage[0].Columns.Contains('Cost'))/$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($usage[0].Rows[0].RequestId)")" 'False/null'
-Test-Throws 'price: ActionId 2 is reserved' { Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 2 } }
-Test-Throws 'price: ActionId 3 is reserved' { Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 3 } }
-Test-Throws 'price: ActionId 4 is reserved' { Invoke-Proc 'AIAssistant.usp_ModelPrice_Manage' @{ ActionId = 4 } }
+Test-Check 'the usage row has no cost and the result has no Cost column (script 056)' "$($usage[0].Columns.Contains('Cost'))/$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($usage[0].Rows[0].RequestId)")" 'False/null'
 
 # ---- 7. token weights (script 024) -------------------------------------------------------------------------------------------------------------------
 $w = Invoke-Proc 'AIAssistant.usp_TokenWeight_Manage' @{ ActionId = 5 }

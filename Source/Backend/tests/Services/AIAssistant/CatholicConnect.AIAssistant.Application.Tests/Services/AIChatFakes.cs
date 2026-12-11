@@ -152,6 +152,60 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             return Task.FromResult(PortalRoutes is null ? Routes : PortalRoutes.GetValueOrDefault(portalCode) ?? []);
         }
 
+        /// <summary>Gets or sets the rows the navigation read returns.</summary>
+        public List<AIChatNavigationRowResult> NavigationRows { get; set; } = [];
+
+        /// <summary>Gets the navigation reads made.</summary>
+        public List<AIChatNavigationDTO> NavigationRequests { get; } = [];
+
+        /// <summary>
+        /// Records the read and returns the configured rows.
+        /// </summary>
+        /// <param name="input">The portal and the routes.</param>
+        /// <returns>The rows.</returns>
+        public Task<List<AIChatNavigationRowResult>> GetNavigationPagesAsync(AIChatNavigationDTO input)
+        {
+            Check();
+            NavigationRequests.Add(input);
+            return Task.FromResult(NavigationRows);
+        }
+
+        /// <summary>Gets or sets the Published version number the version read returns; null means nothing is Published.</summary>
+        public int? PublishedVersion { get; set; } = 7;
+
+        /// <summary>Gets the portals the Published version was read for.</summary>
+        public List<string> VersionRequests { get; } = [];
+
+        /// <summary>
+        /// Records the read and returns the configured version number.
+        /// </summary>
+        /// <param name="portalCode">The portal code.</param>
+        /// <returns>The version number, or null.</returns>
+        public Task<int?> GetPublishedVersionAsync(string portalCode)
+        {
+            Check();
+            VersionRequests.Add(portalCode);
+            return Task.FromResult(PublishedVersion);
+        }
+
+        /// <summary>Gets or sets the pages the page finder read returns.</summary>
+        public List<AIChatFinderPageResult> FinderPages { get; set; } = [];
+
+        /// <summary>Gets the page finder reads made.</summary>
+        public List<AIChatFinderDTO> FinderRequests { get; } = [];
+
+        /// <summary>
+        /// Records the read and returns the configured pages.
+        /// </summary>
+        /// <param name="input">The portal.</param>
+        /// <returns>The pages.</returns>
+        public Task<List<AIChatFinderPageResult>> GetFinderPagesAsync(AIChatFinderDTO input)
+        {
+            Check();
+            FinderRequests.Add(input);
+            return Task.FromResult(FinderPages);
+        }
+
         /// <summary>
         /// Returns the configured foreign names.
         /// </summary>

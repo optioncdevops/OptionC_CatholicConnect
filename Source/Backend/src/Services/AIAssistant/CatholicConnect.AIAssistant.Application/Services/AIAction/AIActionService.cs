@@ -59,6 +59,144 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
         }
 
         /// <summary>
+        /// Returns the access notice when the message asks to add or change something on a page where the signed-in user's role has no Read/Write right.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Tell the user plainly, with no model call, that their role may not make the change and whom to ask for access.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AIActionService.GetAccessNoticeAsync() -> IAIActionRepository.GetActionWritableFeatureListAsync().
+        /// Validation Details: The token must carry a user, a role and a diocese (and a parish on the Parish portal); otherwise there is no notice.
+        /// Business Logic: AIAccessNotice finds the pages the message asks to change (a change word and a noun of a catalog action, or, when the message names no catalog action, of the one clear page of AIPageAccessCatalog, a
+        /// page the chat cannot change but can still name). Only when there is one, the Read/Write right of the role on those pages is read fresh; the pages without
+        /// it are named in the notice. The rights are the same read as the offer (usp_Action_Rights), so the notice and the offer can never disagree. A failed read gives no notice and is logged: the chat goes on and the portal API
+        /// still refuses what the role may not do. Independent of AIChat:ActionsEnabled: the notice is read only and writes nothing.
+        /// Repository Interaction: AIAssistant.usp_Action_Rights (only for a message that asks for a change).
+        /// Response Details: The text; null when none applies.
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="message">The user's message.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <returns>The notice text; null when none applies.</returns>
+        public async Task<string?> GetAccessNoticeAsync(string portal, string message, string language)
+        {
+            var requested = AIAccessNotice.FindRequestedPages(portal, message);
+            bool isParish = portal == AIChatLimits.ParishPortal;
+            if (requested.Count == 0 || userContext.UserId <= 0 || userContext.RoleId <= 0 || userContext.DioceseId <= 0 || (isParish && userContext.ParishId <= 0))
+            {
+                return null;
+            }
+
+            try
+            {
+                var writable = await repository.GetActionWritableFeatureListAsync(new AIActionRightsDTO
+                {
+                    PortalCode = portal,
+                    DioceseId = userContext.DioceseId,
+                    ParishId = isParish ? userContext.ParishId : 0,
+                    UserId = userContext.UserId,
+                    RoleId = userContext.RoleId,
+                    FeatureIds = string.Join(',', requested.Select(page => page.FeatureId))
+                });
+                var denied = requested.Where(page => !writable.Contains(page.FeatureId)).ToList();
+                return denied.Count == 0 ? null : AIAccessNotice.BuildPagesText(portal, language, denied);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIActionLogMessages.RightsFailed, userContext.UserId);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Returns the in-chat form a short "add a new ..." message asks for, when the signed-in user's role may use it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The user says what they want ("add a new announcement") and the chat shows the form at once, with no model call and no tokens, so the user never has to find the form in the Forms menu.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AIActionService.GetFormOpenAsync() -> IAIActionRepository.GetActionWritableFeatureListAsync().
+        /// Validation Details: AIChat:ActionsEnabled on, the portal API address configured and a token with a user, a role and a diocese (and a parish on the Parish portal); otherwise there is no form.
+        /// Business Logic: AIAccessNotice.FindFormAction reads the message (a short request to create, not a question, naming exactly one action with a form). Only then the Read/Write right of the role on its page is read fresh
+        /// (the same read as the offer and the notice); without it there is no form (the access notice is given before this runs). A failed read gives no form and is logged: the chat goes on to the model.
+        /// Repository Interaction: AIAssistant.usp_Action_Rights (only for a message that asks for a form).
+        /// Response Details: The form; null when none applies.
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="message">The user's message.</param>
+        /// <returns>The form; null when none applies.</returns>
+        public async Task<AIActionFormResult?> GetFormOpenAsync(string portal, string message)
+        {
+            var action = AIAccessNotice.FindFormAction(portal, message);
+            bool isParish = portal == AIChatLimits.ParishPortal;
+            if (action is null || !options.Value.ActionsEnabled || portalOptions.Value.GetBaseUri(portal) is null || userContext.UserId <= 0 || userContext.RoleId <= 0 || userContext.DioceseId <= 0 || (isParish && userContext.ParishId <= 0))
+            {
+                return null;
+            }
+
+            try
+            {
+                var writable = await repository.GetActionWritableFeatureListAsync(new AIActionRightsDTO
+                {
+                    PortalCode = portal,
+                    DioceseId = userContext.DioceseId,
+                    ParishId = isParish ? userContext.ParishId : 0,
+                    UserId = userContext.UserId,
+                    RoleId = userContext.RoleId,
+                    FeatureIds = action.FeatureId.ToString(CultureInfo.InvariantCulture)
+                });
+                return writable.Contains(action.FeatureId) ? AIActionForms.BuildForm(action) : null;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIActionLogMessages.RightsFailed, userContext.UserId);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Returns the action a how-to question is about, when the signed-in user's role may change its page.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Answer "how do I add a vicariate?" with the fixed steps and the choice to fill the form in the chat, with no model call; never for a role that may not make the change.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AIActionService.GetHowToOfferAsync() -> IAIActionRepository.GetActionWritableFeatureListAsync().
+        /// Validation Details: The token must carry a user, a role and a diocese (and a parish on the Parish portal); otherwise there is no offer.
+        /// Business Logic: AIHowTo.FindTarget reads the message (a how-to question that names exactly one catalog action and what it asks). Only then the Read/Write right of the role on the page of the action is read fresh (the same
+        /// read as the offer, the notice and the form: usp_Action_Rights); without it there is no offer, so a role is never shown steps it may not follow (the access notice is given before this runs for a change word, and a
+        /// question the notice does not judge, such as a conjugated Spanish verb, is stopped here). The steps do not depend on AIChat:ActionsEnabled; the in-chat form is offered only with the setting on and the portal API address
+        /// configured. A failed read gives no offer and is logged: the chat goes on to the model.
+        /// Repository Interaction: AIAssistant.usp_Action_Rights (only for a how-to question).
+        /// Response Details: The offer; null when none applies.
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="message">The user's message.</param>
+        /// <returns>The offer; null when none applies.</returns>
+        public async Task<AIHowToOffer?> GetHowToOfferAsync(string portal, string message)
+        {
+            var target = AIHowTo.FindTarget(portal, message);
+            bool isParish = portal == AIChatLimits.ParishPortal;
+            if (target is null || userContext.UserId <= 0 || userContext.RoleId <= 0 || userContext.DioceseId <= 0 || (isParish && userContext.ParishId <= 0))
+            {
+                return null;
+            }
+
+            try
+            {
+                var writable = await repository.GetActionWritableFeatureListAsync(new AIActionRightsDTO
+                {
+                    PortalCode = portal,
+                    DioceseId = userContext.DioceseId,
+                    ParishId = isParish ? userContext.ParishId : 0,
+                    UserId = userContext.UserId,
+                    RoleId = userContext.RoleId,
+                    FeatureIds = target.Action.FeatureId.ToString(CultureInfo.InvariantCulture)
+                });
+                return writable.Contains(target.Action.FeatureId) ? new AIHowToOffer { Target = target, FormAvailable = options.Value.ActionsEnabled && portalOptions.Value.GetBaseUri(portal) is not null } : null;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIActionLogMessages.RightsFailed, userContext.UserId);
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Returns the approval cards of a conversation of the signed-in user, oldest first.
         /// </summary>
         /// <remarks>
@@ -86,9 +224,230 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             }
         }
 
+        /// <summary>
+        /// Returns the in-chat forms the signed-in user's role may fill in, and the ones it may not.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Forms menu of the chat; a role without the right sees the form named with the notice to ask for access, never a form it cannot submit.
+        /// Request Flow: AIChatController.GetAIChatActionFormList() -> AIActionService.GetAIChatActionFormListAsync() -> IAIChatRepository (access), IAIActionRepository.GetActionWritableFeatureListAsync().
+        /// Validation Details: None (no input); the portal, diocese, parish, user and role come from the token.
+        /// Business Logic: 1) The access check runs first (as for a message). 2) The actions of the portal that have a form (single values only) are listed. 3) With AIChat:ActionsEnabled on and the portal API address configured, the
+        /// Read/Write right of the role on their pages is read fresh in one call (usp_Action_Rights, the same read as the offer and the notice); the actions on a writable page become forms, the others are named as not allowed
+        /// with the notice text. With the setting off, or a token that is incomplete, both lists are empty. A failed rights read gives empty lists and is logged: the chat never fails because of the forms.
+        /// Repository Interaction: usp_Access_Resolve, AIAssistant.usp_Action_Rights.
+        /// Response Details: Success with the AIActionFormListResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the form list.</returns>
+        public async Task<ResultArgs> GetAIChatActionFormListAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                string? portal = AIChatPortal.Resolve(userContext);
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = portal is null || accessRequest is null ? null : await chatRepository.ResolveChatAccessAsync(accessRequest);
+                string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                if (portal is null || access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var list = new AIActionFormListResult();
+                var withForm = AIActionCatalog.ForPortal(portal).Where(action => action.HasForm()).ToList();
+                bool isParish = portal == AIChatLimits.ParishPortal;
+                if (options.Value.ActionsEnabled && withForm.Count > 0 && portalOptions.Value.GetBaseUri(portal) is not null && userContext.RoleId > 0 && userContext.DioceseId > 0 && (!isParish || userContext.ParishId > 0))
+                {
+                    try
+                    {
+                        var writable = await repository.GetActionWritableFeatureListAsync(new AIActionRightsDTO
+                        {
+                            PortalCode = portal,
+                            DioceseId = userContext.DioceseId,
+                            ParishId = isParish ? userContext.ParishId : 0,
+                            UserId = userContext.UserId,
+                            RoleId = userContext.RoleId,
+                            FeatureIds = string.Join(',', withForm.Select(action => action.FeatureId).Distinct())
+                        });
+                        list.Forms = [.. withForm.Where(action => writable.Contains(action.FeatureId)).Select(AIActionForms.BuildForm)];
+                        var blocked = withForm.Where(action => !writable.Contains(action.FeatureId)).ToList();
+                        list.NotAllowed = [.. blocked.Select(action => new AIActionFormBlockedResult { Code = action.Code, Title = action.Title, PageTitle = action.PageTitle })];
+                        list.AccessNotice = blocked.Count == 0 ? string.Empty : AIAccessNotice.BuildText(portal, language, blocked);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLogger.LogError(logger, ex, AIActionLogMessages.RightsFailed, userContext.UserId);
+                        list = new AIActionFormListResult();
+                    }
+                }
+
+                result.ResultData = list;
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.Success;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIActionLogMessages.FormListFailed, userContext.UserId);
+                result.ResultData = null;
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
+
+        /// <summary>
+        /// Checks the values of an in-chat form and stores them as a Pending approval card of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Prepare button of an in-chat form: the same approval card as a change the assistant prepares from a message, with no model call and no token cost.
+        /// Request Flow: AIChatController.PrepareAIChatAction() -> AIActionService.PrepareAIChatActionAsync() -> IAIChatRepository (access, conversation, screen, messages), IAIActionRepository (rights) and CreateProposalAsync().
+        /// Validation Details: AIChatActionPrepareDTOValidator ran before the action (a code, at most 30 values, each at most 4000 characters). The portal, diocese, parish, user and role come from the token.
+        /// Business Logic: 1) The access check runs first (as for a message); with the setting off or no portal API address the change is not available. 2) The action must be one of the portal that has a form. 3) The Read/Write
+        /// right of the role on its page is read fresh; without it the answer is 403 with the notice to ask for access and nothing is stored. 4) The values are checked by AIActionRouter.Canonicalize, the same rule that checks a change
+        /// the assistant prepares and that the approval checks again; a value that cannot be used is returned against its field, with no card (HTTP 200, so the form can show every field at once). 5) The values are screened as a
+        /// proposal is (secrets, identification numbers and the names of other organizations); a refused form is returned as one error of the whole form. 6) The conversation is the user's own (a new one when none is given); two messages
+        /// are stored (the form, with its title only, and the standard "prepared" answer) and the card is stored after them; nothing is written to a portal. A card that cannot be stored is told in a second message.
+        /// Repository Interaction: usp_Access_Resolve, AIAssistant.usp_Action_Rights, usp_Chat_Manage 1, 2 and 4, usp_PendingAction_Manage ActionId 6 and 1.
+        /// Response Details: Success with an AIActionPrepareResult (the card, or the errors); UnAuthorized; Forbidden; NotFound (a form that does not exist, or a conversation that is not the user's); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The conversation (or none), the action code and the values.</param>
+        /// <returns>ResultArgs containing an AIActionPrepareResult.</returns>
+        public async Task<ResultArgs> PrepareAIChatActionAsync(AIChatActionPrepareDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                string? portal = AIChatPortal.Resolve(userContext);
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = portal is null || accessRequest is null ? null : await chatRepository.ResolveChatAccessAsync(accessRequest);
+                string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                if (portal is null || access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                bool isParish = portal == AIChatLimits.ParishPortal;
+                if (!options.Value.ActionsEnabled || portalOptions.Value.GetBaseUri(portal) is null || userContext.RoleId <= 0 || userContext.DioceseId <= 0 || (isParish && userContext.ParishId <= 0))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIActionMessages.NotAvailable;
+                    return result;
+                }
+
+                var action = AIActionCatalog.Find(portal, input.ActionCode);
+                if (action is null || !action.HasForm())
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIActionMessages.FormNotFound;
+                    return result;
+                }
+
+                var writable = await repository.GetActionWritableFeatureListAsync(new AIActionRightsDTO
+                {
+                    PortalCode = portal,
+                    DioceseId = userContext.DioceseId,
+                    ParishId = isParish ? userContext.ParishId : 0,
+                    UserId = userContext.UserId,
+                    RoleId = userContext.RoleId,
+                    FeatureIds = action.FeatureId.ToString(CultureInfo.InvariantCulture)
+                });
+                if (!writable.Contains(action.FeatureId))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIAccessNotice.BuildText(portal, language, [action]);
+                    return result;
+                }
+
+                var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime.AddHours(AIActionRequestLimits.LatestUtcOffsetHours));
+                var canonical = AIActionRouter.Canonicalize(action, input.Values, today);
+                if (canonical.Problems.Count > 0)
+                {
+                    result.ResultData = new AIActionPrepareResult { Errors = AIActionForms.BuildErrors(action, canonical.Problems) };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = AIActionMessages.FormInvalid;
+                    return result;
+                }
+
+                long conversationId = input.ConversationId ?? 0;
+                if (conversationId > 0)
+                {
+                    var owned = await chatRepository.GetConversationAsync(new AIChatConversationKeyDTO { Id = conversationId }, userContext.UserId, access.AccountId.Value);
+                    if (owned is null || owned.AccountId != access.AccountId.Value)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = AIChatMessages.ConversationNotFound;
+                        return result;
+                    }
+                }
+
+                var proposal = new AIActionRequest { Action = action, Fields = canonical.Values };
+                string screenedText = AIActionPayload.BuildScreenText(proposal);
+                var routes = await chatRepository.GetPublishedRoutesAsync(portal);
+                var foreignNames = await chatRepository.GetForeignTenantNamesAsync(new AIChatForeignNamesDTO { DioceseId = userContext.DioceseId, ParishId = userContext.ParishId, ReplyText = screenedText });
+                var verdict = AIChatRuleEngine.ScreenActionValues(screenedText, new AIChatRuleContext { OwnDioceseId = userContext.DioceseId, OwnParishId = userContext.ParishId, PublishedRoutes = routes, ForeignTenantNames = foreignNames, AllowedUrlHosts = options.Value.AllowedReplyHosts });
+                if (!verdict.IsAllowed)
+                {
+                    AppLogger.LogWarning(logger, null, AIActionLogMessages.FormRefused, verdict.Violations[0], userContext.UserId);
+                    result.ResultData = new AIActionPrepareResult { Errors = [new AIActionFieldErrorResult { Message = AIChatTexts.Get(verdict.Refusal, language) }] };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = AIActionMessages.FormInvalid;
+                    return result;
+                }
+
+                if (conversationId == 0)
+                {
+                    var started = await chatRepository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(action.Title, AIChatLimits.TitleMaxLength) });
+                    conversationId = started.Id ?? 0;
+                }
+
+                string userText = AIActionForms.BuildFormText(action, language);
+                string reply = AIActionTexts.Get(AIActionText.Prepared, language);
+                await chatRepository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = userText });
+                var storedReply = await chatRepository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = reply });
+                var card = await CreateProposalAsync(new AIActionProposalRequest { AccountId = access.AccountId.Value, ConversationId = conversationId, MessageId = storedReply.Id, Portal = portal, Request = proposal });
+                if (card is null)
+                {
+                    reply = AIActionTexts.Get(AIActionText.ProposalFailed, language);
+                    await chatRepository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = reply });
+                }
+
+                result.ResultData = new AIActionPrepareResult { ConversationId = conversationId, UserText = userText, Reply = reply, Card = card };
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = card is null ? AIActionMessages.NotAvailable : AIActionMessages.FormPrepared;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIActionLogMessages.PrepareFailed, input.ActionCode, userContext.UserId);
+                result.ResultData = null;
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
 
         /// <summary>
         /// Stores a validated proposal as a Pending approval card of the signed-in user.
@@ -230,6 +589,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                         AppLogger.LogWarning(logger, null, AIActionLogMessages.PayloadMismatch, claimed.Id, userContext.UserId);
                         failure = AIActionMessages.PayloadChanged;
                     }
+                    else if (!await AIActionRecordCheck.IsUnchangedAsync(portalApi, action, stored, portal))
+                    {
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.RecordChanged, claimed.Id, userContext.UserId);
+                        failure = AIActionMessages.RecordChanged;
+                    }
                     else
                     {
                         response = await portalApi.SendAsync(new AIPortalApiRequest { Portal = portal, Route = action.Route, Method = action.Method, Body = AIActionPayload.BuildBody(action, stored) });
@@ -255,7 +619,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                 });
                 var final = completed ?? claimed;
                 AppLogger.LogInformation(logger, null, AIActionLogMessages.ActionExecuted, final.Id, final.ActionCode, final.Status, final.HttpStatus ?? 0, (int)watch.ElapsedMilliseconds);
-                await AddOutcomeMessageAsync(final, access.AccountId.Value, AIActionTexts.Get(succeeded ? AIActionText.ApprovedLead : AIActionText.FailedLead, language) + message);
+                await AddOutcomeMessageAsync(final, access.AccountId.Value, AIActionTexts.Get(succeeded ? AIActionText.ApprovedLead : failure is null && (!response.Answered || response.HttpStatus >= 500) ? AIActionText.UnconfirmedLead : AIActionText.FailedLead, language) + message);
                 result.ResultData = AIActionPayload.BuildCard(final);
                 result.StatusCode = succeeded ? ErrorCodes.Success : AIActionPayload.MapStatusCode(failure is null && response.Answered, response.HttpStatus);
                 result.StatusMessage = message;

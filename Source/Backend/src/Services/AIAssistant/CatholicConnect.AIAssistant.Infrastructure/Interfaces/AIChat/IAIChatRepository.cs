@@ -43,6 +43,27 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIChat
         Task<List<string>> GetPublishedRoutesAsync(string portalCode);
 
         /// <summary>
+        /// Reads the pages of the Published knowledge catalog that a navigation card is built for: the pages of the given routes, their parents and their add pages.
+        /// </summary>
+        /// <param name="input">The portal code and the comma list of routes.</param>
+        /// <returns>The rows; empty when no route is a Published page.</returns>
+        Task<List<AIChatNavigationRowResult>> GetNavigationPagesAsync(AIChatNavigationDTO input);
+
+        /// <summary>
+        /// Reads the number of the Published knowledge version of a portal.
+        /// </summary>
+        /// <param name="portalCode">The portal code, diocese or parish.</param>
+        /// <returns>The version number; null when nothing is Published.</returns>
+        Task<int?> GetPublishedVersionAsync(string portalCode);
+
+        /// <summary>
+        /// Reads every Published page of a portal with its titles in both languages, its purpose and its parent's titles, for the page finder.
+        /// </summary>
+        /// <param name="input">The portal code.</param>
+        /// <returns>The pages, at most AIChatLimits.FinderMaxPages; empty when nothing is Published.</returns>
+        Task<List<AIChatFinderPageResult>> GetFinderPagesAsync(AIChatFinderDTO input);
+
+        /// <summary>
         /// Finds the names of other organizations that occur in a reply.
         /// </summary>
         /// <param name="input">The user's diocese and parish and the reply text.</param>

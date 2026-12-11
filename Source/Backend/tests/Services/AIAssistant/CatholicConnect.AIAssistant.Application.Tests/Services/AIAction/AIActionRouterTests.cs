@@ -39,7 +39,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
 
             Assert.StartsWith(AIActionPrompt.ActionsLead, block, StringComparison.Ordinal);
             Assert.Contains("Today is 2026-12-10 (year-month-day).", block, StringComparison.Ordinal);
-            Assert.Contains("- CreateAnnouncement:", block, StringComparison.Ordinal);
+            Assert.Contains("- CreateAnnouncement [form]:", block, StringComparison.Ordinal);
             Assert.Contains("title (text, at most 200 characters, required)", block, StringComparison.Ordinal);
             Assert.Contains("postTo (one of: All, Parish, Diocese Ministries Head, Parish Ministries Head, required)", block, StringComparison.Ordinal);
             Assert.Contains("dateTo (date as the user wrote it, optional)", block, StringComparison.Ordinal);
@@ -107,6 +107,29 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal("2026-12-12", request.Fields["dateFrom"]);
             Assert.Equal("2026-12-26", request.Fields["dateTo"]);
             Assert.Equal("Join us for Mass.", request.Fields["content"]);
+        }
+
+        /// <summary>A council, association or community of the Parish portal composes the SaveMinistry body of its controller: the text trimmed, the date as a date, Active by default, and no members (the Parish call has none); a members list or an inactive status is refused.</summary>
+        [Theory]
+        [InlineData("CreateCouncil", "Council")]
+        [InlineData("CreateAssociation", "Association")]
+        [InlineData("CreateCommunity", "Community")]
+        public void Parse_ParishMinistry_ComposesTheSaveMinistryBodyWithNoMembers(string code, string controller)
+        {
+            var result = Parse($"{{\"action\":\"{code}\",\"fields\":{{\"name\":\"  Finance Group \",\"establishedOn\":\"2020-05-01\",\"vision\":\"Serve\"}}}}", _parish);
+
+            Assert.Equal(AIActionParseKind.Request, result.Kind);
+            var request = result.Request!;
+            Assert.Equal($"api/v1/{controller}/SaveMinistry", request.Action.Route);
+            using var body = JsonDocument.Parse(AIActionPayload.BuildBody(request.Action, request.Fields.ToDictionary(item => item.Key, item => (string?)item.Value)));
+            Assert.Equal("Finance Group", body.RootElement.GetProperty("name").GetString());
+            Assert.Equal("2020-05-01", body.RootElement.GetProperty("establishedOn").GetString()![..10]);
+            Assert.True(body.RootElement.GetProperty("isActive").GetBoolean());
+            Assert.Equal("Serve", body.RootElement.GetProperty("vision").GetString());
+            Assert.False(body.RootElement.TryGetProperty("members", out _));
+            Assert.Equal(AIActionParseKind.Invalid, Parse($"{{\"action\":\"{code}\",\"fields\":{{\"name\":\"North\",\"establishedOn\":\"2020-05-01\",\"members\":[{{\"name\":\"Ann\"}}]}}}}", _parish).Kind);
+            Assert.Equal(AIActionParseKind.Invalid, Parse($"{{\"action\":\"{code}\",\"fields\":{{\"name\":\"North\",\"establishedOn\":\"2020-05-01\",\"isActive\":false}}}}", _parish).Kind);
+            Assert.Equal(AIActionParseKind.Invalid, Parse($"{{\"action\":\"{code}\",\"fields\":{{\"name\":\"North\",\"establishedOn\":\"2999-05-01\"}}}}", _parish).Kind);
         }
 
         /// <summary>An optional field may be left out or null; a code fence and text around the line are tolerated.</summary>

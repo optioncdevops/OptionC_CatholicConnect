@@ -88,6 +88,33 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             return payloadJson is not null && storedHash is { Length: AIActionLimits.PayloadHashLength } && CryptographicOperations.FixedTimeEquals(ComputeHash(payloadJson), storedHash);
         }
 
+        /// <summary>The name of the hidden field that holds the fingerprint of the record as it was when the change was composed (the server fills it; the model never gives it; it is not sent to the portal).</summary>
+        public const string HeldField = "held";
+
+        /// <summary>
+        /// Takes the fingerprint of a ministry record (council, commission, association, community) as the portal holds it: every value of its update body and every member row. The same value is taken again when the
+        /// change is approved; when it differs, somebody changed the record in between and nothing is sent.
+        /// </summary>
+        /// <param name="record">The record read from the portal.</param>
+        /// <returns>The lower-case hexadecimal SHA-256 of the values.</returns>
+        public static string FingerprintRecord(AIPortalMinistry record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            string members = string.Join(';', (record.Members ?? []).OrderBy(member => member.Id).Select(member => FormattableString.Invariant($"{member.Id}:{member.UserId}:{member.ManagementRoleId}:{member.DateFrom:O}:{member.DateTo:O}:{member.Status}")));
+            return Convert.ToHexStringLower(HashEncryption.Sha256Bytes(FormattableString.Invariant($"{record.Id}|{record.Name}|{record.EstablishedOn:O}|{record.IsActive}|{record.Vision}|{record.Mission}|{record.Description}|{record.AllowPriestNun}|{record.AllowStaff}|{members}")));
+        }
+
+        /// <summary>
+        /// Takes the fingerprint of a record read as a JSON object (the detail of a record that a change composes whole): the SHA-256 of its text exactly as the portal wrote it.
+        /// </summary>
+        /// <param name="record">The record read from the portal.</param>
+        /// <returns>The lower-case hexadecimal SHA-256 of the text.</returns>
+        public static string FingerprintJson(JsonObject record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return Convert.ToHexStringLower(HashEncryption.Sha256Bytes(record.ToJsonString()));
+        }
+
         /// <summary>
         /// Builds the rows of the approval card: the label and the final value of every field that has one, in the order of the catalog entry (a choice shows its label, a date its ISO text, a text as plain text).
         /// </summary>
@@ -239,7 +266,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             var body = new JsonObject();
             foreach (var field in action.Fields)
             {
-                if (!values.TryGetValue(field.Name, out string? value) || string.IsNullOrEmpty(value))
+                if (field.NotSent || !values.TryGetValue(field.Name, out string? value) || string.IsNullOrEmpty(value))
                 {
                     continue;
                 }

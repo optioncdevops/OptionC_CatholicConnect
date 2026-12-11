@@ -266,6 +266,15 @@ namespace CatholicConnect.AIAssistant.Infrastructure
             /// <summary>The JSON text of the choice the assistant offered with a message.</summary>
             public const string ChoicesJson = "@ChoicesJson";
 
+            /// <summary>The JSON text of the cards an answer carries (figure cards, navigation card, form).</summary>
+            public const string ExtrasJson = "@ExtrasJson";
+
+            /// <summary>The comma list of routes whose pages the navigation card is built for.</summary>
+            public const string Routes = "@Routes";
+
+            /// <summary>The most rows a bounded text query returns (a TOP).</summary>
+            public const string MaxRows = "@MaxRows";
+
             /// <summary>The text of an assistant reply that is checked for the names of other organizations.</summary>
             public const string ReplyText = "@ReplyText";
 
@@ -495,6 +504,12 @@ namespace CatholicConnect.AIAssistant.Infrastructure
 
             /// <summary>The list filter: 1 also lists the dismissed rows.</summary>
             public const string IncludeDismissed = "@IncludeDismissed";
+
+            /// <summary>The automatic FAQ job read: the fewest times a question must have been asked.</summary>
+            public const string MinAskCount = "@MinAskCount";
+
+            /// <summary>The automatic FAQ job read: the most rows it returns.</summary>
+            public const string BatchSize = "@BatchSize";
         }
 
         /// <summary>

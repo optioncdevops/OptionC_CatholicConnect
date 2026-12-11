@@ -845,8 +845,8 @@ $script:ControlTypes['FormFileDropzone'] = 'File'
 # Fields (label, type, required, limits), tabs, list columns, filters and buttons of a page, read from the page file and the components it imports. Required comes from the `required` attribute (a
 # `required={!isEdit}` is required in the add form; any other expression is a conditional rule), a maximum length from `maxLength`, and a zod schema named in the files adds what the control does not
 # state (min 1 = required, max, a pattern text, the allowed options). The FluentValidation rules of the API are merged afterwards (Merge-BackendRules).
-function Get-PageContent($Index, $Files, $ZodSchemas, $StaticOptions) {
-    $fields = New-Object System.Collections.Generic.List[object]; $seen = @{}; $dynamic = 0; $unresolved = 0
+function Get-PageContent($Index, $Files, $ZodSchemas, $StaticOptions, $Consts, $Arrays, [string]$Route) {
+    $fields = New-Object System.Collections.Generic.List[object]; $seen = @{}; $dynamic = 0; $unresolved = 0; $srcNames = @{}; $script:NavIndex = $Index; $script:NavRoute = $Route
     $tabs = New-Object System.Collections.Generic.List[string]; $columns = New-Object System.Collections.Generic.List[string]
     $filters = New-Object System.Collections.Generic.List[string]; $buttons = New-Object System.Collections.Generic.List[string]; $rowMenu = New-Object System.Collections.Generic.List[string]
     $allText = ($Files | ForEach-Object { $_.Text }) -join "`n"
@@ -861,9 +861,23 @@ function Get-PageContent($Index, $Files, $ZodSchemas, $StaticOptions) {
             if (-not $script:ControlTypes.ContainsKey($ctl)) { continue }
             $attr = Get-JsxAttributeText $f.Text ($m.Index + $m.Length)
             if ($null -eq $attr) { continue }
-            $lm = [regex]::Match($attr, "\blabel=(?:""([^""]+)""|\{'([^']+)'\}|\{""([^""]+)""\})")
-            if (-not $lm.Success) { if ($attr -match '\blabel=') { $dynamic++ }; continue }
+            $sn = [regex]::Match($attr, "\b(?:name|name1)=(?:""([^""]+)""|\{'([^']+)'\})"); $srcNames[$(if ($sn.Success) { $sn.Groups[1].Value + $sn.Groups[2].Value } else { "$($f.Rel)@$($m.Index)" })] = $true
+            $attr = Resolve-TemplateLabel $attr $f.Root
+            # the label is `label="x"`, `label={'x'}`, a two-way choice `label={cond ? 'A' : 'B'}` (shown as "A / B") or, for a radio or checkbox group, `legend="x"`
+            $lm = [regex]::Match($attr, "\b(?:label|legend)=(?:""([^""]+)""|\{'([^']+)'\}|\{""([^""]+)""\}|\{[^{}`$]*?\?\s*'([^'`$]+)'\s*:\s*'([^'`$]+)'\s*\})")
+            if (-not $lm.Success) {
+                if ($attr -match '\blabel=\{\s*(\w+)\.label\s*\}') {
+                    # fields built from a table of `{ name: 'x', label: 'Y' }` entries of the same file (a map over the table renders them)
+                    foreach ($te in [regex]::Matches($f.Text, "\{\s*name:\s*'([\w.]+)',\s*label:\s*'([^'`$]+)'([^{}]*?)\}")) {
+                        $tcode = $te.Groups[1].Value; if ($seen.ContainsKey($tcode)) { continue }; $seen[$tcode] = $true
+                        $fields.Add([ordered]@{ code = $tcode; labelEn = $te.Groups[2].Value; labelEs = ''; type = $(if ($te.Groups[3].Value -match 'date:\s*true') { 'Date' } else { 'Text' }); required = [bool]($te.Groups[3].Value -match 'required:\s*true'); maxLength = $null; pattern = $null; sensitivity = (Get-FieldSensitivity $te.Groups[2].Value $tcode); sortOrder = $fields.Count + 1; zod = $false })
+                    }
+                }
+                elseif ($attr -match '\b(?:label|legend)=') { $dynamic++ }
+                continue
+            }
             $label = ($lm.Groups[1].Value + $lm.Groups[2].Value + $lm.Groups[3].Value)
+            if ($lm.Groups[4].Success) { $label = $lm.Groups[4].Value + ' / ' + $lm.Groups[5].Value }
             $nm = [regex]::Match($attr, "\b(?:name|name1)=(?:""([^""]+)""|\{'([^']+)'\})")
             $name = if ($nm.Success) { $nm.Groups[1].Value + $nm.Groups[2].Value } else { '' }
             $code = if ($name) { $name } else { ConvertTo-Slug $label }
@@ -902,19 +916,21 @@ function Get-PageContent($Index, $Files, $ZodSchemas, $StaticOptions) {
             if ($conditional -and -not $req -and -not $pattern) { $pattern = 'required in some cases' }
             $fields.Add([ordered]@{ code = $code; labelEn = $label; labelEs = ''; type = $type; required = [bool]$req; maxLength = $max; pattern = $pattern; sensitivity = (Get-FieldSensitivity $label $name); sortOrder = $fields.Count + 1; zod = [bool]$zr })
         }
-        if ($f.Text -match 'ButtonNavbar') {
+        if ($f.Text -match 'ButtonNavbar|<Tabs\b') {
             foreach ($t in [regex]::Matches($f.Text, "\bkey:\s*'[\w-]+'(?:\s+as\s+const)?,(?:[^{}]*?)\blabel:\s*'([^'$]+)'")) { $tl = $t.Groups[1].Value; if (-not $tabs.Contains($tl)) { $tabs.Add($tl) } }
         }
         if ($f.Rel -match '/pages/') {
             if ($f.Text -match '<DataTable\b') {
                 foreach ($c in [regex]::Matches($f.Text, "\bheader:\s*'([^']+)'")) { if (-not $columns.Contains($c.Groups[1].Value)) { $columns.Add($c.Groups[1].Value) } }
-                foreach ($c in [regex]::Matches($f.Text, '<(?:Select|InputField|DateRangeField|SearchField)\b[^>]*?\blabel="([^"]+)"')) { if (-not $filters.Contains($c.Groups[1].Value)) { $filters.Add($c.Groups[1].Value) } }
-                foreach ($c in [regex]::Matches($f.Text, "\bkey:\s*'[\w-]+',\s*id:\s*'[\w-]+',\s*label:\s*'([^']+)'")) { if (-not $rowMenu.Contains($c.Groups[1].Value)) { $rowMenu.Add($c.Groups[1].Value) } }
+                foreach ($c in [regex]::Matches($f.Text, '<(?:Select|InputField|DateRangeField|SearchField|CommonSwitch)\b')) { $fa = Get-JsxAttributeText $f.Text ($c.Index + $c.Length); if ($fa) { $fl = [regex]::Match($fa, '\blabel="([^"]+)"'); if ($fl.Success -and -not $filters.Contains($fl.Groups[1].Value)) { $filters.Add($fl.Groups[1].Value) } } }
             }
-            foreach ($c in [regex]::Matches($f.Text, '<Button\b[^>]*>\s*([A-Z][A-Za-z0-9 &''/\-]*?)\s*</Button>')) { $b = $c.Groups[1].Value.Trim(); if ($b -and -not $buttons.Contains($b)) { $buttons.Add($b) } }
         }
     }
-    return [pscustomobject]@{ Fields = $fields.ToArray(); Tabs = $tabs.ToArray(); Columns = $columns.ToArray(); Filters = $filters.ToArray(); Buttons = $buttons.ToArray(); RowMenu = $rowMenu.ToArray(); DynamicLabels = $dynamic; UnresolvedLimits = $unresolved
+    $ui = Get-PageUi $Index $Files $Consts $Arrays $Route
+    # a `key`/`label` pair that is a row-menu item (it has an onSelect) is not a tab
+    $itemLabels = @($ui.RowItems | ForEach-Object { $_.Label }) + @($ui.Buttons | ForEach-Object { $_.Label })
+    $tabs = @($tabs | Where-Object { $itemLabels -notcontains $_ })
+    return [pscustomobject]@{ Fields = $fields.ToArray(); Tabs = $tabs; Columns = $columns.ToArray(); Filters = $filters.ToArray(); Buttons = @($ui.Buttons | ForEach-Object { $_.Label }); RowMenu = @($ui.RowItems | ForEach-Object { $_.Label }); Ui = $ui; SourceButtons = [regex]::Matches($allText, '<Button\b').Count; SourceControlNames = $srcNames.Count; SourceControls = @([regex]::Matches($allText, '<(Form[A-Za-z]+)(?=[\s/>])') | Where-Object { $script:ControlTypes.ContainsKey($_.Groups[1].Value) }).Count; DynamicLabels = $dynamic; UnresolvedLimits = $unresolved
                               UsesLocationState = [bool]($allText -match 'useLocation\(\)' -and $allText -match 'location\.state|state\??\.\w+|as \{ id') }
 }
 
@@ -928,6 +944,232 @@ function Get-StaticOptionIndex($Index) {
         }
     }
     return $map
+}
+
+# ---- what the page offers the user: menu path, buttons, row actions, where each leads -----------------------------------------------------------------------------------------
+
+# Route constants of the frontend modules: 'NAME.key' (a frozen object of paths) and 'NAME' (a string constant) -> the route. A name defined in the module root of the reader wins ("root|NAME.key"); a name
+# defined with two different values in different modules is ambiguous and resolves to nothing.
+function Get-ConstantIndex($Index) {
+    $map = @{}
+    $put = {
+        param($root, $name, $value)
+        $map["$root|$name"] = $value
+        if (-not $map.ContainsKey($name)) { $map[$name] = $value } elseif ($map[$name] -ne $value) { $map[$name] = '' }
+    }
+    foreach ($f in $Index.Files) {
+        foreach ($m in [regex]::Matches($f.Text, '(?s)\b([A-Z][A-Z0-9_]+)\s*(?::[^=\r\n]+)?=\s*(?:Object\.freeze\()?\{([^{}]*)\}')) {
+            foreach ($kv in [regex]::Matches($m.Groups[2].Value, "(\w+)\s*:\s*'(/[^']*)'")) { & $put $f.Root ($m.Groups[1].Value + '.' + $kv.Groups[1].Value) $kv.Groups[2].Value }
+        }
+        foreach ($m in [regex]::Matches($f.Text, "(?m)\b([A-Z][A-Z0-9_]+)\s*(?::\s*string)?\s*=\s*'(/[^']*)'")) { & $put $f.Root $m.Groups[1].Value $m.Groups[2].Value }
+    }
+    return $map
+}
+
+# NAME -> the string items of a constant array (`const X_STEPS = Object.freeze(['A', 'B'] as const)`), for the steps of a wizard.
+function Get-StringArrayIndex($Index) {
+    $map = @{}
+    foreach ($f in $Index.Files) {
+        foreach ($m in [regex]::Matches($f.Text, "(?s)\b([A-Z][A-Z0-9_]+)\s*(?::[^=\r\n]+)?=\s*(?:Object\.freeze\()?\[\s*((?:'[^'\r\n]*'\s*,?\s*)+)\]")) {
+            $items = @([regex]::Matches($m.Groups[2].Value, "'([^'\r\n]*)'") | ForEach-Object { $_.Groups[1].Value })
+            if ($items.Count -gt 0 -and -not $map.ContainsKey($m.Groups[1].Value)) { $map[$m.Groups[1].Value] = $items }
+        }
+    }
+    return $map
+}
+
+# The route an expression names: a literal '/x', a constant NAME or NAME.key, else $null.
+function Resolve-NavExpr([string]$Expr, [string]$Root, $Consts) {
+    $e = $Expr.Trim().Replace('?.', '.')
+    $lm = [regex]::Match($e, "^['""``](/[^'""``$]*)['""``]$")
+    if ($lm.Success) { return $lm.Groups[1].Value }
+    if ($e -match '^[A-Za-z_][\w.]*$') { foreach ($k in @("$Root|$e", $e)) { if ($Consts.ContainsKey($k) -and $Consts[$k]) { return [string]$Consts[$k] } } }
+    return $null
+}
+
+# The value of a property of the object that holds a route in a kind table (`{ listPath: '/religious-men', addLabel: 'Add Religious Man', ... }` or the `paths: { list: '/councils' }` block of a kind): the
+# nearest enclosing brace blocks of every place the route is written, up to three levels. Used where a page takes its label or target from `kind.addLabel` or `config.addPath`.
+function Get-KindProp([string[]]$Names, [string]$Root) {
+    $route = $script:NavRoute; if (-not $route -or -not $script:NavIndex) { return $null }
+    $rx = [regex]("\b(?:" + (($Names | ForEach-Object { [regex]::Escape($_) }) -join '|') + ")\s*:\s*'([^']+)'")
+    $q = "'" + $route + "'"
+    foreach ($f in $script:NavIndex.Files) {
+        if ($f.Root -ne $Root -or $f.Text.IndexOf($q) -lt 0) { continue }
+        $pos = 0
+        while (($i = $f.Text.IndexOf($q, $pos)) -ge 0) {
+            $pos = $i + 1; $open = $i
+            for ($level = 0; $level -lt 3; $level++) {
+                $depth = 0; $j = $open - 1
+                while ($j -ge 0 -and $open - $j -lt 3000) { $c = $f.Text[$j]; if ($c -eq '}') { $depth++ } elseif ($c -eq '{') { if ($depth -eq 0) { break }; $depth-- }; $j-- }
+                if ($j -lt 0 -or $open - $j -ge 3000) { break }
+                $depth = 0; $k = $j
+                while ($k -lt $f.Text.Length -and $k - $j -lt 3000) { $c = $f.Text[$k]; if ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth--; if ($depth -eq 0) { break } }; $k++ }
+                $m = $rx.Match($f.Text.Substring($j, [math]::Min($k - $j + 1, $f.Text.Length - $j)))
+                if ($m.Success) { return $m.Groups[1].Value }
+                $open = $j
+            }
+        }
+    }
+    return $null
+}
+
+# The property names a path expression such as `config.addPath` or `kind.paths.add` may be written under in a kind table.
+function Get-KindPathNames([string]$Expr) {
+    $seg = ($Expr.Replace('?.', '.') -split '\.')[-1]
+    switch ($seg) { 'addPath' { return @('addPath', 'add') } 'editPath' { return @('editPath', 'edit') } 'menuPath' { return @('menuPath', 'listPath', 'list') } 'listPath' { return @('listPath', 'list') } 'detailPath' { return @('detailPath') } 'importPath' { return @('importPath', 'import') } default { return @($seg) } }
+}
+# A label written as a template of a kind table value (`label={`${kind.label} Name`}`) becomes a literal label when the table holds the value.
+function Resolve-TemplateLabel([string]$Attr, [string]$Root) {
+    $m = [regex]::Match($Attr, '\blabel=\{`([^`$]*)\$\{[\w?.]+\.(\w+)\}([^`$]*)`\}')
+    if (-not $m.Success) { return $Attr }
+    $v = Get-KindProp @($m.Groups[2].Value) $Root
+    if (-not $v) { return $Attr }
+    return $Attr.Replace($m.Value, 'label="' + $m.Groups[1].Value + $v + $m.Groups[3].Value + '"')
+}
+# Where a click leads: the first navigate(...) or window.open(...) of the snippet, else (one or two levels) of the handler function the snippet calls. Returns the route, '' for a navigate whose target
+# depends on the record (a variable), or $null when the snippet does not navigate.
+function Get-NavTarget([string]$Snippet, [string]$FileText, [string]$Root, $Consts, [int]$Depth = 0) {
+    $m = [regex]::Match($Snippet, "(?:navigate|window\.open)\(\s*('/[^']*'|""/[^""]*""|``/[^``]*``|[A-Za-z_][\w.?]*)")
+    if ($m.Success) {
+        $t = Resolve-NavExpr $m.Groups[1].Value $Root $Consts; if ($t) { return $t }
+        if ($m.Groups[1].Value -match '^[A-Za-z_][\w.?]*$') { $k = Get-KindProp (Get-KindPathNames $m.Groups[1].Value) $Root; if ($k -and $k.StartsWith('/')) { return $k } }
+        return ''
+    }
+    if ($Depth -ge 2) { return $null }
+    $skip = 'void', 'navigate', 'e', 'event', 'row', 'item', 'set', 'true', 'false', 'null', 'undefined', 'async', 'await', 'return', 'if', 'else'
+    foreach ($c in [regex]::Matches($Snippet, '\b([a-z]\w*)\b(?=\s*(?:\(|\}|\)|,|$))')) {
+        $name = $c.Groups[1].Value
+        if ($skip -contains $name -or $name -match '^set[A-Z]') { continue }
+        $d = [regex]::Match($FileText, "(?:const|function)\s+$([regex]::Escape($name))\b")
+        if (-not $d.Success) { continue }
+        $body = $FileText.Substring($d.Index, [math]::Min(900, $FileText.Length - $d.Index))
+        $cut = [regex]::Match($body.Substring(20), '\r?\n\s{0,4}(?:const|function|export)\s')
+        if ($cut.Success) { $body = $body.Substring(0, 20 + $cut.Index) }
+        $r = Get-NavTarget $body $FileText $Root $Consts ($Depth + 1)
+        if ($null -ne $r) { return $r }
+    }
+    return $null
+}
+
+# Whether a control only shows in the edit form ('edit') or only in the add form ('add'): the nearest enclosing `<Show when={isEdit ...}>` or `isEdit &&` test before it, else ''.
+function Get-ModeGate([string]$Text, [int]$Pos) {
+    $start = [math]::Max(0, $Pos - 700)
+    $pre = $Text.Substring($start, $Pos - $start)
+    $ms = [regex]::Matches($pre, '<Show\s+when=\{([^}]*)\}|\{\s*([!\w.&\s]*?)\s*&&\s*\(?\s*$')
+    if ($ms.Count -eq 0) { return '' }
+    $last = $ms[$ms.Count - 1]
+    if ($pre.Substring($last.Index) -match '</Show>') { return '' }
+    $cond = $last.Groups[1].Value + $last.Groups[2].Value
+    if ($cond -match '!\s*isEdit\b' -or $cond -match '\bisAdd\b|\bisNew\b|\bisCreate\b') { return 'add' }
+    if ($cond -match '\bisEdit\b') { return 'edit' }
+    return ''
+}
+# Whether a control sits in a branch that only a user with the Write right sees: 'W' (a canWrite branch), 'R' (the read-only else branch of such a test) or '' (no test found just before it).
+function Get-RightGate([string]$Text, [int]$Pos, [bool]$ReadBranch = $false) {
+    $start = [math]::Max(0, $Pos - 900)
+    $pre = $Text.Substring($start, $Pos - $start)
+    $ms = [regex]::Matches($pre, '\b(?:access|\w*[aA]ccess)\.can(?:Write|Edit|Add|Create|Delete|Manage)\b\s*(?:\?|&&|\))|when=\{[^}]*\bcan(?:Write|Edit|Add|Create|Delete|Manage)\b|\bcanWrite\s*(?:\?|&&)')
+    if ($ms.Count -eq 0) { return '' }
+    $tail = $pre.Substring($ms[$ms.Count - 1].Index)
+    if ($tail -match '</Show>' -or $tail -match '\)\s*:\s*undefined' -or $tail -match ':\s*null\b') { return '' }
+    if ($ReadBranch -and $tail -match '\]\s*:\s*\[') { return 'R' }
+    if ($tail -match '\)\s*:\s*\(' -or $tail -match '\]\s*:\s*\[') { return '' }
+    return 'W'
+}
+
+# The text of a button child ("Add Vicariate", "{isEdit ? 'Save Changes' : 'Add'}") as a label, or $null when it has no fixed words.
+function Get-ChildLabel([string]$Child) {
+    $c = ([regex]::Replace($Child, '<[A-Za-z][^<>]*/>', '') -replace '<[^>]+>', ' ').Trim()
+    $m = [regex]::Match($c, '^([A-Z0-9][^<>{}$`]*?)\s*$')
+    if ($m.Success) { return ($m.Groups[1].Value -replace '\s{2,}', ' ') }
+    $m = [regex]::Match($c, "^\{\s*(?:[^'{}]*\?\s*)?'([^'$]+)'\s*(?::\s*'([^'$]+)')?\s*\}$")
+    if ($m.Success) { if ($m.Groups[2].Success) { return $m.Groups[1].Value + ' / ' + $m.Groups[2].Value } else { return $m.Groups[1].Value } }
+    return $null
+}
+
+# Buttons, links, row-menu items, row click, sections, wizard steps and table tools of a page, read from the page files and the components they import. Every item keeps its label, the route it leads to
+# when the code names it (a navigate call or a `to` prop, constants and one level of handler functions followed), and the right it needs when it sits in a canWrite branch.
+function Get-PageUi($Index, $Files, $Consts, $Arrays, [string]$Route) {
+    $script:NavIndex = $Index; $script:NavRoute = $Route
+    $buttons = New-Object System.Collections.Generic.List[object]; $rowItems = New-Object System.Collections.Generic.List[object]; $sections = New-Object System.Collections.Generic.List[string]
+    $steps = @(); $rowClick = $null; $export = $false; $search = $true; $selectable = $false; $hasConfirm = $false; $bulk = $false
+    $generic = '^(Cancel|Close|No|Yes|OK|Retry|Clear|Reset|Apply|Search|Continue|Previous|Next|Done|Dismiss|Try Again|Refresh|Reload|Remove)$'
+    # a component used only inside an edit-only (or add-only) region of the file that renders it inherits that mode
+    $modeOfFile = @{}
+    foreach ($g in $Files) {
+        foreach ($nm in [regex]::Matches($g.Text, 'export\s+(?:default\s+)?(?:function|const)\s+([A-Z]\w+)')) {
+            $cn = $nm.Groups[1].Value
+            foreach ($f2 in $Files) { if ($f2.Rel -eq $g.Rel) { continue }; $um = [regex]::Match($f2.Text, "<$cn\b"); if ($um.Success) { $md = Get-ModeGate $f2.Text $um.Index; if ($md -and -not $modeOfFile.ContainsKey($g.Rel)) { $modeOfFile[$g.Rel] = $md } } }
+        }
+    }
+    foreach ($f in ($Files | Where-Object { $_.Rel -match '\.tsx$' })) {
+        $t = $f.Text; $root = $f.Root; $inheritMode = $(if ($modeOfFile.ContainsKey($f.Rel)) { $modeOfFile[$f.Rel] } else { '' })
+        if ($t -match '<ConfirmDialog\b') { $hasConfirm = $true }
+        # buttons and links
+        foreach ($m in [regex]::Matches($t, '<(Button|IconButton|RowButton|CardLink|TextLink)\b')) {
+            $tag = $m.Groups[1].Value
+            $attr = Get-JsxAttributeText $t ($m.Index + $m.Length); if ($null -eq $attr) { continue }
+            $label = $null
+            $lm = [regex]::Match($attr, "\b(?:label|aria-label)=(?:""([^""]+)""|\{'([^']+)'\})")
+            if ($tag -in 'IconButton', 'RowButton') { if ($lm.Success) { $label = $lm.Groups[1].Value + $lm.Groups[2].Value } }
+            elseif (-not $attr.TrimEnd().EndsWith('/')) {
+                $from = $m.Index + $m.Length + $attr.Length + 1
+                if ($from -lt $t.Length) { $rest = $t.Substring($from, [math]::Min(400, $t.Length - $from)); $e = $rest.IndexOf("</$tag>"); if ($e -ge 0) { $label = Get-ChildLabel $rest.Substring(0, $e) } }
+            }
+            if (-not $label -and $tag -notin 'IconButton', 'RowButton' -and -not $attr.TrimEnd().EndsWith('/')) {
+                # a label taken from a kind table: `{kind.addLabel}`
+                $from2 = $m.Index + $m.Length + $attr.Length + 1
+                if ($from2 -lt $t.Length) { $rest2 = $t.Substring($from2, [math]::Min(200, $t.Length - $from2)); $e2 = $rest2.IndexOf("</$tag>"); if ($e2 -ge 0) { $km = [regex]::Match($rest2.Substring(0, $e2), '^\s*\{\s*[\w?.]+\.(\w*[Ll]abel|\w*Title)\s*\}\s*$'); if ($km.Success) { $label = Get-KindProp @($km.Groups[1].Value) $root } else { $tk = [regex]::Match($rest2.Substring(0, $e2), '^\s*\{\s*`([^`$]*)\$\{[\w?.]+\.(\w+)\}([^`$]*)`\s*\}\s*$'); if ($tk.Success) { $tv = Get-KindProp @($tk.Groups[2].Value) $root; if ($tv) { $label = $tk.Groups[1].Value + $tv + $tk.Groups[3].Value } } } } }
+            }
+            if (-not $label -or $label -match $generic) { continue }
+            $target = $null
+            $tm = [regex]::Match($attr, "\bto=(?:""(/[^""]*)""|\{([^}]+)\})")
+            if ($tm.Success) { $target = if ($tm.Groups[1].Success) { $tm.Groups[1].Value } else { $x = Resolve-NavExpr $tm.Groups[2].Value $root $Consts; if ($x) { $x } else { '' } } }
+            else {
+                $oc = $attr.IndexOf('onClick=')
+                if ($oc -ge 0) { $target = Get-NavTarget $attr.Substring($oc, [math]::Min(500, $attr.Length - $oc)) $t $root $Consts }
+            }
+            $kind = if ($tag -in 'CardLink', 'TextLink') { 'link' } else { 'button' }
+            $submit = $attr -match '\btype="submit"'
+            $buttons.Add([pscustomobject]@{ Kind = $kind; Label = $label; Target = $target; Right = (Get-RightGate $t $m.Index); Mode = $(if ($x = (Get-ModeGate $t $m.Index)) { $x } else { $inheritMode }); Submit = [bool]$submit })
+        }
+        # row-menu items: `label: '..'` followed by an onSelect in the same object
+        foreach ($m in [regex]::Matches($t, "\blabel:\s*'([^'`$]+)'")) {
+            $after = $t.Substring($m.Index + $m.Length, [math]::Min(700, $t.Length - $m.Index - $m.Length))
+            # the rest of the object the label belongs to: up to the brace that closes it
+            $depth = 1; $endAt = $after.Length
+            for ($ci = 0; $ci -lt $after.Length; $ci++) { $ch = $after[$ci]; if ($ch -eq '{') { $depth++ } elseif ($ch -eq '}') { $depth--; if ($depth -eq 0) { $endAt = $ci; break } } }
+            $seg = $after.Substring(0, $endAt)
+            if ($seg -notmatch '\bonSelect:') { continue }
+            $label = $m.Groups[1].Value
+            $target = Get-NavTarget $seg $t $root $Consts
+            $danger = $seg -match "tone:\s*'danger'"
+            $rowItems.Add([pscustomobject]@{ Label = $label; Target = $target; Right = (Get-RightGate $t $m.Index $true); Danger = [bool]$danger })
+        }
+        foreach ($m in [regex]::Matches($t, '<PrintableDocument\b')) { $pa = Get-JsxAttributeText $t ($m.Index + $m.Length); if ($pa -and $pa -match '\bprintButtonId=') { $buttons.Add([pscustomobject]@{ Kind = 'button'; Label = 'Print'; Target = $null; Right = ''; Mode = ''; Submit = $false }) } }
+        $rc = [regex]::Match($t, '\bonRowClick=\{')
+        if ($rc.Success -and $null -eq $rowClick) { $x = Get-NavTarget $t.Substring($rc.Index, [math]::Min(400, $t.Length - $rc.Index)) $t $root $Consts; if ($null -ne $x) { $rowClick = $x } }
+        foreach ($m in [regex]::Matches($t, '<FormSection\b')) {
+            $attr = Get-JsxAttributeText $t ($m.Index + $m.Length); if ($null -eq $attr) { continue }
+            $tm = [regex]::Match($attr, "\btitle=(?:""([^""]+)""|\{'([^']+)'\})")
+            if ($tm.Success) { $s = $tm.Groups[1].Value + $tm.Groups[2].Value; if (-not $sections.Contains($s) -and -not $sections.Contains("$s (edit only)")) { $sections.Add($(if ((Get-ModeGate $t $m.Index) -eq 'edit') { "$s (edit only)" } else { $s })) } }
+        }
+        $sm = [regex]::Match($t, '<Stepper\b[^>]*?\bsteps=\{\[?\.{0,3}([A-Z][A-Z0-9_]+)\]?\}')
+        if ($sm.Success -and $steps.Count -eq 0 -and $Arrays.ContainsKey($sm.Groups[1].Value)) { $steps = @($Arrays[$sm.Groups[1].Value]) }
+        foreach ($m in [regex]::Matches($t, '<DataTable\b')) {
+            $attr = Get-JsxAttributeText $t ($m.Index + $m.Length); if ($null -eq $attr) { continue }
+            if ($attr -match '\bexportFileName=') { $export = $true }
+            if ($attr -match '\bsearchable=\{false\}') { $search = $false }
+            if ($attr -match '\bselectable\b') { $selectable = $true }
+            if ($attr -match '\bbulkActions=') { $bulk = $true }
+        }
+    }
+    # dedupe in order of appearance
+    $b2 = New-Object System.Collections.Generic.List[object]; $seen = @{}
+    foreach ($b in $buttons) { $k = "$($b.Kind)|$($b.Label)|$($b.Target)"; if (-not $seen.ContainsKey($k)) { $seen[$k] = $true; $b2.Add($b) } }
+    $r2 = New-Object System.Collections.Generic.List[object]; $seen = @{}
+    foreach ($b in $rowItems) { $k = "$($b.Label)|$($b.Target)|$($b.Right)"; if (-not $seen.ContainsKey($k)) { $seen[$k] = $true; $r2.Add($b) } }
+    return [pscustomobject]@{ Buttons = $b2.ToArray(); RowItems = $r2.ToArray(); RowClick = $rowClick; Sections = $sections.ToArray(); Steps = $steps; Export = $export; Search = $search; Selectable = $selectable; Bulk = $bulk; HasConfirm = $hasConfirm }
 }
 
 # Merges the FluentValidation rules of the page's endpoint body DTOs into its fields (the API is authoritative): a required or longer limit it states is taken, a difference with the form is counted.
@@ -952,13 +1194,88 @@ function Merge-BackendRules($Fields, $Rules, $Stats) {
     }
 }
 
+# ---- the words of the derived text (English here; the Spanish of each key is in curation/labels-es.json, section uiEs) -------------------------------------------------------------
+
+$script:UiEn = @{
+    menu = 'Menu'; mainMenu = 'Main Menu'; notMenuItem = 'not a menu item'; openFrom = 'Open it from {0}'; with = 'with'; button = 'the {0} button'; link = 'the {0} link'; rowAction = 'the {0} row action'
+    rowClick = 'a click on a row'; or = 'or'; belongsTo = 'It belongs to {0}'; gridRowMenu = 'Embedded grid row menu'; clickGridRow = 'Clicking a row of the grid opens'; embeddedGrid = 'Embedded grid columns'; editOnly = 'edit form only'; needsRecord = 'It needs the record chosen in the list.'; buttons = 'Buttons'; rowMenu = 'Row menu'
+    clickRow = 'Clicking a row opens'; tabs = 'Tabs'; sections = 'Sections'; steps = 'Steps'; filters = 'Filters'; table = 'Table'; columns = 'Columns'; write = '[Write]'; readOnly = '[Read only]'
+    confirm = 'asks to confirm'; tableTools = 'search, print, export to Excel or Word'; tableSearch = 'search'; reachedFrom = 'Reached from'
+}
+
+function Get-UiWord($Dict, [string]$Key, [bool]$Es) {
+    if ($Es -and $Dict.ContainsKey($Key) -and $Dict[$Key]) { return [string]$Dict[$Key] }
+    return [string]$script:UiEn[$Key]
+}
+
+# One button, link or row-menu item as text: label, [Write] or [Read only] when it sits in a Write or read-only branch, "asks to confirm" for a delete that opens a confirmation, then -> the route it leads to.
+function Format-UiItem($Item, [bool]$Es, $Dict, $LabelsEs, [bool]$Confirm) {
+    $label = [string]$Item.Label
+    if ($Es -and $LabelsEs.ContainsKey($label)) { $label = [string]$LabelsEs[$label] }
+    $text = $label
+    if ($Item.Right -eq 'W') { $text += ' ' + (Get-UiWord $Dict 'write' $Es) } elseif ($Item.Right -eq 'R') { $text += ' ' + (Get-UiWord $Dict 'readOnly' $Es) }
+    $isDanger = ($Item.PSObject.Properties['Danger'] -and $Item.Danger) -or ([string]$Item.Label -match '^(Delete|Remove|Deactivate|Archive|Void|Discard|Cancel Registration)')
+    if ($Confirm -and $isDanger -and -not $Item.Target) { $text += ' (' + (Get-UiWord $Dict 'confirm' $Es) + ')' }
+    if ($Item.Target) { $text += ' -> ' + $Item.Target }
+    return $text
+}
+
+# "Label: item; item." with whole items only, at most $Max characters; $null when there is nothing to say. The separator is "; " for items that carry a route and ", " for plain names.
+function Join-UiItems([string]$Label, $Items, [int]$Max, [string]$Sep = '; ') {
+    $list = @($Items | Where-Object { $_ }); if ($list.Count -eq 0) { return $null }
+    $text = "${Label}: "; $n = 0
+    foreach ($i in $list) { $add = $(if ($n -gt 0) { $Sep } else { '' }) + $i; if (($text + $add).Length + 1 -gt $Max) { break }; $text += $add; $n++ }
+    if ($n -eq 0) { return $null }
+    $omitted = $list.Count - $n
+    return $text + $(if ($omitted -gt 0) { " (+$omitted more)" } else { '' }) + '.'
+}
+
+# The derived text of a page, in priority order and within $Budget characters: menu line, buttons, row menu, tabs, steps, sections, filters, table tools, columns. A segment that does not fit whole is cut at an
+# item. $Mode is 'add' or 'edit' for the two forms that share one page file: what only the other mode shows is left out. A form page has no table of its own: a grid it holds is called an embedded grid.
+function Get-UiTail($Content, [string]$MenuLine, [bool]$Es, $Dict, $LabelsEs, [int]$Budget, [string]$Mode = '') {
+    $segments = New-Object System.Collections.Generic.List[string]
+    if ($MenuLine) { $segments.Add($MenuLine) }
+    if ($Content) {
+        $ui = $Content.Ui; $conf = [bool]$ui.HasConfirm
+        $tr = { param($x) $x = [string]$x; if ($Es -and $LabelsEs.ContainsKey($x)) { [string]$LabelsEs[$x] } else { $x } }
+        $isForm = ($Mode -ne '' -or ($Content.Fields.Count -gt 0 -and $Content.Columns.Count -eq 0))
+        $btn = @($ui.Buttons | Where-Object { -not ($Mode -eq 'add' -and $_.Mode -eq 'edit') -and -not ($Mode -eq 'edit' -and $_.Mode -eq 'add') } | ForEach-Object { Format-UiItem $_ $Es $Dict $LabelsEs $conf })
+        $s = Join-UiItems (Get-UiWord $Dict 'buttons' $Es) $btn 330; if ($s) { $segments.Add($s) }
+        $row = @($ui.RowItems | ForEach-Object { Format-UiItem $_ $Es $Dict $LabelsEs $conf })
+        $rowSeg = Join-UiItems (Get-UiWord $Dict $(if ($isForm) { 'gridRowMenu' } else { 'rowMenu' }) $Es) $row 330
+        if ($null -ne $ui.RowClick -and $ui.RowClick -ne '') { $rowSeg = $(if ($rowSeg) { $rowSeg + ' ' } else { '' }) + (Get-UiWord $Dict $(if ($isForm) { 'clickGridRow' } else { 'clickRow' }) $Es) + ' ' + $ui.RowClick + '.' }
+        if ($Content.Columns.Count -gt 0 -and $isForm) { $cols = Join-UiItems (Get-UiWord $Dict 'embeddedGrid' $Es) @($Content.Columns | ForEach-Object { & $tr $_ }) 110 ', '; $rowSeg = (@($cols, $rowSeg) | Where-Object { $_ }) -join ' ' }
+        if ($rowSeg -and -not ($Mode -eq 'add' -and $isForm -and $ui.Sections -match '\(edit only\)')) { $segments.Add($rowSeg) }
+        $s = Join-UiItems (Get-UiWord $Dict 'tabs' $Es) @($Content.Tabs | ForEach-Object { & $tr $_ }) 160 ', '; if ($s) { $segments.Add($s) }
+        $s = Join-UiItems (Get-UiWord $Dict 'steps' $Es) @($ui.Steps | ForEach-Object { & $tr $_ }) 140 ', '; if ($s) { $segments.Add($s) }
+        $s = Join-UiItems (Get-UiWord $Dict 'sections' $Es) @($ui.Sections | ForEach-Object { $x = [string]$_; if ($x.EndsWith(' (edit only)')) { (& $tr $x.Substring(0, $x.Length - 12)) + ' (' + (Get-UiWord $Dict 'editOnly' $Es) + ')' } else { & $tr $x } }) 170 ', '; if ($s) { $segments.Add($s) }
+        $s = Join-UiItems (Get-UiWord $Dict 'filters' $Es) @($Content.Filters | ForEach-Object { & $tr $_ }) 130 ', '; if ($s) { $segments.Add($s) }
+        if (-not $isForm -and ($Content.Columns.Count -gt 0 -or $ui.Export)) {
+            $tools = if ($ui.Export) { Get-UiWord $Dict 'tableTools' $Es } elseif ($ui.Search) { Get-UiWord $Dict 'tableSearch' $Es } else { $null }
+            if ($tools) { $segments.Add((Get-UiWord $Dict 'table' $Es) + ': ' + $tools + '.') }
+        }
+        if (-not $isForm) { $s = Join-UiItems (Get-UiWord $Dict 'columns' $Es) @($Content.Columns | ForEach-Object { & $tr $_ }) 200 ', '; if ($s) { $segments.Add($s) } }
+    }
+    $out = ''
+    foreach ($seg in $segments) {
+        $room = $Budget - $out.Length - 1
+        if ($seg.Length -le $room) { $out += $(if ($out) { ' ' } else { '' }) + $seg; continue }
+        if ($room -ge 70) {
+            # cut the segment at its last item that fits
+            $cut = $seg.Substring(0, $room); $i = [math]::Max($cut.LastIndexOf('; '), $cut.LastIndexOf(', '))
+            if ($i -gt 20) { $out += $(if ($out) { ' ' } else { '' }) + $cut.Substring(0, $i).TrimEnd(' ', ';', ',') + '.' }
+        }
+    }
+    return $out
+}
+
 # ==== curation: the texts the code cannot give ===================================================================================================================================
 
 # scripts/ai-knowledge/curation/{portal}.json: committed, human wording keyed by menu route (pages), by module code (modules) and by sub-page kind (templates). Returns hashtables; a missing file is empty.
 function Read-Curation([string]$Path) {
-    $out = @{ pages = @{}; modules = @{}; templates = @{}; labelsEs = @{}; fieldEs = @{} }
+    $out = @{ pages = @{}; modules = @{}; templates = @{}; labelsEs = @{}; fieldEs = @{}; uiEs = @{} }
     $shared = Join-Path (Split-Path -Parent $Path) 'labels-es.json'
-    if (Test-Path -LiteralPath $shared) { foreach ($p in ((Read-Text $shared) | ConvertFrom-Json).labelsEs.PSObject.Properties) { $out.labelsEs[$p.Name] = [string]$p.Value } }
+    if (Test-Path -LiteralPath $shared) { $sj = (Read-Text $shared) | ConvertFrom-Json; foreach ($p in $sj.labelsEs.PSObject.Properties) { $out.labelsEs[$p.Name] = [string]$p.Value }; if ($sj.PSObject.Properties['uiEs']) { foreach ($p in $sj.uiEs.PSObject.Properties) { $out.uiEs[$p.Name] = [string]$p.Value } } }
     if (-not (Test-Path -LiteralPath $Path)) { return $out }
     $j = (Read-Text $Path) | ConvertFrom-Json
     foreach ($sec in 'pages', 'modules', 'templates', 'labelsEs') {
@@ -1078,7 +1395,7 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
     $rt = Get-FrontendRoutes $FE; $gaps.RoutesNotParsed = $rt.Unparsed
     $routeByPath = @{}; foreach ($x in $rt.Routes) { if (-not $routeByPath.ContainsKey($x.Route)) { $routeByPath[$x.Route] = $x } }
     $serviceIndex = Get-ServiceCallIndex $FE $epByCode; $hookIndex = Get-HookIndex $FE
-    $zodSchemas = Get-ZodSchemaIndex $FE $FE.Limits (Get-FrontendMessageIndex $FE); $staticOptions = Get-StaticOptionIndex $FE
+    $zodSchemas = Get-ZodSchemaIndex $FE $FE.Limits (Get-FrontendMessageIndex $FE); $staticOptions = Get-StaticOptionIndex $FE; $consts = Get-ConstantIndex $FE; $arrays = Get-StringArrayIndex $FE
     $limits = Get-BackendLimitIndex $Root $P; $validators = Get-ValidatorIndex $Root $P $limits; $dtoParents = Get-DtoParentIndex $Root $P
     $api = [ordered]@{ Matched = 0; NoBackendRule = 0; RequiredFromApi = 0; RequiredOnlyInForm = 0; MaxFromApi = 0; MaxDiffers = 0; Notes = (New-Object System.Collections.Generic.List[string]) }
 
@@ -1111,12 +1428,54 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
         if ($ri -and $ri.File) {
             $ui = Get-ImportClosure $FE $ri.File '/(pages|components|partials)/' 4
             $w.Wide = Get-ImportClosure $FE $ri.File '/(pages|components|partials|validators)/' 4
-            $w.Content = Get-PageContent $FE $ui $zodSchemas $staticOptions
+            $w.Content = Get-PageContent $FE $ui $zodSchemas $staticOptions $consts $arrays $it.Route
             $w.Codes = Resolve-DynamicCodes (Get-PageEndpoints $ui $hookIndex $serviceIndex) $it.Route $epByAction
             if (-not $precise.ContainsKey($ri.RoutesFile)) { $precise[$ri.RoutesFile] = @{} }
             foreach ($c in $w.Codes) { $precise[$ri.RoutesFile][$c] = $true }
         }
         $work[$it.Route] = $w
+    }
+
+    # menu path of every menu page, as the sidebar shows it: the section header (a Kind 0 row; it owns the rows that follow it in menu order), the group (a row with a route-less parent) and the page
+    $dict = $Cur.uiEs
+    $menuPathEn = @{}; $menuPathEs = @{}; $titleOfRoute = @{}; $titleEsOfRoute = @{}
+    $titleEsOfRow = { param($row) $c = $codeOf[[int]$row.Id]; $m = if ($row.Kind -eq 0 -or [string]::IsNullOrWhiteSpace($row.RoutePath)) { $Cur.modules[$c] } else { $Cur.pages[[string]$row.RoutePath] }; if ($m -is [hashtable] -and $m.ContainsKey('titleEs') -and $m.titleEs) { [string]$m.titleEs } else { [string]$row.Title } }
+    $mainEn = Get-UiWord $dict 'mainMenu' $false; $mainEs = Get-UiWord $dict 'mainMenu' $true
+    $headerRow = $null
+    foreach ($r in @($active | Sort-Object { [int]$_.SortOrder }, { [int]$_.Id })) {
+        if ($r.Kind -eq 0) { $headerRow = $r; continue }
+        if ([string]::IsNullOrWhiteSpace($r.RoutePath)) { continue }
+        $chainEn = New-Object System.Collections.Generic.List[string]; $chainEs = New-Object System.Collections.Generic.List[string]
+        $chainEn.Add([string]$r.Title); $chainEs.Add((& $titleEsOfRow $r))
+        $up = $r; $n = 0
+        while ($null -ne $up.ParentId -and $byId.ContainsKey([int]$up.ParentId) -and $n -lt 4) { $up = $byId[[int]$up.ParentId]; $chainEn.Insert(0, [string]$up.Title); $chainEs.Insert(0, (& $titleEsOfRow $up)); $n++ }
+        if ($headerRow -and $headerRow.Title -ne $chainEn[0]) { $chainEn.Insert(0, [string]$headerRow.Title); $chainEs.Insert(0, (& $titleEsOfRow $headerRow)) }
+        $chainEn.Insert(0, $mainEn); $chainEs.Insert(0, $mainEs)
+        $menuPathEn[[string]$r.RoutePath] = $chainEn -join ' > '; $menuPathEs[[string]$r.RoutePath] = $chainEs -join ' > '
+        $titleOfRoute[[string]$r.RoutePath] = [string]$r.Title; $titleEsOfRoute[[string]$r.RoutePath] = (& $titleEsOfRow $r)
+    }
+    foreach ($it in $items) {
+        if ($it.Sub) {
+            $pc = if ($Cur.pages.ContainsKey($it.Route)) { $Cur.pages[$it.Route] } else { @{} }
+            $titleOfRoute[$it.Route] = $(if ($pc.ContainsKey('titleEn')) { [string]$pc.titleEn } else { Get-TitleCase (($it.Route.Trim('/') -replace '[/-]+', ' ')) })
+        }
+    }
+    # which page leads to which: every button, link, row-menu item and row click of a page that names a route (the openers of the add, edit, import, details and print pages)
+    $ownerOfRoute = @{}; foreach ($it in $items) { if ($it.Sub -and $it.Owner) { $ownerOfRoute[$it.Route] = [string]$it.Owner } }
+    $opens = @{}
+    foreach ($it in $items) {
+        $w0 = $work[$it.Route]; if (-not $w0.Content) { continue }
+        $u = $w0.Content.Ui
+        $add = {
+            param($target, $kind, $label, $right)
+            if (-not $target -or $target -eq $it.Route) { return }
+            if (-not $opens.ContainsKey($target)) { $opens[$target] = New-Object System.Collections.Generic.List[object] }
+            foreach ($x in $opens[$target]) { if ($x.From -eq $it.Route -and $x.Kind -eq $kind -and $x.Label -eq $label) { return } }
+            $opens[$target].Add([pscustomobject]@{ From = $it.Route; Kind = $kind; Label = $label; Right = $right })
+        }
+        foreach ($b in $u.Buttons) { & $add $b.Target $b.Kind $b.Label $b.Right }
+        foreach ($b in $u.RowItems) { & $add $b.Target 'row' $b.Label $b.Right }
+        if ($u.RowClick) { & $add $u.RowClick 'click' '' '' }
     }
 
     $pages = New-Object System.Collections.Generic.List[object]
@@ -1169,13 +1528,23 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
             $claimed = if ($ri -and $precise.ContainsKey($ri.RoutesFile)) { $precise[$ri.RoutesFile] } else { @{} }
             if ($epByFeatureId.ContainsKey([int]$r.Id)) { foreach ($ep in $epByFeatureId[[int]$r.Id]) { if (-not $have.ContainsKey($ep.Code) -and -not $claimed.ContainsKey($ep.Code)) { $eps.Add($ep); $have[$ep.Code] = $true } } }
         }
+        # a page with many calls lists every call that changes something and at most five of the read calls (lists, lookups, details): the read calls say nothing the screen does not, and they are the bulk of the largest packs
+        if ($eps.Count -gt 12) {
+            $kept = New-Object System.Collections.Generic.List[object]; $readsKept = 0
+            foreach ($ep in $eps) { if ((Get-ActionClass $ep).Verb -ne 'read') { $kept.Add($ep) } elseif ($readsKept -lt 5) { $kept.Add($ep); $readsKept++ } }
+            $eps = $kept
+        }
         $actions = New-Object System.Collections.Generic.List[object]; $codes = @{}; $dtoRules = @{}
         foreach ($ep in $eps) {
             $cls = Get-ActionClass $ep
             $ac = $ep.Action; if ($codes.ContainsKey($ac)) { $ac = "$($ep.Controller).$($ep.Action)" }; $codes[$ac] = $true
             $atitle = Format-PackText $(if ($ep.Summary) { $ep.Summary } else { Get-HumanName $ep.Action }) 200
             $note = $null
-            if ($NoteMax -gt 0 -and $cls.Verb -ne 'read' -and $ep.Description -and $ep.Description -ne $ep.Summary) { $note = Get-ShortNote $ep.Description $NoteMax }
+            if ($NoteMax -gt 0 -and $cls.Verb -ne 'read' -and $ep.Description -and $ep.Description -ne $ep.Summary) {
+                # a note is kept only when it says something the action title does not (at least four words that are not in the title), and at most $NoteMax characters
+                $tw = @(([string]$ep.Summary).ToLowerInvariant() -split '\W+' | Where-Object { $_ }); $nw = @(([string]$ep.Description).ToLowerInvariant() -split '\W+' | Where-Object { $_.Length -gt 3 -and $tw -notcontains $_ })
+                if ($nw.Count -ge 4 -or $cls.Destructive -or $cls.Verb -in 'delete', 'approve') { $note = Get-ShortNote $ep.Description $NoteMax }
+            }
             if ($script:SharedCallNotes.ContainsKey("$route|$($ep.Code)")) { $note = (@($note, $script:SharedCallNotes["$route|$($ep.Code)"]) | Where-Object { $_ }) -join ' ' }
             $actions.Add([ordered]@{ code = $ac; titleEn = $atitle; titleEs = ''; descriptionEn = $note; verb = $cls.Verb; right = $cls.Right; risk = $cls.Risk; confirm = $cls.Confirm
                                      destructive = $cls.Destructive; endpoint = $ep.Code; sortOrder = $actions.Count + 1 })
@@ -1203,7 +1572,7 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
         if ($w.Wide) { $seenCode = @{}; foreach ($wf in $w.Wide) { if ($FE.FileRules.ContainsKey($wf.Rel)) { foreach ($fr in $FE.FileRules[$wf.Rel]) { if (-not $seenCode.ContainsKey($fr.code) -and ($fr.code -notmatch '-import($|-)' -or $route -match 'import')) { $seenCode[$fr.code] = $true; $files += , $fr } } } } }
 
         # purpose: curated wording, else a template (sub-pages), else the Swagger description of the page's own controller
-        $baseEn = $null; $baseEs = $null; $curated = $false
+        $baseEn = $null; $baseEs = $null; $curated = $false; $fromTemplate = $false
         if ($pcur.ContainsKey('purposeEn')) { $baseEn = [string]$pcur.purposeEn; $curated = $true }
         if ($pcur.ContainsKey('purposeEs')) { $baseEs = [string]$pcur.purposeEs }
         $isPlaceholder = $ri -and $ri.Placeholder
@@ -1218,7 +1587,7 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
             $tp = $Cur.templates[$subKind]
             if ($tp) {
                 $ent = Get-TitleCase ((($route.Trim('/') -split '/')[-1]) -replace '^(add|new|create|edit)-', '' -replace '-(details?|view|print|import)$', '' -replace '-', ' ')
-                $baseEn = ([string]$tp.en).Replace('{owner}', $ownerTitle).Replace('{entity}', $ent.ToLowerInvariant())
+                $baseEn = ([string]$tp.en).Replace('{owner}', $ownerTitle).Replace('{entity}', $ent.ToLowerInvariant()); $fromTemplate = $true
                 if (-not $baseEs -and $tp.ContainsKey('es') -and $ownerTitleEs) { $baseEs = ([string]$tp.es).Replace('{owner}', $ownerTitleEs) }
             }
         }
@@ -1230,13 +1599,51 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
             if ($pick) { $cc = $BE.Controllers | Where-Object { $_.Name -eq $pick } | Select-Object -First 1; if ($cc -and $cc.Description) { $baseEn = Format-PackText $cc.Description 300 } }
             if ($baseEn) { $gaps.PagesNotCurated += "$route ($title)" }
         }
-        if ($baseEn -and $isSub -and $usesState -and $subKind -in 'edit', 'details') { $baseEn = "$baseEn Open it from the list: it needs the record chosen there." }
-        # the derived tail: what the page shows and offers
-        $tail = New-Object System.Collections.Generic.List[string]
-        foreach ($t in @((Join-Limited $columns 'Columns' 180), (Join-Limited $filters 'Filters' 120), (Join-Limited $tabs 'Tabs' 140), (Join-Limited $buttons 'Buttons' 160), (Join-Limited $rowMenu 'Row menu' 100))) { if ($t) { $tail.Add($t) } }
-        $purpose = $null
-        if ($baseEn) { $purpose = Format-PackText ((@($baseEn) + @($tail)) -join ' ') 1000 }
-        elseif ($tail.Count -gt 0) { $purpose = $null }
+        # the menu line: where the page is in the menu, or (a sub-page) what opens it; then the derived tail of what the page shows and offers (buttons and row menu with the routes they lead to)
+        $menuEn = $null; $menuEs = $null
+        $esTitleOf = { param($rt) if ($titleEsOfRoute.ContainsKey($rt)) { $titleEsOfRoute[$rt] } elseif ($Cur.pages.ContainsKey($rt) -and $Cur.pages[$rt].ContainsKey('titleEs') -and $Cur.pages[$rt].titleEs) { [string]$Cur.pages[$rt].titleEs } else { [string]$titleOfRoute[$rt] } }
+        if (-not $isSub) {
+            if ($menuPathEn.ContainsKey($route)) { $menuEn = (Get-UiWord $dict 'menu' $false) + ': ' + $menuPathEn[$route] + '.'; $menuEs = (Get-UiWord $dict 'menu' $true) + ': ' + $menuPathEs[$route] + '.' }
+        } else {
+            $ops = @()
+            if ($opens.ContainsKey($route)) {
+                $ops = @($opens[$route] | Where-Object { $_.From -ne $route } | Sort-Object @{ Expression = { if ($_.From -eq $ownerRoute) { 0 } else { 1 } } }, @{ Expression = { switch ($_.Kind) { 'button' { 0 } 'row' { 1 } 'click' { 2 } default { 3 } } } }, @{ Expression = { $_.From } }, @{ Expression = { $_.Label } } | Select-Object -First 3)
+            }
+            $anchor = $null
+            foreach ($cand in @(@($ops | ForEach-Object { $_.From }) + @($ownerRoute))) { $a = $cand; $n = 0; while ($a -and -not $menuPathEn.ContainsKey($a) -and $n -lt 3) { $a = if ($ownerOfRoute.ContainsKey($a)) { $ownerOfRoute[$a] } else { $null }; $n++ }; if ($a -and $menuPathEn.ContainsKey($a)) { $anchor = $a; break } }
+            $needs = $(if ($usesState -and $subKind -in 'edit', 'details') { ' ' + (Get-UiWord $dict 'needsRecord' $false) } else { '' }); $needsEs = $(if ($usesState -and $subKind -in 'edit', 'details') { ' ' + (Get-UiWord $dict 'needsRecord' $true) } else { '' })
+            $mw = Get-UiWord $dict 'menu' $false; $mwEs = Get-UiWord $dict 'menu' $true; $nm = Get-UiWord $dict 'notMenuItem' $false; $nmEs = Get-UiWord $dict 'notMenuItem' $true
+            $sentEn = @(); $sentEs = @()
+            foreach ($from in @($ops | ForEach-Object { $_.From } | Select-Object -Unique | Select-Object -First 2)) {
+                $ft = if ($titleOfRoute.ContainsKey($from)) { $titleOfRoute[$from] } else { Get-TitleCase (($from.Trim('/') -replace '[/-]+', ' ')) }
+                $path1 = $from; $nn = 0; while ($path1 -and -not $menuPathEn.ContainsKey($path1) -and $nn -lt 3) { $path1 = if ($ownerOfRoute.ContainsKey($path1)) { $ownerOfRoute[$path1] } else { $null }; $nn++ }
+                $whereEn = $(if ($path1 -and $menuPathEn.ContainsKey($path1)) { ' (' + $menuPathEn[$path1] + ')' } else { '' }); $whereEs = $(if ($path1 -and $menuPathEs.ContainsKey($path1)) { ' (' + $menuPathEs[$path1] + ')' } else { '' })
+                $phEn = @(); $phEs = @()
+                foreach ($kind in 'button', 'link', 'row', 'click') {
+                    $grp = @($ops | Where-Object { $_.From -eq $from -and $_.Kind -eq $kind })
+                    if ($grp.Count -eq 0) { continue }
+                    $key = switch ($kind) { 'button' { 'button' } 'link' { 'link' } 'row' { 'rowAction' } default { 'rowClick' } }
+                    $labEn = (@($grp | ForEach-Object { $_.Label } | Where-Object { $_ } | Select-Object -Unique) -join ' / ')
+                    $labEs = $labEn   # the portal screens are English only: a Spanish answer names the buttons as they appear
+                    $phEn += ((Get-UiWord $dict $key $false) -f $labEn); $phEs += ((Get-UiWord $dict $key $true) -f $labEs)
+                }
+                $sentEn += ((Get-UiWord $dict 'openFrom' $false) -f $ft) + $whereEn + ' ' + (Get-UiWord $dict 'with' $false) + ' ' + ($phEn -join (' ' + (Get-UiWord $dict 'or' $false) + ' ')) + '.'
+                $sentEs += ((Get-UiWord $dict 'openFrom' $true) -f (& $esTitleOf $from)) + $whereEs + ' ' + (Get-UiWord $dict 'with' $true) + ' ' + ($phEs -join (' ' + (Get-UiWord $dict 'or' $true) + ' ')) + '.'
+            }
+            if ($ops.Count -gt 0) {
+                $menuEn = "${mw}: $nm. $($sentEn -join ' ')$needs"
+                $menuEs = "${mwEs}: $nmEs. $($sentEs -join ' ')$needsEs"
+            } elseif ($ownerRoute -and $ownerRoute -ne '/') {
+                $where = $(if ($anchor) { ' (' + $menuPathEn[$anchor] + ')' } else { '' }); $whereEs = $(if ($anchor) { ' (' + $menuPathEs[$anchor] + ')' } else { '' })
+                $ot = if ($titleOfRoute.ContainsKey($ownerRoute)) { $titleOfRoute[$ownerRoute] } else { $ownerTitle }
+                $menuEn = "${mw}: $nm. $((Get-UiWord $dict 'belongsTo' $false) -f $ot)$where.$needs"
+                $menuEs = "${mwEs}: $nmEs. $((Get-UiWord $dict 'belongsTo' $true) -f (& $esTitleOf $ownerRoute))$whereEs.$needsEs"
+            }            if ($ops.Count -gt 0 -and $fromTemplate -and $baseEn) { $baseEn = ($baseEn -replace '\s*Open it [^.]*\.', '').Trim() }
+            if ($ops.Count -gt 0 -and $fromTemplate -and $baseEs) { $baseEs = ($baseEs -replace '\s*Se abre [^.]*\.', '').Trim() }
+        }
+        $purpose = $null; $purposeEs = $null; $uiMode = $(if ($subKind -eq 'add') { 'add' } elseif ($subKind -eq 'edit') { 'edit' } else { '' })
+        if ($baseEn) { $b = Get-ShortNote $baseEn 480; $purpose = Format-PackText ((@($b, (Get-UiTail $content $menuEn $false $dict @{} (1000 - $b.Length - 1) $uiMode)) | Where-Object { $_ }) -join ' ') 1000 }
+        if ($baseEs) { $b = Get-ShortNote $baseEs 480; $purposeEs = Format-PackText ((@($b, (Get-UiTail $content $menuEs $true $dict @{} (1000 - $b.Length - 1) $uiMode)) | Where-Object { $_ }) -join ' ') 1000 }
         if (-not $purpose) { $gaps.PagesWithoutDescription += "$route ($title)" }
 
         $related = New-Object System.Collections.Generic.List[string]
@@ -1246,8 +1653,8 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
 
         $sfid = if ($isSub) { $null } else { [int]$r.Id }
         $sort = if ($isSub) { $subIndex++; 10000 + $subIndex } else { [int]$r.SortOrder }
-        $page = [ordered]@{ code = $code; parent = $parentCode; kind = 1; route = $route; titleEn = $title; titleEs = $titleEs; purposeEn = $purpose; purposeEs = $baseEs; sourceFeatureId = $sfid; sortOrder = $sort }
-        if (-not $baseEs) { [void]$page.Remove('purposeEs') }
+        $page = [ordered]@{ code = $code; parent = $parentCode; kind = 1; route = $route; titleEn = $title; titleEs = $titleEs; purposeEn = $purpose; purposeEs = $purposeEs; sourceFeatureId = $sfid; sortOrder = $sort }
+        if (-not $purposeEs) { [void]$page.Remove('purposeEs') }
         $page['fields'] = $fieldsOut; $stats.Fields += $fieldsOut.Count; if ($fieldsOut.Count -gt 0) { $stats.PagesWithFields++ }
         $page['actions'] = $actions; $stats.Actions += $actions.Count; if ($actions.Count -gt 0) { $stats.PagesWithActions++ } else { $gaps.PagesWithoutEndpoint += "$route ($title)" }
         if ($files.Count -gt 0) { $page['files'] = $files; $stats.FileRules += $files.Count }
@@ -1263,7 +1670,7 @@ function New-Catalog([string]$Root, [string]$P, $Menu, $FE, $BE, $Msg, [int]$Not
         if ($noSummary -gt 0) { $reasons.Add("$noSummary endpoint(s) without a summary") }
         $coverage.Add([pscustomobject]@{ Route = $route; Title = $title; Sub = $isSub; Placeholder = [bool]$isPlaceholder; Purpose = [bool]$purpose; Curated = [bool]$curated; Fields = $fields.Count
                                          FieldsRequired = @($fields | Where-Object { $_['required'] }).Count; FieldsWithLimit = @($fields | Where-Object { $null -ne $_['maxLength'] -or $_['pattern'] }).Count; FieldsApi = @($fields | Where-Object { $_['api'] }).Count
-                                         Actions = $actions.Count; Endpoints = $eps.Count; EndpointsNoSummary = $noSummary; TitleEs = [bool]$titleEs; PurposeEs = [bool]$baseEs; TextNoLimit = @($fields | Where-Object { $_['type'] -in 'Text', 'Email', 'Phone', 'Url', 'Password' -and $null -eq $_['maxLength'] -and -not $_['pattern'] }).Count; Thin = ($reasons.Count -gt 0); Reasons = ($reasons -join '; ') })
+                                         Actions = $actions.Count; Endpoints = $eps.Count; EndpointsNoSummary = $noSummary; TitleEs = [bool]$titleEs; PurposeEs = [bool]$baseEs; TextNoLimit = @($fields | Where-Object { $_['type'] -in 'Text', 'Email', 'Phone', 'Url', 'Password' -and $null -eq $_['maxLength'] -and -not $_['pattern'] }).Count; Thin = ($reasons.Count -gt 0); Reasons = ($reasons -join '; '); MenuPath = [bool]($menuEn -and $menuEn.Length -gt 12); Buttons = $(if ($content) { @($content.Ui.Buttons).Count } else { 0 }); RowItems = $(if ($content) { @($content.Ui.RowItems).Count } else { 0 }); SourceButtons = $(if ($content) { [int]$content.SourceButtons } else { 0 }); SourceControls = $(if ($content) { [int]$content.SourceControls } else { 0 }); SourceControlNames = $(if ($content) { [int]$content.SourceControlNames } else { 0 }); DynamicLabels = $(if ($content) { [int]$content.DynamicLabels } else { 0 }); Opener = [bool]($isSub -and $menuEn -match 'Open it from') })
         $perPage.Add([pscustomobject]@{ Route = $route; Fields = $fields.Count; Actions = $actions.Count; Files = $files.Count; Described = [bool]$purpose })
     }
     # related pages of a menu page: the sub-pages that name it as owner (the form, details and import screens), at most eight, add and edit first
@@ -1464,9 +1871,37 @@ function Get-PackSizes($Cat) {
     foreach ($pg in $Cat.Pages) {
         if (-not $pg.route) { continue }
         $text = Get-PagePackText $pg $byCode $epByCode
-        $out.Add([pscustomobject]@{ Route = [string]$pg.route; Chars = $text.Length; Tokens = [int][math]::Floor(($text.Length + 3) / 4) })
+        $out.Add([pscustomobject]@{ Route = [string]$pg.route; Chars = $text.Length; Tokens = [int][math]::Floor(($text.Length + 3) / 4); Text = $text })
     }
     return , $out.ToArray()
+}
+
+# Keeps a pack within about $Max characters by thinning the ACTION lines of the pages that exceed it (fields, menu path, buttons and row menu are never cut): first the notes of the change actions get
+# shorter, then they go, then the read actions go down to two and then to none. A page whose fields alone are over the limit stays over it (it is listed by the pack report).
+function Limit-PackSize($Cat, [int]$Max) {
+    $byCode = @{}; foreach ($pg in $Cat.Pages) { $byCode[[string]$pg.code] = $pg }
+    $epByCode = @{}; foreach ($e in $Cat.Endpoints) { $epByCode[[string]$e.code] = $e }
+    foreach ($pg in $Cat.Pages) {
+        if (-not $pg.route -or -not $pg.Contains('actions') -or $pg['actions'].Count -eq 0) { continue }
+        $len = (Get-PagePackText $pg $byCode $epByCode).Length
+        if ($len -le $Max) { continue }
+        foreach ($step in 1..4) {
+            $list = New-Object System.Collections.Generic.List[object]; $reads = 0
+            foreach ($a in $pg['actions']) {
+                if ($a.verb -eq 'read') {
+                    if ($step -eq 3 -and $reads -ge 2) { continue }
+                    if ($step -eq 4) { continue }
+                    $reads++
+                }
+                if ($step -eq 1 -and $a.descriptionEn) { $a['descriptionEn'] = Get-ShortNote ([string]$a.descriptionEn) 60 }
+                if ($step -ge 2) { $a['descriptionEn'] = $null }
+                $list.Add($a)
+            }
+            $n = 1; foreach ($a in $list) { $a['sortOrder'] = $n; $n++ }
+            $pg['actions'] = $list.ToArray()
+            if ((Get-PagePackText $pg $byCode $epByCode).Length -le $Max) { break }
+        }
+    }
 }
 
 # The value at a percentile (nearest rank) of a sorted list of integers.
@@ -1552,7 +1987,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         $BuildLabel = 'extractor'
         try { $sha = (& git -C $root rev-parse --short HEAD 2>$null); if ($sha) { $BuildLabel = "extractor $sha" } } catch { $BuildLabel = 'extractor' }
     }
-    $NoteMax = 220   # characters of the Swagger description kept as the note of a change action (a read action carries none: its title and route say it)
+    $NoteMax = 110   # characters of the Swagger description kept as the note of a change action (a read action carries none: its title and route say it)
 
     Write-Host "== Portal $Portal ($(if ($Load) { 'LOAD into ' + $Server + ' / ' + $Database } else { 'dry run' }))"
     # 1 menu
@@ -1565,6 +2000,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     $msg = Get-MessageTerms $root $Portal
     $cur = Read-Curation (Join-Path $root ("scripts\ai-knowledge\curation\" + $Portal.ToLowerInvariant() + ".json"))
     $cat = New-Catalog $root $Portal $menu $fe $be $msg $NoteMax $cur
+    Limit-PackSize $cat 3000
     $cross = Get-CrossCheck $root $Portal $cat $be
 
     $pagesJson = ConvertTo-Json -InputObject $cat.Pages.ToArray() -Depth 8 -Compress
@@ -1620,6 +2056,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         Write-Host ''
         Write-Host 'Pack report (offline render of the page packs; PACK|route|characters|estimated tokens)'
         foreach ($z in $sizes) { Write-Host ('PACK|{0}|{1}|{2}' -f $z.Route, $z.Chars, $z.Tokens) }
+        [System.IO.File]::WriteAllText((Join-Path $outFull 'packs.txt'), (($sizes | ForEach-Object { '=== ' + $_.Route + "`n" + $_.Text }) -join "`n") + "`n", $utf8)
         $tok = @($sizes | ForEach-Object { [int]$_.Tokens } | Sort-Object)
         Write-Host ('Pack tokens over {0} pages: min {1}, median {2}, p90 {3}, max {4}' -f $tok.Count, (Get-Percentile $tok 0), (Get-Percentile $tok 0.5), (Get-Percentile $tok 0.9), (Get-Percentile $tok 1))
     }

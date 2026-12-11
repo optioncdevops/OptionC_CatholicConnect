@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { ApiError, httpClient } from '@app/config/httpClient'
-import type { AIActionCard, AIActionDecision, AIAssistantStatus, AIChatConversation, AIChatConversationQuery, AIChatConversationSummary, AIChatModelOption, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
+import type { AIActionCard, AIActionDecision, AIAssistantStatus, AIChatConversation, AIChatConversationQuery, AIChatConversationSummary, AIChatModelOption, AIChatPrepareInput, AIChatPrepareResult, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
 
 const route = (action: string) => apiPath('aiAssistant', 'AIAssistant', action)
 const chatRoute = (action: string) => apiPath('aiAssistant', 'AIChat', action)
@@ -35,6 +35,13 @@ export const aiChatService = {
   /** The models the person may chat with (one entry when the diocese or parish allows one). Optional for the panel, so a failure stays silent: no sign-out and no retry. */
   models: async (): Promise<ApiResult<AIChatModelOption[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<AIChatModelOption[]>>(chatRoute('GetAIChatModelList'), { skipAuthRedirect: true, skipRetry: true })),
+
+  /**
+   * Checks a filled form and stores the change as an approval card (nothing is saved until the card is approved). A value that cannot be used answers 200 with `errors` and no card. A role with no right on the page
+   * answers 403 with the notice to ask for access (the message of the error). Never retried: it stores a card.
+   */
+  prepare: async (input: AIChatPrepareInput): Promise<ApiResult<AIChatPrepareResult>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<AIChatPrepareResult>>(chatRoute('PrepareAIChatAction'), input, { skipRetry: true })),
 
   /** One page of the history of the signed-in user, newest first (paged on the server, rule F-14). */
   list: async (query: AIChatConversationQuery): Promise<ApiResult<PagedResult<AIChatConversationSummary>>> =>

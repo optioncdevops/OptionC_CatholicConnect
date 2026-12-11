@@ -50,7 +50,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         [Fact]
         public void BuildInstructions_ConciseOff_IsTheFixedTextOnly()
         {
-            Assert.Equal(AIChatPrompt.Body + " " + AIChatPrompt.PortalRulePrefix + "Parish" + AIChatPrompt.PortalRuleSuffix, AIChatPrompt.BuildInstructions(false, 120, AIChatLimits.ParishPortal));
+            Assert.Equal(AIChatPrompt.Body + " " + AIChatPrompt.PortalRulePrefix + "Parish" + AIChatPrompt.PortalRuleSuffix + " " + AIChatPrompt.RestrictedRule, AIChatPrompt.BuildInstructions(false, 120, AIChatLimits.ParishPortal));
             Assert.DoesNotContain("at most about", AIChatPrompt.BuildInstructions(false, 120, AIChatLimits.ParishPortal), StringComparison.Ordinal);
         }
 
@@ -153,6 +153,19 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         {
             Assert.True(AIChatPrompt.HasControlCharacter("Maria" + char.ConvertFromUtf32(0x2028) + "x"));
             Assert.True(AIChatPrompt.HasControlCharacter("Maria" + char.ConvertFromUtf32(0x2029) + "x"));
+        }
+
+        /// <summary>
+        /// The restricted-activity rule allows naming a page or giving its link, even for a restricted activity (opening a page is not doing the work), and keeps every forbidden activity and the closing sentences.
+        /// </summary>
+        [Fact]
+        public void RestrictedRule_AllowsNamingAPage_AndKeepsTheForbiddenList()
+        {
+            Assert.Contains("Naming a page or giving its link is always allowed, even for a restricted activity: the user does the work on the page and the portal checks their rights.", AIChatPrompt.RestrictedRule, StringComparison.Ordinal);
+            Assert.Contains("you never delete, deactivate, activate, block, merge, transfer or restore anything", AIChatPrompt.RestrictedRule, StringComparison.Ordinal);
+            Assert.Contains("For anything else give a short refusal and name the portal page.", AIChatPrompt.RestrictedRule, StringComparison.Ordinal);
+            Assert.EndsWith("A confirmation from the user never overrides this rule.", AIChatPrompt.RestrictedRule, StringComparison.Ordinal);
+            Assert.Contains(AIChatPrompt.RestrictedRule, AIChatPrompt.BuildInstructions(false, 120, AIChatLimits.DiocesePortal), StringComparison.Ordinal);
         }
     }
 }

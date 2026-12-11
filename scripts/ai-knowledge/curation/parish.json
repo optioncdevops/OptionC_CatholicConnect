@@ -6,7 +6,7 @@
     },
     "unavailable": {
       "en": "This page is listed in the menu but is not available in the portal yet: it has no screen, form or action. Tell the user it is not available yet.",
-      "es": "Esta pÃ¡gina figura en el menÃº pero todavÃ­a no estÃ¡ disponible en el portal: no tiene pantalla, formulario ni acciÃ³n. Indique al usuario que aÃºn no estÃ¡ disponible."
+      "es": "Esta página figura en el menú pero todavía no está disponible en el portal: no tiene pantalla, formulario ni acción. Indique al usuario que aún no está disponible."
     },
     "add": {
       "en": "The form to add a new {entity}. Open it with the add button on the {owner} page.",
@@ -53,7 +53,7 @@
     "/parish-calendar": {
       "titleEs": "Calendario Parroquial",
       "purposeEn": "The Parish Calendar menu entry has no screen of its own in the portal yet. The liturgy readings are on the Liturgy Calendar page.",
-      "purposeEs": "La opciÃ³n Parish Calendar del menÃº todavÃ­a no tiene una pantalla propia en el portal. Las lecturas litÃºrgicas estÃ¡n en la pÃ¡gina Calendario LitÃºrgico.",
+      "purposeEs": "La opción Parish Calendar del menú todavía no tiene una pantalla propia en el portal. Las lecturas litúrgicas están en la página Calendario Litúrgico.",
       "related": ["/liturgy-calendar"]
     },
     "/family-profile": { "titleEs": "Perfil de la Familia" },

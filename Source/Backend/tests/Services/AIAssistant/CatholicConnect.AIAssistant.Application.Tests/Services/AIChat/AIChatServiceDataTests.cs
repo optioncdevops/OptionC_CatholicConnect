@@ -30,7 +30,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
         private AIChatService Service(AIChatSetting? setting = null, UserContextData? user = null)
         {
-            return new AIChatService(_repository, _calls, _plainModel, _faq, user ?? ChatTestData.DioceseUser(), Options.Create(setting ?? new AIChatSetting()), _tools, new FakeDataAnswerService(), new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _plainModel, _faq, user ?? ChatTestData.DioceseUser(), Options.Create(setting ?? new AIChatSetting()), _tools, new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private AIChatService RealLoopService(AIChatSetting? setting = null, UserContextData? user = null)
@@ -38,7 +38,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             var resolved = user ?? ChatTestData.DioceseUser();
             var options = Options.Create(setting ?? new AIChatSetting());
             var answers = new AIDataAnswerService(_tools, _scripted, resolved, options, new FakeActionResolver(), TimeProvider.System, new CapturingLogger<AIDataAnswerService>());
-            return new AIChatService(_repository, _calls, _scripted, _faq, resolved, options, _tools, answers, new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _scripted, _faq, resolved, options, _tools, answers, new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private void OfferDiocese(params string[] codes)
@@ -117,8 +117,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             var noneRepository = new FakeAIChatRepository();
             repository.Access!.AccountParishId = null;
             noneRepository.Access!.AccountParishId = null;
-            await new AIChatService(repository, _calls, off, _faq, ChatTestData.DioceseUser(), Options.Create(new AIChatSetting { DataAnswersEnabled = false }), _tools, new FakeDataAnswerService(), new FakeActionService(), _logger).SendAIChatMessageAsync(Message());
-            await new AIChatService(noneRepository, _calls, none, _faq, ChatTestData.DioceseUser(), Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger).SendAIChatMessageAsync(Message());
+            await new AIChatService(repository, _calls, off, _faq, ChatTestData.DioceseUser(), Options.Create(new AIChatSetting { DataAnswersEnabled = false }), _tools, new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger).SendAIChatMessageAsync(Message());
+            await new AIChatService(noneRepository, _calls, none, _faq, ChatTestData.DioceseUser(), Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger).SendAIChatMessageAsync(Message());
 
             Assert.Equal(off.Requests[0].SystemBlocks.Select(block => block.Text), none.Requests[0].SystemBlocks.Select(block => block.Text));
             Assert.Equal(off.Requests[0].SystemBlocks.Select(block => block.CacheBreakpoint), none.Requests[0].SystemBlocks.Select(block => block.CacheBreakpoint));

@@ -28,7 +28,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
                 Assert.Equal(action.Title, string.Join(' ', action.Title.Split(' ').Select(word => char.ToUpperInvariant(word[0]) + word[1..])));
                 Assert.StartsWith("api/v1/", action.Route, StringComparison.Ordinal);
                 Assert.Matches(action.Method == AIPortalApiMethod.Put ? "/Update[A-Za-z]+$" : "/(Save|Add)[A-Za-z]+$", action.Route);
-                Assert.True(action.Method == AIPortalApiMethod.Post || (action.Method == AIPortalApiMethod.Put && action.Code.EndsWith("Member", StringComparison.Ordinal)));
+                Assert.True(action.Method == AIPortalApiMethod.Post || (action.Method == AIPortalApiMethod.Put && (action.Code.EndsWith("Member", StringComparison.Ordinal) || action.Edit is not null)));
                 Assert.DoesNotContain(["Delete", "Remove", "Deactivate"], word => action.Route.Contains(word, StringComparison.OrdinalIgnoreCase));
                 Assert.Contains(action.Fields, field => field.Required);
                 Assert.All(action.Fields, field => Assert.Matches("^[a-z][A-Za-z]*$", field.Name));
@@ -37,12 +37,12 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             }
         }
 
-        /// <summary>The registry holds exactly the built actions: the two announcement and vicariate actions, a create and an add-members action for each of the four ministry kinds of the Diocese portal, and the announcement of the Parish portal; nothing for adding a parish (it needs a password), news, events or families.</summary>
+        /// <summary>The registry holds exactly the built actions: the two announcement and vicariate actions, a create and an add-members action for each of the four ministry kinds of the Diocese portal, and, for the Parish portal, the announcement and a create action for each of its three ministry kinds; nothing for adding a parish (it needs a password), news, events or families.</summary>
         [Fact]
         public void Catalog_HoldsOnlyTheBuiltActions()
         {
-            Assert.Equal(["AddAssociationMember", "AddCommissionMember", "AddCommunityMember", "AddCouncilMember", "AddVicariate", "CreateAnnouncement", "CreateAssociation", "CreateCommission", "CreateCommunity", "CreateCouncil"], AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Select(action => action.Code).Order(StringComparer.Ordinal));
-            Assert.Equal(["CreateAnnouncement"], AIActionCatalog.ForPortal(AIChatLimits.ParishPortal).Select(action => action.Code));
+            Assert.Equal(["AddAssociationMember", "AddCommissionMember", "AddCommunityMember", "AddCouncilMember", "AddVicariate", "CreateAnnouncement", "CreateAssociation", "CreateCircular", "CreateCommission", "CreateCommunity", "CreateCouncil", "CreateEvent", "CreateInstitute", "CreateMenCongregationRequest", "CreateNews", "CreateNewsletter", "CreateParishNotification", "CreateProgram", "CreateWomenCongregationRequest", "UpdateInstitute", "UpdateInstitution", "UpdateMissionParish", "UpdateProgram", "UpdateVicariate"], AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Select(action => action.Code).Order(StringComparer.Ordinal));
+            Assert.Equal(["CreateAnnouncement", "CreateAssociation", "CreateBaseCommunity", "CreateCircular", "CreateCommunity", "CreateCouncil", "CreateDailyReading", "CreateEvent", "CreateMassRequest", "CreateNews", "CreateNewsletter", "CreateProgram", "CreateSurvey", "CreateWorshipService", "CreateWorshipTeam", "SavePastorMessage", "UpdateBaseCommunity", "UpdateMissionParish", "UpdateProgram", "UpdateSurvey"], AIActionCatalog.ForPortal(AIChatLimits.ParishPortal).Select(action => action.Code).Order(StringComparer.Ordinal));
             Assert.Empty(AIActionCatalog.ForPortal("event"));
             Assert.Empty(AIActionCatalog.ForPortal(null));
         }
@@ -80,6 +80,56 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Matches($@"\bAnnouncements\s*=\s*{AIActionFeatureIds.Diocese.Announcements}\b", diocese);
             Assert.Matches($@"\bVicariate\s*=\s*{AIActionFeatureIds.Diocese.Vicariate}\b", diocese);
             Assert.Matches($@"\bAnnouncements\s*=\s*{AIActionFeatureIds.Parish.Announcements}\b", parish);
+            Assert.Matches($@"\bCouncils\s*=\s*{AIActionFeatureIds.Parish.Councils}\b", parish);
+            Assert.Matches($@"\bAssociations\s*=\s*{AIActionFeatureIds.Parish.Associations}\b", parish);
+            Assert.Matches($@"\bCommunities\s*=\s*{AIActionFeatureIds.Parish.Communities}\b", parish);
+        }
+
+        /// <summary>The Parish ministry actions are real: each goes to SaveMinistry of its controller (a POST, guarded by the feature of the entry), the kinds are the Parish MinistryKind enum, and the fields are the properties and limits of the Parish MinistryDTO and its validator (read from the source files). The body has no members.</summary>
+        [Fact]
+        public void ParishMinistryActions_MirrorTheParishMinistryApi()
+        {
+            string controllers = Source("Services", "Parish", "CatholicConnect.Parish.API", "Controllers", "Ministry", "MinistryControllers.cs");
+            string baseSource = Source("Services", "Parish", "CatholicConnect.Parish.API", "Controllers", "Ministry", "MinistryControllerBase.cs");
+            string dto = Source("Services", "Parish", "CatholicConnect.Parish.Infrastructure", "Models", "Input", "Ministry", "MinistryDTO.cs");
+            string limits = Source("Services", "Parish", "CatholicConnect.Parish.Infrastructure", "Constants", "MinistryLimits.cs");
+            string validator = Source("Services", "Parish", "CatholicConnect.Parish.API", "Validators", "Ministry", "MinistryValidators.cs");
+            static int Length(string source, string name)
+            {
+                return int.Parse(System.Text.RegularExpressions.Regex.Match(source, $@"{name}\s*=\s*(\d+)").Groups[1].Value, CultureInfo.InvariantCulture);
+            }
+
+            Assert.Equal(3, AIActionCatalog.ParishMinistryKinds.Count);
+            Assert.Matches(@"\[HttpPost\]\s*\[ActionName\(ApiActionName\.Parish\.SaveMinistry\)\]", baseSource);
+            foreach (var (controller, _, feature, _) in AIActionCatalog.ParishMinistryKinds)
+            {
+                var create = AIActionCatalog.Find("parish", $"Create{controller}")!;
+                Assert.Equal($"api/v1/{controller}/SaveMinistry", create.Route);
+                Assert.Equal(AIPortalApiMethod.Post, create.Method);
+                Assert.Equal(feature, create.FeatureId);
+                Assert.Matches($@"\[FeatureAccess\(ParishFeature\.{create.PageTitle}\)\][^}}]*class {controller}Controller\(", controllers);
+                Assert.Matches($@"\bMinistryKind\.{controller}\b", controllers);
+                Assert.Matches($@"\b{controller}\s*=\s*\d+", dto);
+                Assert.Equal(Length(limits, "NameMaxLength"), create.Fields.Single(field => field.Name == "name").MaxLength);
+                foreach (string name in new[] { "vision", "mission", "description" })
+                {
+                    Assert.Equal(Length(limits, "TextMaxLength"), create.Fields.Single(field => field.Name == name).MaxLength);
+                }
+
+                Assert.True(create.Fields.Single(field => field.Name == "establishedOn").NotInFuture);
+                Assert.True(create.Fields.Single(field => field.Name == "isActive").TrueOnly);
+                Assert.Null(create.GetMembersField());
+                Assert.Null(create.Lookup);
+                Assert.Null(create.Edit);
+            }
+
+            foreach (string property in new[] { "Name", "EstablishedOn", "IsActive", "Vision", "Mission", "Description" })
+            {
+                Assert.Contains($" {property} {{ get; set; }}", dto, StringComparison.Ordinal);
+            }
+
+            Assert.Contains("RuleFor(input => input.EstablishedOn).NotNull()", validator, StringComparison.Ordinal);
+            Assert.Contains("LessThanOrEqualTo(_ => DateTime.UtcNow.AddHours(ParishPlaceLimits.LatestUtcOffsetHours).Date)", validator, StringComparison.Ordinal);
         }
 
         /// <summary>Every action goes to a real create endpoint: the route is the controller and action of the portal, the action is a POST, and the controller is guarded by the feature of the catalog entry.</summary>
@@ -118,7 +168,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             }
 
             Assert.Equal(Length(dioceseAnnouncement, "TitleMaxLength"), Field(dioceseAnnouncementAction, "title").MaxLength);
-            Assert.Equal(Length(dioceseAnnouncement, "ContentMaxLength"), Field(dioceseAnnouncementAction, "content").MaxLength);
+            Assert.True(Field(dioceseAnnouncementAction, "content").MaxLength <= Length(dioceseAnnouncement, "ContentMaxLength"));
             Assert.Equal(Length(parishAnnouncement, "TitleMaxLength"), Field(parishAnnouncementAction, "title").MaxLength);
             Assert.True(Field(parishAnnouncementAction, "content").MaxLength <= Length(parishAnnouncement, "ContentMaxLength"));
             Assert.Contains("class VicariateLimits", dioceseLimits, StringComparison.Ordinal);
@@ -150,8 +200,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void FeatureIdsFor_ListsTheFeaturesOfThePortal()
         {
-            Assert.Equal([5, 9, 19, 20, 21, 22], AIActionCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
-            Assert.Equal([21], AIActionCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
+            Assert.Equal([5, 9, 11, 12, 19, 20, 21, 22, 41, 51, 59, 60, 61, 62, 71, 72, 73], AIActionCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
+            Assert.Equal([20, 21, 34, 40, 42, 43, 44, 60, 62, 63, 87, 91, 92, 106, 114, 115, 116], AIActionCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
             Assert.Empty(AIActionCatalog.FeatureIdsFor("event"));
         }
 
@@ -160,11 +210,13 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         public void Offered_KeepsOnlyTheWritableFeatures()
         {
             Assert.Equal(["CreateAnnouncement"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [5]).Select(action => action.Code));
-            Assert.Equal(["AddVicariate"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [9, 77]).Select(action => action.Code));
-            Assert.Equal(2, AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [5, 9]).Count);
+            Assert.Equal(["AddVicariate", "UpdateVicariate"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [9, 77]).Select(action => action.Code));
+            Assert.Equal(3, AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [5, 9]).Count);
             Assert.Empty(AIActionCatalog.Offered(AIChatLimits.DiocesePortal, []));
             Assert.Empty(AIActionCatalog.Offered(AIChatLimits.ParishPortal, [5, 9]));
             Assert.Single(AIActionCatalog.Offered(AIChatLimits.ParishPortal, [21]));
+            Assert.Equal(["CreateCouncil"], AIActionCatalog.Offered(AIChatLimits.ParishPortal, [40, 77]).Select(action => action.Code));
+            Assert.Equal(["CreateAnnouncement", "CreateAssociation", "CreateCouncil", "CreateCommunity"], AIActionCatalog.Offered(AIChatLimits.ParishPortal, [21, 40, 42, 43]).Select(action => action.Code));
         }
 
         /// <summary>The four ministry kinds, their menu features, the kind numbers and the controller names are the Diocese portal's own (read from the feature list, the kind enum and the controllers).</summary>

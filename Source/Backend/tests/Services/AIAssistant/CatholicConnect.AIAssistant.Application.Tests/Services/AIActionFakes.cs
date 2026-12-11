@@ -31,6 +31,61 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             return Task.FromResult(Offer);
         }
 
+        /// <summary>Gets or sets the access notice the chat gets (null = none, the default).</summary>
+        public string? AccessNotice { get; set; }
+
+        /// <summary>Gets the messages asked about for an access notice.</summary>
+        public List<string> NoticeRequests { get; } = [];
+
+        /// <summary>
+        /// Records the message and returns the configured notice.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <param name="language">The language.</param>
+        /// <returns>The notice, or null.</returns>
+        public Task<string?> GetAccessNoticeAsync(string portal, string message, string language)
+        {
+            NoticeRequests.Add(message);
+            return Task.FromResult(AccessNotice);
+        }
+
+        /// <summary>Gets or sets the form the chat opens for a short "add a new ..." request (null = none, the default).</summary>
+        public AIActionFormResult? OpenForm { get; set; }
+
+        /// <summary>Gets the messages asked about for a form.</summary>
+        public List<string> FormRequests { get; } = [];
+
+        /// <summary>
+        /// Records the message and returns the configured form.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <returns>The form, or null.</returns>
+        public Task<AIActionFormResult?> GetFormOpenAsync(string portal, string message)
+        {
+            FormRequests.Add(message);
+            return Task.FromResult(OpenForm);
+        }
+
+        /// <summary>Gets or sets the how-to offer the chat gets (null = none, the default).</summary>
+        public AIHowToOffer? HowToOffer { get; set; }
+
+        /// <summary>Gets the messages asked about for a how-to offer.</summary>
+        public List<string> HowToRequests { get; } = [];
+
+        /// <summary>
+        /// Records the message and returns the configured how-to offer.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <returns>The offer, or null.</returns>
+        public Task<AIHowToOffer?> GetHowToOfferAsync(string portal, string message)
+        {
+            HowToRequests.Add(message);
+            return Task.FromResult(HowToOffer);
+        }
+
         /// <summary>
         /// Returns the configured cards.
         /// </summary>
@@ -69,6 +124,25 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <param name="key">The card.</param>
         /// <returns>A success result.</returns>
         public Task<ResultArgs> RejectAIChatActionAsync(AIChatActionKeyDTO key)
+        {
+            return Task.FromResult(new ResultArgs());
+        }
+
+        /// <summary>
+        /// Not used by the chat tests.
+        /// </summary>
+        /// <returns>A success result.</returns>
+        public Task<ResultArgs> GetAIChatActionFormListAsync()
+        {
+            return Task.FromResult(new ResultArgs());
+        }
+
+        /// <summary>
+        /// Not used by the chat tests.
+        /// </summary>
+        /// <param name="input">The form.</param>
+        /// <returns>A success result.</returns>
+        public Task<ResultArgs> PrepareAIChatActionAsync(AIChatActionPrepareDTO input)
         {
             return Task.FromResult(new ResultArgs());
         }

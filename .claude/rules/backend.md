@@ -16,4 +16,5 @@ Before you change backend code, load `.claude/skills/backend-api-standards/SKILL
 - Conversions only through `ConversionHelper` / `CommonMethods` (0.19). Files only under `ApplicationFilePath:Doc_BasePath` (0.18).
 - A new controller, action, service or validator gets its tests in the same change, in the mirrored folder (0.23). Run `dotnet test`.
 - Lists are paged, sorted and searched in SQL (0.28).
+- AI assistant (`Services/AIAssistant`): it may only prepare adds and edits from the closed catalog (`AIActionCatalog`); never add an action that deletes, deactivates or activates, merges, transfers, or changes users, roles, permissions, security, settings, payments, the database or the AI's own rules; extend `AIRestrictedActivity` and its tests (`AIRestrictedActivityTests`) when the lists change (`Doc/Backend/AIActions.md` section 3E).
 - Finding existing code: query the graph first (`CLAUDE.md`, "Finding code"), then read the real file.

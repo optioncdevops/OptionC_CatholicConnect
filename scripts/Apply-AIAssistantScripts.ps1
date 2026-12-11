@@ -47,12 +47,12 @@ $sqlDir = Join-Path $repoRoot 'Source\Database\AIAssistant'
 if (-not $ResultFile) { $ResultFile = Join-Path $env:TEMP ('AIAssistant-apply-{0}-{1}.txt' -f $Mode.ToLowerInvariant(), (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 
 # What a complete installation must contain (taken from the scratch database where every script was proved).
-$expectedTables = 39
-$expectedProcedures = 42
+$expectedTables = 38
+$expectedProcedures = 41
 $expectedTriggers = 3
 $expectedProcedureNames = @(
     'usp_Access_Resolve', 'usp_Access_ResolveAccount', 'usp_ApiCredential_Manage', 'usp_ApiCredentialLimit_Apply', 'usp_ApiCredentialModel_Apply', 'usp_Chat_Manage', 'usp_CustomerKey_Add', 'usp_Faq_Lookup', 'usp_Faq_Manage',
-    'usp_Guardrail_Manage', 'usp_Knowledge_Freshness', 'usp_Knowledge_Manage', 'usp_Knowledge_RenderPacks', 'usp_Model_Manage', 'usp_ModelPrice_Manage',
+    'usp_Guardrail_Manage', 'usp_Knowledge_Freshness', 'usp_Knowledge_Manage', 'usp_Knowledge_RenderPacks', 'usp_Model_Manage',
     'usp_Provider_Manage', 'usp_QuestionStat_Manage', 'usp_Retention_Manage', 'usp_SettingOverride_Manage', 'usp_StaffAccess_Check', 'usp_TenantAccount_Manage', 'usp_TenantUser_Manage',
     'usp_TokenBudget_Manage', 'usp_TokenWeight_Manage', 'usp_Usage_Manage',
     # scripts 075 to 077: the data tools of the chat (13 tools, the right check and the audit)

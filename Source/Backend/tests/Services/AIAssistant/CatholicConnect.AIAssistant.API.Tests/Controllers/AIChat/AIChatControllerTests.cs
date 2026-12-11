@@ -201,5 +201,67 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AIChat
             Assert.Equal([nameof(IAIActionService.RejectAIChatActionAsync)], _actions.Calls);
             Assert.Same(input, _actions.LastArgument);
         }
+
+        /// <summary>
+        /// The form list is a GET and the prepare action a POST with a rate limit, each with its action name.
+        /// </summary>
+        [Fact]
+        public void FormActions_HaveTheirVerbsNamesAndTheRateLimit()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(AIChatController), nameof(AIChatController.GetAIChatActionFormList)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(AIChatController), nameof(AIChatController.PrepareAIChatAction)));
+            Assert.Equal("GetAIChatActionFormList", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AIChatController), nameof(AIChatController.GetAIChatActionFormList))[0].Name);
+            Assert.Equal("PrepareAIChatAction", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AIChatController), nameof(AIChatController.PrepareAIChatAction))[0].Name);
+            Assert.Single(ActionResults.AttributesOf<EnableRateLimitingAttribute>(typeof(AIChatController), nameof(AIChatController.PrepareAIChatAction)));
+        }
+
+        /// <summary>
+        /// The form list calls the action service once and maps the status of its answer.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task GetAIChatActionFormList_ServiceSucceeds_ReturnsOkAndCallsOnce()
+        {
+            var result = await Controller().GetAIChatActionFormList();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAIActionService.GetAIChatActionFormListAsync)], _actions.Calls);
+            Assert.Empty(_service.Calls);
+        }
+
+        /// <summary>
+        /// The prepare action calls the action service once with the bound form and maps the status of its answer.
+        /// </summary>
+        /// <param name="code">The status code of the service answer.</param>
+        /// <param name="expected">The HTTP status.</param>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task PrepareAIChatAction_MapsTheStatusOfTheServiceAnswer(int code, int expected)
+        {
+            _actions.Answer = new ResultArgs { StatusCode = code, StatusMessage = "answer" };
+            var input = new AIChatActionPrepareDTO { ActionCode = "CreateAnnouncement" };
+
+            var result = await Controller().PrepareAIChatAction(input);
+
+            Assert.Equal(expected, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAIActionService.PrepareAIChatActionAsync)], _actions.Calls);
+            Assert.Same(input, _actions.LastArgument);
+            Assert.Empty(_service.Calls);
+        }
+
+        /// <summary>
+        /// The form body names no user, account, diocese or parish: they come only from the token.
+        /// </summary>
+        [Fact]
+        public void PrepareInput_HasNoAccountOrUser()
+        {
+            var names = typeof(AIChatActionPrepareDTO).GetProperties().Select(property => property.Name).ToList();
+
+            Assert.DoesNotContain(names, name => name.Contains("Account", StringComparison.Ordinal) || name.Contains("Diocese", StringComparison.Ordinal) || name.Contains("Parish", StringComparison.Ordinal) || name.Contains("User", StringComparison.Ordinal) || name.Contains("Portal", StringComparison.Ordinal));
+        }
     }
 }

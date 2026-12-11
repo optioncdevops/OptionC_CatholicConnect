@@ -85,6 +85,18 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIQuestion
     }
 
     /// <summary>
+    /// Repository input of the automatic FAQ job read (QueryText.AIQuestionAutoLearnCandidates): the fewest asks and the most rows. Both come from the AIChat settings, which normalise them. It holds no user.
+    /// </summary>
+    public class AIQuestionAutoLearnQueryDTO
+    {
+        /// <summary>Gets or sets the fewest times a question must have been asked.</summary>
+        public long MinAskCount { get; set; }
+
+        /// <summary>Gets or sets the most questions to return.</summary>
+        public int BatchSize { get; set; }
+    }
+
+    /// <summary>
     /// Who answered an asked question (the @AnswerSource of usp_QuestionStat_Manage ActionId 1).
     /// </summary>
     public static class AIQuestionAnswerSource

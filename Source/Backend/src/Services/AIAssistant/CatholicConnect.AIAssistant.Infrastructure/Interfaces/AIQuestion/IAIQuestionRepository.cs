@@ -22,6 +22,13 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIQuestion
         /// <returns>The question, or null when it does not exist.</returns>
         Task<AIQuestionResult?> GetAIQuestionByIdAsync(AIQuestionIdDTO input);
 
+        /// <summary>
+        /// Returns the questions the automatic FAQ job may turn into a FAQ entry, most asked first (QueryText.AIQuestionAutoLearnCandidates: filtered by the minimum asks and the missing entry in SQL, a bounded batch).
+        /// </summary>
+        /// <param name="query">The fewest asks and the most rows.</param>
+        /// <returns>The candidates with their samples; empty when there is none.</returns>
+        Task<List<AIQuestionResult>> GetAIQuestionAutoLearnCandidatesAsync(AIQuestionAutoLearnQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods

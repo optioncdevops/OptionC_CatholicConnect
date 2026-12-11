@@ -43,6 +43,27 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIAction
 
         /// <summary>The status of a proposal not approved in time (or replaced by a newer one).</summary>
         public const int StatusExpired = 6;
+
+        /// <summary>Most values one in-chat form may send (the largest action has far fewer fields).</summary>
+        public const int FormValuesMaxCount = 30;
+
+        /// <summary>Longest value of one in-chat form field (the longest field of the catalog is 4000 characters; the action checks its own limit).</summary>
+        public const int FormValueMaxLength = 4000;
+    }
+
+    /// <summary>
+    /// Body of the prepare action: the form the user filled in.
+    /// </summary>
+    public class AIChatActionPrepareDTO
+    {
+        /// <summary>Gets or sets the conversation the card is added to; null or 0 starts a new one.</summary>
+        public long? ConversationId { get; set; }
+
+        /// <summary>Gets or sets the code of the action the form belongs to.</summary>
+        public string ActionCode { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the values by field name, as text (a date as yyyy-MM-dd, a flag as true or false, a choice as its label).</summary>
+        public Dictionary<string, string?> Values { get; set; } = [];
     }
 
     /// <summary>

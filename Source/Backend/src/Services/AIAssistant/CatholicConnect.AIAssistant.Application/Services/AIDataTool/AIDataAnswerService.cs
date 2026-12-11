@@ -45,6 +45,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
             var turns = new List<AIChatTurn>(request.Turns);
             int used = 0;
             int actionRounds = 0;
+            // The user's own message of this round: a chart request keeps the full card, and an overview card shows only the figures the message names
+            string? question = request.Turns.LastOrDefault(turn => turn.Role == AIChatLimits.UserRole)?.Text;
+            bool chartRequested = AIVisualRequest.WantsChart(question);
+            bool dataRead = false;
             while (true)
             {
                 var blocks = request.SystemBlocks.Select(block => new AIPromptBlock { Text = block.Text, CacheBreakpoint = block.CacheBreakpoint }).ToList();
@@ -78,6 +82,15 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
                 {
                     result.UsedTools = used > 0;
                     var proposal = request.Actions.Count > 0 ? AIActionRouter.Parse(call.Text, request.Actions, today) : new AIActionParseResult { Kind = AIActionParseKind.NoRequest };
+                    if (used > 0 && proposal.Kind is not (AIActionParseKind.NoRequest or AIActionParseKind.PlainText))
+                    {
+                        // Text that came from data (a message, an announcement, a name) can carry words that look like a request: when portal data was read in this message, no action or choice is taken from the answer; the user asks again
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.RequestRejected, userContext.UserId, AIActionReasons.AfterDataRead);
+                        call.Text = AIActionTexts.Get(AIActionText.ProposalFailed, request.Language);
+                        result.ActionFailed = true;
+                        return result;
+                    }
+
                     if (proposal.Kind == AIActionParseKind.Ask)
                     {
                         // A choice: the question is the answer and the options go with it (the model's own JSON never reaches the user)
@@ -116,12 +129,27 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
 
                     if (proposal.Kind == AIActionParseKind.NoRequest)
                     {
+                        if (chartRequested && dataRead && !result.Visuals.Any(card => card.Charts.Count > 0))
+                        {
+                            // The user asked for a chart and the data read gave none (a tool with no chart, or rows that are not complete): the answer says so in a standard sentence
+                            call.Text = $"{call.Text}\n\n{AIVisualTexts.Get(AIVisualText.NoChart, request.Language)}";
+                        }
+
                         return result;
                     }
 
                     // The model asked for an action that cannot be prepared (a missing or wrong value, an action that is not offered): it is told exactly what is wrong, once or twice, so it asks the user for the missing
                     // value in plain text or corrects itself. Nothing is created; when it still fails, the user gets the standard text.
                     AppLogger.LogWarning(logger, null, AIActionLogMessages.RequestRejected, userContext.UserId, proposal.Reason);
+                    var formAction = proposal.ActionCode is null || proposal.Reason == AIActionReasons.UnknownAction ? null : request.Actions.FirstOrDefault(action => action.Code == proposal.ActionCode && action.HasForm());
+                    if (formAction is not null)
+                    {
+                        // An action with a form needs no question in text and no second model call: the user fills a box for each field (the form is the portal's own, so the values are checked by the same rules)
+                        call.Text = AIActionTexts.Get(AIActionText.FormOpened, request.Language).Replace("{title}", formAction.Title, StringComparison.Ordinal);
+                        result.FormAction = formAction;
+                        return result;
+                    }
+
                     if (actionRounds >= AIActionRequestLimits.MaxRounds)
                     {
                         call.Text = AIActionTexts.Get(AIActionText.ProposalFailed, request.Language);
@@ -154,6 +182,23 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
                 var run = await tools.RunToolAsync(request.Portal, parsed.Request);
                 result.Runs.Add(new AIDataToolRunRecord { ToolCode = parsed.Request.Tool.Code, Status = run.Status, ResultRows = run.Result?.Rows.Count ?? 0, DurationMs = run.DurationMs });
                 used++;
+                dataRead |= run.Status == AIDataToolRunStatus.Success;
+                if (run.Status == AIDataToolRunStatus.Success && run.Result is not null && AIVisualBuilder.Build(parsed.Request.Tool.Code, run.Result, request.Language, question) is { } visual)
+                {
+                    // The figures of the run are drawn as a card the server built from the rows (never from the model's words); only the last cards of the message are kept
+                    if (chartRequested && AIVisualBuilder.BuildTimeline(parsed.Request.Tool.Code, run.Result, request.Language) is { } timeline)
+                    {
+                        // The user asked for a chart: the rows of an events or birthdays run are counted per day or week, when the rows are complete
+                        visual.Charts.Add(timeline);
+                    }
+
+                    result.Visuals.Add(visual);
+                    if (result.Visuals.Count > AIVisualLimits.MaxCards)
+                    {
+                        result.Visuals.RemoveAt(0);
+                    }
+                }
+
                 turns.Add(new AIChatTurn { Role = AIChatLimits.AssistantRole, Text = AIDataToolRouter.ToCanonicalJson(parsed.Request) });
                 turns.Add(new AIChatTurn { Role = AIChatLimits.UserRole, Text = AIDataToolText.BuildResultBlock(AIDataToolText.NewToken(), parsed.Request.Tool, run) });
             }

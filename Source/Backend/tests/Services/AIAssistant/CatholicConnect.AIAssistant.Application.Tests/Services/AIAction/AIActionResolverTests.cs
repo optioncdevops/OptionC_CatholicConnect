@@ -353,6 +353,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             var chat = new FakeAIChatRepository();
             chat.Access!.AccountParishId = null;
             var send = new FakePortalApiClient { Response = new AIPortalApiResponse { Answered = true, HttpStatus = 200, Message = "Updated successfully." } };
+            send.Reader = _portal.Reader;
             var service = new AIActionService(repository, chat, send, ChatTestData.DioceseUser(), Options.Create(new AIChatSetting { ActionsEnabled = true }), Options.Create(new AIPortalApiSetting { DioceseBaseUrl = "https://diocese.test" }), new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)), new CapturingLogger<AIActionService>());
             var card = await service.CreateProposalAsync(new AIActionProposalRequest { AccountId = 5, ConversationId = 500, MessageId = 8, Portal = "diocese", Request = resolved });
 

@@ -14,7 +14,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
         private AIChatService Service(UserContextData? user = null)
         {
-            return new AIChatService(_repository, _calls, _modelCall, _faq, user ?? ChatTestData.ParishUser(), Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _modelCall, _faq, user ?? ChatTestData.ParishUser(), Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private static AIChatMessageDTO Message(string text = "How do I add a family?", long? conversationId = null)
@@ -123,7 +123,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.DoesNotContain(_logger.Entries, entry => entry.Contains("caching was skipped", StringComparison.Ordinal));
 
             _repository.Rules = ChatTestData.Rules();
-            var lowMinimum = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { CacheMinPrefixTokens = 50 }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            var lowMinimum = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { CacheMinPrefixTokens = 50 }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
             await lowMinimum.SendAIChatMessageAsync(Message());
             Assert.Equal([false, true, true, false], _modelCall.Requests[1].SystemBlocks.Select(block => block.CacheBreakpoint));
         }
@@ -136,8 +136,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         [Fact]
         public async Task SendAIChatMessageAsync_ConciseAnswers_AddsOrOmitsTheLineAndKeepsTheRules()
         {
-            var on = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { ConciseWordLimit = 80 }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
-            var off = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { ConciseAnswers = false }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            var on = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { ConciseWordLimit = 80 }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
+            var off = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { ConciseAnswers = false }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
             await on.SendAIChatMessageAsync(Message());
             await off.SendAIChatMessageAsync(Message());
 
@@ -611,7 +611,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             _modelCall.Response = ChatTestData.Answer("Read more at https://docs.example.org/help");
 
             var blocked = await Service().SendAIChatMessageAsync(Message());
-            var allowedService = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { AllowedReplyHosts = ["docs.example.org"] }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            var allowedService = new AIChatService(_repository, _calls, _modelCall, _faq, ChatTestData.ParishUser(), Options.Create(new AIChatSetting { AllowedReplyHosts = ["docs.example.org"] }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
             var allowed = await allowedService.SendAIChatMessageAsync(Message());
 
             Assert.True(Reply(blocked).IsRefused);

@@ -139,6 +139,40 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers
         /// <summary>
         /// Not used by the controller tests.
         /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <param name="language">The language.</param>
+        /// <returns>No notice.</returns>
+        public Task<string?> GetAccessNoticeAsync(string portal, string message, string language)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        /// <summary>
+        /// Not used by the controller tests.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <returns>No form.</returns>
+        public Task<AIActionFormResult?> GetFormOpenAsync(string portal, string message)
+        {
+            return Task.FromResult<AIActionFormResult?>(null);
+        }
+
+        /// <summary>
+        /// Not used by the controller tests.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <returns>No offer.</returns>
+        public Task<AIHowToOffer?> GetHowToOfferAsync(string portal, string message)
+        {
+            return Task.FromResult<AIHowToOffer?>(null);
+        }
+
+        /// <summary>
+        /// Not used by the controller tests.
+        /// </summary>
         /// <param name="conversationId">The conversation.</param>
         /// <param name="accountId">The account.</param>
         /// <returns>No cards.</returns>
@@ -178,6 +212,28 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers
         {
             Calls.Add(nameof(RejectAIChatActionAsync));
             LastArgument = key;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
+        /// Records the read of the forms.
+        /// </summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAIChatActionFormListAsync()
+        {
+            Calls.Add(nameof(GetAIChatActionFormListAsync));
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
+        /// Records a prepared form.
+        /// </summary>
+        /// <param name="input">The form.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> PrepareAIChatActionAsync(AIChatActionPrepareDTO input)
+        {
+            Calls.Add(nameof(PrepareAIChatActionAsync));
+            LastArgument = input;
             return Task.FromResult(Answer);
         }
     }

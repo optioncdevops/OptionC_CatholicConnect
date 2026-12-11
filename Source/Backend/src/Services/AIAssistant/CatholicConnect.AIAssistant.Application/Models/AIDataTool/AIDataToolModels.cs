@@ -42,6 +42,9 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIDataTool
         /// <summary>Gets how the tool uses the search text.</summary>
         public AIDataToolSearchMode Search { get; init; }
 
+        /// <summary>Gets the route of the portal page that shows the same data (for example "/announcements"), or null: the answer then carries the menu path and a button to open that page, so the user can check the data there.</summary>
+        public string? PageRoute { get; init; }
+
         /// <summary>Gets a value indicating whether the tool takes the limit argument (the number of rows wanted).</summary>
         public bool AcceptsLimit { get; init; }
     }
@@ -227,5 +230,11 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIDataTool
 
         /// <summary>Gets or sets the valid choice the model offered (a question with two to four options), or null. When set, the final text is the question and the options go with the answer.</summary>
         public AIChoiceSetResult? Choices { get; set; }
+
+        /// <summary>Gets or sets the action whose in-chat form the answer opens, or null: the model asked for an action that has a form but a required value was missing or wrong, so the user fills the form instead of typing the values. When set, the final text is the standard "fill in the form" text.</summary>
+        public AIActionDefinition? FormAction { get; set; }
+
+        /// <summary>Gets or sets the figure cards and charts built from the successful tool runs of the message (at most <see cref="AIVisualLimits.MaxCards"/>); empty when no run gave figures.</summary>
+        public List<AIVisualCardResult> Visuals { get; set; } = [];
     }
 }

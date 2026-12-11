@@ -234,6 +234,22 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
 
         /// <summary>Gets or sets the choice the assistant offered with this message (a question and two to four options), or null. The page shows it under the message and lets the user choose only while no later message exists.</summary>
         public AIChoiceSetResult? Choices { get; set; }
+
+        /// <summary>Gets or sets the stored JSON of the cards the answer carried (the ExtrasJson column), or null. Read by the service, which turns it into <see cref="Visuals"/>, <see cref="Navigation"/> and <see cref="Form"/>; never sent to the page.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? ExtrasJson { get; set; }
+
+        /// <summary>Gets or sets the figure cards and charts the answer carried (built by the server from the data it read), so a reopened conversation shows them again; empty when none.</summary>
+        public List<AIVisualCardResult> Visuals { get; set; } = [];
+
+        /// <summary>Gets or sets the navigation card the answer carried (menu path and buttons), or null.</summary>
+        public AINavigationCardResult? Navigation { get; set; }
+
+        /// <summary>Gets or sets the in-chat form the answer opened, or null. The page shows it again under the last message while no later message exists.</summary>
+        public AIActionFormResult? Form { get; set; }
+
+        /// <summary>Gets or sets the suggested follow-up questions the answer carried (at most three, in the language of the chat, written by the server from what ran), so a reopened conversation shows them again; empty when none. The page shows them as chips under the last message and sends the chosen text as the next message.</summary>
+        public List<string> FollowUps { get; set; } = [];
     }
 
     /// <summary>
@@ -321,6 +337,99 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
     }
 
     /// <summary>
+    /// One row of the pages a navigation card is built from: a page of the Published catalog, one of its parents or one of its add pages.
+    /// </summary>
+    public class AIChatNavigationRowResult
+    {
+        /// <summary>Gets or sets the page (found by its route in the reply) the row belongs to.</summary>
+        public int RootId { get; set; }
+
+        /// <summary>Gets or sets the place of the row: 0 the page itself, 1 and more its parents (nearest first), -1 an add page under it.</summary>
+        public int Depth { get; set; }
+
+        /// <summary>Gets or sets the page id.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the kind: 0 a module (a menu group with no route), 1 a page.</summary>
+        public byte Kind { get; set; }
+
+        /// <summary>Gets or sets the route of the page; null for a module.</summary>
+        public string? RoutePath { get; set; }
+
+        /// <summary>Gets or sets the English title.</summary>
+        public string TitleEn { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the Spanish title.</summary>
+        public string TitleEs { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the menu feature of the portal the page is listed under (its Read right opens it); null for a page the menu does not list.</summary>
+        public int? SourceFeatureId { get; set; }
+    }
+
+    /// <summary>
+    /// One Published page the page finder ranks: its route, its titles in both languages, its parent's titles and its purpose text.
+    /// </summary>
+    public class AIChatFinderPageResult
+    {
+        /// <summary>Gets or sets the route of the page.</summary>
+        public string RoutePath { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the English title.</summary>
+        public string TitleEn { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the Spanish title.</summary>
+        public string TitleEs { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the English title of the parent (a menu group or a page); null for a page with no parent.</summary>
+        public string? ParentTitleEn { get; set; }
+
+        /// <summary>Gets or sets the Spanish title of the parent; null for a page with no parent.</summary>
+        public string? ParentTitleEs { get; set; }
+
+        /// <summary>Gets or sets the English purpose text, which says when the page is not available in the portal yet; may be null.</summary>
+        public string? PurposeEn { get; set; }
+    }
+
+    /// <summary>
+    /// The navigation card of a reply: the pages of the portal menu the reply names and the signed-in user's role may open, with the menu path and the buttons. Built from the Published knowledge catalog, never by the model.
+    /// </summary>
+    public class AINavigationCardResult
+    {
+        /// <summary>Gets or sets the pages, in the order the reply names them (at most three).</summary>
+        public List<AINavigationPageResult> Pages { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One page of a navigation card.
+    /// </summary>
+    public class AINavigationPageResult
+    {
+        /// <summary>Gets or sets the page title in the language of the chat.</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the menu path, from the menu group to the page, each title in the language of the chat.</summary>
+        public List<string> Path { get; set; } = [];
+
+        /// <summary>Gets or sets the route of the page inside the portal app (opens with no model call).</summary>
+        public string Route { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the actions on the page the role may use and that open with a route (the add pages), at most two.</summary>
+        public List<AINavigationLinkResult> Links { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One button of a navigation card page that opens another page.
+    /// </summary>
+    public class AINavigationLinkResult
+    {
+        /// <summary>Gets or sets the button label (the title of the page it opens).</summary>
+        public string Label { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the route of the page inside the portal app.</summary>
+        public string Route { get; set; } = string.Empty;
+    }
+
+    /// <summary>
     /// The usage row written for one call (usp_Usage_Manage ActionId 1, first result set).
     /// </summary>
     public class AIChatUsageSavedResult
@@ -351,6 +460,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
 
         /// <summary>Gets or sets a value indicating whether the safety rules replaced the user message or the assistant reply with a standard refusal.</summary>
         public bool IsRefused { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the reply is the access notice: the user asked to add or change something on a page where their role has no Read/Write right, so nothing was started and the reply says whom to ask for access. The page shows it as a warning.</summary>
+        public bool IsAccessDenied { get; set; }
 
         /// <summary>Gets or sets the warning text when the organization has used most of its tokens, otherwise empty.</summary>
         public string WarningText { get; set; } = string.Empty;
@@ -385,6 +497,86 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
         /// Gets or sets the choice the assistant offers instead of a plain question (a question and two to four options, one possibly recommended); null for every other answer. Choosing an option sends its label as the next message.
         /// </summary>
         public AIChoiceSetResult? Choices { get; set; }
+
+        /// <summary>
+        /// Gets or sets the in-chat form the page shows under the reply (a box for each field, then the approval card): set when the user asked to add something that has a form, or when the assistant needs values only a form collects; null for every other answer. Not stored: a reopened conversation does not show it (the Forms menu still opens it).
+        /// </summary>
+        public AIActionFormResult? Form { get; set; }
+
+        /// <summary>
+        /// Gets or sets the navigation card: the pages of the portal menu this reply names that the user's role may open, with the menu path and buttons to open them (no model call); null when the reply names none. Not stored: a reopened conversation does not show it.
+        /// </summary>
+        public AINavigationCardResult? Navigation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the figure cards and charts built from the data a tool read for this reply (counts the server read itself, never numbers the model wrote); empty for every other answer. Not stored: a reopened conversation does not show them.
+        /// </summary>
+        public List<AIVisualCardResult> Visuals { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the suggested follow-up questions (at most three, in the language of the chat): written by the server from what ran (the data tools, never the model) and only for tools the role may read; empty for every other answer. Choosing one sends its text as the next message. Stored with the message, so a reopened conversation shows them again.
+        /// </summary>
+        public List<string> FollowUps { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One figure of a visual card (a KPI): a label, a whole number and an optional note such as the period.
+    /// </summary>
+    public class AIVisualKpiResult
+    {
+        /// <summary>Gets or sets the label (Title Case, in the language of the chat).</summary>
+        public string Label { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the figure.</summary>
+        public int Value { get; set; }
+
+        /// <summary>Gets or sets a short note under the figure (for example the period), or empty.</summary>
+        public string Hint { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// One bar of a visual chart.
+    /// </summary>
+    public class AIVisualBarResult
+    {
+        /// <summary>Gets or sets the label of the bar (Title Case, in the language of the chat).</summary>
+        public string Label { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the value of the bar.</summary>
+        public int Value { get; set; }
+    }
+
+    /// <summary>
+    /// A bar chart of figures that share one scale (people with people, groups with groups), largest first.
+    /// </summary>
+    public class AIVisualChartResult
+    {
+        /// <summary>Gets or sets the title of the chart (Title Case).</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the bars, largest first.</summary>
+        public List<AIVisualBarResult> Bars { get; set; } = [];
+    }
+
+    /// <summary>
+    /// The figures a data answer shows as cards and charts: built by the server from the rows of a tool run, so every number is the portal's own and is within the user's rights.
+    /// </summary>
+    public class AIVisualCardResult
+    {
+        /// <summary>Gets or sets the title of the card (Title Case).</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the headline figures.</summary>
+        public List<AIVisualKpiResult> Kpis { get; set; } = [];
+
+        /// <summary>Gets or sets the charts, none when no figures share a scale.</summary>
+        public List<AIVisualChartResult> Charts { get; set; } = [];
+
+        /// <summary>Gets or sets where the figures come from (for example "Diocese Dashboard", "Birthdays", "Events"), in the language of the chat; built from the tool that ran, never from the model; null when not known.</summary>
+        public string? Source { get; set; }
+
+        /// <summary>Gets or sets at most three short observations about the figures (the largest, the ones with no records), written by the server from the numbers alone with no cause or assumption, in the language of the chat; empty when the card shows fewer than three figures.</summary>
+        public List<string> Observations { get; set; } = [];
     }
 
     /// <summary>

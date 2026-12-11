@@ -153,5 +153,38 @@ namespace CatholicConnect.AIAssistant.API.Tests.Validators.AIChat
                 Assert.Contains(result.Errors, error => error.ErrorMessage == AIActionMessages.ActionIdRequired);
             }
         }
+
+        /// <summary>
+        /// A form needs an action code of at most 60 characters, a conversation id that is not negative and values that are few, short and free of control characters; the action then checks each value itself.
+        /// </summary>
+        [Fact]
+        public void Prepare_ChecksTheShapeOfTheForm()
+        {
+            var validator = new AIChatActionPrepareDTOValidator();
+            var good = new AIChatActionPrepareDTO { ActionCode = "CreateAnnouncement", ConversationId = 4, Values = new Dictionary<string, string?> { ["title"] = "Line one\nline two", ["content"] = null } };
+
+            Assert.True(validator.Validate(good).IsValid);
+            Assert.True(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "CreateAnnouncement" }).IsValid);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = string.Empty }).Errors, error => error.ErrorMessage == AIActionMessages.FormActionRequired);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = new string('A', AIActionLimits.ActionCodeMaxLength + 1) }).Errors, error => error.ErrorMessage == AIActionMessages.FormActionRequired);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "CreateAnnouncement", ConversationId = -1 }).Errors, error => error.ErrorMessage == AIChatMessages.ConversationIdInvalid);
+        }
+
+        /// <summary>
+        /// Too many values, a value that is too long, a control character and a missing value list are each refused with the message.
+        /// </summary>
+        [Fact]
+        public void Prepare_RefusesBadValues()
+        {
+            var validator = new AIChatActionPrepareDTOValidator();
+            var tooMany = Enumerable.Range(0, AIActionLimits.FormValuesMaxCount + 1).ToDictionary(index => $"f{index}", _ => (string?)"x");
+            var tooLong = new Dictionary<string, string?> { ["content"] = new string('x', AIActionLimits.FormValueMaxLength + 1) };
+            var control = new Dictionary<string, string?> { ["title"] = "bad\u0007text" };
+
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "A", Values = tooMany }).Errors, error => error.ErrorMessage == AIActionMessages.FormValuesInvalid);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "A", Values = tooLong }).Errors, error => error.ErrorMessage == AIActionMessages.FormValuesInvalid);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "A", Values = control }).Errors, error => error.ErrorMessage == AIActionMessages.FormValuesInvalid);
+            Assert.Contains(validator.Validate(new AIChatActionPrepareDTO { ActionCode = "A", Values = null! }).Errors, error => error.ErrorMessage == AIActionMessages.FormValuesInvalid);
+        }
     }
 }

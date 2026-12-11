@@ -32,6 +32,9 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIChat
         /// <summary>Only the allowed users of the account use the assistant.</summary>
         public const string AllowedUserOnly = "ALLOWED_USER_ONLY";
 
+        /// <summary>The assistant never does, promises or prepares a restricted activity (delete, deactivate, users and security, configuration, payments, the database, its own rights). A rule of the code registry <see cref="Services.AIChat.AIRestrictedActivity"/>, not one of the nine rules of the database, so it can neither be edited nor be missing.</summary>
+        public const string RestrictedActivity = "RESTRICTED_ACTIVITY";
+
         /// <summary>All nine locked codes, in the order of the seed of script 018.</summary>
         public static readonly IReadOnlyList<string> Baseline =
         [

@@ -23,6 +23,12 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
         /// <summary>The longest portal code of the knowledge catalog.</summary>
         public const int PortalCodeMaxLength = 20;
 
+        /// <summary>The most pages the page finder reads for one portal (a portal has about 250 Published pages).</summary>
+        public const int FinderMaxPages = 500;
+
+        /// <summary>The longest comma list of routes sent to the navigation read (at most three routes of at most 200 characters each, with the commas).</summary>
+        public const int NavigationRoutesMaxLength = 700;
+
         /// <summary>The longest error or rule code stored with a usage row (the column of AIAssistant.AssistantRequest.ErrorCode).</summary>
         public const int ErrorCodeMaxLength = 50;
 
@@ -157,6 +163,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
 
         /// <summary>Gets or sets the JSON text of the choice the assistant offered with this message, or null (an assistant message only; ignored when reading).</summary>
         public string? ChoicesJson { get; set; }
+
+        /// <summary>Gets or sets the JSON text of the cards the answer carries (figure cards, navigation card, form), or null (an assistant message only; ignored when reading).</summary>
+        public string? ExtrasJson { get; set; }
     }
 
     /// <summary>
@@ -169,6 +178,27 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
 
         /// <summary>Gets or sets the route of the page.</summary>
         public string RoutePath { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Repository input to read the pages a navigation card is built for.
+    /// </summary>
+    public class AIChatNavigationDTO
+    {
+        /// <summary>Gets or sets the portal code of the token, diocese or parish.</summary>
+        public string PortalCode { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the comma list of routes (lower case, as the Published catalog holds them) found in the reply.</summary>
+        public string Routes { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Repository input to read the pages the page finder ranks.
+    /// </summary>
+    public class AIChatFinderDTO
+    {
+        /// <summary>Gets or sets the portal code of the token, diocese or parish.</summary>
+        public string PortalCode { get; set; } = string.Empty;
     }
 
     /// <summary>

@@ -31,13 +31,72 @@ export interface AIChoiceSet {
   options: AIChoiceOption[]
 }
 
-/** One message of a conversation as the API stores it. `choices` is the choice the assistant offered with this message (an assistant message only), or null. */
+/** A button of a navigation card that opens another page of the portal (`AINavigationLinkResult`): the title of the page and its route inside this app. */
+export interface AINavigationLink {
+  label: string
+  route: string
+}
+
+/** One page of a navigation card (`AINavigationPageResult`): the title, the menu path from the menu group to the page, the route and the add buttons the role may use. All of it comes from the portal menu catalog, never from the model. */
+export interface AINavigationPage {
+  title: string
+  path: string[]
+  route: string
+  links: AINavigationLink[]
+}
+
+/** The pages of the portal menu a reply names and the role may open (`AINavigationCardResult`). It is stored with the message, so a refresh shows it again. */
+export interface AINavigationCard {
+  pages: AINavigationPage[]
+}
+
+/** One headline figure of a visual card (`AIVisualKpiResult`): a label, a whole number and a short note such as the period (empty when none). */
+export interface AIVisualKpi {
+  label: string
+  value: number
+  hint: string
+}
+
+/** One bar of a chart of a visual card (`AIVisualBarResult`). */
+export interface AIVisualBar {
+  label: string
+  value: number
+}
+
+/** A bar chart of figures that share one scale, largest first (`AIVisualChartResult`). */
+export interface AIVisualChart {
+  title: string
+  bars: AIVisualBar[]
+}
+
+/**
+ * The figures a data answer shows as cards and charts (`AIVisualCardResult`). The server builds them from the rows a tool read for this person's role, never from the assistant's words, so every number is the portal's own.
+ * It is stored with the message, so a refresh shows it again.
+ */
+export interface AIVisualCard {
+  title: string
+  kpis: AIVisualKpi[]
+  charts: AIVisualChart[]
+  /** Where the figures come from (the portal page, for example `Diocese Dashboard`); nothing or null when the server names no source (an older stored message). */
+  source?: string | null
+  /** Zero to three short sentences about the figures, written by the server from the same rows; empty for a card of one or two figures and missing in an older stored message. */
+  observations?: string[]
+}
+
+/** One message of a conversation as the API stores it. `choices` is the choice the assistant offered with this message (an assistant message only), or null. `navigation` and `visuals` are the cards the answer carried, `form` the form it opened (the API stores them with the message). */
 export interface AIChatMessage {
   id: number
   role: AIChatRole
   content: string
   createdAt: string
   choices?: AIChoiceSet | null
+  navigation?: AINavigationCard | null
+  /** The figure cards of the answer (stored with the message, so a refresh shows them again). */
+  visuals?: AIVisualCard[]
+  /** The form the answer opened (stored with the message); the panel shows it under the last message while it is waiting. */
+  form?: AIChatForm | null
+  /** Zero to three questions the person may ask next (an assistant message only; stored with the message, missing in an older one). */
+  followUps?: string[]
 }
 
 /** One row of the conversation history (`GetAIChatConversationList`), newest first. */
@@ -129,6 +188,8 @@ export interface AIChatSendResult {
   isBlocked: boolean
   /** The assistant refused the question: the reply is shown as a notice. */
   isRefused: boolean
+  /** The role has no Read/Write right for the change the user asked for: the reply is the access notice (the page and whom to ask) and is shown as a notice. Optional so an older API answer still types. */
+  isAccessDenied?: boolean
   /** A warning to show with the reply; empty when there is none. */
   warningText: string
   /** The reply came from the FAQ answer store with no model call (the API always sends it; no screen shows it yet). */
@@ -142,9 +203,14 @@ export interface AIChatSendResult {
   pendingAction?: AIActionCard | null
   /** The choice the assistant offers instead of a plain question (a question with two to four options); null for any other answer. */
   choices?: AIChoiceSet | null
-}
-
-/** The value of the composer form| null
+  /** The pages of the portal menu this answer names and the role may open, with the menu path and buttons; null for any other answer. */
+  navigation?: AINavigationCard | null
+  /** The figure cards and charts built from the data this answer used; empty or missing for any other answer. */
+  visuals?: AIVisualCard[]
+  /** The form to show under this answer (a box for each field, then the approval card): the person asked to add something that has a form, or the assistant needs values only a form collects; null for any other answer. */
+  form?: AIChatForm | null
+  /** Zero to three follow-up questions in the chat language, each about data the person's role may read; empty or missing for any other answer. */
+  followUps?: string[]
 }
 
 /** The value of the composer form. */
@@ -165,7 +231,12 @@ export interface AIChatBubble {
   isNotice: boolean
   /** The choice offered with this assistant message, if any: drawn under the bubble; the person can pick an option only while this is the last message of the thread. */
   choices?: AIChoiceSet
-
+  /** The navigation card of this assistant message, if any: drawn under the bubble (stored with the message). */
+  navigation?: AINavigationCard
+  /** The figure cards of this assistant message, if any: drawn under the bubble (stored with the message). */
+  visuals?: AIVisualCard[]
+  /** The follow-up questions of this assistant message, if any: drawn under the thread only while this is the last message. */
+  followUps?: string[]
   /** The model that wrote this answer (its name and size), known only for the last answer of this screen; shown beside the assistant's name. */
   modelCaption?: string
 }
@@ -182,3 +253,62 @@ export interface AIPromptCategory {
   /** Full questions the person can send at once; every one is answerable from the portal's published knowledge catalog. */
   prompts: readonly [string, ...string[]]
 }
+
+/** The kinds of a field of an in-chat form (`AIActionFieldType`): the control and the rule follow the kind. */
+export const AI_FORM_FIELD_TYPE = Object.freeze({ text: 1, number: 2, flag: 3, date: 4, choice: 5 } as const)
+
+/** One field of an in-chat form (`AIActionFormFieldResult`), as the API sends it: the label, the kind and the limits the control and the preview rule need. The server checks every value again. */
+export interface AIChatFormField {
+  name: string
+  label: string
+  type: number
+  required: boolean
+  maxLength: number
+  multiLine: boolean
+  patternHint: string | null
+  min: number
+  max: number
+  notInFuture: boolean
+  /** The labels of a choice field in order; the label is what is sent back. */
+  options: string[]
+  trueLabel: string
+  falseLabel: string
+  defaultValue: string | null
+}
+
+/** One form the person's role may fill in (`AIActionFormResult`): a create or add of the portal, for example a new announcement. */
+export interface AIChatForm {
+  code: string
+  title: string
+  /** The portal page where the same change is made by hand. */
+  pageTitle: string
+  fields: AIChatFormField[]
+}
+
+
+/** One value of a form the API could not use: the field (empty for a problem of the whole form) and a sentence. */
+export interface AIChatFieldError {
+  field: string
+  message: string
+}
+
+/** The body of `PrepareAIChatAction`: the conversation (none starts a new one), the form and its values as text (a flag as true or false, a date as yyyy-MM-dd, a choice as its label). */
+export interface AIChatPrepareInput {
+  conversationId?: number
+  actionCode: string
+  values: Record<string, string>
+}
+
+/** The answer of `PrepareAIChatAction`: the approval card, or the values that cannot be used (no card). */
+export interface AIChatPrepareResult {
+  conversationId: number
+  /** How the filled form is recorded in the conversation (the title of the form only). */
+  userText: string
+  /** The assistant's standard answer that goes with the card. */
+  reply: string
+  card: AIActionCard | null
+  errors: AIChatFieldError[]
+}
+
+/** What a form holds while it is filled in: text, a number (a number field), a date as text and a flag. */
+export type AIChatFormFieldValues = Record<string, string | number | boolean | undefined>

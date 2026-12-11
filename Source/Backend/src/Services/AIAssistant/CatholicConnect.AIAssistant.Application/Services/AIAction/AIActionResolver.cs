@@ -35,6 +35,181 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
         {
             ArgumentNullException.ThrowIfNull(request);
             var action = request.Action;
+            if (action.Edit is { } edit)
+            {
+                // A change of an existing record: found by its current name, read, and the complete body composed with only the given values replaced
+                var editResult = new AIActionResolveResult();
+                try
+                {
+                    var limit = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime.AddHours(AIActionRequestLimits.LatestUtcOffsetHours));
+                    var given = request.Fields.ToDictionary(item => item.Key, item => (string?)item.Value, StringComparer.Ordinal);
+                    string typed = given.GetValueOrDefault(AIActionEdit.FindField) ?? string.Empty;
+                    var list = await portalApi.GetAsync<AIPortalMinistryPage>(portal, edit.ListRoute, [new("pageNumber", "1"), new("pageSize", AIActionRequestLimits.LookupPageSize.ToString(CultureInfo.InvariantCulture)), new("search", typed)]);
+                    if (!list.Succeeded)
+                    {
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveReadFailed, action.Code, userContext.UserId, "list", list.HttpStatus);
+                        editResult.Failed = true;
+                        return editResult;
+                    }
+
+                    var found = list.Value!.Items;
+                    var sameName = found.Where(item => string.Equals(AIActionMembers.NormalizeName(item.Name), AIActionMembers.NormalizeName(typed), StringComparison.OrdinalIgnoreCase)).ToList();
+                    var chosen = sameName.Count == 1 ? sameName[0] : sameName.Count == 0 && found.Count == 1 && list.Value.TotalCount <= 1 ? found[0] : null;
+                    if (chosen is null)
+                    {
+                        editResult.Problems.Add(found.Count == 0
+                            ? string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveEditRecordNone, edit.Noun, typed)
+                            : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveEditRecordSeveral, edit.Noun, typed, string.Join("; ", found.Take(AIActionRequestLimits.CandidateCount).Select(item => AIDataToolText.Clean(item.Name, AIActionRequestLimits.MemberWordMaxLength)))));
+                        return editResult;
+                    }
+
+                    var detail = await portalApi.GetAsync<JsonObject>(portal, edit.DetailRoute, [new("id", chosen.Id.ToString(CultureInfo.InvariantCulture))]);
+                    var heldId = detail.Succeeded ? detail.Value!.FirstOrDefault(pair => string.Equals(pair.Key, AIActionEdit.IdField, StringComparison.OrdinalIgnoreCase)).Value : null;
+                    if (!detail.Succeeded || heldId is null || heldId.GetValue<int>() != chosen.Id)
+                    {
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveReadFailed, action.Code, userContext.UserId, "detail", detail.HttpStatus);
+                        editResult.Failed = true;
+                        return editResult;
+                    }
+
+                    var held = new Dictionary<string, string?>(StringComparer.Ordinal) { [AIActionEdit.IdField] = chosen.Id.ToString(CultureInfo.InvariantCulture), [AIActionEdit.FindField] = chosen.Name };
+                    held[AIActionPayload.HeldField] = AIActionPayload.FingerprintJson(detail.Value!);
+                    var merged = new Dictionary<string, string?>(held, StringComparer.Ordinal);
+                    var carriedText = new List<string>();
+                    foreach (var field in action.Fields.Where(item => !item.NotSent && !string.Equals(item.Name, AIActionEdit.IdField, StringComparison.Ordinal)))
+                    {
+                        var node = detail.Value!.FirstOrDefault(pair => string.Equals(pair.Key, field.BodyName ?? field.Name, StringComparison.OrdinalIgnoreCase)).Value;
+                        string heldText = node is null ? string.Empty : field.Type switch
+                        {
+                            AIActionFieldType.Date => ConversionHelper.FormatIsoDate(node.GetValue<DateTime>()),
+                            AIActionFieldType.Number => node.GetValue<int>().ToString(CultureInfo.InvariantCulture),
+                            AIActionFieldType.Bool => node.GetValue<bool>() ? AIActionRequestLimits.TrueText : AIActionRequestLimits.FalseText,
+                            AIActionFieldType.Text or AIActionFieldType.Choice or AIActionFieldType.Members => node.GetValue<string>() ?? string.Empty,
+                            _ => node.GetValue<string>() ?? string.Empty
+                        };
+                        held[field.Name] = heldText;
+                        string? wanted = given.GetValueOrDefault(field.Name);
+                        merged[field.Name] = string.IsNullOrEmpty(wanted) ? heldText : wanted;
+                        if (string.IsNullOrEmpty(wanted) && field.Type == AIActionFieldType.Text && heldText.Length > 0)
+                        {
+                            carriedText.Add(field.Name);
+                        }
+                    }
+
+                    bool anyGiven = action.Fields.Any(item => !item.NotSent && !item.Derived && !string.IsNullOrEmpty(given.GetValueOrDefault(item.Name)));
+                    var canonicalHeld = AIActionRouter.Canonicalize(action, held, limit);
+                    var canonicalMerged = AIActionRouter.Canonicalize(action, merged, limit);
+                    if (!anyGiven)
+                    {
+                        editResult.Problems.Add(AIActionPrompt.ResolveNoChangeGiven);
+                        return editResult;
+                    }
+
+                    // A value the portal holds that cannot be sent back exactly as it is (a text the check would trim or collapse) refuses the change: never a silent change of an existing value
+                    bool notExact = canonicalMerged.Problems.Count > 0 || carriedText.Any(name => !string.Equals((held[name] ?? string.Empty).Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), canonicalMerged.Values.GetValueOrDefault(name) ?? string.Empty, StringComparison.Ordinal));
+                    if (notExact)
+                    {
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveNotExact, action.Code, userContext.UserId);
+                        editResult.Failed = true;
+                        return editResult;
+                    }
+
+                    if (!action.Fields.Any(item => !item.NotSent && !item.Derived && !string.Equals(canonicalMerged.Values.GetValueOrDefault(item.Name), canonicalHeld.Values.GetValueOrDefault(item.Name), StringComparison.Ordinal)))
+                    {
+                        editResult.Problems.Add(AIActionPrompt.ResolveNothingToChange);
+                        return editResult;
+                    }
+
+                    editResult.Request = new AIActionRequest { Action = action, Fields = canonicalMerged.Values };
+                    return editResult;
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogError(logger, ex, AIActionLogMessages.ResolveFailed, action.Code, userContext.UserId);
+                    return new AIActionResolveResult { Failed = true };
+                }
+            }
+
+            if (action.NameLookups.Count > 0)
+            {
+                // A create with fields the user named in words (a category, a publication, an issuer): each name is matched against the portal's own options list, read with the user's token; the server keeps the portal's id and name
+                var named = new AIActionResolveResult();
+                try
+                {
+                    var now = timeProvider.GetUtcNow().UtcDateTime;
+                    var limit = DateOnly.FromDateTime(now.AddHours(AIActionRequestLimits.LatestUtcOffsetHours));
+                    var values = request.Fields.ToDictionary(item => item.Key, item => (string?)item.Value, StringComparer.Ordinal);
+                    var answers = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+                    var lookupProblems = new List<string>();
+                    foreach (var nameLookup in action.NameLookups)
+                    {
+                        if (!answers.TryGetValue(nameLookup.OptionsRoute, out var answer))
+                        {
+                            var read = await portalApi.GetAsync<JsonObject>(portal, nameLookup.OptionsRoute, []);
+                            if (!read.Succeeded)
+                            {
+                                AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveReadFailed, action.Code, userContext.UserId, "options", read.HttpStatus);
+                                named.Failed = true;
+                                return named;
+                            }
+
+                            answer = read.Value!;
+                            answers[nameLookup.OptionsRoute] = answer;
+                        }
+
+                        var items = AIActionNameLookups.ReadItems(answer, nameLookup.ListProperty);
+                        string typedName = values.GetValueOrDefault(nameLookup.NameField) ?? string.Empty;
+                        var (found, candidates, several) = AIActionNameLookups.Match(typedName, items);
+                        if (found is null && candidates.Count == 0)
+                        {
+                            // The portal offers nothing to choose from: there is nothing to ask the user
+                            AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveReadFailed, action.Code, userContext.UserId, "empty", 0);
+                            named.Failed = true;
+                            return named;
+                        }
+
+                        if (found is null)
+                        {
+                            lookupProblems.Add(several
+                                ? string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveLookupSeveral, nameLookup.NameField, typedName, string.Join("; ", candidates))
+                                : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveLookupNone, nameLookup.NameField, nameLookup.Noun, string.Join("; ", candidates)));
+                            continue;
+                        }
+
+                        values[nameLookup.NameField] = found.Name;
+                        values[nameLookup.IdField] = found.Id.ToString(CultureInfo.InvariantCulture);
+                    }
+
+                    if (lookupProblems.Count > 0)
+                    {
+                        named.Problems = lookupProblems;
+                        return named;
+                    }
+
+                    foreach (var field in action.Fields.Where(item => item.FillNow))
+                    {
+                        values[field.Name] = now.ToString(AIActionRequestLimits.InstantFormat, CultureInfo.InvariantCulture);
+                    }
+
+                    var canonicalNamed = AIActionRouter.Canonicalize(action, values, limit);
+                    if (canonicalNamed.Problems.Count > 0)
+                    {
+                        // A name the portal holds that cannot be sent back as it is (too long, markup): nothing is prepared
+                        AppLogger.LogWarning(logger, null, AIActionLogMessages.ResolveNotExact, action.Code, userContext.UserId);
+                        named.Failed = true;
+                        return named;
+                    }
+
+                    named.Request = new AIActionRequest { Action = action, Fields = canonicalNamed.Values };
+                    return named;
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogError(logger, ex, AIActionLogMessages.ResolveFailed, action.Code, userContext.UserId);
+                    return new AIActionResolveResult { Failed = true };
+                }
+            }
+
             var membersField = action.GetMembersField();
             var lookup = action.Lookup;
             if (membersField is null || lookup is null || (request.Members.Count == 0 && lookup.DetailRoute is null))
@@ -68,7 +243,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                     {
                         result.Problems.Add(found.Count == 0
                             ? string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveRecordNone, lookup.Noun, typed)
-                            : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveRecordSeveral, lookup.Noun, typed, string.Join("; ", found.Take(AIActionRequestLimits.CandidateCount).Select(item => item.Name))));
+                            : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveRecordSeveral, lookup.Noun, typed, string.Join("; ", found.Take(AIActionRequestLimits.CandidateCount).Select(item => AIDataToolText.Clean(item.Name, AIActionRequestLimits.MemberWordMaxLength)))));
                         return result;
                     }
 
@@ -132,7 +307,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                             var candidates = options.People.Where(person => !rows.Any(row => row.UserId == person.Id)).Take(AIActionRequestLimits.CandidateCount).ToList();
                             problems.Add(candidates.Count == 0
                                 ? AIActionPrompt.ResolveNoPeople
-                                : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveCandidates, string.Join(", ", candidates.Select(person => string.IsNullOrWhiteSpace(person.PersonGroup) ? person.Name : $"{person.Name} ({person.PersonGroup})")), anyWanted.ToString(CultureInfo.InvariantCulture)));
+                                : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveCandidates, string.Join(", ", candidates.Select(person => string.IsNullOrWhiteSpace(person.PersonGroup) ? AIDataToolText.Clean(person.Name, AIActionRequestLimits.MemberWordMaxLength) : $"{AIDataToolText.Clean(person.Name, AIActionRequestLimits.MemberWordMaxLength)} ({person.PersonGroup})")), anyWanted.ToString(CultureInfo.InvariantCulture)));
                         }
 
                         continue;
@@ -144,12 +319,12 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                     {
                         problems.Add(candidatesFound.Count == 0
                             ? string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolvePersonNone, at, member.Name)
-                            : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolvePersonSeveral, at, member.Name, string.Join(", ", candidatesFound.Take(AIActionRequestLimits.CandidateCount).Select(person => string.IsNullOrWhiteSpace(person.PersonGroup) ? person.Name : $"{person.Name} ({person.PersonGroup})"))));
+                            : string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolvePersonSeveral, at, member.Name, string.Join(", ", candidatesFound.Take(AIActionRequestLimits.CandidateCount).Select(person => string.IsNullOrWhiteSpace(person.PersonGroup) ? AIDataToolText.Clean(person.Name, AIActionRequestLimits.MemberWordMaxLength) : $"{AIDataToolText.Clean(person.Name, AIActionRequestLimits.MemberWordMaxLength)} ({person.PersonGroup})"))));
                     }
 
                     if (role is null)
                     {
-                        problems.Add(string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveRoleNone, at, member.Role, string.Join(", ", options.Roles.Select(item => item.Name))));
+                        problems.Add(string.Format(CultureInfo.InvariantCulture, AIActionPrompt.ResolveRoleNone, at, member.Role, string.Join(", ", options.Roles.Select(item => AIDataToolText.Clean(item.Name, AIActionRequestLimits.MemberWordMaxLength)))));
                     }
 
                     if (match is null || role is null)
@@ -198,6 +373,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                     values["description"] = record.Description;
                     values["allowPriestNun"] = record.AllowPriestNun ? AIActionRequestLimits.TrueText : AIActionRequestLimits.FalseText;
                     values["allowStaff"] = record.AllowStaff ? AIActionRequestLimits.TrueText : AIActionRequestLimits.FalseText;
+                    values[AIActionPayload.HeldField] = AIActionPayload.FingerprintRecord(record);
                 }
 
                 var canonical = AIActionRouter.Canonicalize(action, values, limit);

@@ -46,7 +46,7 @@ function Test-Throws([string]$Name, [scriptblock]$Block) {
 
 # ---- clean start -------------------------------------------------------------------------------------------------------------------------------------
 foreach ($table in 'TenantAiAccountKey', 'TokenLedger', 'AssistantRequest', 'ConversationMessage', 'Conversation', 'ApiCredentialEvent', 'ApiCredentialModel', 'TenantAiAccountEvent', 'TenantAiUserAccess',
-                   'TenantConsent', 'TokenBudget', 'ConfigAuditLog', 'ModelPrice') { [void](Invoke-Sql "DELETE FROM AIAssistant.$table") }
+                   'TenantConsent', 'TokenBudget', 'ConfigAuditLog') { [void](Invoke-Sql "DELETE FROM AIAssistant.$table") }
 [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = NULL")
 [void](Invoke-Sql "DELETE FROM AIAssistant.ApiCredential")
 [void](Invoke-Sql "DELETE FROM AIAssistant.TenantAiAccount")
@@ -109,10 +109,9 @@ Test-Check 'balance after usage' $u[1].Rows[0].BalanceTokens 98300
 Test-Check 'ledger rows: grant + adjustment + usage' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TokenLedger WHERE BudgetId = $b1") 3
 Test-Check 'ledger usage row is negative' (Invoke-Sql "SELECT Tokens FROM AIAssistant.TokenLedger WHERE BudgetId = $b1 AND EntryType = 2") -1700
 Test-Check 'ledger sum equals the balance counter' (Invoke-Sql "SELECT SUM(Tokens) FROM AIAssistant.TokenLedger WHERE BudgetId = $b1") (Invoke-Sql "SELECT BalanceTokens FROM AIAssistant.TokenBudget WHERE Id = $b1")
-[void](Invoke-Sql "INSERT INTO AIAssistant.ModelPrice (ModelId, EffectiveFrom, Currency, InputPerMillion, OutputPerMillion) VALUES ($model, '2026-01-01', 'USD', 1000.0, 5000.0)")
 $u2 = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 1; AccountId = $d1; UserId = 111; DioceseId = 1; ParishId = 11; CredentialId = $platform; KeySource = 1; ProviderId = $anthropic; ModelId = $model;
         InputTokens = 1000; OutputTokens = 0; Outcome = 1 }
-Test-Check 'a price row does not matter: no cost is stored and the weighted tokens are the same' "$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($u2[0].Rows[0].RequestId)")/$($u2[0].Rows[0].WeightedTokens)" 'null/1000'
+Test-Check 'a second usage row (price removed by script 081): no cost is stored and the weighted tokens are the same' "$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($u2[0].Rows[0].RequestId)")/$($u2[0].Rows[0].WeightedTokens)" 'null/1000'
 $list = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 5; AccountId = $d1; PageNumber = 1; PageSize = 1 }
 Test-Check 'usage list pages: one row, total 2' ("$($list[0].Rows.Count)/$($list[1].Rows[0].TotalCount)") '1/2'
 Test-Check 'ledger page: total 3 rows' (Invoke-Proc 'AIAssistant.usp_TokenBudget_Manage' @{ ActionId = 5; BudgetId = $b1; PageNumber = 1; PageSize = 2 })[1].Rows[0].TotalCount 4

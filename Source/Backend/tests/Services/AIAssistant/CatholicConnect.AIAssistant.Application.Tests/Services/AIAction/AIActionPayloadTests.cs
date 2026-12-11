@@ -105,7 +105,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void Body_DioceseAnnouncement_IsTheDtoOfTheRealEndpoint()
         {
-            var request = DioceseAnnouncement(postTo: "Parish", content: "Line one\nLine <b>two</b> & more");
+            var request = DioceseAnnouncement(postTo: "Parish", content: "Line one\nLine two & more");
 
             using var body = JsonDocument.Parse(AIActionPayload.BuildBody(request.Action, Values(request)));
 
@@ -115,7 +115,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal([-3], root.GetProperty("audienceIds").EnumerateArray().Select(item => item.GetInt32()));
             Assert.Equal("2026-12-12", root.GetProperty("dateFrom").GetString());
             Assert.Equal("2026-12-26", root.GetProperty("dateTo").GetString());
-            Assert.Equal("Line one\nLine <b>two</b> & more", root.GetProperty("content").GetString());
+            Assert.Equal("Line one\nLine two & more", root.GetProperty("content").GetString());
         }
 
         /// <summary>An optional field with no value is left out of the body (the portal then takes its default).</summary>
@@ -133,11 +133,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void Body_ParishAnnouncement_SendsEncodedParagraphs()
         {
-            var request = Request(AIChatLimits.ParishPortal, "CreateAnnouncement", ("title", "Bake sale"), ("postTo", "Family Head"), ("dateFrom", "2026-12-12"), ("content", "First & foremost\n<script>alert(1)</script>\n\nLast line"));
+            var request = Request(AIChatLimits.ParishPortal, "CreateAnnouncement", ("title", "Bake sale"), ("postTo", "Family Head"), ("dateFrom", "2026-12-12"), ("content", "First & foremost\nSee you at 5 pm\n\nLast line"));
 
             using var body = JsonDocument.Parse(AIActionPayload.BuildBody(request.Action, Values(request)));
 
-            Assert.Equal("<p>First &amp; foremost</p><p>&lt;script&gt;alert(1)&lt;/script&gt;</p><p>Last line</p>", body.RootElement.GetProperty("content").GetString());
+            Assert.Equal("<p>First &amp; foremost</p><p>See you at 5 pm</p><p>Last line</p>", body.RootElement.GetProperty("content").GetString());
             Assert.Equal([-4], body.RootElement.GetProperty("audienceIds").EnumerateArray().Select(item => item.GetInt32()));
             Assert.False(body.RootElement.TryGetProperty("dateTo", out _));
             Assert.Equal(body.RootElement.GetProperty("content").GetString(), ConversionHelper.ToSafeRichText(body.RootElement.GetProperty("content").GetString()));

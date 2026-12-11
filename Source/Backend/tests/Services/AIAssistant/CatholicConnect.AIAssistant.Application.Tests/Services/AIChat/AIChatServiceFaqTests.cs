@@ -21,7 +21,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         private AIChatService Service(IAIFaqChatService? faqChat = null, AIChatSetting? setting = null)
         {
             var options = Options.Create(setting ?? new AIChatSetting());
-            return new AIChatService(_repository, _calls, _modelCall, faqChat ?? _faqChat, ChatTestData.ParishUser(), options, new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _modelCall, faqChat ?? _faqChat, ChatTestData.ParishUser(), options, new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private AIFaqChatService RealFaqChat(AIChatSetting? setting = null)

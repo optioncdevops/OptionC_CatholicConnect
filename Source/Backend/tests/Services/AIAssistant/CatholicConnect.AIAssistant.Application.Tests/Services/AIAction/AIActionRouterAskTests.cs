@@ -153,7 +153,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal(parsed.Options.Select(option => (option.Label, option.Description, option.Recommended)), back.Options.Select(option => (option.Label, option.Description, option.Recommended)));
             Assert.Null(AIActionChoices.Parse(null));
             Assert.Null(AIActionChoices.Parse("not json"));
-            Assert.Null(AIActionChoices.Parse("{\"question\":\"Q?\",\"options\":[{\"label\":\"only\",\"description\":\"\",\"recommended\":false}]}"));
+            Assert.NotNull(AIActionChoices.Parse("{\"question\":\"Q?\",\"options\":[{\"label\":\"only\",\"description\":\"\",\"recommended\":false}]}"));
+            Assert.Null(AIActionChoices.Parse("{\"question\":\"Q?\",\"options\":[]}"));
             Assert.Null(AIActionChoices.Parse("{\"question\":\"Q?\",\"options\":[{\"label\":\"a\",\"description\":\"\",\"recommended\":true},{\"label\":\"b\",\"description\":\"\",\"recommended\":true}]}"));
             Assert.Contains("Which members should I add?", AIActionChoices.BuildScreenText(parsed), StringComparison.Ordinal);
             Assert.Contains("The first two in the portal's list", AIActionChoices.BuildScreenText(parsed), StringComparison.Ordinal);
@@ -204,14 +205,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Contains("establishedOn: may not be later than today", result.Problems);
         }
 
-        /// <summary>Active and Inactive (any case), yes and no, true and false are the flag; any other word is refused; an omitted status is Active (the default shown on the card).</summary>
+        /// <summary>Active, yes and true are the flag; Inactive, no and false are refused (the chat always creates a record Active, see the restricted-activity registry), as is any other word; an omitted status is Active (the default shown on the card).</summary>
         [Theory]
         [InlineData("Active", "true")]
-        [InlineData("INACTIVE", "false")]
         [InlineData("yes", "true")]
-        [InlineData("no", "false")]
         [InlineData("true", "true")]
-        [InlineData("False", "false")]
         public void Parse_StatusWords_BecomeTheFlag(string word, string expected)
         {
             var result = Parse(Commission($"{{\"name\":\"X\",\"establishedOn\":\"2015-01-15\",\"isActive\":\"{word}\"}}"));
@@ -228,6 +226,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
 
             Assert.Equal("true", none.Request!.Fields["isActive"]);
             Assert.Contains("isActive: must be Active or Inactive", bad.Problems);
+            foreach (string off in new[] { "Inactive", "INACTIVE", "no", "False" })
+            {
+                var inactive = Parse(Commission($"{{\"name\":\"X\",\"establishedOn\":\"2015-01-15\",\"isActive\":\"{off}\"}}"));
+                Assert.Contains(inactive.Problems, problem => problem.StartsWith("isActive: the chat always creates it Active", StringComparison.Ordinal));
+            }
         }
 
         /// <summary>Over-long vision, mission or description and a name over 100 characters are refused with the limits (they mirror the portal's validator).</summary>
@@ -324,7 +327,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             string block = AIActionRouter.BuildActionsBlock(offered, [], _today);
 
             Assert.Equal(["AddCommissionMember", "CreateCommission"], offered.Select(action => action.Code).Order(StringComparer.Ordinal));
-            Assert.Contains("isActive (one of: Active, Inactive, default Active, optional)", block, StringComparison.Ordinal);
+            Assert.Contains("isActive (Active only (always Active; leave it out), optional)", block, StringComparison.Ordinal);
             Assert.Contains("members (list of {\"name\":\"person's full name\",\"role\":\"office-bearer role\"}, at most 10, optional)", block, StringComparison.Ordinal);
             Assert.Contains("members (list of {\"name\":\"person's full name\",\"role\":\"office-bearer role\"}, at most 10, required)", block, StringComparison.Ordinal);
             Assert.DoesNotContain("allowStaff", block, StringComparison.Ordinal);

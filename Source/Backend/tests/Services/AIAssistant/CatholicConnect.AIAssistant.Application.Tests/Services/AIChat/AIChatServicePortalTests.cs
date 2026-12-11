@@ -15,7 +15,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
         private AIChatService Service(UserContextData user)
         {
-            return new AIChatService(_repository, _calls, _modelCall, _faq, user, Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger);
+            return new AIChatService(_repository, _calls, _modelCall, _faq, user, Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
         }
 
         private static AIChatMessageDTO Message(string route = "/families", long? conversationId = null)

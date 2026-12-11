@@ -664,7 +664,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Main columns | Post To, Announcement Title, Date From, Date To |
 | Search and filters | Search "Search by title..."; Previous Announcements switch with a date range and Filter button (Read/Write only) |
 | Actions | Add Announcement; row View (modal "Announcement Details"; also row click), Edit, Delete (author only, enforced on server); CSV / Print |
-| Form (main fields) | Announcement Details: Announcement Title, Post To (multi-select of audiences), Date From, Date To, Announcement (plain text) |
+| Form (main fields) | Announcement Details: Announcement Title, Post To (multi-select of audiences), Date From, Date To, Announcement (rich-text editor since 2026-12-11, up to 20,000 characters of HTML) |
 | Sub-pages | `/add-announcement`, `/edit-announcement` |
 | API | `Announcement/GetAnnouncements`, `GetAnnouncement`, `GetAnnouncementOptions`, `SaveAnnouncement`, `UpdateAnnouncement`, `DeleteAnnouncement` |
 | Legacy | `announcement`, `add-announcement`, `edit-announcement/:id`; MAPPING 5.3 |
@@ -683,7 +683,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Sub-pages | none |
 | API | `BishopMessage/GetMessage`, `SaveMessage` |
 | Legacy | `bishop-message` ("Message from the Bishop"); MAPPING 5.4 |
-| Notes | One-field page; shown again on the Dashboard card. Rich text here while Announcements are plain text. Parish portal equivalent is "Pastor Message" (plain text). |
+| Notes | One-field page; shown again on the Dashboard card. Rich text here, as the Announcements text is since 2026-12-11. Parish portal equivalent is "Pastor Message" (plain text). |
 
 #### 8. Church Profile > Diocese
 | Item | Detail |

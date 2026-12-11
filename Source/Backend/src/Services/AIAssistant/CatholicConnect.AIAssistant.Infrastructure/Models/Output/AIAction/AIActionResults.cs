@@ -147,4 +147,133 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIAction
         /// <summary>Gets or sets a note about the card that is not an outcome (for example that the portal did not recognise a field); empty when none.</summary>
         public string WarningText { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// One field of an in-chat form: what the form needs to draw the control and check the value before it is sent (the server checks again).
+    /// </summary>
+    public class AIActionFormFieldResult
+    {
+        /// <summary>Gets or sets the name of the field (the key of the value that is sent back).</summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the label (Title Case).</summary>
+        public string Label { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the kind: 1 text, 2 number, 3 flag, 4 date, 5 choice.</summary>
+        public int Type { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the field must be filled in.</summary>
+        public bool Required { get; set; }
+
+        /// <summary>Gets or sets the longest text (text fields), or 0.</summary>
+        public int MaxLength { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the text may have several lines.</summary>
+        public bool MultiLine { get; set; }
+
+        /// <summary>Gets or sets the format hint of a text with a pattern (for example "(999) 999-9999"), or null.</summary>
+        public string? PatternHint { get; set; }
+
+        /// <summary>Gets or sets the lowest number (number fields).</summary>
+        public int Min { get; set; }
+
+        /// <summary>Gets or sets the highest number (number fields).</summary>
+        public int Max { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a date may not be later than today.</summary>
+        public bool NotInFuture { get; set; }
+
+        /// <summary>Gets or sets the labels of a choice field, in order; the label is what is sent back.</summary>
+        public List<string> Options { get; set; } = [];
+
+        /// <summary>Gets or sets the word for true in a flag field.</summary>
+        public string TrueLabel { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the word for false in a flag field.</summary>
+        public string FalseLabel { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the value the field starts with (canonical text), or null.</summary>
+        public string? DefaultValue { get; set; }
+    }
+
+    /// <summary>
+    /// One form the user's role may fill in.
+    /// </summary>
+    public class AIActionFormResult
+    {
+        /// <summary>Gets or sets the action code.</summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the title (Title Case), for example "New Announcement".</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the name of the portal page where the same change is made by hand.</summary>
+        public string PageTitle { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the fields in order.</summary>
+        public List<AIActionFormFieldResult> Fields { get; set; } = [];
+    }
+
+    /// <summary>
+    /// A form the user's role may not fill in, so the chat can tell the user to ask for access.
+    /// </summary>
+    public class AIActionFormBlockedResult
+    {
+        /// <summary>Gets or sets the action code.</summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the title (Title Case).</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the name of the portal page the role has no Read/Write right on.</summary>
+        public string PageTitle { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The forms of the signed-in user: the ones the role may fill in and the ones it may not.
+    /// </summary>
+    public class AIActionFormListResult
+    {
+        /// <summary>Gets or sets the forms the role may fill in.</summary>
+        public List<AIActionFormResult> Forms { get; set; } = [];
+
+        /// <summary>Gets or sets the forms the role may not fill in.</summary>
+        public List<AIActionFormBlockedResult> NotAllowed { get; set; } = [];
+
+        /// <summary>Gets or sets the notice that says whom to ask for access, in the user's language; empty when nothing is blocked.</summary>
+        public string AccessNotice { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// One value of a form that cannot be used: the field and a sentence for the user. A form-level problem has an empty field.
+    /// </summary>
+    public class AIActionFieldErrorResult
+    {
+        /// <summary>Gets or sets the field name, or empty for a problem of the whole form.</summary>
+        public string Field { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the message.</summary>
+        public string Message { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The answer to a prepared form: either field errors (no card) or the conversation, the two messages and the approval card.
+    /// </summary>
+    public class AIActionPrepareResult
+    {
+        /// <summary>Gets or sets the conversation the card was added to (0 when the form was not accepted).</summary>
+        public long ConversationId { get; set; }
+
+        /// <summary>Gets or sets the message the user's form is recorded as in the conversation, empty when not accepted.</summary>
+        public string UserText { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the assistant's standard answer that goes with the card, empty when not accepted.</summary>
+        public string Reply { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the approval card, or null when the form was not accepted.</summary>
+        public AIActionCardResult? Card { get; set; }
+
+        /// <summary>Gets or sets the values that cannot be used; empty when the form was accepted.</summary>
+        public List<AIActionFieldErrorResult> Errors { get; set; } = [];
+    }
 }

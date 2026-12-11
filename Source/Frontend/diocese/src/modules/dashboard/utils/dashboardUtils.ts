@@ -1,3 +1,4 @@
+import { richTextToPlain } from '@app/utilities/richText'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { formatDate, isoDatePart, isoYear, monthName } from '@app/utilities/dateFormat'
 import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
@@ -158,7 +159,7 @@ export const toBirthdayRows = (items: DashboardBirthday[]): DashboardDateRow[] =
 export const toJubileeRows = (items: DashboardJubilee[]): DashboardDateRow[] =>
   items.map((jubilee) => ({ key: `${jubilee.name}-${jubilee.anniversaryDate}`, ...toDateTile(jubilee.anniversaryDate), title: jubilee.name, detail: `${jubileeBadge(jubilee)}, ${jubilee.roleName}` }))
 
-/** The rows of the Latest Announcements card. */
+/** The rows of the Latest Announcements card; the note is the announcement's text without its markup (the text is rich text since 2026-12-11, or plain text saved before). */
 export const toAnnouncementRows = (items: DashboardAnnouncement[]): DashboardDateRow[] =>
   items.map((announcement) => ({
     key: String(announcement.id),
@@ -166,7 +167,7 @@ export const toAnnouncementRows = (items: DashboardAnnouncement[]): DashboardDat
     ...toDateTile(announcement.dateFrom),
     title: announcement.title,
     detail: `${announcementPeriod(announcement)}, Posted To ${announcement.postTo}`,
-    note: announcement.content,
+    note: richTextToPlain(announcement.content),
   }))
 
 /** A day as "Nov 24, 2026" (month name, day, year) from an ISO date; "-" when there is no real date. */

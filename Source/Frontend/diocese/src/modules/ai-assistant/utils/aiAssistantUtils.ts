@@ -2,9 +2,9 @@ import type { AlertTone, BadgeTone, PillMenuItem } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import {
-  AI_ACTION_STATUS, AI_CHAT_ROLE, type AIActionCard, type AIActionStatus, type AIChatBubble, type AIChatConversation, type AIChatFormValues, type AIChatMessage, type AIChatModelOption, type AIChatModelSizeTier, type AIChatSendInput, type AIChatSendResult,
+  AI_ACTION_STATUS, AI_CHAT_ROLE, AI_FORM_FIELD_TYPE, type AIAssistantLanguage, type AIActionCard, type AIActionStatus, type AIChatBubble, type AIChatConversation, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatMessage, type AIChatModelOption, type AIChatModelSizeTier, type AIChatPrepareInput, type AIChatPrepareResult, type AIChatSendInput, type AIChatSendResult, type AIVisualChart,
 } from '../types/AIAssistant.types'
-import { isValidModelId, isValidRoutePath } from '../validators/AIAssistant.validator'
+import { AI_CHAT_DISPLAY, aiChatFormValueText, isValidModelId, isValidRoutePath } from '../validators/AIAssistant.validator'
 
 /** The title shown for a conversation the API gave no title. */
 export const AI_CHAT_UNTITLED = 'Untitled Chat'
@@ -63,11 +63,11 @@ export const toSendInput = (conversationId: number | undefined, values: AIChatFo
 const bubbleTime = (createdAt: string): string | undefined => (createdAt.trim() === '' ? undefined : formatUtcDateTime(createdAt))
 
 /**
- * The bubbles of a thread. `outcome` is the answer of the last send of this screen: when the assistant refused or the limit was reached, the last bubble (that answer)
+ * The bubbles of a thread. `outcome` is the answer of the last send of this screen: when the assistant refused, the limit was reached or the role has no right for the change, the last bubble (that answer)
  * is drawn as a notice, because the stored messages carry no such flag; the last answer also gets the name and size of the model that wrote it (the stored messages do not carry it).
  */
 export const toBubbles = (messages: readonly AIChatMessage[], outcome: AIChatSendResult | undefined): AIChatBubble[] => {
-  const noticeIndex = outcome && (outcome.isRefused || outcome.isBlocked) ? messages.length - 1 : -1
+  const noticeIndex = outcome && (outcome.isRefused || outcome.isBlocked || outcome.isAccessDenied) ? messages.length - 1 : -1
   const answerIndex = outcome?.modelName ? messages.length - 1 : -1
   return messages.map((message, index) => ({
     key: `m${String(message.id)}`,
@@ -77,6 +77,9 @@ export const toBubbles = (messages: readonly AIChatMessage[], outcome: AIChatSen
     time: bubbleTime(message.createdAt),
     isNotice: index === noticeIndex && message.role === AI_CHAT_ROLE.assistant,
     choices: message.role === AI_CHAT_ROLE.assistant ? message.choices ?? undefined : undefined,
+    navigation: message.role === AI_CHAT_ROLE.assistant ? message.navigation ?? undefined : undefined,
+    visuals: message.role === AI_CHAT_ROLE.assistant && message.visuals?.length ? message.visuals : undefined,
+    followUps: message.role === AI_CHAT_ROLE.assistant && message.followUps?.length ? message.followUps.slice(0, AI_CHAT_DISPLAY.maxFollowUps) : undefined,
     modelCaption: index === answerIndex && message.role === AI_CHAT_ROLE.assistant && outcome?.modelName ? aiChatModelLabel(outcome.modelName, outcome.modelSizeTier) : undefined,
   }))
 }
@@ -93,7 +96,7 @@ export const appendTurn = (conversation: AIChatConversation | undefined, message
     messages: [
       ...base.messages,
       { id: lowest - 1, role: AI_CHAT_ROLE.user, content: message, createdAt: '' },
-      { id: lowest - 2, role: AI_CHAT_ROLE.assistant, content: result.reply, createdAt: '', choices: result.choices ?? null },
+      { id: lowest - 2, role: AI_CHAT_ROLE.assistant, content: result.reply, createdAt: '', choices: result.choices ?? null, navigation: result.navigation ?? null, visuals: result.visuals ?? [], form: result.form ?? null, followUps: result.followUps ?? [] },
     ],
     // The card of this answer follows the local assistant message until the conversation is read again (then it follows the stored one)
     actions: result.pendingAction ? [...base.actions, { ...result.pendingAction, messageId: lowest - 2 }] : base.actions,
@@ -131,6 +134,41 @@ export const cardsAfter = (cards: readonly AIActionCard[], messageId: number | u
 /** The text of the badge on the one recommended option of a choice. */
 export const AI_CHOICE_RECOMMENDED = 'Recommended'
 
+/** A route the navigation card may open: the home page ("/", the dashboard) or one plain path of this app (letters, digits, dashes, underscores and slashes, starting with one slash), never an address, a protocol-relative path or a query. */
+const PORTAL_ROUTE = /^\/(?:[A-Za-z0-9][A-Za-z0-9_\-/]*)?$/
+
+/** One piece of an assistant message: plain text, or text the assistant marked bold with double asterisks. */
+export interface AIChatTextPart {
+  /** Where the piece starts in the message (a stable key). */
+  start: number
+  text: string
+  bold: boolean
+}
+
+const BOLD_MARK = /\*\*([^*\n]+)\*\*/g
+
+/**
+ * Splits an assistant message into plain and bold pieces: only `**text**` is read (a label, a name or a key figure); every other character is shown as written, so nothing else of the model's text is
+ * interpreted. A lone or unbalanced `**` stays as text.
+ */
+export const splitBoldText = (text: string): AIChatTextPart[] => {
+  const parts: AIChatTextPart[] = []
+  let last = 0
+  for (const match of text.matchAll(BOLD_MARK)) {
+    if (match.index > last) parts.push({ start: last, text: text.slice(last, match.index), bold: false })
+    parts.push({ start: match.index, text: match[1] ?? '', bold: true })
+    last = match.index + match[0].length
+  }
+  if (last < text.length) parts.push({ start: last, text: text.slice(last), bold: false })
+  return parts
+}
+
+/** Whether a route of a navigation card is safe to open. */
+export const isPortalRoute = (route: string): boolean => PORTAL_ROUTE.test(route)
+
+/** The menu path of a navigation card page as one line: the titles from the menu group to the page, with an arrow between them. */
+export const navigationPathText = (path: readonly string[]): string => path.join(' → ')
+
 /**
  * Whether the person can still pick an option of the choice under one bubble: only the choice of the LAST message of the thread (once any later message exists the answer was given, so the options are read only),
  * and not while a send is running or the composer is off.
@@ -140,3 +178,37 @@ export const isChoiceActive = (bubbles: readonly AIChatBubble[], index: number, 
 /** The cards that follow no bubble of the thread (no message id, or a message that is not in the thread): they are drawn at the end. */
 export const unanchoredCards = (cards: readonly AIActionCard[], bubbles: readonly AIChatBubble[]): AIActionCard[] =>
   cards.filter((card) => card.messageId === null || !bubbles.some((bubble) => bubble.messageId === card.messageId))
+
+/** The key of the Forms pill when no form is open (nothing in the menu is ticked). */
+export const AI_FORM_NO_KEY = ''
+
+/** The id of the control of a form field: a prefix and the field name with a capital first letter (`txtAIChatFormTitle`). */
+export const aiChatFormFieldId = (prefix: string, name: string): string => `${prefix}AIChatForm${name.charAt(0).toUpperCase()}${name.slice(1)}`
+
+/** The values a form starts with: the default of the field when it has one, otherwise empty; a flag starts off unless its default is true. */
+export const emptyAIChatFormValues = (form: AIChatForm): AIChatFormFieldValues =>
+  Object.fromEntries(form.fields.map((field) => [field.name, field.type === AI_FORM_FIELD_TYPE.flag ? field.defaultValue === 'true' : (field.defaultValue ?? '')]))
+
+/** The request of a prepared form: every value as text (a flag as true or false, an empty value as an empty text that the server treats as missing). */
+export const toPrepareInput = (conversationId: number | undefined, form: AIChatForm, values: AIChatFormFieldValues): AIChatPrepareInput => ({
+  conversationId,
+  actionCode: form.code,
+  values: Object.fromEntries(form.fields.map((field) => [field.name, field.type === AI_FORM_FIELD_TYPE.flag ? (values[field.name] === true ? 'true' : 'false') : aiChatFormValueText(values[field.name])])),
+})
+
+/** The answer of a prepared form as the answer of a send (the person's message is the form, the assistant's text the standard answer, and the card follows it), so the thread adds it with `appendTurn`. */
+export const toFormTurn = (result: AIChatPrepareResult, language: AIAssistantLanguage): AIChatSendResult => ({
+  conversationId: result.conversationId,
+  reply: result.reply,
+  isBlocked: false,
+  isRefused: false,
+  warningText: '',
+  language,
+  pendingAction: result.card,
+})
+
+/** The share of the longest bar of a chart that one bar fills: the bars of a chart are drawn on one scale, so a bar is as long as its value is large next to the largest. */
+export const aiVisualBarMax = (chart: AIVisualChart): number => Math.max(1, ...chart.bars.map((bar) => bar.value))
+
+/** The text of an assistant message as it is copied: the same words the bubble shows, without the `**` marks of its bold pieces. */
+export const aiChatCopyText = (text: string): string => splitBoldText(text).map((part) => part.text).join('')

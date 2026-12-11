@@ -2,8 +2,8 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { aiAssistantService, aiChatService } from '../services/aiAssistantService'
-import type { AIActionCard, AIActionDecisionInput, AIChatConversation, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
-import { appendTurn, replaceCard } from '../utils/aiAssistantUtils'
+import type { AIActionCard, AIActionDecisionInput, AIAssistantLanguage, AIChatConversation, AIChatPrepareInput, AIChatPrepareResult, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
+import { appendTurn, replaceCard, toFormTurn } from '../utils/aiAssistantUtils'
 import { AI_CHAT_PAGING } from '../validators/AIAssistant.validator'
 
 /** The status answer changes only when the AI customer's settings change, so it is kept for five minutes. */
@@ -74,6 +74,22 @@ export function useSendAIChatMessage() {
     mutationFn: (input: AIChatSendInput): Promise<ApiResult<AIChatSendResult>> => aiChatService.send(input),
     onSuccess: (result, input) => {
       client.setQueryData<AIChatConversation>(aiAssistantKeys.conversation(result.data.conversationId), (stored) => appendTurn(stored, input.message, result.data))
+      return client.invalidateQueries({ queryKey: aiAssistantKeys.history })
+    },
+  })
+}
+
+/**
+ * Prepares a form the person filled in. When the API accepts it the turn (the form, the standard answer and the approval card) is added to the cached conversation and the history is read again; when it refuses
+ * some values the answer carries them in `errors` and nothing is added.
+ */
+export function usePrepareAIChatAction(language: AIAssistantLanguage) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: AIChatPrepareInput): Promise<ApiResult<AIChatPrepareResult>> => aiChatService.prepare(input),
+    onSuccess: (result) => {
+      if (!result.data.card) return undefined
+      client.setQueryData<AIChatConversation>(aiAssistantKeys.conversation(result.data.conversationId), (stored) => appendTurn(stored, result.data.userText, toFormTurn(result.data, stored?.language ?? language)))
       return client.invalidateQueries({ queryKey: aiAssistantKeys.history })
     },
   })

@@ -387,6 +387,12 @@ namespace CatholicConnect.Unified
             /// <summary>Action name of RejectAIChatAction (the Reject button of an approval card).</summary>
             public const string RejectAIChatAction = nameof(RejectAIChatAction);
 
+            /// <summary>Action name of GetAIChatActionFormList (the in-chat forms the user's role may fill in, and the ones it may not).</summary>
+            public const string GetAIChatActionFormList = nameof(GetAIChatActionFormList);
+
+            /// <summary>Action name of PrepareAIChatAction (the Prepare button of an in-chat form: checks the values and stores an approval card).</summary>
+            public const string PrepareAIChatAction = nameof(PrepareAIChatAction);
+
             /// <summary>Action name of StartAIChatConversation (portal chat).</summary>
             public const string StartAIChatConversation = nameof(StartAIChatConversation);
 

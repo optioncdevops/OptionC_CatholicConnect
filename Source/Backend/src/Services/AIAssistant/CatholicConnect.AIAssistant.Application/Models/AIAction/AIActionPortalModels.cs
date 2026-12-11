@@ -150,6 +150,18 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIAction
     }
 
     /// <summary>
+    /// One entry of a portal options list the user names in words (a category, a publication, an issuer): the portal's own id and name. Nothing else of the entry is read or kept.
+    /// </summary>
+    public sealed class AIActionLookupItem
+    {
+        /// <summary>Gets or sets the portal's own id of the entry.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the name of the entry as the portal shows it.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>
     /// What the resolve step made of a proposal: the request with its people looked up, or the problems the model must hear about, or a failure to look things up at all.
     /// </summary>
     public sealed class AIActionResolveResult

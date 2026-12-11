@@ -105,7 +105,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIProvider
 
             Assert.Equal(1024, defaults.MaxOutputTokens);
             Assert.Equal(6, defaults.HistoryMessages);
-            Assert.Equal(50, defaults.ConversationMessages);
+            Assert.Equal(500, defaults.ConversationMessages);
             Assert.Equal(16, defaults.ConnectionTestMaxTokens);
             Assert.Equal(64, defaults.TestMessageMaxTokens);
             Assert.Equal(60, defaults.RequestTimeoutSeconds);
@@ -114,7 +114,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIProvider
             Assert.Equal("2023-06-01", defaults.AnthropicVersion);
             Assert.Equal(1024, normalised.MaxOutputTokens);
             Assert.Equal(6, normalised.HistoryMessages);
-            Assert.Equal(50, normalised.ConversationMessages);
+            Assert.Equal(500, normalised.ConversationMessages);
             Assert.Equal(16, normalised.ConnectionTestMaxTokens);
             Assert.Equal(64, normalised.TestMessageMaxTokens);
             Assert.Equal(60, normalised.RequestTimeoutSeconds);

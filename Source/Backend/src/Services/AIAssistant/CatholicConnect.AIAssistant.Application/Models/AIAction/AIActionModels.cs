@@ -120,6 +120,12 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIAction
         /// </summary>
         public bool Derived { get; init; }
 
+        /// <summary>
+        /// Gets a value indicating whether a flag field the model may set can only be true. Used for a status the chat must never switch off (a new record is always created Active): a false value is a problem, and the
+        /// restricted-activity registry refuses a catalog action that has a settable status flag without it. It does not apply to a derived value, which the server copies back from the portal unchanged.
+        /// </summary>
+        public bool TrueOnly { get; init; }
+
         /// <summary>Gets a value indicating whether the card leaves the field out (a value that is sent back unchanged and that the user did not ask to change).</summary>
         public bool CardHidden { get; init; }
 
@@ -128,6 +134,59 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIAction
 
         /// <summary>Gets the name of the date field before which a member may not join (the establishment date), or null.</summary>
         public string? JoinNotBefore { get; init; }
+
+        /// <summary>Gets a value indicating whether the field is only used to find the record (a change of an existing record) and is not part of the body that is sent to the portal.</summary>
+        public bool NotSent { get; init; }
+
+        /// <summary>
+        /// Gets a value indicating whether the server fills the field with the current UTC instant (<c>yyyy-MM-ddTHH:mm:ssZ</c>) when the request is resolved (the "published from" instant of a draft). Only a derived text field
+        /// may carry it; the model never gives it.
+        /// </summary>
+        public bool FillNow { get; init; }
+    }
+
+    /// <summary>
+    /// A field the user names in words and the server turns into the portal's own record: the model gives the NAME of a category, publication or issuer, the server reads the portal's own options list with the user's token and
+    /// keeps the id of the one record whose name fits. The id is a derived field of the action (never given by the model); the card shows the portal's own name.
+    /// </summary>
+    public sealed class AIActionNameLookup
+    {
+        /// <summary>Gets the name of the text field the model fills (the card shows it; it is not sent to the portal).</summary>
+        public required string NameField { get; init; }
+
+        /// <summary>Gets the name of the derived number field that receives the id of the record found (it is sent to the portal).</summary>
+        public required string IdField { get; init; }
+
+        /// <summary>Gets the route of the portal's options list (GET, no query); fixed in the catalog like every route.</summary>
+        public required string OptionsRoute { get; init; }
+
+        /// <summary>Gets the property of the options answer that holds the list (for example <c>categories</c>), matched without regard to case.</summary>
+        public required string ListProperty { get; init; }
+
+        /// <summary>Gets the lower-case singular word for the kind of record in the messages to the model ("category").</summary>
+        public required string Noun { get; init; }
+    }
+
+    /// <summary>
+    /// How the chat changes an EXISTING record of a page: the record is found by its current name in the portal's own list, read with the user's own token, and the complete body of the portal's update endpoint is composed from
+    /// what the portal holds with only the values the user gave replaced. The routes are fixed in the catalog like the route of the change.
+    /// </summary>
+    public sealed class AIActionEdit
+    {
+        /// <summary>The name of the field that holds the current name of the record to change (the model gives it; it is not sent to the portal).</summary>
+        public const string FindField = "find";
+
+        /// <summary>The name of the field that holds the id of the record (filled by the server from the portal's own list).</summary>
+        public const string IdField = "id";
+
+        /// <summary>Gets the route that lists the records by a search text (GET, query pageNumber, pageSize and search).</summary>
+        public required string ListRoute { get; init; }
+
+        /// <summary>Gets the route that reads one record with all the values of its update body (GET, query id).</summary>
+        public required string DetailRoute { get; init; }
+
+        /// <summary>Gets the lower-case singular word for the kind of record in the messages to the model ("vicariate").</summary>
+        public required string Noun { get; init; }
     }
 
     /// <summary>
@@ -231,8 +290,20 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIAction
         /// <summary>Gets the lookups the server makes at proposal time to resolve the people the model named, or null when the action has no members field.</summary>
         public AIActionLookup? Lookup { get; init; }
 
+        /// <summary>Gets how an existing record is found and read when the action changes one, or null for a create or add.</summary>
+        public AIActionEdit? Edit { get; init; }
+
+        /// <summary>Gets the fields the user names in words that the server resolves against the portal's own options lists (a category, a publication, an issuer); empty when the action has none.</summary>
+        public IReadOnlyList<AIActionNameLookup> NameLookups { get; init; } = [];
+
         /// <summary>Gets the menu feature of the portal on which the user's role needs the Read/Write right.</summary>
         public required int FeatureId { get; init; }
+
+        /// <summary>Gets the name of the portal page (Title Case) a person opens to make the same change by hand; the access notice names it when the role has no Read/Write right on it.</summary>
+        public string PageTitle { get; init; } = string.Empty;
+
+        /// <summary>Gets the lower-case words people use for what the action changes (for example announcement, deanery); the access notice looks for them in a message that asks for a change.</summary>
+        public IReadOnlyList<string> Nouns { get; init; } = [];
 
         /// <summary>Gets the fields, in the order of the form and of the card.</summary>
         public required IReadOnlyList<AIActionField> Fields { get; init; }
@@ -259,7 +330,17 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIAction
         /// <returns>The action with the requested fields only.</returns>
         public AIActionDefinition ToRequestView()
         {
-            return new AIActionDefinition { Code = Code, Portal = Portal, Title = Title, Description = Description, Route = Route, Method = Method, Lookup = Lookup, FeatureId = FeatureId, Fields = GetRequestedFields(), TitleField = TitleField, DateOrders = DateOrders };
+            return new AIActionDefinition { Code = Code, Portal = Portal, Title = Title, Description = Description, Route = Route, Method = Method, Lookup = Lookup, Edit = Edit, NameLookups = NameLookups, FeatureId = FeatureId, Fields = GetRequestedFields(), TitleField = TitleField, DateOrders = DateOrders };
+        }
+
+        /// <summary>
+        /// Returns whether a person can fill the action in on an in-chat form: every field is a single value the user types or picks. An action with a members field or a field the server derives needs the portal lookups of the
+        /// chat and is only prepared through the conversation.
+        /// </summary>
+        /// <returns>True when the action has a form.</returns>
+        public bool HasForm()
+        {
+            return Lookup is null && Edit is null && Fields.All(field => !field.Derived && field.Type != AIActionFieldType.Members);
         }
 
         /// <summary>

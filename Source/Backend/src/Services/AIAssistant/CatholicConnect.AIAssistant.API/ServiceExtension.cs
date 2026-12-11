@@ -62,6 +62,11 @@ namespace CatholicConnect.AIAssistant.API
             services.Configure<AIRetentionSetting>(configuration.GetSection(AIRetentionSetting.SectionName));
             services.AddHostedService<AIRetentionHostedService>();
 
+            // Automatic FAQ job (AIChat:FaqAutoLearn*): makes Active FAQ entries from the questions asked often enough, with no signed-in user and no staff step. It reads its settings live from the store
+            // (on by default, every 30 minutes) and does nothing while the question statistics or the FAQ answers are off. The services it needs (the question and FAQ repositories, the screen) are below.
+            services.AddScoped<IAIFaqAutoLearnService, AIFaqAutoLearnService>();
+            services.AddHostedService<AIFaqAutoLearnHostedService>();
+
             // Master key of the client API keys (AIAssistantSecurity): the value comes from user secrets or the environment, never from a committed file; the host starts without it
             services.Configure<AIAssistantSecuritySetting>(configuration.GetSection(AIAssistantSecuritySetting.SectionName));
             services.AddSingleton<IAIKeyEncryptionService, AIKeyEncryptionService>();
@@ -105,6 +110,7 @@ namespace CatholicConnect.AIAssistant.API
             services.AddScoped<IAIPortalApiClient, AIPortalApiClient>();
             services.AddScoped<IAIActionRepository, AIActionRepository>();
             services.AddScoped<IAIActionService, AIActionService>();
+            services.AddScoped<IAINavigationService, AINavigationService>();
             services.AddScoped<IAIActionResolver, AIActionResolver>();
             services.AddScoped<IAIChatService, AIChatService>();
             services.AddScoped<IAIKeyTestService, AIKeyTestService>();

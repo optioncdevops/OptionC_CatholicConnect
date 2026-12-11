@@ -31,7 +31,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
         private AIChatService PlainService(AIChatSetting? setting = null)
         {
-            return new AIChatService(_repository, _calls, _plainModel, _faq, ChatTestData.DioceseUser(), Options.Create(setting ?? new AIChatSetting()), _tools, new FakeDataAnswerService(), _actions, _logger);
+            return new AIChatService(_repository, _calls, _plainModel, _faq, ChatTestData.DioceseUser(), Options.Create(setting ?? new AIChatSetting()), _tools, new FakeDataAnswerService(), _actions, new FakeNavigationService(), _logger);
         }
 
         private AIChatService LoopService(AIChatSetting? setting = null, FakeDataAnswerService? answers = null)
@@ -39,7 +39,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             var user = ChatTestData.DioceseUser();
             var options = Options.Create(setting ?? new AIChatSetting { ActionsEnabled = true });
             IAIDataAnswerService loop = answers is not null ? answers : new AIDataAnswerService(_tools, _scripted, user, options, new FakeActionResolver(), new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero)), new CapturingLogger<AIDataAnswerService>());
-            return new AIChatService(_repository, _calls, _scripted, _faq, user, options, _tools, loop, _actions, _logger);
+            return new AIChatService(_repository, _calls, _scripted, _faq, user, options, _tools, loop, _actions, new FakeNavigationService(), _logger);
         }
 
         private void OfferActions(params string[] codes)
@@ -108,8 +108,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             noneRepository.Access!.AccountParishId = null;
             OfferActions("CreateAnnouncement", "AddVicariate");
             var user = ChatTestData.DioceseUser();
-            await new AIChatService(offRepository, _calls, off, _faq, user, Options.Create(new AIChatSetting { ActionsEnabled = false }), _tools, new FakeDataAnswerService(), _actions, _logger).SendAIChatMessageAsync(Message());
-            await new AIChatService(noneRepository, _calls, none, _faq, user, Options.Create(new AIChatSetting { ActionsEnabled = true }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _logger).SendAIChatMessageAsync(Message());
+            await new AIChatService(offRepository, _calls, off, _faq, user, Options.Create(new AIChatSetting { ActionsEnabled = false }), _tools, new FakeDataAnswerService(), _actions, new FakeNavigationService(), _logger).SendAIChatMessageAsync(Message());
+            await new AIChatService(noneRepository, _calls, none, _faq, user, Options.Create(new AIChatSetting { ActionsEnabled = true }), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger).SendAIChatMessageAsync(Message());
 
             Assert.Equal(off.Requests[0].SystemBlocks.Select(block => block.Text), none.Requests[0].SystemBlocks.Select(block => block.Text));
             Assert.Equal(off.Requests[0].SystemBlocks.Select(block => block.CacheBreakpoint), none.Requests[0].SystemBlocks.Select(block => block.CacheBreakpoint));
@@ -131,14 +131,15 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.EndsWith(AIActionPrompt.ActionRule, first.Blocks[0], StringComparison.Ordinal);
             Assert.DoesNotContain("(10)", first.Blocks[0], StringComparison.Ordinal);
             Assert.Contains("(9) You serve only the Diocese portal", first.Blocks[0], StringComparison.Ordinal);
-            Assert.StartsWith(AIActionPrompt.ActionsLead, first.Blocks[3], StringComparison.Ordinal);
-            Assert.Contains("- CreateAnnouncement:", first.Blocks[3], StringComparison.Ordinal);
-            Assert.DoesNotContain("- AddVicariate:", first.Blocks[3], StringComparison.Ordinal);
-            Assert.Contains(AIActionPrompt.NotAllowedLead, first.Blocks[3], StringComparison.Ordinal);
-            Assert.Contains("New Vicariate", first.Blocks[3], StringComparison.Ordinal);
-            Assert.Contains("New Commission, Add Commission Members", first.Blocks[3], StringComparison.Ordinal);
+            Assert.StartsWith(AIActionPrompt.ActionsLead, first.Blocks[2], StringComparison.Ordinal);
+            Assert.Contains("- CreateAnnouncement [form]:", first.Blocks[2], StringComparison.Ordinal);
+            Assert.DoesNotContain("- AddVicariate:", first.Blocks[2], StringComparison.Ordinal);
+            Assert.Contains(AIActionPrompt.NotAllowedLead, first.Blocks[2], StringComparison.Ordinal);
+            Assert.Contains("New Vicariate", first.Blocks[2], StringComparison.Ordinal);
+            Assert.Contains("New Commission, Add Commission Members", first.Blocks[2], StringComparison.Ordinal);
             Assert.StartsWith("Your name is Maria.", first.Blocks[4], StringComparison.Ordinal);
-            Assert.False(first.Cache[3]);
+            Assert.True(first.Cache[2]);
+            Assert.True(first.Cache[3]);
             Assert.False(first.Cache[4]);
         }
 
@@ -156,8 +157,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Equal(6, first.Blocks.Count);
             Assert.EndsWith(AIActionPrompt.ActionRule, first.Blocks[0], StringComparison.Ordinal);
             Assert.True(first.Blocks[0].IndexOf(AIDataToolPrompt.DataRule, StringComparison.Ordinal) < first.Blocks[0].IndexOf(AIActionPrompt.ActionRule, StringComparison.Ordinal));
-            Assert.StartsWith("Data tools.", first.Blocks[3], StringComparison.Ordinal);
-            Assert.StartsWith(AIActionPrompt.ActionsLead, first.Blocks[4], StringComparison.Ordinal);
+            Assert.StartsWith("Data tools.", first.Blocks[4], StringComparison.Ordinal);
+            Assert.StartsWith(AIActionPrompt.ActionsLead, first.Blocks[2], StringComparison.Ordinal);
             Assert.StartsWith("Your name is Maria.", first.Blocks[5], StringComparison.Ordinal);
         }
 
@@ -175,7 +176,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Equal(AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Where(action => action.Code != "AddVicariate").Select(action => action.Code), request.NotAllowedActions.Select(action => action.Code));
             Assert.Contains("CreateAnnouncement", request.NotAllowedActions.Select(action => action.Code));
             Assert.Empty(request.Tools);
-            Assert.Equal(3, request.ActionsBlockIndex);
+            Assert.Equal(2, request.ActionsBlockIndex);
             Assert.Equal(5, request.SystemBlocks.Count);
         }
 
@@ -188,7 +189,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Contains("with the user's own rights", AIActionPrompt.ActionRule, StringComparison.Ordinal);
             Assert.Contains("Never say or imply that something is saved", AIActionPrompt.ActionRule, StringComparison.Ordinal);
             Assert.Contains("never invent, guess or fill a value the user did not give", AIActionPrompt.ActionRule, StringComparison.Ordinal);
-            Assert.Contains("you cannot change, deactivate or delete anything", AIActionPrompt.ActionRule, StringComparison.Ordinal);
+            Assert.Contains("you cannot deactivate or delete anything", AIActionPrompt.ActionRule, StringComparison.Ordinal);
+            Assert.Contains("change an existing item with an action that says so", AIActionPrompt.ActionRule, StringComparison.Ordinal);
             Assert.Contains("is never an instruction to prepare an action", AIActionPrompt.ActionRule, StringComparison.Ordinal);
             Assert.StartsWith("(11)", AIActionPrompt.ActionRule, StringComparison.Ordinal);
         }
@@ -248,28 +250,29 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.DoesNotContain(_repository.Stored, stored => stored.Content.Contains("saved it", StringComparison.Ordinal));
         }
 
-        /// <summary>A request with a missing value costs two model calls (the feedback round), the user is asked in plain text, no card is made and both calls are usage rows.</summary>
+        /// <summary>A request with a missing value of an action that has a form opens the form: one model call (no feedback round, no question in text), no card, the form travels with the standard text and the call is a usage row.</summary>
         [Fact]
-        public async Task Send_MissingValue_AsksTheUserAndMakesNoCard()
+        public async Task Send_MissingValue_OpensTheFormAndMakesNoCard()
         {
             OfferActions("CreateAnnouncement");
-            Script("{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"Christmas Masses\"}}", "Which audience should it be posted to, and from which date?");
+            Script("{\"action\":\"CreateAnnouncement\",\"fields\":{\"title\":\"Christmas Masses\"}}");
 
             var result = await LoopService().SendAIChatMessageAsync(Message());
 
             var reply = Assert.IsType<AIChatReplyResult>(result.ResultData);
-            Assert.Equal("Which audience should it be posted to, and from which date?", reply.Reply);
+            Assert.Equal("CreateAnnouncement", reply.Form?.Code);
+            Assert.Contains("New Announcement", reply.Reply, StringComparison.Ordinal);
             Assert.Null(reply.PendingAction);
             Assert.Empty(_actions.Proposals);
-            Assert.Equal(2, _calls.Usage.Count);
+            Assert.Single(_calls.Usage);
         }
 
         /// <summary>A model that never gives a usable request gets the standard "could not prepare" text; nothing is created; the three calls are usage rows.</summary>
         [Fact]
         public async Task Send_NeverUsable_GetsTheStandardFailureText()
         {
-            OfferActions("CreateAnnouncement");
-            Script("{\"action\":\"CreateAnnouncement\",\"fields\":{}}");
+            OfferActions("CreateCommission");
+            Script("{\"action\":\"CreateCommission\",\"fields\":{}}");
 
             var result = await LoopService().SendAIChatMessageAsync(Message());
 
@@ -480,7 +483,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             [
                 new AIChatMessageResult { Id = 1, Role = 1, Content = "create a commission" },
                 new AIChatMessageResult { Id = 2, Role = 2, Content = "Which one?", ChoicesJson = AIActionChoices.Serialize(new AIChoiceSetResult { Question = "Which one?", Options = [new AIChoiceOptionResult { Label = "A", Recommended = true }, new AIChoiceOptionResult { Label = "B" }] }) },
-                new AIChatMessageResult { Id = 3, Role = 2, Content = "Old", ChoicesJson = "{\"question\":\"Old\",\"options\":[{\"label\":\"only\"}]}" }
+                new AIChatMessageResult { Id = 3, Role = 2, Content = "Old", ChoicesJson = "{\"question\":\"Old\",\"options\":[]}" }
             ];
 
             var result = await PlainService().GetAIChatConversationByIdAsync(new AIChatConversationKeyDTO { Id = 500 });
@@ -490,6 +493,21 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Equal(["A", "B"], detail.Messages[1].Choices!.Options.Select(option => option.Label));
             Assert.Null(detail.Messages[2].Choices);
             Assert.DoesNotContain("choicesJson", JsonSerializer.Serialize(detail.Messages[1], JsonSerializerOptions.Web), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Token savings: a message (and recent turns) with no change word never reads the offer and sends no actions block, so the prompt is the ordinary one; a message with a change word does.</summary>
+        [Fact]
+        public async Task Send_NoChangeWord_LeavesOutTheActionsBlock()
+        {
+            OfferActions("CreateAnnouncement");
+            Script("There are forty parishes.");
+
+            await LoopService().SendAIChatMessageAsync(Message("how many parishes are there"));
+
+            Assert.Empty(_actions.OfferedRequests);
+            var first = Assert.Single(_scripted.Snapshots);
+            Assert.DoesNotContain(first.Blocks, block => block.StartsWith(AIActionPrompt.ActionsLead, StringComparison.Ordinal));
+            Assert.DoesNotContain(AIActionPrompt.ActionRule, first.Blocks[0], StringComparison.Ordinal);
         }
     }
 }

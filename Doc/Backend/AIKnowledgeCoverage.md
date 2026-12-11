@@ -19,8 +19,8 @@ The first extractor (2026-12-07) built one page pack per **menu row** only, from
 | Pages in the catalog (routes with a pack) | 52 | **169** (52 menu + 117 sub-pages) | 84 | **208** (84 menu + 124 sub-pages) |
 | Routes covered | 52 of 169 (31%) | 169 of 169 | 84 of 208 (40%) | 208 of 208 |
 | Endpoints in the API / in the catalog | 482 / 290 | 482 / 482 | 744 / 606 | 744 / 744 |
-| Endpoints tied to a page (actions) | 269 on 35 pages | 474 endpoints, 894 actions on 162 pages | 579 on 75 pages | 733 endpoints, 1,400 actions on 196 pages |
-| Form fields | 351 on 22 pages | 1,395 on 107 pages | 467 on 36 pages | 1,374 on 107 pages |
+| Endpoints tied to a page (actions) | 269 on 35 pages | 464 endpoints, 863 actions on 162 pages (2026-12-11; the packs then carry fewer, see below) | 579 on 75 pages | 665 endpoints, 1,155 actions on 196 pages (2026-12-11; 733 and 1,400 on 2026-12-09) |
+| Form fields | 351 on 22 pages | 1,618 on 107 pages (2026-12-11; 1,395 on 2026-12-09) | 467 on 36 pages | 1,576 on 107 pages (2026-12-11; 1,374 on 2026-12-09) |
 | Fields that state required | not counted (JSX attribute only) | 737 | not counted | 709 |
 | Fields with a limit, pattern or options | maximum length only | 695 | maximum length only | 820 |
 | Fields matched to a FluentValidation rule | none | 910 | none | 955 |
@@ -55,6 +55,40 @@ A catalog version belongs to one portal (`KnowledgeVersion.PortalCode`); every p
 - **Not read statically:** services whose controller is a run-time value that no kind table names; they fall back to the feature endpoints of the menu page.
 - **No-rule pages by nature:** Coming Soon pages (Diocese 6 sacramental reports, Parish `/institutes`, `/alerts`) have a purpose and nothing else.
 
+## Menu path, buttons and row actions (2026-12-11)
+
+The owner found the published packs thin on the menu path, the buttons and where they lead, the row actions and their routes, and the page that opens an add, edit or import page. The audit (23 Diocese and 29 Parish pages read against the source, every page compared by machine) is `Doc/Backend/AIKnowledgeAudit.md`; the extractor now reads these from the code and writes them into the purpose text (`Doc/Backend/AIKnowledgeExtractor.md`, "What the pack text carries").
+
+| Measure (offline run, 169 Diocese and 208 Parish pages) | Diocese before | Diocese after | Parish before | Parish after |
+|---|---|---|---|---|
+| Pages that do not state the sidebar path or the page they open from | 168 | 1 | 207 | 0 |
+| Pages with a button the user can press whose pack lists no button | 157 of 157 | 0 | 186 of 188 | 0 |
+| Pages with a row menu in the source whose pack has none | 18 of 70 | 0 | 10 of 97 | 3 |
+| Pages that state where a button or row item leads | 0 | 71 | 0 | 85 |
+| Pages with fewer fields than form controls | 39 | 2 | 41 | 12 |
+
+**Pack size, Kind-1 packs** (published version 3 against the Draft of the same day loaded with the live menu: Diocese 171 pages, Parish 230):
+
+| | Diocese before | Diocese after | Parish before | Parish after |
+|---|---|---|---|---|
+| Average `PackText` (characters) | 1,372 | 1,492 | 1,313 | 1,289 |
+| Average `PackTokenEstimate` | 343 | 373 | 329 | 323 |
+| Largest `PackText` (characters) | 5,402 | 3,293 (`/edit-priest`) | 13,182 | 5,190 (`/virtual-store`) |
+| Largest `PackTokenEstimate` | 1,351 | 824 | 3,296 | 1,298 |
+| Packs over 3,000 characters | 6 | 6 | 6 | 5 |
+
+The averages of the published versions are over the 171 and 229 pages that were published; the Parish Draft has one page more (`/prayer-reading-plans`, "Reading Plans", with the unavailable text). The action lines were thinned for this (`Limit-PackSize`): the Draft loads 822 Diocese and 1,117 Parish actions where the extraction finds 863 and 1,155 (and 1,400 on 2026-12-09 for Parish), so the packs list fewer read calls and shorter notes of the large pages. The large packs left are pages whose fields alone are long (the forms of a priest, a religious or a seminarian: 62 to 65 fields) and the Virtual Store. **These Drafts were published on 2026-12-11 09:23 UTC as Diocese version 4 (181 pages) and Parish version 4 (243 pages); the "after" columns above are the pack sizes now published.** The Parish freshness then showed Uncovered 1 (`/sacrament-applications`), Orphaned 1 (`/my-parish-profile`) and Thin 1 (`/worship-settings`), the first two from shared development database menu rows that no script or frontend page matches (see `AIKnowledgeExtractor.md`).
+
+**Prompt size** (`Measure-AIPromptSize.ps1`, offline, same tool as the table above):
+
+| | 2026-12-09 | 2026-12-11 |
+|---|---|---|
+| Diocese page packs (tokens) | median 295, p90 636, max 1,351 | median 338, p90 669, max 824 |
+| Diocese stable prefix below the 1,024 minimum | 90 of 169 | 72 of 169 (42.6%) |
+| Parish page packs (tokens) | median 306, p90 628, max 3,296 | median 286, p90 637, max 1,300 |
+| Parish stable prefix below the 1,024 minimum | 105 of 208 | 110 of 208 (52.9%) |
+
+So the median grew by about 43 tokens for Diocese and shrank by 20 for Parish; the largest pack fell by 527 (Diocese) and 1,996 (Parish) tokens.
 ## Prompt size
 
 See "Prompt size" in `Doc/Backend/AIAssistantTokenMeasurement.md` and the figures printed by `scripts/ai-knowledge/Measure-AIPromptSize.ps1`; the numbers of this audit are in the final section below.

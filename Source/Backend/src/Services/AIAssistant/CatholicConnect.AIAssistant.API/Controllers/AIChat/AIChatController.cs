@@ -89,9 +89,61 @@ namespace CatholicConnect.AIAssistant.API.Controllers.AIChat
             return ApiResultArgs(await service.GetAIChatModelListAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Lists the in-chat forms the signed-in user's role may fill in, and the ones it may not.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Forms menu of the chat panel.
+        /// Request Flow: Client API GET -> AIChatController.GetAIChatActionFormList() -> IAIActionService.GetAIChatActionFormListAsync() -> Database.
+        /// Validation Details: None (no input); the portal, diocese, parish, user and role come from the token, never from the request.
+        /// Business Logic: None at the controller level; the service reads the Read/Write right of the role on the page of each form, fresh.
+        /// Service Interaction: Calls IAIActionService.GetAIChatActionFormListAsync().
+        /// Response Details: Standard ResultArgs holding an AIActionFormListResult (forms, notAllowed, accessNotice) with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The forms the role may fill in, the forms it may not and the notice to ask for access.</returns>
+        /// <response code="200">The forms (both lists are empty when changes through the assistant are off).</response>
+        /// <response code="401">No valid token.</response>
+        /// <response code="403">The assistant is not available for this user.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.AIAssistant.GetAIChatActionFormList)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.GetAIChatActionFormListSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.GetAIChatActionFormListDescription)]
+        public async Task<IActionResult> GetAIChatActionFormList()
+        {
+            return ApiResultArgs(await actionService.GetAIChatActionFormListAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
+
+        /// <summary>
+        /// Checks the values of an in-chat form and stores the change as an approval card.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Prepare button of an in-chat form.
+        /// Request Flow: Client API POST -> AIChatController.PrepareAIChatAction() -> IAIActionService.PrepareAIChatActionAsync() -> Database.
+        /// Validation Details: AIChatActionPrepareDTOValidator runs before the action (a code, at most 30 values, each at most 4000 characters); the service checks each value with the rules of the action.
+        /// Business Logic: None at the controller level; the service checks the right, the values and the screen, then stores two messages and the card. Nothing is saved to a portal until the card is approved.
+        /// Service Interaction: Calls IAIActionService.PrepareAIChatActionAsync().
+        /// Response Details: Standard ResultArgs holding an AIActionPrepareResult (the card, or the errors per field) with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The conversation (or none), the action code and the values.</param>
+        /// <returns>The card, or the values that cannot be used.</returns>
+        /// <response code="200">The card was stored, or the values are returned against their fields.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="403">The role has no Read/Write right on the page of the form, or changes through the assistant are off.</response>
+        /// <response code="404">The form does not exist, or the conversation is not the user's.</response>
+        /// <response code="429">The user prepares changes too fast (per-user limit).</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [EnableRateLimiting(AIChatRateLimit.StartPolicyName)]
+        [ActionName(ApiActionName.AIAssistant.PrepareAIChatAction)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.PrepareAIChatActionSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.PrepareAIChatActionDescription)]
+        public async Task<IActionResult> PrepareAIChatAction([FromBody] AIChatActionPrepareDTO input)
+        {
+            return ApiResultArgs(await actionService.PrepareAIChatActionAsync(input), APIHttpType.HttpPost);
+        }
 
         /// <summary>
         /// Starts an empty conversation for the signed-in user.

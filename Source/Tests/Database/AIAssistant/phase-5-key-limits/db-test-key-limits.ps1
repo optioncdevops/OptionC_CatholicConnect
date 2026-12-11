@@ -85,7 +85,6 @@ foreach ($table in 'TenantAiAccountKey', 'TokenLedger', 'AssistantRequest', 'Con
 [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = NULL")
 [void](Invoke-Sql "DELETE FROM AIAssistant.ApiCredential")
 [void](Invoke-Sql "DELETE FROM AIAssistant.TenantAiAccount")
-[void](Invoke-Sql "DELETE FROM AIAssistant.ModelPrice WHERE ModelId IN (SELECT Id FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%')")
 [void](Invoke-Sql "DELETE FROM AIAssistant.TokenWeight WHERE ModelId IN (SELECT Id FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%')")
 [void](Invoke-Sql "DELETE FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%'")
 [void](Invoke-Sql "DELETE FROM AIAssistant.Provider WHERE Code LIKE N'p5-%'")
@@ -179,7 +178,7 @@ try {
     $newId = Invoke-Sql "SELECT Id FROM AIAssistant.Model WHERE ProviderId = $gem AND ModelCode = N'p5-gem-new'"
     Test-Check '053: a typed code that does not exist is CREATED as an active model of the provider: SizeTier 2 (Medium), the display name is the code, no creator-less row' "$(Invoke-Sql "SELECT CONCAT(IsActive, '/', SizeTier, '/', DisplayName, '/', CreatedBy) FROM AIAssistant.Model WHERE Id = $newId")" '1/2/p5-gem-new/900'
     Test-Check '053: the new model is linked to the key and the same save set the limit' "$(Get-KeyModels $mn)/$(Get-Budget $mn)" "$newId/1/1//5000/5000"
-    Test-Check '053: a new model has NO price row and no token weight row of its own' "$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ModelPrice WHERE ModelId = $newId")/$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TokenWeight WHERE ModelId = $newId")" '0/0'
+    Test-Check '053: a new model has no token weight row of its own (the price table was removed by script 081)' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TokenWeight WHERE ModelId = $newId") 0
     Test-Check '053: the new model is audited (Model Insert) and the config version moved' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ConfigAuditLog WHERE TableName = N'Model' AND ActionName = N'Insert' AND RecordId = N'$newId'") 1
     $mr = Add-PlatformKey $gem 'P5 models reuse' $null $null "$gs" 'P5-GEM-NEW'
     Test-Check '053: a typed code that exists for the provider is REUSED (also in another letter case): no second model, linked with the chosen id' "$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.Model WHERE ProviderId = $gem AND ModelCode = N'p5-gem-new'")/$(Get-KeyModels $mr)" "1/$gs,$newId"
@@ -190,7 +189,7 @@ try {
     # ---- 071: SEVERAL new model codes on one key (a comma list; each validated again in SQL) ----
     $mm = Add-PlatformKey $gem 'P5 multi codes' $null $null $null 'p5-multi-a, p5-multi-b ,p5-multi-c'
     Test-Check '071: three typed codes (with spaces around them) create THREE active Medium models whose display name is the code' "$(Invoke-Sql "SELECT STRING_AGG(CONCAT(ModelCode, '=', DisplayName, '/', IsActive, '/', SizeTier), ',') WITHIN GROUP (ORDER BY ModelCode) FROM AIAssistant.Model WHERE ProviderId = $gem AND ModelCode LIKE N'p5-multi-%'")" 'p5-multi-a=p5-multi-a/1/2,p5-multi-b=p5-multi-b/1/2,p5-multi-c=p5-multi-c/1/2'
-    Test-Check '071: all three are linked to the key, each is audited once (Model Insert) and no price row exists' "$((Get-KeyModels $mm).Split(',').Count)/$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ConfigAuditLog WHERE TableName = N'Model' AND ActionName = N'Insert' AND RecordId IN (SELECT CAST(Id AS nvarchar(50)) FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-multi-%')")/$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ModelPrice WHERE ModelId IN (SELECT Id FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-multi-%')")" '3/3/0'
+    Test-Check '071: all three are linked to the key, and each is audited once (Model Insert)' "$((Get-KeyModels $mm).Split(',').Count)/$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.ConfigAuditLog WHERE TableName = N'Model' AND ActionName = N'Insert' AND RecordId IN (SELECT CAST(Id AS nvarchar(50)) FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-multi-%')")" '3/3'
     $cfgBefore = [int](Invoke-Sql "SELECT VersionNumber FROM AIAssistant.ConfigVersion WHERE Id = 1")
     $mx = Add-PlatformKey $gem 'P5 multi reuse' $null $null "$gs" 'P5-MULTI-A,p5-multi-d'
     Test-Check '071: a mix of an existing code (other letter case) and a new one: the existing is reused (no second model), the new one is created, both linked with the chosen id' "$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.Model WHERE ProviderId = $gem AND ModelCode LIKE N'p5-multi-%'")/$((Get-KeyModels $mx).Split(',').Count)" '4/3'
@@ -305,9 +304,8 @@ try {
     Test-Check '057: no account given: nothing is added, read or listed (the scope is mandatory)' "$((Invoke-Proc 'AIAssistant.usp_Chat_Manage' @{ ActionId = 2; ConversationId = $conv; UserId = 7602; Role = 1; Content = 'x' })[0].Rows[0].Id -is [DBNull])/$((Invoke-Proc 'AIAssistant.usp_Chat_Manage' @{ ActionId = 4; ConversationId = $conv; UserId = 7602; PageSize = 10 })[0].Rows.Count)/$((Invoke-Proc 'AIAssistant.usp_Chat_Manage' @{ ActionId = 5; UserId = 7602; PageNumber = 1; PageSize = 20 })[0].Rows.Count)" 'True/0/0'
 
     # ---- 9. no model prices: usage and the model list (script 056) -------------------------------------------------------------------------------------
-    [void](Invoke-Sql "INSERT INTO AIAssistant.ModelPrice (ModelId, EffectiveFrom, Currency, InputPerMillion, OutputPerMillion) VALUES ($gs, '2026-01-01', 'USD', 1000.0, 5000.0)")
     $us = Add-Usage $B $ok2.Id $gem $gs 1000
-    Test-Check '056: a usage row is recorded with a price row in force: no Cost column in the result, Cost stored NULL, weighted tokens by the token weights' "$($us[0].Columns.Contains('Cost'))/$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($us[0].Rows[0].RequestId)")/$($us[0].Rows[0].WeightedTokens)" 'False/null/1000'
+    Test-Check '056: a usage row is recorded (the price table was removed by script 081): no Cost column in the result, Cost stored NULL, weighted tokens by the token weights' "$($us[0].Columns.Contains('Cost'))/$(Invoke-Sql "SELECT CASE WHEN Cost IS NULL THEN 'null' END FROM AIAssistant.AssistantRequest WHERE Id = $($us[0].Rows[0].RequestId)")/$($us[0].Rows[0].WeightedTokens)" 'False/null/1000'
     $ul = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 5; PageNumber = 1; PageSize = 5 }
     $um = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 6; PageNumber = 1; PageSize = 5 }
     $u4 = Invoke-Proc 'AIAssistant.usp_Usage_Manage' @{ ActionId = 4; RequestId = $us[0].Rows[0].RequestId }
@@ -315,7 +313,6 @@ try {
     $ml = Invoke-Proc 'AIAssistant.usp_Model_Manage' @{ ActionId = 5; ProviderId = $gem }
     Test-Check '056: the model list of a provider: no HasPrice column, only that provider models, the size tier is there' "$($ml[0].Columns.Contains('HasPrice'))/$(@($ml[0].Rows | Where-Object { $_.ProviderId -ne $gem }).Count)/$($ml[0].Columns.Contains('SizeTier'))/$($ml[0].Rows.Count -ge 3)" 'False/0/True/True'
     Test-Check '056: the model list of the other provider has its own models only' "$(@((Invoke-Proc 'AIAssistant.usp_Model_Manage' @{ ActionId = 5; ProviderId = $grok })[0].Rows | Where-Object { $_.ProviderId -ne $grok }).Count)" '0'
-    [void](Invoke-Sql "DELETE FROM AIAssistant.ModelPrice WHERE ModelId = $gs")
 
     # ---- 10. no child parishes in the user candidates (script 058) ---------------------------------------------------------------------------------------
     $cand = Invoke-Proc 'AIAssistant.usp_TenantUser_Manage' @{ ActionId = 5; AccountId = $A; PageNumber = 1; PageSize = 50 }
@@ -351,7 +348,6 @@ finally {
     foreach ($table in 'TenantAiAccountKey', 'TokenLedger', 'AssistantRequest', 'ConversationMessage', 'Conversation', 'ApiCredentialEvent', 'ApiCredentialModel', 'TenantAiAccountEvent', 'TenantAiAccountModel', 'TenantAiUserAccess',
                        'TenantConsent', 'TokenBudget', 'ConfigAuditLog') { try { [void](Invoke-Sql "DELETE FROM AIAssistant.$table") } catch { } }
     foreach ($statement in @("UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = NULL", "DELETE FROM AIAssistant.ApiCredential", "DELETE FROM AIAssistant.TenantAiAccount",
-            "DELETE FROM AIAssistant.ModelPrice WHERE ModelId IN (SELECT Id FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%')",
             "DELETE FROM AIAssistant.TokenWeight WHERE ModelId IN (SELECT Id FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%')", "DELETE FROM AIAssistant.Model WHERE ModelCode LIKE N'p5-%'",
             "DELETE FROM AIAssistant.Provider WHERE Code LIKE N'p5-%'", "UPDATE AIAssistant.Setting SET SettingValue = N'claude-haiku-5-5' WHERE SettingKey = N'DefaultModelCode'",
             "DELETE FROM dbo.UserDetails WHERE Id BETWEEN 7601 AND 7603", "DELETE FROM dbo.Parish WHERE Id IN (7511, 7512)", "DELETE FROM dbo.Diocese WHERE Id BETWEEN 7501 AND 7502")) { try { [void](Invoke-Sql $statement) } catch { } }

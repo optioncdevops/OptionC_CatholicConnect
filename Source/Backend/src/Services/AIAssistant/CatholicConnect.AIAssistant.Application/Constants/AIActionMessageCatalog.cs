@@ -24,7 +24,19 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         Expired = 6,
 
         /// <summary>The people or the record the change needs could not be read from the portal (or cannot be sent back unchanged): nothing was prepared.</summary>
-        ResolveFailed = 7
+        ResolveFailed = 7,
+
+        /// <summary>The user asked to add or change something on a page where the role has no Read/Write right: nothing was started and the text says whom to ask for access. {pages} and {who} are filled in.</summary>
+        AccessDenied = 8,
+
+        /// <summary>The message that records a form the user filled in; {title} is the title of the form.</summary>
+        FormFilled = 9,
+
+        /// <summary>The start of the message that records an approved change whose result is NOT confirmed (the portal gave no answer, or a server error): it may or may not have been saved, so the user must check the page before asking again.</summary>
+        UnconfirmedLead = 10,
+
+        /// <summary>The chat answer that goes with an in-chat form the portal opens for a change the user asked for (the user fills the boxes instead of typing the values); {title} is the title of the form.</summary>
+        FormOpened = 11
     }
 
     /// <summary>
@@ -56,6 +68,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>Spanish: the start of the record of a change the portal refused.</summary>
         public const string FailedLeadEs = "Aprobado, pero no se guardó: ";
 
+        /// <summary>English: the start of the record of a change whose result is not confirmed.</summary>
+        public const string UnconfirmedLeadEn = "Approved, but the result is not confirmed: ";
+
+        /// <summary>Spanish: the start of the record of a change whose result is not confirmed.</summary>
+        public const string UnconfirmedLeadEs = "Aprobado, pero el resultado no está confirmado: ";
+
         /// <summary>English: the record of a rejected change.</summary>
         public const string RejectedEn = "Rejected. Nothing was saved.";
 
@@ -74,6 +92,36 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>Spanish: the people or the record could not be read from the portal.</summary>
         public const string ResolveFailedEs = "No pude leer del portal las personas o el registro que necesito, así que no preparé nada. Inténtelo de nuevo en un momento o haga el cambio en su página del portal.";
 
+        /// <summary>English: the role has no Read/Write right on the page of the change. {pages} is the page name(s) and {who} the person to ask.</summary>
+        public const string AccessDeniedEn = "You do not have permission to add or change records on {pages}. Your role does not have Read/Write access to it, so I did not start this change. To get access, ask your {who} to give your role Read/Write access to {pages}, then ask me again.";
+
+        /// <summary>Spanish: the role has no Read/Write right on the page of the change. {pages} is the page name(s) and {who} the person to ask.</summary>
+        public const string AccessDeniedEs = "Usted no tiene permiso para agregar o cambiar registros en {pages}. Su rol no tiene acceso de lectura y escritura a esa página, así que no inicié este cambio. Para obtener acceso, pida a su {who} que otorgue a su rol acceso de lectura y escritura a {pages} y vuelva a preguntarme.";
+
+        /// <summary>English: the record of a form the user filled in. {title} is the title of the form.</summary>
+        public const string FormFilledEn = "I filled in the form: {title}.";
+
+        /// <summary>Spanish: the record of a form the user filled in. {title} is the title of the form.</summary>
+        public const string FormFilledEs = "Llené el formulario: {title}.";
+
+        /// <summary>English: the form is open. {title} is the title of the form.</summary>
+        public const string FormOpenedEn = "Fill in the form below to prepare **{title}**. Each box is one field; required fields are marked. I will prepare it for your approval: nothing is saved until you approve it.";
+
+        /// <summary>Spanish: the form is open. {title} is the title of the form.</summary>
+        public const string FormOpenedEs = "Complete el formulario de abajo para preparar **{title}**. Cada casilla es un campo; los obligatorios están marcados. Lo prepararé para su aprobación: no se guarda nada hasta que usted apruebe.";
+
+        /// <summary>English: the person to ask for access on the Diocese portal.</summary>
+        public const string DioceseAdministratorEn = "Diocese administrator";
+
+        /// <summary>English: the person to ask for access on the Parish portal.</summary>
+        public const string ParishAdministratorEn = "Parish administrator";
+
+        /// <summary>Spanish: the person to ask for access on the Diocese portal.</summary>
+        public const string DioceseAdministratorEs = "administrador de la diócesis";
+
+        /// <summary>Spanish: the person to ask for access on the Parish portal.</summary>
+        public const string ParishAdministratorEs = "administrador de la parroquia";
+
         /// <summary>
         /// Returns the text of one meaning in the language of the chat.
         /// </summary>
@@ -89,9 +137,13 @@ namespace CatholicConnect.AIAssistant.Application.Constants
                 AIActionText.ProposalFailed => spanish ? ProposalFailedEs : ProposalFailedEn,
                 AIActionText.ApprovedLead => spanish ? ApprovedLeadEs : ApprovedLeadEn,
                 AIActionText.FailedLead => spanish ? FailedLeadEs : FailedLeadEn,
+                AIActionText.UnconfirmedLead => spanish ? UnconfirmedLeadEs : UnconfirmedLeadEn,
                 AIActionText.Rejected => spanish ? RejectedEs : RejectedEn,
                 AIActionText.Expired => spanish ? ExpiredEs : ExpiredEn,
                 AIActionText.ResolveFailed => spanish ? ResolveFailedEs : ResolveFailedEn,
+                AIActionText.AccessDenied => spanish ? AccessDeniedEs : AccessDeniedEn,
+                AIActionText.FormFilled => spanish ? FormFilledEs : FormFilledEn,
+                AIActionText.FormOpened => spanish ? FormOpenedEs : FormOpenedEn,
                 _ => spanish ? ProposalFailedEs : ProposalFailedEn
             };
         }
@@ -123,6 +175,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The stored payload no longer matches the hash taken when it was frozen, or no longer passes the catalog: nothing is sent.</summary>
         public const string PayloadChanged = "The prepared change no longer matches what was approved, so it was not sent.";
 
+        /// <summary>The record was changed by somebody else after the card was made (or could not be read again): nothing is sent, so a stale card never overwrites or reverts it.</summary>
+        public const string RecordChanged = "This item was changed after the change was prepared, so nothing was saved. Please ask for the change again.";
+
         /// <summary>The portal gave no usable answer: the change may or may not have been saved, and it is never sent again.</summary>
         public const string NotSent = "The portal could not be reached, so it is not known whether the change was saved. Check the page before you try again.";
 
@@ -134,6 +189,24 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>The proposal identifier is missing or not positive.</summary>
         public const string ActionIdRequired = "A change is required.";
+
+        /// <summary>The form does not exist, or has no in-chat form.</summary>
+        public const string FormNotFound = "This form was not found.";
+
+        /// <summary>The form has values that cannot be used (the values are returned against their fields).</summary>
+        public const string FormInvalid = "Please correct the highlighted fields.";
+
+        /// <summary>The form was accepted and an approval card was stored.</summary>
+        public const string FormPrepared = "The change is prepared and waits for your approval.";
+
+        /// <summary>The action code of a form is missing or longer than an action code.</summary>
+        public const string FormActionRequired = "A form is required.";
+
+        /// <summary>The form sends too many values, or a value that is too long.</summary>
+        public const string FormValuesInvalid = "The form values are not valid.";
+
+        /// <summary>A form field is required and was left empty.</summary>
+        public const string FieldRequired = "This field is required.";
     }
 
     /// <summary>
@@ -165,6 +238,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The stored payload failed its hash or catalog check; the arguments are the proposal and the user.</summary>
         public const string PayloadMismatch = "AI action proposal {ProposalId} was not sent for user {UserId}: the payload no longer matches its hash or the catalog.";
 
+        /// <summary>Log text: the record of a composed change was changed after the card was made.</summary>
+        public const string RecordChanged = "AI action proposal {ProposalId} was not sent for user {UserId}: the record changed after the card was made or could not be read again.";
+
         /// <summary>The portal API gave no usable answer to an approved change; the argument is the portal.</summary>
         public const string PortalNoAnswer = "The portal API ({Portal}) gave no usable answer to an AI action call.";
 
@@ -191,6 +267,15 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>Resolving the people of a proposal failed; the arguments are the action code and the user.</summary>
         public const string ResolveFailed = "Resolving the people of AI action {ActionCode} failed for user {UserId}.";
+
+        /// <summary>Reading the in-chat forms failed; the argument is the user.</summary>
+        public const string FormListFailed = "Reading the AI action forms failed for user {UserId}.";
+
+        /// <summary>Preparing a form failed; the arguments are the action code and the user.</summary>
+        public const string PrepareFailed = "Preparing the AI action form {ActionCode} failed for user {UserId}.";
+
+        /// <summary>The values of a form were refused by the rule engine; the arguments are the rule code and the user.</summary>
+        public const string FormRefused = "An AI action form was refused by rule {RuleCode} for user {UserId}.";
 
         /// <summary>Recording the outcome message in the conversation failed; the arguments are the proposal and the user.</summary>
         public const string OutcomeMessageFailed = "Recording the outcome of AI action proposal {ProposalId} in the conversation failed for user {UserId}.";
