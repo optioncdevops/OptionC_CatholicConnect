@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon, Skeleton } from '@app/components/ui'
 import { CardCell, CardGrid, KpiCard } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -71,51 +71,54 @@ export default function ComplianceRenewalListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={summary.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
-      </Show>
-      <Show when={summary.isLoading}>
-        <Grid cols="kpi">
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-        </Grid>
-      </Show>
-      <Show when={counts}>
-        <CardGrid>
-          <CardCell span="3" stretch>
-            <KpiCard id="crdComplianceOverdue" label="Overdue" value={intToText(counts?.overdue ?? 0)} zero={!counts?.overdue} icon={<Icon as={TriangleAlert} size="lg" />} tone="danger" />
-          </CardCell>
-          <CardCell span="3" stretch>
-            <KpiCard id="crdComplianceDue30" label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} zero={!counts?.dueIn30} icon={<Icon as={CalendarClock} size="lg" />} tone="warning" />
-          </CardCell>
-          <CardCell span="3" stretch>
-            <KpiCard id="crdComplianceDue90" label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} zero={!counts?.dueIn90} icon={<Icon as={CalendarClock} size="lg" />} tone="info" />
-          </CardCell>
-          <CardCell span="3" stretch>
-            <KpiCard id="crdComplianceSafeEnvironment" label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} zero={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} icon={<Icon as={ShieldCheck} size="lg" />} tone="danger" description={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} />
-          </CardCell>
-        </CardGrid>
-      </Show>
-      <FilterBar>
-        <Select id="filterComplianceWindow" label="Window" placeholder="Overdue And Next 90 Days" clearable searchable={false} options={COMPLIANCE_WINDOW_OPTIONS} value={windowFilter} onChange={handleWindowChange} />
-        <Select id="filterComplianceKind" label="Kind" placeholder="All" clearable searchable={false} options={COMPLIANCE_KIND_OPTIONS} value={itemKind} onChange={handleKindChange} />
-      </FilterBar>
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblComplianceRenewals"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => `${intToText(row.itemKind)}-${intToText(row.itemId)}`}
-        loading={isLoading || isFetching}
-        exportFileName="compliance-renewals"
-        emptyTitle="No Renewals Due"
-        emptyDescription="Nothing is overdue or due in the chosen window."
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <PagePanel>
+        <Show when={summary.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
+        </Show>
+        <Show when={summary.isLoading}>
+          <Grid cols="kpi">
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+          </Grid>
+        </Show>
+        <Show when={counts}>
+          <CardGrid>
+            <CardCell span="3" stretch>
+              <KpiCard id="crdComplianceOverdue" label="Overdue" value={intToText(counts?.overdue ?? 0)} zero={!counts?.overdue} icon={<Icon as={TriangleAlert} size="lg" />} tone="danger" />
+            </CardCell>
+            <CardCell span="3" stretch>
+              <KpiCard id="crdComplianceDue30" label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} zero={!counts?.dueIn30} icon={<Icon as={CalendarClock} size="lg" />} tone="warning" />
+            </CardCell>
+            <CardCell span="3" stretch>
+              <KpiCard id="crdComplianceDue90" label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} zero={!counts?.dueIn90} icon={<Icon as={CalendarClock} size="lg" />} tone="info" />
+            </CardCell>
+            <CardCell span="3" stretch>
+              <KpiCard id="crdComplianceSafeEnvironment" label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} zero={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} icon={<Icon as={ShieldCheck} size="lg" />} tone="danger" description={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} />
+            </CardCell>
+          </CardGrid>
+        </Show>
+        <FilterBar fit>
+          <Select id="filterComplianceWindow" label="Window" placeholder="Overdue And Next 90 Days" clearable searchable={false} options={COMPLIANCE_WINDOW_OPTIONS} value={windowFilter} onChange={handleWindowChange} />
+          <Select id="filterComplianceKind" label="Kind" placeholder="All" clearable searchable={false} options={COMPLIANCE_KIND_OPTIONS} value={itemKind} onChange={handleKindChange} />
+        </FilterBar>
+        <Show when={error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+        <DataTable
+          id="tblComplianceRenewals"
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => `${intToText(row.itemKind)}-${intToText(row.itemId)}`}
+          level="secondary"
+          loading={isLoading || isFetching}
+          exportFileName="compliance-renewals"
+          emptyTitle="No Renewals Due"
+          emptyDescription="Nothing is overdue or due in the chosen window."
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

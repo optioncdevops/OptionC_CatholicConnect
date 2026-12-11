@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner, SecondaryCard, TabPanel } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, ButtonNavbar, Icon, PageSpinner, SecondaryCard, TabPanel } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -73,6 +73,25 @@ export default function StaffDetailPage() {
         }
       />
       <PagePanel>
+        <SecondaryCard id="cardStaffHero">
+          <Row gap={4} wrap>
+            <Avatar name={`${staff.firstName} ${staff.lastName}`} size="lg" />
+            <Stack gap={1}>
+              <Text id="txtStaffHeroName" size="xl" weight="semibold">{`${staff.firstName} ${staff.lastName}`}</Text>
+              <Text id="txtStaffHeroRole" tone="muted">{staff.jobRoleName}</Text>
+              <Row gap={2} wrap>
+                <Badge tone={staff.dateTo === null ? 'success' : 'neutral'} dot>{staff.dateTo === null ? 'Current' : 'Ended'}</Badge>
+                <Show when={staff.canSignIn}>
+                  <Badge tone="info">Can Sign In</Badge>
+                </Show>
+                <Show when={staff.isPortalAdmin}>
+                  <Badge tone="primary">Admin</Badge>
+                </Show>
+                <Badge tone="neutral">{sourceLabel}</Badge>
+              </Row>
+            </Stack>
+          </Row>
+        </SecondaryCard>
         <ButtonNavbar
           id={TABS_ID}
           ariaLabel="Choose Section"
@@ -96,19 +115,31 @@ export default function StaffDetailPage() {
         <Show when={tab === 'profile'}>
           <TabPanel tabsId={TABS_ID} tabKey="profile" tabId="tabStaffProfile">
             <Stack gap={6}>
-              <SecondaryCard>
-                <Grid cols={3}>
-                  <Fact id="txtStaffName" label="Name" value={`${staff.firstName} ${staff.lastName}`} />
-                  <Fact id="txtStaffEmail" label="Email" value={staff.email ?? '-'} />
-                  <Fact id="txtStaffPhone" label="Phone" value={staff.phone ?? '-'} />
-                  <Fact id="txtStaffJobRole" label="Job Role" value={staff.jobRoleName} />
-                  <Fact id="txtStaffSource" label="Source" value={sourceLabel} />
-                  <Fact id="txtStaffDates" label="Date From" value={formatDate(staff.dateFrom)} />
-                  <Fact id="txtStaffDateTo" label="Date To" value={staff.dateTo ? formatDate(staff.dateTo) : 'Current'} />
-                  <Fact id="txtStaffCanSignIn" label="Can Sign In" value={staff.canSignIn ? 'Yes' : 'No'} />
-                  <Fact id="txtStaffAdmin" label="Admin" value={staff.isPortalAdmin ? 'Yes' : 'No'} />
-                  <Fact id="txtStaffNotes" label="Notes" value={staff.notes ?? '-'} multiline />
-                </Grid>
+              <Grid cols={3}>
+                <SecondaryCard title="Contact">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffName" label="Name" value={`${staff.firstName} ${staff.lastName}`} />
+                    <Fact id="txtStaffEmail" label="Email" value={staff.email ?? '-'} />
+                    <Fact id="txtStaffPhone" label="Phone" value={staff.phone ?? '-'} />
+                  </Stack>
+                </SecondaryCard>
+                <SecondaryCard title="Role">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffJobRole" label="Job Role" value={staff.jobRoleName} />
+                    <Fact id="txtStaffSource" label="Source" value={sourceLabel} />
+                    <Fact id="txtStaffDates" label="Date From" value={formatDate(staff.dateFrom)} />
+                    <Fact id="txtStaffDateTo" label="Date To" value={staff.dateTo ? formatDate(staff.dateTo) : 'Current'} />
+                  </Stack>
+                </SecondaryCard>
+                <SecondaryCard title="Sign In">
+                  <Stack gap={4}>
+                    <Fact id="txtStaffCanSignIn" label="Can Sign In" value={staff.canSignIn ? 'Yes' : 'No'} />
+                    <Fact id="txtStaffAdmin" label="Admin" value={staff.isPortalAdmin ? 'Yes' : 'No'} />
+                  </Stack>
+                </SecondaryCard>
+              </Grid>
+              <SecondaryCard title="Notes">
+                <Fact id="txtStaffNotes" label="Notes" value={staff.notes ?? '-'} multiline />
               </SecondaryCard>
               <Show when={staff.isReadOnly}>
                 <Alert tone="info" title="Assigned By Congregation">This row is kept by the congregation&apos;s assignment; only Can Sign In and Admin are changed here.</Alert>

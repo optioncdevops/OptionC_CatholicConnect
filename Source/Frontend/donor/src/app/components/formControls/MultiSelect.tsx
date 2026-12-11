@@ -292,7 +292,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
       return;
     }
 
-    setActiveIndex(selectableOptions.length > 0 ? 0 : -1);
+    setActiveIndex(-1); // nothing is highlighted until the person moves or types, so Enter alone never adds an option
 
     if (searchable) {
       requestAnimationFrame(() => {
@@ -305,7 +305,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
     if (!isOpen) { return; }
     setActiveIndex((prev) => {
       if (selectableOptions.length === 0) { return -1; }
-      if (prev < 0) { return 0; }
+      if (prev < 0) { return -1; }
       return Math.min(prev, selectableOptions.length - 1);
     });
   }, [selectableOptions, isOpen]);
@@ -347,6 +347,8 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
     };
 
     const handleMenuKeyDown = (event: KeyboardEvent) => {
+      // A key the trigger already handled (Enter that opened the menu) is not handled again here.
+      if (event.defaultPrevented) { return; }
       if (event.key === "Escape") {
         event.preventDefault();
         closeMenu(true);
@@ -393,7 +395,9 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
       }
 
       if (event.key === "Enter") {
-        const index = activeIndex >= 0 ? activeIndex : 0;
+        // Enter picks the highlighted option; with none highlighted, the first match only after a search was typed.
+        const typed = (searchInputRef.current?.value ?? "").trim() !== "";
+        const index = activeIndex >= 0 ? activeIndex : typed ? 0 : -1;
         const option = selectableOptions[index];
         if (!option) { return; }
         event.preventDefault();
@@ -480,6 +484,19 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           event.preventDefault();
           closeMenu(true);
         }
+        return;
+      }
+
+      // Typing on the closed field opens it with the typed character in the search box.
+      if (searchable && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (isOpen) {
+          setSearch(search + event.key);
+        } else {
+          openMenu();
+          setSearch(event.key);
+        }
+        searchInputRef.current?.focus();
         return;
       }
 
@@ -694,7 +711,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           <div
             className={cn(
               themeMultiSelectTriggerActionsClass,
-              currentSelected.length <= 1 && "self-center pt-0",
+              "self-start h-8 pt-0", // the clear and open icons stay on the first line when the chips wrap
             )}
           >
             {allowClear && (

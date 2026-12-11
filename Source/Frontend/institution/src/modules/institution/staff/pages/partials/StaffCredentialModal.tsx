@@ -69,7 +69,7 @@ function CredentialForm({ row, staffId, kind, pageTitle, onClose }: CredentialFo
   //#region Render
   return (
     <Form id="formStaffCredential" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormGrid cols={2}>
+      <FormGrid cols={3}>
         <FormSelect id="ddlCredentialType" control={control} name="credentialTypeId" label="Credential Type" required placeholder="Select credential type" searchable={false} options={typeOptions} />
         <FormTextField id="txtCredentialNumber" control={control} name="number" label="Number" autoFocus placeholder="Enter number" maxLength={STAFF_TRACKING_FIELD_LIMITS.number} />
         <FormTextField id="txtCredentialIssuedBy" control={control} name="issuedBy" label="Issued By" placeholder="Enter issued by" maxLength={STAFF_TRACKING_FIELD_LIMITS.issuedBy} />
@@ -103,7 +103,7 @@ export function StaffCredentialModal({ target, staffId, kind, pageTitle, onClose
   //#region Render
   const title = `${target ? 'Edit' : 'Add'} ${CREDENTIAL_KIND_NAMES[kind]}`
   return (
-    <Modal id="dlgStaffCredential" open={target !== undefined} onClose={onClose} title={title} size="lg">
+    <Modal id="dlgStaffCredential" open={target !== undefined} onClose={onClose} title={title} size="xl">
       <Show when={Boolean(target) && existing.isLoading}>
         <Skeleton height="lg" />
       </Show>

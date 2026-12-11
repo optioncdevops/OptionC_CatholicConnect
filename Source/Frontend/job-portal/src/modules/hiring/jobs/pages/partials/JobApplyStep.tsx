@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Download, Save } from '@app/components/icons/fontAwesome'
 import { useWatch, type Control, type UseFormGetFieldState, type UseFormGetValues, type UseFormSetValue, type UseFormTrigger } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -14,6 +14,8 @@ import { JobSaveTemplateModal, type TemplateSource } from './JobSaveTemplateModa
 import { QuestionBuilder } from './QuestionBuilder'
 
 export interface JobApplyStepProps {
+  /** The step bar (Back, Next, Save, Publish, Cancel), drawn as the footer of this step's panel. */
+  footer?: ReactNode
   control: Control<JobFormValues>
   /** People apply on the employer's website: the link is asked for (and no form is built). */
   external: boolean
@@ -35,7 +37,7 @@ export interface JobApplyStepProps {
  * and, in Job Portal, the questions of the application form (saved after the job). Load Template fills the builder from a template of the poster's unit; Save As
  * Template keeps the builder as a new template. Before the first save the builder only says so.
  */
-export function JobApplyStep({ control, external, job, form, pageTitle, busy, setValue, getValues, trigger, getFieldState }: JobApplyStepProps) {
+export function JobApplyStep({ footer, control, external, job, form, pageTitle, busy, setValue, getValues, trigger, getFieldState }: JobApplyStepProps) {
   //#region Hooks
   const questions = useWatch({ control, name: 'questions' })
   //#endregion
@@ -69,7 +71,7 @@ export function JobApplyStep({ control, external, job, form, pageTitle, busy, se
 
   //#region Render
   return (
-    <FormSection id="sectionJobApply" title="How To Apply">
+    <FormSection footer={footer} id="sectionJobApply" title="How To Apply">
       <FormGrid cols={2}>
         <FormSpan>
           <FormRadioGroup control={control} id="rdoJobApplyMethod" name="applyMethod" legend="Apply" required inline options={JOB_APPLY_METHOD_OPTIONS} />
