@@ -221,3 +221,9 @@ export const timeUntil = (date: string, time: string, now: Date = new Date()): T
     seconds: total % SECONDS_PER_MINUTE,
   }
 }
+
+/** The short date `18 Nov 2026` of a UTC audit timestamp (the API sends it without `Z`; it is read as UTC and shown in the browser's time zone); `-` when empty. */
+export const formatUtcDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateMedium(HAS_OFFSET.test(text) ? text : `${text}Z`)
+}

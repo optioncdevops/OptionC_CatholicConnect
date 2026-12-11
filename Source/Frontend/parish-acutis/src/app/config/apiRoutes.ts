@@ -1,10 +1,11 @@
 /**
- * Gateway route prefix of the backend service this app talks to (`Source/Backend`, YARP). This app is the frontend of the
- * Parish Acutis API only, so it knows no other service. `apiPath('parishAcutis', '{Controller}', '{Action}')` gives
+ * Gateway route prefixes of the backend services this app talks to (`Source/Backend`, YARP). This app is the frontend of the Parish Acutis API;
+ * the AI Integration pages also call the AI Assistant API (`aiAssistant`, managed in this portal only). `apiPath('parishAcutis', '{Controller}', '{Action}')` gives
  * `/parish-acutis/api/v1/{Controller}/{Action}`. Services never write a URL inline.
  */
 export const API_PREFIX = {
   parishAcutis: 'parish-acutis',
+  aiAssistant: 'ai-assistant',
 } as const
 
 export type ApiService = keyof typeof API_PREFIX

@@ -11,7 +11,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Announcement
         public string Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the announcement text (plain text, shown as text, never as HTML).
+        /// Gets or sets the announcement text. The Diocese form sends plain text; the service keeps only the rich-text allow-list (ConversionHelper.ToSafeRichText) before it is stored, because the Parish portal shows it as rich text.
         /// </summary>
         public string Content { get; set; } = string.Empty;
 

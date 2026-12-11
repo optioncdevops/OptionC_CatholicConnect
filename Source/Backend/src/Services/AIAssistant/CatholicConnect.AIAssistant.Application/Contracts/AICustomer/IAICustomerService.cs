@@ -23,6 +23,20 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AICustomer
         /// <returns>ResultArgs containing the customer, or NotFound.</returns>
         Task<ResultArgs> GetAICustomerByIdAsync(AICustomerKeyDTO key);
 
+        /// <summary>
+        /// Returns the active models staff can pick for a customer.
+        /// </summary>
+        /// <param name="query">The provider, or the account whose key providers decide the models.</param>
+        /// <returns>ResultArgs containing the list of AIAccountModelOptionResult.</returns>
+        Task<ResultArgs> GetAIAccountModelOptionListAsync(AIAccountModelOptionQueryDTO query);
+
+        /// <summary>
+        /// Returns the keys of one AI Customer: its own client keys and the platform keys linked to it.
+        /// </summary>
+        /// <param name="query">The account whose keys are listed.</param>
+        /// <returns>ResultArgs containing the list of AIAccountKeyResult.</returns>
+        Task<ResultArgs> GetAIAccountKeyListAsync(AIAccountKeyQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -34,6 +48,13 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AICustomer
         /// <returns>ResultArgs with the new id (Created), or Conflict, or NotFound.</returns>
         Task<ResultArgs> AddAICustomerAsync(AICustomerDTO input);
 
+        /// <summary>
+        /// Links a platform key to an AI Customer.
+        /// </summary>
+        /// <param name="input">The account and the platform key.</param>
+        /// <returns>ResultArgs with the outcome (Created when linked, Success when it already was, or NotFound, BadRequest, UnprocessableEntity).</returns>
+        Task<ResultArgs> AddAIAccountPlatformKeyAsync(AIAccountPlatformKeyDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -44,6 +65,13 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AICustomer
         /// <param name="input">The identifier and the new settings.</param>
         /// <returns>ResultArgs with the outcome (Success, or NotFound).</returns>
         Task<ResultArgs> UpdateAICustomerAsync(AICustomerUpdateDTO input);
+
+        /// <summary>
+        /// Switches the link of a platform key on or off for an AI Customer.
+        /// </summary>
+        /// <param name="input">The account, the platform key and the new value of the link.</param>
+        /// <returns>ResultArgs with the outcome (Success, or NotFound, UnprocessableEntity).</returns>
+        Task<ResultArgs> UpdateAIAccountPlatformKeyAsync(AIAccountPlatformKeyUpdateDTO input);
 
         #endregion PUT Methods
     }

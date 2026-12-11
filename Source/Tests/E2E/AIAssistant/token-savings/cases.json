@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "description": "Sample question set of Measure-AITokens.ps1. Fictional how-to questions about pages that exist in both the Diocese and the Parish portals (a case with a portals list runs only there). kind: first = a new question; exact = the same text again; variant = same words, other case or punctuation; paraphrase = other words, same meaning (the FAQ matches on a normalized word set, so a paraphrase may or may not hit); followup = continues the conversation of followUpOf. No personal data. The file is UTF-8 without a BOM (Spanish accents).",
+  "cases": [
+    { "id": "c01", "route": "/events", "lang": "en", "kind": "first", "message": "How do I create a new event?" },
+    { "id": "c02", "route": "/events", "lang": "en", "kind": "variant", "of": "c01", "message": "how do i create a new event" },
+    { "id": "c03", "route": "/events", "lang": "en", "kind": "paraphrase", "of": "c01", "message": "What are the steps to add a new event to the calendar?" },
+    { "id": "c04", "route": "/events", "lang": "en", "kind": "followup", "followUpOf": "c01", "message": "Can I attach a file to it?" },
+    { "id": "c05", "route": "/news", "lang": "en", "kind": "first", "message": "How do I publish a news item?" },
+    { "id": "c06", "route": "/news", "lang": "en", "kind": "exact", "of": "c05", "message": "How do I publish a news item?" },
+    { "id": "c07", "route": "/circulars", "lang": "es", "kind": "first", "message": "¿Cómo envío una circular?" },
+    { "id": "c08", "route": "/circulars", "lang": "es", "kind": "variant", "of": "c07", "message": "como envio una circular" },
+    { "id": "c09", "route": "/staff", "lang": "en", "kind": "first", "message": "How do I add a staff member and give them a role?" },
+    { "id": "c10", "route": "/staff", "lang": "en", "kind": "followup", "followUpOf": "c09", "message": "And how do I stop them from signing in later?" },
+    { "id": "c11", "route": "/user-rights", "lang": "es", "kind": "first", "message": "¿Cómo cambio los permisos de un usuario?" },
+    { "id": "c12", "route": "/announcements", "lang": "en", "kind": "first", "message": "Where can I edit an announcement that is already published?" },
+    { "id": "c13", "route": "/newsletters", "lang": "es", "kind": "first", "message": "¿Dónde subo un boletín en PDF?" },
+    { "id": "c14", "route": "/notifications", "lang": "en", "kind": "first", "message": "How do I send a notification to everyone?" },
+    { "id": "d01", "portals": ["Diocese"], "route": "/parishes", "lang": "en", "kind": "first", "message": "How do I add a new parish to the diocese?" },
+    { "id": "p01", "portals": ["Parish"], "route": "/families", "lang": "en", "kind": "first", "message": "How do I add a new family?" }
+  ]
+}

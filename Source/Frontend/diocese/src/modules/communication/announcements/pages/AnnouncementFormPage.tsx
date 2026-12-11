@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -16,7 +16,7 @@ import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, announcementIdFromState, emptyA
 import { ANNOUNCEMENT_FIELD_LIMITS, announcementSchema } from '../validators/Announcement.validator'
 
 /**
- * Add and edit one announcement (legacy `announcement` add and edit): the title, who it is posted to, the date range and the text. The text is plain text (the legacy rich text is not kept).
+ * Add and edit one announcement (legacy `announcement` add and edit): the title, who it is posted to, the date range and the text. The text is written with the shared rich-text editor (P67); the API keeps only its allow-list of tags and the Parish portal shows it as formatted text.
  * The author is the signed-in user; the server refuses an edit by anyone else.
  */
 export default function AnnouncementFormPage() {
@@ -82,7 +82,7 @@ export default function AnnouncementFormPage() {
             <FormTextField id="dtpAnnouncementDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" />
             <FormTextField id="dtpAnnouncementDateTo" control={control} name="dateTo" label="Date To" type="date" placeholder="Select date to" min={dateFrom || undefined} />
             <FormSpan>
-              <FormTextarea id="txtaAnnouncementContent" control={control} name="content" label="Announcement" required placeholder="Enter announcement" rows={8} maxLength={ANNOUNCEMENT_FIELD_LIMITS.content} showCount />
+              <FormRichTextEditor id="txtaAnnouncementContent" control={control} name="content" label="Announcement" required placeholder="Enter announcement" minHeight={260} disabled={!access.canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>

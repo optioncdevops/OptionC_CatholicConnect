@@ -10,7 +10,7 @@ Moved out of `SKILL.md` of the `legacy-migration` skill on 2026-11-17 so that `S
 4. `npm run check` passes with zero warnings in every app touched (and the shared files byte-identical in every app of the F-15 set).
 5. End-to-end cases of `TEST.md` run against the real API and the development database; Required cases all `Pass`.
 6. The coverage check of section 11 is done and recorded.
-7. `SUMMARY.md` written; `LOG.md` complete; `PHASES.md`, `MAPPING.md`, `Doc/`, the architecture notes of the service and of `Platform` updated in the same change; `grep` for the changed names finds no stale statement.
+7. For the Diocese and Parish portals: `Test-AIKnowledgeDrift.ps1` run, the catalog re-extracted and published, the snapshot updated (`Doc/Backend/AIKnowledgeExtractor.md`). `SUMMARY.md` written; `LOG.md` complete; `PHASES.md`, `MAPPING.md`, `Doc/`, the architecture notes of the service and of `Platform` updated in the same change; `grep` for the changed names finds no stale statement.
 8. No secret in any new or changed file (search for `Password=`, `Pwd=`, `Bearer `, key-like strings before closing).
 
 

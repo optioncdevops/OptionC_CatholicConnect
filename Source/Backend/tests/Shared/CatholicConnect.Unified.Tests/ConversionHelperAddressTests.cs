@@ -44,7 +44,7 @@ namespace CatholicConnect.Unified.Tests
         [Fact]
         public void ToCommaList_Null_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => ConversionHelper.ToCommaList(null!));
+            Assert.Throws<ArgumentNullException>(() => ConversionHelper.ToCommaList((IEnumerable<int>)null!));
         }
 
         [Fact]

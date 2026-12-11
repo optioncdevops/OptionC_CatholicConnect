@@ -83,6 +83,62 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             Record(input);
             return Task.FromResult(Updated);
         }
+
+        /// <summary>Gets or sets the keys the key list returns.</summary>
+        public List<AIAccountKeyResult> Keys { get; set; } = [new AIAccountKeyResult { KeyId = 7, Source = 2, ProviderId = 1, ProviderName = "Gemini", IsLinkActive = true, UsedForProvider = true }];
+
+        /// <summary>Gets or sets the outcome of the platform key link (ActionId 8).</summary>
+        public AIRowsAffectedResult Linked { get; set; } = new() { RowsAffected = 1 };
+
+        /// <summary>Gets or sets the outcome of the platform key switch (ActionId 9).</summary>
+        public AIRowsAffectedResult Switched { get; set; } = new() { RowsAffected = 1 };
+
+        /// <summary>
+        /// Returns the configured keys.
+        /// </summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured keys.</returns>
+        public Task<List<AIAccountKeyResult>> GetAIAccountKeyListAsync(AIAccountKeyQueryDTO query)
+        {
+            Record(query);
+            return Task.FromResult(Keys);
+        }
+
+        /// <summary>
+        /// Returns the configured link outcome.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIRowsAffectedResult> AddAIAccountPlatformKeyAsync(AIAccountPlatformKeyDTO input)
+        {
+            Record(input);
+            return Task.FromResult(Linked);
+        }
+
+        /// <summary>
+        /// Returns the configured switch outcome.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIRowsAffectedResult> UpdateAIAccountPlatformKeyAsync(AIAccountPlatformKeyUpdateDTO input)
+        {
+            Record(input);
+            return Task.FromResult(Switched);
+        }
+
+        /// <summary>Gets or sets the model options the picker returns.</summary>
+        public List<AIAccountModelOptionResult> ModelOptions { get; set; } = [new AIAccountModelOptionResult { Id = 1, DisplayName = "Small model", ModelCode = "small", SizeTier = 1, ProviderId = 1 }];
+
+        /// <summary>
+        /// Returns the configured model options.
+        /// </summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured options.</returns>
+        public Task<List<AIAccountModelOptionResult>> GetAIAccountModelOptionListAsync(AIAccountModelOptionQueryDTO query)
+        {
+            Record(query);
+            return Task.FromResult(ModelOptions);
+        }
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
+import { AIAssistantButton } from '@modules/ai-assistant'
 import { activityRoutes } from '@modules/ministries/activities'
 import { anointingRoutes } from '@modules/sacramental-register/anointing'
 import { archivedMemberRoutes } from '@modules/people/archived-members'
@@ -88,7 +89,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <AppLayout headerActions={<NotificationBell />} />,
+        element: <AppLayout headerActions={<><AIAssistantButton /><NotificationBell /></>} />,
         children: [
           ...dashboardRoutes,
           ...clusterDashboardRoutes,
