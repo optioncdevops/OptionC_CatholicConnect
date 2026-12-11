@@ -1009,3 +1009,11 @@ Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (th
 Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
 
 Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.
+
+## 2026-12-11: Form information notes inside the first section (all nine apps)
+
+Owner request: on Diocese, Institutions, Institute Details the note "You have view-only access to this record." sat above the page panel. `Form` now hands the note to the first form section (`FormPanelSection note`): it is drawn under the section title and its rule, above the fields, in the same Info Note (`Alert tone="info"`). A form with no section still shows it above its fields. `Form` also takes an optional `note` prop for a page's own read-only or workflow note (the same place, next to the view-only note); the Diocese and Parish form pages that drew such a note above the form pass it there (circulars, events, news, newsletters, institutions, announcements, connect cards, posts, activities, meetings, store items). Texts and the conditions that show them are unchanged; no Save button is added for view-only users. Seminary keeps its `FormPanel notice` for the refused-save message and takes the view-only note into the first section like the others.
+
+Not moved (still outside a panel, left for a page-by-page decision): list and detail pages that draw a note as a sibling of the panels (event Country and State lists, Diocese Congregation detail and member pages, Parish group-inactive notes on list pages, job-portal share and withdrawn notes, and similar).
+
+Files: `src/app/components/formControls/Form.tsx` and `FormPanel.tsx` (`form/` in `event`, and in `donor` both folders) in all nine apps, plus the form pages above. Not browser-verified.

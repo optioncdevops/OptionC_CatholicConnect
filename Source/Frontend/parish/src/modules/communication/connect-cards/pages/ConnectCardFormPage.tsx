@@ -89,10 +89,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={id !== undefined && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this card.</Alert>
-      </Show>
-      <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+      <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this card.</Alert> : undefined} id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionConnectCard" title="Card">
           <Grid cols={3}>

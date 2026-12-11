@@ -81,10 +81,7 @@ function InstitutionForm({ existing }: { existing?: InstitutionDetail }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Show when={existing && !existing.canEdit}>
-        <Alert tone="info" title={pageTitle}>This institution is owned by a parish or a congregation; the diocese reads it here.</Alert>
-      </Show>
-      <Form id="formInstitution" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
+      <Form note={existing && !existing.canEdit ? <Alert tone="info" title={pageTitle}>This institution is owned by a parish or a congregation; the diocese reads it here.</Alert> : undefined} id="formInstitution" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionInstitutionOwner" title="Owner">
           <FormRadioGroup id="rdoInstitutionOwnedBy" control={control} name="sponsorKind" legend="Owned By" options={[...OWNED_BY_OPTIONS]} inline required />
