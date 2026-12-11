@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.API.Tests.Validators.SupportData
+﻿namespace CatholicConnect.Parish.API.Tests.Validators.SupportData
 {
     /// <summary>
     /// Tests for <see cref="SupportDataDTOValidator"/>, <see cref="SupportDataUpdateDTOValidator"/>, <see cref="SupportDataKeyDTOValidator"/> and
@@ -31,7 +31,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(8)]
+        [InlineData(9)]
         [InlineData(-1)]
         public void Add_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
@@ -139,7 +139,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(8)]
+        [InlineData(9)]
         public void Query_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
             var errors = new SupportDataQueryDTOValidator().Validate(new SupportDataQueryDTO { SupportDataId = node }).Errors;

@@ -161,6 +161,7 @@ global using CatholicConnect.Unified.CfrSync;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LegacyDioceseApi;
+global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 

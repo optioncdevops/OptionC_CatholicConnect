@@ -32,6 +32,22 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetProfileAsync));
         }
 
+        /// <summary>Records ChangeEmailAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ChangeEmailAsync(ChangeEmailDTO input)
+        {
+            return Record(nameof(ChangeEmailAsync), input);
+        }
+
+        /// <summary>Records UpdateMobileAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateMobileAsync(MobileDTO input)
+        {
+            return Record(nameof(UpdateMobileAsync), input);
+        }
+
         /// <summary>Records GetOptionsAsync.</summary>
         /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetOptionsAsync()

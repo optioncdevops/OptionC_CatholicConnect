@@ -145,6 +145,28 @@ namespace CatholicConnect.Unified.MailService
             return body.ToString();
         }
 
+        /// <summary>
+        /// Builds the mail that tells a user a news item of a category they follow was published (Communication Center news category alert).
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="title">Title of the news item.</param>
+        /// <param name="summary">Short description of the news item, or null.</param>
+        /// <returns>The HTML body.</returns>
+        public static string NewsCategoryAlert(string? firstName, string title, string? summary)
+        {
+            var body = new StringBuilder();
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>New news was published in a category you follow:</p>");
+            body.Append("<h3>").Append(HtmlEncode(title)).Append("</h3>");
+            if (!string.IsNullOrWhiteSpace(summary))
+            {
+                body.Append("<p>").Append(HtmlEncode(summary.Trim())).Append("</p>");
+            }
+
+            body.Append("<p>Sign in to the parish portal to read it. You can change which news you receive by email in the Communication Center.</p>");
+            return body.ToString();
+        }
+
         private static string HtmlEncode(string? value)
         {
             return WebUtility.HtmlEncode(value ?? string.Empty);

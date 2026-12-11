@@ -19,10 +19,11 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.News
         private readonly FakeNewsRepository _repository = new();
 
         private readonly FakeFileHandlerService _files = new();
+        private readonly FakeSmtpMailService _mail = new();
 
         private NewsService Service(UserContextData? user = null)
         {
-            return new NewsService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<NewsService>.Instance);
+            return new NewsService(_repository, _files, _mail, user ?? TestUsers.SignedIn(), NullLogger<NewsService>.Instance);
         }
 
         private static UserContextData DioceseUser()
@@ -261,6 +262,45 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.News
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
             Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddAsync_Created_SendsTheCategoryAlertAndMailsEachRecipient()
+        {
+            _repository.Outcome = new NewsSaveResult { Result = 40 };
+            _repository.AlertRecipients = [new NewsAlertRecipientResult { Email = "a@example.org", FirstName = "Ann" }, new NewsAlertRecipientResult { Email = "b@example.org" }];
+            var form = Form();
+
+            var result = await Service(DioceseUser()).AddAsync(NewsPortal.Diocese, form);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal([40], _repository.AlertedNewsIds);
+            Assert.Equal(["a@example.org", "b@example.org"], _mail.Sent.Select(mail => mail.To));
+            Assert.All(_mail.Sent, mail => Assert.Equal(DPCommonMessages.NewsAlertMailSubjectPrefix + form.Title, mail.Subject));
+        }
+
+        [Fact]
+        public async Task AddAsync_AlertFails_StillReturnsCreated()
+        {
+            _repository.Outcome = new NewsSaveResult { Result = 40 };
+            _repository.AlertThrows = true;
+
+            var result = await Service(DioceseUser()).AddAsync(NewsPortal.Diocese, Form());
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Empty(_mail.Sent);
+        }
+
+        [Fact]
+        public async Task AddAsync_Refused_SendsNoAlert()
+        {
+            _repository.Outcome = new NewsSaveResult { Result = (int)NewsSaveStatus.CategoryInvalid };
+
+            await Service(DioceseUser()).AddAsync(NewsPortal.Diocese, Form());
+
+            Assert.Empty(_repository.AlertedNewsIds);
+            Assert.Empty(_mail.Sent);
         }
 
         [Fact]

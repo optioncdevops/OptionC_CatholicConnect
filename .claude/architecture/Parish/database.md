@@ -132,3 +132,6 @@ Owner decision 2026-12-02: one signature per sign-in account (`dbo.UserDetails.S
 ## Virtual Store: bulk Stock In (2026-12-03, script 690, **not yet applied to any database**)
 
 `Source/Database/2.Script/690_Parish_StoreInventory_StockInBulk.sql`: table type `Parish.StoreStockInType` (ItemId, Quantity) and procedure `Parish.usp_StoreInventory_StockInBulk` (one transaction, all or none, one Stock In movement per item, idempotency key stored as `key:ItemId`). No table or column change. **Open:** apply to Development and run the database test. Objects: `objects.md`.
+
+
+Update (2026-12-09): script `698_Parish_CommunicationCenter.sql` (Communication Center: 7 tables, 5 procedures; `objects.md`), **not yet applied**. `Parish.usp_NewsCategoryAlert_Send` is called from the shared DPCommon News service, so the Diocese host runs it too.

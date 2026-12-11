@@ -1,4 +1,4 @@
-# Parish Service - Tests
+﻿# Parish Service - Tests
 
 > **Scope:** the catalogue part of `backend.md` of the Parish service, moved to its own file on 2026-11-17 (the test inventory: counts and files per feature, and how the tests are laid out). The text is unchanged. Identity, rules, settings, run commands and open items stay in `backend.md`.
 
@@ -73,3 +73,13 @@ Application: `Services/CertificateTemplate/CertificateTemplateServiceTests.cs` (
 ## Signature tests (2026-12-02)
 
 Tests added for the Profile and Staff signature actions, the DPCommon `UserSignatureService` and its validators, and the parish priest's signature on the certificate reads (counts not recorded here).
+
+
+Update (2026-12-09): Communication Center tests: `API.Tests/Controllers/CommunicationCenter` (controller + `FakeCommunicationCenterService`), `API.Tests/Validators/CommunicationCenter`, `Application.Tests/Services/CommunicationCenter` (service + `FakeCommunicationCenterRepository`); 62 cases, all pass (Parish API 6014 and Application 2920 in total on 2026-12-09). DPCommon `NewsServiceTests` gained three alert cases (`Services/MailFakes.cs` `FakeSmtpMailService`).
+
+Update (2026-12-10): Arc Alerts: `Application.Tests/Services/CommunicationCenter/FakeCfrArcAlertsClient.cs` and 5 more cases in `CommunicationCenterServiceTests` (35/35 in that class pass). No DPCommon test was added for `CfrArcAlertsClient` itself.
+
+Update (2026-12-10): ARC Alerts contact sync. After `UpdateMobile` (Done) or `ChangeEmail` (Changed), `ProfileService` calls `ICfrArcAlertsClient.SaveContactAsync` (DPCommon, CFR `PUT api/v1/ArcAlerts/SaveContact`, `CfrLaunchConstants.ArcAlertsSaveContactPath`, `CfrArcAlertsContactDTO`) with the parish, the user and the new value. A parish without Arc Alerts keeps the plain message; success adds 'Arc Alerts Was Also Updated'; a refusal or an unreachable CFR keeps the local save and says 'Arc Alerts Was Not Updated: <reason>' (`ParishMessages.ContactSaved*`, `ArcAlertsAlsoUpdated`, `ArcAlertsNotUpdated`). 7 new tests in `ProfileServiceTests`. The Change Number and Change Email dialogs centre their buttons.
+
+- 2026-12-10: CommunicationCenterServiceTests GetMessageRecipientsAsync_ReturnsThePriests and StartConversationAsync_RecipientRefused_ReturnsBadRequest; API test FakeProfileService gained ChangeEmailAsync/UpdateMobileAsync and ProfileAccessTests lists UpdateMobile and ChangeEmail. Parish Application 2935 and API 6018 tests pass.
+- 2026-12-10: SupportDataValidatorTests out-of-range node is now 9 (8 is Newsletter Category). Parish Application 2935 and API 6018 tests pass.

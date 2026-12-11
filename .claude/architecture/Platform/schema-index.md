@@ -106,3 +106,10 @@ Virtual Store V5 gaps (2026-11-27, script 599, applied twice): `Parish.usp_Store
 Parish Virtual Store bulk Stock In (2026-12-03, script 690, not yet applied): table type `Parish.StoreStockInType`, procedure `Parish.usp_StoreInventory_StockInBulk`; see `../Parish/objects.md`.
 
 - 2026-12-04: Parish gained script `696_Parish_ModuleFeature_StoreSettingsMenu.sql` (renumbered from 691, 2026-12-07) (**applied to the development database `optionccom_parish`**): no new table or procedure; `Parish.ModuleFeature` 118 Store Settings moves to a top link `/store-settings` of the Administration section. See `../Parish/frontend.md`.
+
+
+- 2026-12-09: Parish schema gains the Communication Center objects of script `698_Parish_CommunicationCenter.sql` (applied to development 2026-12-10; prayer objects renamed `CommunityPrayer*` to avoid the other team's `Parish.PrayerRequest*`): tables `Parish.CommunicationPreference`, `NewsCategorySubscription`, `CommunityPrayer`, `CommunityPrayerPrayed`, `Conversation`, `ConversationMessage`, `NewsletterSubscription`; procedures `Parish.usp_CommunicationPreference_Manage`, `usp_CommunityPrayer_Manage`, `usp_Conversation_Manage`, `usp_NewsletterSubscription_Manage`, `usp_NewsCategoryAlert_Send` (the last called by the shared DPCommon News service, so from the Diocese host too). Details: `../Parish/objects.md`.
+
+- 2026-12-10: script `699_Parish_Profile_ChangeEmail.sql` (applied to development 2026-12-10): procedure `Parish.usp_Profile_ChangeEmail`; see `../Parish/objects.md`.
+
+- 2026-12-10: script `700_Parish_Profile_UpdateMobile.sql` (applied to development 2026-12-10): procedure `Parish.usp_Profile_UpdateMobile`; see `../Parish/objects.md`.

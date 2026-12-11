@@ -269,6 +269,18 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of UpdateContact.</summary>
             public const string UpdateContactDescription = "Saves the mobile number, the mailing address and the physical address (or marks it the same as the mailing address) of the signed-in user; a state must belong to its country and is required where the country has states.";
 
+            /// <summary>Summary of UpdateMobile.</summary>
+            public const string UpdateMobileSummary = "Save my mobile number";
+
+            /// <summary>Description of UpdateMobile.</summary>
+            public const string UpdateMobileDescription = "Saves only the mobile number of the signed-in user (at least 10 digits); the addresses are left as they are.";
+
+            /// <summary>Summary of ChangeEmail.</summary>
+            public const string ChangeEmailSummary = "Change my sign-in email";
+
+            /// <summary>Description of ChangeEmail.</summary>
+            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user after checking the current password; an e-mail used by another account is refused (409). The CFR user worker pushes the new e-mail on its next round.";
+
             /// <summary>Summary of RemovePhoto.</summary>
             public const string RemovePhotoSummary = "Remove my photo";
 
@@ -1516,6 +1528,111 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of DiscardMatrimonyImport.</summary>
             public const string DiscardMatrimonyImportDescription = "Deletes the pending matrimony upload of the parish and its rows.";
+        }
+
+        /// <summary>
+        /// Swagger text of CommunicationCenterController.
+        /// </summary>
+        public static class CommunicationCenter
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Communication Center of the signed-in user: SMS, email and notification preferences with news categories, prayer requests, messages with the parish office and newsletter subscriptions.";
+
+            /// <summary>Summary of GetCommunicationPreferences.</summary>
+            public const string GetCommunicationPreferencesSummary = "Get my alert preferences";
+
+            /// <summary>Description of GetCommunicationPreferences.</summary>
+            public const string GetCommunicationPreferencesDescription = "Returns the SMS, email and notification switches, the quiet hours and the news categories of the diocese with my switches.";
+
+            /// <summary>Summary of SaveCommunicationPreferences.</summary>
+            public const string SaveCommunicationPreferencesSummary = "Save my alert preferences";
+
+            /// <summary>Description of SaveCommunicationPreferences.</summary>
+            public const string SaveCommunicationPreferencesDescription = "Stores the channel switches, the quiet hours and the switches per news category of the signed-in user.";
+
+            /// <summary>Summary of GetPrayerWall.</summary>
+            public const string GetPrayerWallSummary = "Get the prayer wall";
+
+            /// <summary>Description of GetPrayerWall.</summary>
+            public const string GetPrayerWallDescription = "Returns one page of the prayer requests of the parish that are on the wall and still valid.";
+
+            /// <summary>Summary of GetMyPrayerRequests.</summary>
+            public const string GetMyPrayerRequestsSummary = "Get my prayer requests";
+
+            /// <summary>Description of GetMyPrayerRequests.</summary>
+            public const string GetMyPrayerRequestsDescription = "Returns one page of the prayer requests the signed-in user submitted.";
+
+            /// <summary>Summary of GetClergyPrayerRequests.</summary>
+            public const string GetClergyPrayerRequestsSummary = "Get the clergy prayer requests";
+
+            /// <summary>Description of GetClergyPrayerRequests.</summary>
+            public const string GetClergyPrayerRequestsDescription = "Returns one page of the prayer requests shared with the clergy; refused to a member.";
+
+            /// <summary>Summary of SavePrayerRequest.</summary>
+            public const string SavePrayerRequestSummary = "Submit a prayer request";
+
+            /// <summary>Description of SavePrayerRequest.</summary>
+            public const string SavePrayerRequestDescription = "Stores a prayer request with who may see it and the date it is valid until.";
+
+            /// <summary>Summary of TogglePrayerRequestPrayed.</summary>
+            public const string TogglePrayerRequestPrayedSummary = "Toggle I prayed";
+
+            /// <summary>Description of TogglePrayerRequestPrayed.</summary>
+            public const string TogglePrayerRequestPrayedDescription = "Turns the signed-in user's I prayed mark on or off for a request on the wall.";
+
+            /// <summary>Summary of GetConversations.</summary>
+            public const string GetConversationsSummary = "Get my conversations";
+
+            /// <summary>Description of GetConversations.</summary>
+            public const string GetConversationsDescription = "Returns one page of the conversations of the signed-in user; the office sees every conversation sent to the parish office, a priest the ones sent to him.";
+
+            /// <summary>Summary of GetMessageRecipients.</summary>
+            public const string GetMessageRecipientsSummary = "Get message recipients";
+
+            /// <summary>Description of GetMessageRecipients.</summary>
+            public const string GetMessageRecipientsDescription = "Returns the pastor, the associate pastors and the assistant pastors of the parish a new message can go to, besides the parish office.";
+
+            /// <summary>Summary of GetConversationMessages.</summary>
+            public const string GetConversationMessagesSummary = "Get the messages of a conversation";
+
+            /// <summary>Description of GetConversationMessages.</summary>
+            public const string GetConversationMessagesDescription = "Returns one page of the messages of a conversation the signed-in user may see.";
+
+            /// <summary>Summary of StartConversation.</summary>
+            public const string StartConversationSummary = "Start a conversation";
+
+            /// <summary>Description of StartConversation.</summary>
+            public const string StartConversationDescription = "Starts a conversation with the parish office with a subject and a first message.";
+
+            /// <summary>Summary of ReplyConversation.</summary>
+            public const string ReplyConversationSummary = "Reply in a conversation";
+
+            /// <summary>Description of ReplyConversation.</summary>
+            public const string ReplyConversationDescription = "Adds a message to a conversation; a reply of the office notifies the member.";
+
+            /// <summary>Summary of MarkConversationRead.</summary>
+            public const string MarkConversationReadSummary = "Mark a conversation read";
+
+            /// <summary>Description of MarkConversationRead.</summary>
+            public const string MarkConversationReadDescription = "Marks the unread messages of the other side of a conversation read.";
+
+            /// <summary>Summary of GetNewsletterSubscriptions.</summary>
+            public const string GetNewsletterSubscriptionsSummary = "Get my newsletter subscriptions";
+
+            /// <summary>Description of GetNewsletterSubscriptions.</summary>
+            public const string GetNewsletterSubscriptionsDescription = "Returns the newsletter publications of the diocese with the signed-in user's subscriptions.";
+
+            /// <summary>Summary of SaveNewsletterSubscription.</summary>
+            public const string SaveNewsletterSubscriptionSummary = "Save a newsletter subscription";
+
+            /// <summary>Description of SaveNewsletterSubscription.</summary>
+            public const string SaveNewsletterSubscriptionDescription = "Subscribes the signed-in user to a publication or unsubscribes them.";
+
+            /// <summary>Summary of UnsubscribeAllNewsletters.</summary>
+            public const string UnsubscribeAllNewslettersSummary = "Unsubscribe from all newsletters";
+
+            /// <summary>Description of UnsubscribeAllNewsletters.</summary>
+            public const string UnsubscribeAllNewslettersDescription = "Turns every newsletter subscription of the signed-in user off.";
         }
 
         /// <summary>

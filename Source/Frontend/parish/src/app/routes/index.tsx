@@ -39,6 +39,7 @@ import { myMinistryRoutes } from '@modules/ministries/my-ministries'
 import { newsRoutes } from '@modules/communication/news'
 import { newsletterRoutes } from '@modules/communication/newsletters'
 import { circularRoutes } from '@modules/communication/circulars'
+import { communicationCenterRoutes } from '@modules/communication/communication-center'
 import { NotificationBell, notificationRoutes } from '@modules/communication/notifications'
 import { ourPastorsRoutes } from '@modules/parish/our-pastors'
 import { parish360Routes } from '@modules/parish-360'
@@ -133,6 +134,7 @@ export const router = createBrowserRouter([
           ...ourPastorsRoutes,
           ...registrationRoutes,
           ...notificationRoutes,
+          ...communicationCenterRoutes,
           ...virtualStoreRoutes,
           ...placeholderRoutes,
           { path: '*', element: <NotFoundPage /> },

@@ -154,6 +154,12 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string NewsManage = "dbo.usp_News_Manage";
 
         /// <summary>
+        /// The news category alert of the Communication Center (script 698): for a published, live news item @NewsId it adds a Parish.Notification for every user of the
+        /// parishes it reaches whose category and master Notification switches are on, and returns the users whose Email switches are on (Email, FirstName).
+        /// </summary>
+        public const string NewsCategoryAlertSend = "Parish.usp_NewsCategoryAlert_Send";
+
+        /// <summary>
         /// Converting a finished event into a news item of the Diocese and Parish portals (script 489), selected by @ActionId (1 convert: one row Result and NewsId; 2 the
         /// banner and files of the event a converted news item came from, for the service to copy). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage,
         /// @EventId, @CategoryId, @NewsId.

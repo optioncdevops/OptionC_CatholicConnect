@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import { Bell, HandHeart, Mail, MessageSquarePlus, MessageSquareText, Pencil, Settings, BookOpenText } from '@app/components/icons/fontAwesome'
+import { Grid, PageHeader, Row, Stack, StatCard } from '@app/components/layout'
+import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { useConversations, useNewsletterSubscriptions, useNotificationSummary, usePrayers } from '../hooks/useCommunicationCenter'
+import type { CommunicationTab } from '../types/CommunicationCenter.types'
+import { COMMUNICATION_PAGE_SIZE, COMMUNICATION_TABS, tabLabel } from '../utils/communicationCenterUtils'
+import AlertsTab from './partials/AlertsTab'
+import MessagesTab from './partials/MessagesTab'
+import NewslettersTab from './partials/NewslettersTab'
+import NotificationsTab from './partials/NotificationsTab'
+import PastorBulletinTab from './partials/PastorBulletinTab'
+import PrayerRequestsTab from './partials/PrayerRequestsTab'
+
+const PAGE_TITLE = 'Communication Center'
+
+/** The icon of each tab. */
+const TAB_ICONS: Record<CommunicationTab, typeof Bell> = {
+  messages: MessageSquareText, notifications: Bell, alerts: Settings, pastor: Mail, prayer: HandHeart, newsletters: BookOpenText,
+}
+
+/** The first page of a list, for the counts of the stat tiles. */
+const FIRST_PAGE = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE }
+
+/**
+ * Communication Center (Parish API `CommunicationCenterController` and `NotificationController`, 2026-12-09): the conversations with the parish office, the
+ * notifications, the SMS, email and notification preferences with the news categories, prayer requests and the prayer wall, and newsletter subscriptions, for
+ * a member, a staff member or an admin. The Pastor And Bulletin tab still shows sample content (no API yet).
+ */
+export default function CommunicationCenterPage() {
+  //#region Hooks
+  const conversations = useConversations(FIRST_PAGE)
+  const summary = useNotificationSummary()
+  const wall = usePrayers('GetPrayerWall', FIRST_PAGE)
+  const newsletters = useNewsletterSubscriptions()
+  //#endregion
+
+  //#region States
+  const [tab, setTab] = useState<CommunicationTab>('messages')
+  const [composeOpen, setComposeOpen] = useState(false)
+  const unreadMessages = conversations.data?.items.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0
+  const unreadNotifications = summary.data?.unreadCount ?? 0
+  const subscribed = newsletters.data?.filter((n) => n.isSubscribed).length ?? 0
+  //#endregion
+
+  //#region Handlers
+  const openCompose = () => { setTab('messages'); setComposeOpen(true) }
+  //#endregion
+
+  //#region Render
+  const tabCount: Partial<Record<CommunicationTab, number>> = { messages: unreadMessages, notifications: unreadNotifications }
+
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={(
+          <Row gap={2}>
+            <Button id="btnPrayerRequest" variant="outline" startIcon={<Icon as={HandHeart} />} onClick={() => { setTab('prayer') }}>Prayer Request</Button>
+            <Button id="btnNewMessage" startIcon={<Icon as={Pencil} />} onClick={openCompose}>New Message</Button>
+          </Row>
+        )}
+      />
+      <Grid cols="kpi">
+        <StatCard id="cardUnreadMessages" label="Unread Messages" value={String(unreadMessages)} icon={<Icon as={MessageSquarePlus} />} />
+        <StatCard id="cardNewNotifications" label="New Notifications" value={String(unreadNotifications)} icon={<Icon as={Bell} />} tone="info" />
+        <StatCard id="cardNewsletterSubscriptions" label="Newsletter Subscriptions" value={String(subscribed)} icon={<Icon as={BookOpenText} />} tone="warning" />
+        <StatCard id="cardPrayerWall" label="On The Prayer Wall" value={String(wall.data?.totalCount ?? 0)} icon={<Icon as={HandHeart} />} tone="danger" />
+      </Grid>
+      <ButtonNavbar
+        id="navCommunicationCenter"
+        ariaLabel="Communication Sections"
+        value={tab}
+        onChange={setTab}
+        items={COMMUNICATION_TABS.map((item) => ({ key: item.key, id: `tab${item.key.charAt(0).toUpperCase()}${item.key.slice(1)}`, label: tabLabel(item.label, tabCount[item.key]), icon: <Icon as={TAB_ICONS[item.key]} /> }))}
+      />
+      {tab === 'messages' && <MessagesTab pageTitle={PAGE_TITLE} composeOpen={composeOpen} onComposeChange={setComposeOpen} />}
+      {tab === 'notifications' && <NotificationsTab pageTitle={PAGE_TITLE} />}
+      {tab === 'alerts' && <AlertsTab pageTitle={PAGE_TITLE} />}
+      {tab === 'pastor' && <PastorBulletinTab onReply={openCompose} />}
+      {tab === 'prayer' && <PrayerRequestsTab pageTitle={PAGE_TITLE} />}
+      {tab === 'newsletters' && <NewslettersTab pageTitle={PAGE_TITLE} />}
+    </Stack>
+  )
+  //#endregion
+}

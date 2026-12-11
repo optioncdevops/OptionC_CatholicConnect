@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { BookOpen, Briefcase, GraduationCap, MessageSquareText, Music, Pencil, Plus, ShieldCheck, Tag, Trash2 } from '@app/components/icons/fontAwesome'
+import { BookOpen, Briefcase, GraduationCap, Megaphone, MessageSquareText, Music, Pencil, Plus, ShieldCheck, Tag, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -17,10 +17,10 @@ import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
 
-/** The icon at the end of each list button, by node id (Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag). */
+/** The icon at the end of each list button, by node id (Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag, Newsletter Category). */
 const NODE_ICONS: Record<number, ReactNode> = {
   1: <Icon as={Music} />, 2: <Icon as={ShieldCheck} />, 3: <Icon as={GraduationCap} />, 4: <Icon as={BookOpen} />, 5: <Icon as={Briefcase} />,
-  6: <Icon as={MessageSquareText} />, 7: <Icon as={Tag} />,
+  6: <Icon as={MessageSquareText} />, 7: <Icon as={Tag} />, 8: <Icon as={Megaphone} />,
 }
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
