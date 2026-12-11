@@ -59,7 +59,6 @@ export function AcceptModal({ application, open, onClose }: DecisionModalProps) 
       open={open}
       onClose={onClose}
       title="Accept Application"
-      footerAlign="center"
       footer={(
         <>
           <Button id="btnConfirmAccept" type="submit" form="formAccept" variant="success" startIcon={<Icon as={Check} />} loading={accept.isPending}>Accept</Button>
@@ -114,7 +113,6 @@ export function ReturnModal({ application, open, onClose }: DecisionModalProps) 
       open={open}
       onClose={onClose}
       title="Return With Reason"
-      footerAlign="center"
       footer={(
         <>
           <Button id="btnConfirmReturn" type="submit" form="formReturn" variant="danger" startIcon={<Icon as={Undo2} />} loading={returnApplication.isPending}>Return</Button>

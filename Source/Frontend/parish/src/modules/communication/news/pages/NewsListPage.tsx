@@ -133,7 +133,8 @@ export default function NewsListPage() {
         id="dlgDeleteNews"
         open={toDelete !== null}
         title="Delete News"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this News? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -33,9 +33,6 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             /// <summary>The Parish page.</summary>
             public const int Parish = 10;
 
-            /// <summary>The Mission Parish page.</summary>
-            public const int MissionParish = 11;
-
             /// <summary>The Institutes page.</summary>
             public const int Institutes = 12;
 

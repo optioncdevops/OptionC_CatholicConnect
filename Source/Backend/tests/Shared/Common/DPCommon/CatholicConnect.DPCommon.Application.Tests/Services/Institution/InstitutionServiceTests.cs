@@ -2,18 +2,19 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
 {
     /// <summary>
     /// Tests for <see cref="InstitutionService"/>: every outcome of the reads and writes with its exact status code and message, the refusal of a request without a user
-    /// or a diocese, and the exception path.
+    /// or without a diocese and a congregation, the acceptance of a congregation-only user (phase IN1), and the exception path.
     /// </summary>
     public class InstitutionServiceTests
     {
         private readonly FakeInstitutionRepository _repository = new();
+        private readonly FakeInstitutionInvitationService _invitation = new();
 
         private InstitutionService Service(UserContextData? user = null)
         {
-            return new InstitutionService(_repository, user ?? TestUsers.SignedIn(), NullLogger<InstitutionService>.Instance);
+            return new InstitutionService(_repository, _invitation, user ?? TestUsers.SignedIn(), NullLogger<InstitutionService>.Instance);
         }
 
-        /// <summary>Gets the users the service must refuse: no user, and a user without a diocese.</summary>
+        /// <summary>Gets the users the service must refuse: no user, and a user with neither a diocese nor a congregation.</summary>
         public static TheoryData<int, int> RefusedUsers { get; } = new() { { 0, 1 }, { 7, 0 } };
 
         private static async Task<ResultArgs[]> CallEveryMethodAsync(InstitutionService service)
@@ -42,6 +43,15 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
             Assert.All(results, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage));
             Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task EveryMethod_CongregationOnlyUser_IsAcceptedAndReadsData()
+        {
+            var results = await CallEveryMethodAsync(Service(new UserContextData { UserId = 7, DioceseId = 0, CongregationId = 3 }));
+
+            Assert.All(results, result => Assert.NotEqual(ErrorCodes.UnAuthorized, result.StatusCode));
+            Assert.Equal(results.Length, _repository.Calls);
         }
 
         [Fact]
@@ -111,6 +121,40 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
+            Assert.Empty(_invitation.InvitedInstitutions);
+        }
+
+        [Fact]
+        public async Task AddAsync_NewIdWithAnAdmin_InvitesTheAdminOfTheNewInstitution()
+        {
+            _repository.Outcome = 12;
+
+            var result = await Service().AddAsync(new InstitutionDTO { AdminFirstName = "Ada", AdminLastName = "Lee", AdminEmail = "ada@example.org" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(12, Assert.Single(_invitation.InvitedInstitutions));
+        }
+
+        [Fact]
+        public async Task AddAsync_InvitationFails_StillAnswersSavedSuccessfully()
+        {
+            _repository.Outcome = 12;
+            _invitation.Outcome = InstitutionInvitationOutcome.Failed;
+
+            var result = await Service().AddAsync(new InstitutionDTO { AdminEmail = "ada@example.org" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddAsync_Refused_DoesNotInvite()
+        {
+            _repository.Outcome = (int)InstitutionOutcome.NameExists;
+
+            await Service().AddAsync(new InstitutionDTO { AdminEmail = "ada@example.org" });
+
+            Assert.Empty(_invitation.InvitedInstitutions);
         }
 
         [Theory]
@@ -120,6 +164,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
         [InlineData(InstitutionOutcome.ParishInvalid, ErrorCodes.UnprocessableEntity, DPCommonMessages.InstitutionParishInvalid)]
         [InlineData(InstitutionOutcome.RecognitionMissing, ErrorCodes.BadRequest, DPCommonMessages.InstitutionRecognitionRequired)]
         [InlineData(InstitutionOutcome.AdminNameMissing, ErrorCodes.BadRequest, DPCommonMessages.InstitutionAdminNameRequired)]
+        [InlineData(InstitutionOutcome.CongregationNotPresent, ErrorCodes.UnprocessableEntity, DPCommonMessages.InstitutionCongregationNotPresent)]
         public async Task AddAsync_Refusal_MapsToItsStatusAndMessage(InstitutionOutcome outcome, int statusCode, string message)
         {
             _repository.Outcome = (int)outcome;
@@ -136,6 +181,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.Institution
         [InlineData(InstitutionOutcome.NotOwned, ErrorCodes.Forbidden, DPCommonMessages.InstitutionNotOwned)]
         [InlineData(InstitutionOutcome.DatesInvalid, ErrorCodes.BadRequest, DPCommonMessages.InstitutionClosedBeforeEstablished)]
         [InlineData(InstitutionOutcome.NameExists, ErrorCodes.Conflict, DPCommonMessages.InstitutionNameExists)]
+        [InlineData(InstitutionOutcome.CongregationNotPresent, ErrorCodes.UnprocessableEntity, DPCommonMessages.InstitutionCongregationNotPresent)]
         public async Task UpdateAsync_Outcome_MapsToItsStatusAndMessage(InstitutionOutcome outcome, int statusCode, string message)
         {
             _repository.Outcome = (int)outcome;

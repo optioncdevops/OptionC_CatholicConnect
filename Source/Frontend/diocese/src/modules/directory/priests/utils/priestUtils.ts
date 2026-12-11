@@ -4,7 +4,7 @@ import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   PriestDetail, PriestEducation, PriestEducationLevelOption, PriestEducationProgramOption, PriestEducationRow, PriestFormation, PriestFormationRow, PriestFormValues, PriestInput,
-  PriestLookup, PriestMissionParishOption, PriestParishOption, PriestQuery, PriestSacrament, PriestSacramentValues, PriestStateOption,
+  PriestLookup, PriestParishOption, PriestQuery, PriestSacrament, PriestSacramentValues, PriestStateOption,
 } from '../types/Priest.types'
 
 /** The routes of the pastor screens (rule F-22): the list, and the add and edit form (the id travels in `location.state`). */
@@ -43,10 +43,6 @@ export const toSelectOptions = (list: readonly PriestLookup[]) => list.map((item
 
 /** The parishes as select options: "Name, City". */
 export const toParishOptions = (parishes: readonly PriestParishOption[]) => parishes.map((parish) => ({ value: idToText(parish.id), label: `${parish.name}, ${parish.city}` }))
-
-/** The mission parishes of the chosen parish as select options. */
-export const toMissionParishOptions = (missionParishes: readonly PriestMissionParishOption[], parishId: string) =>
-  toParishOptions(missionParishes.filter((missionParish) => idToText(missionParish.parishId) === parishId))
 
 /** The states of the chosen country as select options (a state belongs to one country; the API refuses the pair otherwise). */
 export const toStateOptions = (states: readonly PriestStateOption[], countryId: string) =>

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { errorMessage } from '@app/api/unwrapEnvelope'
-import { AuthShell, Show, Stack } from '@app/components/layout'
-import { Alert, Spinner, TextLink } from '@app/components/ui'
+import { Spinner } from '@app/components/ui'
 import { useLaunchSignIn } from '../hooks/useLaunchSignIn'
 
-const PAGE_TITLE = 'Sign In From CFR'
+/** Where a person lands after opening the app from CFR: the Dashboard. */
+const LAUNCH_LANDING_PATH = '/'
 
 export default function LaunchPage() {
   //#region Hooks
@@ -26,22 +25,16 @@ export default function LaunchPage() {
   useEffect(() => {
     if ((!code && !transfer) || started.current) return
     started.current = true
-    mutate(code ? { code } : { transfer }, { onSuccess: (result) => { if (!result.data.redirectUrl) void navigate('/', { replace: true }) } })
+    mutate(code ? { code } : { transfer }, {
+      onSuccess: (result) => { if (!result.data.redirectUrl) void navigate(LAUNCH_LANDING_PATH, { replace: true }) },
+      onError: () => { void navigate('/login', { replace: true }) },
+    })
   }, [code, transfer, mutate, navigate])
   //#endregion
 
   //#region Render
   if (!code && !transfer) return <Navigate to="/login" replace />
 
-  return (
-    <AuthShell title={PAGE_TITLE} subtitle="Opening Your Account From CFR">
-      <Stack gap={4}>
-        <Show when={launch.isError} fallback={<Spinner label="Signing In" />}>
-          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(launch.error)}</Alert>
-          <TextLink id="lnkBackToSignIn" to="/login">Back To Sign In</TextLink>
-        </Show>
-      </Stack>
-    </AuthShell>
-  )
+  return <Spinner label="Opening Event" />
   //#endregion
 }

@@ -42,7 +42,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal(0, asked.ParishId);
             Assert.Equal(user.UserId, asked.UserId);
             Assert.Equal(user.RoleId, asked.RoleId);
-            Assert.Equal("1,5,6,10,11,14,15,16,17,43,60", asked.FeatureIds);
+            Assert.Equal("1,5,6,10,14,15,16,17,43,60", asked.FeatureIds);
         }
 
         /// <summary>On the Parish portal the parish of the token is sent, and the features are the Parish ones.</summary>

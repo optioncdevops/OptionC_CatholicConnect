@@ -3,7 +3,7 @@ import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { BadgesPanel } from '@modules/event-operations/badges'
 import { CheckInPanel } from '@modules/event-operations/check-in'
-import { EventBand, useMergedSections } from '@modules/event-context'
+import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { eventIdFromQuery } from '../utils/orderUtils'
 import { OrderEventPicker } from './partials/OrderEventPicker'
 import { OrdersPanel } from './partials/OrdersPanel'
@@ -19,6 +19,7 @@ export default function RegistrationsPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
   const eventId = eventIdFromQuery(params.get('eventId'))
+  useOpenLastEvent(eventId, setParams)
   const sections = useMergedSections('registrations', eventId)
   //#endregion
 
@@ -34,7 +35,7 @@ export default function RegistrationsPage() {
       ) : (
         <EventBand id="txtRegistrationsEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>No Registration Page Is Available For This Event With Your Role.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>No registration page is available for this event with your role.</Alert>}
           {!sections.isPending && sections.paths.includes('/orders') && <OrdersPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/check-in') && <CheckInPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/badges') && <BadgesPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

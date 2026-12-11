@@ -13,7 +13,7 @@ const shopRoute = (action: string) => apiPath('parish', 'StoreShop', action)
 const officeRoute = (action: string) => apiPath('parish', 'StorePaymentOffice', action)
 
 /**
- * The online card payment of the Virtual Store (Parish API, Phase D): the member side on `StoreShopController` (feature 124: start a payment, read its status, confirm the return of
+ * The online card payment of the Parish Store (Parish API, Phase D): the member side on `StoreShopController` (feature 124: start a payment, read its status, confirm the return of
  * the hosted page) and the office side on `StorePaymentOfficeController` (feature 126: settings, merchant account, queue, detail, report and refunds). No card data and no merchant
  * key is ever read here: the key is only sent, once, by `savePaymentAccount`.
  */

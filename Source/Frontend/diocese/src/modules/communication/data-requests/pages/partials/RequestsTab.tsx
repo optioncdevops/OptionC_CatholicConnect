@@ -109,9 +109,8 @@ export function RequestsTab({ canWrite }: RequestsTabProps) {
         id={isCancel ? 'dlgCancelDataRequest' : 'dlgCompleteDataRequest'}
         open={pending !== null}
         title={isCancel ? 'Cancel Data Request' : 'Complete And Archive'}
-        message={isCancel
-          ? `Are you sure that you want to cancel ${pending.request.name}? Its submissions are no longer listed.`
-          : `Are you sure that you want to complete and archive ${pending?.request.name ?? 'this data request'}? Schools will no longer be able to make submissions.`}
+        message={isCancel ? 'Are you sure to cancel this Data Request? Its submissions are no longer listed.' : 'Are you sure to complete and archive this Data Request? Schools will no longer be able to make submissions.'}
+        recordName={pending?.request.name}
         confirmLabel={isCancel ? 'Cancel Request' : 'Complete And Archive'}
         confirmIcon={<Icon as={isCancel ? Ban : Archive} />}
         tone={isCancel ? 'danger' : 'primary'}

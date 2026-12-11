@@ -3,7 +3,8 @@ namespace CatholicConnect.Congregation.API.Controllers.Assignment
     /// <summary>
     /// API controller of the assignments of the Congregation portal (Religious Congregations RC7, decision RC19). Every action needs a Congregation token and an active
     /// congregation account, checked fresh by FeatureAccessFilter; the scope comes from the token. A Local Superior reads the assignments of the current residents;
-    /// every write and the target options are a Provincial's (403 for a Local Superior). Kinds 3, 4 and 5 start Pending until the diocese approves them (RC8).
+    /// every write and the target and job role options are a Provincial's (403 for a Local Superior). Kinds 4 and 5, and kind 2 Institution unless the institution is the
+    /// congregation's own, start Pending until the diocese approves them (RC8, script 641).
     /// Service Responsibility:
     /// - IAssignmentService applies the rules and returns ResultArgs.
     /// </summary>
@@ -92,6 +93,33 @@ namespace CatholicConnect.Congregation.API.Controllers.Assignment
             return ApiResultArgs(await service.GetTargetOptionsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the active job roles of one institution of the diocese of a presence in scope.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Job Role select of the assignment dialog (kind 2 Institution, IN32).
+        /// Request Flow: Client API GET -> AssignmentController.GetJobRoleOptions() -> IAssignmentService.GetJobRoleOptionsAsync() -> Database.
+        /// Validation Details: CongregationAssignmentJobRoleQueryDTOValidator runs before the action; FeatureAccessFilter checks that the caller is an active Provincial.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IAssignmentService.GetJobRoleOptionsAsync().
+        /// Response Details: Standard ResultArgs holding a list of CongregationLookupOptionResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The presence and the institution.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The job roles.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="401">No valid Congregation token, or the account is no longer active.</response>
+        /// <response code="403">The caller is not a Provincial.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Congregation.GetJobRoleOptions)]
+        [FeatureAccess(CongregationFeature.Assignments, ProvincialOnly = true)]
+        [SwaggerOperation(Summary = CongregationSwaggerOperationDocs.Assignment.GetJobRoleOptionsSummary, Description = CongregationSwaggerOperationDocs.Assignment.GetJobRoleOptionsDescription)]
+        public async Task<IActionResult> GetJobRoleOptions([FromQuery] CongregationAssignmentJobRoleQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetJobRoleOptionsAsync(query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -109,7 +137,7 @@ namespace CatholicConnect.Congregation.API.Controllers.Assignment
         /// </remarks>
         /// <param name="input">The member and the assignment fields.</param>
         /// <returns>The outcome.</returns>
-        /// <response code="201">Created (kinds 3 to 5: Pending).</response>
+        /// <response code="201">Created (kinds 4 and 5, and kind 2 for an institution of another owner: Pending).</response>
         /// <response code="400">The form is invalid.</response>
         /// <response code="401">No valid Congregation token, or the account is no longer active.</response>
         /// <response code="403">The caller is not a Provincial.</response>

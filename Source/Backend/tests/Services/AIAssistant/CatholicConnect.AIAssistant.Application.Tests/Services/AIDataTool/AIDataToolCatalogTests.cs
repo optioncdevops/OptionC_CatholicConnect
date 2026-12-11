@@ -95,7 +95,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         [Fact]
         public void FeatureIdsFor_IsTheSortedDistinctUnion()
         {
-            Assert.Equal([1, 5, 6, 10, 11, 14, 15, 16, 17, 43, 60], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
+            Assert.Equal([1, 5, 6, 10, 14, 15, 16, 17, 43, 60], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
             Assert.Equal([1, 7, 21, 57, 72, 91, 115], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
         }
 
@@ -114,12 +114,12 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             var onlyBirthdayPage = AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [17]).Select(tool => tool.Code);
             var dashboard = AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [1]).Select(tool => tool.Code);
             var bishopPage = AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [6]).Select(tool => tool.Code);
-            var missionOnly = AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [11]).Select(tool => tool.Code);
+            var clusterOnly = AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [11]).Select(tool => tool.Code); // 11 is the Cluster page since the merge of dev: it opens no data tool
 
             Assert.Equal(["GetBirthdays"], onlyBirthdayPage);
             Assert.Equal(["GetBishopMessage", "GetDioceseOverview"], dashboard);
             Assert.Equal(["GetBishopMessage"], bishopPage);
-            Assert.Equal(["FindParish"], missionOnly);
+            Assert.Empty(clusterOnly);
         }
 
         /// <summary>The Parish member role (Dashboard and Announcements only) is offered the overview and the announcements, never staff, birthdays or the Mass schedule.</summary>

@@ -93,14 +93,14 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Null(AIHowTo.FindTarget(AIChatLimits.DiocesePortal, "add a vicariate"));
         }
 
-        /// <summary>A noun inside a longer noun of another page ("community" in "base community") does not make the question about two pages.</summary>
+        /// <summary>A noun inside a longer noun of another page ("team" in "worship team") does not make the question about two pages.</summary>
         [Fact]
         public void FindTarget_LongerNounWins()
         {
-            var target = AIHowTo.FindTarget(AIChatLimits.ParishPortal, "How do I add a base community?");
+            var target = AIHowTo.FindTarget(AIChatLimits.ParishPortal, "How do I add a worship team?");
 
             Assert.NotNull(target);
-            Assert.Equal("CreateBaseCommunity", target.Action.Code);
+            Assert.Equal("CreateWorshipTeam", target.Action.Code);
         }
 
         // ---- the page ----

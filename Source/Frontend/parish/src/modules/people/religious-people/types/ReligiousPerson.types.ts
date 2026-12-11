@@ -16,7 +16,6 @@ export interface ReligiousPersonRow {
   designationName: string
   parishId: number | null
   parishName: string | null
-  missionParishName: string | null
   hasPortalAccess: boolean
   /** The congregation of the person's membership (Religious Men / Women Congregations), or `null` for a diocesan person. */
   congregationName: string | null
@@ -29,7 +28,6 @@ export interface ReligiousPerson {
   personType: number
   parishId: number | null
   parishName: string | null
-  missionParishId: number | null
   prefixId: number | null
   firstName: string
   middleName: string | null
@@ -132,7 +130,7 @@ export interface ReligiousLookup {
   name: string
 }
 
-/** The lists of the form (`GetPersonOptions`); the parishes and mission parishes are those of the user's scope. */
+/** The lists of the form (`GetPersonOptions`); the parishes are those of the user's scope. */
 export interface ReligiousPersonOptions {
   prefixes: ReligiousLookup[]
   bloodGroups: (ReligiousLookup & { code: string })[]
@@ -141,7 +139,6 @@ export interface ReligiousPersonOptions {
   educationLevels: ReligiousLookup[]
   programs: (ReligiousLookup & { educationLevelId: number })[]
   parishes: ReligiousLookup[]
-  missionParishes: (ReligiousLookup & { mainParishId: number })[]
   countries: { countryId: number; countryName: string; hasStates: boolean }[]
   states: { stateId: number; countryId: number; stateName: string }[]
 }
@@ -174,7 +171,6 @@ export type ReligiousSacramentFormValues = { [K in keyof ReligiousSacrament]: st
 /** The values of the person form: the selects hold ids as text, the dates `yyyy-MM-dd`, the grids their rows. */
 export interface ReligiousPersonFormValues extends ReligiousSacramentFormValues {
   parishId: string
-  missionParishId: string
   prefixId: string
   firstName: string
   middleName: string
@@ -233,7 +229,6 @@ export interface ReligiousFormationInput {
 /** The JSON body of `SavePerson` (`ReligiousPersonDTO`); the type comes from the page, the diocese from the token. */
 export interface ReligiousPersonInput extends Partial<Record<keyof ReligiousSacrament, string>> {
   parishId?: number
-  missionParishId?: number
   prefixId?: number
   firstName: string
   middleName?: string

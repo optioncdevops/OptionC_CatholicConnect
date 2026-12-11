@@ -11,9 +11,6 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
             /// <summary>The Mission Parishes page.</summary>
             public const int MissionParishes = 34;
 
-            /// <summary>The Base Community page.</summary>
-            public const int BaseCommunities = 44;
-
             /// <summary>The Teams And Roles page (the worship teams).</summary>
             public const int TeamsAndRoles = 60;
 

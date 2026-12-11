@@ -19,7 +19,7 @@ namespace CatholicConnect.Diocese.Application.Contracts.PastorTransfer
         /// Repository Interaction: Calls IPastorTransferRepository.GetPastorListAsync().
         /// Response Details: ResultArgs with a PagedResult of PastorTransferSummaryResult, UnAuthorized or InternalServerError.
         /// </remarks>
-        /// <param name="query">Paging, search, sort and the parish filter.</param>
+        /// <param name="query">Paging, search, sort and the Type filter.</param>
         /// <returns>ResultArgs containing the page.</returns>
         Task<ResultArgs> GetPastorListAsync(PastorTransferQueryDTO query);
 
@@ -27,7 +27,7 @@ namespace CatholicConnect.Diocese.Application.Contracts.PastorTransfer
         /// Returns the parishes a person may be transferred to.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Transfer To lists and the parish filter.
+        /// Purpose: Fill the Transfer To list of the Parish type.
         /// Request Flow: PastorTransferController.GetTransferParishes() -> IPastorTransferService.GetParishListAsync() -> IPastorTransferRepository.GetParishListAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: None; the procedure lists the live main parishes of the diocese.
@@ -36,6 +36,20 @@ namespace CatholicConnect.Diocese.Application.Contracts.PastorTransfer
         /// </remarks>
         /// <returns>ResultArgs containing the parishes.</returns>
         Task<ResultArgs> GetParishListAsync();
+
+        /// <summary>
+        /// Returns the clusters a person may be posted to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Transfer To lists when the Type of a row is "Cluster Parish".
+        /// Request Flow: PastorTransferController.GetTransferClusters() -> IPastorTransferService.GetClusterListAsync() -> IPastorTransferRepository.GetClusterListAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: None; the procedure lists the live clusters of the diocese with their main parish.
+        /// Repository Interaction: Calls IPastorTransferRepository.GetClusterListAsync().
+        /// Response Details: ResultArgs with the list of PastorTransferClusterResult, UnAuthorized or InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the clusters.</returns>
+        Task<ResultArgs> GetClusterListAsync();
 
         #endregion GET Methods
 

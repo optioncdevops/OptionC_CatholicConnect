@@ -1,10 +1,10 @@
 namespace CatholicConnect.Congregation.API.Tests.Controllers
 {
     /// <summary>
-    /// Hand-written fake of the RC7 portal screen services (<see cref="IHouseService"/>, <see cref="IMemberService"/>, <see cref="IFormationService"/>, <see cref="IAssignmentService"/>, <see cref="IAbsenceService"/>, <see cref="IWorkService"/>, <see cref="IParishService"/>): every method records
+    /// Hand-written fake of the RC7 portal screen services (<see cref="IHouseService"/>, <see cref="IMemberService"/>, <see cref="IFormationService"/>, <see cref="IAssignmentService"/>, <see cref="IAbsenceService"/>, <see cref="IParishService"/>): every method records
     /// its call and its argument and answers the configured ResultArgs.
     /// </summary>
-    public sealed class FakePortalScreenService: RecordingFake, IHouseService, IMemberService, IFormationService, IAssignmentService, IAbsenceService, IWorkService, IParishService
+    public sealed class FakePortalScreenService: RecordingFake, IHouseService, IMemberService, IFormationService, IAssignmentService, IAbsenceService, IParishService
     {
         /// <summary>Records a call of GetHouseOptionsAsync.</summary>
         /// <param name="query">The argument.</param>
@@ -173,6 +173,14 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
             return Record(nameof(GetTargetOptionsAsync), query);
         }
 
+        /// <summary>Records a call of GetJobRoleOptionsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetJobRoleOptionsAsync(CongregationAssignmentJobRoleQueryDTO query)
+        {
+            return Record(nameof(GetJobRoleOptionsAsync), query);
+        }
+
         /// <summary>Records a call of AddAssignmentAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
@@ -259,54 +267,6 @@ namespace CatholicConnect.Congregation.API.Tests.Controllers
         public Task<ResultArgs> DeleteAbsenceAsync(int id)
         {
             return Record(nameof(DeleteAbsenceAsync), id);
-        }
-
-        /// <summary>Records a call of GetWorkListAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetWorkListAsync(WorkQueryDTO query)
-        {
-            return Record(nameof(GetWorkListAsync), query);
-        }
-
-        /// <summary>Records a call of GetWorkByIdAsync.</summary>
-        /// <param name="id">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetWorkByIdAsync(int id)
-        {
-            return Record(nameof(GetWorkByIdAsync), id);
-        }
-
-        /// <summary>Records a call of GetWorkOptionsAsync.</summary>
-        /// <param name="query">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetWorkOptionsAsync(WorkOptionQueryDTO query)
-        {
-            return Record(nameof(GetWorkOptionsAsync), query);
-        }
-
-        /// <summary>Records a call of AddWorkAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> AddWorkAsync(CongregationWorkDTO input)
-        {
-            return Record(nameof(AddWorkAsync), input);
-        }
-
-        /// <summary>Records a call of UpdateWorkAsync.</summary>
-        /// <param name="input">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> UpdateWorkAsync(CongregationWorkUpdateDTO input)
-        {
-            return Record(nameof(UpdateWorkAsync), input);
-        }
-
-        /// <summary>Records a call of DeleteWorkAsync.</summary>
-        /// <param name="id">The argument.</param>
-        /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> DeleteWorkAsync(int id)
-        {
-            return Record(nameof(DeleteWorkAsync), id);
         }
 
         /// <summary>Records a call of GetParishListAsync.</summary>

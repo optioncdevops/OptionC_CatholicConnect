@@ -51,8 +51,8 @@ namespace CatholicConnect.Parish.API.Validators.Family
     }
 
     /// <summary>
-    /// FluentValidation validator for FamilyBaseDTO: the rules a family add and update share (the contact rules, the mission parish and the base community).
-    /// Whether the mission parish and the base community belong to the parish is a business rule of the procedure.
+    /// FluentValidation validator for FamilyBaseDTO: the rules a family add and update share (the contact rules and the mission parish).
+    /// Whether the mission parish belongs to the parish is a business rule of the procedure.
     /// </summary>
     public class FamilyBaseDTOValidator: AbstractValidator<FamilyBaseDTO>
     {
@@ -64,7 +64,6 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new FamilyContactDTOValidator());
             RuleFor(input => input.MissionParishId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.MissionParishId is not null);
-            RuleFor(input => input.BaseCommunityId).GreaterThan(0).WithMessage(ParishMessages.BaseCommunityInvalid).When(input => input.BaseCommunityId is not null);
         }
     }
 
@@ -133,8 +132,8 @@ namespace CatholicConnect.Parish.API.Validators.Family
     }
 
     /// <summary>
-    /// FluentValidation validator for FamilyUpdateDTO (the edit form): the shared family rules, the identifier and the head. Whether the head belongs to the
-    /// family is a business rule of the procedure.
+    /// FluentValidation validator for FamilyUpdateDTO (the edit form): the shared family rules and the identifier. The head is not part of the form any more
+    /// (FamilyHeadChangeDTOValidator, phase 16 step A).
     /// </summary>
     public class FamilyUpdateDTOValidator: AbstractValidator<FamilyUpdateDTO>
     {
@@ -146,7 +145,6 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new FamilyBaseDTOValidator());
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.FamilyInvalid);
-            RuleFor(input => input.HeadMemberId).GreaterThan(0).WithMessage(ParishMessages.HeadInvalid).When(input => input.HeadMemberId is not null);
         }
     }
 

@@ -91,9 +91,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
         {
             await Service().GetImportTemplateAsync();
 
-            Assert.Equal(["Parish", "Vicariate List", "Pastor List", "Country List", "State List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
+            Assert.Equal(["Parish", "Deanery List", "Pastor List", "Country List", "State List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
             Assert.Equal(ParishImportLimits.Headings, _excel.CreatedSheets[0].Rows[0]);
-            Assert.Equal(["Vicariate"], _excel.CreatedSheets[1].Rows[0]);
+            Assert.Equal(["Deanery"], _excel.CreatedSheets[1].Rows[0]);
             Assert.Equal(["4: North Vicariate"], _excel.CreatedSheets[1].Rows[1]);
             Assert.Equal(["12: Mary Smith"], _excel.CreatedSheets[2].Rows[1]);
             Assert.Equal(["13: John Doe"], _excel.CreatedSheets[2].Rows[2]);
@@ -393,7 +393,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
 
             var error = Assert.Single((await Validate()).Errors);
 
-            Assert.Equal(("Vicariate Name", DioceseMessages.ImportParishVicariateUnknown), (error.Column, error.Message));
+            Assert.Equal(("Deanery Name", DioceseMessages.ImportParishVicariateUnknown), (error.Column, error.Message));
         }
 
         [Theory]
@@ -705,7 +705,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.ParishImport
                     (3, "Email", DioceseMessages.ParishEmailExists),
                     (4, "Administrator Email", DioceseMessages.ParishAdminEmailExists),
                     (5, "State", DioceseMessages.StateNotInCountry),
-                    (6, "Vicariate Name", DioceseMessages.ParishVicariateInvalid),
+                    (6, "Deanery Name", DioceseMessages.ParishVicariateInvalid),
                     (7, "Pastor", DioceseMessages.ImportParishPastorInvalid)
                 ],
                 validation.Errors.Select(error => (error.RowNumber, error.Column, error.Message)).ToArray());

@@ -1,4 +1,4 @@
-namespace CatholicConnect.Core
+﻿namespace CatholicConnect.Core
 {
     /// <summary>
     /// Extension methods that register the shared services (controllers, Swagger, JWT authentication) used by every API host.
@@ -6,6 +6,12 @@ namespace CatholicConnect.Core
     public static class CommonServiceExtension
     {
         private const int MinimumSecurityKeyLength = 32;
+
+        /// <summary>The namespace start of every Catholic Connect type; the next part names the shared library (EDCommon, DPCommon) a schema id is prefixed with.</summary>
+        private const string RootNamespace = "CatholicConnect.";
+
+        /// <summary>The shared libraries whose types are prefixed with the library name in a Swagger schema id: a service may have its own class with the same name.</summary>
+        private static readonly string[] _sharedLibraries = ["EDCommon", "DPCommon"];
 
         /// <summary>
         /// Registers the framework services every API host needs.
@@ -55,6 +61,7 @@ namespace CatholicConnect.Core
                     string.IsNullOrWhiteSpace(apiDescription.GroupName) || docName == apiDescription.GroupName);
 
                 options.EnableAnnotations();
+                options.CustomSchemaIds(SchemaIdOf);
                 IncludeXmlCommentsIfPresent(options, apiAssembly);
                 IncludeXmlCommentsIfPresent(options, typeof(BaseController).Assembly);
 
@@ -127,6 +134,25 @@ namespace CatholicConnect.Core
             return services;
         }
 
+        /// <summary>
+        /// The Swagger schema id of a type: its class name as Swashbuckle names it by default (a generic type is its arguments' ids followed by its name,
+        /// PagedResult&lt;ParishResult&gt; is ParishResultPagedResult), prefixed with the shared library's name for a type of EDCommon or DPCommon, so a shared
+        /// CfrSyncRunDTO (EDCommonCfrSyncRunDTO) and a service's own CfrSyncRunDTO can be in one document.
+        /// </summary>
+        /// <param name="type">The type a schema is generated for.</param>
+        /// <returns>The schema id.</returns>
+        public static string SchemaIdOf(Type type)
+        {
+            ArgumentNullException.ThrowIfNull(type);
+
+            string name = type.IsGenericType ? string.Concat(type.GetGenericArguments().Select(SchemaIdOf)) + type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)] : type.Name;
+            string? library = type.Namespace is { } space && space.StartsWith(RootNamespace, StringComparison.Ordinal) ? space[RootNamespace.Length..].Split('.')[0] : null;
+            return library is not null && _sharedLibraries.Contains(library, StringComparer.Ordinal) ? library + name : name;
+        }
+
+        /// <summary>Adds the XML documentation file of an assembly to Swagger when the file was built next to the host.</summary>
+        /// <param name="options">The Swagger generation options.</param>
+        /// <param name="assembly">The assembly whose XML file is read; nothing is done when null.</param>
         private static void IncludeXmlCommentsIfPresent(SwaggerGenOptions options, Assembly? assembly)
         {
             if (assembly is null)

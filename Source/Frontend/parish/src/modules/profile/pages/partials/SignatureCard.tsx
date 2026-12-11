@@ -75,7 +75,7 @@ export function SignatureCard({ pageTitle }: SignatureCardProps) {
         id="dlgRemoveSignature"
         open={confirmRemove}
         title="Remove Signature"
-        message="Your Signature Will Be Removed. This Cannot Be Undone."
+        message="Are you sure to remove your Signature? This cannot be undone."
         confirmLabel="Remove"
         tone="danger"
         loading={remove.isPending}

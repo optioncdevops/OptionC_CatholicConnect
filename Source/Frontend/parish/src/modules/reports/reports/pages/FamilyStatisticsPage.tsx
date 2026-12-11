@@ -20,16 +20,15 @@ const MONTHS_IN_YEAR = 12
 
 /**
  * Family Statistics (legacy `family-statistics`, feature 73; P77): one row per month of a year that has started (new families, active at the month end, made
- * inactive, deleted, transferred to another parish), for every family, the parish's own (no mission parish) or one mission parish; two charts and the table,
- * with Print and Export To Excel. The year defaults to this year (the legacy was fixed on 2023 and never sent the chosen year).
+ * inactive, deleted, transferred to another parish), for every family of the parish (no church filter: the Parish app offers no mission parish, owner decision);
+ * two charts and the table, with Print and Export To Excel. The year defaults to this year (the legacy was fixed on 2023 and never sent the chosen year).
  */
 export default function FamilyStatisticsPage() {
   //#region States
   const options = useFamilyStatisticsOptions()
   const [year, setYear] = useState<number>()
-  const [churchId, setChurchId] = useState('')
   const appliedYear = year ?? options.data?.years[0]
-  const filter = toFamilyStatisticsFilter(appliedYear, churchId)
+  const filter = toFamilyStatisticsFilter(appliedYear)
   const statistics = useFamilyStatistics(filter)
   //#endregion
 
@@ -49,7 +48,6 @@ export default function FamilyStatisticsPage() {
 
   const months = statistics.data?.months ?? []
   const yearOptions = (options.data?.years ?? []).map((value) => ({ value: intToText(value), label: intToText(value) }))
-  const churchOptions = (options.data?.churches ?? []).map((church) => ({ value: intToText(church.id), label: church.name }))
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
@@ -58,7 +56,6 @@ export default function FamilyStatisticsPage() {
       </Show>
       <FilterBar>
         <Select id="ddlYear" label="Year" value={intToText(appliedYear)} options={yearOptions} searchable={false} clearable={false} onChange={(value) => { setYear(toNumberOrUndefined((value ?? ''))) }} />
-        <Select id="ddlChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} searchable={false} onChange={(value) => { setChurchId((value ?? '')) }} />
       </FilterBar>
       <Show when={statistics.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(statistics.error)}</Alert>

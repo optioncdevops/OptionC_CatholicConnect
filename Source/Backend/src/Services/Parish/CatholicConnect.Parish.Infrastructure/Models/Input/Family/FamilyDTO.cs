@@ -125,7 +125,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
     }
 
     /// <summary>
-    /// The columns every family save sends (add and update): the contact columns, the mission parish, the base community and the status. The parish, the code (after an add), the head
+    /// The columns every family save sends (add and update): the contact columns, the mission parish and the status. The parish, the code (after an add), the head
     /// (on an add) and the audit columns are never part of the request.
     /// </summary>
     public class FamilyBaseDTO: FamilyContactDTO
@@ -134,11 +134,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         /// Gets or sets the mission parish of the parish (dbo.Parish.Id), or null.
         /// </summary>
         public int? MissionParishId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the base community of the parish (Parish.BaseCommunity.Id, an active one unless the family already belongs to it), or null.
-        /// </summary>
-        public int? BaseCommunityId { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the family is active (an inactive family deactivates its members and their sign-in).
@@ -268,8 +263,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
     }
 
     /// <summary>
-    /// Input DTO to update a family: the family columns plus the identifier and the head (a live member of the family). The code never changes and the
-    /// members are managed on the member form. Bound from the JSON body of FamilyController.UpdateFamily.
+    /// Input DTO to update a family: the family columns plus the identifier. The code never changes, the members are managed on the member form and the
+    /// head is changed only through FamilyHeadController.ChangeFamilyHead, which applies the eligibility rule (owner decision F2, phase 16 step A). Bound from
+    /// the JSON body of FamilyController.UpdateFamily.
     /// </summary>
     public class FamilyUpdateDTO: FamilyBaseDTO
     {
@@ -277,11 +273,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         /// Gets or sets the identifier of the family to update.
         /// </summary>
         public int Id { get; set; }
-
-        /// <summary>
-        /// Gets or sets the head of the family (Parish.Member.Id of a member of the family), or null to keep the current one.
-        /// </summary>
-        public int? HeadMemberId { get; set; }
     }
 
     /// <summary>

@@ -3,8 +3,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Ban, CheckCheck, ClipboardCheck, Copy, FileText, Lock, Send } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, IdentityCard, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, Stepper } from '@app/components/ui'
+import { Grid, IdentityCard, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard, Stepper } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import { useEvaluation, useEvaluationChange } from '../hooks/useEvaluations'
@@ -81,48 +81,50 @@ export default function EvaluationDetailPage() {
       </Show>
       {detail && evaluation ? (
         <>
-          <IdentityCard
-            id="cardEvaluationSeminarian"
-            title={evaluation.seminarianName}
-            subtitle={joinFilled([CYCLE_TYPE_LABEL[evaluation.cycleType], evaluation.cycleName, versionText(evaluation.versionNumber), evaluation.draftDue ? `Due ${formatDate(evaluation.draftDue)}` : null], ' · ')}
-            icon={<Icon as={ClipboardCheck} size="lg" />}
-            facts={[
-              { label: 'Sponsor', value: evaluation.sponsorName ?? '' },
-              { label: 'Stage', value: joinFilled([evaluation.stageName, evaluation.yearLevel], ' · ') },
-              { label: 'Formator', value: evaluation.formatorName ?? '' },
-              { label: 'Draft By', value: evaluation.draftAuthorName ?? '' },
-            ]}
-            aside={<Badge tone={STATUS_TONE[evaluation.status]} dot>{STATUS_LABEL[evaluation.status]}</Badge>}
-          />
-          <PrimaryCard id="cardEvaluationSteps">
-            <Stepper steps={EVALUATION_STEPS} current={stepOf(evaluation)} />
-          </PrimaryCard>
-          <Show when={detail.versions.length > 1}>
-            <Alert tone="info" title="Sponsor Sees Both Versions">
-              <Row gap={2} wrap>
-                {detail.versions.map((version) => (
-                  <Button key={version.id} id={`btnVersion${intToText(version.versionNumber)}`} size="xs" variant={version.id === evaluation.id ? 'primary' : 'outline'} onClick={() => { void navigate(EVALUATIONS_PATHS.details, { state: { id: version.id }, replace: true }) }}>
-                    {joinFilled([versionText(version.versionNumber), STATUS_LABEL[version.status], version.releasedAt ? formatDate(version.releasedAt) : null], ' · ')}
-                  </Button>
-                ))}
-              </Row>
-            </Alert>
-          </Show>
-          <Show when={isReleased(evaluation.status)}>
-            <Alert tone="success" title="Released And Locked">
-              <Row gap={2}><Icon as={Lock} /><Text size="sm">Released to {evaluation.sponsorName} on {formatDate(evaluation.releasedAt)}. The report can no longer change; Create Correction starts a new version.</Text></Row>
-            </Alert>
-          </Show>
-          <Show when={evaluation.selfEvaluationStatus === 3 && (evaluation.status === 1 || evaluation.status === 3)}>
-            <Alert tone="info" title="Self-Evaluation Waived">Self-evaluation waived by Admin: {evaluation.selfWaiveReason}</Alert>
-          </Show>
-          <Grid cols="2-1">
-            <Stack gap={4}>
-              <DraftForm detail={detail} />
-              <SignCard detail={detail} onSendBack={() => { setDialog('sendBack') }} />
-            </Stack>
-            <ReviewPanel detail={detail} onVote={() => { setDialog('vote') }} />
-          </Grid>
+          <PagePanel>
+            <IdentityCard
+              id="cardEvaluationSeminarian"
+              title={evaluation.seminarianName}
+              subtitle={joinFilled([CYCLE_TYPE_LABEL[evaluation.cycleType], evaluation.cycleName, versionText(evaluation.versionNumber), evaluation.draftDue ? `Due ${formatDate(evaluation.draftDue)}` : null], ' · ')}
+              icon={<Icon as={ClipboardCheck} size="lg" />}
+              facts={[
+                { label: 'Sponsor', value: evaluation.sponsorName ?? '' },
+                { label: 'Stage', value: joinFilled([evaluation.stageName, evaluation.yearLevel], ' · ') },
+                { label: 'Formator', value: evaluation.formatorName ?? '' },
+                { label: 'Draft By', value: evaluation.draftAuthorName ?? '' },
+              ]}
+              aside={<Badge tone={STATUS_TONE[evaluation.status]} dot>{STATUS_LABEL[evaluation.status]}</Badge>}
+            />
+            <SecondaryCard id="cardEvaluationSteps">
+              <Stepper steps={EVALUATION_STEPS} current={stepOf(evaluation)} />
+            </SecondaryCard>
+            <Show when={detail.versions.length > 1}>
+              <Alert tone="info" title="Sponsor Sees Both Versions">
+                <Row gap={2} wrap>
+                  {detail.versions.map((version) => (
+                    <Button key={version.id} id={`btnVersion${intToText(version.versionNumber)}`} size="xs" variant={version.id === evaluation.id ? 'primary' : 'outline'} onClick={() => { void navigate(EVALUATIONS_PATHS.details, { state: { id: version.id }, replace: true }) }}>
+                      {joinFilled([versionText(version.versionNumber), STATUS_LABEL[version.status], version.releasedAt ? formatDate(version.releasedAt) : null], ' · ')}
+                    </Button>
+                  ))}
+                </Row>
+              </Alert>
+            </Show>
+            <Show when={isReleased(evaluation.status)}>
+              <Alert tone="success" title="Released And Locked">
+                <Row gap={2}><Icon as={Lock} /><Text size="sm">Released to {evaluation.sponsorName} on {formatDate(evaluation.releasedAt)}. The report can no longer change; Create Correction starts a new version.</Text></Row>
+              </Alert>
+            </Show>
+            <Show when={evaluation.selfEvaluationStatus === 3 && (evaluation.status === 1 || evaluation.status === 3)}>
+              <Alert tone="info" title="Self-Evaluation Waived">Self-evaluation waived by Admin: {evaluation.selfWaiveReason}</Alert>
+            </Show>
+            <Grid cols="2-1">
+              <Stack gap={4}>
+                <DraftForm detail={detail} />
+                <SignCard detail={detail} onSendBack={() => { setDialog('sendBack') }} />
+              </Stack>
+              <ReviewPanel detail={detail} onVote={() => { setDialog('vote') }} />
+            </Grid>
+          </PagePanel>
           <TextModal
             id="dlgWaiveSelf" open={dialog === 'waive'} title="Waive Self-Evaluation" description="The Formator can then submit the draft without it." label="Reason" placeholder="Enter reason"
             confirmLabel="Waive" limit={EVALUATION_FIELD_LIMITS.reason} requiredMessage={EVALUATION_MESSAGES.reasonRequired} saving={waive.isPending} onConfirm={(text) => { waive.mutate(text, report) }} onClose={close}
@@ -134,11 +136,11 @@ export default function EvaluationDetailPage() {
           <VoteModal open={dialog === 'vote'} myVote={evaluation.myVote} myComment={evaluation.myVoteComment} saving={vote.isPending} onConfirm={(values) => { vote.mutate(values, report) }} onClose={close} />
           <ReleaseModal open={dialog === 'release'} detail={detail} saving={release.isPending} onConfirm={() => { release.mutate(undefined, report) }} onClose={close} />
           <ConfirmDialog
-            id="dlgCloseReview" open={dialog === 'close'} title="Close Review" message={`Close the faculty review with ${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)} votes? No more votes can be added.`}
-            confirmLabel="Close Review" loading={closeReview.isPending} onConfirm={() => { closeReview.mutate(undefined, report) }} onCancel={close}
+            id="dlgCloseReview" open={dialog === 'close'} title="Close Review" message="Are you sure to close this faculty review? No more votes can be added."
+            recordName={`${intToText(detail.votes.length)} of ${intToText(evaluation.votersTotal)} votes`} tone="warning" confirmLabel="Close Review" loading={closeReview.isPending} onConfirm={() => { closeReview.mutate(undefined, report) }} onCancel={close}
           />
           <ConfirmDialog
-            id="dlgCreateCorrection" open={dialog === 'correct'} title="Create Correction" message={`Start version ${intToText(evaluation.versionNumber + 1)} as a Draft? The sponsor keeps version ${intToText(evaluation.versionNumber)} and will see both.`}
+            id="dlgCreateCorrection" open={dialog === 'correct'} title="Create Correction" message={`Are you sure to create a correction of this evaluation? Version ${intToText(evaluation.versionNumber + 1)} starts as a draft; the sponsor keeps version ${intToText(evaluation.versionNumber)} and will see both.`}
             confirmLabel="Create Correction" confirmIcon={<Icon as={Copy} />} loading={correct.isPending} onConfirm={handleCorrect} onCancel={close}
           />
         </>

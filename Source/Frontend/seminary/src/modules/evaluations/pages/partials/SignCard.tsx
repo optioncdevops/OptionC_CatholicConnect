@@ -5,7 +5,7 @@ import { PencilLine, Undo2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormSelect, FormSpan, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -55,7 +55,7 @@ export function SignCard({ detail, onSendBack }: SignCardProps) {
   //#region Render
   const recommendationText = evaluation.recommendation ? RECOMMENDATION_LABEL[evaluation.recommendation] : undefined
   return (
-    <PrimaryCard id="cardRecommendationSignatures" title="Recommendation And Signatures">
+    <SecondaryCard id="cardRecommendationSignatures" title="Recommendation And Signatures">
       <Stack gap={4}>
         <Show when={deciding}>
           <Form id="formSign" onSubmit={(e) => { void submit(e) }}>
@@ -89,9 +89,9 @@ export function SignCard({ detail, onSendBack }: SignCardProps) {
         <Show when={evaluation.sendBackNote && evaluation.status === 3}>
           <Alert tone="warning" title="Sent Back To The Formator">{evaluation.sendBackNote}</Alert>
         </Show>
-        <SecondaryCard id="cardSeminarianResponse" title="Seminarian Response" actions={evaluation.seminarianRefused ? <Badge tone="danger">Refused To Sign</Badge> : undefined}>
+        <TertiaryCard id="cardSeminarianResponse" title="Seminarian Response" actions={evaluation.seminarianRefused ? <Badge tone="danger">Refused To Sign</Badge> : undefined}>
           <Fact id="txtSeminarianResponse" label="Response" value={evaluation.seminarianResponse} multiline />
-        </SecondaryCard>
+        </TertiaryCard>
         <Grid cols={3}>
           <Fact id="txtSignatureFormator" label="Formator" value={signed(evaluation.draftAuthorName, evaluation.submittedAt)} />
           <Fact id="txtSignatureAdmin" label="Admin" value={signed(evaluation.adminSignedName, evaluation.adminSignedAt)} />
@@ -108,7 +108,7 @@ export function SignCard({ detail, onSendBack }: SignCardProps) {
           <Alert tone="info" title="Sponsor Reply">{evaluation.sponsorReply}</Alert>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

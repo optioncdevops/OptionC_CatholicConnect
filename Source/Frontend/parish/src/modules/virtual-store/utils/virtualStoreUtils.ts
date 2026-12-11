@@ -7,7 +7,7 @@ import { formatDateTime, isoDatePart, toApiTime, toInputTime } from '@app/utilit
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  StoreCatalogBanner, StoreCatalogCategory, StoreCatalogQuery, StoreCategory, StoreCategoryFormValues, StoreCategoryInput, StoreChartDatum, StoreHour, StoreHourFormValues, StoreItem, StoreItemFormValues,
+  StoreCatalogBanner, StoreCatalogCategory, StoreCatalogQuery, StoreCategory, StoreCategoryFormValues, StoreCategoryInput, StoreChartDatum, StoreUnit, StoreUnitFormValues, StoreUnitInput, StoreHour, StoreHourFormValues, StoreItem, StoreItemFormValues,
   StoreItemInput, StoreItemPrint, StoreItemPrintState, StoreItemQuantitiesInput, StoreItemQuantityInput, StoreItemQuery, StoreItemRow, StoreLookup, StoreOverview, StoreQuantityFormValues,
   StoreQuantityGridFormValues, StoreReportHeader, StoreSetting, StoreSettingFormValues, StoreSettingInput, StoreStockFilters,
 } from '../types/VirtualStore.types'
@@ -378,5 +378,18 @@ export const storePrintedLine = (print: StoreItemPrint): string =>
 
 /** The name of the exported file. */
 export const STORE_EXPORT_FILE_NAME = 'virtual-store-items.xlsx'
+
+//#endregion
+
+//#region Units
+
+/** A new unit dialog. */
+export const emptyStoreUnit = (): StoreUnitFormValues => ({ name: '', isActive: true })
+
+/** Fills the edit dialog from the API row. */
+export const toStoreUnitFormValues = (unit: StoreUnit): StoreUnitFormValues => ({ name: unit.name, isActive: unit.isActive })
+
+/** The JSON body of a unit save. */
+export const toStoreUnitInput = (v: StoreUnitFormValues, id?: number): StoreUnitInput => ({ id, name: v.name.trim(), isActive: v.isActive })
 
 //#endregion

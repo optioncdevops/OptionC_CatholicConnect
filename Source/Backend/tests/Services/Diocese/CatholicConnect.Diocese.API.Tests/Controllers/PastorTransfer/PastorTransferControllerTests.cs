@@ -24,6 +24,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.PastorTransfer
         [Theory]
         [InlineData(nameof(PastorTransferController.GetTransferPastors), typeof(HttpGetAttribute))]
         [InlineData(nameof(PastorTransferController.GetTransferParishes), typeof(HttpGetAttribute))]
+        [InlineData(nameof(PastorTransferController.GetTransferClusters), typeof(HttpGetAttribute))]
         [InlineData(nameof(PastorTransferController.TransferPastors), typeof(HttpPostAttribute))]
         public void Action_HasItsVerb(string action, Type verb)
         {
@@ -31,17 +32,17 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.PastorTransfer
         }
 
         [Fact]
-        public void Controller_PublicActionsAreExactlyTheThreeTransferActions()
+        public void Controller_PublicActionsAreExactlyTheFourTransferActions()
         {
             string[] actions = [.. typeof(PastorTransferController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
 
-            Assert.Equal([nameof(PastorTransferController.GetTransferParishes), nameof(PastorTransferController.GetTransferPastors), nameof(PastorTransferController.TransferPastors)], actions.Order());
+            Assert.Equal([nameof(PastorTransferController.GetTransferClusters), nameof(PastorTransferController.GetTransferParishes), nameof(PastorTransferController.GetTransferPastors), nameof(PastorTransferController.TransferPastors)], actions.Order());
         }
 
         [Fact]
         public async Task GetTransferPastors_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
         {
-            var query = new PastorTransferQueryDTO { PageNumber = 2, ParishId = 7 };
+            var query = new PastorTransferQueryDTO { PageNumber = 2, TransferType = PastorTransferType.Cluster };
 
             var result = await new PastorTransferController(_service).GetTransferPastors(query);
 
@@ -67,6 +68,15 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.PastorTransfer
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IPastorTransferService.GetParishListAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task GetTransferClusters_ServiceSucceeds_ReturnsOk()
+        {
+            var result = await new PastorTransferController(_service).GetTransferClusters();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IPastorTransferService.GetClusterListAsync)], _service.Calls);
         }
 
         [Fact]

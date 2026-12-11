@@ -92,8 +92,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MyMinistry
         [Fact]
         public void PeopleQuery_AMinistryAndAKnownPersonType_IsValid()
         {
-            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member }));
-            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.ReligiousWoman, Search = "Sm", PageNumber = 2, PageSize = 25 }));
+            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = PersonSearchType.Member }));
+            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = PersonSearchType.ReligiousWoman, Search = "Sm", PageNumber = 2, PageSize = 25 }));
         }
 
         /// <summary>A non-positive ministry gives the ministry message.</summary>
@@ -103,7 +103,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MyMinistry
         [InlineData(-1)]
         public void PeopleQuery_ANonPositiveMinistry_GivesTheMinistryMessage(int ministryId)
         {
-            Assert.Equal([ParishMessages.MyMinistryInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = ministryId, PersonType = InstitutionPersonType.Member }));
+            Assert.Equal([ParishMessages.MyMinistryInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = ministryId, PersonType = PersonSearchType.Member }));
         }
 
         /// <summary>An unknown kind of person gives the included person type message.</summary>
@@ -117,8 +117,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MyMinistry
         [Fact]
         public void PeopleQuery_PagingAndSearchOutOfBounds_AreRefused()
         {
-            Assert.Equal([ValidationMessages.PageSizeInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member, PageSize = Constant.Paging.MaxPageSize + 1 }));
-            Assert.Equal([ValidationMessages.SearchTooLong], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member, Search = new string('a', Constant.Paging.MaxSearchLength + 1) }));
+            Assert.Equal([ValidationMessages.PageSizeInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = PersonSearchType.Member, PageSize = Constant.Paging.MaxPageSize + 1 }));
+            Assert.Equal([ValidationMessages.SearchTooLong], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = PersonSearchType.Member, Search = new string('a', Constant.Paging.MaxSearchLength + 1) }));
         }
 
         /// <summary>The included rules run with the ministry rule.</summary>

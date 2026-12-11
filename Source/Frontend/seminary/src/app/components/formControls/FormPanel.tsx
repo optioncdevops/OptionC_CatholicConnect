@@ -10,13 +10,16 @@ export interface FormPanelProps {
   children: ReactNode
   /** The last part of the card, under the sections (the Save and Cancel bar of the form). */
   footer?: ReactNode
+  /** A note at the top of the card, under the title band and above the first section (the view-only note of a form). */
+  notice?: ReactNode
 }
 
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
-export function FormPanel({ children, footer }: FormPanelProps) {
+export function FormPanel({ children, footer, notice }: FormPanelProps) {
   return (
     <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
       <div ref={claimTitleSlot} className="empty:hidden" />
+      {notice && <div className="px-3 py-3 sm:px-4">{notice}</div>}
       {children}
       {footer}
     </div>

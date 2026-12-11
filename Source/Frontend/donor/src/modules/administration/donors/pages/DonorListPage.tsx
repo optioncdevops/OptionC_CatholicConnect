@@ -24,7 +24,7 @@ const PAGE_TITLE = 'Donor Details'
 
 type DonorTab = 'individual' | 'group'
 
-/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). */
+/** Every row action shows as an icon (review 2026-12-01: no "..." menu on this list). A click on the row opens nothing: View is the eye icon (owner request 2026-12-07). */
 const MAX_DIRECT_ACTIONS = 8
 
 /** The Joined Date filter starts with no From date (every earlier donor is listed) and To = today (owner 2026-12-03); Clear Filters returns to it. */
@@ -200,7 +200,6 @@ export default function DonorListPage() {
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
           exportFileName="donors"
-          onRowClick={(row) => { setViewId(row.userId) }}
           emptyTitle="No Donors Found"
           emptyDescription={access.canWrite ? 'Try a different search or dates, or add the first donor.' : 'Try a different search or dates.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

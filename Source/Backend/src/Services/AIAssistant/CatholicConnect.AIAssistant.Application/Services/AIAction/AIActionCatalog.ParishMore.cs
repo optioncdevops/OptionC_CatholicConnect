@@ -24,52 +24,6 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
         [
             new()
             {
-                Code = "CreateBaseCommunity",
-                Portal = AIChatLimits.ParishPortal,
-                Title = "New Base Community",
-                Description = "Creates a base community of the parish (a name, the area it covers, the establishment date and an optional description). It adds no families.",
-                Route = "api/v1/BaseCommunity/SaveBaseCommunity",
-                FeatureId = AIActionFeatureIds.Parish.BaseCommunities,
-                PageTitle = "Base Community",
-                Nouns = ["base", "base community", "base communities", "comunidad de base", "comunidades de base"],
-                TitleField = "name",
-                Fields =
-                [
-                    new() { Name = "name", Label = "Base Community Name", Type = AIActionFieldType.Text, Required = true, MaxLength = 100 },
-                    new() { Name = "areaCovered", Label = "Area Covered", Type = AIActionFieldType.Text, Required = true, MaxLength = 250 },
-                    new() { Name = "establishedOn", Label = "Establishment Date", Type = AIActionFieldType.Date, Required = true, NotInFuture = true },
-                    new() { Name = "isActive", Label = "Status", Type = AIActionFieldType.Bool, TrueOnly = true, TrueLabel = "Active", FalseLabel = "Inactive", DefaultValue = "true" },
-                    new() { Name = "description", Label = "Description", Type = AIActionFieldType.Text, MaxLength = 500, MultiLine = true }
-                ]
-            },
-            new()
-            {
-                Code = "UpdateBaseCommunity",
-                Portal = AIChatLimits.ParishPortal,
-                Title = "Change Base Community",
-                Description = "Changes values of an EXISTING base community. Give find (its current name) and ONLY the fields that change; the server keeps every other value. It does not change the president.",
-                Route = "api/v1/BaseCommunity/UpdateBaseCommunity",
-                Method = AIPortalApiMethod.Put,
-                FeatureId = AIActionFeatureIds.Parish.BaseCommunities,
-                PageTitle = "Base Community",
-                Nouns = ["base", "base community", "base communities", "comunidad de base", "comunidades de base"],
-                TitleField = AIActionEdit.FindField,
-                Edit = new AIActionEdit { ListRoute = "api/v1/BaseCommunity/GetBaseCommunities", DetailRoute = "api/v1/BaseCommunity/GetBaseCommunity", Noun = "base community" },
-                Fields =
-                [
-                    new() { Name = AIActionEdit.IdField, Label = "Base Community Id", Type = AIActionFieldType.Number, Required = true, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
-                    new() { Name = AIActionEdit.FindField, Label = "Base Community", Type = AIActionFieldType.Text, Required = true, MaxLength = 100, NotSent = true },
-                    new() { Name = "name", Label = "New Name", Type = AIActionFieldType.Text, MaxLength = 100 },
-                    new() { Name = "areaCovered", Label = "Area Covered", Type = AIActionFieldType.Text, MaxLength = 250 },
-                    new() { Name = "establishedOn", Label = "Establishment Date", Type = AIActionFieldType.Date, NotInFuture = true },
-                    new() { Name = "description", Label = "Description", Type = AIActionFieldType.Text, MaxLength = 500, MultiLine = true },
-                    new() { Name = "isActive", Label = "Status", Type = AIActionFieldType.Bool, Required = true, Derived = true, CardHidden = true, TrueLabel = "Active", FalseLabel = "Inactive" },
-                    new() { Name = "presidentMemberId", Label = "President", Type = AIActionFieldType.Number, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
-                    new() { Name = AIActionPayload.HeldField, Label = "Held", Type = AIActionFieldType.Text, Derived = true, CardHidden = true, NotSent = true, MaxLength = 64 }
-                ]
-            },
-            new()
-            {
                 Code = "CreateProgram",
                 Portal = AIChatLimits.ParishPortal,
                 Title = "New Program",

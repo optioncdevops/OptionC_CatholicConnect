@@ -171,5 +171,21 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(string.Empty, ConversionHelper.ToCommaList(Array.Empty<string>()));
             Assert.Throws<ArgumentNullException>(() => ConversionHelper.ToCommaList((IEnumerable<string>)null!));
         }
+
+        /// <summary>
+        /// TrimSqlWhitespace removes only tab, line feed, carriage return and space from both ends (what the stored procedures trim), keeps other white space and gives null for null.
+        /// </summary>
+        /// <param name="value">The text.</param>
+        /// <param name="expected">The expected result.</param>
+        [Theory]
+        [InlineData("\t\r\n Why? \n", "Why?")]
+        [InlineData("a b", "a b")]
+        [InlineData(" \t ", "")]
+        [InlineData(" x ", " x ")]
+        [InlineData(null, null)]
+        public void TrimSqlWhitespace_Value_TrimsTabLineFeedCarriageReturnAndSpaceOnly(string? value, string? expected)
+        {
+            Assert.Equal(expected, ConversionHelper.TrimSqlWhitespace(value));
+        }
     }
 }

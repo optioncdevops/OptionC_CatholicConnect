@@ -20,15 +20,17 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
         /// Repository Interaction: Runs StoredProcedure.InstitutionManage with ActionId DefaultNumber.Five (get list) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of InstitutionListResult.
         /// </remarks>
-        /// <param name="query">The paging, search, sort, owner kind, type and status filters.</param>
+        /// <param name="query">The paging, search, sort, owner kind, type, status and owning presence (SponsorPresenceId) filters and the Parish portal tab (ParishRelation).</param>
         /// <returns>The page and the total count.</returns>
         public async Task<PagedResult<InstitutionListResult>> GetListAsync(InstitutionQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scope(DefaultNumber.Five);
-            parameters.Add(Params.Institution.SponsorKind, query.SponsorKind, DbType.Byte);
-            parameters.Add(Params.Institution.InstitutionTypeId, query.InstitutionTypeId, DbType.Int32);
+            parameters.Add(Params.Common.SponsorKind, query.SponsorKind, DbType.Byte);
+            parameters.Add(Params.Common.InstitutionTypeId, query.InstitutionTypeId, DbType.Int32);
             parameters.Add(Params.Common.IsActive, query.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.ParishRelation, query.ParishRelation, DbType.Byte);
+            parameters.Add(Params.Institution.SponsorPresenceId, query.SponsorPresenceId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -83,7 +85,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
                 Types = [.. await grid.ReadAsync<InstitutionLookupResult>()],
                 Parishes = [.. await grid.ReadAsync<InstitutionParishOptionResult>()],
                 RoleCategories = [.. await grid.ReadAsync<InstitutionLookupResult>()],
-                DocumentTypes = [.. await grid.ReadAsync<InstitutionLookupResult>()]
+                DocumentTypes = [.. await grid.ReadAsync<InstitutionLookupResult>()],
+                Owners = [.. await grid.ReadAsync<InstitutionOwnerOptionResult>()]
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -107,6 +110,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
             var parameters = Scope(DefaultNumber.Seven);
             parameters.Add(Params.Common.Name, query.Name, DbType.String, size: InstitutionRegisterLimits.NameMaxLength);
             parameters.Add(Params.Common.Id, query.Id, DbType.Int32);
+            parameters.Add(Params.Institution.SponsorPresenceId, query.SponsorPresenceId, DbType.Int32);
             return [.. await dapperHandler.QueryAsync<InstitutionSimilarResult>(StoredProcedure.InstitutionManage, parameters, CommandType.StoredProcedure)];
         }
 
@@ -259,7 +263,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
         #region Helpers
 
         /// <summary>
-        /// Starts the parameter set of a call: the action and the diocese of the signed-in user.
+        /// Starts the parameter set of a call: the action and the portal of the signed-in user (the diocese; the parish on the Parish portal; the congregation on the
+        /// Congregation portal), all from the token.
         /// </summary>
         /// <param name="action">The action.</param>
         /// <returns>The parameter set.</returns>
@@ -267,7 +272,11 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)action, DbType.Int32);
-            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, ConversionHelper.ToPositiveIdOrNull(userContext.DioceseId), DbType.Int32);
+            parameters.Add(Params.Common.ParishId, ConversionHelper.ToPositiveIdOrNull(userContext.ParishId), DbType.Int32);
+            parameters.Add(Params.Common.CongregationId, ConversionHelper.ToPositiveIdOrNull(userContext.CongregationId), DbType.Int32);
+            parameters.Add(Params.Common.ProvinceId, ConversionHelper.ToPositiveIdOrNull(userContext.ProvinceId), DbType.Int32);
+            parameters.Add(Params.Common.HouseId, ConversionHelper.ToPositiveIdOrNull(userContext.HouseId), DbType.Int32);
             return parameters;
         }
 
@@ -283,9 +292,11 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.Institution
             var parameters = Scope(action);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: InstitutionRegisterLimits.NameMaxLength);
             parameters.Add(Params.Institution.Code, input.Code, DbType.String, size: InstitutionRegisterLimits.CodeMaxLength);
-            parameters.Add(Params.Institution.InstitutionTypeId, input.InstitutionTypeId, DbType.Int32);
-            parameters.Add(Params.Institution.SponsorKind, input.SponsorKind, DbType.Byte);
-            parameters.Add(Params.Institution.LocatedInParishId, input.LocatedInParishId, DbType.Int32);
+            parameters.Add(Params.Common.InstitutionTypeId, input.InstitutionTypeId, DbType.Int32);
+            parameters.Add(Params.Common.SponsorKind, input.SponsorKind, DbType.Byte);
+            parameters.Add(Params.Institution.SponsorParishId, input.SponsorParishId, DbType.Int32);
+            parameters.Add(Params.Institution.SponsorPresenceId, input.SponsorPresenceId, DbType.Int32);
+            parameters.Add(Params.Common.LocatedInParishId, input.LocatedInParishId, DbType.Int32);
             parameters.Add(Params.Institution.CatholicRecognitionOn, input.CatholicRecognitionOn, DbType.Date);
             parameters.Add(Params.Institution.EstablishedOn, input.EstablishedOn, DbType.Date);
             return parameters;

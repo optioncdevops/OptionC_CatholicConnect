@@ -88,7 +88,7 @@ export default function NewsletterListPage() {
         </Row>
       ),
     },
-    { id: 'publication', header: 'Publication', accessorKey: 'publicationName', enableSorting: false },
+    { id: 'publication', header: 'Category', accessorKey: 'publicationName', enableSorting: false },
     { id: 'issuePeriod', header: 'Issue Period', accessorFn: (row) => row.issuePeriod ?? '-', enableSorting: false },
     { id: 'issueDate', header: 'Issue Date', accessorFn: (row) => formatDate(row.issueDate) },
     {
@@ -142,7 +142,7 @@ export default function NewsletterListPage() {
       </Show>
       <FilterBar fit>
         <Select id="filterNewsletterSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWSLETTER_SOURCE_OPTIONS} clearable={false} searchable={false} />
-        <Select id="filterNewsletterPublication" label="Publication" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
+        <Select id="filterNewsletterPublication" label="Category" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
         <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} searchable={false} />
       </FilterBar>
       <DataTable
@@ -161,7 +161,8 @@ export default function NewsletterListPage() {
         id="dlgDeleteNewsletter"
         open={toDelete !== null}
         title="Delete Newsletter"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Newsletter? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

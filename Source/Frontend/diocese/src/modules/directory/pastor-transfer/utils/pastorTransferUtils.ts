@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor, TransferReviewRow } from '../types/PastorTransfer.types'
+import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferCluster, TransferParish, TransferPastor, TransferReviewRow, TransferTargetType } from '../types/PastorTransfer.types'
 
 /** The route of the transfer screen (rule F-22): one page, no add or edit form. */
 export const PASTOR_TRANSFER_PATHS = Object.freeze({ list: '/pastor-transfer' } as const)
@@ -32,32 +32,57 @@ export const pastorRoleText = (pastor: TransferPastor): string => (pastor.isPari
 /** The current role of a person as a value of the Role select. */
 export const currentRoleValue = (pastor: TransferPastor): string => (pastor.isParishPriest ? PARISH_PRIEST_ROLE_VALUE : String(pastor.roleId))
 
-/** The first option of the Transfer To select: no move for this person. */
-/** The row choice that undoes a pending move, and the placeholder of a row that has none. */
+/**
+ * The Type filter of the page (script 857): Parish lists the people who are not posted to a cluster and moves them to a parish; Cluster Parish lists the people posted
+ * to a cluster and moves them to a cluster (its main parish, recorded on the cluster).
+ */
+export const TRANSFER_TYPE_OPTIONS: Option<TransferTargetType>[] = [
+  { value: 'parish', label: 'Parish' },
+  { value: 'cluster', label: 'Cluster Parish' },
+]
+
+/** The Type the page starts with. */
+export const DEFAULT_TRANSFER_TYPE: TransferTargetType = 'parish'
+
+/** Reads a value of the Type filter (anything else is Parish). */
+export const toTransferType = (value: string | null): TransferTargetType => (value === 'cluster' ? 'cluster' : 'parish')
+
+/** The row choice that undoes a pending move, and the placeholders of a row that has none. */
 export const SAME_PARISH_LABEL = 'Keep Current Parish'
 export const NEW_PARISH_PLACEHOLDER = 'Select New Parish'
+export const NEW_CLUSTER_PLACEHOLDER = 'Select Cluster'
 
 /** What the review shows for a person who is not posted to a parish now. */
 export const NOT_POSTED_LABEL = 'Not Posted'
 
-/** The first option of the parish filter: every parish. */
-export const ALL_PARISHES_LABEL = 'All Parishes'
+/** The value of each Type the API filters on (`PastorTransferType`: 1 Parish, 2 Cluster). */
+const TRANSFER_TYPE_API_VALUE: Readonly<Record<TransferTargetType, number>> = Object.freeze({ parish: 1, cluster: 2 })
 
-/** The list query of the transfer grid from the table state and the parish filter (`''` = every parish). */
-export const toPastorTransferQuery = (state: TableState, parishFilter: string): PastorTransferQuery => ({
+/** The list query of the transfer grid from the table state and the Type filter. */
+export const toPastorTransferQuery = (state: TableState, transferType: TransferTargetType): PastorTransferQuery => ({
   pageNumber: state.pageIndex + 1,
   pageSize: state.pageSize,
   search: emptyToUndefined(state.search),
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
-  parishId: toPositiveInt(parishFilter),
+  transferType: TRANSFER_TYPE_API_VALUE[transferType],
 })
 
 /** The parishes as select options (the id as text, the label "Name, City"). */
 export const toParishOptions = (parishes: readonly TransferParish[]): Option[] => parishes.map((parish) => ({ value: String(parish.id), label: joinFilled([parish.name, parish.city]) }))
 
+/** The clusters as select options (the id as text, the label "Cluster - Main Parish, City"). */
+export const toClusterOptions = (clusters: readonly TransferCluster[]): Option[] =>
+  clusters.map((cluster) => ({ value: String(cluster.id), label: joinFilled([cluster.name, joinFilled([cluster.mainParishName, cluster.mainParishCity])], ' - ') }))
+
 /** The full name of a person as the grid shows it. */
 export const personName = (pastor: TransferPastor): string => joinFilled([pastor.firstName, pastor.lastName], ' ')
+
+/** Where a person serves now as the grid and the review show it: the parish, with the cluster when he was posted to one ("St. Mary (North Cluster)"). */
+export const currentPostText = (pastor: TransferPastor): string => {
+  const parish = pastor.parishName ?? NOT_POSTED_LABEL
+  return pastor.clusterName ? `${parish} (${pastor.clusterName})` : parish
+}
 
 /** The parish a person serves now as the id text of the selects (`''` when he is not posted). */
 const currentParishText = (pastor: TransferPastor): string => (pastor.parishId === null ? '' : String(pastor.parishId))
@@ -66,43 +91,59 @@ const currentParishText = (pastor: TransferPastor): string => (pastor.parishId =
 export type TransferSelection = ReadonlyMap<number, TransferChoice>
 
 /**
- * The selection after the Transfer To select of one row changed: an empty value (Same As Current Parish) removes the person's choice; a parish adds it
- * with the role he holds now (the Role select is then enabled).
+ * The selection after the Transfer To select of one row changed: an empty value (Keep Current Parish) removes the person's choice; a parish or a cluster adds it
+ * with the role he holds now (the Role select is then enabled). A cluster sends him to its main parish; a cluster the list no longer holds is ignored.
  */
-export const withTransferTarget = (selection: TransferSelection, pastor: TransferPastor, parishId: string): TransferSelection => {
+export const withTransferTarget = (selection: TransferSelection, pastor: TransferPastor, type: TransferTargetType, targetId: string, clusters: readonly TransferCluster[]): TransferSelection => {
   const next = new Map(selection)
-  if (parishId === '') next.delete(pastor.id)
+  const cluster = type === 'cluster' ? clusters.find((item) => String(item.id) === targetId) : undefined
+  if (targetId === '' || (type === 'cluster' && !cluster)) next.delete(pastor.id)
   else {
     next.set(pastor.id, {
-      parishId,
+      type,
+      targetId,
+      parishId: cluster ? String(cluster.mainParishId) : targetId,
+      clusterId: cluster ? String(cluster.id) : '',
       roleId: selection.get(pastor.id)?.roleId ?? currentRoleValue(pastor),
       currentParishId: currentParishText(pastor),
+      currentClusterId: pastor.clusterId === null ? '' : String(pastor.clusterId),
       currentRoleId: currentRoleValue(pastor),
       name: personName(pastor),
-      currentParishName: pastor.parishName ?? NOT_POSTED_LABEL,
+      currentParishName: currentPostText(pastor),
       currentRoleName: pastorRoleText(pastor),
     })
   }
   return next
 }
 
-/** The selection after the Role select of one row changed (only a person with a chosen parish has one). */
+/** The selection after the Role select of one row changed (only a person with a chosen target has one). */
 export const withTransferRole = (selection: TransferSelection, pastor: TransferPastor, roleId: string): TransferSelection => {
   const choice = selection.get(pastor.id)
   if (!choice) return selection
   return new Map(selection).set(pastor.id, { ...choice, roleId })
 }
 
+/** A choice that keeps the person where he is (same parish, same cluster or none, same role) changes nothing. */
+const changesSomething = (choice: TransferChoice): boolean =>
+  choice.parishId !== choice.currentParishId || choice.clusterId !== choice.currentClusterId || choice.roleId !== choice.currentRoleId
+
 /**
- * The moves of a transfer from the selection: a choice that keeps the person in his parish and role (parish priest or not) changes nothing and is left out.
- * Parish Priest is sent as role 6 with `asParishPriest` true, Pastor as role 6 with false.
+ * The moves of a transfer from the selection: a choice that changes nothing is left out. Parish Priest is sent as role 6 with `asParishPriest` true, Pastor as
+ * role 6 with false; a cluster move also sends the cluster.
  */
 export const toTransferMoves = (selection: TransferSelection): PastorTransferMove[] =>
   [...selection.entries()]
-    .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
+    .filter(([, choice]) => changesSomething(choice))
     .map(([userId, choice]) => {
       const asParishPriest = choice.roleId === PARISH_PRIEST_ROLE_VALUE
-      return { userId, targetParishId: toPositiveInt(choice.parishId) ?? 0, targetRoleId: asParishPriest ? PASTOR_ROLE_ID : toPositiveInt(choice.roleId) ?? 0, asParishPriest }
+      const clusterId = toPositiveInt(choice.clusterId)
+      return {
+        userId,
+        targetParishId: toPositiveInt(choice.parishId) ?? 0,
+        targetRoleId: asParishPriest ? PASTOR_ROLE_ID : toPositiveInt(choice.roleId) ?? 0,
+        asParishPriest,
+        ...(clusterId === undefined ? {} : { targetClusterId: clusterId }),
+      }
     })
 
 /** The label of a value of the Role select ("Parish Priest", "Pastor" ...); the value itself when it is not one of the four. */
@@ -110,18 +151,19 @@ const roleLabel = (roleId: string): string => PASTOR_TRANSFER_ROLE_OPTIONS.find(
 
 /**
  * The lines of the review before a transfer: one per move that changes something (the same people the transfer sends, in the same order), each with
- * the name, the parish and role he serves now and the parish and role he goes to. A parish the options no longer list shows its id.
+ * the name, the parish and role he serves now and the parish or cluster and role he goes to. A target the options no longer list shows its id.
  */
-export const toTransferReviewRows = (selection: TransferSelection, parishOptions: readonly Option[]): TransferReviewRow[] => {
+export const toTransferReviewRows = (selection: TransferSelection, parishOptions: readonly Option[], clusterOptions: readonly Option[]): TransferReviewRow[] => {
   const parishLabel = new Map(parishOptions.map((option) => [option.value, option.label]))
+  const clusterLabel = new Map(clusterOptions.map((option) => [option.value, `Cluster: ${option.label}`]))
   return [...selection.entries()]
-    .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
+    .filter(([, choice]) => changesSomething(choice))
     .map(([userId, choice]) => ({
       userId,
       name: choice.name,
       fromParish: choice.currentParishName,
       fromRole: choice.currentRoleName,
-      toParish: parishLabel.get(choice.parishId) ?? choice.parishId,
+      toParish: (choice.type === 'cluster' ? clusterLabel.get(choice.targetId) : parishLabel.get(choice.targetId)) ?? choice.targetId,
       toRole: roleLabel(choice.roleId),
     }))
 }

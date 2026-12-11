@@ -77,7 +77,7 @@ export default function StaffListPage() {
       { key: 'edit', id: access.canWrite ? 'menuItemEditStaff' : 'menuItemViewStaff', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-staff', { state: { id: row.id } }) } },
       ...(access.canWrite
         ? [
-            { key: 'archive', id: 'menuItemArchiveStaff', label: 'Archive', icon: <Icon as={Archive} />, onSelect: () => { setToArchive(row) } },
+            { key: 'archive', id: 'menuItemArchiveStaff', label: 'Disable', icon: <Icon as={Archive} />, onSelect: () => { setToArchive(row) } },
             { key: 'delete', id: 'menuItemDeleteStaff', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
@@ -118,9 +118,9 @@ export default function StaffListPage() {
       <ConfirmDialog
         id="dlgArchiveStaff"
         open={toArchive !== null}
-        title="Archive Staff"
-        message={toArchive ? `${joinFilled([toArchive.firstName, toArchive.lastName], ' ')} Will Be Archived And Lose Sign-In Access.` : ''}
-        confirmLabel="Archive"
+        title="Disable Staff"
+        message={toArchive ? `${joinFilled([toArchive.firstName, toArchive.lastName], ' ')} Will Be Disabled And Lose Sign-In Access.` : ''}
+        confirmLabel="Disable"
         loading={archive.isPending}
         onConfirm={confirmArchive}
         onCancel={() => { setToArchive(null) }}
@@ -129,7 +129,7 @@ export default function StaffListPage() {
         id="dlgDeleteStaff"
         open={toDelete !== null}
         title="Delete Staff"
-        message={toDelete ? `${joinFilled([toDelete.firstName, toDelete.lastName], ' ')} Will Be Deleted With The Sign-In Account. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Staff Member? Their sign-in account is deleted too. This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

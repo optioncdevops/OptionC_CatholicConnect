@@ -230,7 +230,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $r = Invoke-Api 'GET' 'Family' 'GetFamilyOptions' $null $staffToken
     $s = $r.Data.setting
     $missionIds = @($r.Data.missionParishes | ForEach-Object { $_.id })
-    Add-Case 'E3-02' 'GetFamilyOptions as staff (Read Only): the setting with the prefixes and the parish defaults, the own mission parishes, the lookups' "200 isAutoCode true, FAM-/MEM-, country 1, state $stateId; mission one listed, mission of the other parish not; 23 prefixes, 8 blood groups, 27 ethnicities, 10 relationships" "$($r.Status) isAutoCode $($s.isAutoCode), $($s.familyCodePrefix)/$($s.memberCodePrefix), country $($s.parishCountryId), state $($s.parishStateId); m1=$($missionIds -contains $mission1) m2=$($missionIds -contains $mission2); $(@($r.Data.prefixes).Count)/$(@($r.Data.bloodGroups).Count)/$(@($r.Data.ethnicities).Count)/$(@($r.Data.relationshipTypes).Count)" ($r.Status -eq 200 -and $s.isAutoCode -eq $true -and $s.familyCodePrefix -eq 'FAM-' -and $s.memberCodePrefix -eq 'MEM-' -and $s.parishCountryId -eq 1 -and $s.parishStateId -eq $stateId -and ($missionIds -contains $mission1) -and -not ($missionIds -contains $mission2) -and @($r.Data.prefixes).Count -eq 23 -and @($r.Data.bloodGroups).Count -eq 8 -and @($r.Data.ethnicities).Count -eq 27 -and @($r.Data.relationshipTypes).Count -eq 10)
+    Add-Case 'E3-02' 'GetFamilyOptions as staff (Read Only): the setting with the prefixes and the parish defaults, the own mission parishes, the lookups' "200 isAutoCode true, FAM-/MEM-, country 1, state $stateId; mission one listed, mission of the other parish not; 23 prefixes, 8 blood groups, 27 ethnicities, 13 relationships (Self, Husband, Wife since script 748)" "$($r.Status) isAutoCode $($s.isAutoCode), $($s.familyCodePrefix)/$($s.memberCodePrefix), country $($s.parishCountryId), state $($s.parishStateId); m1=$($missionIds -contains $mission1) m2=$($missionIds -contains $mission2); $(@($r.Data.prefixes).Count)/$(@($r.Data.bloodGroups).Count)/$(@($r.Data.ethnicities).Count)/$(@($r.Data.relationshipTypes).Count)" ($r.Status -eq 200 -and $s.isAutoCode -eq $true -and $s.familyCodePrefix -eq 'FAM-' -and $s.memberCodePrefix -eq 'MEM-' -and $s.parishCountryId -eq 1 -and $s.parishStateId -eq $stateId -and ($missionIds -contains $mission1) -and -not ($missionIds -contains $mission2) -and @($r.Data.prefixes).Count -eq 23 -and @($r.Data.bloodGroups).Count -eq 8 -and @($r.Data.ethnicities).Count -eq 27 -and @($r.Data.relationshipTypes).Count -eq 13)
 
     $r = Invoke-Api 'POST' 'Family' 'SaveFamily' @{ name = '' } $adminToken
     $w = Invoke-Api 'POST' 'Family' 'SaveFamily' (New-FamilyForm @{ members = @(New-FamilyMember) }) $staffToken
@@ -293,12 +293,13 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $soloId = @($gb.Data.members)[0].id
     $r = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; name = "E2E Alpha $tag Renamed"; headMemberId = $member2 }) $adminToken
     $g = Invoke-Api 'GET' 'Family' 'GetFamily' $null $adminToken "?id=$familyA"
-    Add-Case 'E3-17' 'UpdateFamily: a new name and the second member as the head (the code never changes)' '200 Updated successfully.; renamed, head MEM-2, code FAM-1' "$($r.Status) $($r.Message); $($g.Data.family.name), head $(@($g.Data.members)[0].code), code $($g.Data.family.code)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.family.name -eq "E2E Alpha $tag Renamed" -and @($g.Data.members)[0].id -eq $member2 -and $g.Data.family.code -eq 'FAM-1')
+    Add-Case 'E3-17' 'UpdateFamily: a new name; the headMemberId it still sends is ignored (phase 16 step A, F2: the head changes only through FamilyHead/ChangeFamilyHead); the code never changes' '200 Updated successfully.; renamed, head still MEM-1, code FAM-1' "$($r.Status) $($r.Message); $($g.Data.family.name), head $(@($g.Data.members)[0].code), code $($g.Data.family.code)" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.family.name -eq "E2E Alpha $tag Renamed" -and @($g.Data.members)[0].id -eq $member1 -and $g.Data.family.code -eq 'FAM-1')
 
-    $r = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; name = "E2E Alpha $tag Renamed"; headMemberId = $soloId }) $adminToken
+    $r = Invoke-Api 'POST' 'FamilyHead' 'ChangeFamilyHead' @{ familyId = $familyA; memberId = $soloId; effectiveOn = '2026-01-10'; reason = 'E2E' } $adminToken
+    $c = Invoke-Api 'POST' 'FamilyHead' 'ChangeFamilyHead' @{ familyId = $familyA; memberId = $member2; effectiveOn = '2026-01-10'; reason = 'E2E' } $adminToken
     $w = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; email = $mail.famB }) $adminToken
     $x = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = 2147483647 }) $adminToken
-    Add-Case 'E3-18' 'UpdateFamily: a head of another family, the e-mail of family two, an unknown id' '422 The Head Must Be A Member Of The Family., 409, 404' "$($r.Status) $($r.Message), $($w.Status), $($x.Status)" ($r.Status -eq 422 -and $r.Message -eq 'The Head Must Be A Member Of The Family.' -and $w.Status -eq 409 -and $x.Status -eq 404)
+    Add-Case 'E3-18' 'ChangeFamilyHead: a member of another family and a minor daughter are not eligible; UpdateFamily: the e-mail of family two, an unknown id' '422 The Selected Member Is Not Eligible To Be The Head Of The Family. twice, 409, 404' "$($r.Status) $($r.Message), $($c.Status), $($w.Status), $($x.Status)" ($r.Status -eq 422 -and $r.Message -eq 'The Selected Member Is Not Eligible To Be The Head Of The Family.' -and $c.Status -eq 422 -and $w.Status -eq 409 -and $x.Status -eq 404)
 
     $r = Invoke-Api 'PUT' 'Family' 'UpdateFamily' (New-FamilyForm @{ id = $familyA; name = "E2E Alpha $tag Renamed"; isActive = $false }) $adminToken
     $cascade = Get-Scalar "SELECT CAST((SELECT COUNT(*) FROM Parish.Member WHERE FamilyId = $familyA AND IsActive = 1 AND IsDeleted = 0) AS varchar(12)) + '|' + (SELECT CAST(IsActive AS varchar(1)) FROM dbo.UserDetails WHERE Email = N'$($mail.head)' AND IsDeleted = 0);"
@@ -323,31 +324,12 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     Add-Case 'E3-22' 'DeleteMissionParish while families point at it (script 067)' '409 This Mission Parish Has Families And Cannot Be Deleted.; the mission parish not deleted' "$($r.Status) $($r.Message); IsDeleted $kept" ($r.Status -eq 409 -and $r.Message -eq 'This Mission Parish Has Families And Cannot Be Deleted.' -and $kept -eq '0')
     #endregion
 
-    #region Family transfer
-    $r = Invoke-Api 'GET' 'FamilyTransfer' 'GetTransferOptions' $null $adminToken
-    $targetIds = @($r.Data | ForEach-Object { $_.id })
-    Add-Case 'E3-30' 'GetTransferOptions: the parishes of the diocese and the mission parishes of the others, never the own mission parishes' 'parish two and its mission listed, the own mission not' "$($r.Status) p2=$($targetIds -contains $parish2Id) m2=$($targetIds -contains $mission2) m1=$($targetIds -contains $mission1)" ($r.Status -eq 200 -and ($targetIds -contains $parish2Id) -and ($targetIds -contains $mission2) -and -not ($targetIds -contains $mission1))
-
-    $r = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $parish2Id; toMissionParishId = $mission2; pastorFeedback = 'Good Standing.' } $adminToken
-    $moved = Get-Scalar "SELECT CAST((SELECT ParishId FROM Parish.Family WHERE Id = $familyC) AS varchar(12)) + '|' + CAST(ISNULL((SELECT MissionParishId FROM Parish.Family WHERE Id = $familyC), 0) AS varchar(12)) + '|' + CAST((SELECT COUNT(*) FROM Parish.Member WHERE FamilyId = $familyC AND ParishId = $parish2Id AND IsDeleted = 0) AS varchar(12));"
-    Add-Case 'E3-31' 'TransferFamily moves the family and its members to the other parish in one transaction' "200 Transferred Successfully.; parish $parish2Id, mission $mission2, 1 member moved" "$($r.Status) $($r.Message); $moved" ($r.Status -eq 200 -and $r.Message -eq 'Transferred Successfully.' -and $moved -eq "$parish2Id|$mission2|1")
-
-    $r = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $parishId; pastorFeedback = 'Returning Home.' } $admin2Token
-    $h = Invoke-Api 'GET' 'FamilyTransfer' 'GetFamilyHistory' $null $adminToken "?familyId=$familyC"
-    $history = @($h.Data)
-    Add-Case 'E3-32' 'The other parish transfers the family back; the history lists both transfers, latest first' '200; 2 rows, the latest from parish two' "$($r.Status); $($history.Count) rows, latest from $($history[0].fromParishName)" ($r.Status -eq 200 -and $h.Status -eq 200 -and $history.Count -eq 2 -and $history[0].fromParishName -eq "E2E Parish Two $tag" -and $history[1].fromParishName -eq "E2E Parish $tag")
-
-    $r = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = 2147483647; toParishId = $parish2Id; pastorFeedback = 'x' } $adminToken
-    $w = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $foreignParishId; pastorFeedback = 'x' } $adminToken
-    $x = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $parish2Id; toMissionParishId = $mission1; pastorFeedback = 'x' } $adminToken
-    Add-Case 'E3-33' 'Transfer refusals: an unknown family, a parish of another diocese, a mission parish of the wrong parish' '404, 422 The Selected Parish Is Not Valid For This Diocese., 422 The Selected Mission Parish Is Not Valid For The Target Parish.' "$($r.Status), $($w.Status) $($w.Message), $($x.Status) $($x.Message)" ($r.Status -eq 404 -and $w.Status -eq 422 -and $w.Message -eq 'The Selected Parish Is Not Valid For This Diocese.' -and $x.Status -eq 422 -and $x.Message -eq 'The Selected Mission Parish Is Not Valid For The Target Parish.')
-
+    #region Rows of the other parish
+    # The immediate family transfer (E3-30 to E3-34) was removed in Parish phase 16 step E (decision F5, script 855); the request workflow that replaces it is
+    # checked by ../phase-16-family-household/e2e-phase16-family-transfer.ps1. The family and member of parish two below are still used by E3-4x.
     $conflictFamilyId = [int](Get-Scalar "INSERT INTO Parish.Family (ParishId, Code, Name, HomePhone, Email, AddressLine1, City, StateId, ZipCode, CountryId) VALUES ($parish2Id, N'$tag-F3', N'E2E Conflict $tag', N'5550001111', N'$tag.conflict$domain', N'1 Conflict St', N'Testville', $stateId, N'12345', 1); SELECT CAST(SCOPE_IDENTITY() AS varchar(12));")
-    $r = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $parish2Id; pastorFeedback = 'x' } $adminToken
     Invoke-Sql "UPDATE Parish.Family SET Code = N'$tag-FZ' WHERE Id = $conflictFamilyId; INSERT INTO Parish.Member (ParishId, FamilyId, Code, FirstName, LastName, DateOfBirth, Gender, EthnicityId, RelationshipTypeId, Mobile, BloodGroupId) VALUES ($parish2Id, $conflictFamilyId, N'$tag-M3', N'Conflict', N'E2E$tag', '1990-01-01', 0, 1, 1, N'5550002222', 1);" | Out-Null
-    $w = Invoke-Api 'POST' 'FamilyTransfer' 'TransferFamily' @{ familyId = $familyC; toParishId = $parish2Id; pastorFeedback = 'x' } $adminToken
     $conflictMemberId = [int](Get-Scalar "SELECT CAST(Id AS varchar(12)) FROM Parish.Member WHERE Code = N'$tag-M3' AND ParishId = $parish2Id;")
-    Add-Case 'E3-34' 'Transfer refusals: the family id, then a member id, already used in the target parish' '409 The Family Id Already Exists In The Target Parish., 409 A Member Id Already Exists In The Target Parish.' "$($r.Status) $($r.Message), $($w.Status) $($w.Message)" ($r.Status -eq 409 -and $r.Message -eq 'The Family Id Already Exists In The Target Parish.' -and $w.Status -eq 409 -and $w.Message -eq 'A Member Id Already Exists In The Target Parish.')
     #endregion
 
     #region Members: options and add
@@ -409,7 +391,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $w = Invoke-Api 'GET' 'Member' 'GetArchivedMembers' $null $adminToken
     Add-Case 'E3-51' 'GetArchivedMembers: staff with Deny on Archive Users; the administrator with an empty archive' '403, 200 with 0' "$($r.Status), $($w.Status) with $($w.Data.totalCount)" ($r.Status -eq 403 -and $w.Status -eq 200 -and $w.Data.totalCount -eq 0)
 
-    $r = Invoke-Api 'PUT' 'Member' 'ArchiveMember' $null $adminToken "?id=$member2"
+    $r = Invoke-Api 'PUT' 'Member' 'ArchiveMember' $null $adminToken "?id=$member1"
     $w = Invoke-Api 'PUT' 'Member' 'ArchiveMember' $null $adminToken "?id=$noahId"
     $live = Invoke-Api 'GET' 'Member' 'GetMembers' $null $adminToken
     $archived = Invoke-Api 'GET' 'Member' 'GetArchivedMembers' $null $adminToken
@@ -423,7 +405,7 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $archived = Invoke-Api 'GET' 'Member' 'GetArchivedMembers' $null $adminToken
     Add-Case 'E3-53' 'RestoreMember brings the member and the sign-in back; a second restore finds nothing' '200 Restored Successfully., 404; sign-in works, archive empty' "$($r.Status) $($r.Message), $($w.Status); sign-in $($alive.Status), $($archived.Data.totalCount) archived" ($r.Status -eq 200 -and $r.Message -eq 'Restored Successfully.' -and $w.Status -eq 404 -and $alive.Status -eq 200 -and $archived.Data.totalCount -eq 0)
 
-    $r = Invoke-Api 'DELETE' 'Member' 'DeleteMember' $null $adminToken "?id=$member2"
+    $r = Invoke-Api 'DELETE' 'Member' 'DeleteMember' $null $adminToken "?id=$member1"
     $w = Invoke-Api 'DELETE' 'Member' 'DeleteMember' $null $adminToken "?id=$noahId"
     $g = Invoke-Api 'GET' 'Member' 'GetMember' $null $adminToken "?id=$noahId"
     $account = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM dbo.UserDetails WHERE Email = N'$($mail.noah)';"

@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Save, X } from '@app/components/icons/fontAwesome'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -16,10 +16,9 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useParish, useParishLogo, useParishOptions, useRemoveParishLogo, useSaveParish, useUploadParishLogo } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
 import {
-  PARISH_GENDER_OPTIONS, PARISH_MISSION_PATHS, PARISH_PATHS, emptyParish, parishIdFromState, parishReturnFromState, toFormValues, toInput, toSelectOptions, toStateOptions,
+  PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, parishReturnFromState, toFormValues, toInput, toSelectOptions, toStateOptions,
 } from '../utils/parishUtils'
 import { PARISH_FIELD_LIMITS, parishSchema } from '../validators/Parish.validator'
-import { MissionParishGrid } from './partials/MissionParishGrid'
 import { ParishLogoField } from './partials/ParishLogoField'
 
 const PAGE_TITLE = 'Parish Details'
@@ -39,7 +38,6 @@ export default function ParishFormPage() {
   const id = isEdit ? parishIdFromState(location.state) : undefined
   const back = parishReturnFromState(location.state)
   const access = useFeatureAccess(PARISH_PATHS.list)
-  const missionAccess = useFeatureAccess(PARISH_MISSION_PATHS.list)
   const existing = useParish(id)
   const options = useParishOptions()
   const save = useSaveParish(id)
@@ -141,7 +139,7 @@ export default function ParishFormPage() {
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={PARISH_FIELD_LIMITS.name} />
             <FormTextField id="txtPatron" control={control} name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_FIELD_LIMITS.patron} />
-            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Vicariate Name" placeholder="Select vicariate" clearable options={toSelectOptions(vicariates)} />
+            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Deanery Name" placeholder="Select deanery" clearable options={toSelectOptions(vicariates)} />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
             <Show when={!isEdit}>
@@ -202,17 +200,6 @@ export default function ParishFormPage() {
             <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
           </Stack>
         </FormSection>
-
-        <Show when={isEdit && existing.data}>
-          <FormSection id="sectionMissionParishDetails" title="Cluster Details">
-            <SecondaryCard
-              title="Clusters"
-              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Cluster</Button> : undefined}
-            >
-              <MissionParishGrid rows={existing.data?.missionParishes ?? []} canOpen={missionAccess.canRead} />
-            </SecondaryCard>
-          </FormSection>
-        </Show>
 
         <FormActions>
           <Show when={access.canWrite}>

@@ -5,23 +5,11 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
     /// </summary>
     public static partial class AIActionCatalog
     {
-        /// <summary>The e-mail format of the Diocese forms (one at sign and a dot after it); the portal validates it again.</summary>
-        private const string DioceseEmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-
         /// <summary>The web address format of the Diocese forms (an http or https address); the portal validates it again.</summary>
         private const string DioceseWebsitePattern = @"^https?://\S+$";
 
-        /// <summary>The phone format of the Diocese parish forms (<c>DioceseLimits.PhonePattern</c>): at least ten digits with the usual separators.</summary>
-        private const string DiocesePhonePattern = @"^[+()\-\s]*(\d[+()\-\s]*){10,}$";
-
-        /// <summary>The zip code format of the Diocese parish forms (<c>DioceseLimits.ZipCodePattern</c>).</summary>
-        private const string DioceseZipPattern = @"^\d{5}(-\d{4})?$";
-
         /// <summary>The longest search text a list of a portal accepts (<c>Paging.MaxSearchLength</c>): the longest name the chat can look a record up by.</summary>
         private const int DioceseFindMaxLength = 100;
-
-        /// <summary>The longest rich text a record carries back unchanged (the column is unlimited; a longer text refuses the change instead of being cut).</summary>
-        private const int DioceseCarriedTextMaxLength = 100000;
 
         /// <summary>The two kinds of institute by the people who manage it (<c>InstituteLimits.ManageByMen</c>, <c>ManageByWomen</c>). A property, not a field, so it never depends on the order of the static fields of the other files.</summary>
         private static IReadOnlyList<AIActionOption> DioceseInstituteManagers =>
@@ -141,44 +129,6 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                     new() { Name = "vision", Label = "Vision", Type = AIActionFieldType.Text, MaxLength = 500, MultiLine = true },
                     new() { Name = "mission", Label = "Mission", Type = AIActionFieldType.Text, MaxLength = 500, MultiLine = true },
                     new() { Name = "description", Label = "Description", Type = AIActionFieldType.Text, MaxLength = 500, MultiLine = true },
-                    new() { Name = AIActionPayload.HeldField, Label = "Held", Type = AIActionFieldType.Text, Derived = true, CardHidden = true, NotSent = true, MaxLength = 64 }
-                ]
-            },
-            new()
-            {
-                Code = "UpdateMissionParish",
-                Portal = AIChatLimits.DiocesePortal,
-                Title = "Change Mission Parish",
-                Description = "Changes an EXISTING mission parish (give find, its current name, and ONLY the values that change); it does not change its parish, state or country.",
-                Route = "api/v1/MissionParish/UpdateMissionParish",
-                Method = AIPortalApiMethod.Put,
-                FeatureId = AIActionFeatureIds.Diocese.MissionParish,
-                PageTitle = "Mission Parish",
-                Nouns = ["mission parish", "mission parishes", "parroquia misionera", "parroquias misioneras"],
-                TitleField = AIActionEdit.FindField,
-                DateOrders = [new() { Later = "establishedOn", Earlier = "startedOn" }],
-                Edit = new AIActionEdit { ListRoute = "api/v1/MissionParish/GetMissionParishes", DetailRoute = "api/v1/MissionParish/GetMissionParish", Noun = "mission parish" },
-                Fields =
-                [
-                    new() { Name = AIActionEdit.IdField, Label = "Mission Parish Id", Type = AIActionFieldType.Number, Required = true, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
-                    new() { Name = AIActionEdit.FindField, Label = "Mission Parish", Type = AIActionFieldType.Text, Required = true, MaxLength = DioceseFindMaxLength, NotSent = true },
-                    new() { Name = "name", Label = "New Name", Type = AIActionFieldType.Text, MaxLength = 250 },
-                    new() { Name = "patron", Label = "Patron", Type = AIActionFieldType.Text, MaxLength = 250 },
-                    new() { Name = "startedOn", Label = "Start Date", Type = AIActionFieldType.Date, NotInFuture = true },
-                    new() { Name = "establishedOn", Label = "Establishment Date", Type = AIActionFieldType.Date, NotInFuture = true },
-                    new() { Name = "addressLineOne", Label = "Address Line 1", Type = AIActionFieldType.Text, MaxLength = 255, BodyName = "addressLine1" },
-                    new() { Name = "addressLineTwo", Label = "Address Line 2", Type = AIActionFieldType.Text, MaxLength = 255, BodyName = "addressLine2" },
-                    new() { Name = "city", Label = "City", Type = AIActionFieldType.Text, MaxLength = 100 },
-                    new() { Name = "stateId", Label = "State", Type = AIActionFieldType.Number, Required = true, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
-                    new() { Name = "zipCode", Label = "Zip Code", Type = AIActionFieldType.Text, MaxLength = 10, Pattern = DioceseZipPattern, PatternHint = "12345 or 12345-6789" },
-                    new() { Name = "countryId", Label = "Country", Type = AIActionFieldType.Number, Required = true, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
-                    new() { Name = "mobile", Label = "Mobile", Type = AIActionFieldType.Text, MaxLength = 20, Pattern = DiocesePhonePattern, PatternHint = "(999) 999-9999" },
-                    new() { Name = "landline", Label = "Landline", Type = AIActionFieldType.Text, MaxLength = 20, Pattern = DiocesePhonePattern, PatternHint = "(999) 999-9999" },
-                    new() { Name = "email", Label = "Email", Type = AIActionFieldType.Text, MaxLength = 255, Pattern = DioceseEmailPattern, PatternHint = "name@example.org" },
-                    new() { Name = "website", Label = "Website", Type = AIActionFieldType.Text, MaxLength = 255, Pattern = DioceseWebsitePattern, PatternHint = "https://example.org" },
-                    new() { Name = "history", Label = "History", Type = AIActionFieldType.Text, MaxLength = DioceseCarriedTextMaxLength, MultiLine = true, Derived = true, CardHidden = true },
-                    new() { Name = "notes", Label = "Notes", Type = AIActionFieldType.Text, MaxLength = DioceseCarriedTextMaxLength, MultiLine = true, Derived = true, CardHidden = true },
-                    new() { Name = "mainParishId", Label = "Parish", Type = AIActionFieldType.Number, Required = true, Derived = true, CardHidden = true, Min = 1, Max = int.MaxValue },
                     new() { Name = AIActionPayload.HeldField, Label = "Held", Type = AIActionFieldType.Text, Derived = true, CardHidden = true, NotSent = true, MaxLength = 64 }
                 ]
             },

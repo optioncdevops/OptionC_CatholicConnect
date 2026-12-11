@@ -98,7 +98,8 @@ export default function SurveyListPage() {
         id="dlgDeleteSurvey"
         open={toDelete !== null}
         title="Delete Survey"
-        message={toDelete ? `${toDelete.name} And Its Questions Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Survey? Its questions are deleted too. This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

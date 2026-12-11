@@ -90,6 +90,36 @@ namespace CatholicConnect.Parish.Application.Contracts.Profile
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateContactAsync(ContactDTO input);
 
+        /// <summary>
+        /// Changes the sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Email dialog.
+        /// Request Flow: ProfileController.ChangeEmail() -> IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync().
+        /// Validation Details: ChangeEmailDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The procedure checks the current password and that no other account uses the e-mail; the CFR user worker pushes the new e-mail.
+        /// Repository Interaction: Calls IProfileRepository.ChangeEmailAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity (wrong password); Conflict (e-mail in use); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The new e-mail and the current password.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ChangeEmailAsync(ChangeEmailDTO input);
+
+        /// <summary>
+        /// Saves only the mobile number of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Number dialog.
+        /// Request Flow: ProfileController.UpdateMobile() -> IProfileService.UpdateMobileAsync() -> IProfileRepository.UpdateMobileAsync().
+        /// Validation Details: MobileDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome; the addresses are not touched.
+        /// Repository Interaction: Calls IProfileRepository.UpdateMobileAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> UpdateMobileAsync(MobileDTO input);
+
         #endregion PUT Methods
 
         #region DELETE Methods

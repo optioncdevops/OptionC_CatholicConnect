@@ -104,7 +104,8 @@ export function ActivitiesTab({ owner, ownerId, pageTitle, canWrite, ownerIsActi
         id={`dlgDelete${owner.label}Activity`}
         open={toDelete !== null}
         title="Delete Activity"
-        message={`Delete ${toDelete?.title ?? 'This Activity'}? This Cannot Be Undone.`}
+        message="Are you sure to delete this Activity? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

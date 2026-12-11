@@ -37,6 +37,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Converts an identifier to a nullable value for a SQL parameter: a positive id stays, 0 or a negative value (no id, for example a claim the token does not carry) becomes null.
+        /// </summary>
+        /// <param name="value">The identifier.</param>
+        /// <returns>The identifier, or null when it is not positive.</returns>
+        public static int? ToPositiveIdOrNull(int value)
+        {
+            return value > 0 ? value : null;
+        }
+
+        /// <summary>
         /// Converts a value to a 64-bit integer.
         /// </summary>
         /// <param name="value">The value to parse.</param>
@@ -191,6 +201,28 @@ namespace CatholicConnect.Unified
         public static DateTime ToUtcDate(DateTime dateTime)
         {
             return new DateTime(dateTime.Year, dateTime.Month, dateTime.Day, 0, 0, 0, DateTimeKind.Utc);
+        }
+
+        /// <summary>
+        /// Gives a UTC value read from the database the Utc kind (Dapper reads datetime2 with the Unspecified kind); a Local value is converted to UTC.
+        /// </summary>
+        /// <param name="dateTime">The date and time, stored in UTC.</param>
+        /// <returns>The same instant with the Utc kind.</returns>
+        public static DateTime ToUtc(DateTime dateTime)
+        {
+            return dateTime.Kind == DateTimeKind.Local ? dateTime.ToUniversalTime() : DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
+        }
+
+        /// <summary>
+        /// Gives the earliest calendar date in use anywhere at a UTC moment: the date in the zone the given number of hours behind UTC. A date not before it has
+        /// not ended everywhere yet (used for closing dates that must be "today or later" for every user, whatever their time zone).
+        /// </summary>
+        /// <param name="utcNow">The moment, in UTC.</param>
+        /// <param name="utcOffsetHours">How many hours the earliest time zone is behind UTC.</param>
+        /// <returns>The calendar date at midnight, with the Utc kind.</returns>
+        public static DateTime EarliestCalendarDate(DateTime utcNow, int utcOffsetHours)
+        {
+            return ToUtcDate(ToUtc(utcNow).AddHours(-utcOffsetHours));
         }
 
         /// <summary>

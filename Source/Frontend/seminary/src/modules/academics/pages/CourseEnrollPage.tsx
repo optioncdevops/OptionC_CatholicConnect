@@ -7,9 +7,9 @@ import { UserMinus, UserPlus, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormGrid, FormMultiSelect, FormRadioGroup, FormSelect } from '@app/components/formControls'
-import { IdentityCard, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormSelect } from '@app/components/formControls'
+import { IdentityCard, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useAcademicsLookups, useCourse, useEnroll, useRemoveEnrollment } from '../hooks/useAcademics'
@@ -97,7 +97,16 @@ export default function CourseEnrollPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       {course ? (
-        <>
+        <PagePanel
+          footer={(
+            <FormActions variant="footer">
+              <Show when={canChange}>
+                <Button id="btnEnroll" type="submit" form="formEnroll" startIcon={<Icon as={UserPlus} />} loading={enroll.isPending}>Enroll</Button>
+              </Show>
+              <Button id="btnCancelEnroll" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ACADEMICS_PATHS.list) }}>Cancel</Button>
+            </FormActions>
+          )}
+        >
           <IdentityCard
             id="cardCourse"
             title={`${course.courseCode} · ${course.title}`}
@@ -110,7 +119,7 @@ export default function CourseEnrollPage() {
             <Alert tone="info" title="Semester Locked">Enrollment can no longer change.</Alert>
           </Show>
           <Show when={canChange}>
-            <PrimaryCard id="cardEnroll" title="Enroll" description="A whole year level, or seminarians picked one by one.">
+            <SecondaryCard id="cardEnroll" title="Enroll" description="A whole year level, or seminarians picked one by one.">
               <Form id="formEnroll" onSubmit={(e) => { void submit(e) }}>
                 <FormGrid cols={2}>
                   <FormRadioGroup control={control} id="rdoEnrollMode" name="mode" legend="Enroll" options={ENROLL_MODE_OPTIONS} inline />
@@ -122,24 +131,19 @@ export default function CourseEnrollPage() {
                   </Show>
                 </FormGrid>
               </Form>
-            </PrimaryCard>
+            </SecondaryCard>
           </Show>
-          <PrimaryCard id="cardEnrolled" title={`Enrolled (${intToText(enrolled.length)})`} flush>
+          <SecondaryCard id="cardEnrolled" title={`Enrolled (${intToText(enrolled.length)})`} flush>
             <DataTable id="tblEnrolled" columns={columns} data={enrolled} getRowId={(row) => String(row.seminarianId)} loading={enroll.isPending || unenroll.isPending} searchable={false} columnMenu={false} embedded emptyTitle="Nobody Enrolled Yet" />
-          </PrimaryCard>
-          <Row justify="center" gap={2}>
-            <Show when={canChange}>
-              <Button id="btnEnroll" type="submit" form="formEnroll" startIcon={<Icon as={UserPlus} />} loading={enroll.isPending}>Enroll</Button>
-            </Show>
-            <Button id="btnCancelEnroll" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ACADEMICS_PATHS.list) }}>Cancel</Button>
-          </Row>
-        </>
+          </SecondaryCard>
+        </PagePanel>
       ) : null}
       <ConfirmDialog
         id="dlgRemoveEnrollment"
         open={toRemove !== null}
         title="Remove From Course"
-        message={`Remove ${toRemove?.name ?? 'this seminarian'} from ${course?.courseCode ?? 'the course'}? His grade in this course is removed too.`}
+        message="Are you sure to remove this seminarian from the course? The grade in this course is removed too."
+        recordName={course?.courseCode}
         confirmLabel="Remove"
         tone="danger"
         loading={unenroll.isPending}

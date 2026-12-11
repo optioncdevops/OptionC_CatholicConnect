@@ -5,6 +5,12 @@ namespace CatholicConnect.EDCommon.Infrastructure.Constants
     /// </summary>
     public static class CfrSyncLimits
     {
+        /// <summary>The CFR product id of Event (dbo.CfrSyncAudit.ProductId; the EDApp.Event value, which the Application project owns).</summary>
+        public const int EventProductId = 1;
+
+        /// <summary>The CFR product id of Donor (dbo.CfrSyncAudit.ProductId; the EDApp.Donor value).</summary>
+        public const int DonorProductId = 2;
+
         /// <summary>Size of dbo.CfrSyncAudit.EntityType.</summary>
         public const int EntityTypeMaxLength = 20;
 

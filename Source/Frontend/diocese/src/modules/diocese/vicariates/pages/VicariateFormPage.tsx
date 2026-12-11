@@ -17,7 +17,7 @@ import { VICARIATE_PARISH_PATHS, VICARIATE_PATHS, emptyVicariate, toFormValues, 
 import { VICARIATE_FIELD_LIMITS, vicariateSchema } from '../validators/Vicariate.validator'
 import { VicariateParishGrid } from './partials/VicariateParishGrid'
 
-const PAGE_TITLE = 'Vicariate Details'
+const PAGE_TITLE = 'Deanery Details'
 
 /** Add (`/add-vicariate`) and edit (`/edit-vicariate`, the id in `location.state`) a vicariate (legacy `/add-vicariate-profile[/:id]`). */
 export default function VicariateFormPage() {
@@ -80,7 +80,7 @@ export default function VicariateFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formVicariate" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the vicariate is saved.' : undefined}>
+        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the deanery is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />

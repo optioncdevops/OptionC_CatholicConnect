@@ -71,11 +71,10 @@ export const ACTIVE_OPTIONS: Option[] = [
   { value: 'false', label: 'Inactive' },
 ]
 
-/** The names of the assignment kinds as the Assignments Ending tab shows them (the kinds of the congregation pages). */
+/** The names of the assignment kinds as the Assignments Ending tab shows them (the kinds of the congregation pages; 3 Parish Institution is retired, IN1). */
 const ASSIGNMENT_KIND_NAMES: Readonly<Record<number, string>> = Object.freeze({
   1: 'Residence',
-  2: 'Congregation Work',
-  3: 'Parish Institution',
+  2: 'Institution',
   4: 'Parish Ministry',
   5: 'Diocesan Institution Or Office',
   6: 'Other / External',

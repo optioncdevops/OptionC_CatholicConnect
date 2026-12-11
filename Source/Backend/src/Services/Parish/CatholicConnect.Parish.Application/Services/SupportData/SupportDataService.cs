@@ -221,7 +221,7 @@ namespace CatholicConnect.Parish.Application.Services.SupportData
                         SupportDataSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         SupportDataSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         SupportDataSaveStatus.NameExists => (ErrorCodes.Conflict, ParishMessages.SupportDataNameExists),
-                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, ParishMessages.SystemRoleReadOnly),
+                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, input.SupportDataId == (int)SupportDataNode.UserRole ? ParishMessages.SystemRoleReadOnly : ParishMessages.SystemRecordReadOnly),
                         SupportDataSaveStatus.InvalidStudyLevel => (ErrorCodes.UnprocessableEntity, ParishMessages.StudyLevelInvalid),
                         SupportDataSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
@@ -273,7 +273,7 @@ namespace CatholicConnect.Parish.Application.Services.SupportData
                     {
                         SupportDataSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         SupportDataSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, ParishMessages.SystemRoleReadOnly),
+                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, key.SupportDataId == (int)SupportDataNode.UserRole ? ParishMessages.SystemRoleReadOnly : ParishMessages.SystemRecordReadOnly),
                         SupportDataSaveStatus.InUse => (ErrorCodes.Conflict, key.SupportDataId == (int)SupportDataNode.UserRole ? ParishMessages.RoleInUse : ParishMessages.SupportDataInUse),
                         SupportDataSaveStatus.NameExists or SupportDataSaveStatus.InvalidStudyLevel => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)

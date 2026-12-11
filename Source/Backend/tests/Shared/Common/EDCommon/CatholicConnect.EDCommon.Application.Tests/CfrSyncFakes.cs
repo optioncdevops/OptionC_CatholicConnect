@@ -6,8 +6,8 @@ namespace CatholicConnect.EDCommon.Application.Tests
     /// </summary>
     public sealed class FakeCfrSyncRepository: ICfrSyncRepository
     {
-        /// <summary>Gets or sets the overview answered by GetCfrSyncStatusAsync (null = the organisation does not exist).</summary>
-        public CfrSyncOverviewResult? Overview { get; set; } = new() { HasPrimaryAdmin = true, AdminName = "Ann Lee" };
+        /// <summary>Gets or sets the overview answered by GetCfrSyncStatusAsync (null = the organisation does not exist); a save of the switch updates its enabled flags like the procedure does.</summary>
+        public CfrSyncOverviewResult? Overview { get; set; } = new() { HasPrimaryAdmin = true, HasEventAccess = true, HasDonorAccess = true, AdminName = "Ann Lee" };
 
         /// <summary>Gets or sets the organisation row answered by GetCfrSyncSourceAsync (null = the organisation does not exist).</summary>
         public CfrOrganizationSourceResult? Organization { get; set; } = new() { OrganizationId = 12, OrganizationName = "Org" };
@@ -39,11 +39,23 @@ namespace CatholicConnect.EDCommon.Application.Tests
         /// <summary>Gets the audit rows written.</summary>
         public List<CfrAuditDTO> Audit { get; } = [];
 
-        /// <summary>Returns the configured overview.</summary>
+        /// <summary>Returns the configured overview; a test that sets only the combined flags (IsEnabled, HasBeenMigrated) gets both products enabled and migrated, as the procedure reports for an organisation enabled before the per-product switch.</summary>
         /// <param name="organizationId">The organisation.</param>
         /// <returns>The configured overview.</returns>
         public Task<CfrSyncOverviewResult?> GetCfrSyncStatusAsync(int organizationId)
         {
+            if (Overview is not null && !Overview.IsEventEnabled && !Overview.IsDonorEnabled && (Overview.IsEnabled || Overview.HasBeenMigrated))
+            {
+                Overview.IsEventEnabled = true;
+                Overview.IsDonorEnabled = true;
+            }
+
+            if (Overview is not null && !Overview.EventMigrated && !Overview.DonorMigrated && Overview.HasBeenMigrated)
+            {
+                Overview.EventMigrated = true;
+                Overview.DonorMigrated = true;
+            }
+
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Overview);
         }
 
@@ -88,7 +100,23 @@ namespace CatholicConnect.EDCommon.Application.Tests
         /// <returns>The configured outcome.</returns>
         public Task<CfrSyncSaveResult> UpdateCfrEnabledAsync(CfrEnableDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             Saved.Add(input);
+            if (!Throws && Overview is not null)
+            {
+                if (input.ProductId is null or 1)
+                {
+                    Overview.IsEventEnabled = input.IsEnabled;
+                }
+
+                if (input.ProductId is null or 2)
+                {
+                    Overview.IsDonorEnabled = input.IsEnabled;
+                }
+
+                Overview.IsEnabled = Overview.IsEventEnabled || Overview.IsDonorEnabled;
+            }
+
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
     }
@@ -112,6 +140,14 @@ namespace CatholicConnect.EDCommon.Application.Tests
 
         /// <summary>Gets a value indicating whether CFR.Sync counts as configured.</summary>
         public bool IsConfigured => Configured;
+
+        /// <summary>Tells whether one product counts as configured (all of them when Configured is true, none otherwise).</summary>
+        /// <param name="product">The CFR product.</param>
+        /// <returns>True when Configured is true.</returns>
+        public bool IsConfiguredFor(EDApp product)
+        {
+            return Configured;
+        }
 
         /// <summary>Records the request and returns the next answer.</summary>
         /// <param name="product">The CFR product the request goes to.</param>

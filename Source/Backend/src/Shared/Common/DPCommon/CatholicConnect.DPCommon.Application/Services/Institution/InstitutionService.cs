@@ -5,8 +5,9 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
     /// Service Responsibility:
     /// - Owns the ResultArgs answers of the Institutions pages, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs failures; the
     ///   diocese and the user come from the token.
+    /// - After an institution with an Admin is created, hands it to IInstitutionInvitationService (the Admin's Institution portal account and invitation, phase IN2).
     /// </summary>
-    public class InstitutionService(IInstitutionRepository repository, UserContextData userContext, ILogger<InstitutionService> logger): IInstitutionService
+    public class InstitutionService(IInstitutionRepository repository, IInstitutionInvitationService invitationService, UserContextData userContext, ILogger<InstitutionService> logger): IInstitutionService
     {
         #region GET Methods
 
@@ -29,7 +30,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -69,7 +70,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -109,7 +110,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -150,7 +151,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -190,7 +191,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -223,8 +224,9 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
         /// Purpose: The Save button of the Add Institution page.
         /// Request Flow: InstitutionController.SaveInstitution() -> InstitutionService.AddAsync() -> IInstitutionRepository.AddAsync().
         /// Validation Details: InstitutionDTOValidator ran before the action; the request must carry a user of a diocese.
-        /// Business Logic: A new identifier is Created; -3 here means the owner kind is not 1 or 4; other refusals are mapped by MapRefusal.
-        /// Repository Interaction: Calls IInstitutionRepository.AddAsync().
+        /// Business Logic: A new identifier is Created; -3 here means the owner kind is not 1 or 4; other refusals are mapped by MapRefusal. When the form named an Admin
+        /// e-mail, the saved institution is handed to IInstitutionInvitationService.InviteAdminAsync (decision IN8, phase IN2): it never throws and never changes the answer.
+        /// Repository Interaction: Calls IInstitutionRepository.AddAsync(); IInstitutionInvitationService.InviteAdminAsync() after a successful save with an Admin.
         /// Response Details: Created with "Saved Successfully." and the new identifier; UnAuthorized; BadRequest; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The owner fields and the first Admin.</param>
@@ -235,7 +237,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -248,6 +250,10 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
                         result.StatusCode = ErrorCodes.Created;
                         result.StatusMessage = ErrorMessages.SavedSuccessfully;
                         result.ResultData = saved;
+                        if (!string.IsNullOrWhiteSpace(input.AdminEmail))
+                        {
+                            await invitationService.InviteAdminAsync(saved);
+                        }
                     }
                     else
                     {
@@ -288,7 +294,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -328,7 +334,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -367,7 +373,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -410,7 +416,7 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
             var result = new ResultArgs();
             try
             {
-                if (userContext.UserId <= 0 || userContext.DioceseId <= 0)
+                if (userContext.UserId <= 0 || (userContext.DioceseId <= 0 && userContext.CongregationId <= 0))
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
@@ -453,7 +459,10 @@ namespace CatholicConnect.DPCommon.Application.Services.Institution
                 InstitutionOutcome.RecognitionMissing => (ErrorCodes.BadRequest, DPCommonMessages.InstitutionRecognitionRequired),
                 InstitutionOutcome.AdminNameMissing => (ErrorCodes.BadRequest, DPCommonMessages.InstitutionAdminNameRequired),
                 InstitutionOutcome.NameExists => (ErrorCodes.Conflict, DPCommonMessages.InstitutionNameExists),
+                InstitutionOutcome.CongregationNotPresent => (ErrorCodes.UnprocessableEntity, DPCommonMessages.InstitutionCongregationNotPresent),
                 InstitutionOutcome.CloseStateInvalid => (ErrorCodes.Conflict, DPCommonMessages.InstitutionAlreadyClosed),
+                InstitutionOutcome.NoPortalAccess => (ErrorCodes.Conflict, DPCommonMessages.InstitutionAdminNoAccess),
+                InstitutionOutcome.AdminIsStaff => (ErrorCodes.Conflict, DPCommonMessages.InstitutionAdminIsStaff),
                 InstitutionOutcome.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };

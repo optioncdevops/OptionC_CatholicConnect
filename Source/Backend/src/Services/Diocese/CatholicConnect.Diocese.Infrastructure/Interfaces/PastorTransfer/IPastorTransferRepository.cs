@@ -16,11 +16,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.PastorTransfer
         /// Purpose: Fill the transfer list.
         /// Request Flow: IPastorTransferService.GetPastorListAsync() -> IPastorTransferRepository.GetPastorListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes paging, search, sort and the parish filter as given and reads the page and the total count in one round trip.
+        /// Business Logic: Passes paging, search, sort and the Type filter as given and reads the page and the total count in one round trip.
         /// Repository Interaction: Runs StoredProcedure.PastorTransferManage with ActionId DefaultNumber.Two (get list) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of PastorTransferSummaryResult.
         /// </remarks>
-        /// <param name="query">Paging, search, sort and the parish filter.</param>
+        /// <param name="query">Paging, search, sort and the Type filter.</param>
         /// <returns>The page and the total count.</returns>
         Task<PagedResult<PastorTransferSummaryResult>> GetPastorListAsync(PastorTransferQueryDTO query);
 
@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.PastorTransfer
         /// Reads the parishes a person may be transferred to.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Transfer To lists and the parish filter.
+        /// Purpose: Fill the Transfer To list of the Parish type.
         /// Request Flow: IPastorTransferService.GetParishListAsync() -> IPastorTransferRepository.GetParishListAsync() -> SQL Server.
         /// Validation Details: None.
         /// Business Logic: The live main parishes of UserContextData.DioceseId, never a mission parish.
@@ -37,6 +37,20 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.PastorTransfer
         /// </remarks>
         /// <returns>The parishes of the diocese.</returns>
         Task<List<PastorTransferParishResult>> GetParishListAsync();
+
+        /// <summary>
+        /// Reads the clusters a person may be posted to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Transfer To lists when the Type of a row is "Cluster Parish".
+        /// Request Flow: IPastorTransferService.GetClusterListAsync() -> IPastorTransferRepository.GetClusterListAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The live clusters of UserContextData.DioceseId with their main parish.
+        /// Repository Interaction: Runs StoredProcedure.PastorTransferManage with ActionId DefaultNumber.Four (cluster options) through IDapperHandler.QueryAsync.
+        /// Response Details: The clusters as Id, Name and the main parish.
+        /// </remarks>
+        /// <returns>The clusters of the diocese.</returns>
+        Task<List<PastorTransferClusterResult>> GetClusterListAsync();
 
         #endregion GET Methods
 

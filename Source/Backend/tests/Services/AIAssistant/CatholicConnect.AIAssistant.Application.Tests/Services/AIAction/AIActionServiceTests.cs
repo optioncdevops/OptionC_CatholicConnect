@@ -87,7 +87,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal(AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Count - 1, offer.NotAllowed.Count);
             var request = Assert.Single(_repository.RightsRequests);
             Assert.Equal(AIChatLimits.DiocesePortal, request.PortalCode);
-            Assert.Equal((ChatTestData.DioceseId, 0, 32, 2, "5,9,11,12,19,20,21,22,41,51,59,60,61,62,71,72,73"), (request.DioceseId, request.ParishId, request.UserId, request.RoleId, request.FeatureIds));
+            Assert.Equal((ChatTestData.DioceseId, 0, 32, 2, "5,9,12,19,20,21,22,41,51,59,60,61,62,71,72,73"), (request.DioceseId, request.ParishId, request.UserId, request.RoleId, request.FeatureIds));
         }
 
         /// <summary>A role that may write nothing, or only read, is offered nothing and the model is not told of any action.</summary>
@@ -112,7 +112,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
 
             Assert.Equal(["CreateAnnouncement", "CreateCouncil"], offer.Offered.Select(action => action.Code));
             var request = Assert.Single(_repository.RightsRequests);
-            Assert.Equal((AIChatLimits.ParishPortal, ChatTestData.ParishId, "20,21,34,40,42,43,44,60,62,63,87,91,92,106,114,115,116"), (request.PortalCode, request.ParishId, request.FeatureIds));
+            Assert.Equal((AIChatLimits.ParishPortal, ChatTestData.ParishId, "20,21,34,40,42,43,60,62,63,87,91,92,106,114,115,116"), (request.PortalCode, request.ParishId, request.FeatureIds));
         }
 
         /// <summary>An incomplete token (no user, no role, no diocese, a parish user with no parish) and an unknown portal offer nothing and read nothing.</summary>

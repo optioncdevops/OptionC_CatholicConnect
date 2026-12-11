@@ -1,9 +1,9 @@
 namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
-    /// End-to-end tests of the server-side rights of the mass schedule and liturgy calendar controllers: the real FeatureAccessFilter and AuthenticationService
-    /// run against the attributes of the real MassScheduleController (Mass Schedule, feature 57) and LiturgyCalendarController (Liturgy Calendar, feature 58)
-    /// actions. Each controller checks its own menu feature: Read Only reads, only Read/Write writes, a right on another feature only is refused, no user is
+    /// End-to-end tests of the server-side rights of the mass schedule and parish calendar controllers: the real FeatureAccessFilter and AuthenticationService
+    /// run against the attributes of the real MassScheduleController (Mass Schedule, feature 57), LiturgyCalendarController and ParishCalendarController (Parish
+    /// Calendar, feature 58) actions. Each controller checks its own menu feature: Read Only reads, only Read/Write writes, a right on another feature only is refused, no user is
     /// refused.
     /// </summary>
     public class MassScheduleAccessTests
@@ -15,7 +15,10 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(MassScheduleController), nameof(MassScheduleController.GetMassScheduleEntry)),
             (typeof(MassScheduleController), nameof(MassScheduleController.GetMassScheduleOptions)),
             (typeof(MassScheduleController), nameof(MassScheduleController.GetMassPlaces)),
-            (typeof(LiturgyCalendarController), nameof(LiturgyCalendarController.GetLiturgyCalendar))
+            (typeof(LiturgyCalendarController), nameof(LiturgyCalendarController.GetLiturgyCalendar)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.GetParishCalendar)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.GetParishCalendarOptions)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.GetCalendarItem))
         ];
 
         private static readonly (Type Controller, string Action)[] _writes =
@@ -24,13 +27,17 @@ namespace CatholicConnect.Parish.API.Tests.Security
             (typeof(MassScheduleController), nameof(MassScheduleController.SaveMassPlace)),
             (typeof(MassScheduleController), nameof(MassScheduleController.UpdateMassSchedule)),
             (typeof(MassScheduleController), nameof(MassScheduleController.DeleteMassSchedule)),
-            (typeof(MassScheduleController), nameof(MassScheduleController.DeleteMassPlace))
+            (typeof(MassScheduleController), nameof(MassScheduleController.DeleteMassPlace)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.SaveCalendarItem)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.UpdateCalendarItem)),
+            (typeof(ParishCalendarController), nameof(ParishCalendarController.DeleteCalendarItem))
         ];
 
         private static readonly Dictionary<string, (Type Controller, ParishFeature Feature)> _controllers = new()
         {
             [nameof(MassScheduleController)] = (typeof(MassScheduleController), ParishFeature.MassSchedule),
-            [nameof(LiturgyCalendarController)] = (typeof(LiturgyCalendarController), ParishFeature.LiturgyCalendar)
+            [nameof(LiturgyCalendarController)] = (typeof(LiturgyCalendarController), ParishFeature.ParishCalendar),
+            [nameof(ParishCalendarController)] = (typeof(ParishCalendarController), ParishFeature.ParishCalendar)
         };
 
         /// <summary>Gets every read action as controller name, its feature and action name.</summary>
@@ -143,7 +150,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         [MemberData(nameof(All))]
         public async Task Any_RightOnAnotherFeatureOnly_Gets403(string controller, ParishFeature feature, string action)
         {
-            var other = feature == ParishFeature.MassSchedule ? ParishFeature.LiturgyCalendar : ParishFeature.MassSchedule;
+            var other = feature == ParishFeature.MassSchedule ? ParishFeature.ParishCalendar : ParishFeature.MassSchedule;
 
             var (ran, refusal, _) = await Run(controller, action, other, (int)AccessRight.ReadWrite);
 

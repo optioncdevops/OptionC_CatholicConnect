@@ -64,7 +64,7 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
     <>
       <Stack gap={4}>
         <Show when={images.length === 0 && locked}>
-          <Text id="txtNoEventImages" tone="muted">No Cover Images Yet.</Text>
+          <Text id="txtNoEventImages" tone="muted">No cover images yet.</Text>
         </Show>
         <Show when={images.length > 0}>
           <Grid cols={3}>

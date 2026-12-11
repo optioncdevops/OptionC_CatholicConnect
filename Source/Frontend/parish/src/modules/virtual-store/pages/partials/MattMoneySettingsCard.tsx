@@ -10,7 +10,7 @@ export interface MattMoneySettingsCardProps {
 }
 
 /**
- * The MattMoney settings of the parish for another page (General Settings): the same form as the Virtual Store used to show under Online Payment. It reads the account itself and follows the
+ * The MattMoney settings of the parish for another page (General Settings): the same form as the Parish Store used to show under Online Payment. It reads the account itself and follows the
  * Store Online Payment right (feature 126): nothing is shown without Read, and the form is saved only with Read/Write.
  */
 export function MattMoneySettingsCard({ pageTitle }: MattMoneySettingsCardProps) {

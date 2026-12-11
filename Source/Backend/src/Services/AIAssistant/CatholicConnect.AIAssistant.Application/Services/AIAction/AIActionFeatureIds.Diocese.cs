@@ -8,9 +8,6 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
         /// <summary>The Diocese portal features of the further actions.</summary>
         public static partial class Diocese
         {
-            /// <summary>The Mission Parish page.</summary>
-            public const int MissionParish = 11;
-
             /// <summary>The Institutes page (the religious institutes of the diocese).</summary>
             public const int Institutes = 12;
 

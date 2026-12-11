@@ -96,55 +96,55 @@ namespace CatholicConnect.Diocese.API.Constants
         public static class Vicariate
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The vicariates of the signed-in user's diocese.";
+            public const string ControllerDescription = "The deaneries of the signed-in user's diocese.";
 
             /// <summary>Summary of GetVicariates.</summary>
-            public const string GetVicariatesSummary = "List vicariates";
+            public const string GetVicariatesSummary = "List deaneries";
 
             /// <summary>Description of GetVicariates.</summary>
-            public const string GetVicariatesDescription = "Returns one page of the diocese's vicariates, searched and sorted on the server, with the total count.";
+            public const string GetVicariatesDescription = "Returns one page of the diocese's deaneries, searched and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetVicariate.</summary>
-            public const string GetVicariateSummary = "Get vicariate";
+            public const string GetVicariateSummary = "Get deanery";
 
             /// <summary>Description of GetVicariate.</summary>
-            public const string GetVicariateDescription = "Returns one vicariate of the diocese.";
+            public const string GetVicariateDescription = "Returns one deanery of the diocese.";
 
             /// <summary>Summary of GetVicariateOptions.</summary>
-            public const string GetVicariateOptionsSummary = "Get vicariate form lists";
+            public const string GetVicariateOptionsSummary = "Get deanery form lists";
 
             /// <summary>Description of GetVicariateOptions.</summary>
-            public const string GetVicariateOptionsDescription = "Returns the pastors who can be vicar and whether the diocese generates vicariate ids.";
+            public const string GetVicariateOptionsDescription = "Returns the pastors who can be vicar and whether the diocese generates deanery ids.";
 
             /// <summary>Summary of SaveVicariate.</summary>
-            public const string SaveVicariateSummary = "Add vicariate";
+            public const string SaveVicariateSummary = "Add deanery";
 
             /// <summary>Description of SaveVicariate.</summary>
-            public const string SaveVicariateDescription = "Adds a vicariate to the diocese.";
+            public const string SaveVicariateDescription = "Adds a deanery to the diocese.";
 
             /// <summary>Summary of UpdateVicariate.</summary>
-            public const string UpdateVicariateSummary = "Update vicariate";
+            public const string UpdateVicariateSummary = "Update deanery";
 
             /// <summary>Description of UpdateVicariate.</summary>
-            public const string UpdateVicariateDescription = "Saves the changes to a vicariate of the diocese.";
+            public const string UpdateVicariateDescription = "Saves the changes to a deanery of the diocese.";
 
             /// <summary>Summary of DeleteVicariate.</summary>
-            public const string DeleteVicariateSummary = "Delete vicariate";
+            public const string DeleteVicariateSummary = "Delete deanery";
 
             /// <summary>Description of DeleteVicariate.</summary>
-            public const string DeleteVicariateDescription = "Deletes a vicariate of the diocese.";
+            public const string DeleteVicariateDescription = "Deletes a deanery of the diocese.";
 
             /// <summary>Summary of GetVicariateParishOptions.</summary>
-            public const string GetVicariateParishOptionsSummary = "List parishes to add to a vicariate";
+            public const string GetVicariateParishOptionsSummary = "List parishes to add to a deanery";
 
             /// <summary>Description of GetVicariateParishOptions.</summary>
-            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no vicariate yet, with their pastor and city; a parish already in another vicariate is not offered.";
+            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no deanery yet, with their pastor and city; a parish already in another deanery is not offered.";
 
             /// <summary>Summary of AddParishesToVicariate.</summary>
-            public const string AddParishesToVicariateSummary = "Add parishes to a vicariate";
+            public const string AddParishesToVicariateSummary = "Add parishes to a deanery";
 
             /// <summary>Description of AddParishesToVicariate.</summary>
-            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the vicariate.";
+            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the deanery.";
         }
 
         /// <summary>
@@ -403,7 +403,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishesSummary = "List parishes";
 
             /// <summary>Description of GetParishes.</summary>
-            public const string GetParishesDescription = "Returns one page of the diocese's parishes, searched, sorted and optionally filtered by vicariate on the server, with the total count.";
+            public const string GetParishesDescription = "Returns one page of the diocese's parishes, searched, sorted and optionally filtered by deanery on the server, with the total count.";
 
             /// <summary>Summary of GetParish.</summary>
             public const string GetParishSummary = "Get parish";
@@ -415,7 +415,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishOptionsSummary = "Get parish form lists";
 
             /// <summary>Description of GetParishOptions.</summary>
-            public const string GetParishOptionsDescription = "Returns the vicariates, the free pastors (for the Parish Priest and the Pastors lists), the possible clergy, the countries, the states and whether the diocese generates parish ids.";
+            public const string GetParishOptionsDescription = "Returns the deaneries, the free pastors (for the Parish Priest and the Pastors lists), the possible clergy, the countries, the states and whether the diocese generates parish ids.";
 
             /// <summary>Summary of SaveParish.</summary>
             public const string SaveParishSummary = "Add parish";
@@ -433,7 +433,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string DeleteParishSummary = "Delete parish";
 
             /// <summary>Description of DeleteParish.</summary>
-            public const string DeleteParishDescription = "Deletes a parish of the diocese and its administrator account; refused while it has mission parishes.";
+            public const string DeleteParishDescription = "Deletes a parish of the diocese and its administrator account; refused while it has mission parishes or owns or houses an institution of the register.";
 
             /// <summary>Summary of GetParishLogo.</summary>
             public const string GetParishLogoSummary = "Get parish logo";
@@ -455,48 +455,48 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
-        /// Swagger text of MissionParishController.
+        /// Swagger text of ClusterController.
         /// </summary>
-        public static class MissionParish
+        public static class Cluster
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The mission parishes of the signed-in user's diocese.";
+            public const string ControllerDescription = "The clusters of the signed-in user's diocese: groups of parishes around a main parish.";
 
-            /// <summary>Summary of GetMissionParishes.</summary>
-            public const string GetMissionParishesSummary = "List mission parishes";
+            /// <summary>Summary of GetClusters.</summary>
+            public const string GetClustersSummary = "List clusters";
 
-            /// <summary>Description of GetMissionParishes.</summary>
-            public const string GetMissionParishesDescription = "Returns one page of the diocese's mission parishes, searched, sorted and optionally filtered by parish on the server, with the total count.";
+            /// <summary>Description of GetClusters.</summary>
+            public const string GetClustersDescription = "Returns one page of the diocese's clusters with their main parish, parishes and parish priest, searched, sorted and optionally filtered by parish on the server, with the total count.";
 
-            /// <summary>Summary of GetMissionParish.</summary>
-            public const string GetMissionParishSummary = "Get mission parish";
+            /// <summary>Summary of GetCluster.</summary>
+            public const string GetClusterSummary = "Get cluster";
 
-            /// <summary>Description of GetMissionParish.</summary>
-            public const string GetMissionParishDescription = "Returns one mission parish of the diocese.";
+            /// <summary>Description of GetCluster.</summary>
+            public const string GetClusterDescription = "Returns one cluster of the diocese with its parishes and the clergy serving it.";
 
-            /// <summary>Summary of GetMissionParishOptions.</summary>
-            public const string GetMissionParishOptionsSummary = "Get mission parish form lists";
+            /// <summary>Summary of GetClusterOptions.</summary>
+            public const string GetClusterOptionsSummary = "Get cluster form lists";
 
-            /// <summary>Description of GetMissionParishOptions.</summary>
-            public const string GetMissionParishOptionsDescription = "Returns the parishes, the countries, the states and whether the diocese generates mission parish ids.";
+            /// <summary>Description of GetClusterOptions.</summary>
+            public const string GetClusterOptionsDescription = "Returns the parishes of the diocese (with the cluster each is in) and whether the diocese generates cluster ids.";
 
-            /// <summary>Summary of SaveMissionParish.</summary>
-            public const string SaveMissionParishSummary = "Add mission parish";
+            /// <summary>Summary of SaveCluster.</summary>
+            public const string SaveClusterSummary = "Add cluster";
 
-            /// <summary>Description of SaveMissionParish.</summary>
-            public const string SaveMissionParishDescription = "Adds a mission parish to a parish of the diocese.";
+            /// <summary>Description of SaveCluster.</summary>
+            public const string SaveClusterDescription = "Adds a cluster of two or more parishes with one main parish; a parish can be in only one cluster.";
 
-            /// <summary>Summary of UpdateMissionParish.</summary>
-            public const string UpdateMissionParishSummary = "Update mission parish";
+            /// <summary>Summary of UpdateCluster.</summary>
+            public const string UpdateClusterSummary = "Update cluster";
 
-            /// <summary>Description of UpdateMissionParish.</summary>
-            public const string UpdateMissionParishDescription = "Saves the changes to a mission parish of the diocese.";
+            /// <summary>Description of UpdateCluster.</summary>
+            public const string UpdateClusterDescription = "Saves the changes to a cluster; the main parish cannot change while clergy serve the cluster.";
 
-            /// <summary>Summary of DeleteMissionParish.</summary>
-            public const string DeleteMissionParishSummary = "Delete mission parish";
+            /// <summary>Summary of DeleteCluster.</summary>
+            public const string DeleteClusterSummary = "Delete cluster";
 
-            /// <summary>Description of DeleteMissionParish.</summary>
-            public const string DeleteMissionParishDescription = "Deletes a mission parish of the diocese.";
+            /// <summary>Description of DeleteCluster.</summary>
+            public const string DeleteClusterDescription = "Deletes a cluster of the diocese and frees its parishes; refused while clergy serve the cluster.";
         }
 
         /// <summary>
@@ -579,25 +579,25 @@ namespace CatholicConnect.Diocese.API.Constants
         public static class VicariateImport
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The Import Vicariate page: an Excel template, the validation of an uploaded workbook of vicariates and its saving, all rows or none.";
+            public const string ControllerDescription = "The Import Deanery page: an Excel template, the validation of an uploaded workbook of deaneries and its saving, all rows or none.";
 
             /// <summary>Summary of GetVicariateTemplate.</summary>
-            public const string GetVicariateTemplateSummary = "Download the vicariate template";
+            public const string GetVicariateTemplateSummary = "Download the deanery template";
 
             /// <summary>Description of GetVicariateTemplate.</summary>
-            public const string GetVicariateTemplateDescription = "Returns an Excel workbook with the Vicariate headings, the list of vicars the diocese may choose from and the instructions; nothing is stored.";
+            public const string GetVicariateTemplateDescription = "Returns an Excel workbook with the Deanery headings, the list of vicars the diocese may choose from and the instructions; nothing is stored.";
 
             /// <summary>Summary of ValidateVicariateImport.</summary>
-            public const string ValidateVicariateImportSummary = "Validate a vicariate workbook";
+            public const string ValidateVicariateImportSummary = "Validate a deanery workbook";
 
             /// <summary>Description of ValidateVicariateImport.</summary>
             public const string ValidateVicariateImportDescription = "Reads an uploaded .xlsx (at most 2 MB and 1,000 rows) in memory and reports the errors of every row; nothing is saved.";
 
             /// <summary>Summary of CommitVicariateImport.</summary>
-            public const string CommitVicariateImportSummary = "Import a vicariate workbook";
+            public const string CommitVicariateImportSummary = "Import a deanery workbook";
 
             /// <summary>Description of CommitVicariateImport.</summary>
-            public const string CommitVicariateImportDescription = "Validates the uploaded workbook again and saves all its rows as vicariates in one transaction, or none when any row has an error.";
+            public const string CommitVicariateImportDescription = "Validates the uploaded workbook again and saves all its rows as deaneries in one transaction, or none when any row has an error.";
         }
 
         /// <summary>
@@ -612,7 +612,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishTemplateSummary = "Download the parish template";
 
             /// <summary>Description of GetParishTemplate.</summary>
-            public const string GetParishTemplateDescription = "Returns an Excel workbook with the Parish headings, the lists of vicariates, free pastors, countries and states and the instructions; nothing is stored.";
+            public const string GetParishTemplateDescription = "Returns an Excel workbook with the Parish headings, the lists of deaneries, free pastors, countries and states and the instructions; nothing is stored.";
 
             /// <summary>Summary of ValidateParishImport.</summary>
             public const string ValidateParishImportSummary = "Validate a parish workbook";
@@ -695,7 +695,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string DeletePriestSummary = "Delete pastor";
 
             /// <summary>Description of DeletePriest.</summary>
-            public const string DeletePriestDescription = "Deletes a pastor that is not the pastor or clergy of a parish or the vicar of a vicariate.";
+            public const string DeletePriestDescription = "Deletes a pastor that is not the pastor or clergy of a parish or the vicar of a deanery.";
 
             /// <summary>Summary of GetPriestPhoto.</summary>
             public const string GetPriestPhotoSummary = "Get pastor photo";
@@ -746,13 +746,19 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetTransferPastorsSummary = "List pastors for transfer";
 
             /// <summary>Description of GetTransferPastors.</summary>
-            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves, whether he is its parish priest and the time in post, searched and sorted on the server, optionally limited to one parish.";
+            public const string GetTransferPastorsDescription = "Returns one page of the diocese's pastors, associate pastors and assistant pastors with the parish each serves, whether he is its parish priest and the time in post, searched and sorted on the server, optionally limited by Type: 1 Parish (not posted to a cluster) or 2 Cluster Parish (posted to a cluster).";
 
             /// <summary>Summary of GetTransferParishes.</summary>
             public const string GetTransferParishesSummary = "List parishes for transfer";
 
             /// <summary>Description of GetTransferParishes.</summary>
             public const string GetTransferParishesDescription = "Returns the live parishes of the diocese a person may be transferred to (mission parishes are not listed).";
+
+            /// <summary>Summary of GetTransferClusters.</summary>
+            public const string GetTransferClustersSummary = "List clusters for transfer";
+
+            /// <summary>Description of GetTransferClusters.</summary>
+            public const string GetTransferClustersDescription = "Returns the live clusters of the diocese with their main parish, for a transfer whose type is Cluster Parish.";
 
             /// <summary>Summary of TransferPastors.</summary>
             public const string TransferPastorsSummary = "Transfer pastors";
@@ -1342,13 +1348,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetDirectoryParishesSummary = "Directory: parishes";
 
             /// <summary>Description of GetDirectoryParishes.</summary>
-            public const string GetDirectoryParishesDescription = "Returns one page of the parishes of the diocese with their city, state, phone, e-mail, vicariate and pastors, searched (prefix of the name) and sorted on the server, with the total count.";
-
-            /// <summary>Summary of GetDirectoryMissionParishes.</summary>
-            public const string GetDirectoryMissionParishesSummary = "Directory: mission parishes";
-
-            /// <summary>Description of GetDirectoryMissionParishes.</summary>
-            public const string GetDirectoryMissionParishesDescription = "Returns one page of the mission parishes of the diocese with their parish and city, searched (prefix of the name) and sorted on the server, with the total count.";
+            public const string GetDirectoryParishesDescription = "Returns one page of the parishes of the diocese with their city, state, phone, e-mail, deanery and pastors, searched (prefix of the name) and sorted on the server, with the total count.";
 
             /// <summary>Summary of GetDirectoryAssociations.</summary>
             public const string GetDirectoryAssociationsSummary = "Directory: associations";
@@ -1848,13 +1848,19 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetTargetOptionsSummary = "Get the places and roles of an assignment kind";
 
             /// <summary>Description of GetTargetOptions.</summary>
-            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 2 the active works of every congregation of the diocese, kind 3 the parish institutions and kind 4 the parishes of the diocese searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles otherwise) and, for kind 6, the countries.";
+            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 2 the live, active institutions of the register of the diocese, whoever owns them, and kind 4 the parishes of the diocese, both searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles for kinds 4 to 6; none for kind 2, see GetJobRoleOptions) and, for kind 6, the countries.";
+
+            /// <summary>Summary of GetJobRoleOptions.</summary>
+            public const string GetJobRoleOptionsSummary = "Get the job roles of an institution for an assignment";
+
+            /// <summary>Description of GetJobRoleOptions.</summary>
+            public const string GetJobRoleOptionsDescription = "Returns the active job roles of one institution of the diocese (Id, Name, in display order) for the Job Role select of an assignment of kind Institution; the role the congregation picks becomes the role of the institution's staff row. An institution outside the diocese gives an empty list.";
 
             /// <summary>Summary of SaveAssignment.</summary>
             public const string SaveAssignmentSummary = "Add an assignment";
 
             /// <summary>Description of SaveAssignment.</summary>
-            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, a work of any congregation of the diocese, a parish institution or parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence.";
+            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, an institution of the diocese register with one of its job roles (the institution's staff list gets the member), a parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence.";
 
             /// <summary>Summary of UpdateAssignment.</summary>
             public const string UpdateAssignmentSummary = "Update an assignment";
@@ -1992,6 +1998,18 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of ReopenInstitution.</summary>
             public const string ReopenInstitutionDescription = "Reopens a closed institution the signed-in user's diocese owns.";
 
+            /// <summary>Summary of RevokeInstitutionAdministrator.</summary>
+            public const string RevokeInstitutionAdministratorSummary = "Revoke the Institution portal access of an administrator";
+
+            /// <summary>Description of RevokeInstitutionAdministrator.</summary>
+            public const string RevokeInstitutionAdministratorDescription = "Revokes the Institution portal access of the current administrators (no staffId) or of one staff member of an institution the signed-in user's diocese owns: the sign-in to that institution is switched off, unused password links are cancelled and the account loses the portal when no other institution is left.";
+
+            /// <summary>Summary of ReplaceInstitutionAdministrator.</summary>
+            public const string ReplaceInstitutionAdministratorSummary = "Name a new administrator of an institution";
+
+            /// <summary>Description of ReplaceInstitutionAdministrator.</summary>
+            public const string ReplaceInstitutionAdministratorDescription = "Names a new administrator of an open institution the signed-in user's diocese owns: the current administrators lose their Institution portal access and are ended, the new one is added with the same job role and invited by e-mail.";
+
             /// <summary>Summary of DeleteInstitution.</summary>
             public const string DeleteInstitutionSummary = "Delete an institution";
 
@@ -2057,55 +2075,6 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of CommitInstitutionImport.</summary>
             public const string CommitInstitutionImportDescription = "Checks the uploaded Institutions workbook again and saves every row without an error, each with the starter job roles of its type and its first administrator.";
-        }
-
-        /// <summary>
-        /// Swagger text of MenCongregationWorkController and WomenCongregationWorkController (the works of a congregation present in the diocese, phase RC5, shared DPCommon
-        /// service).
-        /// </summary>
-        public static class CongregationWork
-        {
-            /// <summary>Text shown under the MenCongregationWork controller name on the Swagger and Scalar pages.</summary>
-            public const string MenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, add, edit and delete.";
-
-            /// <summary>Text shown under the WomenCongregationWork controller name on the Swagger and Scalar pages.</summary>
-            public const string WomenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, add, edit and delete.";
-
-            /// <summary>Summary of GetWorks.</summary>
-            public const string GetWorksSummary = "Get the works of a congregation";
-
-            /// <summary>Description of GetWorks.</summary>
-            public const string GetWorksDescription = "Returns one page of the works of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by name prefix, sort by name, type, parish, city, startedOn or active, optional active and work type filters), each with its head.";
-
-            /// <summary>Summary of GetWork.</summary>
-            public const string GetWorkSummary = "Get a work";
-
-            /// <summary>Description of GetWork.</summary>
-            public const string GetWorkDescription = "Returns one work with every field of the edit dialog; a work of another diocese or type is not found.";
-
-            /// <summary>Summary of GetWorkOptions.</summary>
-            public const string GetWorkOptionsSummary = "Get the work types and the works of the diocese";
-
-            /// <summary>Description of GetWorkOptions.</summary>
-            public const string GetWorkOptionsDescription = "Returns the active work types and at most 20 active works of every congregation in the signed-in user's diocese (both types) whose name starts with the search.";
-
-            /// <summary>Summary of SaveWork.</summary>
-            public const string SaveWorkSummary = "Add a work";
-
-            /// <summary>Description of SaveWork.</summary>
-            public const string SaveWorkDescription = "Adds a work to a congregation of the controller's type in the signed-in user's diocese; a name already used, a parish or parish institution of another diocese or an inactive work type is refused.";
-
-            /// <summary>Summary of UpdateWork.</summary>
-            public const string UpdateWorkSummary = "Update a work";
-
-            /// <summary>Description of UpdateWork.</summary>
-            public const string UpdateWorkDescription = "Updates a work of a congregation of the controller's type in the signed-in user's diocese with the same rules as the add.";
-
-            /// <summary>Summary of DeleteWork.</summary>
-            public const string DeleteWorkSummary = "Delete a work";
-
-            /// <summary>Description of DeleteWork.</summary>
-            public const string DeleteWorkDescription = "Deletes (soft delete) a work of a congregation of the controller's type in the signed-in user's diocese; refused while current assignments point at it; one of another diocese or type is not found.";
         }
 
         /// <summary>
@@ -2225,16 +2194,16 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetParishNotificationDescription = "Returns one notification the diocese sent to parishes, with its text and the parishes it was sent to.";
 
             /// <summary>Summary of GetParishNotificationOptions.</summary>
-            public const string GetParishNotificationOptionsSummary = "List vicariates and parishes";
+            public const string GetParishNotificationOptionsSummary = "List deaneries and parishes";
 
             /// <summary>Description of GetParishNotificationOptions.</summary>
-            public const string GetParishNotificationOptionsDescription = "Returns the vicariates and the parishes of the diocese a notification can be sent to.";
+            public const string GetParishNotificationOptionsDescription = "Returns the deaneries and the parishes of the diocese a notification can be sent to.";
 
             /// <summary>Summary of SaveParishNotification.</summary>
             public const string SaveParishNotificationSummary = "Send parish notification";
 
             /// <summary>Description of SaveParishNotification.</summary>
-            public const string SaveParishNotificationDescription = "Sends a notification to every parish, the parishes of one vicariate or chosen parishes of the diocese; each active administrator or staff member chosen receives it.";
+            public const string SaveParishNotificationDescription = "Sends a notification to every parish, the parishes of one deanery or chosen parishes of the diocese; each active administrator or staff member chosen receives it.";
 
             /// <summary>Summary of CancelParishNotification.</summary>
             public const string CancelParishNotificationSummary = "Cancel parish notification";
@@ -2600,6 +2569,54 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of GetAcknowledgmentReport.</summary>
             public const string GetAcknowledgmentReportDescription = "Returns the acknowledgment counts of a diocese circular and one page of its target parishes with their status (acknowledged, pending, overdue), who acknowledged and when.";
+        }
+
+        /// <summary>
+        /// Swagger texts of InstitutionReportController (Institutions phase IN4).
+        /// </summary>
+        public static class InstitutionReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Institutions report and the Institutions dashboard card of the Diocese portal, in the scope of the token: paged, searched and sorted on the server, read only.";
+
+            /// <summary>Summary of GetInstitutionReport.</summary>
+            public const string GetInstitutionReportSummary = "Institutions report";
+
+            /// <summary>Description of GetInstitutionReport.</summary>
+            public const string GetInstitutionReportDescription = "Returns one page of the institutions of the scope with their type, owner, diocese, located-in parish, head, current staff, staff who can sign in, dates and status.";
+
+            /// <summary>Summary of GetInstitutionReportSummary.</summary>
+            public const string GetInstitutionReportSummarySummary = "Institutions report: dashboard counts";
+
+            /// <summary>Description of GetInstitutionReportSummary.</summary>
+            public const string GetInstitutionReportSummaryDescription = "Returns the total, active and closed institutions of the scope, the counts by owner kind and by type, and on the Parish portal the owned, located-in and supported counts.";
+
+            /// <summary>Summary of GetInstitutionReportOptions.</summary>
+            public const string GetInstitutionReportOptionsSummary = "Institutions report: filters";
+
+            /// <summary>Description of GetInstitutionReportOptions.</summary>
+            public const string GetInstitutionReportOptionsDescription = "Returns the active institution types and the parishes of the scope for the filters of the Institutions report.";
+        }
+
+        /// <summary>
+        /// Swagger text of InstitutionComplianceController (the Safe Environment Compliance report, Institutions phase IN5).
+        /// </summary>
+        public static class InstitutionCompliance
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Safe Environment Compliance report of the institutions in the caller's scope: counts of current staff by status, no names.";
+
+            /// <summary>Summary of GetInstitutionCompliance.</summary>
+            public const string GetInstitutionComplianceSummary = "Safe environment compliance";
+
+            /// <summary>Description of GetInstitutionCompliance.</summary>
+            public const string GetInstitutionComplianceDescription = "Returns one page of the active institutions of the scope with the counts of current staff compliant, due soon, expired and not cleared.";
+
+            /// <summary>Summary of GetInstitutionComplianceSummary.</summary>
+            public const string GetInstitutionComplianceSummarySummary = "Safe environment compliance totals";
+
+            /// <summary>Description of GetInstitutionComplianceSummary.</summary>
+            public const string GetInstitutionComplianceSummaryDescription = "Returns the totals of the Safe Environment Compliance report over the whole scope.";
         }
 
         /// <summary>

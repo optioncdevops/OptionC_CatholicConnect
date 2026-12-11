@@ -41,8 +41,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void Catalog_HoldsOnlyTheBuiltActions()
         {
-            Assert.Equal(["AddAssociationMember", "AddCommissionMember", "AddCommunityMember", "AddCouncilMember", "AddVicariate", "CreateAnnouncement", "CreateAssociation", "CreateCircular", "CreateCommission", "CreateCommunity", "CreateCouncil", "CreateEvent", "CreateInstitute", "CreateMenCongregationRequest", "CreateNews", "CreateNewsletter", "CreateParishNotification", "CreateProgram", "CreateWomenCongregationRequest", "UpdateInstitute", "UpdateInstitution", "UpdateMissionParish", "UpdateProgram", "UpdateVicariate"], AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Select(action => action.Code).Order(StringComparer.Ordinal));
-            Assert.Equal(["CreateAnnouncement", "CreateAssociation", "CreateBaseCommunity", "CreateCircular", "CreateCommunity", "CreateCouncil", "CreateDailyReading", "CreateEvent", "CreateMassRequest", "CreateNews", "CreateNewsletter", "CreateProgram", "CreateSurvey", "CreateWorshipService", "CreateWorshipTeam", "SavePastorMessage", "UpdateBaseCommunity", "UpdateMissionParish", "UpdateProgram", "UpdateSurvey"], AIActionCatalog.ForPortal(AIChatLimits.ParishPortal).Select(action => action.Code).Order(StringComparer.Ordinal));
+            Assert.Equal(["AddAssociationMember", "AddCommissionMember", "AddCommunityMember", "AddCouncilMember", "AddVicariate", "CreateAnnouncement", "CreateAssociation", "CreateCircular", "CreateCommission", "CreateCommunity", "CreateCouncil", "CreateEvent", "CreateInstitute", "CreateMenCongregationRequest", "CreateNews", "CreateNewsletter", "CreateParishNotification", "CreateProgram", "CreateWomenCongregationRequest", "UpdateInstitute", "UpdateInstitution", "UpdateProgram", "UpdateVicariate"], AIActionCatalog.ForPortal(AIChatLimits.DiocesePortal).Select(action => action.Code).Order(StringComparer.Ordinal));
+            Assert.Equal(["CreateAnnouncement", "CreateAssociation", "CreateCircular", "CreateCommunity", "CreateCouncil", "CreateDailyReading", "CreateEvent", "CreateMassRequest", "CreateNews", "CreateNewsletter", "CreateProgram", "CreateSurvey", "CreateWorshipService", "CreateWorshipTeam", "SavePastorMessage", "UpdateMissionParish", "UpdateProgram", "UpdateSurvey"], AIActionCatalog.ForPortal(AIChatLimits.ParishPortal).Select(action => action.Code).Order(StringComparer.Ordinal));
             Assert.Empty(AIActionCatalog.ForPortal("event"));
             Assert.Empty(AIActionCatalog.ForPortal(null));
         }
@@ -200,8 +200,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void FeatureIdsFor_ListsTheFeaturesOfThePortal()
         {
-            Assert.Equal([5, 9, 11, 12, 19, 20, 21, 22, 41, 51, 59, 60, 61, 62, 71, 72, 73], AIActionCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
-            Assert.Equal([20, 21, 34, 40, 42, 43, 44, 60, 62, 63, 87, 91, 92, 106, 114, 115, 116], AIActionCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
+            Assert.Equal([5, 9, 12, 19, 20, 21, 22, 41, 51, 59, 60, 61, 62, 71, 72, 73], AIActionCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
+            Assert.Equal([20, 21, 34, 40, 42, 43, 60, 62, 63, 87, 91, 92, 106, 114, 115, 116], AIActionCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
             Assert.Empty(AIActionCatalog.FeatureIdsFor("event"));
         }
 

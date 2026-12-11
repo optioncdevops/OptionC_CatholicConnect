@@ -16,6 +16,7 @@ import { useFormReadOnly } from './FormReadOnly'
 import { InputField, type InputFieldProps } from './InputField'
 import { MultiSelect } from './MultiSelect'
 import { DatePicker } from './pickers/DatePicker'
+import { DateTimePicker } from './pickers/DateTimePicker'
 import { TimePicker } from './pickers/TimePicker'
 import { RadioGroup } from './RadioGroup'
 import { RichTextEditor } from './RichTextEditor'
@@ -116,7 +117,8 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
 }
 
 /**
- * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="number"` stores a number
+ * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="datetime-local"` the date and
+ * time picker (the form keeps `yyyy-MM-ddTHH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
 export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
@@ -137,6 +139,14 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       if (type === 'time') {
         return (
           <TimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} hideLabel={rest.hideLabel} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
+        )
+      }
+      // A date and time is the app's own calendar with the hour and minute lists (the date and time pickers' look, not the browser's popup); the form keeps `yyyy-MM-ddTHH:mm`
+      // as the native field did, an empty string when cleared, and `min` / `max` limit the days.
+      if (type === 'datetime-local') {
+        return (
+          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm"
+            minDate={typeof min === 'string' ? min.slice(0, 10) : undefined} maxDate={typeof max === 'string' ? max.slice(0, 10) : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value ?? '') }} error={error} />
         )
       }
       const inputProps: InputFieldProps = {

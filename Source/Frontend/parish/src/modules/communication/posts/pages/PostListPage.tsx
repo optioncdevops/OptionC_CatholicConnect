@@ -117,7 +117,8 @@ function PostList({ kind }: { kind: PostKind }) {
         id="dlgDeletePost"
         open={toDelete !== null}
         title={`Delete ${config.single}`}
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={`Are you sure to delete this ${config.single}? This cannot be undone.`}
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

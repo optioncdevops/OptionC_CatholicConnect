@@ -47,14 +47,44 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Institution
 
         [Theory]
         [InlineData(0)]
-        [InlineData(2)]
-        [InlineData(3)]
-        public void Add_OwnerNotDioceseOrIndependent_Fails(byte kind)
+        [InlineData(5)]
+        public void Add_OwnerKindUnknown_Fails(byte kind)
         {
             var input = ValidAdd();
             input.SponsorKind = kind;
 
             Assert.Equal(DPCommonMessages.InstitutionOwnerInvalid, Assert.Single(new InstitutionDTOValidator().Validate(input).Errors).ErrorMessage);
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Add_ParishOrCongregationKindWithoutOwner_Fails(byte kind)
+        {
+            var input = ValidAdd();
+            input.SponsorKind = kind;
+
+            Assert.Equal(DPCommonMessages.InstitutionOwnerInvalid, Assert.Single(new InstitutionDTOValidator().Validate(input).Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void Add_ParishKindWithOwnerParish_Passes()
+        {
+            var input = ValidAdd();
+            input.SponsorKind = (byte)InstitutionSponsorKind.Parish;
+            input.SponsorParishId = 12;
+
+            Assert.True(new InstitutionDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Add_CongregationKindWithOwnerPresence_Passes()
+        {
+            var input = ValidAdd();
+            input.SponsorKind = (byte)InstitutionSponsorKind.Congregation;
+            input.SponsorPresenceId = 4;
+
+            Assert.True(new InstitutionDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]

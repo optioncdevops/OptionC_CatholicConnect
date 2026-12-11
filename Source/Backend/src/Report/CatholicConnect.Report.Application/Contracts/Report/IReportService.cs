@@ -51,6 +51,14 @@ namespace CatholicConnect.Report.Application.Contracts.Report
         /// <returns>ResultArgs with Success, or the refusal.</returns>
         Task<ResultArgs> GetCertificateDesignerAccessAsync();
 
+        /// <summary>
+        /// Returns the certificate a member views once through a single-use ticket: claims the ticket, reads the entry for its issuing parish, and releases the
+        /// ticket when the read fails.
+        /// </summary>
+        /// <param name="query">The ticket and the kind of the report URL.</param>
+        /// <returns>ResultArgs containing a one-row list of the certificate of the kind.</returns>
+        Task<ResultArgs> GetTicketCertificateReportAsync(CertificateTicketQueryDTO query);
+
         #endregion GET Methods
 
         #region PUT Methods

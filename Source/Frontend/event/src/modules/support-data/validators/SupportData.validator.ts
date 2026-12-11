@@ -13,7 +13,7 @@ export const SUPPORT_DATA_MESSAGES = Object.freeze({
 /** Letters (any language), digits, spaces and the punctuation ' - & . , / ( ) (the legacy input allowed the comma, the slash and the parentheses). */
 const NAME_PATTERN = /^[\p{L}\p{N} '\-&.,/()]+$/u
 
-/** Form rules of the add and edit dialog for the list named `label` ("Location Is Required."): a preview of the API validator that shows the same texts. The server stays authoritative (it also refuses a duplicate name). */
+/** Form rules of the add and edit dialog for the list named `label` ("Location is required."): a preview of the API validator that shows the same texts. The server stays authoritative (it also refuses a duplicate name). */
 export const supportDataSchema = (label: string) => z.object({
   name: z
     .string()

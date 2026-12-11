@@ -7,7 +7,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormFileDropzone, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, Modal, PrimaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { openDocumentInNewTab } from '@app/utilities/documentFile'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useApplicationDocumentLink, useUpdateChecklist, useUploadDocument } from '../../hooks/useAdmissions'
@@ -113,7 +113,7 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
 
   //#region Render
   return (
-    <PrimaryCard id="cardChecklist" title="Checklist" description="Any required item missing: Missing Items. Every required item received or waived: Ready." flush>
+    <SecondaryCard id="cardChecklist" title="Checklist" description="Any required item missing: Missing Items. Every required item received or waived: Ready." flush>
       <DataTable id="tblChecklist" columns={columns} data={items} getRowId={(item) => String(item.id)} loading={updating || uploading} searchable={false} columnMenu={false} hidePrint embedded emptyTitle="No Items" />
       <Modal
         id="dlgUploadDocument"
@@ -149,7 +149,7 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
           <FormTextarea control={noteForm.control} id="txtaNote" name="reason" label="Note" placeholder="Enter note" rows={4} maxLength={ADMISSIONS_FIELD_LIMITS.note} showCount required />
         </Form>
       </Modal>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

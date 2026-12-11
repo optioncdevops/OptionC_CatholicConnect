@@ -27,13 +27,15 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationFormationRepository, CongregationFormationRepository>();
             services.AddScoped<ICongregationAssignmentRepository, CongregationAssignmentRepository>();
             services.AddScoped<ICongregationAbsenceRepository, CongregationAbsenceRepository>();
-            services.AddScoped<ICongregationWorkRepository, CongregationWorkRepository>();
             services.AddScoped<IInstitutionRepository, InstitutionRepository>();
             services.AddScoped<IInstitutionParishRepository, InstitutionParishRepository>();
             services.AddScoped<IInstitutionImportRepository, InstitutionImportRepository>();
+            services.AddScoped<IInstitutionInvitationRepository, InstitutionInvitationRepository>();
             services.AddScoped<ICongregationParishViewRepository, CongregationParishViewRepository>();
             services.AddScoped<ICongregationApprovalRepository, CongregationApprovalRepository>();
             services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
+            services.AddScoped<IInstitutionReportRepository, InstitutionReportRepository>();
+            services.AddScoped<IInstitutionComplianceRepository, InstitutionComplianceRepository>();
             services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
             services.AddScoped<INewsRepository, NewsRepository>();
             services.AddScoped<IChurchEventRepository, ChurchEventRepository>();
@@ -53,12 +55,14 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationFormationService, CongregationFormationService>();
             services.AddScoped<ICongregationAssignmentService, CongregationAssignmentService>();
             services.AddScoped<ICongregationAbsenceService, CongregationAbsenceService>();
-            services.AddScoped<ICongregationWorkService, CongregationWorkService>();
             services.AddScoped<IInstitutionService, InstitutionService>();
             services.AddScoped<IInstitutionParishService, InstitutionParishService>();
             services.AddScoped<IInstitutionImportService, InstitutionImportService>();
+            services.AddScoped<IInstitutionInvitationService, InstitutionInvitationService>();
             services.AddScoped<ICongregationParishViewService, CongregationParishViewService>();
             services.AddScoped<ICongregationApprovalService, CongregationApprovalService>();
+            services.AddScoped<IInstitutionReportService, InstitutionReportService>();
+            services.AddScoped<IInstitutionComplianceService, InstitutionComplianceService>();
             services.AddScoped<ICongregationPortalGuard, CongregationPortalGuard>();
             services.AddScoped<INewsService, NewsService>();
             services.AddScoped<IChurchEventService, ChurchEventService>();
@@ -89,6 +93,7 @@ namespace CatholicConnect.DPCommon.Application
             services.AddHttpBearerTokenCacheSetup();
             services.AddHttpClient(CfrLaunchConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrLaunchConstants.TimeoutSeconds));
             services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
+            services.AddSingleton<ICfrArcAlertsClient, CfrArcAlertsClient>();
 
             return services;
         }

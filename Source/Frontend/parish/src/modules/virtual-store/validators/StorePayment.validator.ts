@@ -42,6 +42,8 @@ export const STORE_PAYMENT_MESSAGES = Object.freeze({
   /** The hint under a key when one is saved (the key itself is never shown). */
   keySaved: 'A key is saved. Leave empty to keep it.',
   keyMissing: 'No key is saved yet.',
+  /** The placeholder of a key field when a key is saved: dots only (the key itself never reaches the page). */
+  keyMask: '••••••••••••••••',
   refundAmountInvalid: 'Refund Amount Must Be An Amount Above 0 With Two Decimals At Most.',
   refundReasonRequired: 'Reason Is Required.',
   refundReasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',

@@ -179,13 +179,13 @@ namespace CatholicConnect.Diocese.API.Validators.Congregation
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input).Must(input => (input.PresenceId > 0) != (input.MemberId > 0)).WithName(nameof(CongregationAssignmentQueryDTO.PresenceId)).WithMessage(DPCommonMessages.PresenceOrMemberRequired);
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal).WithMessage(DPCommonMessages.AssignmentKindInvalid).When(input => input.AssignmentKind.HasValue);
+            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal and not (byte)CongregationAssignmentKind.RetiredParishInstitution).WithMessage(DPCommonMessages.AssignmentKindInvalid).When(input => input.AssignmentKind.HasValue);
             RuleFor(input => input.Status).Must(status => status is >= (byte)CongregationAssignmentStatus.Current and <= (byte)CongregationAssignmentStatus.Ended).WithMessage(DPCommonMessages.StatusFilterInvalid).When(input => input.Status.HasValue);
         }
     }
 
     /// <summary>
-    /// FluentValidation validator for CongregationAssignmentTargetQueryDTO (the target select of the assignment dialog): a presence and a kind 1 to 6 are given and the
+    /// FluentValidation validator for CongregationAssignmentTargetQueryDTO (the target select of the assignment dialog): a presence and a kind 1, 2, 4, 5 or 6 are given and the
     /// search text fits the procedure parameter.
     /// </summary>
     public class CongregationAssignmentTargetQueryDTOValidator: AbstractValidator<CongregationAssignmentTargetQueryDTO>
@@ -196,7 +196,7 @@ namespace CatholicConnect.Diocese.API.Validators.Congregation
         public CongregationAssignmentTargetQueryDTOValidator()
         {
             RuleFor(input => input.PresenceId).GreaterThan(0).WithMessage(DPCommonMessages.CongregationRequired);
-            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal).WithMessage(DPCommonMessages.AssignmentKindInvalid);
+            RuleFor(input => input.AssignmentKind).Must(kind => kind is >= (byte)CongregationAssignmentKind.Residence and <= (byte)CongregationAssignmentKind.OtherExternal and not (byte)CongregationAssignmentKind.RetiredParishInstitution).WithMessage(DPCommonMessages.AssignmentKindInvalid);
             RuleFor(input => input.Search).MaximumLength(Constant.Paging.MaxSearchLength).WithMessage(ValidationMessages.SearchTooLong);
         }
     }
@@ -216,37 +216,6 @@ namespace CatholicConnect.Diocese.API.Validators.Congregation
             RuleFor(input => input).Must(input => (input.PresenceId > 0) != (input.MemberId > 0)).WithName(nameof(CongregationAbsenceQueryDTO.PresenceId)).WithMessage(DPCommonMessages.PresenceOrMemberRequired);
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.Status).Must(status => status is >= (byte)CongregationAbsenceStatus.Planned and <= (byte)CongregationAbsenceStatus.Returned).WithMessage(DPCommonMessages.StatusFilterInvalid).When(input => input.Status.HasValue);
-        }
-    }
-
-    /// <summary>
-    /// FluentValidation validator for CongregationWorkQueryDTO (the Works tab): a presence is given, the shared paging, search and sort rules, and a valid work type filter.
-    /// </summary>
-    public class CongregationWorkQueryDTOValidator: AbstractValidator<CongregationWorkQueryDTO>
-    {
-        /// <summary>
-        /// Declares the rules of the list query.
-        /// </summary>
-        public CongregationWorkQueryDTOValidator()
-        {
-            RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.PresenceId).GreaterThan(0).WithMessage(DPCommonMessages.CongregationRequired);
-            Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.WorkTypeId).GreaterThan(0).WithMessage(DPCommonMessages.SelectionInvalid).When(input => input.WorkTypeId.HasValue);
-        }
-    }
-
-    /// <summary>
-    /// FluentValidation validator for CongregationWorkOptionsQueryDTO (the work options): the search text fits the procedure parameter.
-    /// </summary>
-    public class CongregationWorkOptionsQueryDTOValidator: AbstractValidator<CongregationWorkOptionsQueryDTO>
-    {
-        /// <summary>
-        /// Declares the rules of the work search.
-        /// </summary>
-        public CongregationWorkOptionsQueryDTOValidator()
-        {
-            RuleFor(input => input.Search).MaximumLength(Constant.Paging.MaxSearchLength).WithMessage(ValidationMessages.SearchTooLong);
         }
     }
 }

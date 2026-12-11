@@ -3,7 +3,7 @@ import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useAdHocDefinition } from '../hooks/useAdHocReports'
@@ -51,18 +51,20 @@ export default function AdHocReportFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} actions={back} />
-      <Show when={!isEdit}>
-        <FilterBar>
-          <RadioGroup name="rdoReportType" label="Report Type" direction="horizontal" options={toDropdownOptions(AD_HOC_TYPE_OPTIONS)} value={type} onValueChange={handleTypeChange} />
-        </FilterBar>
-      </Show>
-      <Show when={definition.error}>
-        <Alert tone="danger" title={pageTitle}>{errorMessage(definition.error)}</Alert>
-      </Show>
-      {definition.isLoading ? <PageSpinner /> : null}
-      {definition.data ? (
-        <AdHocReportBuilder key={`${type}-${String(id ?? 0)}`} type={type} id={id} definition={definition.data} canWrite={access.canWrite} pageTitle={pageTitle} />
-      ) : null}
+      <PagePanel>
+        <Show when={!isEdit}>
+          <FilterBar>
+            <RadioGroup name="rdoReportType" label="Report Type" direction="horizontal" options={toDropdownOptions(AD_HOC_TYPE_OPTIONS)} value={type} onValueChange={handleTypeChange} />
+          </FilterBar>
+        </Show>
+        <Show when={definition.error}>
+          <Alert tone="danger" title={pageTitle}>{errorMessage(definition.error)}</Alert>
+        </Show>
+        {definition.isLoading ? <PageSpinner /> : null}
+        {definition.data ? (
+          <AdHocReportBuilder key={`${type}-${String(id ?? 0)}`} type={type} id={id} definition={definition.data} canWrite={access.canWrite} pageTitle={pageTitle} />
+        ) : null}
+      </PagePanel>
     </Stack>
   )
   //#endregion

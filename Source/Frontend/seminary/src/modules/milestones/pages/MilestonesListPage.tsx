@@ -5,7 +5,7 @@ import { CheckCircle2, Clock, Eye, FileText, List, Lock, Megaphone, Send, Thumbs
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, ButtonNavbar, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, toPascalCase } from '@app/utilities/valueConvert'
@@ -79,13 +79,15 @@ export default function MilestonesListPage() {
   return (
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <ButtonNavbar
-        id="navMilestones"
-        ariaLabel="Choose Status"
-        value={String(tab)}
-        onChange={(key) => { handleTab(Number(key)) }}
-        items={MILESTONES_TABS.map((item) => ({ key: String(item), id: `tab${toPascalCase(tabLabel(item))}`, label: tabLabel(item), icon: MILESTONE_TAB_ICONS[tabLabel(item)] }))}
-      />
+      <PagePanel>
+        <ButtonNavbar
+          id="navMilestones"
+          ariaLabel="Choose Status"
+          value={String(tab)}
+          onChange={(key) => { handleTab(Number(key)) }}
+          items={MILESTONES_TABS.map((item) => ({ key: String(item), id: `tab${toPascalCase(tabLabel(item))}`, label: tabLabel(item), icon: MILESTONE_TAB_ICONS[tabLabel(item)] }))}
+        />
+      </PagePanel>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

@@ -86,7 +86,7 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
           row.isInUse
             ? { key: 'deactivate', id: 'menuItemDeactivateStoreCategory', label: 'Change Status', icon: <Icon as={Ban} />, onSelect: () => { changeStatus(row) } }
             : { key: 'activate', id: 'menuItemActivateStoreCategory', label: 'Change Status', icon: <Icon as={CircleCheck} />, onSelect: () => { changeStatus(row) } },
-          { key: 'delete', id: 'menuItemDeleteStoreCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+          { key: 'delete', id: 'menuItemDeleteStoreCategory', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: row.totalItems > 0, disabledReason: 'In Use', onSelect: () => { setToDelete(row) } },
         ]
       : []), (row) => row.name, MAX_DIRECT_ACTIONS),
   ], [canWrite, changeStatus])
@@ -115,7 +115,8 @@ export function StaffCategoriesTab({ pageTitle, canWrite, addRequest }: StaffCat
         id="dlgDeleteStoreCategory"
         open={toDelete !== null}
         title="Delete Category"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Category? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

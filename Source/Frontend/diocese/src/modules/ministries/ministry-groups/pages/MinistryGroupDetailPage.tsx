@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { ArrowLeft, CalendarClock, NotebookPen, Pencil, Users } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, SecondaryCard, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMinistryGroup } from '../hooks/useMinistryGroups'
 import { MINISTRY_GROUP_PATHS, MINISTRY_GROUP_TITLE, groupEditPath, groupIdFromState, groupKindLabel, groupStatusLabel } from '../utils/ministryGroupUtils'
@@ -50,27 +50,29 @@ function MinistryGroupDetail({ id }: { id: number }) {
           </>
         )}
       />
-      <PrimaryCard title={data.name} actions={<Badge tone={data.isActive ? 'success' : 'neutral'} dot>{groupStatusLabel(data.isActive)}</Badge>}>
-        <Grid cols={2}>
-          <Fact id="txtGroupKind" label="Type" value={groupKindLabel(data.kind)} />
-          <Fact id="txtGroupEstablishedOn" label="Establishment Date" value={formatDate(data.establishedOn)} />
-          <Fact id="txtGroupVision" label="Vision" value={data.vision} multiline />
-          <Fact id="txtGroupMission" label="Mission" value={data.mission} multiline />
-          <Fact id="txtGroupDescription" label="Description" value={data.description} multiline />
-        </Grid>
-      </PrimaryCard>
-      <Stack gap={3}>
-        <ButtonNavbar id="navGroup" ariaLabel="Choose Section" items={TABS} value={tab} onChange={setTab} />
-        <Show when={tab === 'members'}>
-          <GroupMembersTab ministryId={data.id} />
-        </Show>
-        <Show when={tab === 'activities'}>
-          <GroupActivitiesTab ministryId={data.id} />
-        </Show>
-        <Show when={tab === 'meetings'}>
-          <GroupMeetingsTab ministryId={data.id} />
-        </Show>
-      </Stack>
+      <PagePanel>
+        <SecondaryCard title={data.name} actions={<Badge tone={data.isActive ? 'success' : 'neutral'} dot>{groupStatusLabel(data.isActive)}</Badge>}>
+          <Grid cols={2}>
+            <Fact id="txtGroupKind" label="Type" value={groupKindLabel(data.kind)} />
+            <Fact id="txtGroupEstablishedOn" label="Establishment Date" value={formatDate(data.establishedOn)} />
+            <Fact id="txtGroupVision" label="Vision" value={data.vision} multiline />
+            <Fact id="txtGroupMission" label="Mission" value={data.mission} multiline />
+            <Fact id="txtGroupDescription" label="Description" value={data.description} multiline />
+          </Grid>
+        </SecondaryCard>
+        <Stack gap={3}>
+          <ButtonNavbar id="navGroup" ariaLabel="Choose Section" items={TABS} value={tab} onChange={setTab} />
+          <Show when={tab === 'members'}>
+            <GroupMembersTab ministryId={data.id} />
+          </Show>
+          <Show when={tab === 'activities'}>
+            <GroupActivitiesTab ministryId={data.id} />
+          </Show>
+          <Show when={tab === 'meetings'}>
+            <GroupMeetingsTab ministryId={data.id} />
+          </Show>
+        </Stack>
+      </PagePanel>
     </Stack>
   )
   //#endregion

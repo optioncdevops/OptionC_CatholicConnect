@@ -26,7 +26,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>A change word and a word of a listed page find that page, in both languages and in the right portal.</summary>
         [Theory]
         [InlineData("diocese", "I want to add a new parish", 10)]
-        [InlineData("diocese", "please edit the mission parish of Saint Paul", 11)]
         [InlineData("diocese", "update the bishop's message", 6)]
         [InlineData("diocese", "create an event for Advent", 60)]
         [InlineData("diocese", "publicar una noticia", 59)]
@@ -51,11 +50,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal(AIActionFeatureIds.Diocese.Announcements, Assert.Single(found).FeatureId);
         }
 
-        /// <summary>A longer phrase of another page covers the short word: mission parish is the Mission Parish page, not also the Parish page.</summary>
+        /// <summary>A longer phrase of another page covers the short word: mission parish is the Mission Parishes page of the Parish portal, not also the Parish page.</summary>
         [Fact]
         public void FindRequestedPages_ShortWordInsideALongerPhrase_CountsForTheLongerPage()
         {
-            Assert.Equal(AIPageFeatureIds.Diocese.MissionParish, Assert.Single(AIAccessNotice.FindRequestedPages(AIChatLimits.DiocesePortal, "add a mission parish")).FeatureId);
+            Assert.Equal(AIActionFeatureIds.Parish.MissionParishes, Assert.Single(AIAccessNotice.FindRequestedPages(AIChatLimits.ParishPortal, "add a mission parish")).FeatureId);
         }
 
         /// <summary>A catalog noun of several words names its page as a phrase, and its single words alone do not: the worship team and pastor message actions are found, "add a pastor" is not the pastor message page.</summary>

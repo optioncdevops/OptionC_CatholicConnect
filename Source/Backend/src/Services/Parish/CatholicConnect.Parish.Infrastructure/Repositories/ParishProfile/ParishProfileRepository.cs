@@ -106,6 +106,64 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
             return [.. clergy];
         }
 
+        /// <summary>
+        /// Reads the cluster of the parish with its parishes and the clergy serving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the read-only Cluster card of the Parish page.
+        /// Request Flow: IParishProfileService.GetClusterAsync() -> IParishProfileRepository.GetClusterAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Three result sets in one round trip; the parish is the signed-in user's; Cluster is null when the parish is in no cluster.
+        /// Repository Interaction: Runs StoredProcedure.ParishClusterGet (script 855) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The cluster card.
+        /// </remarks>
+        /// <returns>The cluster card.</returns>
+        public async Task<ParishClusterDetailResult> GetClusterAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            var detail = await dapperHandler.QueryMultipleAsync(StoredProcedure.ParishClusterGet, parameters, async grid => new ParishClusterDetailResult
+            {
+                Cluster = await grid.ReadFirstOrDefaultAsync<ParishClusterResult>(),
+                Parishes = [.. await grid.ReadAsync<ParishClusterParishResult>()],
+                Clergy = [.. await grid.ReadAsync<ParishClusterClergyResult>()]
+            }, CommandType.StoredProcedure);
+            return detail;
+        }
+
+        /// <summary>
+        /// Reads one page of the pastor history of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pastor History grid of the Parish page.
+        /// Request Flow: IParishProfileService.GetPastorHistoryAsync() -> IParishProfileRepository.GetPastorHistoryAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Passes UserContextData.ParishId and the paging values as they arrive; the procedure pages, searches and sorts (whitelist) in SQL.
+        /// Repository Interaction: Runs StoredProcedure.ParishProfilePastorHistory through IDapperHandler.QueryMultipleAsync (the page, then the total count).
+        /// Response Details: A PagedResult of PastorHistoryResult.
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<PastorHistoryResult>> GetPastorHistoryAsync(PastorHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ParishProfilePastorHistory, parameters, async grid => new PagedResult<PastorHistoryResult>
+            {
+                Items = [.. await grid.ReadAsync<PastorHistoryResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region PUT Methods

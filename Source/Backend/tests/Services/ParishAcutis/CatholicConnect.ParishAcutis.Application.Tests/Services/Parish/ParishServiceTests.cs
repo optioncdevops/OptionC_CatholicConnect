@@ -503,6 +503,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         [InlineData(ParishSaveStatus.HasClergy, ErrorCodes.Conflict, ParishAcutisMessages.ParishHasClergy)]
         [InlineData(ParishSaveStatus.HasUsers, ErrorCodes.Conflict, ParishAcutisMessages.ParishHasUsers)]
         [InlineData(ParishSaveStatus.HasRecords, ErrorCodes.Conflict, ParishAcutisMessages.ParishHasRecords)]
+        [InlineData(ParishSaveStatus.HasInstitutions, ErrorCodes.Conflict, ParishAcutisMessages.ParishHasInstitutions)]
         [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteParishAsync_Refused_ReturnsTheTruthAndRemovesNothing(ParishSaveStatus status, int code, string message)
         {
@@ -552,7 +553,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
             string[] messages =
             [
                 ParishAcutisMessages.ParishCodeExists, ParishAcutisMessages.ParishEmailExists, ParishAcutisMessages.ParishDioceseInvalid, ParishAcutisMessages.ParishClergyInvalid,
-                ParishAcutisMessages.ParishHasMissionParishes, ParishAcutisMessages.ParishHasClergy, ParishAcutisMessages.ParishHasUsers, ParishAcutisMessages.ParishHasRecords
+                ParishAcutisMessages.ParishHasMissionParishes, ParishAcutisMessages.ParishHasClergy, ParishAcutisMessages.ParishHasUsers, ParishAcutisMessages.ParishHasRecords,
+                ParishAcutisMessages.ParishHasInstitutions
             ];
 
             foreach (string message in messages)

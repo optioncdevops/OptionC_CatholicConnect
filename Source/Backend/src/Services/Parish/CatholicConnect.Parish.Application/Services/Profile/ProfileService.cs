@@ -6,7 +6,7 @@ namespace CatholicConnect.Parish.Application.Services.Profile
     /// - Owns the ResultArgs responses of the My Profile page, stores and removes the photo files under the service file root, maps the typed procedure
     ///   outcomes to catalog messages and explicit status codes, and logs failures; the user is always the signed-in one (never a value of the request).
     /// </summary>
-    public class ProfileService(IProfileRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<ProfileService> logger): IProfileService
+    public class ProfileService(IProfileRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ICfrArcAlertsClient arcAlertsClient, ILogger<ProfileService> logger): IProfileService
     {
         #region GET Methods
 
@@ -259,6 +259,142 @@ namespace CatholicConnect.Parish.Application.Services.Profile
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ParishLogMessages.UpdateContactFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Changes the sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Email dialog.
+        /// Request Flow: ProfileController.ChangeEmail() -> ProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync().
+        /// Validation Details: ChangeEmailDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success (also when the e-mail is unchanged), NotFound, UnprocessableEntity for a wrong current password,
+        /// Conflict for an e-mail another account uses. The CFR user worker (script 606) pushes the new e-mail; the session keeps working until it ends.
+        /// Repository Interaction: Calls IProfileRepository.ChangeEmailAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The new e-mail and the current password.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ChangeEmailAsync(ChangeEmailDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var before = await repository.GetProfileAsync();
+                    var saved = await repository.ChangeEmailAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (ProfileEmailStatus)saved.Result switch
+                    {
+                        ProfileEmailStatus.Changed => (ErrorCodes.Success, ParishMessages.EmailChanged),
+                        ProfileEmailStatus.Unchanged => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        ProfileEmailStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        ProfileEmailStatus.PasswordIncorrect => (ErrorCodes.UnprocessableEntity, ParishMessages.CurrentPasswordIncorrect),
+                        ProfileEmailStatus.EmailInUse => (ErrorCodes.Conflict, ParishMessages.LoginEmailExists),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                    if (result.StatusCode == ErrorCodes.Success && userContext.ParishId > 0 && (ProfileEmailStatus)saved.Result == ProfileEmailStatus.Changed)
+                    {
+                        try
+                        {
+                            var sync = await arcAlertsClient.SaveContactAsync(new CfrArcAlertsContactDTO { ProductParishId = userContext.ParishId, ProductUserId = userContext.UserId, Email = before?.Email, Phone = before?.Mobile, NewEmail = input.Email.Trim() });
+                            if (sync.Succeeded)
+                            {
+                                result.StatusMessage = ParishMessages.EmailChanged + " " + ParishMessages.ArcAlertsAlsoUpdated;
+                            }
+                            else if (sync.Data?.HasArcAlerts != false)
+                            {
+                                AppLogger.LogWarning(logger, null, ParishLogMessages.ArcAlertsSyncRefused, userContext.UserId, userContext.ParishId, sync.Message);
+                                result.StatusMessage = ParishMessages.EmailChanged + " " + ParishMessages.ArcAlertsNotUpdated + (sync.Message.Length > 0 ? sync.Message : ParishMessages.ArcAlertsUnavailable);
+                            }
+                        }
+                        catch (Exception arcEx) when (arcEx is HttpRequestException or InvalidOperationException or TaskCanceledException)
+                        {
+                            AppLogger.LogWarning(logger, arcEx, ParishLogMessages.ArcAlertsSyncFailed, "contact", userContext.UserId, userContext.ParishId);
+                            result.StatusMessage = ParishMessages.EmailChanged + " " + ParishMessages.ArcAlertsNotUpdated + ParishMessages.ArcAlertsUnavailable;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.ChangeEmailFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Saves only the mobile number of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the Change Number dialog.
+        /// Request Flow: ProfileController.UpdateMobile() -> ProfileService.UpdateMobileAsync() -> IProfileRepository.UpdateMobileAsync().
+        /// Validation Details: MobileDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound; the addresses are not touched.
+        /// Repository Interaction: Calls IProfileRepository.UpdateMobileAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> UpdateMobileAsync(MobileDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var before = await repository.GetProfileAsync();
+                    var saved = await repository.UpdateMobileAsync(input);
+                    bool done = (ProfileSaveStatus)saved.Result == ProfileSaveStatus.Done;
+                    bool missing = (ProfileSaveStatus)saved.Result == ProfileSaveStatus.NotFound;
+                    result.StatusCode = done ? ErrorCodes.Success : missing ? ErrorCodes.NotFound : ErrorCodes.InternalServerError;
+                    result.StatusMessage = done ? ErrorMessages.UpdatedSuccessfully : missing ? ErrorMessages.NoRecordFound : ErrorMessages.SaveFailed;
+                    if (result.StatusCode == ErrorCodes.Success && userContext.ParishId > 0 && done)
+                    {
+                        try
+                        {
+                            var sync = await arcAlertsClient.SaveContactAsync(new CfrArcAlertsContactDTO { ProductParishId = userContext.ParishId, ProductUserId = userContext.UserId, Email = before?.Email, Phone = before?.Mobile, NewPhone = input.Mobile.Trim() });
+                            if (sync.Succeeded)
+                            {
+                                result.StatusMessage = ParishMessages.ContactSavedWithArcAlerts;
+                            }
+                            else if (sync.Data?.HasArcAlerts != false)
+                            {
+                                AppLogger.LogWarning(logger, null, ParishLogMessages.ArcAlertsSyncRefused, userContext.UserId, userContext.ParishId, sync.Message);
+                                result.StatusMessage = ParishMessages.ContactSavedArcAlertsFailed + (sync.Message.Length > 0 ? sync.Message : ParishMessages.ArcAlertsUnavailable);
+                            }
+                        }
+                        catch (Exception arcEx) when (arcEx is HttpRequestException or InvalidOperationException or TaskCanceledException)
+                        {
+                            AppLogger.LogWarning(logger, arcEx, ParishLogMessages.ArcAlertsSyncFailed, "contact", userContext.UserId, userContext.ParishId);
+                            result.StatusMessage = ParishMessages.ContactSavedArcAlertsFailed + ParishMessages.ArcAlertsUnavailable;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.UpdateMobileFailed, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

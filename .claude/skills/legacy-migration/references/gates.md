@@ -7,7 +7,7 @@ Moved out of `SKILL.md` of the `legacy-migration` skill on 2026-11-17 so that `S
 1. Every legacy page, route and endpoint of the phase has a `MAPPING.md` row with a final state (`Tested`, `Deferred`, `Dropped`, `Blocked` with a reason).
 2. Scripts applied to `optionccom_parish` twice without error; list plans checked on 100,000 rows; no `SELECT *`, no cursor, no `NOLOCK`, no object outside its schema rule.
 3. `dotnet build CatholicConnect.slnx --no-incremental` = 0 errors, 0 warnings; `dotnet test` all pass; new controller / action / service / validator each has tests (backend 0.23).
-4. `npm run check` passes with zero warnings in every app touched (and the shared files byte-identical in the six apps).
+4. `npm run check` passes with zero warnings in every app touched (and the shared files byte-identical in every app of the F-15 set).
 5. End-to-end cases of `TEST.md` run against the real API and the development database; Required cases all `Pass`.
 6. The coverage check of section 11 is done and recorded.
 7. For the Diocese and Parish portals: `Test-AIKnowledgeDrift.ps1` run, the catalog re-extracted and published, the snapshot updated (`Doc/Backend/AIKnowledgeExtractor.md`). `SUMMARY.md` written; `LOG.md` complete; `PHASES.md`, `MAPPING.md`, `Doc/`, the architecture notes of the service and of `Platform` updated in the same change; `grep` for the changed names finds no stale statement.

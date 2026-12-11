@@ -91,8 +91,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreItem
         /// <summary>Gets or sets the quantity available.</summary>
         public int Quantity { get; set; }
 
-        /// <summary>Gets or sets the unit (1 to 5), or null.</summary>
-        public byte? UnitId { get; set; }
+        /// <summary>Gets or sets the unit (a system unit 1 to 5 or a unit of the parish), or null.</summary>
+        public int? UnitId { get; set; }
 
         /// <summary>Gets or sets the low stock level, or null.</summary>
         public int? LowStockLevel { get; set; }

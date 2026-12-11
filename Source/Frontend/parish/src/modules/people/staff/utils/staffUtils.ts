@@ -30,7 +30,7 @@ export const STAFF_ROLE_ID = '7'
 
 /** A new staff form: nothing typed, the Staff role preselected when it is offered, active, not locked, the physical address the mailing one, no photo. */
 export const emptyStaff = (staffRoleOffered: boolean): StaffFormValues => ({
-  code: '', prefixId: '', firstName: '', middleName: '', lastName: '', gender: '', dateOfBirth: '', bloodGroupId: '', missionParishId: '',
+  code: '', prefixId: '', firstName: '', middleName: '', lastName: '', gender: '', dateOfBirth: '', bloodGroupId: '',
   primaryRoleId: staffRoleOffered ? STAFF_ROLE_ID : '', roleIds: staffRoleOffered ? [STAFF_ROLE_ID] : [], email: '', mobile: '',
   mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingStateId: '', mailingCountryId: '', mailingZipCode: '',
   isPhysicalSameAsMailing: true, physicalAddressLine1: '', physicalAddressLine2: '', physicalCity: '', physicalStateId: '', physicalCountryId: '', physicalZipCode: '',
@@ -47,7 +47,6 @@ export const toStaffFormValues = (detail: StaffDetail): StaffFormValues => ({
   gender: detail.staff.gender === null ? '' : String(detail.staff.gender),
   dateOfBirth: isoDatePart(detail.staff.dateOfBirth),
   bloodGroupId: idToText(detail.staff.bloodGroupId),
-  missionParishId: idToText(detail.staff.missionParishId),
   primaryRoleId: idToText(detail.staff.primaryRoleId),
   roleIds: detail.roleIds.map((roleId) => idToText(roleId)),
   email: detail.staff.email ?? '',
@@ -87,7 +86,6 @@ const toStaffBaseInput = (v: StaffFormValues) => {
     gender: Number(v.gender),
     dateOfBirth: v.dateOfBirth,
     bloodGroupId: toPositiveInt(v.bloodGroupId) ?? 0,
-    missionParishId: toPositiveInt(v.missionParishId),
     primaryRoleId,
     roleIds,
     email: emptyToUndefined(v.email),

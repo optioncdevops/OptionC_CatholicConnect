@@ -54,7 +54,6 @@ export function SemesterModal({ open, lookups, onClose, onCreated }: SemesterMod
       open={open}
       onClose={onClose}
       title={TITLE}
-      footerAlign="center"
       footer={(
         <>
           <Button id="btnSaveSemester" type="submit" form="formSemester" startIcon={<Icon as={Save} />} loading={setUp.isPending}>Save</Button>

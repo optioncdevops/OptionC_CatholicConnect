@@ -53,31 +53,35 @@ namespace CatholicConnect.Event.API.Tests.Controllers.ParticipantBooking
         }
 
         [Fact]
-        public void CompletePayment_IsAPost()
+        public void PayBooking_IsAPost()
         {
-            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ParticipantBookingController), nameof(ParticipantBookingController.CompletePayment)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ParticipantBookingController), nameof(ParticipantBookingController.PayBooking)));
         }
 
         [Fact]
-        public async Task CompletePayment_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        public async Task PayBooking_ServiceSucceeds_ReturnsOkAndPassesTheIdAndTheCard()
         {
-            var input = new PaymentReturnDTO { PaymentId = 5 };
+            var input = new CardPaymentDTO { CardNumber = "4111111111111111" };
 
-            var result = await Controller().CompletePayment(input);
+            var result = await Controller().PayBooking(11, input);
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IBookingService.CompletePaymentAsync)], _bookings.Calls);
+            Assert.Equal([nameof(IBookingService.PayBookingAsync)], _bookings.Calls);
+            Assert.Equal(11, _bookings.LastId);
             Assert.Same(input, _bookings.LastArgument);
         }
 
-        [Fact]
-        public async Task CompletePayment_ServiceAnswersConflict_Returns409()
+        [Theory]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(EventErrorCodes.ServiceUnavailable, StatusCodes.Status503ServiceUnavailable)]
+        public async Task PayBooking_ServiceRefuses_ReturnsTheMatchingStatus(int serviceStatus, int httpStatus)
         {
-            _bookings.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = EventMessages.PaymentFailed };
+            _bookings.Answer = new ResultArgs { StatusCode = serviceStatus, StatusMessage = EventMessages.CardDeclined };
 
-            var result = await Controller().CompletePayment(new PaymentReturnDTO { PaymentId = 5 });
+            var result = await Controller().PayBooking(11, new CardPaymentDTO());
 
-            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+            Assert.Equal(httpStatus, ActionResults.StatusOf(result));
         }
     }
 }

@@ -96,7 +96,8 @@ export function MeetingsTable({ kind, ministryId, canWrite, pageTitle }: Meeting
         id="dlgDeleteMeeting"
         open={toDelete !== null}
         title="Delete Meeting"
-        message={toDelete ? `${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Meeting? This cannot be undone."
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

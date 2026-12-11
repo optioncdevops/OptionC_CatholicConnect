@@ -11,7 +11,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         #region POST Methods
 
         /// <summary>
-        /// Sends one organisation to both CFR products and writes one audit row per product.
+        /// Sends one organisation to the products named in CfrOrganizationSourceResult.Products (both when null) and writes one audit row per product.
         /// </summary>
         /// <remarks>
         /// Purpose: The organisation push of Enable CFR and Sync Users.
@@ -48,7 +48,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                 ContactPerson = contactPerson
             };
             var failures = new List<string>();
-            foreach (var product in CfrSyncConstants.Products)
+            foreach (var product in organization.Products?.Select(productId => (EDApp)productId) ?? CfrSyncConstants.Products)
             {
                 var pushed = new CfrAuditDTO { OrganizationId = organization.OrganizationId, RunId = runId, EntityType = row.EntityType, Identifier = identifier, DisplayName = row.DisplayName, ProductId = (int)product };
                 try
@@ -86,7 +86,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
         }
 
         /// <summary>
-        /// Sends one user to both CFR products (create, then update when CFR already has the user) and writes one audit row per product.
+        /// Sends one user to the products named in CfrUserSourceResult.Products (both when null; create, then update when CFR already has the user) and writes one audit row per product.
         /// </summary>
         /// <remarks>
         /// Purpose: The user push of Enable CFR, Sync Users, the Retry of a row and the automatic sync of a saved user.
@@ -120,7 +120,7 @@ namespace CatholicConnect.EDCommon.Application.Services.CfrSync
                 Password = user.Password
             };
             var failures = new List<string>();
-            foreach (var product in CfrSyncConstants.Products)
+            foreach (var product in user.Products?.Select(productId => (EDApp)productId) ?? CfrSyncConstants.Products)
             {
                 var pushed = new CfrAuditDTO { OrganizationId = user.OrganizationId, RunId = runId, EntityType = row.EntityType, Identifier = identifier, DisplayName = row.DisplayName, ProductId = (int)product };
                 try

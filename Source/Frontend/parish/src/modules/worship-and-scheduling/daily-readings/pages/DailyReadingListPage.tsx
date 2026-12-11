@@ -93,7 +93,8 @@ export default function DailyReadingListPage() {
         id="dlgDeleteDailyReading"
         open={toDelete !== null}
         title="Delete Reading"
-        message={toDelete ? `${toDelete.title} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message="Are you sure to delete this Reading? This cannot be undone."
+        recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

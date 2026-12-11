@@ -5,9 +5,9 @@ import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
 
 const VALUES = [
-  { label: 'Diocese Management', icon: Building2 },
-  { label: 'Parish Management', icon: Network },
-  { label: 'People & Access', icon: UsersRound },
+  { label: 'Parish Management', icon: Building2 },
+  { label: 'Sacramental Records', icon: Network },
+  { label: 'Members & Ministries', icon: UsersRound },
 ]
 
 /** Split sign-in layout on a light background: the product message on the left (large screens), the form card on the right, optional footer links below. */
@@ -21,11 +21,11 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       </svg>
       <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
         <div className="hidden space-y-6 lg:block">
-          <BrandLogo size="lg" tagline />
+          <BrandLogo size="lg" />
           <h2 className="font-heading text-3xl leading-tight font-bold tracking-tight text-fg xl:text-4xl">
-            One Connected Platform For&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Diocese And Parishes</span>
+            One Connected System For&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Parish Community</span>
           </h2>
-          <p className="max-w-lg text-lg text-fg">Manage dioceses, parishes, people, and access through one secure, connected platform.</p>
+          <p className="max-w-lg text-lg text-fg">Manage members, sacramental records, ministries, and communication through one secure, connected parish system.</p>
           <ul className="flex flex-wrap gap-3">
             {VALUES.map(({ label, icon: Icon }) => (
               <li key={label} className="flex cursor-default items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-1.5 text-[15px] font-medium text-fg">

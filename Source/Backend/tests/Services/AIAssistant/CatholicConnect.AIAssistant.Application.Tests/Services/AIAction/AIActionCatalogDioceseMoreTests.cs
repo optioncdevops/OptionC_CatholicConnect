@@ -1,7 +1,7 @@
 namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
 {
     /// <summary>
-    /// Tests for the further actions of the Diocese portal in <see cref="AIActionCatalog"/> (the institute, program, mission parish, institution, congregation request and notification actions): every entry is allowed, offered by the
+    /// Tests for the further actions of the Diocese portal in <see cref="AIActionCatalog"/> (the institute, program, institution, congregation request and notification actions): every entry is allowed, offered by the
     /// right feature and mirrors the real endpoint, DTO and limits of the Diocese API (read from its source files, so a change there is noticed here). The pages that are not in the catalog (circulars, events, news, newsletters,
     /// priests, religious men and women, seminarians, seminaries, staff, parishes, school groups, training) are listed in the catalog file and need lookups, files, a status or an account.
     /// </summary>
@@ -33,9 +33,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
                 ["name", "establishedOn", "vision", "mission", "description"], ["name", "establishedOn"], [DioceseModels + "Program/ProgramDTO.cs"]),
             ["UpdateProgram"] = new("api/v1/Program/UpdateProgram", AIPortalApiMethod.Put, 41, "Programs", DioceseApi + "Program/ProgramController.cs", DioceseApi + "Program/ProgramController.cs",
                 ["id", "name", "establishedOn", "status", "vision", "mission", "description"], ["id", "find", "status"], [DioceseModels + "Program/ProgramDTO.cs"]),
-            ["UpdateMissionParish"] = new("api/v1/MissionParish/UpdateMissionParish", AIPortalApiMethod.Put, 11, "MissionParish", DioceseApi + "MissionParish/MissionParishController.cs", DioceseApi + "MissionParish/MissionParishController.cs",
-                ["id", "name", "patron", "startedOn", "establishedOn", "addressLine1", "addressLine2", "city", "stateId", "zipCode", "countryId", "mobile", "landline", "email", "website", "history", "notes", "mainParishId"],
-                ["id", "find", "stateId", "countryId", "mainParishId"], [DioceseModels + "MissionParish/MissionParishDTO.cs", DioceseModels + "Parish/ParishDTO.cs"]),
             ["UpdateInstitution"] = new("api/v1/Institution/UpdateInstitution", AIPortalApiMethod.Put, 73, "Institutions", DioceseApi + "Institution/InstitutionController.cs", DioceseApi + "Institution/InstitutionController.cs",
                 ["id", "name", "code", "institutionTypeId", "sponsorKind", "locatedInParishId", "catholicRecognitionOn", "establishedOn"], ["id", "find", "institutionTypeId", "sponsorKind"], [DpCommonModels + "Institution/InstitutionDTO.cs"]),
             ["CreateMenCongregationRequest"] = new("api/v1/MenCongregationRequest/SaveRequest", AIPortalApiMethod.Post, 71, "ReligiousMenCongregations", DioceseApi + "Congregation/CongregationControllers.cs", DioceseApi + "Congregation/CongregationRequestControllerBase.cs",
@@ -182,7 +179,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         {
             string diocese = Source("Services/Diocese/CatholicConnect.Diocese.Application/Constants/DioceseFeature.cs");
 
-            Assert.Matches($@"\bMissionParish\s*=\s*{AIActionFeatureIds.Diocese.MissionParish}\b", diocese);
             Assert.Matches($@"\bInstitutes\s*=\s*{AIActionFeatureIds.Diocese.Institutes}\b", diocese);
             Assert.Matches($@"\bPrograms\s*=\s*{AIActionFeatureIds.Diocese.Programs}\b", diocese);
             Assert.Matches($@"\bNotification\s*=\s*{AIActionFeatureIds.Diocese.Notifications}\b", diocese);
@@ -336,39 +332,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.DoesNotContain(create.Fields, field => field.Name == "status");
         }
 
-        /// <summary>The mission parish edit mirrors the Diocese parish place validator and limits (name and patron 250, address 255, city 100, zip, phone, e-mail, website), keeps the dates in order and carries the state, the country, the parish and the long texts back unchanged.</summary>
-        [Fact]
-        public void MissionParish_MirrorsThePlaceLimits()
-        {
-            string limits = Source("Services/Diocese/CatholicConnect.Diocese.Infrastructure/Constants/DioceseLimits.cs");
-            string validator = Source("Services/Diocese/CatholicConnect.Diocese.API/Validators/Parish/ParishValidators.cs");
-            var update = Action("UpdateMissionParish");
-            int name = Limit(limits, "ParishLimits", "NameMaxLength");
-            int text = Limit(limits, "ParishLimits", "TextMaxLength");
-
-            Assert.Equal(name, Field(update, "name").MaxLength);
-            Assert.Equal(name, Field(update, "patron").MaxLength);
-            Assert.Equal(text, Field(update, "addressLineOne").MaxLength);
-            Assert.Equal(text, Field(update, "addressLineTwo").MaxLength);
-            Assert.Equal("addressLine1", Field(update, "addressLineOne").BodyName);
-            Assert.Equal("addressLine2", Field(update, "addressLineTwo").BodyName);
-            Assert.Equal(Limit(limits, "ParishLimits", "CityMaxLength"), Field(update, "city").MaxLength);
-            Assert.Equal(Limit(limits, "ParishLimits", "ZipCodeMaxLength"), Field(update, "zipCode").MaxLength);
-            Assert.Equal(Limit(limits, "ParishLimits", "PhoneMaxLength"), Field(update, "mobile").MaxLength);
-            Assert.Equal(Limit(limits, "ParishLimits", "PhoneMaxLength"), Field(update, "landline").MaxLength);
-            Assert.Equal(text, Field(update, "email").MaxLength);
-            Assert.Equal(text, Field(update, "website").MaxLength);
-            Assert.Contains($"ZipCodePattern = @\"{Field(update, "zipCode").Pattern}\"", limits, StringComparison.Ordinal);
-            Assert.Contains($"PhonePattern = @\"{Field(update, "mobile").Pattern}\"", limits, StringComparison.Ordinal);
-            Assert.Equal(Field(update, "mobile").Pattern, Field(update, "landline").Pattern);
-            Assert.True(Field(update, "startedOn").NotInFuture);
-            Assert.True(Field(update, "establishedOn").NotInFuture);
-            Assert.Equal(("establishedOn", "startedOn"), (update.DateOrders.Single().Later, update.DateOrders.Single().Earlier));
-            Assert.Contains("RuleFor(input => input.EstablishedOn).GreaterThanOrEqualTo(input => input.StartedOn)", validator, StringComparison.Ordinal);
-            string[] carried = ["stateId", "countryId", "mainParishId", "history", "notes"];
-            Assert.All(carried, field => Assert.True(Field(update, field) is { Derived: true, CardHidden: true }));
-        }
-
         /// <summary>The institution edit mirrors the shared institution limits (name 200, code 20, dates not in the future) and carries the type, the owner kind and the parish back unchanged.</summary>
         [Fact]
         public void Institution_MirrorsTheInstitutionLimits()
@@ -451,12 +414,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         {
             Assert.Equal(["CreateInstitute", "UpdateInstitute"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.Institutes]).Select(action => action.Code).Order(StringComparer.Ordinal));
             Assert.Equal(["CreateProgram", "UpdateProgram"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.Programs]).Select(action => action.Code).Order(StringComparer.Ordinal));
-            Assert.Equal(["UpdateMissionParish"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.MissionParish]).Select(action => action.Code));
             Assert.Equal(["UpdateInstitution"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.Institutions]).Select(action => action.Code));
             Assert.Equal(["CreateMenCongregationRequest"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.ReligiousMenCongregations]).Select(action => action.Code));
             Assert.Equal(["CreateWomenCongregationRequest"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.ReligiousWomenCongregations]).Select(action => action.Code));
             Assert.Equal(["CreateParishNotification"], AIActionCatalog.Offered(AIChatLimits.DiocesePortal, [AIActionFeatureIds.Diocese.Notifications]).Select(action => action.Code));
-            int[] ids = [11, 12, 41, 51, 71, 72, 73];
+            int[] ids = [12, 41, 51, 71, 72, 73];
             Assert.All(ids, id => Assert.Contains(id, AIActionCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal)));
         }
     }

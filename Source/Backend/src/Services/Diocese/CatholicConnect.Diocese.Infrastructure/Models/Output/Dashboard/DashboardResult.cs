@@ -11,9 +11,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Dashboard
         public int Parishes { get; set; }
 
         /// <summary>
-        /// Gets or sets the number of mission parishes.
+        /// Gets or sets the number of clusters (dbo.Cluster; script 854).
         /// </summary>
-        public int MissionParishes { get; set; }
+        public int Clusters { get; set; }
 
         /// <summary>
         /// Gets or sets the number of vicariates.

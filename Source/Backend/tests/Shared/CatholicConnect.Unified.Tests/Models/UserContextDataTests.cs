@@ -181,12 +181,57 @@ namespace CatholicConnect.Unified.Tests.Models
         }
 
         [Fact]
+        public void FromClaims_JobPortalToken_ReadsTheSignInMethod()
+        {
+            Assert.Equal(nameof(UserContextData.SignInMethod), Constant.SessionField.SignInMethod);
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "12"), new Claim(Constant.SessionField.SignInMethod, "2")], "Bearer"));
+
+            Assert.Equal(2, UserContextData.FromClaims(principal).SignInMethod);
+            Assert.Equal(0, UserContextData.FromClaims(new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "12")], "Bearer"))).SignInMethod);
+        }
+
+        [Fact]
         public void FromClaims_NullPrincipal_HasNoCongregationScope()
         {
             var context = UserContextData.FromClaims(null);
 
             Assert.Equal(0, context.CongregationId);
             Assert.Equal(0, context.PortalRole);
+        }
+
+        [Fact]
+        public void SessionField_InstitutionId_MatchesTheContextProperty()
+        {
+            Assert.Equal(nameof(UserContextData.InstitutionId), Constant.SessionField.InstitutionId);
+        }
+
+        [Fact]
+        public void FromClaims_InstitutionToken_ReadsTheInstitutionAndRoleAndNoOtherScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(Constant.SessionField.UserId, "52"),
+                new Claim(Constant.SessionField.InstitutionId, "14"),
+                new Claim(Constant.SessionField.PortalRole, "1"),
+                new Claim(Constant.SessionField.Email, "admin@example.org")
+            ], "Institution"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(52, context.UserId);
+            Assert.Equal(14, context.InstitutionId);
+            Assert.Equal(1, context.PortalRole);
+            Assert.Equal(0, context.CongregationId);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Equal(0, context.RoleId);
+        }
+
+        [Fact]
+        public void FromClaims_StaffToken_HasNoInstitution()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "7"), new Claim(Constant.SessionField.DioceseId, "3")], "Bearer"));
+
+            Assert.Equal(0, UserContextData.FromClaims(principal).InstitutionId);
         }
 
         [Fact]

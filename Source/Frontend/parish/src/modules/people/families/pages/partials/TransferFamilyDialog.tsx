@@ -1,61 +1,50 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { useMemo, useState } from 'react'
+import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea } from '@app/components/formControls'
-import { Show } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
-import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
+import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Alert, Button, Icon, Modal } from '@app/components/ui'
+import { appConfig } from '@app/config/app.config'
+import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { idToText } from '@app/utilities/valueConvert'
-import { useTransferFamily, useTransferTargets } from '../../hooks/useFamilies'
-import type { FamilyRow, FamilyTransferFormValues, TransferTarget } from '../../types/Family.types'
-import { emptyFamilyTransfer, toFamilyTransferInput } from '../../utils/familyUtils'
+import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
+import { useRequestFamilyTransfer, useTransferDestinations } from '../../hooks/useFamilies'
+import type { FamilyRow, FamilyTransferFormValues } from '../../types/Family.types'
+import { emptyFamilyTransfer, toFamilyTransferInput, transferDestinationLabel } from '../../utils/familyUtils'
 import { FAMILY_FIELD_LIMITS, familyTransferSchema } from '../../validators/Family.validator'
 
 interface TransferFamilyFormProps {
   family: FamilyRow
-  targets: TransferTarget[]
   pageTitle: string
   onClose: () => void
 }
 
-/** The fields of the dialog: the target parish, one of its mission parishes and the pastor's feedback. A refused transfer stays in the form. */
-function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFamilyFormProps) {
+/** The fields of the dialog: the destination (searched on the server), the reason, the proposed date and the remarks. A refused request stays in the form. */
+function TransferFamilyForm({ family, pageTitle, onClose }: TransferFamilyFormProps) {
   //#region Hooks
-  const transfer = useTransferFamily()
+  const request = useRequestFamilyTransfer()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [searchText, setSearchText] = useState('')
   //#endregion
 
   //#region Form
   const schema = useMemo(() => familyTransferSchema(), [])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyTransferFormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: emptyFamilyTransfer(),
-  })
-  const [toParishId, toMissionParishId] = useWatch({ control, name: ['toParishId', 'toMissionParishId'] })
-
-  const parishes = useMemo(() => targets.filter((target) => target.mainParishId === null), [targets])
-  const missions = useMemo(() => targets.filter((target) => idToText(target.mainParishId) === toParishId), [targets, toParishId])
-  //#endregion
-
-  //#region Effects
-  // A chosen mission parish is cleared when the chosen parish does not hold it (the parish changed).
-  const clearMission = useCallback(() => { setValue('toMissionParishId', '', { shouldDirty: true }) }, [setValue])
-  const missionIsStale = !missions.some((target) => idToText(target.id) === toMissionParishId)
-  useClearStaleValue(missionIsStale, toMissionParishId !== '', clearMission)
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<FamilyTransferFormValues>({ resolver: zodResolver(schema), defaultValues: emptyFamilyTransfer() })
+  const search = useDebounce(searchText, appConfig.searchDebounceMs)
+  const destinations = useTransferDestinations({ pageNumber: 1, pageSize: FAMILY_FIELD_LIMITS.transferDestinationPageSize, search: emptyToUndefined(search) })
+  const destinationOptions = useMemo(() => (destinations.data?.items ?? []).map((destination) => ({ value: idToText(destination.id), label: transferDestinationLabel(destination) })), [destinations.data])
   //#endregion
 
   //#region Handlers
   const onValid = async (values: FamilyTransferFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await transfer.mutateAsync(toFamilyTransferInput(family.id, values)))
+      notify.result(pageTitle, await request.mutateAsync(toFamilyTransferInput(family.id, values)))
       onClose()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -69,15 +58,16 @@ function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFam
 
   //#region Render
   return (
-    <Form id="formTransferFamily" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormSelect control={control} id="ddlTransferParish" name="toParishId" label="Target Parish" required clearable={false} placeholder="Select target parish" options={parishes.map((target) => ({ value: idToText(target.id), label: target.name }))} />
-      <Show when={missions.length > 0}>
-        <FormSelect control={control} id="ddlTransferMissionParish" name="toMissionParishId" label="Mission Parish" placeholder="Select mission parish" options={missions.map((target) => ({ value: idToText(target.id), label: target.name }))} />
-      </Show>
-      <FormTextarea control={control} id="txtaPastorFeedback" name="pastorFeedback" label="Pastor Feedback" required placeholder="Enter pastor feedback" rows={4} maxLength={FAMILY_FIELD_LIMITS.pastorFeedback} />
+    <Form id="formTransferFamily" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Alert tone="info" title="Approval Needed">The request goes to the parish approvers first, then to the destination parish; the family moves when the destination parish accepts it.</Alert>
+      <FormSelect control={control} id="ddlTransferParish" name="toParishId" label="Destination Parish" required clearable={false} placeholder="Select destination parish"
+        options={destinationOptions} loading={destinations.isFetching} onSearch={setSearchText} hint="Search by parish, diocese or city; any parish of any diocese may be chosen." />
+      <FormTextarea control={control} id="txtaTransferReason" name="reason" label="Transfer Reason" required placeholder="Enter transfer reason" rows={3} maxLength={FAMILY_FIELD_LIMITS.transferReason} />
+      <FormTextField control={control} id="dtpTransferProposedOn" name="proposedOn" label="Proposed Transfer Date" type="date" placeholder="Select proposed transfer date" hint="For information only; the family moves when the destination parish accepts." />
+      <FormTextarea control={control} id="txtaTransferRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={FAMILY_FIELD_LIMITS.transferRemarks} />
       <FormRequiredNote id="txtTransferRequiredNote" placement="inline" />
       <FormActions variant="inline">
-        <Button startIcon={<Icon as={Save} />} id="btnSaveTransferFamily" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={Send} />} id="btnSaveTransferFamily" type="submit" variant="primary" loading={isSubmitting}>Request Transfer</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelTransferFamily" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
@@ -92,23 +82,14 @@ export interface TransferFamilyDialogProps {
   onClose: () => void
 }
 
-/** "Transfer Family" (legacy dialog): moves a family, its members and their sign-in rows to another parish of the diocese. */
+/**
+ * "Request Transfer" (phase 16 step E, decision F5): asks to move a family of the parish to a parish of any diocese. The request is decided on the Family
+ * Transfers page: the parish approves it, then the destination parish accepts it and the family, its members and their sign-ins move.
+ */
 export function TransferFamilyDialog({ family, pageTitle, onClose }: TransferFamilyDialogProps) {
-  //#region Hooks
-  const targets = useTransferTargets(family !== null)
-  //#endregion
-
-  //#region Render
   return (
-    <Modal id="dlgTransferFamily" open={family !== null} onClose={onClose} title="Transfer Family" description={family?.name}>
-      <Show when={targets.isLoading}>
-        <PageSpinner />
-      </Show>
-      <Show when={targets.error}>
-        <Alert tone="danger" title={pageTitle}>{errorMessage(targets.error)}</Alert>
-      </Show>
-      {family !== null && targets.data !== undefined && <TransferFamilyForm key={family.id} family={family} targets={targets.data} pageTitle={pageTitle} onClose={onClose} />}
+    <Modal id="dlgTransferFamily" open={family !== null} onClose={onClose} title="Request Transfer" description={family ? `${family.name} (${family.code})` : undefined}>
+      {family !== null && <TransferFamilyForm key={family.id} family={family} pageTitle={pageTitle} onClose={onClose} />}
     </Modal>
   )
-  //#endregion
 }

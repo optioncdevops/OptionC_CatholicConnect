@@ -53,20 +53,18 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets the codes of the new add actions (a POST, no record is read).</summary>
         public static IEnumerable<object[]> CreateCodes =>
         [
-            ["CreateBaseCommunity"], ["CreateProgram"], ["CreateSurvey"], ["CreateDailyReading"], ["CreateWorshipService"], ["CreateWorshipTeam"], ["CreateMassRequest"], ["SavePastorMessage"]
+            ["CreateProgram"], ["CreateSurvey"], ["CreateDailyReading"], ["CreateWorshipService"], ["CreateWorshipTeam"], ["CreateMassRequest"], ["SavePastorMessage"]
         ];
 
         /// <summary>Gets the codes of the new edit actions (a PUT of the record the server reads).</summary>
         public static IEnumerable<object[]> UpdateCodes =>
         [
-            ["UpdateBaseCommunity"], ["UpdateProgram"], ["UpdateSurvey"], ["UpdateMissionParish"]
+            ["UpdateProgram"], ["UpdateSurvey"], ["UpdateMissionParish"]
         ];
 
         /// <summary>Gets, per new action: the code, the HTTP method, the route, the feature id, the number of fields and the required fields (comma separated, in order).</summary>
         public static IEnumerable<object[]> Shapes =>
         [
-            ["CreateBaseCommunity", AIPortalApiMethod.Post, "api/v1/BaseCommunity/SaveBaseCommunity", AIActionFeatureIds.Parish.BaseCommunities, 5, "name,areaCovered,establishedOn"],
-            ["UpdateBaseCommunity", AIPortalApiMethod.Put, "api/v1/BaseCommunity/UpdateBaseCommunity", AIActionFeatureIds.Parish.BaseCommunities, 9, "id,find,isActive"],
             ["CreateProgram", AIPortalApiMethod.Post, "api/v1/ParishProgram/SaveProgram", AIActionFeatureIds.Parish.Programs, 5, "name,establishedOn"],
             ["UpdateProgram", AIPortalApiMethod.Put, "api/v1/ParishProgram/UpdateProgram", AIActionFeatureIds.Parish.Programs, 9, "id,find,status"],
             ["CreateSurvey", AIPortalApiMethod.Post, "api/v1/Survey/SaveSurvey", AIActionFeatureIds.Parish.Surveys, 3, "name"],
@@ -82,8 +80,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per new action: the code, the HTTP attribute, the action name, the controller file(s) (separated by a bar), the controller class and the feature name of the portal's own list.</summary>
         public static IEnumerable<object[]> Controllers =>
         [
-            ["CreateBaseCommunity", "HttpPost", "SaveBaseCommunity", "BaseCommunity/BaseCommunityController.cs", "BaseCommunityController", "BaseCommunities"],
-            ["UpdateBaseCommunity", "HttpPut", "UpdateBaseCommunity", "BaseCommunity/BaseCommunityController.cs", "BaseCommunityController", "BaseCommunities"],
             ["CreateProgram", "HttpPost", "SaveProgram", "ParishProgram/ParishProgramController.cs", "ParishProgramController", "Programs"],
             ["UpdateProgram", "HttpPut", "UpdateProgram", "ParishProgram/ParishProgramController.cs", "ParishProgramController", "Programs"],
             ["CreateSurvey", "HttpPost", "SaveSurvey", "Survey/SurveyController.cs", "SurveyController", "Surveys"],
@@ -99,7 +95,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per edit action: the code, the controller file, the list action and the detail action it reads.</summary>
         public static IEnumerable<object[]> EditReads =>
         [
-            ["UpdateBaseCommunity", "BaseCommunity/BaseCommunityController.cs", "GetBaseCommunities", "GetBaseCommunity"],
             ["UpdateProgram", "ParishProgram/ParishProgramController.cs", "GetPrograms", "GetProgram"],
             ["UpdateSurvey", "Survey/SurveyController.cs", "GetSurveys", "GetSurvey"],
             ["UpdateMissionParish", "MissionParish/MissionParishController.cs", "GetMissionParishes", "GetMissionParish"]
@@ -108,13 +103,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per action: the code, a field, the limits file, the limits class, the constant and whether the catalog limit must equal it (false: it may be lower, a rich text field).</summary>
         public static IEnumerable<object[]> Limits =>
         [
-            ["CreateBaseCommunity", "name", "BaseCommunityLimits.cs", "BaseCommunityLimits", "NameMaxLength", true],
-            ["CreateBaseCommunity", "areaCovered", "BaseCommunityLimits.cs", "BaseCommunityLimits", "AreaMaxLength", true],
-            ["CreateBaseCommunity", "description", "BaseCommunityLimits.cs", "BaseCommunityLimits", "DescriptionMaxLength", true],
-            ["UpdateBaseCommunity", "name", "BaseCommunityLimits.cs", "BaseCommunityLimits", "NameMaxLength", true],
-            ["UpdateBaseCommunity", "find", "BaseCommunityLimits.cs", "BaseCommunityLimits", "NameMaxLength", true],
-            ["UpdateBaseCommunity", "areaCovered", "BaseCommunityLimits.cs", "BaseCommunityLimits", "AreaMaxLength", true],
-            ["UpdateBaseCommunity", "description", "BaseCommunityLimits.cs", "BaseCommunityLimits", "DescriptionMaxLength", true],
             ["CreateProgram", "name", "ParishProgramLimits.cs", "ParishProgramLimits", "NameMaxLength", true],
             ["CreateProgram", "vision", "ParishProgramLimits.cs", "ParishProgramLimits", "TextMaxLength", true],
             ["CreateProgram", "mission", "ParishProgramLimits.cs", "ParishProgramLimits", "TextMaxLength", true],
@@ -161,8 +149,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per action: the code, the input folders of the Parish DTOs (separated by a bar) and the output folders of the record it reads (empty for an add).</summary>
         public static IEnumerable<object[]> Dtos =>
         [
-            ["CreateBaseCommunity", "BaseCommunity", ""],
-            ["UpdateBaseCommunity", "BaseCommunity", "BaseCommunity"],
             ["CreateProgram", "ParishProgram", ""],
             ["UpdateProgram", "ParishProgram", "ParishProgram"],
             ["CreateSurvey", "Survey", ""],
@@ -178,7 +164,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per add action: the code, the values a model would give, and the properties of the body that is sent (comma separated).</summary>
         public static IEnumerable<object[]> CreateSamples =>
         [
-            ["CreateBaseCommunity", """{"name":"Saint Joseph","areaCovered":"North side","establishedOn":"2010-05-01"}""", "areaCovered,establishedOn,isActive,name"],
             ["CreateProgram", """{"name":"Youth Camp","establishedOn":"2026-01-05"}""", "establishedOn,name"],
             ["CreateSurvey", """{"name":"Feedback"}""", "isActive,name"],
             ["CreateDailyReading", """{"title":"Sunday","readingDate":"2026-12-13","bookName":"Isaiah","bibleVerse":"35:1-6","content":"A reading."}""", "bibleVerse,bookName,content,readingDate,title"],
@@ -191,11 +176,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>Gets, per edit action: the code, the id and the name the list gives, the detail the portal returns, what the model gives, the changed property and value, and the values carried back unchanged (key=raw JSON).</summary>
         public static IEnumerable<object[]> EditCases =>
         [
-            [
-                "UpdateBaseCommunity", 4, "Saint Joseph",
-                """{"id":4,"name":"Saint Joseph","areaCovered":"North side","presidentName":"Pat Doe","establishedOn":"2010-05-01T00:00:00","isActive":true,"familyCount":3,"presidentMemberId":12,"description":"Prays together.","memberCount":9}""",
-                """{"find":"saint joseph","areaCovered":"South side"}""", "areaCovered", "South side", "isActive=true;presidentMemberId=12;id=4"
-            ],
             [
                 "UpdateProgram", 3, "Youth Camp",
                 """{"id":3,"name":"Youth Camp","establishedOn":"2024-02-02T00:00:00","status":2,"vision":"Grow together.","mission":"Serve.","description":"Camp."}""",
@@ -244,7 +224,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         /// <summary>The feature constants added for the Parish portal are the ids of the portal's own list (ParishFeature), under the same names.</summary>
         [Theory]
         [InlineData("MissionParishes", AIActionFeatureIds.Parish.MissionParishes)]
-        [InlineData("BaseCommunities", AIActionFeatureIds.Parish.BaseCommunities)]
         [InlineData("TeamsAndRoles", AIActionFeatureIds.Parish.TeamsAndRoles)]
         [InlineData("MassRequests", AIActionFeatureIds.Parish.MassRequests)]
         [InlineData("DailyReadings", AIActionFeatureIds.Parish.DailyReadings)]
@@ -404,7 +383,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void Rules_MirrorTheParishValidators()
         {
-            string baseCommunity = ParishSource("CatholicConnect.Parish.API", "Validators", "BaseCommunity", "BaseCommunityValidators.cs");
             string place = ParishSource("CatholicConnect.Parish.API", "Validators", "ParishProfile", "ParishProfileValidators.cs");
             string program = ParishSource("CatholicConnect.Parish.Infrastructure", "Constants", "ParishProgramLimits.cs");
             string massRequest = FolderSource("Input", "MassRequest");
@@ -413,9 +391,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             string programValidator = ParishSource("CatholicConnect.Parish.API", "Validators", "ParishProgram", "ParishProgramValidators.cs");
             string statusRange = programValidator[programValidator.IndexOf("Status", StringComparison.Ordinal)..];
 
-            Assert.Contains("LessThanOrEqualTo(_ => DateTime.UtcNow.AddHours(ParishPlaceLimits.LatestUtcOffsetHours).Date)", baseCommunity, StringComparison.Ordinal);
-            Assert.True(Action("CreateBaseCommunity").Fields.Single(field => field.Name == "establishedOn").NotInFuture);
-            Assert.True(Action("UpdateBaseCommunity").Fields.Single(field => field.Name == "establishedOn").NotInFuture);
             Assert.Contains("LessThanOrEqualTo(_ => DateTime.UtcNow.AddHours(ParishPlaceLimits.LatestUtcOffsetHours).Date)", place, StringComparison.Ordinal);
             Assert.Contains("GreaterThanOrEqualTo(input => input.StartedOn)", place, StringComparison.Ordinal);
             var mission = Action("UpdateMissionParish");
@@ -491,7 +466,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.Equal(AIActionParseKind.Request, AIActionRouter.Parse(service.Replace("START", "09:30:00", StringComparison.Ordinal), actions, _today).Kind);
             Assert.Equal(AIActionParseKind.Invalid, AIActionRouter.Parse(service.Replace("START", "9:30", StringComparison.Ordinal), actions, _today).Kind);
             Assert.Equal(AIActionParseKind.Invalid, AIActionRouter.Parse("{\"action\":\"CreateWorshipTeam\",\"fields\":{\"name\":\"" + new string('A', 101) + "\"}}", actions, _today).Kind);
-            Assert.Equal(AIActionParseKind.Invalid, AIActionRouter.Parse("""{"action":"CreateBaseCommunity","fields":{"name":"Saint Joseph","areaCovered":"North","establishedOn":"2030-01-01"}}""", actions, _today).Kind);
         }
 
         /// <summary>An edit finds the record by its name, reads it, and sends the complete update body: the changed value, every other value as the portal holds it, and the values the user never sees (state, country, president, status) unchanged; the find field is never sent.</summary>
@@ -534,8 +508,6 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [InlineData("""{"action":"UpdateMissionParish","fields":{"find":"Saint Mark","countryId":"2"}}""")]
         [InlineData("""{"action":"UpdateProgram","fields":{"find":"Youth Camp","status":"3"}}""")]
         [InlineData("""{"action":"UpdateSurvey","fields":{"find":"Feedback","isActive":"false"}}""")]
-        [InlineData("""{"action":"UpdateBaseCommunity","fields":{"find":"Saint Joseph","presidentMemberId":"4"}}""")]
-        [InlineData("""{"action":"UpdateBaseCommunity","fields":{"areaCovered":"South side"}}""")]
         public void Update_RefusesDerivedValuesAndNeedsTheCurrentName(string reply)
         {
             Assert.Equal(AIActionParseKind.Invalid, AIActionRouter.Parse(reply, AIActionCatalog.ForPortal(AIChatLimits.ParishPortal), _today).Kind);
@@ -545,14 +517,14 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public async Task Update_UnreadableOrInexactRecord_Fails()
         {
-            var action = Action("UpdateBaseCommunity");
-            var parsed = AIActionRouter.Parse("""{"action":"UpdateBaseCommunity","fields":{"find":"Saint Joseph","areaCovered":"South side"}}""", AIActionCatalog.ForPortal(AIChatLimits.ParishPortal), _today);
-            string detail = """{"id":4,"name":"Saint Joseph","areaCovered":"North side","establishedOn":"2010-05-01T00:00:00","isActive":true,"presidentMemberId":null,"description":"  Prays   together.  \n\n\n\nTwice."}""";
+            var action = Action("UpdateProgram");
+            var parsed = AIActionRouter.Parse("""{"action":"UpdateProgram","fields":{"find":"Youth Camp","vision":"Grow more."}}""", AIActionCatalog.ForPortal(AIChatLimits.ParishPortal), _today);
+            string detail = """{"id":3,"name":"Youth Camp","establishedOn":"2024-02-02T00:00:00","status":2,"vision":"Grow together.","mission":"Serve.","description":"  Prays   together.  \n\n\n\nTwice."}""";
             var refused = new FakePortalApiClient { Reader = _ => new AIPortalApiResponse { Answered = true, HttpStatus = 500 } };
             var inexact = new FakePortalApiClient
             {
                 Reader = request => request.Route == action.Edit!.ListRoute
-                    ? new AIPortalApiResponse { Answered = true, HttpStatus = 200, Data = """{"items":[{"id":4,"name":"Saint Joseph"}],"totalCount":1}""" }
+                    ? new AIPortalApiResponse { Answered = true, HttpStatus = 200, Data = """{"items":[{"id":3,"name":"Youth Camp"}],"totalCount":1}""" }
                     : new AIPortalApiResponse { Answered = true, HttpStatus = 200, Data = detail }
             };
             var time = new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
