@@ -32,6 +32,11 @@ export function Row({ gap = 3, align = 'center', justify, wrap, as: Tag = 'div',
   return <Tag className={cn('flex', wrap && 'flex-wrap', GAP[gap], ALIGN[align], justify && JUSTIFY[justify])} {...rest}>{children}</Tag>
 }
 
+/** A `Row` child that takes the width left over by its siblings (a field beside its buttons). */
+export function Grow({ children }: { children?: ReactNode }) {
+  return <div className="min-w-0 flex-1">{children}</div>
+}
+
 const COLS = {
   1: 'grid-cols-1',
   2: 'grid-cols-1 sm:grid-cols-2',

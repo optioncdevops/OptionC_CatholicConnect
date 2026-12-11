@@ -162,6 +162,18 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.News
     }
 
     /// <summary>
+    /// One user to mail about a new news item of a category they follow (Parish.usp_NewsCategoryAlert_Send, script 698).
+    /// </summary>
+    public class NewsAlertRecipientResult
+    {
+        /// <summary>Gets or sets the e-mail address.</summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the first name, or null.</summary>
+        public string? FirstName { get; set; }
+    }
+
+    /// <summary>
     /// The outcome row of the insert, update, delete and add-file actions of dbo.usp_News_Manage.
     /// </summary>
     public class NewsSaveResult

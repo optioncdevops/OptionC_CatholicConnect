@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { profileService } from '../services/profileService'
-import type { ChangePasswordInput, ContactInput } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, MobileInput } from '../types/Profile.types'
 
 /** Query keys of the profile module: one place, so a save invalidates the profile and a photo change the photo. */
 export const profileKeys = {
@@ -30,6 +30,24 @@ export function useUpdateContact() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ContactInput): Promise<ApiResult<null>> => profileService.updateContact(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
+  })
+}
+
+/** A mobile number save answers with the `ApiResult` for the toast; the profile refetches so the new number shows. */
+export function useUpdateMobile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: MobileInput): Promise<ApiResult<null>> => profileService.updateMobile(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
+  })
+}
+
+/** An email change answers with the `ApiResult` for the toast; the profile refetches so the new email shows. */
+export function useChangeEmail() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ChangeEmailInput): Promise<ApiResult<null>> => profileService.changeEmail(input),
     onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
   })
 }

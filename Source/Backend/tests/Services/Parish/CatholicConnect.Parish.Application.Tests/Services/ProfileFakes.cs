@@ -66,6 +66,32 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Gets the mobile number received by the last UpdateMobileAsync call.</summary>
+        public MobileDTO? ReceivedMobile { get; private set; }
+
+        /// <summary>Gets the email change received by the last ChangeEmailAsync call.</summary>
+        public ChangeEmailDTO? ReceivedEmail { get; private set; }
+
+        /// <summary>Records the email change and returns the configured outcome (a ProfileEmailStatus value).</summary>
+        /// <param name="input">The new email and the current password.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input)
+        {
+            Calls++;
+            ReceivedEmail = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Records the mobile number and returns the configured outcome.</summary>
+        /// <param name="input">The mobile number.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ProfileSaveResult> UpdateMobileAsync(MobileDTO input)
+        {
+            Calls++;
+            ReceivedMobile = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
         /// <summary>Records the stored name and returns the configured photo outcome.</summary>
         /// <param name="photoFileName">The stored name.</param>
         /// <returns>The configured outcome.</returns>

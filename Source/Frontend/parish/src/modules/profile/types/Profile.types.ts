@@ -95,3 +95,20 @@ export interface ChangePasswordInput {
 
 /** The values of the change password form: the same three texts the API receives. */
 export type ChangePasswordFormValues = ChangePasswordInput
+
+/** The body of `Profile/ChangeEmail`: the new sign-in email and the current password (checked by the API). A wrong password is a 422, an email another account uses a 409. */
+export interface ChangeEmailInput {
+  email: string
+  currentPassword: string
+}
+
+/** The values of the Change Email dialog: the same two texts the API receives. */
+export type ChangeEmailFormValues = ChangeEmailInput
+
+/** The body of `Profile/UpdateMobile`: only the mobile number; the addresses are left as they are. */
+export interface MobileInput {
+  mobile: string
+}
+
+/** The value of the Change Number dialog. */
+export type MobileFormValues = MobileInput

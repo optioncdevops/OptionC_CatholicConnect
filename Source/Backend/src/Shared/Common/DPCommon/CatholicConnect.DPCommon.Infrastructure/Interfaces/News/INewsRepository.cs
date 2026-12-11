@@ -91,6 +91,13 @@ namespace CatholicConnect.DPCommon.Infrastructure.Interfaces.News
         /// <returns>The outcome: Result 1 with the new item, -9 with the existing item, or another NewsSaveStatus.</returns>
         Task<NewsConversionResult> ConvertEventAsync(bool canManage, NewsConvertEventDTO input);
 
+        /// <summary>
+        /// Sends the category alert of a news item (Parish.usp_NewsCategoryAlert_Send): adds the in-app notifications and returns the users to mail.
+        /// </summary>
+        /// <param name="newsId">The news item.</param>
+        /// <returns>The users whose Email switches are on; empty for a draft.</returns>
+        Task<List<NewsAlertRecipientResult>> SendCategoryAlertAsync(int newsId);
+
         #endregion POST Methods
 
         #region PUT Methods
