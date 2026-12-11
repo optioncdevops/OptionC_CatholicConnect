@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { useItemSales, useItemSalesExport } from '../../hooks/useStoreSales'
@@ -67,7 +67,7 @@ export function ItemSalesReport({ pageTitle }: ItemSalesReportProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <Text id="txtItemSalesNote" tone="muted">Leave the dates empty for this month up to today. Net Quantity = Quantity Sold - Quantity Returned.</Text>
+      <Alert id="txtItemSalesNote" tone="info">Leave the dates empty for this month up to today. Net Quantity = Quantity Sold - Quantity Returned.</Alert>
       <FilterBar>
         <Select id="filterItemSalesCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <InputField id="dtpItemSalesFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />

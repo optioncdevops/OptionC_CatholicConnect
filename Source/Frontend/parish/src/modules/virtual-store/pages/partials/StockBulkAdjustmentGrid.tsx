@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useAdjustStockBulk, useStockBalance, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreBulkAdjustmentGridRow } from '../../types/VirtualStore.types'
@@ -176,7 +176,7 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
       <FilterBar>
         <Select id="filterBulkAdjustmentCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
       </FilterBar>
-      <Text id="txtBulkAdjustmentHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the adjusted stock and the reason of each item you are correcting, then save them together.`}</Text>
+      <Alert id="txtBulkAdjustmentHint" tone="info">{`${String(data?.totalCount ?? 0)} Items. Enter the adjusted stock and the reason of each item you are correcting, then save them together.`}</Alert>
       <DataTable
         id="tblBulkAdjustment"
         columns={columns}

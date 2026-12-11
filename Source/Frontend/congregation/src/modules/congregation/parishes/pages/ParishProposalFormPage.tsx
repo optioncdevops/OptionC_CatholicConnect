@@ -6,9 +6,9 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Button, Icon } from '@app/components/ui'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -80,7 +80,7 @@ export default function ParishProposalFormPage() {
       <Form id="formProposeParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionProposeParish" title="Parish">
-          <Text id="txtProposeParishNote" tone="muted" size="sm">The proposal is sent to the diocese and stays Pending until the diocese approves it.</Text>
+          <Alert id="txtProposeParishNote" tone="info">The proposal is sent to the diocese and stays Pending until the diocese approves it.</Alert>
           <FormGrid cols={4}>
             <FormSelect id="ddlProposeParishDiocese" control={control} name="presenceId" label="Diocese" required placeholder="Select diocese" options={toPresenceOptions(presences.data ?? [])} loading={presences.isFetching} />
             <FormSelect id="ddlProposeParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={toParishOptions(parishes.data ?? [])} onSearch={setParishSearch} loading={parishes.isFetching} disabled={presenceId === ''} />

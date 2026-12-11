@@ -192,7 +192,7 @@ export default function JobPage() {
             <Badge tone="success" dot>Applied On Website</Badge>
           </Show>
           <Show when={website && clicked && !mine.externalApplied}>
-            <Text id="txtAppliedOnWebsiteHint" tone="muted">{JOB_SEARCH_HINTS.appliedOnWebsite}</Text>
+            <Alert id="txtAppliedOnWebsiteHint" tone="info">{JOB_SEARCH_HINTS.appliedOnWebsite}</Alert>
           </Show>
           <Show when={detail.limitedToGroups}>
             <Alert tone="info" title="Shown Only To Certain Groups">{JOB_SEARCH_HINTS.limitedToGroups}</Alert>

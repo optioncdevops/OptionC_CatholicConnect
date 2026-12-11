@@ -69,7 +69,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
 
   return createPortal(
     <div className={cn('fixed inset-0 z-50 flex', drawer ? 'justify-end' : 'items-center justify-center p-4')}>
-      <div className="absolute inset-0 animate-fade-in bg-slate-900/45 backdrop-blur-sm" onClick={highlight} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-sm" onClick={highlight} aria-hidden />
       <div
         ref={panelRef}
         id={id}
@@ -79,7 +79,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-full w-full flex-col overflow-hidden bg-surface-raised shadow-[0_24px_64px_-16px_rgb(16_24_40/0.45),0_4px_12px_rgb(16_24_40/0.08)] outline-none',
+          'relative flex max-h-full w-full flex-col overflow-hidden bg-surface-raised shadow-pop outline-none',
           drawer ? cn('h-full animate-slide-in border-l border-line', DRAWER_WIDTH[size]) : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
