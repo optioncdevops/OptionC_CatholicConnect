@@ -2211,6 +2211,18 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CommunityDirectoryController procedure (Parish.usp_CommunityDirectory_Get, script 860) that no other controller uses.
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>The ministry kind of action 4 (1 association, 2 council, 4 community).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The first letter of the family names of action 2 (nchar(1)).</summary>
+            public const string Letter = "@Letter";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish

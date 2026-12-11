@@ -3963,6 +3963,36 @@ namespace CatholicConnect.Unified
 
             /// <summary>Acknowledges a diocese circular for the caller's parish (CircularController).</summary>
             public const string AcknowledgeCircular = nameof(AcknowledgeCircular);
+
+            /// <summary>Returns the counts of the Community Directory of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySummary = nameof(GetCommunityDirectorySummary);
+
+            /// <summary>Returns one page of the families of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryFamilies = nameof(GetCommunityDirectoryFamilies);
+
+            /// <summary>Returns one page of the staff of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryStaff = nameof(GetCommunityDirectoryStaff);
+
+            /// <summary>Returns one page of the associations, councils or communities of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMinistries = nameof(GetCommunityDirectoryMinistries);
+
+            /// <summary>Returns the Parish tab of the Community Directory: the parish, its clergy and its Mass times (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryParish = nameof(GetCommunityDirectoryParish);
+
+            /// <summary>Returns the councils of the Community Directory with their members (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryCouncils = nameof(GetCommunityDirectoryCouncils);
+
+            /// <summary>Returns the next and the last council meetings of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMeetings = nameof(GetCommunityDirectoryMeetings);
+
+            /// <summary>Returns the schools of the Community Directory with their staff (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySchools = nameof(GetCommunityDirectorySchools);
+
+            /// <summary>Searches the Community Directory by name (CommunityDirectoryController).</summary>
+            public const string SearchCommunityDirectory = nameof(SearchCommunityDirectory);
+
+            /// <summary>Returns the first letters of the family names of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryLetters = nameof(GetCommunityDirectoryLetters);
         }
 
         /// <summary>

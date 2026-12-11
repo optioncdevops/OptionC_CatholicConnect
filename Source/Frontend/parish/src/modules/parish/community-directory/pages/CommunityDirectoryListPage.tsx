@@ -1,0 +1,89 @@
+import { useState } from 'react'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { appConfig } from '@app/config/app.config'
+import { useDebounce } from '@app/hooks/useDebounce'
+import { PageHeader, SearchBanner, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Tabs } from '@app/components/ui'
+import { intToText } from '@app/utilities/valueConvert'
+import { useCommunityDirectorySummary } from '../hooks/useCommunityDirectory'
+import type { CommunityDirectoryTab } from '../types/CommunityDirectory.types'
+import { COMMUNITY_DIRECTORY_PAGE_TITLE, COMMUNITY_DIRECTORY_TABS } from '../utils/communityDirectoryUtils'
+import DirectoryCouncilTab from './partials/DirectoryCouncilTab'
+import DirectoryMembersTab from './partials/DirectoryMembersTab'
+import DirectoryMinistriesTab from './partials/DirectoryMinistriesTab'
+import DirectoryParishTab from './partials/DirectoryParishTab'
+import DirectorySchoolTab from './partials/DirectorySchoolTab'
+import DirectorySearchResults from './partials/DirectorySearchResults'
+import DirectoryStaffTab from './partials/DirectoryStaffTab'
+
+/**
+ * Community Directory (`/community-directory`, feature 311, menu Parish): the read-only directory of the signed-in user's parish. A banner with the counts and a
+ * search across the whole directory, then the tabs of the design: Parish, Members, Ministries, Parish Staff, Parish Council, School and Groups. Only the open
+ * tab is read; growing lists load 24 cards at a time on the server (rule F-14). Messaging, "I'm interested" and the household listing choices come later.
+ */
+export default function CommunityDirectoryListPage() {
+  //#region States
+  const [tab, setTab] = useState<CommunityDirectoryTab>('parish')
+  const [search, setSearch] = useState('')
+  //#endregion
+
+  //#region Hooks
+  const summary = useCommunityDirectorySummary()
+  const debouncedSearch = useDebounce(search.trim(), appConfig.searchDebounceMs)
+  //#endregion
+
+  //#region Render
+  const counts = summary.data
+  const tabItems = COMMUNITY_DIRECTORY_TABS.map((item) => ({
+    key: item.key,
+    id: item.id,
+    label: item.label,
+    badge: counts && item.countKey ? <Badge tone="neutral">{intToText(counts[item.countKey])}</Badge> : undefined,
+  }))
+  const stats = counts
+    ? [
+        { id: 'txtDirectoryHouseholdCount', value: intToText(counts.familyCount), label: 'Households' },
+        { id: 'txtDirectoryMinistryCount', value: intToText(counts.associationCount), label: 'Ministries' },
+        { id: 'txtDirectoryGroupCount', value: intToText(counts.communityCount), label: 'Groups' },
+        { id: 'txtDirectoryStaffCount', value: intToText(counts.staffCount), label: 'Parish Staff' },
+      ]
+    : undefined
+
+  return (
+    <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={COMMUNITY_DIRECTORY_PAGE_TITLE} description="People, ministries and groups of your parish." />
+      <SearchBanner
+        id="bannerCommunityDirectory"
+        title="Find People, Ministries And Groups"
+        description="Search the households, staff, ministries, councils and groups of the parish."
+        stats={stats}
+        searchId="txtSearchDirectory"
+        searchLabel="Search Directory"
+        searchPlaceholder="Search by name, ministry or group"
+        searchValue={search}
+        onSearchChange={setSearch}
+      />
+      <Show when={summary.error}>
+        <Alert tone="danger" title={COMMUNITY_DIRECTORY_PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
+      </Show>
+      <Show
+        when={debouncedSearch !== ''}
+        fallback={
+          <Stack gap={4}>
+            <Tabs id="tabsCommunityDirectory" variant="underline" wrap items={tabItems} value={tab} onChange={setTab} />
+            <Show when={tab === 'parish'}><DirectoryParishTab /></Show>
+            <Show when={tab === 'members'}><DirectoryMembersTab /></Show>
+            <Show when={tab === 'ministries'}><DirectoryMinistriesTab kind={1} /></Show>
+            <Show when={tab === 'staff'}><DirectoryStaffTab /></Show>
+            <Show when={tab === 'council'}><DirectoryCouncilTab /></Show>
+            <Show when={tab === 'school'}><DirectorySchoolTab /></Show>
+            <Show when={tab === 'groups'}><DirectoryMinistriesTab kind={4} /></Show>
+          </Stack>
+        }
+      >
+        <DirectorySearchResults search={debouncedSearch} />
+      </Show>
+    </Stack>
+  )
+  //#endregion
+}

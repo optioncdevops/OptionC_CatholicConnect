@@ -2908,6 +2908,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The closing time of a day is not after the opening time.</summary>
         public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
+
+        /// <summary>The ministry kind of a Community Directory list is not 1, 2 or 4.</summary>
+        public const string CommunityDirectoryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+
+        /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
+        public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
     }
 
     /// <summary>
@@ -3945,6 +3951,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a Virtual Store delivery zone or delivery step could not be saved (the address and the phone number are never logged).</summary>
         public const string SaveStoreDeliveryFailed = "Error while changing a Virtual Store delivery of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the counts of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectorySummaryFailed = "Error while reading the Community Directory counts of parish {ParishId}";
+
+        /// <summary>Log text: a list of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectoryListFailed = "Error while reading the Community Directory list {List} of parish {ParishId}";
     }
 
     /// <summary>

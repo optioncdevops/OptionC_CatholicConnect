@@ -792,5 +792,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>The table type of the chosen columns of a custom report (ColumnId, SortOrder).</summary>
         public const string CustomReportColumnType = "Parish.CustomReportColumnType";
+
+        /// <summary>
+        /// The read-only Community Directory of a parish (script 860), selected by @ActionId (1 counts, 2 families page, 3 staff page, 4 ministries page of a kind;
+        /// script 863: 5 parish, 6 councils, 7 council meetings, 8 schools (staff class and leadership flag since script 864), 9 search, 10 family letters). Parameters: @ActionId, @ParishId, @Kind (action 4),
+        /// @Letter (action 2), the paging.
+        /// </summary>
+        public const string CommunityDirectoryGet = "Parish.usp_CommunityDirectory_Get";
     }
 }

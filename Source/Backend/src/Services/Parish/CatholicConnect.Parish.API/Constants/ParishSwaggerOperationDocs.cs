@@ -5212,5 +5212,74 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetInstitutionComplianceSummary.</summary>
             public const string GetInstitutionComplianceSummaryDescription = "Returns the totals of the Safe Environment Compliance report over the whole scope.";
         }
+
+        /// <summary>
+        /// Swagger text of CommunityDirectoryController (the read-only Community Directory of the caller's parish, script 860).
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The read-only Community Directory of the caller's parish: counts, parish card, families, staff, associations, councils, meetings, schools, communities and search.";
+
+            /// <summary>Summary of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummarySummary = "Community directory counts";
+
+            /// <summary>Description of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummaryDescription = "Returns the number of families, members, staff, associations, councils and communities of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesSummary = "Community directory families";
+
+            /// <summary>Description of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesDescription = "Returns one page of the families of the caller's parish (search anywhere in code, name, head, phone, e-mail and city).";
+
+            /// <summary>Summary of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffSummary = "Community directory staff";
+
+            /// <summary>Description of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffDescription = "Returns one page of the staff of the caller's parish who are not archived.";
+
+            /// <summary>Summary of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesSummary = "Community directory ministries";
+
+            /// <summary>Description of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesDescription = "Returns one page of the associations (kind 1), councils (kind 2) or communities (kind 4) of the caller's parish with their leaders and member counts.";
+
+            /// <summary>Summary of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishSummary = "Community directory parish";
+
+            /// <summary>Description of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishDescription = "Returns the parish card of the caller's parish: name, diocese, deanery, address, phones, e-mail, website, the clergy and the recurring Mass times.";
+
+            /// <summary>Summary of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsSummary = "Community directory councils";
+
+            /// <summary>Description of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsDescription = "Returns the active councils of the caller's parish with their active members, roles and terms.";
+
+            /// <summary>Summary of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsSummary = "Community directory meetings";
+
+            /// <summary>Description of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsDescription = "Returns at most six upcoming and six past meetings of the councils of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsSummary = "Community directory schools";
+
+            /// <summary>Description of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsDescription = "Returns the active elementary and high schools of the caller's parish with their active staff.";
+
+            /// <summary>Summary of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectorySummary = "Community directory search";
+
+            /// <summary>Description of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectoryDescription = "Returns one page of the families, staff, associations, councils and communities of the caller's parish whose name contains the search text.";
+
+            /// <summary>Summary of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersSummary = "Community directory letters";
+
+            /// <summary>Description of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersDescription = "Returns the first letters A to Z of the family names of the caller's parish.";
+        }
     }
 }

@@ -293,7 +293,10 @@ namespace CatholicConnect.Parish.Application.Constants
         FamilyTransfers = 307,
 
         /// <summary>The Family Formations page (script 857, phase 16 step F; roles 1, 6, 7, 11 and 12 Read/Write by default; staff only, F23): the formation requests, approve, reject, cancel and the History tab.</summary>
-        FamilyFormations = 308
+        FamilyFormations = 308,
+
+        /// <summary>The Community Directory page (script 860; roles 1, 6, 7, 11 and 12 Read Only by default): read-only lists of the families, staff, associations, councils and communities of the parish.</summary>
+        CommunityDirectory = 311
     }
 
     /// <summary>
