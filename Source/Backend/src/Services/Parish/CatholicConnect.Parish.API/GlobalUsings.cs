@@ -442,3 +442,8 @@ global using Swashbuckle.AspNetCore.Annotations;
 global using Swashbuckle.AspNetCore.SwaggerGen;
 
 global using static CatholicConnect.Unified.Constant;
+global using CatholicConnect.Parish.Application.Contracts.Prayer;
+global using CatholicConnect.Parish.Application.Services.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Repositories.Prayer;

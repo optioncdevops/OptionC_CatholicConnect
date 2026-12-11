@@ -54,6 +54,9 @@ import { parishProfileRoutes } from '@modules/parish/parish-profile'
 import { pastorMessageRoutes } from '@modules/communication/pastor-message'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { postRoutes } from '@modules/communication/posts'
+import { prayerRoutes } from '@modules/communication/prayer'
+import { readingRoutes } from '@modules/communication/readings'
+import { prayerContentRoutes } from '@modules/communication/prayer-content'
 import { profileRoutes } from '@modules/profile'
 import { programRoutes } from '@modules/ministries/programs'
 import { publicRegistrationRoute } from '@modules/public-registration'
@@ -133,6 +136,9 @@ export const router = createBrowserRouter([
           ...circularRoutes,
           ...connectCardRoutes,
           ...postRoutes,
+          ...prayerRoutes,
+          ...readingRoutes,
+          ...prayerContentRoutes,
           ...surveyRoutes,
           ...surveyFormRoutes,
           ...auditReportRoutes,

@@ -146,3 +146,45 @@ Activity categories (2026-12-08, script 852): `ParishCalendarServiceTests` gaine
 ## Activity calendar removal (2026-12-08)
 
 `Activity/GetActivityCalendar` was removed (owner "remove it", script 853, `backend.md` section 8), and its tests with it: the two calendar tests of `Controllers/Activity/ActivityControllerTests.cs`, the four of `Validators/Activity/ActivityValidatorTests.cs` (`ActivityCalendarQueryDTOValidator`), the calendar test of `Services/Activity/ActivityServiceTests.cs` and the calendar check of `Security/ActivityAccessTests.cs`. Results: Parish API 6,055 and Application 2,912 pass (all green). End to end: `Source/Tests/E2E/Parish/phase-7-ministries/e2e-phase7-activities.ps1` lost E7C-07 (the calendar) and its delete case E7C-08 became E7C-07: 8 cases (E7C-01 to 07 and the cleanup 99), 8 / 8 Pass on 2026-12-08 against the new build (one earlier cold-start run failed E7C-04 once, not reproduced in three further runs).
+
+## Prayer tests (2026-12-09)
+
+API.Tests: `Controllers/PrayerWall/PrayerWallControllerTests.cs`, `Controllers/PrayerRequest/PrayerRequestControllerTests.cs`, `Controllers/PrayerFakes.cs`, `Validators/PrayerWall/PrayerWallValidatorTests.cs`, `Validators/PrayerRequest/PrayerRequestValidatorTests.cs`. Application.Tests: `Services/PrayerWall/PrayerWallServiceTests.cs`, `Services/PrayerRequest/PrayerRequestServiceTests.cs`, `Services/PrayerFakes.cs`. Run on 2026-12-09: Application 2937 and API 6167 passed, 0 failed, build 0 warnings and 0 errors.
+
+Prayer database and end-to-end tests (2026-12-09, written; not yet run because the development database was not reachable): `Source/Tests/Database/Parish/prayer/db-test-858-861-prayer.sql` (every action and result code of `usp_PrayerWall_Manage`, `usp_PrayerRequest_Manage` and `usp_PrayerChain_Manage`, the "I prayed" toggle, expiry, scope by parish, the 860 menu rows, in one rolled-back transaction) and `Source/Tests/E2E/Parish/prayer/e2e-prayer.ps1` (15 cases against a running Parish API: access, validation, saves, the wall and its filter, "I prayed", my requests, close, the staff list, status, Mass intention flag, delete and the prayer chain). Still open: run both, then add the query plan check (`db-plan-858-prayer.sql`) named in script 858.
+
+## Rosary and Novenas tests (2026-12-09)
+
+API.Tests: `RosaryControllerTests`, `NovenaControllerTests`, `NovenaValidatorTests`, `DevotionFakes`. Application.Tests: `RosaryServiceTests`, `NovenaServiceTests`, `DevotionFakes`. Full suites pass: Parish API 6190 and Application 2961. No database or end-to-end test yet: script 862 is not applied; open: apply it twice, run a db-test for both procedures, then check the query plan.
+
+## Bible readings tests (2026-12-09)
+
+API.Tests (`Source/Backend/tests/Services/Parish/CatholicConnect.Parish.API.Tests/`): `Controllers/Reading/ReadingControllerTests`, `Controllers/ReadingPlan/ReadingPlanControllerTests`, `Validators/ReadingPlan/ReadingPlanValidatorTests`, `Controllers/ReadingFakes`. Application.Tests (`.../CatholicConnect.Parish.Application.Tests/`): `Services/Reading/ReadingServiceTests`, `Services/ReadingPlan/ReadingPlanServiceTests`, `Services/ReadingFakes`. Full suites pass: Parish API 6200 and Application 2972. Database test written, **not run**: `Source/Tests/Database/Parish/readings/db-test-863-readings.sql`. No end-to-end script for this slice. Open: apply script 863 twice, run the db-test, check the query plan, check the seeded readings against bible.usccb.org.
+Bible readings full text (2026-12-11): Application.Tests `Services/Prayer/ReadingServiceTests` (11: today, by date, sync), `UsccbReadingFeedTests` (5), fakes in `Services/ReadingFakes.cs`; API.Tests `Validators/Prayer/ReadingQueryValidatorTests`, `ReadingControllerTests` updated. Parish Application 245 pass in the run of that day, API filter run passes.
+
+## Today and resources tests (2026-12-09)
+
+API.Tests (`Source/Backend/tests/Services/Parish/CatholicConnect.Parish.API.Tests/`): `Controllers/{Today,Candle,Journal,Resource}/*ControllerTests`, `Controllers/DevotionDayFakes` (`FakePrayerDayServices`), `Validators/{Candle,Journal}/*ValidatorTests`. Application.Tests (`.../CatholicConnect.Parish.Application.Tests/`): `Services/{Today,Candle,Journal,Resource}/*ServiceTests`, `Services/PrayerDayFakes`. Full suites pass: Parish API 6214 and Application 2991. Database test written, **not run**: `Source/Tests/Database/Parish/today-resources/db-test-864-today-resources.sql`. No end-to-end script for this slice. Open: apply script 864 twice, run the db-test, check the query plan, check the seeded liturgical day of 2026-12-09 against bible.usccb.org.
+
+## Livestream, videos and adoration tests (2026-12-09)
+
+API.Tests: `Controllers/{Livestream,Video,Adoration}/*ControllerTests`, `Controllers/LivestreamFakes`, `Validators/{Video,Adoration}/*ValidatorTests`. Application.Tests: `Services/{Livestream,Video,Adoration}/*ServiceTests`, `Services/LivestreamFakes`. Full suites pass: Parish API 6225 and Application 3009. Database test written, **not run**: `Source/Tests/Database/Parish/livestream-adoration/db-test-865-livestream-adoration.sql`. No end-to-end script for this slice. Open: apply script 865 twice, run the db-test, check the query plan.
+
+## Prayer Content tests (2026-12-10, slice 5a)
+
+Tests for the three staff controllers, their services and validators (`LivestreamEvent`, `ParishVideo`, `AdorationHour` folders under `API.Tests/Controllers`, `API.Tests/Validators`, `Application.Tests/Services`). Full suites pass: Parish API 6268 (+43) and Application 3040 (+31). Database test written, **not run**: `Source/Tests/Database/Parish/prayer-content/db-test-866-prayer-content.sql`. No end-to-end script for this slice. Open: apply script 866 twice, run the db-test, check the query plan.
+
+## Prayer Content tests, slice 5b (2026-12-10)
+
+Tests for the five new features (`ParishDailyReading`, `ParishReadingPlan`, `ParishNovena`, `LiturgicalDay`, `CatholicResource`) in the mirrored folders of `API.Tests` (controllers, validators) and `Application.Tests/Services`. Full suites pass: Parish Application 3093 and API 6328. Database test written, **not run**: `Source/Tests/Database/Parish/prayer-content/db-test-867-prayer-content2.sql`. Open: apply script 867 twice, run the db-test, check the query plans.
+
+## Prayer gaps tests, slice 6 (2026-12-10)
+
+Tests for the six new controllers (rosary gatherings staff and member, livestream reminder, go live, novena members, adorers) in the mirrored folders of `API.Tests` and `Application.Tests/Services`. Full suites pass: Parish Application 3114 and API 6354. Database test written, **not run**: `Source/Tests/Database/Parish/prayer-content/db-test-868-prayer-gaps.sql`. Open: apply script 868 twice, run the db-test, check the query plans.
+
+
+- 2026-12-11 (owner request): the member who created a prayer request can delete it. New endpoint `PrayerWall/DeleteMyPrayerRequest?id=` (HTTP DELETE, feature Prayer Wall; service `IPrayerWallService.DeleteAsync`, repository `DeleteAsync`, `usp_PrayerWall_Manage` ActionId 7 = soft delete of the caller's own request, script 872, not yet applied; answer "Deleted successfully."). Tests added to PrayerWallControllerTests and PrayerWallServiceTests.
+
+## Catholic resource file tests (2026-12-11)
+
+Tests for the resource file upload, removal and read in the mirrored folders: `API.Tests/Controllers/Prayer/CatholicResourceControllerTests.cs` (5 actions, verbs, `[FromForm]` / `[FromQuery]` binding, no `StoredFileName` / `OriginalFileName` in a request, status mapping), `ResourceControllerTests.cs` (`GetResourceFile` inline file with content type and `nosniff`, 404 envelope), `API.Tests/Validators/Prayer/CatholicResourceValidatorTests.cs` (`CatholicResourceFileDTOValidator`: allowed extensions, 10 MB edge, other extensions, no or empty file, 260-character name, id above 0), `Application.Tests/Services/Prayer/CatholicResourceServiceTests.cs` (stored under a GUID name with the extension of the signature, replaced file deleted, wrong signature 422 without storing, no file 400, missing resource 404 with the new file removed, repository failure 500 with cleanup, failed cleanup is a warning, file removal 200 / 404 / no file / failed cleanup) and `ResourceServiceTests.cs` (content type by stored extension, no row 404, missing file 404 with a warning, unauthorised, failure). Fakes extended: `FakeStaffContentRepository`, `FakePrayerDayRepository`, `FakeStaffContentServices`, `FakePrayerDayServices`. Full suites pass: Parish Application 3141 and API 6377. Open: apply script 871 twice and check ActionIds 4 and 5 and `usp_Resource_GetFile` against a database.

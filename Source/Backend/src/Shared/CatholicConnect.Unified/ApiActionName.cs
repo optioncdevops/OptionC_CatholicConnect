@@ -3050,6 +3050,216 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a mass request while it is Requested.</summary>
             public const string DeleteMassRequest = nameof(DeleteMassRequest);
 
+            /// <summary>Gets the figures above the prayer wall.</summary>
+            public const string GetPrayerWallSummary = nameof(GetPrayerWallSummary);
+
+            /// <summary>Records that the caller prayed for an intention.</summary>
+            public const string PrayForRequest = nameof(PrayForRequest);
+
+            /// <summary>Closes an active prayer request of the caller.</summary>
+            public const string CloseMyPrayerRequest = nameof(CloseMyPrayerRequest);
+
+            /// <summary>Deletes a prayer request of the caller.</summary>
+            public const string DeleteMyPrayerRequest = nameof(DeleteMyPrayerRequest);
+
+            /// <summary>Gets the mysteries and the prayers of the Rosary.</summary>
+            public const string GetRosary = nameof(GetRosary);
+
+            /// <summary>Gets one page of the novenas with the caller's progress.</summary>
+            public const string GetNovenas = nameof(GetNovenas);
+
+            /// <summary>Joins a novena.</summary>
+            public const string JoinNovena = nameof(JoinNovena);
+
+            /// <summary>Changes the reminder time and the intention of a joined novena.</summary>
+            public const string UpdateNovenaJoin = nameof(UpdateNovenaJoin);
+
+            /// <summary>Leaves a novena.</summary>
+            public const string LeaveNovena = nameof(LeaveNovena);
+
+            /// <summary>Checks a day of a joined novena off, or takes the check away again.</summary>
+            public const string CheckNovenaDay = nameof(CheckNovenaDay);
+
+            /// <summary>Gets the Mass readings of today.</summary>
+            public const string GetTodayReadings = nameof(GetTodayReadings);
+
+            /// <summary>Gets the Mass readings of a date.</summary>
+            public const string GetReadings = nameof(GetReadings);
+
+            /// <summary>Gets the reading plan of today with the caller's progress.</summary>
+            public const string GetReadingPlan = nameof(GetReadingPlan);
+
+            /// <summary>Marks a passage of the reading plan read, or takes the mark away again.</summary>
+            public const string CheckPlanItem = nameof(CheckPlanItem);
+
+            /// <summary>Gets the Today tab of the Prayer page.</summary>
+            public const string GetToday = nameof(GetToday);
+
+            /// <summary>Lights a votive candle.</summary>
+            public const string LightCandle = nameof(LightCandle);
+
+            /// <summary>Gets one page of the caller's prayer journal.</summary>
+            public const string GetJournalEntries = nameof(GetJournalEntries);
+
+            /// <summary>Saves an entry of the caller's prayer journal.</summary>
+            public const string SaveJournalEntry = nameof(SaveJournalEntry);
+
+            /// <summary>Deletes an entry of the caller's prayer journal.</summary>
+            public const string DeleteJournalEntry = nameof(DeleteJournalEntry);
+
+            /// <summary>Gets the Catholic resources.</summary>
+            public const string GetResources = nameof(GetResources);
+
+            /// <summary>Action name of ResourceController.GetResourceFile (the uploaded file of a resource, served inline).</summary>
+            public const string GetResourceFile = nameof(GetResourceFile);
+
+            /// <summary>Action name of LivestreamController.GetLivestream.</summary>
+            public const string GetLivestream = nameof(GetLivestream);
+
+            /// <summary>Action name of VideoController.SaveVideoProgress.</summary>
+            public const string SaveVideoProgress = nameof(SaveVideoProgress);
+
+            /// <summary>Action name of AdorationController.GetAdoration.</summary>
+            public const string GetAdoration = nameof(GetAdoration);
+
+            /// <summary>Action name of AdorationController.SignUpAdoration.</summary>
+            public const string SignUpAdoration = nameof(SignUpAdoration);
+
+            /// <summary>Action name of AdorationController.CancelAdoration.</summary>
+            public const string CancelAdoration = nameof(CancelAdoration);
+
+            /// <summary>Action name of LivestreamEventController.GetLivestreamEvents.</summary>
+            public const string GetLivestreamEvents = nameof(GetLivestreamEvents);
+
+            /// <summary>Action name of LivestreamEventController.SaveLivestreamEvent.</summary>
+            public const string SaveLivestreamEvent = nameof(SaveLivestreamEvent);
+
+            /// <summary>Action name of LivestreamEventController.DeleteLivestreamEvent.</summary>
+            public const string DeleteLivestreamEvent = nameof(DeleteLivestreamEvent);
+
+            /// <summary>Action name of ParishVideoController.GetParishVideos.</summary>
+            public const string GetParishVideos = nameof(GetParishVideos);
+
+            /// <summary>Action name of ParishVideoController.SaveParishVideo.</summary>
+            public const string SaveParishVideo = nameof(SaveParishVideo);
+
+            /// <summary>Action name of ParishVideoController.DeleteParishVideo.</summary>
+            public const string DeleteParishVideo = nameof(DeleteParishVideo);
+
+            /// <summary>Action name of AdorationHourController.GetAdorationHours.</summary>
+            public const string GetAdorationHours = nameof(GetAdorationHours);
+
+            /// <summary>Action name of AdorationHourController.SaveAdorationHour.</summary>
+            public const string SaveAdorationHour = nameof(SaveAdorationHour);
+
+            /// <summary>Action name of AdorationHourController.DeleteAdorationHour.</summary>
+            public const string DeleteAdorationHour = nameof(DeleteAdorationHour);
+
+            /// <summary>Action name of ParishDailyReadingController.GetParishDailyReadings.</summary>
+            public const string GetParishDailyReadings = nameof(GetParishDailyReadings);
+
+            /// <summary>Action name of ParishDailyReadingController.SaveParishDailyReading.</summary>
+            public const string SaveParishDailyReading = nameof(SaveParishDailyReading);
+
+            /// <summary>Action name of ParishDailyReadingController.DeleteParishDailyReading.</summary>
+            public const string DeleteParishDailyReading = nameof(DeleteParishDailyReading);
+
+            /// <summary>Action name of ParishReadingPlanController.GetParishReadingPlans.</summary>
+            public const string GetParishReadingPlans = nameof(GetParishReadingPlans);
+
+            /// <summary>Action name of ParishReadingPlanController.SaveParishReadingPlan.</summary>
+            public const string SaveParishReadingPlan = nameof(SaveParishReadingPlan);
+
+            /// <summary>Action name of ParishReadingPlanController.DeleteParishReadingPlan.</summary>
+            public const string DeleteParishReadingPlan = nameof(DeleteParishReadingPlan);
+
+            /// <summary>Action name of ParishReadingPlanController.GetParishReadingPlan.</summary>
+            public const string GetParishReadingPlan = nameof(GetParishReadingPlan);
+
+            /// <summary>Action name of ParishNovenaController.GetParishNovenas.</summary>
+            public const string GetParishNovenas = nameof(GetParishNovenas);
+
+            /// <summary>Action name of ParishNovenaController.SaveParishNovena.</summary>
+            public const string SaveParishNovena = nameof(SaveParishNovena);
+
+            /// <summary>Action name of ParishNovenaController.DeleteParishNovena.</summary>
+            public const string DeleteParishNovena = nameof(DeleteParishNovena);
+
+            /// <summary>Action name of LiturgicalDayController.GetLiturgicalDays.</summary>
+            public const string GetLiturgicalDays = nameof(GetLiturgicalDays);
+
+            /// <summary>Action name of LiturgicalDayController.SaveLiturgicalDay.</summary>
+            public const string SaveLiturgicalDay = nameof(SaveLiturgicalDay);
+
+            /// <summary>Action name of LiturgicalDayController.DeleteLiturgicalDay.</summary>
+            public const string DeleteLiturgicalDay = nameof(DeleteLiturgicalDay);
+
+            /// <summary>Action name of CatholicResourceController.GetCatholicResources.</summary>
+            public const string GetCatholicResources = nameof(GetCatholicResources);
+
+            /// <summary>Action name of CatholicResourceController.SaveCatholicResource.</summary>
+            public const string SaveCatholicResource = nameof(SaveCatholicResource);
+
+            /// <summary>Action name of CatholicResourceController.DeleteCatholicResource.</summary>
+            public const string DeleteCatholicResource = nameof(DeleteCatholicResource);
+
+            /// <summary>Action name of CatholicResourceController.UploadCatholicResourceFile.</summary>
+            public const string UploadCatholicResourceFile = nameof(UploadCatholicResourceFile);
+
+            /// <summary>Action name of CatholicResourceController.DeleteCatholicResourceFile.</summary>
+            public const string DeleteCatholicResourceFile = nameof(DeleteCatholicResourceFile);
+
+            /// <summary>Action name of ParishRosaryGatheringController.GetParishRosaryGatherings.</summary>
+            public const string GetParishRosaryGatherings = nameof(GetParishRosaryGatherings);
+
+            /// <summary>Action name of ParishRosaryGatheringController.SaveParishRosaryGathering.</summary>
+            public const string SaveParishRosaryGathering = nameof(SaveParishRosaryGathering);
+
+            /// <summary>Action name of ParishRosaryGatheringController.DeleteParishRosaryGathering.</summary>
+            public const string DeleteParishRosaryGathering = nameof(DeleteParishRosaryGathering);
+
+            /// <summary>Action name of RosaryGatheringController.GetRosaryGatherings.</summary>
+            public const string GetRosaryGatherings = nameof(GetRosaryGatherings);
+
+            /// <summary>Action name of LivestreamReminderController.GetLivestreamReminder.</summary>
+            public const string GetLivestreamReminder = nameof(GetLivestreamReminder);
+
+            /// <summary>Action name of LivestreamReminderController.SaveLivestreamReminder.</summary>
+            public const string SaveLivestreamReminder = nameof(SaveLivestreamReminder);
+
+            /// <summary>Action name of LivestreamGoLiveController.GoLiveLivestream.</summary>
+            public const string GoLiveLivestream = nameof(GoLiveLivestream);
+
+            /// <summary>Action name of NovenaMemberController.GetNovenaMembers.</summary>
+            public const string GetNovenaMembers = nameof(GetNovenaMembers);
+
+            /// <summary>Action name of AdorationAdorerController.GetAdorationAdorers.</summary>
+            public const string GetAdorationAdorers = nameof(GetAdorationAdorers);
+
+            /// <summary>Gets one page of the prayer requests of the parish (staff).</summary>
+            public const string GetPrayerRequests = nameof(GetPrayerRequests);
+
+            /// <summary>Gets one prayer request of the parish (staff).</summary>
+            public const string GetPrayerRequest = nameof(GetPrayerRequest);
+
+            /// <summary>Sets the status of a prayer request (staff).</summary>
+            public const string UpdatePrayerRequestStatus = nameof(UpdatePrayerRequestStatus);
+
+            /// <summary>Sets whether a prayer request is included in the Mass intentions (staff).</summary>
+            public const string SetPrayerRequestMassIntention = nameof(SetPrayerRequestMassIntention);
+
+            /// <summary>Deletes a prayer request (staff).</summary>
+            public const string DeletePrayerRequest = nameof(DeletePrayerRequest);
+
+            /// <summary>Gets one page of the prayer chain members (staff).</summary>
+            public const string GetPrayerChainMembers = nameof(GetPrayerChainMembers);
+
+            /// <summary>Adds a member to the prayer chain (staff).</summary>
+            public const string SavePrayerChainMember = nameof(SavePrayerChainMember);
+
+            /// <summary>Removes a member from the prayer chain (staff).</summary>
+            public const string DeletePrayerChainMember = nameof(DeletePrayerChainMember);
+
             /// <summary>Approves a mass request with the amount (staff only).</summary>
             public const string ApproveMassRequest = nameof(ApproveMassRequest);
 

@@ -24,5 +24,10 @@ namespace CatholicConnect.Parish.Infrastructure
         /// is left out.
         /// </summary>
         public const string StoreOrderNotificationInsert = "INSERT INTO Parish.Notification (ParishId, ToUserId, FromUserId, Title, Content, LinkPath) SELECT n.ParishId, n.ToUserId, n.FromUserId, n.Title, n.Content, n.LinkPath FROM OPENJSON(@Notifications) WITH (ParishId int '$.ParishId', ToUserId int '$.ToUserId', FromUserId int '$.FromUserId', Title nvarchar(200) '$.Title', Content nvarchar(2000) '$.Content', LinkPath nvarchar(200) '$.LinkPath') AS n WHERE n.ToUserId IS NOT NULL";
+
+        /// <summary>
+        /// True (1) when the church-wide readings of a date were already copied from the USCCB page (a row of Parish.MassReadingDay); the parameter is @ReadingDate.
+        /// </summary>
+        public const string ReadingDayExists = "SELECT CASE WHEN EXISTS (SELECT 1 FROM Parish.MassReadingDay WHERE ReadingDate = @ReadingDate) THEN 1 ELSE 0 END";
     }
 }

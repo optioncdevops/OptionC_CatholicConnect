@@ -55,7 +55,7 @@ function StoreItemForm({ id }: { id: number | undefined }) {
 
   //#region Form
   const isEdit = id !== undefined
-  const schema = useMemo(() => storeItemSchema(isEdit ? 0 : STORE_FILE_LIMITS.maxImages), [isEdit])
+  const schema = useMemo(() => storeItemSchema(isEdit ? 0 : STORE_FILE_LIMITS.maxImages, isEdit), [isEdit])
   const values = useMemo(() => (existing.data ? toStoreItemFormValues(existing.data) : undefined), [existing.data])
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<StoreItemFormValues>({ resolver: zodResolver(schema), defaultValues: emptyStoreItem(), values })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
