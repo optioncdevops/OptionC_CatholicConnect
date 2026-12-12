@@ -51,7 +51,7 @@ export const STORE_AVAILABILITY = Object.freeze({ available: 1, lowStock: 2, out
 export const STORE_OPERATION = Object.freeze({ publish: 1, unpublish: 2, archive: 3, restore: 4, feature: 5, unfeature: 6 } as const)
 
 /** The movement types of the stock ledger (`StoreLimits.Movement*`). */
-export const STORE_MOVEMENT_TYPE = Object.freeze({ opening: 1, stockIn: 2, stockOut: 3, adjustment: 4, reversal: 5 } as const)
+export const STORE_MOVEMENT_TYPE = Object.freeze({ opening: 1, stockIn: 2, stockOut: 3, adjustment: 4, reversal: 5, sale: 6, return: 7 } as const)
 
 /** The sources of a Stock In (`StoreLimits.Source*`). */
 export const STORE_SOURCE = Object.freeze({ purchase: 1, donation: 2 } as const)

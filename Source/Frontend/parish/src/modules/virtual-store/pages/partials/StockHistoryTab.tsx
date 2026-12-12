@@ -28,6 +28,8 @@ const MOVEMENT_TONE: Record<number, BadgeTone> = {
   [STORE_MOVEMENT_TYPE.stockOut]: 'warning',
   [STORE_MOVEMENT_TYPE.adjustment]: 'primary',
   [STORE_MOVEMENT_TYPE.reversal]: 'neutral',
+  [STORE_MOVEMENT_TYPE.sale]: 'success',
+  [STORE_MOVEMENT_TYPE.return]: 'info',
 }
 
 /**
@@ -77,10 +79,10 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
       id: 'state',
       header: 'Status',
       enableSorting: false,
-      accessorFn: (row) => (row.isReversed ? 'Reversed' : ''),
-      cell: ({ row }) => (row.original.isReversed ? <Badge tone="neutral">Reversed</Badge> : <Text tone="subtle">-</Text>),
+      accessorFn: (row) => (row.isReversed ? 'Reversed' : 'Posted'),
+      cell: ({ row }) => <Badge tone={row.original.isReversed ? 'neutral' : 'success'}>{row.original.isReversed ? 'Reversed' : 'Posted'}</Badge>,
     },
-    actionsColumn<StoreStockMovement>((row) => (canWrite && row.canReverse
+    actionsColumn<StoreStockMovement>((row) => (canWrite && row.canReverse && row.movementType !== STORE_MOVEMENT_TYPE.sale && row.movementType !== STORE_MOVEMENT_TYPE.return
       ? [{ key: 'reverse', id: 'menuItemReverseMovement', label: 'Reverse', icon: <Icon as={Undo2} />, onSelect: () => { setToReverse(row) } }]
       : []), (row) => row.itemName),
   ], [canWrite])

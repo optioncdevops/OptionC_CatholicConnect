@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Megaphone, Save, Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type FieldErrors } from 'react-hook-form'
@@ -71,6 +71,14 @@ function StoreItemForm({ id }: { id: number | undefined }) {
   const goBack = () => { void navigate(STORE_PATHS.list, { state: { tab: 'items' } }) }
   //#endregion
 
+  //#region Effects
+  /** The cursor starts in the first control of the form (the Category); the shared select has no autoFocus prop, so it is focused here once the form is drawn. */
+  const ready = !options.isLoading && !(isEdit && existing.isLoading)
+  useEffect(() => {
+    if (ready && canWrite) document.getElementById('ddlStoreItemCategory')?.focus()
+  }, [ready, canWrite])
+  //#endregion
+
   //#region Handlers
   const saveItem = async (v: StoreItemFormValues, publish: boolean) => {
     if (saving.current) return
@@ -135,7 +143,7 @@ function StoreItemForm({ id }: { id: number | undefined }) {
         <FormSection id="sectionStoreItem" title="Item">
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlStoreItemCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} />
-            <FormTextField control={control} id="txtStoreItemName" name="name" label="Item Name" required autoFocus placeholder="Enter item name" maxLength={STORE_FIELD_LIMITS.itemName} autoComplete="off" />
+            <FormTextField control={control} id="txtStoreItemName" name="name" label="Item Name" required placeholder="Enter item name" maxLength={STORE_FIELD_LIMITS.itemName} autoComplete="off" />
             <FormTextField control={control} id="txtStoreItemCode" name="code" label="Item Code" placeholder="Enter item code" maxLength={STORE_FIELD_LIMITS.itemCode} autoComplete="off" />
             <FormSelect control={control} id="ddlStoreItemUnit" name="unitId" label="Unit" placeholder="Select unit" options={units} />
             <FormTextField control={control} id="txtStoreItemQuantity" name="quantity" label={isEdit ? 'Quantity Available' : 'Opening Stock'} required={!isEdit} disabled={isEdit} placeholder="Enter opening stock" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint={isEdit ? 'Changed only by Stock In, Stock Out and Adjustments.' : 'The stock the store starts with. Later changes are made on the Inventory tab.'} autoComplete="off" />

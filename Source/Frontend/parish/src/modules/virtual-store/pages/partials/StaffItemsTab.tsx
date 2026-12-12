@@ -29,6 +29,13 @@ interface PendingArchive {
   label: string
 }
 
+/** A publish, unpublish or restore waiting for the confirmation of the staff member. */
+interface PendingChange {
+  id: number
+  label: string
+  operation: number
+}
+
 /**
  * The Items tab of the staff page: the items of the parish bound on the server (search by name, short description or code prefix; filters Category, Status, Publish
  * Status and Not Updated Recently; sorted by name, code, category, quantity, status or last update). A row can be opened (details), edited, made active or inactive,
@@ -48,6 +55,7 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filters, setFilters] = useState(emptyStoreItemFilters)
   const [toArchive, setToArchive] = useState<PendingArchive | null>(null)
+  const [toChange, setToChange] = useState<PendingChange | null>(null)
   const [toDelete, setToDelete] = useState<StoreItemRow | null>(null)
   const hasFilter = filters.categoryId !== '' || filters.availabilityId !== '' || filters.publishStatus !== '' || filters.featuredOnly || filters.staleOnly
   const query = toStoreItemQuery(filters, state)
@@ -62,8 +70,8 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
 
   const runStatus = useCallback((ids: number[], operation: number) => {
     changeStatus({ ids, operation }, {
-      onSuccess: (result) => { notify.result(pageTitle, result); setToArchive(null) },
-      onError: (e) => { notify.failure(pageTitle, e); setToArchive(null) },
+      onSuccess: (result) => { notify.result(pageTitle, result); setToArchive(null); setToChange(null) },
+      onError: (e) => { notify.failure(pageTitle, e); setToArchive(null); setToChange(null) },
     })
   }, [changeStatus, pageTitle])
 
@@ -107,12 +115,12 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
       return [
         view,
         ...(archived
-          ? [{ key: 'restore', id: 'menuItemRestoreStoreItem', label: 'Restore', icon: <Icon as={ArchiveRestore} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.restore) } }]
+          ? [{ key: 'restore', id: 'menuItemRestoreStoreItem', label: 'Restore', icon: <Icon as={ArchiveRestore} />, onSelect: () => { setToChange({ id: row.id, label: row.name, operation: STORE_OPERATION.restore }) } }]
           : [
               { key: 'edit', id: 'menuItemEditStoreItem', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-store-item', { state: { id: row.id } }) } },
               published
-                ? { key: 'deactivate', id: 'menuItemDeactivateStoreItem', label: 'Change Status', icon: <Icon as={Ban} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.unpublish) } }
-                : { key: 'activate', id: 'menuItemActivateStoreItem', label: 'Change Status', icon: <Icon as={CircleCheck} />, onSelect: () => { runStatus([row.id], STORE_OPERATION.publish) } },
+                ? { key: 'deactivate', id: 'menuItemDeactivateStoreItem', label: 'Change Status', icon: <Icon as={Ban} />, onSelect: () => { setToChange({ id: row.id, label: row.name, operation: STORE_OPERATION.unpublish }) } }
+                : { key: 'activate', id: 'menuItemActivateStoreItem', label: 'Change Status', icon: <Icon as={CircleCheck} />, onSelect: () => { setToChange({ id: row.id, label: row.name, operation: STORE_OPERATION.publish }) } },
               ...(published ? [{ key: 'announce', id: 'menuItemAnnounceStoreItem', label: 'Announce', icon: <Icon as={Megaphone} />, onSelect: () => { openAnnouncement(row) } }] : []),
               { key: 'archive', id: 'menuItemArchiveStoreItem', label: 'Archive', icon: <Icon as={Archive} />, onSelect: () => { setToArchive({ ids: [row.id], label: row.name }) } },
             ]),
@@ -121,7 +129,7 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
           : []),
       ]
     }, undefined, MAX_DIRECT_ACTIONS),
-  ], [canWrite, navigate, runStatus, openAnnouncement])
+  ], [canWrite, navigate, openAnnouncement])
   //#endregion
 
   //#region Render
@@ -160,6 +168,18 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
         loading={statusPending}
         onConfirm={() => { if (toArchive) runStatus(toArchive.ids, STORE_OPERATION.archive) }}
         onCancel={() => { setToArchive(null) }}
+      />
+      <ConfirmDialog
+        id="dlgChangeStoreItemStatus"
+        open={toChange !== null}
+        title={toChange?.operation === STORE_OPERATION.publish ? 'Publish Item' : toChange?.operation === STORE_OPERATION.unpublish ? 'Unpublish Item' : 'Restore Item'}
+        message={toChange?.operation === STORE_OPERATION.publish ? 'Are you sure to publish this Item? It becomes visible to the members.' : toChange?.operation === STORE_OPERATION.unpublish ? 'Are you sure to unpublish this Item? It is hidden from the members.' : 'Are you sure to restore this Item?'}
+        recordName={toChange?.label}
+        confirmLabel={toChange?.operation === STORE_OPERATION.publish ? 'Publish' : toChange?.operation === STORE_OPERATION.unpublish ? 'Unpublish' : 'Restore'}
+        tone="warning"
+        loading={statusPending}
+        onConfirm={() => { if (toChange) runStatus([toChange.id], toChange.operation) }}
+        onCancel={() => { setToChange(null) }}
       />
       <ConfirmDialog
         id="dlgDeleteStoreItem"
