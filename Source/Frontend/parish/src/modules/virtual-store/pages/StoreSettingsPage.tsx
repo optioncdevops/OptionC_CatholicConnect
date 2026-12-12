@@ -1,5 +1,7 @@
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { STORE_PAYMENT_PATHS } from '../utils/storePaymentUtils'
 import { STORE_PATHS } from '../utils/virtualStoreUtils'
@@ -16,6 +18,7 @@ const PAGE_TITLE = 'Store Settings'
  */
 export default function StoreSettingsPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const settingsAccess = useFeatureAccess(STORE_PATHS.settingsRights)
   const paymentsAccess = useFeatureAccess(STORE_PAYMENT_PATHS.rights)
   const deliveryAccess = useFeatureAccess(STORE_DELIVERY_PATHS.rights)
@@ -26,7 +29,7 @@ export default function StoreSettingsPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnBackToStore" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(STORE_PATHS.list) }}>Back</Button>} />
       <StoreSettingsTab pageTitle={PAGE_TITLE} canWrite={settingsAccess.canWrite} canReadPayments={paymentsAccess.canRead} canWritePayments={paymentsAccess.canWrite} />
       <Show when={deliveryAccess.canRead}>
         <StoreDeliveryZonesSection pageTitle={PAGE_TITLE} canWrite={deliveryAccess.canWrite} />
