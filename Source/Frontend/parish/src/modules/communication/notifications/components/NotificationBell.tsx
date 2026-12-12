@@ -7,7 +7,7 @@ import { COMMUNICATION_CENTER_PATH } from '../utils/notificationUtils'
 const TITLE = 'Notifications'
 
 /**
- * The bell of the top bar: the unread count on the corner; a click opens the Communication Center (`/communication-center`, owner request 2026-12-09; before,
+ * The bell of the top bar: the unread count on the corner; a click opens the Messages tab of the Communication Center (`/communication-center/messages`, owner requests 2026-12-09 and 2026-12-11; before,
  * it opened a menu of the five newest unread notifications). The router passes it to the layout of the Parish app.
  */
 export function NotificationBell() {

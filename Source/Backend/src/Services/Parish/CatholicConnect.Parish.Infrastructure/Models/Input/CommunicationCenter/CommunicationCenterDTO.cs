@@ -110,6 +110,39 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.CommunicationCenter
     }
 
     /// <summary>
+    /// Input DTO of a file attached to the caller's own message. Bound from the multipart form of CommunicationCenterController.SaveConversationAttachment.
+    /// </summary>
+    public class ConversationAttachmentDTO
+    {
+        /// <summary>Gets or sets the message (the id ReplyConversation answered).</summary>
+        public int MessageId { get; set; }
+
+        /// <summary>Gets or sets the file (PDF, PNG, JPEG or WebP, at most 10 MB).</summary>
+        public IFormFile? File { get; set; }
+    }
+
+    /// <summary>
+    /// The row written for a stored attachment: the names and type the server chose. Built by the service, never bound from a request.
+    /// </summary>
+    public class ConversationAttachmentRecordDTO
+    {
+        /// <summary>Gets or sets the message.</summary>
+        public int MessageId { get; set; }
+
+        /// <summary>Gets or sets the server-chosen file name (GUID and extension).</summary>
+        public string StoredFileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the client's file name without any folder.</summary>
+        public string OriginalFileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the media type read from the file's first bytes.</summary>
+        public string ContentType { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the size in bytes.</summary>
+        public long FileSize { get; set; }
+    }
+
+    /// <summary>
     /// Query of a Communication Center list (prayer wall, my requests, clergy requests, conversations): the shared paging only.
     /// </summary>
     public class CommunicationQueryDTO: PagedQueryDTO
@@ -123,6 +156,33 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.CommunicationCenter
     {
         /// <summary>Gets or sets the conversation.</summary>
         public int Id { get; set; }
+    }
+
+    /// <summary>
+    /// Query of the pastor letters or the parish bulletins: the kind and the paging. Bound from the query string of CommunicationCenterController.GetPastorPosts.
+    /// </summary>
+    public class PastorPostQueryDTO: PagedQueryDTO
+    {
+        /// <summary>Gets or sets the kind: 1 letter, 2 bulletin.</summary>
+        public byte PostType { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO of a new pastor letter or parish bulletin. Bound from the JSON body of CommunicationCenterController.SavePastorPost.
+    /// </summary>
+    public class PastorPostDTO
+    {
+        /// <summary>Gets or sets the kind: 1 letter, 2 bulletin.</summary>
+        public byte PostType { get; set; }
+
+        /// <summary>Gets or sets the title.</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the short summary shown in the list, or null.</summary>
+        public string? Summary { get; set; }
+
+        /// <summary>Gets or sets the text (plain text; paragraphs split by blank lines).</summary>
+        public string Body { get; set; } = string.Empty;
     }
 
     /// <summary>

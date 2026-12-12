@@ -2957,6 +2957,24 @@ namespace CatholicConnect.Unified
             /// <summary>Adds a message to a conversation (CommunicationCenterController).</summary>
             public const string ReplyConversation = nameof(ReplyConversation);
 
+            /// <summary>Attaches a file to the caller's own message (CommunicationCenterController).</summary>
+            public const string SaveConversationAttachment = nameof(SaveConversationAttachment);
+
+            /// <summary>Returns one file attached to a message of a conversation (CommunicationCenterController).</summary>
+            public const string GetConversationAttachment = nameof(GetConversationAttachment);
+
+            /// <summary>Returns one page of the pastor letters or parish bulletins (CommunicationCenterController).</summary>
+            public const string GetPastorPosts = nameof(GetPastorPosts);
+
+            /// <summary>Returns the count of new pastor posts and whether the caller may publish (CommunicationCenterController).</summary>
+            public const string GetPastorPostSummary = nameof(GetPastorPostSummary);
+
+            /// <summary>Publishes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string SavePastorPost = nameof(SavePastorPost);
+
+            /// <summary>Removes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string DeletePastorPost = nameof(DeletePastorPost);
+
             /// <summary>Marks the messages of a conversation read (CommunicationCenterController).</summary>
             public const string MarkConversationRead = nameof(MarkConversationRead);
 

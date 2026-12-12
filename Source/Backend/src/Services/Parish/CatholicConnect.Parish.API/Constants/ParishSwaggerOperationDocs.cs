@@ -2085,7 +2085,43 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ReplyConversationSummary = "Reply in a conversation";
 
             /// <summary>Description of ReplyConversation.</summary>
-            public const string ReplyConversationDescription = "Adds a message to a conversation; a reply of the office notifies the member.";
+            public const string ReplyConversationDescription = "Adds a message to a conversation and answers the new message id; a reply of the office notifies the member.";
+
+            /// <summary>Summary of SaveConversationAttachment.</summary>
+            public const string SaveConversationAttachmentSummary = "Attach a file to a message";
+
+            /// <summary>Description of SaveConversationAttachment.</summary>
+            public const string SaveConversationAttachmentDescription = "Stores a PDF, JPG, PNG or WebP file (at most 10 MB, 5 per message) on the caller's own message, within 30 minutes of sending it.";
+
+            /// <summary>Summary of GetConversationAttachment.</summary>
+            public const string GetConversationAttachmentSummary = "Download a message attachment";
+
+            /// <summary>Description of GetConversationAttachment.</summary>
+            public const string GetConversationAttachmentDescription = "Answers one file attached to a message of a conversation the caller may see.";
+
+            /// <summary>Summary of GetPastorPosts.</summary>
+            public const string GetPastorPostsSummary = "Get pastor letters or bulletins";
+
+            /// <summary>Description of GetPastorPosts.</summary>
+            public const string GetPastorPostsDescription = "Answers one page of the pastor letters (PostType 1) or parish bulletins (PostType 2) of the caller's parish, newest first.";
+
+            /// <summary>Summary of GetPastorPostSummary.</summary>
+            public const string GetPastorPostSummarySummary = "Get the pastor post summary";
+
+            /// <summary>Description of GetPastorPostSummary.</summary>
+            public const string GetPastorPostSummaryDescription = "Answers the number of letters and bulletins published in the last 7 days and whether the caller may publish.";
+
+            /// <summary>Summary of SavePastorPost.</summary>
+            public const string SavePastorPostSummary = "Publish a pastor letter or bulletin";
+
+            /// <summary>Description of SavePastorPost.</summary>
+            public const string SavePastorPostDescription = "Publishes a pastor letter or parish bulletin for the caller's parish; refused to a member.";
+
+            /// <summary>Summary of DeletePastorPost.</summary>
+            public const string DeletePastorPostSummary = "Remove a pastor letter or bulletin";
+
+            /// <summary>Description of DeletePastorPost.</summary>
+            public const string DeletePastorPostDescription = "Removes a pastor letter or parish bulletin of the caller's parish; refused to a member.";
 
             /// <summary>Summary of MarkConversationRead.</summary>
             public const string MarkConversationReadSummary = "Mark a conversation read";

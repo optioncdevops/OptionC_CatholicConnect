@@ -115,6 +115,32 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
             return Save(input);
         }
 
+        /// <summary>Gets or sets the file answered by GetAttachmentFileAsync.</summary>
+        public ConversationAttachmentFileResult? AttachmentFile { get; set; }
+
+        /// <summary>Records the input and returns the configured outcome.</summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<CommunicationSaveResult> AddAttachmentAsync(ConversationAttachmentRecordDTO input)
+        {
+            return Save(input);
+        }
+
+        /// <summary>Records the identifier and returns the configured file.</summary>
+        /// <param name="id">The identifier.</param>
+        /// <returns>The configured file.</returns>
+        public Task<ConversationAttachmentFileResult?> GetAttachmentFileAsync(int id)
+        {
+            Calls++;
+            ReceivedArgument = id;
+            if (Throws)
+            {
+                throw new InvalidOperationException("Repository failure.");
+            }
+
+            return Task.FromResult(AttachmentFile);
+        }
+
         /// <summary>Records the input and returns the configured outcome.</summary>
         /// <param name="input">The input.</param>
         /// <returns>The configured outcome.</returns>
@@ -152,6 +178,45 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
         public Task<CommunicationSaveResult> UnsubscribeAllNewslettersAsync()
         {
             return Save(null);
+        }
+
+        /// <summary>Gets or sets the page answered by GetPastorPostsAsync.</summary>
+        public PagedResult<PastorPostResult> PostPage { get; set; } = new();
+
+        /// <summary>Gets or sets the summary answered by GetPastorPostSummaryAsync.</summary>
+        public PastorPostSummaryResult PostSummary { get; set; } = new();
+
+        /// <summary>Records the query and returns the configured page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<PastorPostResult>> GetPastorPostsAsync(PastorPostQueryDTO query)
+        {
+            Record(query);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PostPage);
+        }
+
+        /// <summary>Records the call and returns the configured summary.</summary>
+        /// <returns>The configured summary.</returns>
+        public Task<PastorPostSummaryResult> GetPastorPostSummaryAsync()
+        {
+            Record(null);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PostSummary);
+        }
+
+        /// <summary>Records the input and returns the configured outcome.</summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<CommunicationSaveResult> AddPastorPostAsync(PastorPostDTO input)
+        {
+            return Save(input);
+        }
+
+        /// <summary>Records the identifier and returns the configured outcome.</summary>
+        /// <param name="id">The identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<CommunicationSaveResult> DeletePastorPostAsync(int id)
+        {
+            return Save(id);
         }
 
         /// <summary>Records a save and returns the configured outcome, or throws.</summary>

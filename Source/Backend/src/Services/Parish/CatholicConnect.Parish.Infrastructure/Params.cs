@@ -1008,6 +1008,30 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>Whom a prayer request is for (nvarchar(100)).</summary>
             public const string PrayFor = "@PrayFor";
 
+            /// <summary>The message a file is attached to (int).</summary>
+            public const string MessageId = "@MessageId";
+
+            /// <summary>The server-chosen name of an attached file (nvarchar(60)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The client's name of an attached file (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The media type of an attached file (nvarchar(100)).</summary>
+            public const string ContentType = "@ContentType";
+
+            /// <summary>The size of an attached file in bytes (bigint).</summary>
+            public const string FileSize = "@FileSize";
+
+            /// <summary>The kind of a pastor post: 1 letter, 2 bulletin (tinyint).</summary>
+            public const string PostType = "@PostType";
+
+            /// <summary>The title of a pastor post (nvarchar(150)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The short summary of a pastor post (nvarchar(300)).</summary>
+            public const string Summary = "@Summary";
+
             /// <summary>The category of a prayer request (nvarchar(50)).</summary>
             public const string Category = "@Category";
 

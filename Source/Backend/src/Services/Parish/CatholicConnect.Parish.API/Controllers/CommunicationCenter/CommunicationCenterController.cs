@@ -200,6 +200,76 @@ namespace CatholicConnect.Parish.API.Controllers.CommunicationCenter
             return ApiResultArgs(await service.GetNewsletterSubscriptionsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Answers one file attached to a message of a conversation the caller may see.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Open an attachment of a message; the browser never receives a path.
+        /// Request Flow: Client API GET -> CommunicationCenterController.GetConversationAttachment() -> ICommunicationCenterService.GetAttachmentAsync() -> Database and file folder.
+        /// Validation Details: The token must carry a user of a parish.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunicationCenterService.GetAttachmentAsync().
+        /// Response Details: The file with its type and name with status 200, or the ResultArgs envelope with 401, 404, 500.
+        /// </remarks>
+        /// <param name="id">The attachment.</param>
+        /// <returns>The file.</returns>
+        /// <response code="200">The file.</response>
+        /// <response code="404">No such attachment in a conversation of the caller.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetConversationAttachment)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.GetConversationAttachmentSummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.GetConversationAttachmentDescription)]
+        public async Task<IActionResult> GetConversationAttachment([FromQuery] int id)
+        {
+            return ApiFileResultArgs(await service.GetAttachmentAsync(id), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Answers one page of the pastor letters or the parish bulletins of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pastor And Bulletin tab.
+        /// Request Flow: Client API GET -> CommunicationCenterController.GetPastorPosts() -> ICommunicationCenterService.GetPastorPostsAsync() -> Database.
+        /// Validation Details: PastorPostQueryDTOValidator runs before the action; the token must carry a user of a parish.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunicationCenterService.GetPastorPostsAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of PastorPostResult, or the error status.
+        /// </remarks>
+        /// <param name="query">The kind (1 letter, 2 bulletin) and the paging.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetPastorPosts)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.GetPastorPostsSummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.GetPastorPostsDescription)]
+        public async Task<IActionResult> GetPastorPosts([FromQuery] PastorPostQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetPastorPostsAsync(query), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Answers the count of posts of the last 7 days and whether the caller may publish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The tile of the Pastor And Bulletin tab and its Publish button.
+        /// Request Flow: Client API GET -> CommunicationCenterController.GetPastorPostSummary() -> ICommunicationCenterService.GetPastorPostSummaryAsync() -> Database.
+        /// Validation Details: The token must carry a user of a parish.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunicationCenterService.GetPastorPostSummaryAsync().
+        /// Response Details: Standard ResultArgs holding PastorPostSummaryResult, or the error status.
+        /// </remarks>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetPastorPostSummary)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.GetPastorPostSummarySummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.GetPastorPostSummaryDescription)]
+        public async Task<IActionResult> GetPastorPostSummary()
+        {
+            return ApiResultArgs(await service.GetPastorPostSummaryAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -261,7 +331,7 @@ namespace CatholicConnect.Parish.API.Controllers.CommunicationCenter
         /// Validation Details: The validator of the argument runs before the action; the token must carry a user of a parish.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ICommunicationCenterService.ReplyConversationAsync().
-        /// Response Details: Standard ResultArgs holding no data, or the error status.
+        /// Response Details: Standard ResultArgs holding the new message id, or the error status.
         /// </remarks>
         /// <param name="input">The conversation and the message.</param>
         /// <returns>The outcome.</returns>
@@ -274,6 +344,58 @@ namespace CatholicConnect.Parish.API.Controllers.CommunicationCenter
         public async Task<IActionResult> ReplyConversation([FromBody] ConversationReplyDTO input)
         {
             return ApiResultArgs(await service.ReplyConversationAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Answers a file stored on the caller's own message.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The paperclip of the reply box: each chosen file is sent here after ReplyConversation answered the message id.
+        /// Request Flow: Client API POST (multipart) -> CommunicationCenterController.SaveConversationAttachment() -> ICommunicationCenterService.AddAttachmentAsync() -> File folder and Database.
+        /// Validation Details: ConversationAttachmentDTOValidator runs before the action; the token must carry a user of a parish.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunicationCenterService.AddAttachmentAsync().
+        /// Response Details: Standard ResultArgs holding the new attachment id with status 201, or 400, 401, 404, 409, 415, 500.
+        /// </remarks>
+        /// <param name="input">The message and the file.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="201">Stored.</response>
+        /// <response code="400">No file, too large, or the name is too long.</response>
+        /// <response code="404">Not the caller's message, or sent more than 30 minutes ago.</response>
+        /// <response code="409">The message already has 5 files.</response>
+        /// <response code="415">Not a PDF, JPG, PNG or WebP file.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SaveConversationAttachment)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.SaveConversationAttachmentSummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.SaveConversationAttachmentDescription)]
+        public async Task<IActionResult> SaveConversationAttachment([FromForm] ConversationAttachmentDTO input)
+        {
+            return ApiResultArgs(await service.AddAttachmentAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Answers a new pastor letter or parish bulletin.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Publish on the Pastor And Bulletin tab.
+        /// Request Flow: Client API POST -> CommunicationCenterController.SavePastorPost() -> ICommunicationCenterService.AddPastorPostAsync() -> Database.
+        /// Validation Details: PastorPostDTOValidator runs before the action; the token must carry a user of a parish.
+        /// Business Logic: None at the controller level; the service refuses a member.
+        /// Service Interaction: Calls ICommunicationCenterService.AddPastorPostAsync().
+        /// Response Details: Standard ResultArgs holding the new identifier with status 201, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="input">The post.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="201">Published.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">A member may not publish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SavePastorPost)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.SavePastorPostSummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.SavePastorPostDescription)]
+        public async Task<IActionResult> SavePastorPost([FromBody] PastorPostDTO input)
+        {
+            return ApiResultArgs(await service.AddPastorPostAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods
@@ -396,6 +518,32 @@ namespace CatholicConnect.Parish.API.Controllers.CommunicationCenter
         public async Task<IActionResult> UnsubscribeAllNewsletters()
         {
             return ApiResultArgs(await service.UnsubscribeAllNewslettersAsync(), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Answers a pastor letter or parish bulletin removed.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Delete on the Pastor And Bulletin tab.
+        /// Request Flow: Client API PUT -> CommunicationCenterController.DeletePastorPost() -> ICommunicationCenterService.DeletePastorPostAsync() -> Database.
+        /// Validation Details: CommunicationIdDTOValidator runs before the action; the token must carry a user of a parish.
+        /// Business Logic: None at the controller level; the service refuses a member.
+        /// Service Interaction: Calls ICommunicationCenterService.DeletePastorPostAsync().
+        /// Response Details: Standard ResultArgs holding no data, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The post.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Removed.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">A member may not remove posts.</response>
+        /// <response code="404">No such post in the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.DeletePastorPost)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunicationCenter.DeletePastorPostSummary, Description = ParishSwaggerOperationDocs.CommunicationCenter.DeletePastorPostDescription)]
+        public async Task<IActionResult> DeletePastorPost([FromBody] CommunicationIdDTO input)
+        {
+            return ApiResultArgs(await service.DeletePastorPostAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

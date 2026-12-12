@@ -99,6 +99,26 @@ namespace CatholicConnect.Parish.API.Validators.CommunicationCenter
     }
 
     /// <summary>
+    /// FluentValidation validator for ConversationAttachmentDTO: a positive message and a file of at most 10 MB whose name fits its column (the type is checked
+    /// from the file's content by the service).
+    /// </summary>
+    public class ConversationAttachmentDTOValidator: AbstractValidator<ConversationAttachmentDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the upload.
+        /// </summary>
+        public ConversationAttachmentDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.MessageId).GreaterThan(0).WithMessage(ParishMessages.CommunicationIdInvalid);
+            RuleFor(input => input.File).NotNull().WithMessage(ParishMessages.ConversationAttachmentRequired)
+                .Must(file => file is { Length: > 0 }).WithMessage(ParishMessages.ConversationAttachmentRequired)
+                .Must(file => file is not null && file.Length <= CommunicationCenterLimits.AttachmentMaxBytes).WithMessage(ParishMessages.ConversationAttachmentTooLarge)
+                .Must(file => file is not null && Path.GetFileName(file.FileName).Length <= CommunicationCenterLimits.OriginalFileNameMaxLength).WithMessage(ParishMessages.ConversationAttachmentNameTooLong);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for CommunicationQueryDTO: the shared paging rules.
     /// </summary>
     public class CommunicationQueryDTOValidator: AbstractValidator<CommunicationQueryDTO>
@@ -126,6 +146,40 @@ namespace CatholicConnect.Parish.API.Validators.CommunicationCenter
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.CommunicationIdInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for PastorPostQueryDTO: the shared paging rules and a letter or bulletin kind.
+    /// </summary>
+    public class PastorPostQueryDTOValidator: AbstractValidator<PastorPostQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the pastor post list query.
+        /// </summary>
+        public PastorPostQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.PostType).InclusiveBetween(CommunicationCenterLimits.PostTypeLetter, CommunicationCenterLimits.PostTypeBulletin).WithMessage(ParishMessages.PastorPostTypeInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for PastorPostDTO: the kind, the title, the optional summary and the text.
+    /// </summary>
+    public class PastorPostDTOValidator: AbstractValidator<PastorPostDTO>
+    {
+        /// <summary>
+        /// Declares the rules of a new pastor post.
+        /// </summary>
+        public PastorPostDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.PostType).InclusiveBetween(CommunicationCenterLimits.PostTypeLetter, CommunicationCenterLimits.PostTypeBulletin).WithMessage(ParishMessages.PastorPostTypeInvalid);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(ParishMessages.PastorPostTitleRequired).MaximumLength(CommunicationCenterLimits.PostTitleMaxLength).WithMessage(ParishMessages.PastorPostTitleTooLong);
+            RuleFor(input => input.Summary).MaximumLength(CommunicationCenterLimits.PostSummaryMaxLength).WithMessage(ParishMessages.PastorPostSummaryTooLong);
+            RuleFor(input => input.Body).NotEmpty().WithMessage(ParishMessages.PastorPostBodyRequired).MaximumLength(CommunicationCenterLimits.PostBodyMaxLength).WithMessage(ParishMessages.PastorPostBodyTooLong);
         }
     }
 

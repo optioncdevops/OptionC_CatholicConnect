@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { MessageSquareText, Plus, Search, Send } from '@app/components/icons/fontAwesome'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { MessageSquareText, Paperclip, Plus, Search, Send, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormTextField } from '@app/components/formControls'
 import { Grid, Grow, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Button, EmptyState, Icon, PrimaryCard, Skeleton, TertiaryCard } from '@app/components/ui'
+import { Alert, Avatar, Button, ChatBubble, ChatThread, EmptyState, FilePickerButton, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -14,8 +15,19 @@ import { useCommunicationAction, useConversationMessages, useConversations } fro
 import { communicationCenterService } from '../../services/communicationCenterService'
 import type { ConversationRow } from '../../types/CommunicationCenter.types'
 import { COMMUNICATION_PAGE_SIZE } from '../../utils/communicationCenterUtils'
-import { COMMUNICATION_FIELD_LIMITS, isSendableReply } from '../../validators/CommunicationCenter.validator'
+import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES, ATTACHMENT_MAX_COUNT, COMMUNICATION_FIELD_LIMITS, isSendableReply } from '../../validators/CommunicationCenter.validator'
 import NewMessagePanel from './NewMessagePanel'
+
+/** The other side of a conversation: the priest or the parish office for the member who started it, the member for the office or priest. */
+const partnerName = (c: ConversationRow) => (c.isMine ? (c.recipientName ?? 'Parish Office') : c.memberName)
+
+/** How long the address of an opened attachment stays valid: long enough for the new tab to load it. */
+const ATTACHMENT_URL_LIFETIME_MS = 60_000
+
+/** The navigation state of the Communication Center page: the open conversation (kept out of the URL). */
+interface MessagesLocationState {
+  conversationId?: number
+}
 
 /**
  * The inbox: on the left the search with the New Message (+) button and the conversations (click one to open it); on the right the open conversation with
@@ -30,32 +42,96 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
 
   //#region Hooks
   const conversations = useConversations({ pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, search: term })
-  const [openId, setOpenId] = useState<number | null>(null)
+  // The open conversation travels in `location.state`, not in the URL: the browser keeps the history state over a reload, so the same conversation opens
+  // at once, and the address shows no id (the API still checks the access). Until one is chosen, the newest conversation (the list is newest first) is open.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const navState = location.state as MessagesLocationState | null
+  const chosenId = navState?.conversationId ?? null
+  const setOpenId = (id: number) => { void navigate(location.pathname, { replace: true, state: { ...navState, conversationId: id } satisfies MessagesLocationState }) }
+  const [files, setFiles] = useState<File[]>([])
+  const openId = chosenId ?? conversations.data?.items[0]?.id ?? null
   const messages = useConversationMessages(composeOpen ? null : openId, { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE })
   const markRead = useCommunicationAction(communicationCenterService.markConversationRead)
   const reply = useCommunicationAction(communicationCenterService.reply)
-  //#endregion
+  const attach = useCommunicationAction(({ messageId, file }: { messageId: number; file: File }) => communicationCenterService.attach(messageId, file))
+  const [sending, setSending] = useState(false)  //#endregion
 
   //#region States
   const rows = conversations.data?.items ?? []
   const current = rows.find((c) => c.id === openId)
   //#endregion
 
+  //#region Effects
+  // The conversation on screen (chosen, or the newest one opened by default) is marked read, with its "New message" notifications: once when it opens, and
+  // again whenever a new message from the other side arrives while it is open.
+  const markConversationRead = markRead.mutate
+  const markedKey = useRef<string | null>(null)
+  const unreadNow = current?.unreadCount ?? 0
+  const shown = !composeOpen && current !== undefined ? current.id : null
+  useEffect(() => {
+    if (shown === null) return
+    const opened = markedKey.current?.startsWith(`${String(shown)}:`) ?? false
+    const key = `${String(shown)}:${String(unreadNow)}`
+    if (markedKey.current === key || (opened && unreadNow === 0)) return
+    markedKey.current = key
+    markConversationRead(shown, { onError: (e) => { notify.failure(pageTitle, e) } })
+  }, [shown, unreadNow, markConversationRead, pageTitle])
+  //#endregion
+
   //#region Handlers
   const open = (conversation: ConversationRow) => {
     onComposeChange(false)
-    setOpenId(conversation.id)
-    if (conversation.unreadCount > 0) markRead.mutate(conversation.id, { onError: (e) => { notify.failure(pageTitle, e) } })
-  }
+    setOpenId(conversation.id)  }
 
   const started = (id: number) => { onComposeChange(false); setOpenId(id) }
 
-  const send = () => {
-    if (openId === null || !isSendableReply(replyText)) return
-    reply.mutate({ id: openId, body: replyText.trim() }, {
-      onSuccess: (result) => { notify.result(pageTitle, result); reset({ search, reply: '' }) },
-      onError: (e) => { notify.failure(pageTitle, e) },
-    })
+  /** Sends the text, then each chosen file to the new message; a file the server refuses is reported and the rest still go. */
+  const send = async () => {
+    if (openId === null || !isSendableReply(replyText) || sending) return
+    setSending(true)
+    try {
+      const result = await reply.mutateAsync({ id: openId, body: replyText.trim() })
+      for (const file of files) {
+        try {
+          await attach.mutateAsync({ messageId: result.data, file })
+        } catch (e) {
+          notify.failure(`${pageTitle}: ${file.name}`, e)
+        }
+      }
+      notify.result(pageTitle, result)
+      reset({ search, reply: '' })
+      setFiles([])
+    } catch (e) {
+      notify.failure(pageTitle, e)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  /** Keeps the chosen files of an accepted size, up to the limit per message; the server checks the type from the content again. */
+  const pick = (picked: File[]) => {
+    const tooLarge = picked.filter((f) => f.size > ATTACHMENT_MAX_BYTES)
+    if (tooLarge.length > 0) notify.failure(pageTitle, new Error(`Each file must be at most 10 MB: ${tooLarge.map((f) => f.name).join(', ')}`))
+    setFiles((prev) => [...prev, ...picked.filter((f) => f.size <= ATTACHMENT_MAX_BYTES)].slice(0, ATTACHMENT_MAX_COUNT))
+  }
+
+  /**
+   * Shows the file in a new browser tab (the browser's own PDF or image viewer). The tab is opened at the click, before the file is read, so the browser does
+   * not block it as a popup; the file is put into it once the API answers. The file is read with the token, so it cannot be a plain link.
+   */
+  const openAttachment = async (id: number, contentType: string) => {
+    const tab = window.open('', '_blank')
+    try {
+      const blob = await communicationCenterService.attachment(id)
+      const url = URL.createObjectURL(new Blob([blob], { type: contentType || blob.type }))
+      if (tab) tab.location.href = url
+      else window.location.assign(url)
+      window.setTimeout(() => { URL.revokeObjectURL(url) }, ATTACHMENT_URL_LIFETIME_MS)
+    } catch (e) {
+      tab?.close()
+      notify.failure(pageTitle, e)
+    }
   }
   //#endregion
 
@@ -73,7 +149,7 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
               <RowList
                 id="rowConversation"
                 items={rows.map((c) => {
-                  const name = c.isMine ? (c.recipientName ?? 'Parish Office') : c.memberName
+                  const name = partnerName(c)
                   const unread = c.unreadCount > 0
                   return {
                     id: String(c.id),
@@ -90,9 +166,10 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
             )}
           </Stack>
         </PrimaryCard>
-        <PrimaryCard id="cardConversation" title={!composeOpen && current ? current.subject : undefined} description={!composeOpen && current ? (current.isMine ? `With ${current.recipientName ?? 'the parish office'}` : `With ${current.memberName}`) : undefined}>
+        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
           {composeOpen && <NewMessagePanel pageTitle={pageTitle} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
-          {!composeOpen && openId === null && (
+          {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
+          {!composeOpen && openId === null && !conversations.isLoading && (
             <EmptyState
               title="Select A Conversation"
               description="Or start a new message to the parish office or one of the parish priests."
@@ -104,24 +181,36 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
             <Stack gap={4}>
               {messages.isLoading && <Skeleton height="lg" />}
               {messages.error && <Alert tone="danger" title={pageTitle}>{errorMessage(messages.error)}</Alert>}
-              <Stack gap={3}>
+              <ChatThread id="listConversationMessages" scrollKey={`${String(openId)}:${String(messages.data?.items[0]?.id ?? 0)}`}>
                 {(messages.data?.items ?? []).toReversed().map((m) => (
-                  <Row key={m.id} justify={m.isMine ? 'end' : 'start'}>
-                    <TertiaryCard id={`cardMessage${String(m.id)}`}>
-                      <Stack gap={1}>
-                        <Text>{m.body}</Text>
-                        <Text size="xs" tone="muted">{`${m.fromName}, ${formatDateTime(m.createdAt)}${m.isMine && m.readAt ? ', Read' : ''}`}</Text>
-                      </Stack>
-                    </TertiaryCard>
-                  </Row>
+                  <ChatBubble
+                    key={m.id}
+                    id={`cardMessage${String(m.id)}`}
+                    mine={m.isMine}
+                    name={m.fromName}
+                    meta={m.isMine ? `${formatDateTime(m.createdAt)}${m.readAt ? ' · Read' : ''}` : `${m.fromName} · ${formatDateTime(m.createdAt)}`}
+                    footer={m.attachments.length > 0 ? m.attachments.map((a) => (
+                      <Button key={a.id} id={`btnOpenAttachment${String(a.id)}`} size="sm" variant="secondary" title="View" startIcon={<Icon as={Paperclip} />} onClick={() => { void openAttachment(a.id, a.contentType) }}>{a.originalFileName}</Button>
+                    )) : undefined}
+                  >
+                    {m.body}
+                  </ChatBubble>
                 ))}
-              </Stack>
+              </ChatThread>
               <Row gap={2} align="start">
                 <Grow>
-                  <FormTextField control={control} id="txtReply" name="reply" label="Reply" hideLabel placeholder="Write a reply" maxLength={COMMUNICATION_FIELD_LIMITS.reply} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
+                  <FormTextField control={control} id="txtReply" name="reply" label="Reply" hideLabel placeholder="Write a reply" maxLength={COMMUNICATION_FIELD_LIMITS.reply} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
                 </Grow>
-                <Button id="btnSendReply" startIcon={<Icon as={Send} />} loading={reply.isPending} disabled={!isSendableReply(replyText)} onClick={send}>Send</Button>
+                <FilePickerButton id="btnAttachReply" accept={ATTACHMENT_ACCEPT} disabled={sending || files.length >= ATTACHMENT_MAX_COUNT} onPick={pick} />
+                <Button id="btnSendReply" startIcon={<Icon as={Send} />} loading={sending} disabled={!isSendableReply(replyText)} onClick={() => { void send() }}>Send</Button>
               </Row>
+              {files.length > 0 && (
+                <Row gap={2} wrap>
+                  {files.map((f, i) => (
+                    <Button key={`${f.name}${String(i)}`} id={`btnRemoveAttachment${String(i)}`} size="sm" variant="ghost" title="Remove" startIcon={<Icon as={X} />} onClick={() => { setFiles((prev) => prev.filter((_, j) => j !== i)) }}>{f.name}</Button>
+                  ))}
+                </Row>
+              )}
             </Stack>
           )}
         </PrimaryCard>
