@@ -18,6 +18,8 @@ export interface StatCardProps {
   muted?: boolean
   /** Colour of the icon tile. */
   tone?: 'primary' | 'info' | 'warning' | 'danger'
+  /** False hides the chevron of a linked card (the hover still shows it is a link). */
+  chevron?: boolean
 }
 
 const TILE = {
@@ -28,7 +30,7 @@ const TILE = {
 } as const
 
 /** One figure of a dashboard (the EventGive / Donor look, 2026-12-04: a quiet neutral icon tile, the figure in the interface font): icon tile, label, the figure (24 px, tabular) and an optional trend. With `to` the whole card is a link with a hover, a keyboard ring and a chevron. */
-export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary' }: StatCardProps) {
+export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary', chevron = true }: StatCardProps) {
   const up = (trend ?? 0) >= 0
   const body = (
     <>
@@ -48,7 +50,7 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
           </div>
         )}
       </div>
-      {to && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}
+      {to && chevron && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}
     </>
   )
   const surface = 'group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card dark:bg-surface-raised'

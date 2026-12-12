@@ -51,6 +51,7 @@ import {
   flattenNormalizedOptions,
   isGroupedOptionsArray,
   isOptionDisabled,
+  normalizeSearchText,
   normalizeSelectOptions,
   serializeOptionIdForForm,
   toOptionIdentityKey,
@@ -66,8 +67,35 @@ export type MultiSelectOptionGroup = SelectOptionGroup;
 
 export type MultiSelectOptions = SelectOption[] | SelectOptionGroup[];
 
+/**
+ * Creatable mode (`creatable`): the person types in the search box of the menu; a text that matches no option offers "No results found." and a button `Add "{text}" as new {createLabel}`.
+ * The button (or Enter on it) adds the text as a chosen entry of its own, shown at once as a chip, and clears the box.
+ *
+ * Value representation: `value` holds the ids of the chosen existing options, as before. The entries the person typed are kept apart, as plain texts, in `createdItems` (controlled; the control
+ * keeps its own list when it is not given) and every change of that list (an add, a chip removed, Clear Selection) is reported through `onCreatedItemsChange(next)`. The bound
+ * `FormMultiSelect` keeps that list in a second form field (`createdName`). An entry is never added twice (case-insensitive, against the options and the entries already added), an empty text
+ * is never offered, and a text that equals an option only shows that option so it can be picked. `createValidate` can refuse a text with an inline message; the control knows nothing about
+ * what the entries mean.
+ */
+interface CreatableMultiSelectProps {
+  /** Turns the creatable mode on (needs `searchable`, which is the default). */
+  creatable?: boolean;
+  /** The noun in the add button: `Add "x" as new {createLabel}`. */
+  createLabel?: string;
+  /** The texts the person added, shown as chips after the chosen options. */
+  createdItems?: string[];
+  /** The list of added texts changed (a text added, one removed, or all cleared). */
+  onCreatedItemsChange?: (items: string[]) => void;
+  /** Checks a text before it is added: returns the message to show inline (the add is refused), or nothing when it is acceptable. The text is trimmed. */
+  createValidate?: (text: string) => string | undefined;
+  /** The longest text the person may type to add. */
+  createMaxLength?: number;
+  /** Tells that a typed text is the same as an option, besides the label comparison the control always makes (for example the code inside a label); such a text is not offered for adding. */
+  createMatches?: (text: string, optionLabel: string) => boolean;
+}
+
 interface BaseMultiSelectProps
-  extends FormFieldInfoTooltipProp, SelectClearableProp {
+  extends FormFieldInfoTooltipProp, SelectClearableProp, CreatableMultiSelectProps {
   options: MultiSelectOptions;
   /** When true, `options` is interpreted as grouped sections. */
   isGrouped?: boolean;
@@ -79,6 +107,8 @@ interface BaseMultiSelectProps
   searchable?: boolean;
   /** The search text changed. When given, the options are the caller's answer to it (a server-side list) and are not filtered here. */
   onSearchChange?: (text: string) => void;
+  /** The options are being fetched: the menu shows the loader and offers no add button until they are known. */
+  loading?: boolean;
   /** Show required asterisk in label (validation still handled by rules) */
   required?: boolean;
   /** Show “(optional)” suffix when the field is not required */
@@ -123,6 +153,14 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
   disabled,
   searchable = true,
   onSearchChange,
+  loading = false,
+  creatable = false,
+  createLabel = "item",
+  createdItems,
+  onCreatedItemsChange,
+  createValidate,
+  createMaxLength,
+  createMatches,
   clearable = DEFAULT_SELECT_CLEARABLE,
   showClearButton,
   hideClearButton,
@@ -149,14 +187,17 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
 
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearchText] = useState("");
+  const [createError, setCreateError] = useState<string>();
   const setSearch = (text: string) => {
     setSearchText(text);
+    setCreateError(undefined);
     onSearchChange?.(text);
   };
   const [activeIndex, setActiveIndex] = useState(-1);
   const [internalValue, setInternalValue] = useState<string[]>(
     defaultValue ?? [],
   );
+  const [internalCreated, setInternalCreated] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLDivElement | null>(null);
@@ -174,6 +215,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
   }>({ top: 0, left: 0, width: 0, placement: "bottom", maxHeight: 240 });
 
   const selected = value ?? internalValue;
+  const created = createdItems ?? internalCreated;
   const groupedMode = isGroupedOptionsArray(options ?? [], isGrouped);
 
   const normalizedOptions = useMemo<
@@ -216,6 +258,53 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
     );
   }, [filteredOptions, groupedMode]);
 
+  // Creatable mode: the add action is one more row after the options, reachable with the arrow keys.
+  const createEnabled = creatable && searchable && !disabled;
+  const typedText = search.trim();
+  const normalizedTyped = normalizeSearchText(typedText);
+  const matchesOption =
+    typedText !== "" &&
+    flatOptions.some(
+      (option) =>
+        normalizeSearchText(option.label) === normalizedTyped ||
+        createMatches?.(typedText, option.label) === true,
+    );
+  const isAlreadyAdded =
+    typedText !== "" &&
+    created.some((item) => normalizeSearchText(item) === normalizedTyped);
+  // While the options load there is nothing to compare the text with, so the action is hidden.
+  const createAvailable =
+    createEnabled && !loading && typedText !== "" && !matchesOption && !isAlreadyAdded;
+  const createIndex = createAvailable ? selectableOptions.length : -1;
+  const navigableCount = selectableOptions.length + (createAvailable ? 1 : 0);
+
+  const setCreated = (next: string[]) => {
+    if (createdItems === undefined) {
+      setInternalCreated(next);
+    }
+    onCreatedItemsChange?.(next);
+  };
+
+  /** Adds the typed text as a chosen entry (refused with an inline message when `createValidate` says so) and clears the box. */
+  const addCreated = () => {
+    if (!createAvailable) { return; }
+    const message = createValidate?.(typedText);
+    if (message) {
+      setCreateError(message);
+      return;
+    }
+    setCreated([...created, typedText]);
+    setSearch("");
+    requestAnimationFrame(() => {
+      searchInputRef.current?.focus();
+    });
+  };
+
+  const removeCreated = (item: string) => {
+    if (disabled) { return; }
+    setCreated(created.filter((existing) => existing !== item));
+  };
+
   const setSelected = (next: string[]) => {
     if (value === undefined) {
       setInternalValue(next);
@@ -251,10 +340,11 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
     currentSelectedList?: string[],
   ) => {
     if (disabled) { return; }
-    if (currentSelectedList?.length === 0) { return; }
+    if (currentSelectedList?.length === 0 && created.length === 0) { return; }
     const empty: string[] = [];
     setSelected(empty);
     externalOnChange?.(empty);
+    if (created.length > 0) { setCreated(empty); }
     setIsOpen(false);
     triggerRef.current?.focus();
   };
@@ -296,19 +386,26 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
 
     if (searchable) {
       requestAnimationFrame(() => {
-        searchInputRef.current?.focus();
+        const input = searchInputRef.current;
+        if (!input) { return; }
+        const wasFocused = document.activeElement === input;
+        input.focus();
+        // A text typed on the closed field was moved into the box: the caret goes after it.
+        if (creatable && !wasFocused) {
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
       });
     }
-  }, [isOpen, searchable, selectableOptions]);
+  }, [isOpen, searchable, selectableOptions, navigableCount, creatable]);
 
   useEffect(() => {
     if (!isOpen) { return; }
     setActiveIndex((prev) => {
-      if (selectableOptions.length === 0) { return -1; }
+      if (navigableCount === 0) { return -1; }
       if (prev < 0) { return -1; }
-      return Math.min(prev, selectableOptions.length - 1);
+      return Math.min(prev, navigableCount - 1);
     });
-  }, [selectableOptions, isOpen]);
+  }, [navigableCount, isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex < 0) { return; }
@@ -316,6 +413,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
   }, [activeIndex, isOpen]);
 
   const toggleOptionRef = useLatest(toggleOption);
+  const addCreatedRef = useLatest(addCreated);
 
   useEffect(() => {
     if (!isOpen || typeof window === "undefined" || !document.body) { return; }
@@ -360,14 +458,14 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         return;
       }
 
-      if (selectableOptions.length === 0) { return; }
+      if (navigableCount === 0) { return; }
 
       const isSearchFocused = document.activeElement === searchInputRef.current;
 
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setActiveIndex((prev) => {
-          if (prev < selectableOptions.length - 1) { return prev + 1; }
+          if (prev < navigableCount - 1) { return prev + 1; }
           return 0;
         });
         return;
@@ -377,7 +475,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         event.preventDefault();
         setActiveIndex((prev) => {
           if (prev > 0) { return prev - 1; }
-          return selectableOptions.length - 1;
+          return navigableCount - 1;
         });
         return;
       }
@@ -390,7 +488,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
 
       if (event.key === "End") {
         event.preventDefault();
-        setActiveIndex(selectableOptions.length - 1);
+        setActiveIndex(navigableCount - 1);
         return;
       }
 
@@ -398,6 +496,11 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         // Enter picks the highlighted option; with none highlighted, the first match only after a search was typed.
         const typed = (searchInputRef.current?.value ?? "").trim() !== "";
         const index = activeIndex >= 0 ? activeIndex : typed ? 0 : -1;
+        if (createAvailable && index === createIndex) {
+          event.preventDefault();
+          addCreatedRef.current();
+          return;
+        }
         const option = selectableOptions[index];
         if (!option) { return; }
         event.preventDefault();
@@ -445,7 +548,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };
-  }, [isOpen, activeIndex, selectableOptions, toggleOptionRef]);
+  }, [isOpen, activeIndex, selectableOptions, toggleOptionRef, addCreatedRef, navigableCount, createAvailable, createIndex]);
 
   const renderMultiSelect = (
     fieldValue?: string[],
@@ -463,11 +566,14 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
     const activeOptionId =
       isOpen && activeIndex >= 0 && selectableOptions[activeIndex]
         ? `${listboxId}-option-${toOptionIdentityKey(selectableOptions[activeIndex].id)}`
-        : undefined;
+        : isOpen && createAvailable && activeIndex === createIndex
+          ? `${listboxId}-create`
+          : undefined;
     const allowClear =
       resolvePickerClearable(clearable, { showClearButton, hideClearButton }) &&
-      hasMultiSelectValues(currentSelected) &&
+      (hasMultiSelectValues(currentSelected) || created.length > 0) &&
       !disabled;
+    const chipCount = currentSelected.length + created.length;
 
     const handleTriggerKeyDown = (
       event: React.KeyboardEvent<HTMLDivElement>,
@@ -514,11 +620,11 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         event.preventDefault();
         if (!isOpen) {
           openMenu();
-          setActiveIndex(selectableOptions.length > 0 ? 0 : -1);
+          setActiveIndex(navigableCount > 0 ? 0 : -1);
         } else {
           setActiveIndex((prev) => {
-            if (selectableOptions.length === 0) { return -1; }
-            if (prev < selectableOptions.length - 1) { return prev + 1; }
+            if (navigableCount === 0) { return -1; }
+            if (prev < navigableCount - 1) { return prev + 1; }
             return 0;
           });
         }
@@ -529,16 +635,29 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
         event.preventDefault();
         if (!isOpen) {
           openMenu();
-          setActiveIndex(
-            selectableOptions.length > 0 ? selectableOptions.length - 1 : -1,
-          );
+          setActiveIndex(navigableCount > 0 ? navigableCount - 1 : -1);
         } else {
           setActiveIndex((prev) => {
-            if (selectableOptions.length === 0) { return -1; }
+            if (navigableCount === 0) { return -1; }
             if (prev > 0) { return prev - 1; }
-            return selectableOptions.length - 1;
+            return navigableCount - 1;
           });
         }
+        return;
+      }
+
+      // Creatable: typing on the closed field opens the menu with the typed character in the box.
+      if (
+        createEnabled &&
+        !isOpen &&
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        setSearch(event.key);
+        openMenu();
       }
     };
 
@@ -632,6 +751,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           aria-disabled={disabled || undefined}
           aria-required={required || undefined}
           aria-invalid={!!mergedError || undefined}
+          aria-busy={loading || undefined}
           aria-activedescendant={activeOptionId}
           aria-describedby={
             mergedError ? errorId : helperText ? helperId : undefined
@@ -641,7 +761,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
             themeMultiSelectFieldBaseClass,
             triggerErrorClasses,
             disabled && themeFieldDisabledClass,
-            currentSelected.length <= 1 && "items-center",
+            chipCount <= 1 && "items-center",
             className,
           )}
           onClick={() => {
@@ -651,7 +771,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           onKeyDown={handleTriggerKeyDown}
         >
           <div className={cn(themeMultiSelectTriggerValueClass, scrollable && themeMultiSelectTriggerValueScrollClass)}>
-            {currentSelected.length === 0 && (
+            {chipCount === 0 && (
               <span
                 className={cn(
                   !mergedError && "text-slate-400 dark:text-slate-500",
@@ -706,12 +826,43 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                 </span>
               );
             })}
+            {created.map((item) => (
+              <span key={`created:${item}`} className={themeMultiSelectChipClass}>
+                <span className="min-w-0 truncate" title={item}>
+                  {item}
+                </span>
+                {!disabled && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className={cn(themeControlClearButtonClass, "cursor-pointer")}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      removeCreated(item);
+                    }}
+                    aria-label={`Remove ${item}`}
+                  >
+                    <AppIcon
+                      name="clear"
+                      size="controlClear"
+                      className={themeControlClearIconClass}
+                      decorative
+                    />
+                  </button>
+                )}
+              </span>
+            ))}
           </div>
 
           <div
             className={cn(
               themeMultiSelectTriggerActionsClass,
-              "self-start h-8 pt-0", // the clear and open icons stay on the first line when the chips wrap
+              chipCount <= 1 ? "self-center pt-0" : "self-start h-8 pt-0", // one chip or none: the icons are centred; when the chips wrap they stay on the first line
             )}
           >
             {allowClear && (
@@ -794,7 +945,9 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                         "w-full bg-transparent outline-none text-slate-800 dark:text-slate-100",
                         themeFormControlTextClass,
                       )}
-                      placeholder="Search..."
+                      placeholder={creatable ? "Search or type to add..." : "Search..."}
+                      maxLength={creatable ? createMaxLength : undefined}
+                      autoComplete="off"
                       value={search}
                       onChange={(e) => { setSearch(e.target.value); }}
                       onClick={(e) => { e.stopPropagation(); }}
@@ -855,14 +1008,77 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                         </React.Fragment>
                       ),
                     )}
-                {selectableOptions.length === 0 && (
+                {loading && (
+                  <div
+                    role="status"
+                    className={cn(
+                      "flex items-center justify-center gap-2 px-2 py-2 text-slate-500 dark:text-slate-400",
+                      themeFormControlTextClass,
+                    )}
+                  >
+                    <AppIcon name="loader2" size="controlField" className="animate-spin" decorative />
+                    Loading...
+                  </div>
+                )}
+                {!loading && selectableOptions.length === 0 && (
                   <div
                     className={cn(
                       "px-2 py-2 text-center text-slate-500 dark:text-slate-400",
                       themeFormControlTextClass,
                     )}
                   >
-                    No results found
+                    {creatable ? "No results found." : "No results found"}
+                  </div>
+                )}
+                {createEnabled && isAlreadyAdded && (
+                  <div
+                    role="status"
+                    className={cn(
+                      "px-2 py-2 text-center text-slate-500 dark:text-slate-400",
+                      themeFormControlTextClass,
+                    )}
+                  >
+                    {`"${typedText}" is already added.`}
+                  </div>
+                )}
+                {createAvailable && (
+                  <div className="mt-1 border-t border-line pt-1">
+                    <button
+                      ref={(el) => {
+                        optionRefs.current[createIndex] = el;
+                      }}
+                      id={`${listboxId}-create`}
+                      type="button"
+                      tabIndex={-1}
+                      role="option"
+                      aria-selected={false}
+                      className={cn(
+                        "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left font-medium text-primary-600 dark:text-primary-400",
+                        themeFormControlTextClass,
+                        themeFormDropdownOptionHoverClass,
+                        activeIndex === createIndex &&
+                          "ring-1 ring-inset ring-primary-500/40 dark:ring-primary-400/50",
+                      )}
+                      onMouseEnter={() => {
+                        setActiveIndex(createIndex);
+                      }}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        addCreated();
+                      }}
+                    >
+                      <AppIcon name="plus" size="controlField" decorative />
+                      <span className="min-w-0 truncate">{`Add "${typedText}" as new ${createLabel}`}</span>
+                    </button>
+                    {createError && (
+                      <p
+                        className="px-2 pb-1 text-xs text-danger-500"
+                        role="alert"
+                        aria-live="polite"
+                      >
+                        {createError}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

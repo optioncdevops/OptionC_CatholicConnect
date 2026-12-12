@@ -139,13 +139,54 @@ namespace CatholicConnect.AIAssistant.API.Tests.Security
         [Fact]
         public void Controllers_EveryManagementControllerRequiresATokenAndAStaffRight()
         {
-            var controllers = typeof(AICustomerController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract && type != typeof(AIAssistantController));
+            var controllers = typeof(AICustomerController).Assembly.GetTypes().Where(type => typeof(ControllerBase).IsAssignableFrom(type) && !type.IsAbstract && type != typeof(AIAssistantController) && type != typeof(AIChatController)).ToList();
 
+            Assert.Contains(typeof(AICustomerKeyController), controllers);
             foreach (var controller in controllers)
             {
                 Assert.True(controller.GetCustomAttribute<AuthorizeAttribute>() is not null, controller.Name);
                 Assert.True(controller.GetCustomAttribute<StaffAccessAttribute>() is not null, controller.Name);
             }
+        }
+
+        /// <summary>
+        /// The only controllers without a staff right are the two portal ones (AIAssistantController and AIChatController): it needs a token and nothing else, because its users are Diocese and Parish portal users.
+        /// The keys controller has its own right (AI Keys), not the AI Customers right.
+        /// </summary>
+        [Fact]
+        public void Controllers_OnlyThePortalControllerIsWithoutAStaffRightAndKeysHaveTheirOwn()
+        {
+            Assert.NotNull(typeof(AIAssistantController).GetCustomAttribute<AuthorizeAttribute>());
+            Assert.Null(typeof(AIAssistantController).GetCustomAttribute<StaffAccessAttribute>());
+            Assert.NotNull(typeof(AIChatController).GetCustomAttribute<AuthorizeAttribute>());
+            Assert.Null(typeof(AIChatController).GetCustomAttribute<StaffAccessAttribute>());
+            Assert.Equal(AIAssistantFeature.Keys, typeof(AICustomerKeyController).GetCustomAttribute<StaffAccessAttribute>()!.Feature);
+            Assert.Equal(AIAssistantFeature.Customers, typeof(AICustomerController).GetCustomAttribute<StaffAccessAttribute>()!.Feature);
+        }
+
+        /// <summary>
+        /// A token of the Diocese or Parish portal is refused by the keys controller's metadata (403, staff only) and a staff token is checked against the Keys feature.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task OnAuthorizationAsync_KeysController_RefusesAPortalTokenAndChecksTheKeysFeatureForStaff()
+        {
+            var attribute = typeof(AICustomerKeyController).GetCustomAttribute<StaffAccessAttribute>()!;
+            var portal = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("aud", PortalAudience)], "test")) };
+            portal.Request.Method = "POST";
+            var portalContext = new AuthorizationFilterContext(new ActionContext(portal, new RouteData(), new ActionDescriptor { EndpointMetadata = [attribute] }), []);
+            var staff = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("aud", StaffAudience)], "test")) };
+            staff.Request.Method = "POST";
+            var staffContext = new AuthorizationFilterContext(new ActionContext(staff, new RouteData(), new ActionDescriptor { EndpointMetadata = [attribute] }), []);
+
+            await Filter().OnAuthorizationAsync(portalContext);
+            await Filter().OnAuthorizationAsync(staffContext);
+
+            Assert.Equal(StatusCodes.Status403Forbidden, Assert.IsType<ObjectResult>(portalContext.Result).StatusCode);
+            Assert.Null(staffContext.Result);
+            Assert.Equal(AIAssistantFeature.Keys, _service.LastFeature);
+            Assert.True(_service.LastRequiresWrite);
+            Assert.Equal(1, _service.Calls);
         }
     }
 }

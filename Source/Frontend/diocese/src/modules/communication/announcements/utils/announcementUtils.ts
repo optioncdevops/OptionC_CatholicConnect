@@ -1,5 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { plainTextToRichText } from '@app/utilities/richText'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
 
@@ -35,10 +36,10 @@ export const toAudienceOptions = (audiences: AnnouncementAudience[]) => audience
 /** A new announcement form: starting today, no end, no audience, empty texts. */
 export const emptyAnnouncement = (): AnnouncementFormValues => ({ title: '', content: '', dateFrom: todayIsoDate(), dateTo: '', audienceIds: [] })
 
-/** Fills the edit form from the API record: the dates `yyyy-MM-dd` (no end is an empty field) and the audiences as the ids of the options. */
+/** Fills the edit form from the API record: the dates `yyyy-MM-dd` (no end is an empty field), the audiences as the ids of the options and the text as HTML (a text saved as plain text keeps its lines as paragraphs). */
 export const toAnnouncementFormValues = (announcement: Announcement): AnnouncementFormValues => ({
   title: announcement.title,
-  content: announcement.content,
+  content: plainTextToRichText(announcement.content),
   dateFrom: isoDatePart(announcement.dateFrom),
   dateTo: isoDatePart(announcement.dateTo),
   audienceIds: announcement.audiences.map((audience) => String(audience.id)),

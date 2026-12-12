@@ -1,19 +1,30 @@
 import type { FieldOption } from '@app/components/formControls'
 import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import type {
-  BulletinIssue, CommunicationPreferences, CommunicationTab, MessageRecipientRow, NewMessageFormValues, PastorLetter, PrayerRequestFormValues, PrayerRequestInput, PrayerVisibility,
+  CommunicationPreferences, CommunicationTab, MessageRecipientPreset, MessageRecipientRow, NewMessageFormValues, PastorPostFormValues, PastorPostInput, PrayerRequestFormValues, PrayerRequestInput, PrayerVisibility,
   QuietHoursFormValues,
 } from '../types/CommunicationCenter.types'
 
 /** The tabs of the page, in order. */
-export const COMMUNICATION_TABS: readonly { key: CommunicationTab; label: string }[] = [
-  { key: 'messages', label: 'Messages' },
-  { key: 'notifications', label: 'Notifications' },
-  { key: 'alerts', label: 'SMS, Email And Notifications' },
-  { key: 'pastor', label: 'Pastor And Bulletin' },
-  { key: 'prayer', label: 'Prayer Requests' },
-  { key: 'newsletters', label: 'Newsletters' },
+export const COMMUNICATION_TABS: readonly { key: CommunicationTab; label: string; path: string }[] = [
+  { key: 'messages', label: 'Messages', path: 'messages' },
+  { key: 'notifications', label: 'Notifications', path: 'notifications' },
+  { key: 'alerts', label: 'SMS, Email And Notifications', path: 'sms-email-notifications' },
+  { key: 'pastor', label: 'Pastor And Bulletin', path: 'pastor-bulletin' },
+  { key: 'prayer', label: 'Prayer Requests', path: 'prayer-requests' },
+  { key: 'newsletters', label: 'Newsletters', path: 'newsletters' },
 ]
+
+/** The page's address; each tab adds its `path` (`/communication-center/prayer-requests`). */
+export const COMMUNICATION_CENTER_PATH = '/communication-center'
+
+/** The tab of an address segment; an unknown or missing segment is the Messages tab. */
+export const tabFromPath = (segment: string | undefined): CommunicationTab =>
+  COMMUNICATION_TABS.find((t) => t.path === segment)?.key ?? 'messages'
+
+/** The address of a tab. */
+export const tabPath = (tab: CommunicationTab): string =>
+  `${COMMUNICATION_CENTER_PATH}/${COMMUNICATION_TABS.find((t) => t.key === tab)?.path ?? 'messages'}`
 
 /** The page size of the card lists of the page (newest first). */
 export const COMMUNICATION_PAGE_SIZE = 50
@@ -59,6 +70,12 @@ export const messageRecipientOptions = (priests: readonly MessageRecipientRow[])
   ...priests.map((p) => ({ value: String(p.userId), label: `${p.name} (${p.roleName})` })),
 ]
 
+/** The To option of a person chosen on another page (the Community Directory): that person only. */
+export const presetRecipientOptions = (preset: MessageRecipientPreset) => [{ value: String(preset.userId), label: preset.name }]
+
+/** The empty New Message form, addressed to the chosen person when there is one, else to the parish office. */
+export const newMessageDefaults = (preset: MessageRecipientPreset | null): NewMessageFormValues => (preset ? { ...EMPTY_NEW_MESSAGE, to: String(preset.userId) } : EMPTY_NEW_MESSAGE)
+
 /** The recipient sent to the API: null for the parish office, else the priest's user id. */
 export const toRecipientUserId = (to: string): number | null => (to === OFFICE_RECIPIENT ? null : Number(to))
 
@@ -89,28 +106,19 @@ export const toPreferencesInput = (preferences: CommunicationPreferences, quiet:
 /** A tab label with its unread count ("Messages (2)"). */
 export const tabLabel = (label: string, count: number | undefined) => (count ? `${label} (${String(count)})` : label)
 
-/** The pastor letters shown on the Pastor And Bulletin tab (sample content, owner decision 2026-12-09: the Parish API has no pastor letters yet). */
-export const SAMPLE_PASTOR_LETTERS: readonly PastorLetter[] = [
-  {
-    id: 'l1', title: 'Lighting The Second Candle', summary: 'An Advent invitation to family prayer, extra confession times, and thanks for the Giving Tree.', sentOn: '2026-12-06', paragraphs: [
-      'Dear friends in Christ,',
-      'As we light the second candle of Advent, I invite every family to set aside a few quiet minutes each evening for prayer around the table.',
-      'Our parish penance service is this Thursday at 7:00 PM, and there will be extra confession times on December 21, 22 and 23 from 6:00 to 7:30 PM.',
-      'With gratitude and prayers,',
-    ],
-  },
-  {
-    id: 'l2', title: 'Christ The King And A Word Of Thanks', summary: 'Reflections at the close of the liturgical year and an update on the parish hall roof.', sentOn: '2026-11-22', paragraphs: [
-      'Dear parishioners,',
-      "As we close the Church's year with the Solemnity of Christ the King, I want to thank you for a year of faith, generosity and service.",
-      'In Christ the King,',
-    ],
-  },
-]
+/** The empty Publish form of the Pastor And Bulletin tab. */
+export const EMPTY_PASTOR_POST: PastorPostFormValues = { postType: '1', title: '', summary: '', body: '' }
 
-/** The bulletin issues shown on the Pastor And Bulletin tab (sample content: the Parish API has no bulletin yet). */
-export const SAMPLE_BULLETINS: readonly BulletinIssue[] = [
-  { id: 'b1', title: 'Second Sunday Of Advent', publishedOn: '2026-12-06', inside: ["Pastor's corner: lighting the second candle", 'Holy Day Mass times: Immaculate Conception', 'Penance service Thursday 7:00 PM', 'Christmas Mass schedule'] },
-  { id: 'b2', title: 'First Sunday Of Advent', publishedOn: '2026-11-29', inside: [] },
-  { id: 'b3', title: 'Christ The King', publishedOn: '2026-11-22', inside: [] },
-]
+/** The kinds a post can be published as. */
+export const PASTOR_POST_TYPE_OPTIONS: readonly FieldOption[] = [{ value: '1', label: 'Pastor Letter' }, { value: '2', label: 'Parish Bulletin' }]
+
+/** The body of a pastor post save. */
+export const toPastorPostInput = (values: PastorPostFormValues): PastorPostInput => ({
+  postType: values.postType === '2' ? 2 : 1,
+  title: values.title.trim(),
+  summary: values.summary.trim() === '' ? null : values.summary.trim(),
+  body: values.body.trim(),
+})
+
+/** The paragraphs of a post's text (split by blank lines). */
+export const postParagraphs = (body: string) => body.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter((p) => p !== '')

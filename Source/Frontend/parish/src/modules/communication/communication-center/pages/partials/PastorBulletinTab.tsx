@@ -1,90 +1,150 @@
-﻿import { useState } from 'react'
-import { BookOpenText, Eye, Mail, Send } from '@app/components/icons/fontAwesome'
-import { Grid, Row, Stack, Text } from '@app/components/layout'
-import { Button, Icon, Modal, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm, type FieldErrors } from 'react-hook-form'
+import { BookOpenText, Eye, Mail, Plus, Send, Trash2, X } from '@app/components/icons/fontAwesome'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { Form, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Row, Stack, Text } from '@app/components/layout'
+import { Badge, Button, ConfirmDialog, EmptyState, Icon, Modal, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
-import type { BulletinIssue, PastorLetter } from '../../types/CommunicationCenter.types'
-import { SAMPLE_BULLETINS, SAMPLE_PASTOR_LETTERS } from '../../utils/communicationCenterUtils'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useCommunicationAction, usePastorPosts, usePastorPostSummary } from '../../hooks/useCommunicationCenter'
+import { communicationCenterService } from '../../services/communicationCenterService'
+import type { PastorPostFormValues, PastorPostRow } from '../../types/CommunicationCenter.types'
+import { COMMUNICATION_PAGE_SIZE, EMPTY_PASTOR_POST, PASTOR_POST_TYPE_OPTIONS, postParagraphs, toPastorPostInput } from '../../utils/communicationCenterUtils'
+import { PASTOR_POST_LIMITS, pastorPostSchema } from '../../validators/CommunicationCenter.validator'
 
-/** Pastor letters (opened in a dialog) and the weekly bulletin with its latest issue and the earlier ones. Sample content: the Parish API has neither yet. */
-export default function PastorBulletinTab({ onReply }: { onReply: () => void }) {
+const LETTERS = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, postType: 1 } as const
+const BULLETINS = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, postType: 2 } as const
+
+/**
+ * Pastor letters and parish bulletins (Parish API `GetPastorPosts`, script 861), opened in a dialog. Parish office staff (`canPublish`) also publish and remove
+ * them; members only read them and can reply to a letter through a new message to the parish office.
+ */
+export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: string; onReply: () => void }) {
+  //#region Hooks
+  const letters = usePastorPosts(LETTERS)
+  const bulletins = usePastorPosts(BULLETINS)
+  const summary = usePastorPostSummary()
+  const save = useCommunicationAction(communicationCenterService.savePastorPost)
+  const remove = useCommunicationAction(communicationCenterService.deletePastorPost)
+  //#endregion
+
   //#region States
-  const [letter, setLetter] = useState<PastorLetter | null>(null)
-  const [bulletin, setBulletin] = useState<BulletinIssue | null>(null)
-  const latest = SAMPLE_BULLETINS[0]
+  const [open, setOpen] = useState<PastorPostRow | null>(null)
+  const [toDelete, setToDelete] = useState<PastorPostRow | null>(null)
+  const [publishing, setPublishing] = useState(false)
+  const [formError, setFormError] = useState<string>()
+  const canPublish = summary.data?.canPublish ?? false
+  const loading = letters.isLoading || bulletins.isLoading
+  // Letters and bulletins in one list, newest first.
+  const posts = [...(letters.data?.items ?? []), ...(bulletins.data?.items ?? [])].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)
+  //#endregion
+
+  //#region Form
+  const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<PastorPostFormValues>({ resolver: zodResolver(pastorPostSchema), defaultValues: EMPTY_PASTOR_POST })
+  //#endregion
+
+  //#region Handlers
+  const openPublish = () => { reset(EMPTY_PASTOR_POST); setFormError(undefined); setPublishing(true) }
+
+  const handleValid = async (values: PastorPostFormValues) => {
+    setFormError(undefined)
+    try {
+      notify.result(pageTitle, await save.mutateAsync(toPastorPostInput(values)))
+      setPublishing(false)
+    } catch (e) {
+      setFormError(errorMessage(e))
+    }
+  }
+
+  const handleInvalid = (errors: FieldErrors<PastorPostFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
+
+  const confirmDelete = async () => {
+    if (!toDelete) return
+    try {
+      notify.result(pageTitle, await remove.mutateAsync(toDelete.id))
+      setToDelete(null)
+      setOpen(null)
+    } catch (e) {
+      notify.error(pageTitle, errorMessage(e))
+    }
+  }
   //#endregion
 
   //#region Render
   return (
     <Stack gap={4}>
-      <Grid cols={2}>
-        <PrimaryCard id="cardPastorMessages" title="Pastor Messages" description="From Rev. Fr. Joseph Miller">
+      {canPublish && (
+        <Row justify="end">
+          <Button id="btnPublishPost" startIcon={<Icon as={Plus} />} onClick={openPublish}>Publish</Button>
+        </Row>
+      )}
+      <PrimaryCard id="cardPastorBulletin" title="Pastor Messages And Parish Bulletins" description="Letters and bulletins published for the parish, newest first">
+        {loading && <Skeleton height="lg" />}
+        {!loading && posts.length === 0 && <EmptyState compact title="Nothing Published Yet" description="Pastor letters and parish bulletins will appear here." icon={<Icon as={BookOpenText} />} />}
+        {posts.length > 0 && (
           <RowList
-            id="rowPastorLetter"
-            items={SAMPLE_PASTOR_LETTERS.map((l) => ({
-              id: l.id,
-              primary: l.title,
-              secondary: `${formatDate(l.sentOn)}. ${l.summary}`,
-              leading: <Icon as={Mail} />,
-              action: <Button id={`btnReadLetter${l.id}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setLetter(l) }}>Read</Button>,
+            id="rowPastorPost"
+            items={posts.map((post) => ({
+              id: String(post.id),
+              primary: post.title,
+              secondary: [`By ${post.authorName}`, formatDate(post.publishedAt), post.summary].filter(Boolean).join(' · '),
+              leading: <Icon as={post.postType === 2 ? BookOpenText : Mail} />,
+              badge: <Badge tone={post.postType === 2 ? 'info' : 'primary'}>{post.postType === 2 ? 'Bulletin' : 'Pastor Letter'}</Badge>,
+              action: <Button id={`btnViewPost${String(post.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setOpen(post) }}>{post.postType === 2 ? 'View' : 'Read'}</Button>,
             }))}
           />
-        </PrimaryCard>
-        <PrimaryCard id="cardParishBulletin" title="Parish Bulletin" description="Published every Friday">
-          <Stack gap={4}>
-            {latest && (
-              <SecondaryCard id="cardLatestBulletin" title={latest.title} description={formatDate(latest.publishedOn)} actions={<Button id="btnViewLatestBulletin" size="sm" startIcon={<Icon as={BookOpenText} />} onClick={() => { setBulletin(latest) }}>View</Button>}>
-                <Stack gap={1}>
-                  <Text size="sm" weight="semibold">Inside This Issue</Text>
-                  {latest.inside.map((line) => <Text key={line} size="sm" tone="muted">{line}</Text>)}
-                </Stack>
-              </SecondaryCard>
-            )}
-            <RowList
-              id="rowBulletin"
-              items={SAMPLE_BULLETINS.slice(1).map((b) => ({
-                id: b.id,
-                primary: b.title,
-                secondary: formatDate(b.publishedOn),
-                action: <Button id={`btnViewBulletin${b.id}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setBulletin(b) }}>View</Button>,
-              }))}
-            />
-          </Stack>
-        </PrimaryCard>
-      </Grid>
-      <Text size="xs" tone="muted">Pastor letters and bulletins are sample content until the Parish API has them.</Text>
+        )}
+      </PrimaryCard>
+
       <Modal
-        id="dlgPastorLetter"
-        open={letter !== null}
-        onClose={() => { setLetter(null) }}
-        title={letter?.title ?? ''}
-        description={letter ? `Rev. Fr. Joseph Miller, ${formatLongDate(letter.sentOn)}` : undefined}
+        id="dlgPastorPost"
+        open={open !== null}
+        onClose={() => { setOpen(null) }}
+        title={open ? (open.postType === 2 ? `Bulletin: ${open.title}` : open.title) : ''}
+        description={open ? `${open.authorName}, ${formatLongDate(open.publishedAt)}` : undefined}
         size="lg"
         footer={(
-          <Row justify="center">
-            <Button id="btnReplyToPastor" startIcon={<Icon as={Send} />} onClick={() => { setLetter(null); onReply() }}>Reply To The Parish Office</Button>
-            <Button id="btnCloseLetter" variant="outline" onClick={() => { setLetter(null) }}>Cancel</Button>
+          <Row justify="center" gap={2}>
+            {open?.postType === 1 && <Button id="btnReplyToPastor" startIcon={<Icon as={Send} />} onClick={() => { setOpen(null); onReply() }}>Reply To The Parish Office</Button>}
+            {canPublish && open && <Button id="btnDeletePost" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(open) }}>Delete</Button>}
+            <Button id="btnClosePost" variant="outline" onClick={() => { setOpen(null) }}>Cancel</Button>
           </Row>
         )}
       >
         <Stack gap={3}>
-          {letter?.paragraphs.map((p) => <Text key={p} size="md">{p}</Text>)}
-          <Stack gap={0}>
-            <Text weight="bold">Fr. Joseph Miller</Text>
-            <Text size="sm" tone="muted">Pastor</Text>
-          </Stack>
+          {open && postParagraphs(open.body).map((p, i) => <Text key={i} size="md">{p}</Text>)}
         </Stack>
       </Modal>
-      <Modal id="dlgBulletin" open={bulletin !== null} onClose={() => { setBulletin(null) }} title={bulletin ? `Bulletin: ${bulletin.title}` : ''} description={bulletin ? formatLongDate(bulletin.publishedOn) : undefined} size="lg"
-        footer={<Row justify="center"><Button id="btnCloseBulletin" variant="outline" onClick={() => { setBulletin(null) }}>Cancel</Button></Row>}
-      >
-        <Stack gap={2}>
-          {bulletin && bulletin.inside.length > 0
-            ? bulletin.inside.map((line) => <Text key={line}>{line}</Text>)
-            : <Text tone="muted">The full bulletin of this week is available at the parish office.</Text>}
-        </Stack>
+
+      <Modal id="dlgPublishPost" open={publishing} onClose={() => { setPublishing(false) }} title="Publish" description="A pastor letter or a parish bulletin for everyone in the parish" size="lg">
+        <Form id="formPastorPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+          <FormSelect control={control} id="ddlPostType" name="postType" label="Type" required options={[...PASTOR_POST_TYPE_OPTIONS]} />
+          <FormTextField control={control} id="txtPostTitle" name="title" label="Title" required placeholder="Enter title" maxLength={PASTOR_POST_LIMITS.title} />
+          <FormTextField control={control} id="txtPostSummary" name="summary" label="Summary" placeholder="One line shown in the list" maxLength={PASTOR_POST_LIMITS.summary} />
+          <FormTextarea control={control} id="txtaPostBody" name="body" label="Text" required placeholder="Leave a blank line between paragraphs" rows={10} maxLength={PASTOR_POST_LIMITS.body} showCount />
+          <Row justify="end" gap={2}>
+            <Button id="btnCancelPost" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setPublishing(false) }} disabled={isSubmitting}>Cancel</Button>
+            <Button id="btnSavePost" type="submit" startIcon={<Icon as={Send} />} loading={isSubmitting}>Publish</Button>
+          </Row>
+        </Form>
       </Modal>
+
+      <ConfirmDialog
+        id="dlgDeletePost"
+        open={toDelete !== null}
+        title={toDelete?.postType === 2 ? 'Delete Bulletin' : 'Delete Letter'}
+        message={`Are you sure to delete this ${toDelete?.postType === 2 ? 'bulletin' : 'letter'}? It will no longer be shown to the parish.`}
+        recordName={toDelete?.title}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={() => { void confirmDelete() }}
+        onCancel={() => { setToDelete(null) }}
+      />
     </Stack>
   )
   //#endregion

@@ -331,6 +331,207 @@ namespace CatholicConnect.Unified
 
             /// <summary>Action name of UpdateAICustomerUser.</summary>
             public const string UpdateAICustomerUser = nameof(UpdateAICustomerUser);
+
+            /// <summary>Action name of GetAIProviderList.</summary>
+            public const string GetAIProviderList = nameof(GetAIProviderList);
+
+            /// <summary>Action name of GetAIPlatformKeyList.</summary>
+            public const string GetAIPlatformKeyList = nameof(GetAIPlatformKeyList);
+
+            /// <summary>Action name of SaveAICustomerKey.</summary>
+            public const string SaveAICustomerKey = nameof(SaveAICustomerKey);
+
+            /// <summary>Action name of GetAIAssistantStatus.</summary>
+            public const string GetAIAssistantStatus = nameof(GetAIAssistantStatus);
+
+            /// <summary>Action name of GetAIKeyList.</summary>
+            public const string GetAIKeyList = nameof(GetAIKeyList);
+
+            /// <summary>Action name of UpdateAIKeyStatus.</summary>
+            public const string UpdateAIKeyStatus = nameof(UpdateAIKeyStatus);
+
+            /// <summary>Action name of UpdateAIKey.</summary>
+            public const string UpdateAIKey = nameof(UpdateAIKey);
+
+            /// <summary>Action name of GetAIUsageList.</summary>
+            public const string GetAIUsageList = nameof(GetAIUsageList);
+
+            /// <summary>Action name of GetAIUsageSummary.</summary>
+            public const string GetAIUsageSummary = nameof(GetAIUsageSummary);
+
+            /// <summary>Action name of GetAIProviderCatalogList.</summary>
+            public const string GetAIProviderCatalogList = nameof(GetAIProviderCatalogList);
+
+            /// <summary>Action name of UpdateAIProvider.</summary>
+            public const string UpdateAIProvider = nameof(UpdateAIProvider);
+
+            /// <summary>Action name of GetAIModelList.</summary>
+            public const string GetAIModelList = nameof(GetAIModelList);
+
+            /// <summary>Action name of SaveAIModel.</summary>
+            public const string SaveAIModel = nameof(SaveAIModel);
+
+            /// <summary>Action name of UpdateAIModel.</summary>
+            public const string UpdateAIModel = nameof(UpdateAIModel);
+
+            /// <summary>Action name of GetAITokenWeightList.</summary>
+            public const string GetAITokenWeightList = nameof(GetAITokenWeightList);
+
+            /// <summary>Action name of UpdateAITokenWeight.</summary>
+            public const string UpdateAITokenWeight = nameof(UpdateAITokenWeight);
+
+            /// <summary>Action name of TestAIKey (staff connection test of one key).</summary>
+            public const string TestAIKey = nameof(TestAIKey);
+
+            /// <summary>Action name of SendAICustomerTestMessage (staff test message for one AI customer).</summary>
+            public const string SendAICustomerTestMessage = nameof(SendAICustomerTestMessage);
+
+            /// <summary>Action name of SendAIChatMessage (portal chat).</summary>
+            public const string SendAIChatMessage = nameof(SendAIChatMessage);
+
+            /// <summary>Action name of ApproveAIChatAction (the Approve button of an approval card: sends the prepared change to the portal API).</summary>
+            public const string ApproveAIChatAction = nameof(ApproveAIChatAction);
+
+            /// <summary>Action name of RejectAIChatAction (the Reject button of an approval card).</summary>
+            public const string RejectAIChatAction = nameof(RejectAIChatAction);
+
+            /// <summary>Action name of GetAIChatActionFormList (the in-chat forms the user's role may fill in, and the ones it may not).</summary>
+            public const string GetAIChatActionFormList = nameof(GetAIChatActionFormList);
+
+            /// <summary>Action name of PrepareAIChatAction (the Prepare button of an in-chat form: checks the values and stores an approval card).</summary>
+            public const string PrepareAIChatAction = nameof(PrepareAIChatAction);
+
+            /// <summary>Action name of StartAIChatConversation (portal chat).</summary>
+            public const string StartAIChatConversation = nameof(StartAIChatConversation);
+
+            /// <summary>Action name of GetAIChatModelList (the models the chat user can pick).</summary>
+            public const string GetAIChatModelList = nameof(GetAIChatModelList);
+
+            /// <summary>Action name of GetAIAccountModelOptionList (the active models staff can pick for an AI customer).</summary>
+            public const string GetAIAccountModelOptionList = nameof(GetAIAccountModelOptionList);
+
+            /// <summary>Action name of GetAIAccountKeyList (the keys of one AI customer: own client keys and linked platform keys).</summary>
+            public const string GetAIAccountKeyList = nameof(GetAIAccountKeyList);
+
+            /// <summary>Action name of AddAIAccountPlatformKey (link a platform key to an AI customer).</summary>
+            public const string AddAIAccountPlatformKey = nameof(AddAIAccountPlatformKey);
+
+            /// <summary>Action name of UpdateAIAccountPlatformKey (switch the link of a platform key on or off).</summary>
+            public const string UpdateAIAccountPlatformKey = nameof(UpdateAIAccountPlatformKey);
+
+            /// <summary>Action name of AddAIPlatformKey (staff adds a platform key stored encrypted).</summary>
+            public const string AddAIPlatformKey = nameof(AddAIPlatformKey);
+
+            /// <summary>Action name of AddAIProvider (staff adds an OpenAI compatible provider).</summary>
+            public const string AddAIProvider = nameof(AddAIProvider);
+
+            /// <summary>Action name of GetAIChatConversationList (portal chat).</summary>
+            public const string GetAIChatConversationList = nameof(GetAIChatConversationList);
+
+            /// <summary>Action name of GetAIChatConversationById (portal chat).</summary>
+            public const string GetAIChatConversationById = nameof(GetAIChatConversationById);
+
+            /// <summary>Action name of GetAIKnowledgeVersionList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeVersionList = nameof(GetAIKnowledgeVersionList);
+
+            /// <summary>Action name of GetAIKnowledgePageList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageList = nameof(GetAIKnowledgePageList);
+
+            /// <summary>Action name of GetAIKnowledgePageById (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageById = nameof(GetAIKnowledgePageById);
+
+            /// <summary>Action name of GetAIKnowledgeDiff (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeDiff = nameof(GetAIKnowledgeDiff);
+
+            /// <summary>Action name of GetAIKnowledgePageChangedLines (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageChangedLines = nameof(GetAIKnowledgePageChangedLines);
+
+            /// <summary>Action name of GetAIKnowledgeGlossaryList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeGlossaryList = nameof(GetAIKnowledgeGlossaryList);
+
+            /// <summary>Action name of CreateAIKnowledgeDraft (AI Knowledge page).</summary>
+            public const string CreateAIKnowledgeDraft = nameof(CreateAIKnowledgeDraft);
+
+            /// <summary>Action name of SaveAIKnowledgeTerm (AI Knowledge page).</summary>
+            public const string SaveAIKnowledgeTerm = nameof(SaveAIKnowledgeTerm);
+
+            /// <summary>Action name of PublishAIKnowledgeVersion (AI Knowledge page).</summary>
+            public const string PublishAIKnowledgeVersion = nameof(PublishAIKnowledgeVersion);
+
+            /// <summary>Action name of DiscardAIKnowledgeDraft (AI Knowledge page).</summary>
+            public const string DiscardAIKnowledgeDraft = nameof(DiscardAIKnowledgeDraft);
+
+            /// <summary>Action name of UpdateAIKnowledgePage (AI Knowledge page).</summary>
+            public const string UpdateAIKnowledgePage = nameof(UpdateAIKnowledgePage);
+
+            /// <summary>Action name of UpdateAIKnowledgeFieldSensitivity (AI Knowledge page).</summary>
+            public const string UpdateAIKnowledgeFieldSensitivity = nameof(UpdateAIKnowledgeFieldSensitivity);
+
+            /// <summary>Action name of GetAIKnowledgeFreshness (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeFreshness = nameof(GetAIKnowledgeFreshness);
+
+            /// <summary>Action name of GetAIKnowledgeFreshnessList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeFreshnessList = nameof(GetAIKnowledgeFreshnessList);
+
+            /// <summary>Action name of GetAIRuleList (AI Rules page).</summary>
+            public const string GetAIRuleList = nameof(GetAIRuleList);
+
+            /// <summary>Action name of GetAIRuleById (AI Rules page).</summary>
+            public const string GetAIRuleById = nameof(GetAIRuleById);
+
+            /// <summary>Action name of GetAIRuleHistoryList (AI Rules page).</summary>
+            public const string GetAIRuleHistoryList = nameof(GetAIRuleHistoryList);
+
+            /// <summary>Action name of GetAIRulesPack (AI Rules page).</summary>
+            public const string GetAIRulesPack = nameof(GetAIRulesPack);
+
+            /// <summary>Action name of SaveAIRule (AI Rules page).</summary>
+            public const string SaveAIRule = nameof(SaveAIRule);
+
+            /// <summary>Action name of UpdateAIRule (AI Rules page).</summary>
+            public const string UpdateAIRule = nameof(UpdateAIRule);
+
+            /// <summary>Action name of UpdateAIRuleStatus (AI Rules page).</summary>
+            public const string UpdateAIRuleStatus = nameof(UpdateAIRuleStatus);
+
+            /// <summary>Action name of GetAIFaqList (AI FAQ page).</summary>
+            public const string GetAIFaqList = nameof(GetAIFaqList);
+
+            /// <summary>Action name of GetAIFaqById (AI FAQ page).</summary>
+            public const string GetAIFaqById = nameof(GetAIFaqById);
+
+            /// <summary>Action name of AddAIFaq (AI FAQ page).</summary>
+            public const string AddAIFaq = nameof(AddAIFaq);
+
+            /// <summary>Action name of UpdateAIFaq (AI FAQ page).</summary>
+            public const string UpdateAIFaq = nameof(UpdateAIFaq);
+
+            /// <summary>Action name of UpdateAIFaqStatus (AI FAQ page).</summary>
+            public const string UpdateAIFaqStatus = nameof(UpdateAIFaqStatus);
+
+            /// <summary>Action name of GetAIQuestionList (AI FAQ page, top questions).</summary>
+            public const string GetAIQuestionList = nameof(GetAIQuestionList);
+
+            /// <summary>Action name of GetAIQuestionById (AI FAQ page, top questions).</summary>
+            public const string GetAIQuestionById = nameof(GetAIQuestionById);
+
+            /// <summary>Action name of PromoteAIQuestion (AI FAQ page, top questions).</summary>
+            public const string PromoteAIQuestion = nameof(PromoteAIQuestion);
+
+            /// <summary>Action name of DismissAIQuestion (AI FAQ page, top questions).</summary>
+            public const string DismissAIQuestion = nameof(DismissAIQuestion);
+
+            /// <summary>Action name of GetAISettingList (AI Settings page).</summary>
+            public const string GetAISettingList = nameof(GetAISettingList);
+
+            /// <summary>Action name of UpdateAISettings (AI Settings page).</summary>
+            public const string UpdateAISettings = nameof(UpdateAISettings);
+
+            /// <summary>Action name of ResetAISetting (AI Settings page).</summary>
+            public const string ResetAISetting = nameof(ResetAISetting);
+
+            /// <summary>Action name of ResetAISettingList (AI Settings page).</summary>
+            public const string ResetAISettingList = nameof(ResetAISettingList);
         }
 
         /// <summary>
@@ -2756,6 +2957,24 @@ namespace CatholicConnect.Unified
             /// <summary>Adds a message to a conversation (CommunicationCenterController).</summary>
             public const string ReplyConversation = nameof(ReplyConversation);
 
+            /// <summary>Attaches a file to the caller's own message (CommunicationCenterController).</summary>
+            public const string SaveConversationAttachment = nameof(SaveConversationAttachment);
+
+            /// <summary>Returns one file attached to a message of a conversation (CommunicationCenterController).</summary>
+            public const string GetConversationAttachment = nameof(GetConversationAttachment);
+
+            /// <summary>Returns one page of the pastor letters or parish bulletins (CommunicationCenterController).</summary>
+            public const string GetPastorPosts = nameof(GetPastorPosts);
+
+            /// <summary>Returns the count of new pastor posts and whether the caller may publish (CommunicationCenterController).</summary>
+            public const string GetPastorPostSummary = nameof(GetPastorPostSummary);
+
+            /// <summary>Publishes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string SavePastorPost = nameof(SavePastorPost);
+
+            /// <summary>Removes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string DeletePastorPost = nameof(DeletePastorPost);
+
             /// <summary>Marks the messages of a conversation read (CommunicationCenterController).</summary>
             public const string MarkConversationRead = nameof(MarkConversationRead);
 
@@ -4227,6 +4446,60 @@ namespace CatholicConnect.Unified
 
             /// <summary>Acknowledges a diocese circular for the caller's parish (CircularController).</summary>
             public const string AcknowledgeCircular = nameof(AcknowledgeCircular);
+
+            /// <summary>Returns the counts of the Community Directory of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySummary = nameof(GetCommunityDirectorySummary);
+
+            /// <summary>Returns one page of the families of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryFamilies = nameof(GetCommunityDirectoryFamilies);
+
+            /// <summary>Returns one page of the staff of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryStaff = nameof(GetCommunityDirectoryStaff);
+
+            /// <summary>Returns one page of the associations, councils or communities of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMinistries = nameof(GetCommunityDirectoryMinistries);
+
+            /// <summary>Returns the Parish tab of the Community Directory: the parish, its clergy and its Mass times (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryParish = nameof(GetCommunityDirectoryParish);
+
+            /// <summary>Returns the councils of the Community Directory with their members (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryCouncils = nameof(GetCommunityDirectoryCouncils);
+
+            /// <summary>Returns the next and the last council meetings of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMeetings = nameof(GetCommunityDirectoryMeetings);
+
+            /// <summary>Returns the schools of the Community Directory with their staff (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySchools = nameof(GetCommunityDirectorySchools);
+
+            /// <summary>Searches the Community Directory by name (CommunityDirectoryController).</summary>
+            public const string SearchCommunityDirectory = nameof(SearchCommunityDirectory);
+
+            /// <summary>Returns the first letters of the family names of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryLetters = nameof(GetCommunityDirectoryLetters);
+
+            /// <summary>Returns the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string GetMyDirectoryListing = nameof(GetMyDirectoryListing);
+
+            /// <summary>Saves the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string SaveMyDirectoryListing = nameof(SaveMyDirectoryListing);
+
+            /// <summary>Returns the "Who to contact for..." list of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContacts = nameof(GetDirectoryContacts);
+
+            /// <summary>Returns one "Who to contact for..." topic of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactById = nameof(GetDirectoryContactById);
+
+            /// <summary>Returns the priests and staff a "Who to contact for..." topic may write to (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactOptions = nameof(GetDirectoryContactOptions);
+
+            /// <summary>Adds a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string SaveDirectoryContact = nameof(SaveDirectoryContact);
+
+            /// <summary>Updates a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string UpdateDirectoryContact = nameof(UpdateDirectoryContact);
+
+            /// <summary>Deletes a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string DeleteDirectoryContact = nameof(DeleteDirectoryContact);
         }
 
         /// <summary>

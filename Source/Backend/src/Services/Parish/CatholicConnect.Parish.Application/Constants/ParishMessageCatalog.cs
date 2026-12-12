@@ -1262,6 +1262,39 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The notification identifier is not valid.</summary>
         public const string NotificationInvalid = "The Selected Notification Is Not Valid.";
 
+        /// <summary>No file was sent with an attachment upload.</summary>
+        public const string ConversationAttachmentRequired = "Select A File To Attach.";
+
+        /// <summary>The attached file is larger than 10 MB.</summary>
+        public const string ConversationAttachmentTooLarge = "Each File Must Be At Most 10 MB.";
+
+        /// <summary>The name of the attached file is too long.</summary>
+        public const string ConversationAttachmentNameTooLong = "The File Name Must Be At Most 255 Characters.";
+
+        /// <summary>The attached file is not one of the accepted types (checked from its content).</summary>
+        public const string ConversationAttachmentTypeInvalid = "Attach A PDF, JPG, PNG Or WebP File.";
+
+        /// <summary>The message already has the most files allowed.</summary>
+        public const string ConversationAttachmentLimit = "A Message Can Have At Most 5 Files.";
+
+        /// <summary>The kind of a pastor post is not a letter or a bulletin.</summary>
+        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Bulletin.";
+
+        /// <summary>A pastor post has no title.</summary>
+        public const string PastorPostTitleRequired = "Enter A Title.";
+
+        /// <summary>The title of a pastor post is too long.</summary>
+        public const string PastorPostTitleTooLong = "The Title Must Be At Most 150 Characters.";
+
+        /// <summary>The summary of a pastor post is too long.</summary>
+        public const string PastorPostSummaryTooLong = "The Summary Must Be At Most 300 Characters.";
+
+        /// <summary>A pastor post has no text.</summary>
+        public const string PastorPostBodyRequired = "Enter The Text.";
+
+        /// <summary>The text of a pastor post is too long.</summary>
+        public const string PastorPostBodyTooLong = "The Text Must Be At Most 4000 Characters.";
+
         /// <summary>The identifier of a prayer request or a conversation is not valid.</summary>
         public const string CommunicationIdInvalid = "The Selected Item Is Not Valid.";
 
@@ -1278,7 +1311,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string CommunicationMessageTooLong = "Message Must Be At Most 2000 Characters.";
 
         /// <summary>The chosen recipient is not the parish office, the pastor or an associate pastor of the parish.</summary>
-        public const string CommunicationRecipientInvalid = "Choose The Parish Office, The Pastor, An Associate Pastor Or An Assistant Pastor Of Your Parish.";
+        public const string CommunicationRecipientInvalid = "Choose The Parish Office, A Priest Of Your Parish Or A Person Of The Community Directory Who Can Sign In.";
 
         /// <summary>Whom a prayer request is for is too long.</summary>
         public const string CommunicationPrayForTooLong = "Pray For Must Be At Most 100 Characters.";
@@ -3317,6 +3350,48 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The closing time of a day is not after the opening time.</summary>
         public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
 
+        /// <summary>The ministry kind of a Community Directory list is not 1, 2 or 4.</summary>
+        public const string CommunityDirectoryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+
+        /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
+        public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
+
+        /// <summary>The signed-in user belongs to no family of the parish, so there is no household listing to change (script 866).</summary>
+        public const string CommunityDirectoryListingNoFamily = "Only A Member Of A Family Of This Parish Can Change Its Directory Listing.";
+
+        /// <summary>The key of a "Who to contact for..." topic is not a positive id (script 868).</summary>
+        public const string DirectoryContactInvalid = "The Selected Topic Is Not Valid.";
+
+        /// <summary>The topic of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactTopicRequired = "Topic Is Required.";
+
+        /// <summary>The topic is longer than CommunityDirectoryLimits.ContactTopicMaxLength.</summary>
+        public const string DirectoryContactTopicTooLong = "Topic Must Be At Most 100 Characters.";
+
+        /// <summary>The contact name of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactNameRequired = "Contact Name Is Required.";
+
+        /// <summary>The contact name is longer than CommunityDirectoryLimits.ContactNameMaxLength.</summary>
+        public const string DirectoryContactNameTooLong = "Contact Name Must Be At Most 150 Characters.";
+
+        /// <summary>The phone is longer than CommunityDirectoryLimits.ContactPhoneMaxLength.</summary>
+        public const string DirectoryContactPhoneTooLong = "Phone Must Be At Most 50 Characters.";
+
+        /// <summary>The e-mail is longer than CommunityDirectoryLimits.ContactEmailMaxLength.</summary>
+        public const string DirectoryContactEmailTooLong = "Email Must Be At Most 255 Characters.";
+
+        /// <summary>The display order is outside 0 to CommunityDirectoryLimits.ContactSortOrderMax.</summary>
+        public const string DirectoryContactSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
+
+        /// <summary>The message person is not a priest or staff member of the parish with an active sign-in (procedure Result -3, or a non-positive id).</summary>
+        public const string DirectoryContactMessageUserInvalid = "Choose A Priest Or Staff Member Of This Parish Who Can Sign In.";
+
+        /// <summary>The topic is already in the parish's list (procedure Result -1).</summary>
+        public const string DirectoryContactTopicExists = "This Topic Is Already In The List.";
+
+        /// <summary>The parish's list already has 50 topics (procedure Result -2).</summary>
+        public const string DirectoryContactLimitReached = "The List Already Has 50 Topics.";
+
         /// <summary>The date of a readings request is not a valid yyyy-MM-dd date.</summary>
         public const string ReadingDateInvalid = "Enter A Valid Date As Year-Month-Day.";
     }
@@ -3964,6 +4039,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: a change of the Communication Center could not be saved. {Part} names it.</summary>
         public const string SaveCommunicationCenterFailed = "Error while saving the communication center {Part} of user {UserId} of parish {ParishId}";
 
+        /// <summary>Log text: the file of a message attachment is in the database but not in the file folder.</summary>
+        public const string ConversationAttachmentMissing = "The file of conversation attachment {AttachmentId} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>Log text: a stored attachment file could not be removed after its row was refused.</summary>
+        public const string ConversationAttachmentCleanupFailed = "Could not remove the conversation attachment file {StoredFileName}";
+
         /// <summary>Log text: CFR could not be asked whether the parish holds Arc Alerts, or could not pass the SMS and Email choices on (the local save is kept).</summary>
         public const string ArcAlertsSyncFailed = "Arc Alerts {Part} through CFR failed for user {UserId} of parish {ParishId}";
 
@@ -4560,6 +4641,21 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a Virtual Store delivery zone or delivery step could not be saved (the address and the phone number are never logged).</summary>
         public const string SaveStoreDeliveryFailed = "Error while changing a Virtual Store delivery of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the counts of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectorySummaryFailed = "Error while reading the Community Directory counts of parish {ParishId}";
+
+        /// <summary>Log text: a list of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectoryListFailed = "Error while reading the Community Directory list {List} of parish {ParishId}";
+
+        /// <summary>Log text: the household listing of the Community Directory could not be saved.</summary>
+        public const string SaveCommunityDirectoryListingFailed = "Error while saving the directory listing of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the "Who to contact for..." list, a topic or the message people could not be read.</summary>
+        public const string GetDirectoryContactFailed = "Error while reading the directory contacts ({List}) of parish {ParishId}";
+
+        /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
+        public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>

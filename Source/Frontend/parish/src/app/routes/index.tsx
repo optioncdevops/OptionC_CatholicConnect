@@ -3,6 +3,7 @@ import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
+import { AIAssistantButton } from '@modules/ai-assistant'
 import { activityRoutes } from '@modules/ministries/activities'
 import { anointingRoutes } from '@modules/sacramental-register/anointing'
 import { archivedMemberRoutes } from '@modules/people/archived-members'
@@ -62,6 +63,7 @@ import { programRoutes } from '@modules/ministries/programs'
 import { publicRegistrationRoute } from '@modules/public-registration'
 import { registrationRoutes } from '@modules/registrations'
 import { religiousCongregationRoutes } from '@modules/parish/religious-congregations'
+import { communityDirectoryRoutes } from '@modules/parish/community-directory'
 import { religiousPeopleRoutes } from '@modules/people/religious-people'
 import { reportRoutes } from '@modules/reports/reports'
 import { customReportRoutes } from '@modules/reports/custom-reports'
@@ -88,7 +90,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <AppLayout headerActions={<NotificationBell />} />,
+        element: <AppLayout headerActions={<><AIAssistantButton /><NotificationBell /></>} />,
         children: [
           ...dashboardRoutes,
           ...clusterDashboardRoutes,
@@ -117,6 +119,7 @@ export const router = createBrowserRouter([
           ...religiousPeopleRoutes,
           ...institutionRoutes,
           ...religiousCongregationRoutes,
+          ...communityDirectoryRoutes,
           ...ministryRoutes,
           ...programRoutes,
           ...activityRoutes,

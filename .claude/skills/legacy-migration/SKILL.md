@@ -102,7 +102,7 @@ Rules:
 7. **Frontend.** In the app of the API (`Source/Frontend/{kebab}`), one feature module built to the layout of the frontend standards (F-1), placed by its menu: `src/modules/{group}/{feature}` when the menu group has two or more feature modules, `src/modules/{feature}` when it has one (F-30), moving the first module into the group when the new one is the second: types, validators (limits as named constants), service (API only), hooks, utils, pages, routes, barrel; the menu entry. Shared code only in all six apps (F-15).
 8. **Test.** Section 10. Fill `TEST.md`.
 9. **Review the phase against the legacy (section 11).** Fix what is missing, then re-run the tests.
-10. **Close.** Write `SUMMARY.md`, set the states in `MAPPING.md`, `PHASES.md` and the architecture notes (both places) and `Doc/`; run the gate list (section 6).
+10. **Close.** Write `SUMMARY.md`, set the states in `MAPPING.md`, `PHASES.md` and the architecture notes (both places) and `Doc/`; run the gate list (section 6). A migrated Diocese or Parish page is a page of the AI knowledge catalog: run `scripts/ai-knowledge/Test-AIKnowledgeDrift.ps1`, re-extract, review and publish, then `-Update` (`Doc/Backend/AIKnowledgeExtractor.md`).
 
 Do one phase at a time. A later phase never starts while an earlier phase has a failing gate, unless the owner says so and the log records it.
 

@@ -49,6 +49,19 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunicationCenter
         /// <returns>ResultArgs containing the list of MessageRecipientResult.</returns>
         Task<ResultArgs> GetMessageRecipientsAsync();
 
+        /// <summary>
+        /// Returns one page of the pastor letters or the parish bulletins of the parish.
+        /// </summary>
+        /// <param name="query">The kind and the paging.</param>
+        /// <returns>ResultArgs containing a PagedResult of PastorPostResult.</returns>
+        Task<ResultArgs> GetPastorPostsAsync(PastorPostQueryDTO query);
+
+        /// <summary>
+        /// Returns the count of posts of the last 7 days and whether the user may publish.
+        /// </summary>
+        /// <returns>ResultArgs containing a PastorPostSummaryResult.</returns>
+        Task<ResultArgs> GetPastorPostSummaryAsync();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -73,6 +86,27 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunicationCenter
         /// <param name="input">The conversation and the message.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> ReplyConversationAsync(ConversationReplyDTO input);
+
+        /// <summary>
+        /// Stores a file attached to the user's own message.
+        /// </summary>
+        /// <param name="input">The message and the file.</param>
+        /// <returns>ResultArgs with the new attachment id.</returns>
+        Task<ResultArgs> AddAttachmentAsync(ConversationAttachmentDTO input);
+
+        /// <summary>
+        /// Returns one attached file of a conversation the user may see.
+        /// </summary>
+        /// <param name="id">The attachment.</param>
+        /// <returns>ResultArgs holding a FileDownloadResult.</returns>
+        Task<ResultArgs> GetAttachmentAsync(int id);
+
+        /// <summary>
+        /// Publishes a pastor letter or parish bulletin (refused to a member).
+        /// </summary>
+        /// <param name="input">The post.</param>
+        /// <returns>ResultArgs with the new identifier.</returns>
+        Task<ResultArgs> AddPastorPostAsync(PastorPostDTO input);
 
         #endregion POST Methods
 
@@ -111,6 +145,13 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunicationCenter
         /// </summary>
         /// <returns>ResultArgs with the outcome and the number of subscriptions changed.</returns>
         Task<ResultArgs> UnsubscribeAllNewslettersAsync();
+
+        /// <summary>
+        /// Removes a pastor letter or parish bulletin (refused to a member).
+        /// </summary>
+        /// <param name="input">The post.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeletePastorPostAsync(CommunicationIdDTO input);
 
         #endregion PUT Methods
     }
