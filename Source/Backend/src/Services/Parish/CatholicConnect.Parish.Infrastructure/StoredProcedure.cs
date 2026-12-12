@@ -355,6 +355,12 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string ConversationManage = "Parish.usp_Conversation_Manage";
 
+        /// <summary>Adds and reads the files attached to a Communication Center message (script 860).</summary>
+        public const string ConversationAttachmentManage = "Parish.usp_ConversationAttachment_Manage";
+
+        /// <summary>The pastor letters and parish bulletins of the Communication Center (script 861).</summary>
+        public const string PastorPostManage = "Parish.usp_PastorPost_Manage";
+
         /// <summary>
         /// The newsletter subscriptions of the signed-in user selected by @ActionId (1 list, 2 save one, 3 unsubscribe all). Parameters: @ActionId, @ParishId,
         /// @UserId, @PublicationId, @IsSubscribed.

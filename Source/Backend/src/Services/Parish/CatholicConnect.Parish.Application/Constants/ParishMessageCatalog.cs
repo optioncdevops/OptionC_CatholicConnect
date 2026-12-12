@@ -1262,6 +1262,39 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The notification identifier is not valid.</summary>
         public const string NotificationInvalid = "The Selected Notification Is Not Valid.";
 
+        /// <summary>No file was sent with an attachment upload.</summary>
+        public const string ConversationAttachmentRequired = "Select A File To Attach.";
+
+        /// <summary>The attached file is larger than 10 MB.</summary>
+        public const string ConversationAttachmentTooLarge = "Each File Must Be At Most 10 MB.";
+
+        /// <summary>The name of the attached file is too long.</summary>
+        public const string ConversationAttachmentNameTooLong = "The File Name Must Be At Most 255 Characters.";
+
+        /// <summary>The attached file is not one of the accepted types (checked from its content).</summary>
+        public const string ConversationAttachmentTypeInvalid = "Attach A PDF, JPG, PNG Or WebP File.";
+
+        /// <summary>The message already has the most files allowed.</summary>
+        public const string ConversationAttachmentLimit = "A Message Can Have At Most 5 Files.";
+
+        /// <summary>The kind of a pastor post is not a letter or a bulletin.</summary>
+        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Bulletin.";
+
+        /// <summary>A pastor post has no title.</summary>
+        public const string PastorPostTitleRequired = "Enter A Title.";
+
+        /// <summary>The title of a pastor post is too long.</summary>
+        public const string PastorPostTitleTooLong = "The Title Must Be At Most 150 Characters.";
+
+        /// <summary>The summary of a pastor post is too long.</summary>
+        public const string PastorPostSummaryTooLong = "The Summary Must Be At Most 300 Characters.";
+
+        /// <summary>A pastor post has no text.</summary>
+        public const string PastorPostBodyRequired = "Enter The Text.";
+
+        /// <summary>The text of a pastor post is too long.</summary>
+        public const string PastorPostBodyTooLong = "The Text Must Be At Most 4000 Characters.";
+
         /// <summary>The identifier of a prayer request or a conversation is not valid.</summary>
         public const string CommunicationIdInvalid = "The Selected Item Is Not Valid.";
 
@@ -3630,6 +3663,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a change of the Communication Center could not be saved. {Part} names it.</summary>
         public const string SaveCommunicationCenterFailed = "Error while saving the communication center {Part} of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: the file of a message attachment is in the database but not in the file folder.</summary>
+        public const string ConversationAttachmentMissing = "The file of conversation attachment {AttachmentId} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>Log text: a stored attachment file could not be removed after its row was refused.</summary>
+        public const string ConversationAttachmentCleanupFailed = "Could not remove the conversation attachment file {StoredFileName}";
 
         /// <summary>Log text: CFR could not be asked whether the parish holds Arc Alerts, or could not pass the SMS and Email choices on (the local save is kept).</summary>
         public const string ArcAlertsSyncFailed = "Arc Alerts {Part} through CFR failed for user {UserId} of parish {ParishId}";

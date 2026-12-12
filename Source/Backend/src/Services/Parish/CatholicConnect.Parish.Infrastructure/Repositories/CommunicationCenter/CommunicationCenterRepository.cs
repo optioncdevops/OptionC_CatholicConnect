@@ -128,12 +128,18 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunicationCenter
             parameters.Add(Params.Common.Id, query.Id, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
-            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ConversationManage, parameters, async grid => new PagedResult<ConversationMessageResult>
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ConversationManage, parameters, async grid =>
             {
-                Items = [.. await grid.ReadAsync<ConversationMessageResult>()],
-                TotalCount = await grid.ReadSingleAsync<int>(),
-                PageNumber = query.PageNumber,
-                PageSize = query.PageSize
+                List<ConversationMessageResult> items = [.. await grid.ReadAsync<ConversationMessageResult>()];
+                int total = await grid.ReadSingleAsync<int>();
+                // Result set 3 comes from script 860; a database still on the procedure of 701 has no third set, and the messages are answered without attachments.
+                var files = (grid.IsConsumed ? [] : await grid.ReadAsync<ConversationAttachmentResult>()).ToLookup(file => file.MessageId);
+                foreach (var item in items)
+                {
+                    item.Attachments = [.. files[item.Id]];
+                }
+
+                return new PagedResult<ConversationMessageResult> { Items = items, TotalCount = total, PageNumber = query.PageNumber, PageSize = query.PageSize };
             }, CommandType.StoredProcedure);
             return page;
         }
@@ -180,6 +186,87 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunicationCenter
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             var rows = await dapperHandler.QueryAsync<MessageRecipientResult>(StoredProcedure.ConversationManage, parameters, CommandType.StoredProcedure);
             return [.. rows];
+        }
+
+        /// <summary>
+        /// Reads where one attachment of a conversation the user may see is stored.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Download an attached file.
+        /// Request Flow: ICommunicationCenterService.GetAttachmentAsync() -> ICommunicationCenterRepository.GetAttachmentFileAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The access rule of the conversation list (the member, the priest of the conversation, or the office).
+        /// Repository Interaction: Runs StoredProcedure.ConversationAttachmentManage with ActionId DefaultNumber.Two through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The stored file, or null.
+        /// </remarks>
+        /// <param name="id">The attachment.</param>
+        /// <returns>The stored file, or null when not found or not the user's.</returns>
+        public async Task<ConversationAttachmentFileResult?> GetAttachmentFileAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var file = await dapperHandler.QueryFirstOrDefaultAsync<ConversationAttachmentFileResult>(StoredProcedure.ConversationAttachmentManage, parameters, CommandType.StoredProcedure);
+            return file;
+        }
+
+        /// <summary>
+        /// Reads one page of the pastor letters or the parish bulletins of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pastor And Bulletin tab.
+        /// Request Flow: ICommunicationCenterService.GetPastorPostsAsync() -> ICommunicationCenterRepository.GetPastorPostsAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The posts of the token's parish that are not deleted; newest first.
+        /// Repository Interaction: Runs StoredProcedure.PastorPostManage with ActionId DefaultNumber.One through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of PastorPostResult.
+        /// </remarks>
+        /// <param name="query">The kind and the paging.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<PastorPostResult>> GetPastorPostsAsync(PastorPostQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.CommunicationCenter.PostType, query.PostType, DbType.Byte);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.PastorPostManage, parameters, async grid => new PagedResult<PastorPostResult>
+            {
+                Items = [.. await grid.ReadAsync<PastorPostResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
+        /// <summary>
+        /// Reads the count of posts of the last 7 days and whether the user may publish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The tile of the Pastor And Bulletin tab and its Publish button.
+        /// Request Flow: ICommunicationCenterService.GetPastorPostSummaryAsync() -> ICommunicationCenterRepository.GetPastorPostSummaryAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: CanPublish is true for a role other than member (the parish office).
+        /// Repository Interaction: Runs StoredProcedure.PastorPostManage with ActionId DefaultNumber.Four through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The summary.
+        /// </remarks>
+        /// <returns>The summary.</returns>
+        public async Task<PastorPostSummaryResult> GetPastorPostSummaryAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            var summary = await dapperHandler.QuerySingleAsync<PastorPostSummaryResult>(StoredProcedure.PastorPostManage, parameters, CommandType.StoredProcedure);
+            return summary;
         }
 
         #endregion GET Methods
@@ -254,10 +341,10 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunicationCenter
         /// Validation Details: Parameter mapping only.
         /// Business Logic: A reply of the office also writes a notification to the member (in the procedure's transaction).
         /// Repository Interaction: Runs StoredProcedure.ConversationManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
-        /// Response Details: 1 when added, 0 when the conversation is not found.
+        /// Response Details: The id of the new message (script 860), 0 when the conversation is not found.
         /// </remarks>
         /// <param name="input">The conversation and the message.</param>
-        /// <returns>1 when added, 0 when not found.</returns>
+        /// <returns>The new message id, or 0 when not found.</returns>
         public async Task<CommunicationSaveResult> ReplyConversationAsync(ConversationReplyDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -269,6 +356,65 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunicationCenter
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.CommunicationCenter.Body, input.Body.Trim(), DbType.String, size: CommunicationCenterLimits.BodyMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<CommunicationSaveResult>(StoredProcedure.ConversationManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Writes the row of a stored attachment of the user's own message.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The paperclip of the reply box.
+        /// Request Flow: ICommunicationCenterService.AddAttachmentAsync() -> ICommunicationCenterRepository.AddAttachmentAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Only the sender of the message, within 30 minutes, in the token's parish; at most 5 files per message.
+        /// Repository Interaction: Runs StoredProcedure.ConversationAttachmentManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The new id; 0 not found; -1 the message already has 5 files.
+        /// </remarks>
+        /// <param name="input">The message and the stored file.</param>
+        /// <returns>The new id, 0 or -1.</returns>
+        public async Task<CommunicationSaveResult> AddAttachmentAsync(ConversationAttachmentRecordDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.CommunicationCenter.MessageId, input.MessageId, DbType.Int32);
+            parameters.Add(Params.CommunicationCenter.StoredFileName, input.StoredFileName, DbType.String, size: CommunicationCenterLimits.StoredFileNameMaxLength);
+            parameters.Add(Params.CommunicationCenter.OriginalFileName, input.OriginalFileName, DbType.String, size: CommunicationCenterLimits.OriginalFileNameMaxLength);
+            parameters.Add(Params.CommunicationCenter.ContentType, input.ContentType, DbType.String, size: CommunicationCenterLimits.ContentTypeMaxLength);
+            parameters.Add(Params.CommunicationCenter.FileSize, input.FileSize, DbType.Int64);
+            var outcome = await dapperHandler.QuerySingleAsync<CommunicationSaveResult>(StoredProcedure.ConversationAttachmentManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Stores a new pastor letter or parish bulletin.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Publish on the Pastor And Bulletin tab.
+        /// Request Flow: ICommunicationCenterService.AddPastorPostAsync() -> ICommunicationCenterRepository.AddPastorPostAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The procedure refuses a member (Result 0); the author and the parish are the token's.
+        /// Repository Interaction: Runs StoredProcedure.PastorPostManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The new id, or 0.
+        /// </remarks>
+        /// <param name="input">The post.</param>
+        /// <returns>The new id, or 0.</returns>
+        public async Task<CommunicationSaveResult> AddPastorPostAsync(PastorPostDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.CommunicationCenter.PostType, input.PostType, DbType.Byte);
+            parameters.Add(Params.CommunicationCenter.Title, input.Title.Trim(), DbType.String, size: CommunicationCenterLimits.PostTitleMaxLength);
+            parameters.Add(Params.CommunicationCenter.Summary, string.IsNullOrWhiteSpace(input.Summary) ? null : input.Summary.Trim(), DbType.String, size: CommunicationCenterLimits.PostSummaryMaxLength);
+            parameters.Add(Params.CommunicationCenter.Body, input.Body.Trim(), DbType.String, size: CommunicationCenterLimits.PostBodyMaxLength);
+            var outcome = await dapperHandler.QuerySingleAsync<CommunicationSaveResult>(StoredProcedure.PastorPostManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 
@@ -400,6 +546,31 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunicationCenter
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<CommunicationSaveResult>(StoredProcedure.NewsletterSubscriptionManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Removes a pastor letter or parish bulletin of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Delete on the Pastor And Bulletin tab.
+        /// Request Flow: ICommunicationCenterService.DeletePastorPostAsync() -> ICommunicationCenterRepository.DeletePastorPostAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: A soft delete; the procedure refuses a member and a post of another parish (Result 0).
+        /// Repository Interaction: Runs StoredProcedure.PastorPostManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 removed, 0 not found.
+        /// </remarks>
+        /// <param name="id">The post.</param>
+        /// <returns>1 removed, 0 not found.</returns>
+        public async Task<CommunicationSaveResult> DeletePastorPostAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<CommunicationSaveResult>(StoredProcedure.PastorPostManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

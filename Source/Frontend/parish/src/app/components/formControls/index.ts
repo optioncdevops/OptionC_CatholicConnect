@@ -35,8 +35,7 @@ export { YearRangePicker } from "./pickers/YearRangePicker";
 export { MultiSelect } from "./MultiSelect";
 export { RichTextEditor } from "./RichTextEditor";
 export type { RichTextEditorProps } from "./RichTextEditor";
-export { FileUpload } from "./FileUpload";
-export type { UploadVariant, PreviewMode, PreviewShape } from "./FileUpload";
+export { FileUpload } from "./FileUpload";export type { UploadVariant, PreviewMode, PreviewShape } from "./FileUpload";
 export {
   formatFileUploadHelperText,
   formatMaxFileSizeLabel,
