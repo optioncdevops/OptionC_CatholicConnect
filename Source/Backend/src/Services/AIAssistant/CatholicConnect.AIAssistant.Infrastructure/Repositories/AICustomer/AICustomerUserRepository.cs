@@ -18,7 +18,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AICustomer
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
-            parameters.Add(Params.AICustomerUser.AccountId, query.AccountId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, query.AccountId, DbType.Int32);
             parameters.Add(Params.Common.ParishId, query.ParishId, DbType.Int32);
             parameters.Add(Params.AICustomerUser.OnlyAllowed, query.OnlyAllowed, DbType.Boolean);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
@@ -50,7 +50,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AICustomer
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
-            parameters.Add(Params.AICustomerUser.AccountId, input.AccountId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, input.AccountId, DbType.Int32);
             parameters.Add(Params.AICustomerUser.UserIds, string.Join(',', input.UserIds), DbType.String, size: -1);
             parameters.Add(Params.AICustomerUser.GrantedBy, userContext.UserId, DbType.Int32);
             parameters.Add(Params.AICustomerUser.RevokedBy, userContext.UserId, DbType.Int32);
@@ -72,7 +72,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AICustomer
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
-            parameters.Add(Params.AICustomerUser.AccountId, input.AccountId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, input.AccountId, DbType.Int32);
             parameters.Add(Params.Common.UserId, input.UserId, DbType.Int32);
             parameters.Add(Params.AICustomerUser.IsAllowed, input.IsAllowed, DbType.Boolean);
             parameters.Add(Params.AICustomerUser.Language, input.Language, DbType.String, size: AICustomerLimits.LanguageMaxLength);

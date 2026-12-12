@@ -1,0 +1,135 @@
+import { useState } from 'react'
+import { Check, HandHeart, Trash2 } from '@app/components/icons/fontAwesome'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { Grid, Show, Stack, Text } from '@app/components/layout'
+import { PillButton, PillGroup, WallCard } from '@app/components/prayer'
+import { Alert, Badge, type BadgeTone, Button, ConfirmDialog, EmptyState, Icon, Skeleton } from '@app/components/ui'
+import { Card } from '@app/components/workspace'
+import { intToText } from '@app/utilities/valueConvert'
+import { useDeleteMyPrayerRequest, usePrayerWall, usePrayerWallSummary, usePrayForRequest } from '../../hooks/usePrayerWall'
+import type { PrayerWallRow } from '../../types/PrayerWall.types'
+import { PRAYER_CATEGORY, WALL_CHIPS, WALL_PAGE_MAX, WALL_PAGE_STEP, postedLabel, toWallQuery } from '../../utils/prayerWallUtils'
+
+interface PrayerWallSectionProps {
+  pageTitle: string
+  canWrite: boolean
+}
+
+/** Thanksgiving is green, Healing blue and every other category violet, as in the prototype. */
+const categoryTone = (category: number): BadgeTone =>
+  category === PRAYER_CATEGORY.thanksgiving ? 'success' : category === PRAYER_CATEGORY.healing ? 'info' : 'primary'
+
+/** The Prayer Wall card: the intentions and prayers offered, the category pills, the intention cards with their I Prayed pill and Show More. */
+export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProps) {
+  //#region Hooks
+  const pray = usePrayForRequest()
+  const remove = useDeleteMyPrayerRequest()
+  //#endregion
+
+  //#region States
+  const [category, setCategory] = useState<number>()
+  const [pageSize, setPageSize] = useState(WALL_PAGE_STEP)
+  const [prayingId, setPrayingId] = useState<number>()
+  const [toDelete, setToDelete] = useState<PrayerWallRow | null>(null)
+  const wall = usePrayerWall(toWallQuery(category, pageSize))
+  const summary = usePrayerWallSummary()
+  //#endregion
+
+  //#region Handlers
+  const chooseCategory = (next: number | undefined) => {
+    setCategory(next)
+    setPageSize(WALL_PAGE_STEP)
+  }
+
+  const offerPrayer = (id: number) => {
+    setPrayingId(id)
+    pray.mutate(id, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setPrayingId(undefined) },
+      onError: (e) => { notify.failure(pageTitle, e); setPrayingId(undefined) },
+    })
+  }
+
+  const confirmDelete = () => {
+    if (!toDelete) return
+    remove.mutate(toDelete.id, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setToDelete(null) },
+      onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
+    })
+  }
+  //#endregion
+
+  //#region Render
+  const items = wall.data?.items ?? []
+  const total = wall.data?.totalCount ?? 0
+  const description = summary.data
+    ? `${intToText(summary.data.intentionCount)} ${summary.data.intentionCount === 1 ? 'intention' : 'intentions'} · ${intToText(summary.data.prayerCount)} ${summary.data.prayerCount === 1 ? 'prayer' : 'prayers'} offered`
+    : undefined
+  return (
+    <Card id="cardPrayerWall" title="Prayer Wall" actions={description ? <Text size="sm" weight="semibold" tone="muted">{description}</Text> : undefined} icon={<Icon as={HandHeart} />} header="line">
+      <Stack gap={4}>
+        <PillGroup>
+          {WALL_CHIPS.map((chip) => (
+            <PillButton key={chip.id} id={chip.id} pressed={chip.category === category} onClick={() => { chooseCategory(chip.category) }}>{chip.label}</PillButton>
+          ))}
+        </PillGroup>
+        <Show when={wall.error}>
+          <Alert tone="danger" title={pageTitle}>{errorMessage(wall.error)}</Alert>
+        </Show>
+        <Show when={wall.isLoading}>
+          <Grid cols={2} gap={3}>
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+          </Grid>
+        </Show>
+        <Show when={!wall.isLoading && !wall.error && items.length === 0}>
+          <EmptyState title="No Intentions Yet" description="There are no prayer intentions in this category." icon={<Icon as={HandHeart} />} />
+        </Show>
+        <Grid cols={2} gap={3}>
+          {items.map((item) => (
+            <WallCard
+              key={item.id}
+              id={`cardPrayerIntention${intToText(item.id)}`}
+              badge={<Badge tone={categoryTone(item.category)}>{item.categoryName}</Badge>}
+              text={item.intention !== '' ? item.intention : item.prayFor}
+              meta={`${item.postedBy} · ${postedLabel(item.postedAt)}`}
+              count={`${intToText(item.prayedCount)} praying`}
+              action={item.isMine ? (
+                canWrite ? (
+                  <Button id={`btnDeletePrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(item) }}>Delete</Button>
+                ) : <Badge tone="neutral">Your request</Badge>
+              ) : (
+                <PillButton
+                  id={`btnPrayed${intToText(item.id)}`}
+                  kind="action"
+                  pressed={item.hasPrayed}
+                  disabled={!canWrite || prayingId === item.id}
+                  icon={<Icon as={item.hasPrayed ? Check : HandHeart} />}
+                  onClick={() => { offerPrayer(item.id) }}
+                >
+                  {item.hasPrayed ? 'Prayed' : 'I Prayed'}
+                </PillButton>
+              )}
+            />
+          ))}
+        </Grid>
+        <Show when={items.length < total && pageSize < WALL_PAGE_MAX}>
+          <Button id="btnShowMorePrayers" variant="outline" loading={wall.isFetching} onClick={() => { setPageSize((current) => current + WALL_PAGE_STEP) }}>Show More</Button>
+        </Show>
+      </Stack>
+      <ConfirmDialog
+        id="dlgDeletePrayerIntention"
+        open={toDelete !== null}
+        title="Delete Prayer Request"
+        message="Are you sure to delete this prayer request? This cannot be undone."
+        recordName={toDelete?.prayFor}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={confirmDelete}
+        onCancel={() => { setToDelete(null) }}
+      />
+    </Card>
+  )
+  //#endregion
+}

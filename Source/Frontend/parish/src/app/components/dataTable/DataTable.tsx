@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -87,6 +87,10 @@ export interface DataTableProps<T> {
   level?: CardLevel
   /** Inside a dialog: the rows scroll in a box that leaves room for the dialog header, footer and the lines above the table, so the dialog body itself does not scroll as well. Off by default (70% of the screen). */
   fitDialog?: boolean
+  /** Optional group header label per row; when consecutive rows change group label, a group subheader row is shown in both desktop table and mobile cards. */
+  groupBy?: (row: T) => string
+  /** Optional compact mobile card renderer shown below `md` instead of horizontal table scrolling. */
+  mobileCard?: (row: T) => ReactNode
 }
 
 /** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
@@ -110,7 +114,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, fitDialog = false, level = 'primary',
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, fitDialog = false, level = 'primary', groupBy, mobileCard,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -273,7 +277,48 @@ export function DataTable<T>({
       )}
 
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
-      <div className={cn('py-2.5 print:p-0', !embedded && 'px-3 sm:px-4', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
+      {mobileCard ? (
+        <div className={cn('space-y-2.5 py-2.5 md:hidden print:hidden', !embedded && 'px-3')}>
+          {failed ? (
+            <EmptyState
+              title="Could Not Load"
+              description={error ?? undefined}
+              icon={<AlertTriangle className="size-6 text-danger-600 dark:text-danger-400" aria-hidden />}
+              action={onRetry ? <Button id={id ? `${id}MobileRetry` : undefined} variant="outline" size="sm" startIcon={<RefreshCw className="size-4" />} onClick={onRetry}>Retry</Button> : undefined}
+            />
+          ) : loading ? (
+            Array.from({ length: Math.min(effPagination.pageSize, 4) }, (_, index) => (
+              <div key={index} className="rounded-xl border border-line bg-surface p-3 dark:bg-surface-raised">
+                <Skeleton className="h-14 w-full" />
+              </div>
+            ))
+          ) : rows.length === 0 ? (
+            <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+          ) : (
+            rows.map((row, index) => {
+              const prevRow = index > 0 ? rows[index - 1] : undefined
+              const groupLabel = groupBy ? groupBy(row.original) : undefined
+              const prevGroup = groupBy && prevRow ? groupBy(prevRow.original) : undefined
+              const showGroup = groupLabel !== undefined && groupLabel !== prevGroup
+              return (
+                <Fragment key={row.id}>
+                  {showGroup ? (
+                    <div className="pt-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">{groupLabel}</div>
+                  ) : null}
+                  <div
+                    id={id ? `${id}Card${row.id}` : undefined}
+                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
+                    className={cn('rounded-xl border border-line bg-surface p-3 shadow-card transition-colors dark:bg-surface-raised', onRowClick && 'cursor-pointer hover:border-primary-300 dark:hover:border-primary-700')}
+                  >
+                    {mobileCard(row.original)}
+                  </div>
+                </Fragment>
+              )
+            })
+          )}
+        </div>
+      ) : null}
+      <div className={cn('py-2.5 print:p-0', mobileCard && 'hidden md:block print:block', !embedded && 'px-3 sm:px-4', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn(fitDialog ? 'max-h-[max(12rem,calc(100dvh-24rem))]' : 'max-h-[70dvh]', 'overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
@@ -303,27 +348,39 @@ export function DataTable<T>({
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
                   <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1.5"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
-              : rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    id={id ? `${id}Row${row.id}` : undefined}
-                    data-selected={row.getIsSelected() || undefined}
-                    data-clickable={onRowClick ? '' : undefined}
-                    tabIndex={onRowClick ? 0 : undefined}
-                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
-                    onKeyDown={onRowClick ? (event) => {
-                      // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
-                      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-                      event.preventDefault()
-                      onRowClick(row.original)
-                    } : undefined}
-                    className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
+              : rows.map((row, index) => {
+                  const prevRow = index > 0 ? rows[index - 1] : undefined
+                  const groupLabel = groupBy ? groupBy(row.original) : undefined
+                  const prevGroup = groupBy && prevRow ? groupBy(prevRow.original) : undefined
+                  const showGroup = groupLabel !== undefined && groupLabel !== prevGroup
+                  return (
+                    <Fragment key={row.id}>
+                      {showGroup ? (
+                        <tr className="bg-surface-muted/75 text-xs font-semibold tracking-wide text-fg-muted uppercase dark:bg-surface-muted">
+                          <td colSpan={visibleColumnCount} className="border-b border-line-strong px-3 py-1.5">{groupLabel}</td>
+                        </tr>
+                      ) : null}
+                      <tr
+                        id={id ? `${id}Row${row.id}` : undefined}
+                        data-selected={row.getIsSelected() || undefined}
+                        data-clickable={onRowClick ? '' : undefined}
+                        tabIndex={onRowClick ? 0 : undefined}
+                        onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
+                        onKeyDown={onRowClick ? (event) => {
+                          // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
+                          if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+                          event.preventDefault()
+                          onRowClick(row.original)
+                        } : undefined}
+                        className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    </Fragment>
+                  )
+                })}
           </tbody>
         </table>
         {failed ? (

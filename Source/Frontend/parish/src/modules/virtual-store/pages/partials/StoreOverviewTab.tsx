@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { CircleX, Eye, EyeOff, Layers, Pencil, Plus, Settings, Store, TriangleAlert } from '@app/components/icons/fontAwesome'
+import { Ban, CircleCheck, CircleX, Eye, Layers, Pencil, Plus, Settings, Store, TriangleAlert } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,7 +8,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Grid, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatUsDateTime } from '@app/utilities/dateFormat'
 import { useStoreOverview, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
 import type { StoreOverviewItem, StoreStaffTab } from '../../types/VirtualStore.types'
 import { STORE_PATHS, overviewAvailabilityData, overviewCategoryMax, priceText } from '../../utils/virtualStoreUtils'
@@ -56,14 +56,14 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
     { id: 'price', header: 'Price', accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, currency)) },
     { id: 'availability', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreItemStatusBadge publishStatus={row.original.publishStatus} availabilityId={row.original.availabilityId} /> },
-    { id: 'updated', header: 'Updated On', accessorFn: (row) => formatDate(row.lastUpdated) },
+    { id: 'updated', header: 'Updated On', accessorFn: (row) => formatUsDateTime(row.lastUpdated) },
     actionsColumn<StoreOverviewItem>((row) => {
       const published = row.publishStatus === STORE_PUBLISH_STATUS.published
       return [
         { key: 'edit', id: 'menuItemEditRecentStoreItem', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-store-item', { state: { id: row.id } }) } },
         published
-          ? { key: 'unpublish', id: 'menuItemUnpublishRecentStoreItem', label: 'Unpublish', icon: <Icon as={EyeOff} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.unpublish) } }
-          : { key: 'publish', id: 'menuItemPublishRecentStoreItem', label: 'Publish', icon: <Icon as={Eye} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.publish) } },
+          ? { key: 'unpublish', id: 'menuItemUnpublishRecentStoreItem', label: 'Unpublish', icon: <Icon as={Ban} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.unpublish) } }
+          : { key: 'publish', id: 'menuItemPublishRecentStoreItem', label: 'Publish', icon: <Icon as={CircleCheck} />, onSelect: () => { runStatus(row.id, STORE_OPERATION.publish) } },
       ]
     }, (row) => row.name),
   ], [currency, navigate, runStatus])

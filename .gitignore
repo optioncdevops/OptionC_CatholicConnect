@@ -19,3 +19,6 @@ graphify-out/
 [Bb]in/
 [Oo]bj/
 serilogs/
+
+# archives
+*.rar

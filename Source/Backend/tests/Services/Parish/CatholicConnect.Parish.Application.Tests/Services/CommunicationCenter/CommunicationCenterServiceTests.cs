@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
+﻿namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
 {
     /// <summary>
     /// Tests for <see cref="CommunicationCenterService"/>: every read and save with its exact status code and message, the refusal of a request without a user
@@ -10,9 +10,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
 
         private readonly FakeCfrArcAlertsClient _arcAlerts = new();
 
+        private readonly FakeFileHandlerService _files = new();
+
         private CommunicationCenterService Service(UserContextData? user = null)
         {
-            return new CommunicationCenterService(_repository, _arcAlerts, user ?? TestUsers.SignedIn(), NullLogger<CommunicationCenterService>.Instance);
+            return new CommunicationCenterService(_repository, _arcAlerts, _files, user ?? TestUsers.SignedIn(), NullLogger<CommunicationCenterService>.Instance);
         }
 
         [Fact]
@@ -172,6 +174,105 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
         }
 
         [Fact]
+        public async Task GetPastorPostsAsync_Member_ReturnsThePage()
+        {
+            var member = new UserContextData { UserId = 7, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+            var query = new PastorPostQueryDTO { PostType = 2 };
+
+            var result = await Service(member).GetPastorPostsAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.PostPage, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetPastorPostSummaryAsync_ReturnsTheSummary()
+        {
+            _repository.PostSummary = new PastorPostSummaryResult { NewCount = 3, CanPublish = true };
+
+            var result = await Service().GetPastorPostSummaryAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(3, Assert.IsType<PastorPostSummaryResult>(result.ResultData).NewCount);
+        }
+
+        [Fact]
+        public async Task GetPastorPostSummaryAsync_NoParish_ReturnsUnAuthorized()
+        {
+            var result = await Service(new UserContextData { UserId = 7 }).GetPastorPostSummaryAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task AddPastorPostAsync_Member_ReturnsForbidden()
+        {
+            var member = new UserContextData { UserId = 7, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(member).AddPastorPostAsync(new PastorPostDTO { PostType = 1, Title = "T", Body = "B" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task AddPastorPostAsync_Office_ReturnsCreatedWithTheId()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 41 };
+
+            var result = await Service().AddPastorPostAsync(new PastorPostDTO { PostType = 1, Title = "T", Body = "B" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(41, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddPastorPostAsync_ProcedureRefuses_ReturnsForbidden()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 0 };
+
+            var result = await Service().AddPastorPostAsync(new PastorPostDTO { PostType = 2, Title = "T", Body = "B" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddPastorPostAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().AddPastorPostAsync(new PastorPostDTO { PostType = 1, Title = "T", Body = "B" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task DeletePastorPostAsync_NotFound_ReturnsNotFound()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 0 };
+
+            var result = await Service().DeletePastorPostAsync(new CommunicationIdDTO { Id = 9 });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(9, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task DeletePastorPostAsync_Member_ReturnsForbidden()
+        {
+            var member = new UserContextData { UserId = 7, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(member).DeletePastorPostAsync(new CommunicationIdDTO { Id = 9 });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
         public async Task GetConversationsAsync_ReturnsThePage()
         {
             var query = new PagedQueryDTO();
@@ -284,6 +385,91 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunicationCenter
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ReplyConversationAsync_Saved_ReturnsTheMessageId()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 42 };
+
+            var result = await Service().ReplyConversationAsync(new ConversationReplyDTO { Id = 5, Body = "Thanks" });
+
+            Assert.Equal(42, result.ResultData);
+        }
+
+        private static readonly byte[] _pdf = [0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37, 0x0A, 0x25, 0x25, 0x45, 0x4F, 0x46];
+
+        private static FormFile Upload(byte[] content, string name)
+        {
+            return new FormFile(new MemoryStream(content), 0, content.Length, "file", name);
+        }
+
+        [Fact]
+        public async Task AddAttachmentAsync_Pdf_StoresUnderAGuidNameAndReturnsCreated()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 7 };
+
+            var result = await Service().AddAttachmentAsync(new ConversationAttachmentDTO { MessageId = 3, File = Upload(_pdf, @"C:\docs\Letter.pdf") });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(7, result.ResultData);
+            var record = Assert.IsType<ConversationAttachmentRecordDTO>(_repository.ReceivedArgument);
+            Assert.Equal("Letter.pdf", record.OriginalFileName);
+            Assert.Equal("application/pdf", record.ContentType);
+            Assert.EndsWith(".pdf", record.StoredFileName, StringComparison.Ordinal);
+            Assert.NotEqual("Letter.pdf", record.StoredFileName);
+            Assert.Single(_files.Files);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task AddAttachmentAsync_NotAnAcceptedType_ReturnsUnsupportedMediaTypeAndStoresNothing()
+        {
+            var result = await Service().AddAttachmentAsync(new ConversationAttachmentDTO { MessageId = 3, File = Upload("MZ not a document"u8.ToArray(), "virus.pdf") });
+
+            Assert.Equal(ErrorCodes.UnsupportedMediaType, result.StatusCode);
+            Assert.Equal(ParishMessages.ConversationAttachmentTypeInvalid, result.StatusMessage);
+            Assert.Empty(_files.Files);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData(0, ErrorCodes.NotFound)]
+        [InlineData(-1, ErrorCodes.Conflict)]
+        public async Task AddAttachmentAsync_Refused_RemovesTheStoredFile(int outcome, int expected)
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = outcome };
+
+            var result = await Service().AddAttachmentAsync(new ConversationAttachmentDTO { MessageId = 3, File = Upload(_pdf, "a.pdf") });
+
+            Assert.Equal(expected, result.StatusCode);
+            Assert.Single(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task GetAttachmentAsync_NotTheUsers_ReturnsNotFound()
+        {
+            _repository.AttachmentFile = null;
+
+            var result = await Service().GetAttachmentAsync(9);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetAttachmentAsync_Stored_ReturnsTheFileWithItsName()
+        {
+            _repository.Outcome = new CommunicationSaveResult { Result = 7 };
+            await Service().AddAttachmentAsync(new ConversationAttachmentDTO { MessageId = 3, File = Upload(_pdf, "Letter.pdf") });
+            var stored = Assert.IsType<ConversationAttachmentRecordDTO>(_repository.ReceivedArgument);
+            _repository.AttachmentFile = new ConversationAttachmentFileResult { StoredFileName = stored.StoredFileName, OriginalFileName = "Letter.pdf", ContentType = "application/pdf" };
+
+            var result = await Service().GetAttachmentAsync(7);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var file = Assert.IsType<FileDownloadResult>(result.ResultData);
+            Assert.Equal("Letter.pdf", file.FileName);
+            Assert.Equal(_pdf, file.Content);
         }
 
         [Fact]

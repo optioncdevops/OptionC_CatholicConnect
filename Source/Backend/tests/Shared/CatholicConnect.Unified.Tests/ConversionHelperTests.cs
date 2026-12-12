@@ -366,6 +366,28 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Fact]
+        public void FormatIsoDate_WritesYearMonthDayWithNoTime()
+        {
+            Assert.Equal("2026-12-05", ConversionHelper.FormatIsoDate(new DateTime(2026, 12, 5, 23, 30, 0)));
+            Assert.Equal("2024-02-29", ConversionHelper.FormatIsoDate(new DateTime(2024, 2, 29)));
+        }
+
+        [Fact]
+        public void FormatIsoDate_IgnoresTheCurrentCulture()
+        {
+            var previous = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("ar-SA");
+                Assert.Equal("2026-01-09", ConversionHelper.FormatIsoDate(new DateTime(2026, 1, 9)));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
+            }
+        }
+
+        [Fact]
         public void FormatDate_DateTimeWithoutZone_ReturnsDayMonthYear()
         {
             Assert.Equal("05/12/2024", ConversionHelper.FormatDate(new DateTime(2024, 12, 5, 23, 30, 0)));

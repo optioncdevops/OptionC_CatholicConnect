@@ -85,6 +85,11 @@ namespace CatholicConnect.Unified.Models
         public int SeminarianId { get; set; }
 
         /// <summary>
+        /// Gets or sets the portal the user signed in to (the Portal claim: diocese or parish, written only by the Diocese and the Parish service); empty when the token carries none (another portal, staff).
+        /// </summary>
+        public string Portal { get; set; } = string.Empty;
+
+        /// <summary>
         /// Builds the user context of a request from the claims of its validated token.
         /// </summary>
         /// <remarks>
@@ -120,6 +125,7 @@ namespace CatholicConnect.Unified.Models
                 SeminaryId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminaryId)?.Value),
                 StaffId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.StaffId)?.Value),
                 SeminarianId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.SeminarianId)?.Value),
+                Portal = principal.FindFirst(Constant.SessionField.Portal)?.Value ?? string.Empty,
                 UserDetails =
                 [
                     new UserDetails

@@ -1,9 +1,11 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
+import { toFormData } from '@app/utilities/multipart'
 import type {
   CenterNotificationQuery, CenterNotificationRow, CenterNotificationSummary, CommunicationPreferences, CommunicationQuery, ConversationMessageRow, ConversationReplyInput,
-  ConversationRow, ConversationStartInput, MessageRecipientRow, NewsletterSubscriptionInput, NewsletterSubscriptionRow, PrayerRequestInput, PrayerRequestRow,
+  ConversationRow, ConversationStartInput, MessageRecipientRow, NewsletterSubscriptionInput, NewsletterSubscriptionRow, PastorPostInput, PastorPostQuery, PastorPostRow,
+  PastorPostSummary, PrayerRequestInput, PrayerRequestRow,
 } from '../types/CommunicationCenter.types'
 
 const route = (action: string) => apiPath('parish', 'CommunicationCenter', action)
@@ -48,11 +50,34 @@ export const communicationCenterService = {
   startConversation: async (input: ConversationStartInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('StartConversation'), input)),
 
-  reply: async (input: ConversationReplyInput): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('ReplyConversation'), input)),
+  /** Answers the new message identifier (the attachments are sent to it next). */
+  reply: async (input: ConversationReplyInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('ReplyConversation'), input)),
+
+  /** Stores one file on the user's own message (multipart); answers the new attachment identifier. */
+  attach: async (messageId: number, file: File): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveConversationAttachment'), toFormData({ messageId, file }))),
+
+  /** One attached file, read back as a file (never a path). */
+  attachment: async (id: number): Promise<Blob> =>
+    await httpClient.get<Blob>(route('GetConversationAttachment'), { params: { id }, responseType: 'blob' }),
 
   markConversationRead: async (id: number): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<number>>(route('MarkConversationRead'), { id })),
+
+  pastorPosts: async (query: PastorPostQuery): Promise<ApiResult<PagedResult<PastorPostRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<PastorPostRow>>>(route('GetPastorPosts'), { params: query })),
+
+  pastorPostSummary: async (): Promise<ApiResult<PastorPostSummary>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PastorPostSummary>>(route('GetPastorPostSummary'))),
+
+  /** Parish office only; answers the new identifier. */
+  savePastorPost: async (input: PastorPostInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SavePastorPost'), input)),
+
+  /** Parish office only. */
+  deletePastorPost: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('DeletePastorPost'), { id })),
 
   newsletters: async (): Promise<ApiResult<NewsletterSubscriptionRow[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<NewsletterSubscriptionRow[]>>(route('GetNewsletterSubscriptions'))),

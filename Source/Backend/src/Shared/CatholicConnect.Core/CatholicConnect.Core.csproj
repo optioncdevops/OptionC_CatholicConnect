@@ -19,9 +19,9 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.18.3" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
-    <!-- Patched version of a transitive dependency of Microsoft.Data.SqlClient (NU1902/NU1903 advisories on 9.0.x). -->
+    <!-- Patched versions of transitive dependencies (NU1902/NU1903 advisories). -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
-    <!-- Patched version of a transitive dependency (NU1903, GHSA-jhxf-6qff-p2jg on 10.0.2). -->
+    <!-- Patched version of a transitive dependency of Microsoft.IdentityModel.Tokens (JwtBearer): NU1903, advisory GHSA-jhxf-6qff-p2jg, fixed in 10.0.16. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="10.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.3.1" />

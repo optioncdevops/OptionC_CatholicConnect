@@ -331,6 +331,207 @@ namespace CatholicConnect.Unified
 
             /// <summary>Action name of UpdateAICustomerUser.</summary>
             public const string UpdateAICustomerUser = nameof(UpdateAICustomerUser);
+
+            /// <summary>Action name of GetAIProviderList.</summary>
+            public const string GetAIProviderList = nameof(GetAIProviderList);
+
+            /// <summary>Action name of GetAIPlatformKeyList.</summary>
+            public const string GetAIPlatformKeyList = nameof(GetAIPlatformKeyList);
+
+            /// <summary>Action name of SaveAICustomerKey.</summary>
+            public const string SaveAICustomerKey = nameof(SaveAICustomerKey);
+
+            /// <summary>Action name of GetAIAssistantStatus.</summary>
+            public const string GetAIAssistantStatus = nameof(GetAIAssistantStatus);
+
+            /// <summary>Action name of GetAIKeyList.</summary>
+            public const string GetAIKeyList = nameof(GetAIKeyList);
+
+            /// <summary>Action name of UpdateAIKeyStatus.</summary>
+            public const string UpdateAIKeyStatus = nameof(UpdateAIKeyStatus);
+
+            /// <summary>Action name of UpdateAIKey.</summary>
+            public const string UpdateAIKey = nameof(UpdateAIKey);
+
+            /// <summary>Action name of GetAIUsageList.</summary>
+            public const string GetAIUsageList = nameof(GetAIUsageList);
+
+            /// <summary>Action name of GetAIUsageSummary.</summary>
+            public const string GetAIUsageSummary = nameof(GetAIUsageSummary);
+
+            /// <summary>Action name of GetAIProviderCatalogList.</summary>
+            public const string GetAIProviderCatalogList = nameof(GetAIProviderCatalogList);
+
+            /// <summary>Action name of UpdateAIProvider.</summary>
+            public const string UpdateAIProvider = nameof(UpdateAIProvider);
+
+            /// <summary>Action name of GetAIModelList.</summary>
+            public const string GetAIModelList = nameof(GetAIModelList);
+
+            /// <summary>Action name of SaveAIModel.</summary>
+            public const string SaveAIModel = nameof(SaveAIModel);
+
+            /// <summary>Action name of UpdateAIModel.</summary>
+            public const string UpdateAIModel = nameof(UpdateAIModel);
+
+            /// <summary>Action name of GetAITokenWeightList.</summary>
+            public const string GetAITokenWeightList = nameof(GetAITokenWeightList);
+
+            /// <summary>Action name of UpdateAITokenWeight.</summary>
+            public const string UpdateAITokenWeight = nameof(UpdateAITokenWeight);
+
+            /// <summary>Action name of TestAIKey (staff connection test of one key).</summary>
+            public const string TestAIKey = nameof(TestAIKey);
+
+            /// <summary>Action name of SendAICustomerTestMessage (staff test message for one AI customer).</summary>
+            public const string SendAICustomerTestMessage = nameof(SendAICustomerTestMessage);
+
+            /// <summary>Action name of SendAIChatMessage (portal chat).</summary>
+            public const string SendAIChatMessage = nameof(SendAIChatMessage);
+
+            /// <summary>Action name of ApproveAIChatAction (the Approve button of an approval card: sends the prepared change to the portal API).</summary>
+            public const string ApproveAIChatAction = nameof(ApproveAIChatAction);
+
+            /// <summary>Action name of RejectAIChatAction (the Reject button of an approval card).</summary>
+            public const string RejectAIChatAction = nameof(RejectAIChatAction);
+
+            /// <summary>Action name of GetAIChatActionFormList (the in-chat forms the user's role may fill in, and the ones it may not).</summary>
+            public const string GetAIChatActionFormList = nameof(GetAIChatActionFormList);
+
+            /// <summary>Action name of PrepareAIChatAction (the Prepare button of an in-chat form: checks the values and stores an approval card).</summary>
+            public const string PrepareAIChatAction = nameof(PrepareAIChatAction);
+
+            /// <summary>Action name of StartAIChatConversation (portal chat).</summary>
+            public const string StartAIChatConversation = nameof(StartAIChatConversation);
+
+            /// <summary>Action name of GetAIChatModelList (the models the chat user can pick).</summary>
+            public const string GetAIChatModelList = nameof(GetAIChatModelList);
+
+            /// <summary>Action name of GetAIAccountModelOptionList (the active models staff can pick for an AI customer).</summary>
+            public const string GetAIAccountModelOptionList = nameof(GetAIAccountModelOptionList);
+
+            /// <summary>Action name of GetAIAccountKeyList (the keys of one AI customer: own client keys and linked platform keys).</summary>
+            public const string GetAIAccountKeyList = nameof(GetAIAccountKeyList);
+
+            /// <summary>Action name of AddAIAccountPlatformKey (link a platform key to an AI customer).</summary>
+            public const string AddAIAccountPlatformKey = nameof(AddAIAccountPlatformKey);
+
+            /// <summary>Action name of UpdateAIAccountPlatformKey (switch the link of a platform key on or off).</summary>
+            public const string UpdateAIAccountPlatformKey = nameof(UpdateAIAccountPlatformKey);
+
+            /// <summary>Action name of AddAIPlatformKey (staff adds a platform key stored encrypted).</summary>
+            public const string AddAIPlatformKey = nameof(AddAIPlatformKey);
+
+            /// <summary>Action name of AddAIProvider (staff adds an OpenAI compatible provider).</summary>
+            public const string AddAIProvider = nameof(AddAIProvider);
+
+            /// <summary>Action name of GetAIChatConversationList (portal chat).</summary>
+            public const string GetAIChatConversationList = nameof(GetAIChatConversationList);
+
+            /// <summary>Action name of GetAIChatConversationById (portal chat).</summary>
+            public const string GetAIChatConversationById = nameof(GetAIChatConversationById);
+
+            /// <summary>Action name of GetAIKnowledgeVersionList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeVersionList = nameof(GetAIKnowledgeVersionList);
+
+            /// <summary>Action name of GetAIKnowledgePageList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageList = nameof(GetAIKnowledgePageList);
+
+            /// <summary>Action name of GetAIKnowledgePageById (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageById = nameof(GetAIKnowledgePageById);
+
+            /// <summary>Action name of GetAIKnowledgeDiff (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeDiff = nameof(GetAIKnowledgeDiff);
+
+            /// <summary>Action name of GetAIKnowledgePageChangedLines (AI Knowledge page).</summary>
+            public const string GetAIKnowledgePageChangedLines = nameof(GetAIKnowledgePageChangedLines);
+
+            /// <summary>Action name of GetAIKnowledgeGlossaryList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeGlossaryList = nameof(GetAIKnowledgeGlossaryList);
+
+            /// <summary>Action name of CreateAIKnowledgeDraft (AI Knowledge page).</summary>
+            public const string CreateAIKnowledgeDraft = nameof(CreateAIKnowledgeDraft);
+
+            /// <summary>Action name of SaveAIKnowledgeTerm (AI Knowledge page).</summary>
+            public const string SaveAIKnowledgeTerm = nameof(SaveAIKnowledgeTerm);
+
+            /// <summary>Action name of PublishAIKnowledgeVersion (AI Knowledge page).</summary>
+            public const string PublishAIKnowledgeVersion = nameof(PublishAIKnowledgeVersion);
+
+            /// <summary>Action name of DiscardAIKnowledgeDraft (AI Knowledge page).</summary>
+            public const string DiscardAIKnowledgeDraft = nameof(DiscardAIKnowledgeDraft);
+
+            /// <summary>Action name of UpdateAIKnowledgePage (AI Knowledge page).</summary>
+            public const string UpdateAIKnowledgePage = nameof(UpdateAIKnowledgePage);
+
+            /// <summary>Action name of UpdateAIKnowledgeFieldSensitivity (AI Knowledge page).</summary>
+            public const string UpdateAIKnowledgeFieldSensitivity = nameof(UpdateAIKnowledgeFieldSensitivity);
+
+            /// <summary>Action name of GetAIKnowledgeFreshness (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeFreshness = nameof(GetAIKnowledgeFreshness);
+
+            /// <summary>Action name of GetAIKnowledgeFreshnessList (AI Knowledge page).</summary>
+            public const string GetAIKnowledgeFreshnessList = nameof(GetAIKnowledgeFreshnessList);
+
+            /// <summary>Action name of GetAIRuleList (AI Rules page).</summary>
+            public const string GetAIRuleList = nameof(GetAIRuleList);
+
+            /// <summary>Action name of GetAIRuleById (AI Rules page).</summary>
+            public const string GetAIRuleById = nameof(GetAIRuleById);
+
+            /// <summary>Action name of GetAIRuleHistoryList (AI Rules page).</summary>
+            public const string GetAIRuleHistoryList = nameof(GetAIRuleHistoryList);
+
+            /// <summary>Action name of GetAIRulesPack (AI Rules page).</summary>
+            public const string GetAIRulesPack = nameof(GetAIRulesPack);
+
+            /// <summary>Action name of SaveAIRule (AI Rules page).</summary>
+            public const string SaveAIRule = nameof(SaveAIRule);
+
+            /// <summary>Action name of UpdateAIRule (AI Rules page).</summary>
+            public const string UpdateAIRule = nameof(UpdateAIRule);
+
+            /// <summary>Action name of UpdateAIRuleStatus (AI Rules page).</summary>
+            public const string UpdateAIRuleStatus = nameof(UpdateAIRuleStatus);
+
+            /// <summary>Action name of GetAIFaqList (AI FAQ page).</summary>
+            public const string GetAIFaqList = nameof(GetAIFaqList);
+
+            /// <summary>Action name of GetAIFaqById (AI FAQ page).</summary>
+            public const string GetAIFaqById = nameof(GetAIFaqById);
+
+            /// <summary>Action name of AddAIFaq (AI FAQ page).</summary>
+            public const string AddAIFaq = nameof(AddAIFaq);
+
+            /// <summary>Action name of UpdateAIFaq (AI FAQ page).</summary>
+            public const string UpdateAIFaq = nameof(UpdateAIFaq);
+
+            /// <summary>Action name of UpdateAIFaqStatus (AI FAQ page).</summary>
+            public const string UpdateAIFaqStatus = nameof(UpdateAIFaqStatus);
+
+            /// <summary>Action name of GetAIQuestionList (AI FAQ page, top questions).</summary>
+            public const string GetAIQuestionList = nameof(GetAIQuestionList);
+
+            /// <summary>Action name of GetAIQuestionById (AI FAQ page, top questions).</summary>
+            public const string GetAIQuestionById = nameof(GetAIQuestionById);
+
+            /// <summary>Action name of PromoteAIQuestion (AI FAQ page, top questions).</summary>
+            public const string PromoteAIQuestion = nameof(PromoteAIQuestion);
+
+            /// <summary>Action name of DismissAIQuestion (AI FAQ page, top questions).</summary>
+            public const string DismissAIQuestion = nameof(DismissAIQuestion);
+
+            /// <summary>Action name of GetAISettingList (AI Settings page).</summary>
+            public const string GetAISettingList = nameof(GetAISettingList);
+
+            /// <summary>Action name of UpdateAISettings (AI Settings page).</summary>
+            public const string UpdateAISettings = nameof(UpdateAISettings);
+
+            /// <summary>Action name of ResetAISetting (AI Settings page).</summary>
+            public const string ResetAISetting = nameof(ResetAISetting);
+
+            /// <summary>Action name of ResetAISettingList (AI Settings page).</summary>
+            public const string ResetAISettingList = nameof(ResetAISettingList);
         }
 
         /// <summary>
@@ -2756,6 +2957,24 @@ namespace CatholicConnect.Unified
             /// <summary>Adds a message to a conversation (CommunicationCenterController).</summary>
             public const string ReplyConversation = nameof(ReplyConversation);
 
+            /// <summary>Attaches a file to the caller's own message (CommunicationCenterController).</summary>
+            public const string SaveConversationAttachment = nameof(SaveConversationAttachment);
+
+            /// <summary>Returns one file attached to a message of a conversation (CommunicationCenterController).</summary>
+            public const string GetConversationAttachment = nameof(GetConversationAttachment);
+
+            /// <summary>Returns one page of the pastor letters or parish bulletins (CommunicationCenterController).</summary>
+            public const string GetPastorPosts = nameof(GetPastorPosts);
+
+            /// <summary>Returns the count of new pastor posts and whether the caller may publish (CommunicationCenterController).</summary>
+            public const string GetPastorPostSummary = nameof(GetPastorPostSummary);
+
+            /// <summary>Publishes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string SavePastorPost = nameof(SavePastorPost);
+
+            /// <summary>Removes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string DeletePastorPost = nameof(DeletePastorPost);
+
             /// <summary>Marks the messages of a conversation read (CommunicationCenterController).</summary>
             public const string MarkConversationRead = nameof(MarkConversationRead);
 
@@ -3049,6 +3268,216 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a mass request while it is Requested.</summary>
             public const string DeleteMassRequest = nameof(DeleteMassRequest);
+
+            /// <summary>Gets the figures above the prayer wall.</summary>
+            public const string GetPrayerWallSummary = nameof(GetPrayerWallSummary);
+
+            /// <summary>Records that the caller prayed for an intention.</summary>
+            public const string PrayForRequest = nameof(PrayForRequest);
+
+            /// <summary>Closes an active prayer request of the caller.</summary>
+            public const string CloseMyPrayerRequest = nameof(CloseMyPrayerRequest);
+
+            /// <summary>Deletes a prayer request of the caller.</summary>
+            public const string DeleteMyPrayerRequest = nameof(DeleteMyPrayerRequest);
+
+            /// <summary>Gets the mysteries and the prayers of the Rosary.</summary>
+            public const string GetRosary = nameof(GetRosary);
+
+            /// <summary>Gets one page of the novenas with the caller's progress.</summary>
+            public const string GetNovenas = nameof(GetNovenas);
+
+            /// <summary>Joins a novena.</summary>
+            public const string JoinNovena = nameof(JoinNovena);
+
+            /// <summary>Changes the reminder time and the intention of a joined novena.</summary>
+            public const string UpdateNovenaJoin = nameof(UpdateNovenaJoin);
+
+            /// <summary>Leaves a novena.</summary>
+            public const string LeaveNovena = nameof(LeaveNovena);
+
+            /// <summary>Checks a day of a joined novena off, or takes the check away again.</summary>
+            public const string CheckNovenaDay = nameof(CheckNovenaDay);
+
+            /// <summary>Gets the Mass readings of today.</summary>
+            public const string GetTodayReadings = nameof(GetTodayReadings);
+
+            /// <summary>Gets the Mass readings of a date.</summary>
+            public const string GetReadings = nameof(GetReadings);
+
+            /// <summary>Gets the reading plan of today with the caller's progress.</summary>
+            public const string GetReadingPlan = nameof(GetReadingPlan);
+
+            /// <summary>Marks a passage of the reading plan read, or takes the mark away again.</summary>
+            public const string CheckPlanItem = nameof(CheckPlanItem);
+
+            /// <summary>Gets the Today tab of the Prayer page.</summary>
+            public const string GetToday = nameof(GetToday);
+
+            /// <summary>Lights a votive candle.</summary>
+            public const string LightCandle = nameof(LightCandle);
+
+            /// <summary>Gets one page of the caller's prayer journal.</summary>
+            public const string GetJournalEntries = nameof(GetJournalEntries);
+
+            /// <summary>Saves an entry of the caller's prayer journal.</summary>
+            public const string SaveJournalEntry = nameof(SaveJournalEntry);
+
+            /// <summary>Deletes an entry of the caller's prayer journal.</summary>
+            public const string DeleteJournalEntry = nameof(DeleteJournalEntry);
+
+            /// <summary>Gets the Catholic resources.</summary>
+            public const string GetResources = nameof(GetResources);
+
+            /// <summary>Action name of ResourceController.GetResourceFile (the uploaded file of a resource, served inline).</summary>
+            public const string GetResourceFile = nameof(GetResourceFile);
+
+            /// <summary>Action name of LivestreamController.GetLivestream.</summary>
+            public const string GetLivestream = nameof(GetLivestream);
+
+            /// <summary>Action name of VideoController.SaveVideoProgress.</summary>
+            public const string SaveVideoProgress = nameof(SaveVideoProgress);
+
+            /// <summary>Action name of AdorationController.GetAdoration.</summary>
+            public const string GetAdoration = nameof(GetAdoration);
+
+            /// <summary>Action name of AdorationController.SignUpAdoration.</summary>
+            public const string SignUpAdoration = nameof(SignUpAdoration);
+
+            /// <summary>Action name of AdorationController.CancelAdoration.</summary>
+            public const string CancelAdoration = nameof(CancelAdoration);
+
+            /// <summary>Action name of LivestreamEventController.GetLivestreamEvents.</summary>
+            public const string GetLivestreamEvents = nameof(GetLivestreamEvents);
+
+            /// <summary>Action name of LivestreamEventController.SaveLivestreamEvent.</summary>
+            public const string SaveLivestreamEvent = nameof(SaveLivestreamEvent);
+
+            /// <summary>Action name of LivestreamEventController.DeleteLivestreamEvent.</summary>
+            public const string DeleteLivestreamEvent = nameof(DeleteLivestreamEvent);
+
+            /// <summary>Action name of ParishVideoController.GetParishVideos.</summary>
+            public const string GetParishVideos = nameof(GetParishVideos);
+
+            /// <summary>Action name of ParishVideoController.SaveParishVideo.</summary>
+            public const string SaveParishVideo = nameof(SaveParishVideo);
+
+            /// <summary>Action name of ParishVideoController.DeleteParishVideo.</summary>
+            public const string DeleteParishVideo = nameof(DeleteParishVideo);
+
+            /// <summary>Action name of AdorationHourController.GetAdorationHours.</summary>
+            public const string GetAdorationHours = nameof(GetAdorationHours);
+
+            /// <summary>Action name of AdorationHourController.SaveAdorationHour.</summary>
+            public const string SaveAdorationHour = nameof(SaveAdorationHour);
+
+            /// <summary>Action name of AdorationHourController.DeleteAdorationHour.</summary>
+            public const string DeleteAdorationHour = nameof(DeleteAdorationHour);
+
+            /// <summary>Action name of ParishDailyReadingController.GetParishDailyReadings.</summary>
+            public const string GetParishDailyReadings = nameof(GetParishDailyReadings);
+
+            /// <summary>Action name of ParishDailyReadingController.SaveParishDailyReading.</summary>
+            public const string SaveParishDailyReading = nameof(SaveParishDailyReading);
+
+            /// <summary>Action name of ParishDailyReadingController.DeleteParishDailyReading.</summary>
+            public const string DeleteParishDailyReading = nameof(DeleteParishDailyReading);
+
+            /// <summary>Action name of ParishReadingPlanController.GetParishReadingPlans.</summary>
+            public const string GetParishReadingPlans = nameof(GetParishReadingPlans);
+
+            /// <summary>Action name of ParishReadingPlanController.SaveParishReadingPlan.</summary>
+            public const string SaveParishReadingPlan = nameof(SaveParishReadingPlan);
+
+            /// <summary>Action name of ParishReadingPlanController.DeleteParishReadingPlan.</summary>
+            public const string DeleteParishReadingPlan = nameof(DeleteParishReadingPlan);
+
+            /// <summary>Action name of ParishReadingPlanController.GetParishReadingPlan.</summary>
+            public const string GetParishReadingPlan = nameof(GetParishReadingPlan);
+
+            /// <summary>Action name of ParishNovenaController.GetParishNovenas.</summary>
+            public const string GetParishNovenas = nameof(GetParishNovenas);
+
+            /// <summary>Action name of ParishNovenaController.SaveParishNovena.</summary>
+            public const string SaveParishNovena = nameof(SaveParishNovena);
+
+            /// <summary>Action name of ParishNovenaController.DeleteParishNovena.</summary>
+            public const string DeleteParishNovena = nameof(DeleteParishNovena);
+
+            /// <summary>Action name of LiturgicalDayController.GetLiturgicalDays.</summary>
+            public const string GetLiturgicalDays = nameof(GetLiturgicalDays);
+
+            /// <summary>Action name of LiturgicalDayController.SaveLiturgicalDay.</summary>
+            public const string SaveLiturgicalDay = nameof(SaveLiturgicalDay);
+
+            /// <summary>Action name of LiturgicalDayController.DeleteLiturgicalDay.</summary>
+            public const string DeleteLiturgicalDay = nameof(DeleteLiturgicalDay);
+
+            /// <summary>Action name of CatholicResourceController.GetCatholicResources.</summary>
+            public const string GetCatholicResources = nameof(GetCatholicResources);
+
+            /// <summary>Action name of CatholicResourceController.SaveCatholicResource.</summary>
+            public const string SaveCatholicResource = nameof(SaveCatholicResource);
+
+            /// <summary>Action name of CatholicResourceController.DeleteCatholicResource.</summary>
+            public const string DeleteCatholicResource = nameof(DeleteCatholicResource);
+
+            /// <summary>Action name of CatholicResourceController.UploadCatholicResourceFile.</summary>
+            public const string UploadCatholicResourceFile = nameof(UploadCatholicResourceFile);
+
+            /// <summary>Action name of CatholicResourceController.DeleteCatholicResourceFile.</summary>
+            public const string DeleteCatholicResourceFile = nameof(DeleteCatholicResourceFile);
+
+            /// <summary>Action name of ParishRosaryGatheringController.GetParishRosaryGatherings.</summary>
+            public const string GetParishRosaryGatherings = nameof(GetParishRosaryGatherings);
+
+            /// <summary>Action name of ParishRosaryGatheringController.SaveParishRosaryGathering.</summary>
+            public const string SaveParishRosaryGathering = nameof(SaveParishRosaryGathering);
+
+            /// <summary>Action name of ParishRosaryGatheringController.DeleteParishRosaryGathering.</summary>
+            public const string DeleteParishRosaryGathering = nameof(DeleteParishRosaryGathering);
+
+            /// <summary>Action name of RosaryGatheringController.GetRosaryGatherings.</summary>
+            public const string GetRosaryGatherings = nameof(GetRosaryGatherings);
+
+            /// <summary>Action name of LivestreamReminderController.GetLivestreamReminder.</summary>
+            public const string GetLivestreamReminder = nameof(GetLivestreamReminder);
+
+            /// <summary>Action name of LivestreamReminderController.SaveLivestreamReminder.</summary>
+            public const string SaveLivestreamReminder = nameof(SaveLivestreamReminder);
+
+            /// <summary>Action name of LivestreamGoLiveController.GoLiveLivestream.</summary>
+            public const string GoLiveLivestream = nameof(GoLiveLivestream);
+
+            /// <summary>Action name of NovenaMemberController.GetNovenaMembers.</summary>
+            public const string GetNovenaMembers = nameof(GetNovenaMembers);
+
+            /// <summary>Action name of AdorationAdorerController.GetAdorationAdorers.</summary>
+            public const string GetAdorationAdorers = nameof(GetAdorationAdorers);
+
+            /// <summary>Gets one page of the prayer requests of the parish (staff).</summary>
+            public const string GetPrayerRequests = nameof(GetPrayerRequests);
+
+            /// <summary>Gets one prayer request of the parish (staff).</summary>
+            public const string GetPrayerRequest = nameof(GetPrayerRequest);
+
+            /// <summary>Sets the status of a prayer request (staff).</summary>
+            public const string UpdatePrayerRequestStatus = nameof(UpdatePrayerRequestStatus);
+
+            /// <summary>Sets whether a prayer request is included in the Mass intentions (staff).</summary>
+            public const string SetPrayerRequestMassIntention = nameof(SetPrayerRequestMassIntention);
+
+            /// <summary>Deletes a prayer request (staff).</summary>
+            public const string DeletePrayerRequest = nameof(DeletePrayerRequest);
+
+            /// <summary>Gets one page of the prayer chain members (staff).</summary>
+            public const string GetPrayerChainMembers = nameof(GetPrayerChainMembers);
+
+            /// <summary>Adds a member to the prayer chain (staff).</summary>
+            public const string SavePrayerChainMember = nameof(SavePrayerChainMember);
+
+            /// <summary>Removes a member from the prayer chain (staff).</summary>
+            public const string DeletePrayerChainMember = nameof(DeletePrayerChainMember);
 
             /// <summary>Approves a mass request with the amount (staff only).</summary>
             public const string ApproveMassRequest = nameof(ApproveMassRequest);

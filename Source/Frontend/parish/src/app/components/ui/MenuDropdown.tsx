@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Check } from '@app/components/icons/fontAwesome'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { cn } from '@app/utilities/cn'
 
@@ -10,6 +11,10 @@ export interface MenuItemDef {
   label: string
   icon?: ReactNode
   tone?: 'neutral' | 'danger'
+  /** One short line under the label. */
+  description?: string
+  /** Marks the item as a choice of a set: `true` draws a tick and `aria-checked` says so (the item is then a `menuitemradio`); leave it out for an ordinary action. */
+  checked?: boolean
   disabled?: boolean
   onSelect: () => void
 }
@@ -81,7 +86,7 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
   }, [open, onClose])
 
   const trigger = () => ref.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? null
-  const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
+  const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])
 
   const openWith = (where: 'first' | 'last') => {
     pending.current = where
@@ -95,7 +100,7 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
 
   useEffect(() => {
     if (!open || !pending.current) return
-    const list = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
+    const list = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])
     const target = pending.current === 'last' ? list[list.length - 1] : list[0]
     pending.current = null
     target?.focus()
@@ -134,7 +139,8 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
               key={item.key}
               id={item.id}
               type="button"
-              role="menuitem"
+              role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+              aria-checked={item.checked}
               tabIndex={current === item.key ? 0 : -1}
               disabled={item.disabled}
               onFocus={() => { setCurrent(item.key) }}
@@ -145,7 +151,8 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
               )}
             >
               {item.icon}
-              {item.label}
+              {item.description ? <span className="flex min-w-0 flex-col"><span>{item.label}</span><span className="text-xs text-fg-muted">{item.description}</span></span> : item.label}
+              {item.checked ? <Check className="ml-auto size-4 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden /> : null}
             </button>
           ))}
         </div>,

@@ -99,6 +99,53 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CommunicationCenter
             return Record(nameof(ReplyConversationAsync), input);
         }
 
+        /// <summary>Records AddAttachmentAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddAttachmentAsync(ConversationAttachmentDTO input)
+        {
+            return Record(nameof(AddAttachmentAsync), input);
+        }
+
+        /// <summary>Records GetAttachmentAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAttachmentAsync(int id)
+        {
+            return Record(nameof(GetAttachmentAsync), id);
+        }
+
+        /// <summary>Records GetPastorPostsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPastorPostsAsync(PastorPostQueryDTO query)
+        {
+            return Record(nameof(GetPastorPostsAsync), query);
+        }
+
+        /// <summary>Records GetPastorPostSummaryAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPastorPostSummaryAsync()
+        {
+            return Record(nameof(GetPastorPostSummaryAsync), null);
+        }
+
+        /// <summary>Records AddPastorPostAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddPastorPostAsync(PastorPostDTO input)
+        {
+            return Record(nameof(AddPastorPostAsync), input);
+        }
+
+        /// <summary>Records DeletePastorPostAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeletePastorPostAsync(CommunicationIdDTO input)
+        {
+            return Record(nameof(DeletePastorPostAsync), input);
+        }
+
         /// <summary>Records SavePreferencesAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
