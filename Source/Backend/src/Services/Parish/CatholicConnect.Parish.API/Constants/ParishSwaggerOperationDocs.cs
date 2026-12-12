@@ -5367,6 +5367,123 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CommunityDirectoryController (the read-only Community Directory of the caller's parish, script 860).
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Community Directory of the caller's parish: counts, parish card, families, staff, associations, councils, meetings, schools, communities, search and the caller's household listing.";
+
+            /// <summary>Summary of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummarySummary = "Community directory counts";
+
+            /// <summary>Description of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummaryDescription = "Returns the number of families, members, staff, associations, councils and communities of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesSummary = "Community directory families";
+
+            /// <summary>Description of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesDescription = "Returns one page of the families of the caller's parish (search anywhere in code, name, head, phone, e-mail and city).";
+
+            /// <summary>Summary of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffSummary = "Community directory staff";
+
+            /// <summary>Description of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffDescription = "Returns one page of the staff of the caller's parish who are not archived.";
+
+            /// <summary>Summary of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesSummary = "Community directory ministries";
+
+            /// <summary>Description of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesDescription = "Returns one page of the associations (kind 1), councils (kind 2) or communities (kind 4) of the caller's parish with their leaders and member counts.";
+
+            /// <summary>Summary of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishSummary = "Community directory parish";
+
+            /// <summary>Description of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishDescription = "Returns the parish card of the caller's parish: name, diocese, deanery, address, phones, e-mail, website, the clergy and the recurring Mass times.";
+
+            /// <summary>Summary of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsSummary = "Community directory councils";
+
+            /// <summary>Description of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsDescription = "Returns the active councils of the caller's parish with their active members, roles and terms.";
+
+            /// <summary>Summary of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsSummary = "Community directory meetings";
+
+            /// <summary>Description of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsDescription = "Returns at most six upcoming and six past meetings of the councils of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsSummary = "Community directory schools";
+
+            /// <summary>Description of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsDescription = "Returns the active elementary and high schools of the caller's parish with their active staff.";
+
+            /// <summary>Summary of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectorySummary = "Community directory search";
+
+            /// <summary>Description of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectoryDescription = "Returns one page of the families, staff, associations, councils and communities of the caller's parish whose name contains the search text.";
+
+            /// <summary>Summary of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersSummary = "Community directory letters";
+
+            /// <summary>Description of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersDescription = "Returns the first letters A to Z of the family names of the caller's parish.";
+
+            /// <summary>Summary of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingSummary = "My household's directory listing";
+
+            /// <summary>Description of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingDescription = "Returns whether the caller's household is listed in the member directory and which details it shares; no data when the caller belongs to no family.";
+
+            /// <summary>Summary of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingSummary = "Save my household's directory listing";
+
+            /// <summary>Description of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingDescription = "Stores whether the caller's household is listed and which details it shares; any member of the family with a sign-in may change it.";
+
+            /// <summary>Summary of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsSummary = "List who to contact for each topic";
+
+            /// <summary>Description of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsDescription = "Returns the parish's \"Who to contact for...\" topics by display order, with the message person and whether the caller may write to them.";
+
+            /// <summary>Summary of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdSummary = "Get a who-to-contact topic";
+
+            /// <summary>Description of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdDescription = "Returns one \"Who to contact for...\" topic of the caller's parish for the edit form.";
+
+            /// <summary>Summary of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsSummary = "List who a topic may write to";
+
+            /// <summary>Description of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsDescription = "Returns the parish priest, the clergy and the staff of the caller's parish with an active sign-in.";
+
+            /// <summary>Summary of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactSummary = "Add a who-to-contact topic";
+
+            /// <summary>Description of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
+
+            /// <summary>Summary of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
+
+            /// <summary>Description of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactDescription = "Updates a topic of the caller's parish with the same rules as an add.";
+
+            /// <summary>Summary of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactSummary = "Delete a who-to-contact topic";
+
+            /// <summary>Description of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactDescription = "Removes a topic of the caller's parish from the list.";
+        }
+
+        /// <summary>
         /// Swagger text of PrayerWallController (the member prayer wall).
         /// </summary>
         public static class PrayerWall

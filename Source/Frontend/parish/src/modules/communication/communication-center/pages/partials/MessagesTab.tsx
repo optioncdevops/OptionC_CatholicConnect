@@ -13,7 +13,7 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { formatDateMedium, formatDateTime } from '@app/utilities/dateFormat'
 import { useCommunicationAction, useConversationMessages, useConversations } from '../../hooks/useCommunicationCenter'
 import { communicationCenterService } from '../../services/communicationCenterService'
-import type { ConversationRow } from '../../types/CommunicationCenter.types'
+import type { ConversationRow, MessageRecipientPreset } from '../../types/CommunicationCenter.types'
 import { COMMUNICATION_PAGE_SIZE } from '../../utils/communicationCenterUtils'
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES, ATTACHMENT_MAX_COUNT, COMMUNICATION_FIELD_LIMITS, isSendableReply } from '../../validators/CommunicationCenter.validator'
 import NewMessagePanel from './NewMessagePanel'
@@ -31,9 +31,10 @@ interface MessagesLocationState {
 
 /**
  * The inbox: on the left the search with the New Message (+) button and the conversations (click one to open it); on the right the open conversation with
- * the reply box, the New Message form, or "Select a conversation" with a New Message button.
+ * the reply box, the New Message form (addressed to `preset` when the page was opened from the Community Directory), or "Select a conversation" with a
+ * New Message button.
  */
-export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }: { pageTitle: string; composeOpen: boolean; onComposeChange: (open: boolean) => void }) {
+export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeChange }: { pageTitle: string; composeOpen: boolean; preset: MessageRecipientPreset | null; onComposeChange: (open: boolean) => void }) {
   //#region Form
   const { control, reset } = useForm({ defaultValues: { search: '', reply: '' } })
   const [search, replyText] = useWatch({ control, name: ['search', 'reply'] })
@@ -166,10 +167,10 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
             )}
           </Stack>
         </PrimaryCard>
-        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
-          {composeOpen && <NewMessagePanel pageTitle={pageTitle} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
-          {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
-          {!composeOpen && openId === null && !conversations.isLoading && (
+        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
+          {composeOpen && <NewMessagePanel key={preset?.userId ?? 'office'} pageTitle={pageTitle} preset={preset} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
+          {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
+          {!composeOpen && openId === null && !conversations.isLoading && (
             <EmptyState
               title="Select A Conversation"
               description="Or start a new message to the parish office or one of the parish priests."

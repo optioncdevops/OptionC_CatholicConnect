@@ -461,8 +461,9 @@ namespace CatholicConnect.Parish.Application.Services.CommunicationCenter
         /// Purpose: New Message.
         /// Request Flow: CommunicationCenterController.StartConversation() -> CommunicationCenterService.StartConversationAsync() -> ICommunicationCenterRepository.StartConversationAsync().
         /// Validation Details: ConversationStartDTOValidator ran before the action; the request must carry a user of a parish.
-        /// Business Logic: The user is the member side of the conversation; RecipientUserId null goes to the parish office, otherwise it must be the pastor or an
-        /// associate pastor of the parish (the procedure answers -1 for anyone else) and he is notified.
+        /// Business Logic: The user is the member side of the conversation; RecipientUserId null goes to the parish office, otherwise it must be a priest of the
+        /// parish or, since script 865, a person of the Community Directory with an active account (the procedure answers -1 for anyone else, and for the
+        /// sender); the recipient is notified.
         /// Repository Interaction: Calls ICommunicationCenterRepository.StartConversationAsync().
         /// Response Details: Created with "Saved Successfully." and the new identifier; BadRequest for a recipient that is not allowed; UnAuthorized; InternalServerError (logged).
         /// </remarks>

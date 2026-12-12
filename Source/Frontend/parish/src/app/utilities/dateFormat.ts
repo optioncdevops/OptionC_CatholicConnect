@@ -89,6 +89,14 @@ export const toInputTime = (value: string | null | undefined): string => {
   return match ? `${match[1]}:${match[2]}` : ''
 }
 
+/** `h:mm AM` (12-hour clock), the display of an API time of day (`17:30:00` -> `5:30 PM`); `''` when there is none. */
+export const formatClockTime = (value: string | null | undefined): string => {
+  const match = TIME_START.exec(value?.trim() ?? '')
+  if (!match) return ''
+  const hours = Number(match[1])
+  return `${String(hours % 12 === 0 ? 12 : hours % 12)}:${match[2] ?? '00'} ${hours < 12 ? 'AM' : 'PM'}`
+}
+
 /** `HH:mm:00`, the time the API reads, from a time input (`07:30`); `''` when there is none. */
 export const toApiTime = (value: string | null | undefined): string => {
   const time = toInputTime(value)

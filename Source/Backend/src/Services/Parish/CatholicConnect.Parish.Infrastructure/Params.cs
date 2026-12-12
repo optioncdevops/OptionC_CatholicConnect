@@ -2330,6 +2330,54 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CommunityDirectoryController procedure (Parish.usp_CommunityDirectory_Get, script 860) that no other controller uses.
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>The ministry kind of action 4 (1 association, 2 council, 4 community).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The first letter of the family names of action 2 (nchar(1)).</summary>
+            public const string Letter = "@Letter";
+
+            /// <summary>Whether the household is listed in the member directory (Parish.usp_FamilyDirectoryListing_Manage action 2).</summary>
+            public const string IsListed = "@IsListed";
+
+            /// <summary>Whether the first names of the children are shown.</summary>
+            public const string ShowChildren = "@ShowChildren";
+
+            /// <summary>Whether the home phone is shown.</summary>
+            public const string ShowPhone = "@ShowPhone";
+
+            /// <summary>Whether the family e-mail is shown.</summary>
+            public const string ShowEmail = "@ShowEmail";
+
+            /// <summary>Whether the street address is shown.</summary>
+            public const string ShowAddress = "@ShowAddress";
+
+            /// <summary>Whether the ministries of the household are shown.</summary>
+            public const string ShowMinistries = "@ShowMinistries";
+
+            /// <summary>Whether other users may send the household portal messages.</summary>
+            public const string AllowMessages = "@AllowMessages";
+
+            /// <summary>The topic of a "Who to contact for..." row (Parish.usp_DirectoryContact_Manage, script 868).</summary>
+            public const string Topic = "@Topic";
+
+            /// <summary>The person, office or ministry to contact for the topic.</summary>
+            public const string ContactName = "@ContactName";
+
+            /// <summary>The phone number or extension of the contact.</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The priest or staff member a Message icon of the topic writes to.</summary>
+            public const string MessageUserId = "@MessageUserId";
+
+            /// <summary>The display order of the topic (0 to 999).</summary>
+            public const string SortOrder = "@SortOrder";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish
