@@ -3,7 +3,8 @@ namespace CatholicConnect.Parish.Application.Services.CommunityDirectory
     /// <summary>
     /// Business-logic implementation of ICommunityDirectoryService for the Parish microservice.
     /// Service Responsibility:
-    /// - Owns the ResultArgs answers of the read-only Community Directory of the signed-in user's parish (counts, families, staff, ministries) and logs failures; nothing is written.
+    /// - Owns the ResultArgs answers of the Community Directory of the signed-in user's parish (counts, families, staff, ministries, parish, councils, schools,
+    ///   search) and logs failures; the writes are the signed-in user's household listing (script 866) and the "Who to contact for..." topics (script 868).
     /// </summary>
     public class CommunityDirectoryService(ICommunityDirectoryRepository repository, UserContextData userContext, ILogger<CommunityDirectoryService> logger): ICommunityDirectoryService
     {
@@ -407,6 +408,320 @@ namespace CatholicConnect.Parish.Application.Services.CommunityDirectory
             return result;
         }
 
+        /// <summary>
+        /// Returns the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the My Listing card of the Members tab.
+        /// Request Flow: CommunityDirectoryController.GetMyDirectoryListing() -> ICommunityDirectoryService.GetMyListingAsync() -> ICommunityDirectoryRepository.GetMyListingAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: The family of the token's user in the token's parish (script 866); no data when the user belongs to no family (the card is not shown).
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetMyListingAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the choices or null; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the choices or null.</returns>
+        public async Task<ResultArgs> GetMyListingAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetMyListingAsync();
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetCommunityDirectoryListFailed, ApiActionName.Parish.GetMyDirectoryListing, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the "Who to contact for..." list of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Who To Contact For" card of the Parish tab and the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContacts() -> ICommunityDirectoryService.GetContactListAsync() -> ICommunityDirectoryRepository.GetContactListAsync().
+        /// Validation Details: None (FeatureAccessFilter checked the right on feature 311).
+        /// Business Logic: The token's parish (script 868); at most 50 rows by order and topic; CanMessage is false for the signed-in user's own account.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactListAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the rows; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the rows.</returns>
+        public async Task<ResultArgs> GetContactListAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetContactListAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetDirectoryContactFailed, ApiActionName.Parish.GetDirectoryContacts, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the edit form of a topic.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContactById() -> ICommunityDirectoryService.GetContactByIdAsync() -> ICommunityDirectoryRepository.GetContactByIdAsync().
+        /// Validation Details: DirectoryContactKeyDTOValidator ran before the action.
+        /// Business Logic: A row of another parish or a deleted row is not found.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactByIdAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the row; NotFound with "No record found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The identifier of the row.</param>
+        /// <returns>ResultArgs containing the row.</returns>
+        public async Task<ResultArgs> GetContactByIdAsync(DirectoryContactKeyDTO key)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            var result = new ResultArgs();
+            try
+            {
+                var contact = await repository.GetContactByIdAsync(key.Id);
+                result.ResultData = contact;
+                (result.StatusCode, result.StatusMessage) = contact is null ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound) : (ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetDirectoryContactFailed, ApiActionName.Parish.GetDirectoryContactById, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the people a "Who to contact for..." topic may write to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Message To select of the topic form.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContactOptions() -> ICommunityDirectoryService.GetContactOptionListAsync() -> ICommunityDirectoryRepository.GetContactOptionListAsync().
+        /// Validation Details: None (FeatureAccessFilter checked the right on feature 311).
+        /// Business Logic: The parish priest, the clergy and the staff of the token's parish with an active sign-in, by name.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactOptionListAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the people; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the people.</returns>
+        public async Task<ResultArgs> GetContactOptionListAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetContactOptionListAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetDirectoryContactFailed, ApiActionName.Parish.GetDirectoryContactOptions, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Adds a "Who to contact for..." topic to the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save a new topic of the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.SaveDirectoryContact() -> ICommunityDirectoryService.AddContactAsync() -> ICommunityDirectoryRepository.AddContactAsync().
+        /// Validation Details: DirectoryContactDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: The procedure keeps the topic unique in the parish, the list at 50 rows and the message person a priest or staff member of the parish who signs in.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.AddContactAsync().
+        /// Response Details: Created with "Saved successfully." and the new id; Conflict (topic exists); UnprocessableEntity (50 topics, or the message person is not allowed); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The topic.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> AddContactAsync(DirectoryContactDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                int outcome = await repository.AddContactAsync(input);
+                if (outcome > 0)
+                {
+                    result.ResultData = outcome;
+                    result.StatusCode = ErrorCodes.Created;
+                    result.StatusMessage = ErrorMessages.SavedSuccessfully;
+                }
+                else
+                {
+                    (result.StatusCode, result.StatusMessage) = MapContactRefusal(outcome);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SaveDirectoryContactFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion POST Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the switches of the My Listing card.
+        /// Request Flow: CommunityDirectoryController.SaveMyDirectoryListing() -> ICommunityDirectoryService.SaveMyListingAsync() -> ICommunityDirectoryRepository.SaveMyListingAsync().
+        /// Validation Details: CommunityDirectoryListingDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Any member of the family with a sign-in may change it (owner decision 2026-12-11); the family is the token's user's, never the request's.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.SaveMyListingAsync().
+        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only A Member Of A Family Of This Parish Can Change Its Directory Listing." when the
+        /// user belongs to no family of the parish; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The seven switches.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveMyListingAsync(CommunityDirectoryListingDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    int saved = await repository.SaveMyListingAsync(input);
+                    result.StatusCode = saved > 0 ? ErrorCodes.Success : ErrorCodes.Forbidden;
+                    result.StatusMessage = saved > 0 ? ErrorMessages.UpdatedSuccessfully : ParishMessages.CommunityDirectoryListingNoFamily;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SaveCommunityDirectoryListingFailed, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Updates a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save an edited topic of the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.UpdateDirectoryContact() -> ICommunityDirectoryService.UpdateContactAsync() -> ICommunityDirectoryRepository.UpdateContactAsync().
+        /// Validation Details: DirectoryContactUpdateDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: The row must belong to the token's parish; the topic stays unique; the message person as on an add.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.UpdateContactAsync().
+        /// Response Details: Success with "Updated successfully."; NotFound; Conflict (topic exists); UnprocessableEntity (message person not allowed); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The topic and its row.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> UpdateContactAsync(DirectoryContactUpdateDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                int outcome = await repository.UpdateContactAsync(input);
+                (result.StatusCode, result.StatusMessage) = outcome == (int)DefaultNumber.One ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : MapContactRefusal(outcome);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SaveDirectoryContactFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Remove a topic from the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.DeleteDirectoryContact() -> ICommunityDirectoryService.DeleteContactAsync() -> ICommunityDirectoryRepository.DeleteContactAsync().
+        /// Validation Details: DirectoryContactKeyDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: Soft delete; the row must belong to the token's parish.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.DeleteContactAsync().
+        /// Response Details: Success with "Deleted successfully."; NotFound with "No record found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The identifier of the row.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeleteContactAsync(DirectoryContactKeyDTO key)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            var result = new ResultArgs();
+            try
+            {
+                int outcome = await repository.DeleteContactAsync(key.Id);
+                (result.StatusCode, result.StatusMessage) = outcome == (int)DefaultNumber.One ? (ErrorCodes.Success, ErrorMessages.DeleteSuccess) : (ErrorCodes.NotFound, ErrorMessages.NoRecordFound);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SaveDirectoryContactFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion DELETE Methods
+
+        #region Helpers
+
+        /// <summary>
+        /// Maps a refused result code of Parish.usp_DirectoryContact_Manage (actions 1 and 2) to its status code and catalog message.
+        /// </summary>
+        /// <param name="outcome">The procedure's result code: 0 not found, -1 the topic exists, -2 the list has 50 topics, -3 the message person is not allowed.</param>
+        /// <returns>The status code and message.</returns>
+        public static (int StatusCode, string StatusMessage) MapContactRefusal(int outcome)
+        {
+            return outcome switch
+            {
+                0 => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                -1 => (ErrorCodes.Conflict, ParishMessages.DirectoryContactTopicExists),
+                -2 => (ErrorCodes.UnprocessableEntity, ParishMessages.DirectoryContactLimitReached),
+                -3 => (ErrorCodes.UnprocessableEntity, ParishMessages.DirectoryContactMessageUserInvalid),
+                _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+            };
+        }
+
+        #endregion Helpers
     }
 }

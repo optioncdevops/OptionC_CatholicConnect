@@ -3,7 +3,8 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunityDirectory
     /// <summary>
     /// Service contract of the read-only Community Directory of the signed-in user's parish (menu Community Directory under Parish, feature 311).
     /// Service Responsibility:
-    /// - Owns the ResultArgs answers of the directory counts, lists, tabs and search; nothing is written.
+    /// - Owns the ResultArgs answers of the directory counts, lists, tabs and search, the signed-in user's household listing (script 866) and the
+    ///   "Who to contact for..." topics of the parish (script 868, kept by a role with Read/Write).
     /// </summary>
     public interface ICommunityDirectoryService
     {
@@ -153,6 +154,136 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunityDirectory
         /// <returns>ResultArgs containing the data.</returns>
         Task<ResultArgs> GetLettersAsync();
 
+        /// <summary>
+        /// Returns the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the My Listing card of the Members tab.
+        /// Request Flow: CommunityDirectoryController.GetMyDirectoryListing() -> ICommunityDirectoryService.GetMyListingAsync() -> ICommunityDirectoryRepository.GetMyListingAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: The family of the token's user in the token's parish (script 866); no data when the user belongs to no family (the card is not shown).
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetMyListingAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the choices or null; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the choices or null.</returns>
+        Task<ResultArgs> GetMyListingAsync();
+
+        /// <summary>
+        /// Returns the "Who to contact for..." list of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Who To Contact For" card of the Parish tab and the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContacts() -> ICommunityDirectoryService.GetContactListAsync() -> ICommunityDirectoryRepository.GetContactListAsync().
+        /// Validation Details: None (FeatureAccessFilter checked the right on feature 311).
+        /// Business Logic: The token's parish (script 868); at most 50 rows by order and topic; CanMessage is false for the signed-in user's own account.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactListAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the rows; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the rows.</returns>
+        Task<ResultArgs> GetContactListAsync();
+
+        /// <summary>
+        /// Returns one "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the edit form of a topic.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContactById() -> ICommunityDirectoryService.GetContactByIdAsync() -> ICommunityDirectoryRepository.GetContactByIdAsync().
+        /// Validation Details: DirectoryContactKeyDTOValidator ran before the action.
+        /// Business Logic: A row of another parish or a deleted row is not found.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactByIdAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the row; NotFound with "No record found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The identifier of the row.</param>
+        /// <returns>ResultArgs containing the row.</returns>
+        Task<ResultArgs> GetContactByIdAsync(DirectoryContactKeyDTO key);
+
+        /// <summary>
+        /// Returns the people a "Who to contact for..." topic may write to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Message To select of the topic form.
+        /// Request Flow: CommunityDirectoryController.GetDirectoryContactOptions() -> ICommunityDirectoryService.GetContactOptionListAsync() -> ICommunityDirectoryRepository.GetContactOptionListAsync().
+        /// Validation Details: None (FeatureAccessFilter checked the right on feature 311).
+        /// Business Logic: The parish priest, the clergy and the staff of the token's parish with an active sign-in, by name.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.GetContactOptionListAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the people; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the people.</returns>
+        Task<ResultArgs> GetContactOptionListAsync();
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Adds a "Who to contact for..." topic to the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save a new topic of the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.SaveDirectoryContact() -> ICommunityDirectoryService.AddContactAsync() -> ICommunityDirectoryRepository.AddContactAsync().
+        /// Validation Details: DirectoryContactDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: The procedure keeps the topic unique in the parish, the list at 50 rows and the message person a priest or staff member of the parish who signs in.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.AddContactAsync().
+        /// Response Details: Created with "Saved successfully." and the new id; Conflict (topic exists); UnprocessableEntity (50 topics, or the message person is not allowed); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The topic.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> AddContactAsync(DirectoryContactDTO input);
+
+        #endregion POST Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the switches of the My Listing card.
+        /// Request Flow: CommunityDirectoryController.SaveMyDirectoryListing() -> ICommunityDirectoryService.SaveMyListingAsync() -> ICommunityDirectoryRepository.SaveMyListingAsync().
+        /// Validation Details: CommunityDirectoryListingDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Any member of the family with a sign-in may change it (owner decision 2026-12-11); the family is the token's user's, never the request's.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.SaveMyListingAsync().
+        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only A Member Of A Family Of This Parish Can Change Its Directory Listing." when the
+        /// user belongs to no family of the parish; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The seven switches.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SaveMyListingAsync(CommunityDirectoryListingDTO input);
+
+        /// <summary>
+        /// Updates a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save an edited topic of the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.UpdateDirectoryContact() -> ICommunityDirectoryService.UpdateContactAsync() -> ICommunityDirectoryRepository.UpdateContactAsync().
+        /// Validation Details: DirectoryContactUpdateDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: The row must belong to the token's parish; the topic stays unique; the message person as on an add.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.UpdateContactAsync().
+        /// Response Details: Success with "Updated successfully."; NotFound; Conflict (topic exists); UnprocessableEntity (message person not allowed); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The topic and its row.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> UpdateContactAsync(DirectoryContactUpdateDTO input);
+
+        #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Remove a topic from the Directory Contacts page.
+        /// Request Flow: CommunityDirectoryController.DeleteDirectoryContact() -> ICommunityDirectoryService.DeleteContactAsync() -> ICommunityDirectoryRepository.DeleteContactAsync().
+        /// Validation Details: DirectoryContactKeyDTOValidator ran before the action; FeatureAccessFilter checked Read/Write on feature 311.
+        /// Business Logic: Soft delete; the row must belong to the token's parish.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.DeleteContactAsync().
+        /// Response Details: Success with "Deleted successfully."; NotFound with "No record found."; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The identifier of the row.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeleteContactAsync(DirectoryContactKeyDTO key);
+
+        #endregion DELETE Methods
     }
 }

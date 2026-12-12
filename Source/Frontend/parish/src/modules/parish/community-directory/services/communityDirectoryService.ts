@@ -14,6 +14,11 @@ import type {
   CommunityDirectorySearchHit,
   CommunityDirectoryStaff,
   CommunityDirectorySummary,
+  DirectoryContact,
+  DirectoryContactInput,
+  DirectoryContactOption,
+  DirectoryContactRow,
+  DirectoryContactUpdateInput,
 } from '../types/CommunityDirectory.types'
 
 const route = (action: string) => apiPath('parish', 'CommunityDirectory', action)
@@ -21,8 +26,8 @@ const route = (action: string) => apiPath('parish', 'CommunityDirectory', action
 const get = async <T>(action: string, params?: object): Promise<ApiResult<T>> => unwrapEnvelope(await httpClient.get<ApiResponse<T>>(route(action), { params }))
 
 /**
- * The read-only Community Directory of the signed-in user's parish (Parish API, `CommunityDirectoryController`, feature 311; the parish is the token's): the
- * counts, the tabs and the search. Growing lists are paged and searched on the server (rule F-14). Every method returns an `ApiResult` with the API's message.
+ * The Community Directory of the signed-in user's parish (Parish API, `CommunityDirectoryController`, feature 311; the parish is the token's): the
+ * counts, the tabs and the search, and the "Who to contact for..." topics (kept by a Read/Write role; a household chooses its listing in Account & Security). Growing lists are paged and searched on the server (rule F-14). Every method returns an `ApiResult` with the API's message.
  */
 export const communityDirectoryService = {
   /** The counts of the directory. */
@@ -54,4 +59,23 @@ export const communityDirectoryService = {
 
   /** One page of the search across families, staff and ministries. */
   search: (query: CommunityDirectoryQuery): Promise<ApiResult<PagedResult<CommunityDirectorySearchHit>>> => get('SearchCommunityDirectory', query),
+
+  /** The "Who to contact for..." topics of the parish by display order (at most 50). */
+  contacts: (): Promise<ApiResult<DirectoryContactRow[]>> => get('GetDirectoryContacts'),
+
+  /** One topic for the edit form. */
+  contact: (id: number): Promise<ApiResult<DirectoryContact>> => get('GetDirectoryContactById', { id }),
+
+  /** The priests and staff a topic may write to. */
+  contactOptions: (): Promise<ApiResult<DirectoryContactOption[]>> => get('GetDirectoryContactOptions'),
+
+  /** Adds a topic; the answer's data is the new id (201). */
+  createContact: async (input: DirectoryContactInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveDirectoryContact'), input)),
+
+  updateContact: async (input: DirectoryContactUpdateInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDirectoryContact'), input)),
+
+  removeContact: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDirectoryContact'), { params: { id } })),
 }

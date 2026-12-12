@@ -1,7 +1,7 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PagedResult } from '@app/api/unwrapEnvelope'
 import { communityDirectoryService } from '../services/communityDirectoryService'
-import type { CommunityDirectoryMinistryKind } from '../types/CommunityDirectory.types'
+import type { CommunityDirectoryMinistryKind, DirectoryContactInput, DirectoryContactUpdateInput } from '../types/CommunityDirectory.types'
 import { COMMUNITY_DIRECTORY_PAGE_SIZE, nextPageOf } from '../utils/communityDirectoryUtils'
 
 /** Query keys of the Community Directory; a list key holds everything its query sends. */
@@ -17,6 +17,9 @@ export const communityDirectoryKeys = {
   meetings: ['communityDirectory', 'meetings'] as const,
   schools: ['communityDirectory', 'schools'] as const,
   search: (search: string) => ['communityDirectory', 'search', search] as const,
+  contacts: ['communityDirectory', 'contacts'] as const,
+  contact: (id: number) => ['communityDirectory', 'contacts', id] as const,
+  contactOptions: ['communityDirectory', 'contactOptions'] as const,
 }
 
 /** The rows of every loaded page of a "Show More" list, in order. */
@@ -89,3 +92,42 @@ export const useCommunityDirectorySearch = (search: string) =>
     select: flatten,
     enabled: search !== '',
   })
+
+/** The "Who to contact for..." topics (the Parish tab card and the Directory Contacts page). */
+export const useDirectoryContacts = () =>
+  useQuery({ queryKey: communityDirectoryKeys.contacts, queryFn: () => communityDirectoryService.contacts(), select: (result) => result.data })
+
+/** The topic of the edit form, read from the API every time the form opens. */
+export const useDirectoryContact = (id: number | undefined) =>
+  useQuery({ queryKey: communityDirectoryKeys.contact(id ?? 0), queryFn: () => communityDirectoryService.contact(id ?? 0), select: (result) => result.data, enabled: id !== undefined, gcTime: 0 })
+
+/** The priests and staff of the Message To select. */
+export const useDirectoryContactOptions = () =>
+  useQuery({ queryKey: communityDirectoryKeys.contactOptions, queryFn: () => communityDirectoryService.contactOptions(), select: (result) => result.data })
+
+/** An add answers with the `ApiResult` for the page's toast; the topics refetch. */
+export function useCreateDirectoryContact() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DirectoryContactInput): Promise<ApiResult<number>> => communityDirectoryService.createContact(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: communityDirectoryKeys.contacts }),
+  })
+}
+
+/** An update answers with the `ApiResult` for the page's toast; the topics refetch. */
+export function useUpdateDirectoryContact() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DirectoryContactUpdateInput): Promise<ApiResult<null>> => communityDirectoryService.updateContact(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: communityDirectoryKeys.contacts }),
+  })
+}
+
+/** A delete answers with the `ApiResult` for the page's toast; the topics refetch. */
+export function useDeleteDirectoryContact() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number): Promise<ApiResult<null>> => communityDirectoryService.removeContact(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: communityDirectoryKeys.contacts }),
+  })
+}

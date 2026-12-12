@@ -98,5 +98,66 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(SearchAsync), query);
         }
+
+        /// <summary>Records GetMyListingAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyListingAsync()
+        {
+            return Record(nameof(GetMyListingAsync), null);
+        }
+
+        /// <summary>Records SaveMyListingAsync.</summary>
+        /// <param name="input">The switches.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveMyListingAsync(CommunityDirectoryListingDTO input)
+        {
+            return Record(nameof(SaveMyListingAsync), input);
+        }
+
+        /// <summary>Records GetContactListAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetContactListAsync()
+        {
+            return Record(nameof(GetContactListAsync), null);
+        }
+
+        /// <summary>Records GetContactByIdAsync.</summary>
+        /// <param name="key">The key.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetContactByIdAsync(DirectoryContactKeyDTO key)
+        {
+            return Record(nameof(GetContactByIdAsync), key);
+        }
+
+        /// <summary>Records GetContactOptionListAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetContactOptionListAsync()
+        {
+            return Record(nameof(GetContactOptionListAsync), null);
+        }
+
+        /// <summary>Records AddContactAsync.</summary>
+        /// <param name="input">The topic.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddContactAsync(DirectoryContactDTO input)
+        {
+            return Record(nameof(AddContactAsync), input);
+        }
+
+        /// <summary>Records UpdateContactAsync.</summary>
+        /// <param name="input">The topic and its id.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateContactAsync(DirectoryContactUpdateDTO input)
+        {
+            return Record(nameof(UpdateContactAsync), input);
+        }
+
+        /// <summary>Records DeleteContactAsync.</summary>
+        /// <param name="key">The key.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteContactAsync(DirectoryContactKeyDTO key)
+        {
+            return Record(nameof(DeleteContactAsync), key);
+        }
     }
 }

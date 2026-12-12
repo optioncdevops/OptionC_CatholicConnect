@@ -22,7 +22,7 @@ interface DirectoryCardGridProps {
   children?: ReactNode
 }
 
-/** A tab's cards in a three-column grid: the loader, the error, the empty state and "Show More" for the next page. */
+/** A tab's cards in a grid (three columns from a large screen up): the loader, the error, the empty state and "Show More" for the next page. */
 export default function DirectoryCardGrid({ id, loading, error, isEmpty, emptyTitle, emptyDescription, hasMore, loadingMore, onMore, children }: DirectoryCardGridProps) {
   //#region Render
   if (error) return <Alert tone="danger" title={COMMUNITY_DIRECTORY_PAGE_TITLE}>{errorMessage(error)}</Alert>

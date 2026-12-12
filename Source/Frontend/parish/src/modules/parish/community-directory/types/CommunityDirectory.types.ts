@@ -28,6 +28,16 @@ export interface CommunityDirectoryFamily {
   city: string | null
   stateName: string | null
   isActive: boolean
+  /** The street lines, when the household shares its address. */
+  streetAddress: string | null
+  /** The first names of the children, when the household shares them. */
+  childrenNames: string | null
+  /** The ministries of the household, when it shares them. */
+  ministryNames: string | null
+  /** True for the signed-in user's own household. */
+  isMine: boolean
+  /** The sign-in account a message can go to, or null (messages not allowed, no account, or the user's own household; decided by the API). */
+  messageUserId: number | null
 }
 
 /** One staff member of the directory (`GetCommunityDirectoryStaff`): staff who are not archived. */
@@ -39,6 +49,8 @@ export interface CommunityDirectoryStaff {
   roleName: string | null
   email: string | null
   isActive: boolean
+  /** The sign-in account a message can go to, or null (no active account, or the signed-in user; decided by the API). */
+  messageUserId: number | null
 }
 
 /** One association, council or community of the directory (`GetCommunityDirectoryMinistries`). */
@@ -76,6 +88,8 @@ export interface CommunityDirectoryPerson {
   id: number
   name: string
   roleName: string | null
+  /** The sign-in account a message can go to, or null (no active account, or the signed-in user; decided by the API). */
+  messageUserId: number | null
 }
 
 /** One recurring Mass time. */
@@ -104,6 +118,8 @@ export interface CommunityDirectoryCouncilMember {
   roleName: string | null
   dateFrom: string | null
   dateTo: string | null
+  /** The sign-in account a message can go to, or null (no active account, or the signed-in user; decided by the API). */
+  messageUserId: number | null
 }
 
 /** One active council with its members (`GetCommunityDirectoryCouncils`). */
@@ -137,6 +153,10 @@ export interface CommunityDirectorySchoolStaff {
   isLeader: boolean
   email: string | null
   phone: string | null
+  /** The first names of the signed-in user's children in this person's class, or null (matched by the API). */
+  childNames: string | null
+  /** The sign-in account a message can go to, or null (no active account, or the signed-in user; decided by the API). */
+  messageUserId: number | null
 }
 
 /** One school of the parish with its staff (`GetCommunityDirectorySchools`). */
@@ -154,6 +174,7 @@ export interface CommunityDirectorySchool {
   website: string | null
   staff: CommunityDirectorySchoolStaff[]
 }
+
 
 /** The kind of a search hit. */
 export type CommunityDirectoryResultType = 'family' | 'staff' | 'association' | 'council' | 'community'
@@ -177,4 +198,53 @@ export interface CommunityDirectoryFamilyQuery extends PageQuery {
 /** The query of the ministry list: paging, search and the kind. */
 export interface CommunityDirectoryMinistryQuery extends PageQuery {
   kind: CommunityDirectoryMinistryKind
+}
+
+/** The body of an add of a "Who to contact for..." topic (`SaveDirectoryContact`); the parish and the creator come from the token. */
+export interface DirectoryContactInput {
+  topic: string
+  contactName: string
+  phone?: string
+  email?: string
+  messageUserId?: number
+  sortOrder: number
+}
+
+/** The body of an update (`UpdateDirectoryContact`): the add body and the row. */
+export interface DirectoryContactUpdateInput extends DirectoryContactInput {
+  id: number
+}
+
+/** One topic as the edit form reads it (`GetDirectoryContactById`). */
+export interface DirectoryContact {
+  id: number
+  topic: string
+  contactName: string
+  phone: string | null
+  email: string | null
+  messageUserId: number | null
+  sortOrder: number
+}
+
+/** One row of the "Who to contact for..." list (`GetDirectoryContacts`): the topic, the name of its message person and whether the viewer may write to them. */
+export interface DirectoryContactRow extends DirectoryContact {
+  messageUserName: string | null
+  canMessage: boolean
+}
+
+/** A person a topic may write to (`GetDirectoryContactOptions`): the parish priest, the clergy and the staff with an active sign-in. */
+export interface DirectoryContactOption {
+  id: number
+  name: string
+  roleName: string | null
+}
+
+/** The values of the topic form: every field as text (the message person id and the display order too). */
+export interface DirectoryContactFormValues {
+  topic: string
+  contactName: string
+  phone: string
+  email: string
+  messageUserId: string
+  sortOrder: string
 }

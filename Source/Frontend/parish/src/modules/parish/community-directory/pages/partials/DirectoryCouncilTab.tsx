@@ -9,8 +9,9 @@ import { formatDateTime } from '@app/utilities/dateFormat'
 import { useCommunityDirectoryCouncils, useCommunityDirectoryMeetings } from '../../hooks/useCommunityDirectory'
 import type { CommunityDirectoryCouncilMember } from '../../types/CommunityDirectory.types'
 import { COMMUNITY_DIRECTORY_PAGE_TITLE, termText } from '../../utils/communityDirectoryUtils'
+import DirectoryMessageButton from './DirectoryMessageButton'
 
-/** Parish Council tab: one card per active council with its members (member, role, term), then the next and the last meetings. */
+/** Parish Council tab: one card per active council with its members (member, role, term, a Message button for a member who can sign in), then the next and the last meetings. */
 export default function DirectoryCouncilTab() {
   //#region Hooks
   const councils = useCommunityDirectoryCouncils()
@@ -22,6 +23,12 @@ export default function DirectoryCouncilTab() {
     { id: 'name', header: 'Member', accessorFn: (member) => member.name ?? '' },
     { id: 'role', header: 'Role', accessorFn: (member) => member.roleName ?? '' },
     { id: 'term', header: 'Term', accessorFn: (member) => termText(member), enableSorting: false },
+    {
+      id: 'message',
+      header: 'Message',
+      enableSorting: false,
+      cell: ({ row }) => <DirectoryMessageButton id={`ibtnMessageCouncilMember${String(row.original.id)}`} userId={row.original.messageUserId} name={row.original.name ?? ''} />,
+    },
   ], [])
   //#endregion
 

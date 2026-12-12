@@ -153,6 +153,135 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CommunityDirectory
         /// <returns>The letters.</returns>
         Task<List<string>> GetLettersAsync();
 
+        /// <summary>
+        /// Reads the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the My Listing card of the Members tab.
+        /// Request Flow: ICommunityDirectoryService.GetMyListingAsync() -> ICommunityDirectoryRepository.GetMyListingAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The family of the token's user in the token's parish; the defaults when the household never saved its choices.
+        /// Repository Interaction: Runs StoredProcedure.FamilyDirectoryListingManage with ActionId DefaultNumber.One through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The choices, or null when the user belongs to no family of the parish.
+        /// </remarks>
+        /// <returns>The choices or null.</returns>
+        Task<CommunityDirectoryListingResult?> GetMyListingAsync();
+
+        /// <summary>
+        /// Reads the "Who to contact for..." list of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Who To Contact For" card of the Parish tab and the Directory Contacts page.
+        /// Request Flow: ICommunityDirectoryService.GetContactListAsync() -> ICommunityDirectoryRepository.GetContactListAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The token's parish, at most 50 rows by order and topic; the signed-in user is never offered a message to themselves.
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.Five through IDapperHandler.QueryAsync.
+        /// Response Details: The rows, possibly none.
+        /// </remarks>
+        /// <returns>The rows.</returns>
+        Task<List<DirectoryContactListResult>> GetContactListAsync();
+
+        /// <summary>
+        /// Reads one "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the edit form of a topic.
+        /// Request Flow: ICommunityDirectoryService.GetContactByIdAsync() -> ICommunityDirectoryRepository.GetContactByIdAsync() -> SQL Server.
+        /// Validation Details: None; the key was validated before the action ran.
+        /// Business Logic: A row of another parish or a deleted row is not found.
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.Four through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The row, or null.
+        /// </remarks>
+        /// <param name="id">The identifier of the row.</param>
+        /// <returns>The row or null.</returns>
+        Task<DirectoryContactResult?> GetContactByIdAsync(int id);
+
+        /// <summary>
+        /// Reads the people a topic may write to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Message To select of the topic form.
+        /// Request Flow: ICommunityDirectoryService.GetContactOptionListAsync() -> ICommunityDirectoryRepository.GetContactOptionListAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The parish priest, the clergy and the staff of the token's parish with an active sign-in, by name.
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.Six through IDapperHandler.QueryAsync.
+        /// Response Details: The people, possibly none.
+        /// </remarks>
+        /// <returns>The people.</returns>
+        Task<List<DirectoryContactOptionResult>> GetContactOptionListAsync();
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Adds a "Who to contact for..." topic to the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save a new topic of the Directory Contacts page.
+        /// Request Flow: ICommunityDirectoryService.AddContactAsync() -> ICommunityDirectoryRepository.AddContactAsync() -> SQL Server.
+        /// Validation Details: None; the DTO was validated before the action ran.
+        /// Business Logic: One topic once per parish, at most 50 rows, the message person a priest or staff member of the parish who signs in (all checked by the procedure).
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The new id, or -1, -2, -3.
+        /// </remarks>
+        /// <param name="input">The topic.</param>
+        /// <returns>The procedure's result code.</returns>
+        Task<int> AddContactAsync(DirectoryContactDTO input);
+
+        #endregion POST Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the switches of the My Listing card.
+        /// Request Flow: ICommunityDirectoryService.SaveMyListingAsync() -> ICommunityDirectoryRepository.SaveMyListingAsync() -> SQL Server.
+        /// Validation Details: None; the DTO was validated before the action ran.
+        /// Business Logic: The family of the token's user in the token's parish; inserted or updated in one locked transaction.
+        /// Repository Interaction: Runs StoredProcedure.FamilyDirectoryListingManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 saved, 0 the user belongs to no family of the parish.
+        /// </remarks>
+        /// <param name="input">The seven switches.</param>
+        /// <returns>The procedure's result code.</returns>
+        Task<int> SaveMyListingAsync(CommunityDirectoryListingDTO input);
+
+        /// <summary>
+        /// Updates a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save an edited topic of the Directory Contacts page.
+        /// Request Flow: ICommunityDirectoryService.UpdateContactAsync() -> ICommunityDirectoryRepository.UpdateContactAsync() -> SQL Server.
+        /// Validation Details: None; the DTO was validated before the action ran.
+        /// Business Logic: The row must belong to the token's parish; the topic stays unique; the message person as on an add.
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1, 0 not found, -1, -3.
+        /// </remarks>
+        /// <param name="input">The topic and its row.</param>
+        /// <returns>The procedure's result code.</returns>
+        Task<int> UpdateContactAsync(DirectoryContactUpdateDTO input);
+
+        #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes (soft) a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Remove a topic from the Directory Contacts page.
+        /// Request Flow: ICommunityDirectoryService.DeleteContactAsync() -> ICommunityDirectoryRepository.DeleteContactAsync() -> SQL Server.
+        /// Validation Details: None; the key was validated before the action ran.
+        /// Business Logic: The row must belong to the token's parish.
+        /// Repository Interaction: Runs StoredProcedure.DirectoryContactManage with ActionId DefaultNumber.Three through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 deleted, 0 not found.
+        /// </remarks>
+        /// <param name="id">The identifier of the row.</param>
+        /// <returns>The procedure's result code.</returns>
+        Task<int> DeleteContactAsync(int id);
+
+        #endregion DELETE Methods
     }
 }

@@ -5,8 +5,10 @@ import { Church, Clock } from '@app/components/icons/fontAwesome'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useCommunityDirectoryParish } from '../../hooks/useCommunityDirectory'
 import { COMMUNITY_DIRECTORY_PAGE_TITLE, addressText, massTimeText } from '../../utils/communityDirectoryUtils'
+import DirectoryContactsCard from './DirectoryContactsCard'
+import DirectoryMessageButton from './DirectoryMessageButton'
 
-/** Parish tab: the parish card (address, phones, email, website, patron), its priests and its recurring Mass times. */
+/** Parish tab: the parish card (address, phones, email, website, patron), its priests, its recurring Mass times and "Who To Contact For" (script 868). */
 export default function DirectoryParishTab() {
   //#region Hooks
   const parish = useCommunityDirectoryParish()
@@ -49,7 +51,13 @@ export default function DirectoryParishTab() {
           ) : (
             <Stack gap={3}>
               {clergy.map((priest) => (
-                <ContactCard key={priest.id} id={`cardClergy${String(priest.id)}`} title={priest.name} subtitle={priest.roleName ?? undefined} />
+                <ContactCard
+                  key={priest.id}
+                  id={`cardClergy${String(priest.id)}`}
+                  title={priest.name}
+                  subtitle={priest.roleName ?? undefined}
+                  actions={priest.messageUserId === null ? undefined : <DirectoryMessageButton id={`ibtnMessageClergy${String(priest.id)}`} userId={priest.messageUserId} name={priest.name} />}
+                />
               ))}
             </Stack>
           )}
@@ -73,6 +81,7 @@ export default function DirectoryParishTab() {
           )}
         </PrimaryCard>
       </Grid>
+      <DirectoryContactsCard />
     </Stack>
   )
   //#endregion

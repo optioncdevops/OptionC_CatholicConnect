@@ -90,6 +90,31 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets a value indicating whether the family is active.
         /// </summary>
         public bool IsActive { get; set; }
+
+        /// <summary>
+        /// Gets or sets the street lines of the physical address when the household shares them, else null (script 866).
+        /// </summary>
+        public string? StreetAddress { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first names of the children separated by ", " when the household shares them, else null (script 866).
+        /// </summary>
+        public string? ChildrenNames { get; set; }
+
+        /// <summary>
+        /// Gets or sets the active ministries of the household separated by ", " when the household shares them, else null (script 866).
+        /// </summary>
+        public string? MinistryNames { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the signed-in user belongs to this household (script 866).
+        /// </summary>
+        public bool IsMine { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sign-in account a message can go to when the household allows messages and is not the signed-in user's own, else null (script 866).
+        /// </summary>
+        public int? MessageUserId { get; set; }
     }
 
     /// <summary>
@@ -131,6 +156,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets a value indicating whether the account is active.
         /// </summary>
         public bool IsActive { get; set; }
+
+        /// <summary>
+        /// Gets or sets the active sign-in account a message of the Communication Center can go to, or null when the person has none or is the signed-in
+        /// user (script 865).
+        /// </summary>
+        public int? MessageUserId { get; set; }
     }
 
     /// <summary>
@@ -295,6 +326,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets the role name, or null.
         /// </summary>
         public string? RoleName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the active sign-in account a message of the Communication Center can go to, or null when the person has none or is the signed-in
+        /// user (script 865).
+        /// </summary>
+        public int? MessageUserId { get; set; }
     }
 
     /// <summary>
@@ -403,6 +440,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets the end of the term, or null.
         /// </summary>
         public DateTime? DateTo { get; set; }
+
+        /// <summary>
+        /// Gets or sets the active sign-in account a message of the Communication Center can go to, or null when the person has none or is the signed-in
+        /// user (script 865).
+        /// </summary>
+        public int? MessageUserId { get; set; }
     }
 
     /// <summary>
@@ -551,6 +594,45 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets the phone, or null.
         /// </summary>
         public string? Phone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first names of the signed-in user's children whose Program matches this person's class, separated by ", ", or null (script 867).
+        /// </summary>
+        public string? ChildNames { get; set; }
+
+        /// <summary>
+        /// Gets or sets the active sign-in account a message of the Communication Center can go to, or null when the person has none or is the signed-in
+        /// user (script 865).
+        /// </summary>
+        public int? MessageUserId { get; set; }
+    }
+
+    /// <summary>
+    /// The directory listing choices of the signed-in user's household (Parish.usp_FamilyDirectoryListing_Manage action 1, script 866): the family and the seven
+    /// switches, the defaults when the household never saved them.
+    /// </summary>
+    public class CommunityDirectoryListingResult: CommunityDirectoryListingDTO
+    {
+        /// <summary>
+        /// Gets or sets the family identifier.
+        /// </summary>
+        public int FamilyId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the family name.
+        /// </summary>
+        public string FamilyName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The outcome row of a save of the directory listing (Parish.usp_FamilyDirectoryListing_Manage action 2).
+    /// </summary>
+    public class CommunityDirectoryListingSaveResult
+    {
+        /// <summary>
+        /// Gets or sets 1 when saved, 0 when the signed-in user belongs to no family of the parish.
+        /// </summary>
+        public int Result { get; set; }
     }
 
     /// <summary>
@@ -577,5 +659,64 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets a supporting line (the head of the family, the role, the description), or null.
         /// </summary>
         public string? Detail { get; set; }
+    }
+
+    /// <summary>
+    /// One "Who to contact for..." topic of the parish (Parish.usp_DirectoryContact_Manage action 4, script 868).
+    /// </summary>
+    public class DirectoryContactResult: DirectoryContactDTO
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the row.
+        /// </summary>
+        public int Id { get; set; }
+    }
+
+    /// <summary>
+    /// One row of the "Who to contact for..." list (action 5): the topic, the name of its message person and whether the viewer may write to that person.
+    /// </summary>
+    public class DirectoryContactListResult: DirectoryContactResult
+    {
+        /// <summary>
+        /// Gets or sets the name of the message person, or null when the topic has none.
+        /// </summary>
+        public string? MessageUserName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the message person still signs in and is not the signed-in user (the Message icon is shown).
+        /// </summary>
+        public bool CanMessage { get; set; }
+    }
+
+    /// <summary>
+    /// A person a topic may write to (action 6): the parish priest, a member of the clergy or a staff member of the parish with an active sign-in.
+    /// </summary>
+    public class DirectoryContactOptionResult
+    {
+        /// <summary>
+        /// Gets or sets the sign-in account (dbo.UserDetails.Id).
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the full name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the role shown beside the name ("Parish Priest", the clergy or staff role), or null.
+        /// </summary>
+        public string? RoleName { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome row of an add, update or delete of a "Who to contact for..." topic (actions 1 to 3).
+    /// </summary>
+    public class DirectoryContactSaveResult
+    {
+        /// <summary>
+        /// Gets or sets the procedure's result code (the new id, 1, 0, -1, -2 or -3; see StoredProcedure.DirectoryContactManage).
+        /// </summary>
+        public int Result { get; set; }
     }
 }

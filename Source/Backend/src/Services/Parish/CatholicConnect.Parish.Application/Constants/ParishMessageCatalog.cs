@@ -1278,7 +1278,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string CommunicationMessageTooLong = "Message Must Be At Most 2000 Characters.";
 
         /// <summary>The chosen recipient is not the parish office, the pastor or an associate pastor of the parish.</summary>
-        public const string CommunicationRecipientInvalid = "Choose The Parish Office, The Pastor, An Associate Pastor Or An Assistant Pastor Of Your Parish.";
+        public const string CommunicationRecipientInvalid = "Choose The Parish Office, A Priest Of Your Parish Or A Person Of The Community Directory Who Can Sign In.";
 
         /// <summary>Whom a prayer request is for is too long.</summary>
         public const string CommunicationPrayForTooLong = "Pray For Must Be At Most 100 Characters.";
@@ -2992,6 +2992,42 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
         public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
+
+        /// <summary>The signed-in user belongs to no family of the parish, so there is no household listing to change (script 866).</summary>
+        public const string CommunityDirectoryListingNoFamily = "Only A Member Of A Family Of This Parish Can Change Its Directory Listing.";
+
+        /// <summary>The key of a "Who to contact for..." topic is not a positive id (script 868).</summary>
+        public const string DirectoryContactInvalid = "The Selected Topic Is Not Valid.";
+
+        /// <summary>The topic of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactTopicRequired = "Topic Is Required.";
+
+        /// <summary>The topic is longer than CommunityDirectoryLimits.ContactTopicMaxLength.</summary>
+        public const string DirectoryContactTopicTooLong = "Topic Must Be At Most 100 Characters.";
+
+        /// <summary>The contact name of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactNameRequired = "Contact Name Is Required.";
+
+        /// <summary>The contact name is longer than CommunityDirectoryLimits.ContactNameMaxLength.</summary>
+        public const string DirectoryContactNameTooLong = "Contact Name Must Be At Most 150 Characters.";
+
+        /// <summary>The phone is longer than CommunityDirectoryLimits.ContactPhoneMaxLength.</summary>
+        public const string DirectoryContactPhoneTooLong = "Phone Must Be At Most 50 Characters.";
+
+        /// <summary>The e-mail is longer than CommunityDirectoryLimits.ContactEmailMaxLength.</summary>
+        public const string DirectoryContactEmailTooLong = "Email Must Be At Most 255 Characters.";
+
+        /// <summary>The display order is outside 0 to CommunityDirectoryLimits.ContactSortOrderMax.</summary>
+        public const string DirectoryContactSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
+
+        /// <summary>The message person is not a priest or staff member of the parish with an active sign-in (procedure Result -3, or a non-positive id).</summary>
+        public const string DirectoryContactMessageUserInvalid = "Choose A Priest Or Staff Member Of This Parish Who Can Sign In.";
+
+        /// <summary>The topic is already in the parish's list (procedure Result -1).</summary>
+        public const string DirectoryContactTopicExists = "This Topic Is Already In The List.";
+
+        /// <summary>The parish's list already has 50 topics (procedure Result -2).</summary>
+        public const string DirectoryContactLimitReached = "The List Already Has 50 Topics.";
     }
 
     /// <summary>
@@ -4053,6 +4089,15 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a list of the Community Directory could not be read.</summary>
         public const string GetCommunityDirectoryListFailed = "Error while reading the Community Directory list {List} of parish {ParishId}";
+
+        /// <summary>Log text: the household listing of the Community Directory could not be saved.</summary>
+        public const string SaveCommunityDirectoryListingFailed = "Error while saving the directory listing of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the "Who to contact for..." list, a topic or the message people could not be read.</summary>
+        public const string GetDirectoryContactFailed = "Error while reading the directory contacts ({List}) of parish {ParishId}";
+
+        /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
+        public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>

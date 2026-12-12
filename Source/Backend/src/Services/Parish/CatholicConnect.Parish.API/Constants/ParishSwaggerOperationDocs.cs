@@ -5336,7 +5336,7 @@ namespace CatholicConnect.Parish.API.Constants
         public static class CommunityDirectory
         {
             /// <summary>Text shown under the controller name.</summary>
-            public const string ControllerDescription = "The read-only Community Directory of the caller's parish: counts, parish card, families, staff, associations, councils, meetings, schools, communities and search.";
+            public const string ControllerDescription = "The Community Directory of the caller's parish: counts, parish card, families, staff, associations, councils, meetings, schools, communities, search and the caller's household listing.";
 
             /// <summary>Summary of GetCommunityDirectorySummary.</summary>
             public const string GetCommunityDirectorySummarySummary = "Community directory counts";
@@ -5397,6 +5397,54 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetCommunityDirectoryLetters.</summary>
             public const string GetCommunityDirectoryLettersDescription = "Returns the first letters A to Z of the family names of the caller's parish.";
+
+            /// <summary>Summary of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingSummary = "My household's directory listing";
+
+            /// <summary>Description of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingDescription = "Returns whether the caller's household is listed in the member directory and which details it shares; no data when the caller belongs to no family.";
+
+            /// <summary>Summary of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingSummary = "Save my household's directory listing";
+
+            /// <summary>Description of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingDescription = "Stores whether the caller's household is listed and which details it shares; any member of the family with a sign-in may change it.";
+
+            /// <summary>Summary of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsSummary = "List who to contact for each topic";
+
+            /// <summary>Description of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsDescription = "Returns the parish's \"Who to contact for...\" topics by display order, with the message person and whether the caller may write to them.";
+
+            /// <summary>Summary of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdSummary = "Get a who-to-contact topic";
+
+            /// <summary>Description of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdDescription = "Returns one \"Who to contact for...\" topic of the caller's parish for the edit form.";
+
+            /// <summary>Summary of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsSummary = "List who a topic may write to";
+
+            /// <summary>Description of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsDescription = "Returns the parish priest, the clergy and the staff of the caller's parish with an active sign-in.";
+
+            /// <summary>Summary of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactSummary = "Add a who-to-contact topic";
+
+            /// <summary>Description of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
+
+            /// <summary>Summary of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
+
+            /// <summary>Description of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactDescription = "Updates a topic of the caller's parish with the same rules as an add.";
+
+            /// <summary>Summary of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactSummary = "Delete a who-to-contact topic";
+
+            /// <summary>Description of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactDescription = "Removes a topic of the caller's parish from the list.";
         }
     }
 }

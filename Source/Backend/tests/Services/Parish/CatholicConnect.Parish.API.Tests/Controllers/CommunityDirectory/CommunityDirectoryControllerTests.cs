@@ -6,7 +6,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CommunityDirectory
     /// </summary>
     public class CommunityDirectoryControllerTests
     {
-        private static readonly string[] _actions = [nameof(CommunityDirectoryController.GetCommunityDirectorySummary), nameof(CommunityDirectoryController.GetCommunityDirectoryFamilies), nameof(CommunityDirectoryController.GetCommunityDirectoryStaff), nameof(CommunityDirectoryController.GetCommunityDirectoryMinistries), nameof(CommunityDirectoryController.GetCommunityDirectoryParish), nameof(CommunityDirectoryController.GetCommunityDirectoryCouncils), nameof(CommunityDirectoryController.GetCommunityDirectoryMeetings), nameof(CommunityDirectoryController.GetCommunityDirectorySchools), nameof(CommunityDirectoryController.SearchCommunityDirectory), nameof(CommunityDirectoryController.GetCommunityDirectoryLetters)];
+        private static readonly string[] _actions = [nameof(CommunityDirectoryController.GetCommunityDirectorySummary), nameof(CommunityDirectoryController.GetCommunityDirectoryFamilies), nameof(CommunityDirectoryController.GetCommunityDirectoryStaff), nameof(CommunityDirectoryController.GetCommunityDirectoryMinistries), nameof(CommunityDirectoryController.GetCommunityDirectoryParish), nameof(CommunityDirectoryController.GetCommunityDirectoryCouncils), nameof(CommunityDirectoryController.GetCommunityDirectoryMeetings), nameof(CommunityDirectoryController.GetCommunityDirectorySchools), nameof(CommunityDirectoryController.SearchCommunityDirectory), nameof(CommunityDirectoryController.GetCommunityDirectoryLetters), nameof(CommunityDirectoryController.GetMyDirectoryListing), nameof(CommunityDirectoryController.GetDirectoryContacts), nameof(CommunityDirectoryController.GetDirectoryContactById), nameof(CommunityDirectoryController.GetDirectoryContactOptions)];
 
         private readonly FakeCommunityDirectoryService _service = new();
 
@@ -106,6 +106,127 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CommunityDirectory
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(ICommunityDirectoryService.SearchAsync)], _service.Calls);
             Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task GetMyDirectoryListing_ServiceSucceeds_ReturnsOk()
+        {
+            var result = await Controller().GetMyDirectoryListing();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.GetMyListingAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task SaveMyDirectoryListing_ServiceSucceeds_ReturnsOkAndPassesTheSwitches()
+        {
+            var input = new CommunityDirectoryListingDTO { IsListed = true };
+
+            var result = await Controller().SaveMyDirectoryListing(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.SaveMyListingAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SaveMyDirectoryListing_NoFamily_ReturnsForbidden()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ParishMessages.CommunityDirectoryListingNoFamily };
+
+            var result = await Controller().SaveMyDirectoryListing(new CommunityDirectoryListingDTO());
+
+            Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task ContactReads_ServiceSucceeds_ReturnOkAndPassTheKey()
+        {
+            var key = new DirectoryContactKeyDTO { Id = 3 };
+
+            IActionResult[] results = [await Controller().GetDirectoryContacts(), await Controller().GetDirectoryContactById(key), await Controller().GetDirectoryContactOptions()];
+
+            Assert.All(results, result => Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result)));
+            Assert.Equal([nameof(ICommunityDirectoryService.GetContactListAsync), nameof(ICommunityDirectoryService.GetContactByIdAsync), nameof(ICommunityDirectoryService.GetContactOptionListAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task GetDirectoryContactById_NotFound_ReturnsNotFound()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().GetDirectoryContactById(new DirectoryContactKeyDTO { Id = 3 });
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task SaveDirectoryContact_Created_ReturnsCreatedAndPassesTheTopic()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 7 };
+            var input = new DirectoryContactDTO { Topic = "Baptism", ContactName = "Office" };
+
+            var result = await Controller().SaveDirectoryContact(input);
+
+            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.AddContactAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SaveDirectoryContact_TopicExists_ReturnsConflict()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ParishMessages.DirectoryContactTopicExists };
+
+            var result = await Controller().SaveDirectoryContact(new DirectoryContactDTO());
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task UpdateDirectoryContact_ServiceSucceeds_ReturnsOkAndPassesTheTopic()
+        {
+            var input = new DirectoryContactUpdateDTO { Id = 3, Topic = "Baptism", ContactName = "Office" };
+
+            var result = await Controller().UpdateDirectoryContact(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.UpdateContactAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task UpdateDirectoryContact_PersonNotAllowed_ReturnsUnprocessableEntity()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = ParishMessages.DirectoryContactMessageUserInvalid };
+
+            var result = await Controller().UpdateDirectoryContact(new DirectoryContactUpdateDTO { Id = 3 });
+
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task DeleteDirectoryContact_ServiceSucceeds_ReturnsOkAndPassesTheKey()
+        {
+            var key = new DirectoryContactKeyDTO { Id = 3 };
+
+            var result = await Controller().DeleteDirectoryContact(key);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.DeleteContactAsync)], _service.Calls);
+            Assert.Same(key, _service.LastArgument);
+        }
+
+        [Fact]
+        public void ContactWrites_UseTheirVerbsAndNeedReadWrite()
+        {
+            var type = typeof(CommunityDirectoryController);
+            Assert.NotNull(type.GetMethod(nameof(CommunityDirectoryController.SaveDirectoryContact))!.GetCustomAttribute<HttpPostAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(CommunityDirectoryController.UpdateDirectoryContact))!.GetCustomAttribute<HttpPutAttribute>());
+            Assert.NotNull(type.GetMethod(nameof(CommunityDirectoryController.DeleteDirectoryContact))!.GetCustomAttribute<HttpDeleteAttribute>());
+            Assert.Null(type.GetMethod(nameof(CommunityDirectoryController.SaveDirectoryContact))!.GetCustomAttribute<FeatureAccessAttribute>());
+            Assert.Null(type.GetMethod(nameof(CommunityDirectoryController.UpdateDirectoryContact))!.GetCustomAttribute<FeatureAccessAttribute>());
+            Assert.Null(type.GetMethod(nameof(CommunityDirectoryController.DeleteDirectoryContact))!.GetCustomAttribute<FeatureAccessAttribute>());
         }
     }
 }

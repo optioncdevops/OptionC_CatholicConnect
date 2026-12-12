@@ -1,8 +1,9 @@
 namespace CatholicConnect.Parish.API.Controllers.CommunityDirectory
 {
     /// <summary>
-    /// API controller of the read-only Community Directory of the signed-in user's parish (menu Community Directory under Parish, feature 311).
-    /// Every action needs a signed-in user with the right on the Community Directory feature (Read Only or Read/Write); there is no write action.
+    /// API controller of the Community Directory of the signed-in user's parish (menu Community Directory under Parish, feature 311; members too since script 866).
+    /// Every action needs a signed-in user with the right on the Community Directory feature (Read Only or Read/Write); the caller's own household listing
+    /// (SaveMyDirectoryListing) needs only Read Only, the "Who to contact for..." writes (script 868) need Read/Write.
     /// Service Responsibility:
     /// - ICommunityDirectoryService returns ResultArgs; the parish is the token's (UserContextData.ParishId), never the request's.
     /// </summary>
@@ -252,6 +253,221 @@ namespace CatholicConnect.Parish.API.Controllers.CommunityDirectory
             return ApiResultArgs(await service.GetLettersAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the My Listing card of the Members tab.
+        /// Request Flow: Client API GET -> CommunityDirectoryController.GetMyDirectoryListing() -> ICommunityDirectoryService.GetMyListingAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.GetMyListingAsync().
+        /// Response Details: Standard ResultArgs holding a CommunityDirectoryListingResult, or no data when the user belongs to no family; status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The choices.</returns>
+        /// <response code="200">The choices, or no data.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetMyDirectoryListing)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.GetMyDirectoryListingSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.GetMyDirectoryListingDescription)]
+        public async Task<IActionResult> GetMyDirectoryListing()
+        {
+            return ApiResultArgs(await service.GetMyListingAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the "Who to contact for..." list of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Who To Contact For" card of the Parish tab and the Directory Contacts page.
+        /// Request Flow: Client API GET -> CommunityDirectoryController.GetDirectoryContacts() -> ICommunityDirectoryService.GetContactListAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature (Read Only is enough).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.GetContactListAsync().
+        /// Response Details: Standard ResultArgs holding a list of DirectoryContactListResult; status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The topics.</returns>
+        /// <response code="200">The topics.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDirectoryContacts)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactsSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactsDescription)]
+        public async Task<IActionResult> GetDirectoryContacts()
+        {
+            return ApiResultArgs(await service.GetContactListAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns one "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the edit form of a topic.
+        /// Request Flow: Client API GET -> CommunityDirectoryController.GetDirectoryContactById() -> ICommunityDirectoryService.GetContactByIdAsync() -> Database.
+        /// Validation Details: DirectoryContactKeyDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.GetContactByIdAsync().
+        /// Response Details: Standard ResultArgs holding a DirectoryContactResult; status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="key">The identifier of the topic.</param>
+        /// <returns>The topic.</returns>
+        /// <response code="200">The topic.</response>
+        /// <response code="400">The id is invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">No topic of the parish has this id.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDirectoryContactById)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactByIdSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactByIdDescription)]
+        public async Task<IActionResult> GetDirectoryContactById([FromQuery] DirectoryContactKeyDTO key)
+        {
+            return ApiResultArgs(await service.GetContactByIdAsync(key), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the people a "Who to contact for..." topic may write to.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Message To select of the topic form.
+        /// Request Flow: Client API GET -> CommunityDirectoryController.GetDirectoryContactOptions() -> ICommunityDirectoryService.GetContactOptionListAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.GetContactOptionListAsync().
+        /// Response Details: Standard ResultArgs holding a list of DirectoryContactOptionResult; status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The people.</returns>
+        /// <response code="200">The people.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDirectoryContactOptions)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactOptionsSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.GetDirectoryContactOptionsDescription)]
+        public async Task<IActionResult> GetDirectoryContactOptions()
+        {
+            return ApiResultArgs(await service.GetContactOptionListAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Adds a "Who to contact for..." topic to the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save a new topic of the Directory Contacts page.
+        /// Request Flow: Client API POST -> CommunityDirectoryController.SaveDirectoryContact() -> ICommunityDirectoryService.AddContactAsync() -> Database.
+        /// Validation Details: DirectoryContactDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.AddContactAsync().
+        /// Response Details: Standard ResultArgs holding the new id; status 201, or 400, 401, 403, 409 (topic exists), 422 (50 topics, or the message person is not allowed), 500.
+        /// </remarks>
+        /// <param name="input">The topic.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="201">Saved.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="409">The topic is already in the list.</response>
+        /// <response code="422">The list has 50 topics, or the message person is not a priest or staff member who signs in.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SaveDirectoryContact)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.SaveDirectoryContactSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.SaveDirectoryContactDescription)]
+        public async Task<IActionResult> SaveDirectoryContact([FromBody] DirectoryContactDTO input)
+        {
+            return ApiResultArgs(await service.AddContactAsync(input), APIHttpType.HttpPost);
+        }
+
+        #endregion POST Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Saves the directory listing choices of the signed-in user's household.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the switches of the My Listing card.
+        /// Request Flow: Client API PUT -> CommunityDirectoryController.SaveMyDirectoryListing() -> ICommunityDirectoryService.SaveMyListingAsync() -> Database.
+        /// Validation Details: CommunityDirectoryListingDTOValidator runs before the action; FeatureAccessFilter accepts Read Only (ReadIsEnough): a member changes
+        /// only the household's own listing, never parish data.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.SaveMyListingAsync().
+        /// Response Details: Standard ResultArgs holding no data; status 200, or 400, 401, 403 (no right, or no family of the parish), 500.
+        /// </remarks>
+        /// <param name="input">The seven switches.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Saved.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No right on the feature, or the user belongs to no family of the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [FeatureAccess(ParishFeature.CommunityDirectory, ReadIsEnough = true)]
+        [ActionName(ApiActionName.Parish.SaveMyDirectoryListing)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.SaveMyDirectoryListingSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.SaveMyDirectoryListingDescription)]
+        public async Task<IActionResult> SaveMyDirectoryListing([FromBody] CommunityDirectoryListingDTO input)
+        {
+            return ApiResultArgs(await service.SaveMyListingAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Updates a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save an edited topic of the Directory Contacts page.
+        /// Request Flow: Client API PUT -> CommunityDirectoryController.UpdateDirectoryContact() -> ICommunityDirectoryService.UpdateContactAsync() -> Database.
+        /// Validation Details: DirectoryContactUpdateDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.UpdateContactAsync().
+        /// Response Details: Standard ResultArgs holding no data; status 200, or 400, 401, 403, 404, 409, 422, 500.
+        /// </remarks>
+        /// <param name="input">The topic and its id.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Updated.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No topic of the parish has this id.</response>
+        /// <response code="409">The topic is already in the list.</response>
+        /// <response code="422">The message person is not a priest or staff member who signs in.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.UpdateDirectoryContact)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.UpdateDirectoryContactSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.UpdateDirectoryContactDescription)]
+        public async Task<IActionResult> UpdateDirectoryContact([FromBody] DirectoryContactUpdateDTO input)
+        {
+            return ApiResultArgs(await service.UpdateContactAsync(input), APIHttpType.HttpPut);
+        }
+
+        #endregion PUT Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes a "Who to contact for..." topic of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Remove a topic from the Directory Contacts page.
+        /// Request Flow: Client API DELETE -> CommunityDirectoryController.DeleteDirectoryContact() -> ICommunityDirectoryService.DeleteContactAsync() -> Database.
+        /// Validation Details: DirectoryContactKeyDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.DeleteContactAsync().
+        /// Response Details: Standard ResultArgs holding no data; status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="key">The identifier of the topic.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Deleted.</response>
+        /// <response code="400">The id is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No topic of the parish has this id.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Parish.DeleteDirectoryContact)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.DeleteDirectoryContactSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.DeleteDirectoryContactDescription)]
+        public async Task<IActionResult> DeleteDirectoryContact([FromQuery] DirectoryContactKeyDTO key)
+        {
+            return ApiResultArgs(await service.DeleteContactAsync(key), APIHttpType.HttpDelete);
+        }
+
+        #endregion DELETE Methods
     }
 }

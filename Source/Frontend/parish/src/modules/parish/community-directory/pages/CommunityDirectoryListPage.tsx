@@ -19,7 +19,8 @@ import DirectoryStaffTab from './partials/DirectoryStaffTab'
 /**
  * Community Directory (`/community-directory`, feature 311, menu Parish): the read-only directory of the signed-in user's parish. A banner with the counts and a
  * search across the whole directory, then the tabs of the design: Parish, Members, Ministries, Parish Staff, Parish Council, School and Groups. Only the open
- * tab is read; growing lists load 24 cards at a time on the server (rule F-14). Messaging, "I'm interested" and the household listing choices come later.
+ * tab is read; growing lists load 24 cards at a time on the server (rule F-14). A Message icon opens New Message for a person who can sign in; the
+ * household's listing choices are in Account & Security, Privacy Settings; "I'm interested" is not built yet.
  */
 export default function CommunityDirectoryListPage() {
   //#region States

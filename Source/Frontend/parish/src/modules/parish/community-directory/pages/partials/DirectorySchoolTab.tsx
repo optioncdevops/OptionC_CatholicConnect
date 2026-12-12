@@ -1,14 +1,15 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DetailList, Grid, Heading, Row, Stack } from '@app/components/layout'
+import { DetailList, Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Badge, ContactCard, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { Mail, Phone } from '@app/components/icons/fontAwesome'
 import { useCommunityDirectorySchools } from '../../hooks/useCommunityDirectory'
-import { COMMUNITY_DIRECTORY_PAGE_TITLE, addressText } from '../../utils/communityDirectoryUtils'
+import { COMMUNITY_DIRECTORY_PAGE_TITLE, addressText, childClassText } from '../../utils/communityDirectoryUtils'
+import DirectoryMessageButton from './DirectoryMessageButton'
 
 /**
  * School tab: per school of the parish, the school card (address and contacts) beside its leadership (President, Vice President, Dean: the API decides),
- * then the teachers and staff with their class.
+ * then the teachers and staff with their class; a teacher of one of the signed-in user's children (matched by the API) comes first, with a green badge naming the child.
  */
 export default function DirectorySchoolTab() {
   //#region Hooks
@@ -62,6 +63,7 @@ export default function DirectorySchoolTab() {
                           ...(person.phone ? [{ id: `txtSchoolLeaderPhone${String(person.id)}`, icon: <Icon as={Phone} />, text: person.phone }] : []),
                           ...(person.email ? [{ id: `txtSchoolLeaderEmail${String(person.id)}`, icon: <Icon as={Mail} />, text: person.email }] : []),
                         ]}
+                        actions={person.messageUserId === null ? undefined : <DirectoryMessageButton id={`ibtnMessageSchoolLeader${String(person.id)}`} userId={person.messageUserId} name={person.name} />}
                       />
                     ))}
                   </Stack>
@@ -72,16 +74,27 @@ export default function DirectorySchoolTab() {
               {others.length === 0 ? (
                 <EmptyState title="No Teachers Listed" compact />
               ) : (
-                <RowList
-                  id={`rowSchool${key}Staff`}
-                  items={others.map((person) => ({
-                    id: String(person.id),
-                    primary: person.name,
-                    secondary: person.roleNote ?? person.email ?? undefined,
-                    leading: <Avatar name={person.name} size="sm" />,
-                    badge: person.roleName ?? undefined,
-                  }))}
-                />
+                <Stack gap={3}>
+                  <Show when={others.some((person) => person.childNames !== null)}>
+                    <Text size="sm" tone="muted">Your children's classes are highlighted.</Text>
+                  </Show>
+                  <RowList
+                    id={`rowSchool${key}Staff`}
+                    items={others.map((person) => ({
+                      id: String(person.id),
+                      primary: person.name,
+                      secondary: person.roleNote ?? person.email ?? undefined,
+                      leading: <Avatar name={person.name} size="sm" />,
+                      badge: person.roleName ?? undefined,
+                      action: (
+                        <Row gap={2}>
+                          {person.childNames && <Badge tone="success">{childClassText(person.childNames)}</Badge>}
+                          <DirectoryMessageButton id={`ibtnMessageSchoolStaff${String(person.id)}`} userId={person.messageUserId} name={person.name} />
+                        </Row>
+                      ),
+                    }))}
+                  />
+                </Stack>
               )}
             </PrimaryCard>
           </Stack>

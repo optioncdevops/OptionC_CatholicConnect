@@ -12,16 +12,17 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { formatDateMedium, formatDateTime } from '@app/utilities/dateFormat'
 import { useCommunicationAction, useConversationMessages, useConversations } from '../../hooks/useCommunicationCenter'
 import { communicationCenterService } from '../../services/communicationCenterService'
-import type { ConversationRow } from '../../types/CommunicationCenter.types'
+import type { ConversationRow, MessageRecipientPreset } from '../../types/CommunicationCenter.types'
 import { COMMUNICATION_PAGE_SIZE } from '../../utils/communicationCenterUtils'
 import { COMMUNICATION_FIELD_LIMITS, isSendableReply } from '../../validators/CommunicationCenter.validator'
 import NewMessagePanel from './NewMessagePanel'
 
 /**
  * The inbox: on the left the search with the New Message (+) button and the conversations (click one to open it); on the right the open conversation with
- * the reply box, the New Message form, or "Select a conversation" with a New Message button.
+ * the reply box, the New Message form (addressed to `preset` when the page was opened from the Community Directory), or "Select a conversation" with a
+ * New Message button.
  */
-export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }: { pageTitle: string; composeOpen: boolean; onComposeChange: (open: boolean) => void }) {
+export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeChange }: { pageTitle: string; composeOpen: boolean; preset: MessageRecipientPreset | null; onComposeChange: (open: boolean) => void }) {
   //#region Form
   const { control, reset } = useForm({ defaultValues: { search: '', reply: '' } })
   const [search, replyText] = useWatch({ control, name: ['search', 'reply'] })
@@ -91,7 +92,7 @@ export default function MessagesTab({ pageTitle, composeOpen, onComposeChange }:
           </Stack>
         </PrimaryCard>
         <PrimaryCard id="cardConversation" title={!composeOpen && current ? current.subject : undefined} description={!composeOpen && current ? (current.isMine ? `With ${current.recipientName ?? 'the parish office'}` : `With ${current.memberName}`) : undefined}>
-          {composeOpen && <NewMessagePanel pageTitle={pageTitle} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
+          {composeOpen && <NewMessagePanel key={preset?.userId ?? 'office'} pageTitle={pageTitle} preset={preset} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
           {!composeOpen && openId === null && (
             <EmptyState
               title="Select A Conversation"

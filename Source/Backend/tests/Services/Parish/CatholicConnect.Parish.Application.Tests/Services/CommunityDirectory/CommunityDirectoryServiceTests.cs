@@ -175,5 +175,171 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunityDirectory
             Assert.All(results, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage));
         }
+
+        [Fact]
+        public async Task GetMyListingAsync_Family_ReturnsSuccessWithTheChoices()
+        {
+            _repository.Listing = new CommunityDirectoryListingResult { FamilyId = 7, FamilyName = "Carter", IsListed = true, ShowEmail = true };
+
+            var result = await Service().GetMyListingAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Listing, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetMyListingAsync_NoFamily_ReturnsSuccessWithoutData()
+        {
+            var result = await Service().GetMyListingAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Null(result.ResultData);
+            Assert.Equal(1, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task SaveMyListingAsync_Saved_ReturnsUpdatedSuccessfullyAndPassesTheSwitches()
+        {
+            var input = new CommunityDirectoryListingDTO { IsListed = true, ShowPhone = true, AllowMessages = false };
+
+            var result = await Service().SaveMyListingAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Same(input, _repository.Received);
+        }
+
+        [Fact]
+        public async Task SaveMyListingAsync_NoFamily_ReturnsForbiddenWithTheMessage()
+        {
+            _repository.SaveResult = 0;
+
+            var result = await Service().SaveMyListingAsync(new CommunityDirectoryListingDTO { IsListed = true });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ParishMessages.CommunityDirectoryListingNoFamily, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ListingCalls_NoUserOrThrows_ReturnUnAuthorizedOrInternalServerError()
+        {
+            var anonymous = Service(TestUsers.Anonymous());
+            ResultArgs[] refused = [await anonymous.GetMyListingAsync(), await anonymous.SaveMyListingAsync(new CommunityDirectoryListingDTO())];
+            Assert.All(refused, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
+            Assert.Equal(0, _repository.Calls);
+            _repository.Throws = true;
+            ResultArgs[] failed = [await Service().GetMyListingAsync(), await Service().SaveMyListingAsync(new CommunityDirectoryListingDTO())];
+            Assert.All(failed, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
+            Assert.All(failed, result => Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage));
+        }
+
+        [Fact]
+        public async Task GetContactListAsync_Topics_ReturnsSuccessWithTheRows()
+        {
+            _repository.Contacts = [new DirectoryContactListResult { Id = 1, Topic = "Baptism", ContactName = "Office", CanMessage = true }];
+
+            var result = await Service().GetContactListAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Contacts, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetContactByIdAsync_FoundOrNot_ReturnsSuccessOrNotFound()
+        {
+            _repository.Contact = new DirectoryContactResult { Id = 4, Topic = "Giving", ContactName = "Robert" };
+            var found = await Service().GetContactByIdAsync(new DirectoryContactKeyDTO { Id = 4 });
+            Assert.Equal(ErrorCodes.Success, found.StatusCode);
+            Assert.Same(_repository.Contact, found.ResultData);
+            Assert.Equal(4, _repository.Received);
+
+            _repository.Contact = null;
+            var missing = await Service().GetContactByIdAsync(new DirectoryContactKeyDTO { Id = 5 });
+            Assert.Equal(ErrorCodes.NotFound, missing.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, missing.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetContactOptionListAsync_People_ReturnsSuccessWithThePeople()
+        {
+            _repository.ContactOptions = [new DirectoryContactOptionResult { Id = 9, Name = "Fr. Larry", RoleName = "Parish Priest" }];
+
+            var result = await Service().GetContactOptionListAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.ContactOptions, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddContactAsync_Saved_ReturnsCreatedWithTheNewId()
+        {
+            _repository.ContactResult = 12;
+            var input = new DirectoryContactDTO { Topic = "Baptism", ContactName = "Office" };
+
+            var result = await Service().AddContactAsync(input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(12, result.ResultData);
+            Assert.Same(input, _repository.Received);
+        }
+
+        [Theory]
+        [InlineData(-1, ErrorCodes.Conflict, ParishMessages.DirectoryContactTopicExists)]
+        [InlineData(-2, ErrorCodes.UnprocessableEntity, ParishMessages.DirectoryContactLimitReached)]
+        [InlineData(-3, ErrorCodes.UnprocessableEntity, ParishMessages.DirectoryContactMessageUserInvalid)]
+        [InlineData(-9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task AddContactAsync_Refused_ReturnsTheMappedStatus(int outcome, int statusCode, string message)
+        {
+            _repository.ContactResult = outcome;
+
+            var result = await Service().AddContactAsync(new DirectoryContactDTO { Topic = "Baptism", ContactName = "Office" });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-1, ErrorCodes.Conflict, ParishMessages.DirectoryContactTopicExists)]
+        [InlineData(-3, ErrorCodes.UnprocessableEntity, ParishMessages.DirectoryContactMessageUserInvalid)]
+        public async Task UpdateContactAsync_Outcomes_ReturnTheMappedStatus(int outcome, int statusCode, string message)
+        {
+            _repository.ContactResult = outcome;
+
+            var result = await Service().UpdateContactAsync(new DirectoryContactUpdateDTO { Id = 3, Topic = "Baptism", ContactName = "Office" });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        public async Task DeleteContactAsync_Outcomes_ReturnTheMappedStatus(int outcome, int statusCode, string message)
+        {
+            _repository.ContactResult = outcome;
+
+            var result = await Service().DeleteContactAsync(new DirectoryContactKeyDTO { Id = 3 });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(3, _repository.Received);
+        }
+
+        [Fact]
+        public async Task ContactCalls_RepositoryThrows_ReturnInternalServerError()
+        {
+            _repository.Throws = true;
+
+            ResultArgs[] results = [await Service().GetContactListAsync(), await Service().GetContactByIdAsync(new DirectoryContactKeyDTO { Id = 1 }), await Service().GetContactOptionListAsync(),
+                await Service().AddContactAsync(new DirectoryContactDTO()), await Service().UpdateContactAsync(new DirectoryContactUpdateDTO { Id = 1 }), await Service().DeleteContactAsync(new DirectoryContactKeyDTO { Id = 1 })];
+
+            Assert.All(results, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
+            Assert.All(results, result => Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage));
+        }
     }
 }

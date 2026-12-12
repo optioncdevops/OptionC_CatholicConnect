@@ -35,6 +35,24 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the page answered by SearchAsync.</summary>
         public PagedResult<CommunityDirectorySearchResult> Hits { get; set; } = new();
 
+        /// <summary>Gets or sets the answer of GetMyListingAsync.</summary>
+        public CommunityDirectoryListingResult? Listing { get; set; }
+
+        /// <summary>Gets or sets the result code answered by SaveMyListingAsync.</summary>
+        public int SaveResult { get; set; } = 1;
+
+        /// <summary>Gets or sets the answer of GetContactListAsync.</summary>
+        public List<DirectoryContactListResult> Contacts { get; set; } = [];
+
+        /// <summary>Gets or sets the answer of GetContactByIdAsync.</summary>
+        public DirectoryContactResult? Contact { get; set; }
+
+        /// <summary>Gets or sets the answer of GetContactOptionListAsync.</summary>
+        public List<DirectoryContactOptionResult> ContactOptions { get; set; } = [];
+
+        /// <summary>Gets or sets the result code answered by AddContactAsync, UpdateContactAsync and DeleteContactAsync.</summary>
+        public int ContactResult { get; set; } = 1;
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -138,6 +156,75 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Touch(query);
             return Task.FromResult(Hits);
+        }
+
+        /// <summary>Returns the configured household listing.</summary>
+        /// <returns>The configured listing or null.</returns>
+        public Task<CommunityDirectoryListingResult?> GetMyListingAsync()
+        {
+            Touch(null);
+            return Task.FromResult(Listing);
+        }
+
+        /// <summary>Records the save and returns the configured result code.</summary>
+        /// <param name="input">The switches.</param>
+        /// <returns>The configured result code.</returns>
+        public Task<int> SaveMyListingAsync(CommunityDirectoryListingDTO input)
+        {
+            Touch(input);
+            return Task.FromResult(SaveResult);
+        }
+
+        /// <summary>Returns the configured topics.</summary>
+        /// <returns>The configured topics.</returns>
+        public Task<List<DirectoryContactListResult>> GetContactListAsync()
+        {
+            Touch(null);
+            return Task.FromResult(Contacts);
+        }
+
+        /// <summary>Records the id and returns the configured topic.</summary>
+        /// <param name="id">The id.</param>
+        /// <returns>The configured topic or null.</returns>
+        public Task<DirectoryContactResult?> GetContactByIdAsync(int id)
+        {
+            Touch(id);
+            return Task.FromResult(Contact);
+        }
+
+        /// <summary>Returns the configured people.</summary>
+        /// <returns>The configured people.</returns>
+        public Task<List<DirectoryContactOptionResult>> GetContactOptionListAsync()
+        {
+            Touch(null);
+            return Task.FromResult(ContactOptions);
+        }
+
+        /// <summary>Records the add and returns the configured result code.</summary>
+        /// <param name="input">The topic.</param>
+        /// <returns>The configured result code.</returns>
+        public Task<int> AddContactAsync(DirectoryContactDTO input)
+        {
+            Touch(input);
+            return Task.FromResult(ContactResult);
+        }
+
+        /// <summary>Records the update and returns the configured result code.</summary>
+        /// <param name="input">The topic and its id.</param>
+        /// <returns>The configured result code.</returns>
+        public Task<int> UpdateContactAsync(DirectoryContactUpdateDTO input)
+        {
+            Touch(input);
+            return Task.FromResult(ContactResult);
+        }
+
+        /// <summary>Records the delete and returns the configured result code.</summary>
+        /// <param name="id">The id.</param>
+        /// <returns>The configured result code.</returns>
+        public Task<int> DeleteContactAsync(int id)
+        {
+            Touch(id);
+            return Task.FromResult(ContactResult);
         }
     }
 }

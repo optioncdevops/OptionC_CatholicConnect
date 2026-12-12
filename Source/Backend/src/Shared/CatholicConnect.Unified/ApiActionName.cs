@@ -4047,6 +4047,30 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the first letters of the family names of the Community Directory (CommunityDirectoryController).</summary>
             public const string GetCommunityDirectoryLetters = nameof(GetCommunityDirectoryLetters);
+
+            /// <summary>Returns the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string GetMyDirectoryListing = nameof(GetMyDirectoryListing);
+
+            /// <summary>Saves the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string SaveMyDirectoryListing = nameof(SaveMyDirectoryListing);
+
+            /// <summary>Returns the "Who to contact for..." list of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContacts = nameof(GetDirectoryContacts);
+
+            /// <summary>Returns one "Who to contact for..." topic of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactById = nameof(GetDirectoryContactById);
+
+            /// <summary>Returns the priests and staff a "Who to contact for..." topic may write to (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactOptions = nameof(GetDirectoryContactOptions);
+
+            /// <summary>Adds a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string SaveDirectoryContact = nameof(SaveDirectoryContact);
+
+            /// <summary>Updates a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string UpdateDirectoryContact = nameof(UpdateDirectoryContact);
+
+            /// <summary>Deletes a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string DeleteDirectoryContact = nameof(DeleteDirectoryContact);
         }
 
         /// <summary>

@@ -66,5 +66,54 @@ namespace CatholicConnect.Parish.API.Tests.Validators.CommunityDirectory
                 Assert.Equal(ParishMessages.CommunityDirectoryLetterInvalid, Assert.Single(result.Errors).ErrorMessage);
             }
         }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public void Listing_AnySwitches_IsValid(bool isListed, bool allowMessages)
+        {
+            Assert.True(new CommunityDirectoryListingDTOValidator().Validate(new CommunityDirectoryListingDTO { IsListed = isListed, AllowMessages = allowMessages }).IsValid);
+        }
+
+        [Fact]
+        public void Contact_ValidValues_IsValid()
+        {
+            var input = new DirectoryContactDTO { Topic = "Baptism, weddings, funerals", ContactName = "Deacon Edward Ruiz", Phone = "ext. 103", Email = "office@example.com", MessageUserId = 9, SortOrder = 1 };
+
+            Assert.True(new DirectoryContactDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("", "Office", null, 0, null, ParishMessages.DirectoryContactTopicRequired)]
+        [InlineData("Baptism", "", null, 0, null, ParishMessages.DirectoryContactNameRequired)]
+        [InlineData("Baptism", "Office", "not-an-email", 0, null, ParishMessages.EmailInvalid)]
+        [InlineData("Baptism", "Office", null, 1000, null, ParishMessages.DirectoryContactSortOrderInvalid)]
+        [InlineData("Baptism", "Office", null, -1, null, ParishMessages.DirectoryContactSortOrderInvalid)]
+        [InlineData("Baptism", "Office", null, 0, 0, ParishMessages.DirectoryContactMessageUserInvalid)]
+        public void Contact_InvalidValue_ReturnsItsMessage(string topic, string contactName, string? email, int sortOrder, int? messageUserId, string message)
+        {
+            var result = new DirectoryContactDTOValidator().Validate(new DirectoryContactDTO { Topic = topic, ContactName = contactName, Email = email, SortOrder = sortOrder, MessageUserId = messageUserId });
+
+            Assert.Equal(message, Assert.Single(result.Errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void Contact_TooLongTexts_ReturnTheirMessages()
+        {
+            var result = new DirectoryContactDTOValidator().Validate(new DirectoryContactDTO { Topic = new string('a', 101), ContactName = new string('b', 151), Phone = new string('1', 51), Email = new string('c', 250) + "@x.com" });
+
+            Assert.Equal([ParishMessages.DirectoryContactTopicTooLong, ParishMessages.DirectoryContactNameTooLong, ParishMessages.DirectoryContactPhoneTooLong, ParishMessages.DirectoryContactEmailTooLong], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(-4, false)]
+        [InlineData(1, true)]
+        public void ContactKeyAndUpdate_IdBoundaries(int id, bool valid)
+        {
+            Assert.Equal(valid, new DirectoryContactKeyDTOValidator().Validate(new DirectoryContactKeyDTO { Id = id }).IsValid);
+            Assert.Equal(valid, new DirectoryContactUpdateDTOValidator().Validate(new DirectoryContactUpdateDTO { Id = id, Topic = "Baptism", ContactName = "Office" }).IsValid);
+        }
     }
 }

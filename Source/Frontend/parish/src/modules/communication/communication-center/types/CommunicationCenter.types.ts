@@ -101,6 +101,17 @@ export interface MessageRecipientRow {
   roleName: string
 }
 
+/** A person to write to, chosen on another page (the Community Directory); the API decides whether the person may receive it. */
+export interface MessageRecipientPreset {
+  userId: number
+  name: string
+}
+
+/** The route state of `/communication-center`: `messageTo` opens New Message addressed to that person. */
+export interface CommunicationCenterRouteState {
+  messageTo?: MessageRecipientPreset
+}
+
 /** The body of `CommunicationCenter/ReplyConversation`. */
 export interface ConversationReplyInput {
   id: number
