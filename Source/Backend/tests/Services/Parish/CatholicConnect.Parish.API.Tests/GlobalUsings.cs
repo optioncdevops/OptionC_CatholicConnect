@@ -21,7 +21,6 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Options;
 global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
-
 global using CatholicConnect.Core;
 global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.ChurchEvent;
@@ -352,9 +351,12 @@ global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.StoreOrders;
 global using CatholicConnect.Unified;
-
 global using Xunit;
 global using CatholicConnect.Parish.API.Controllers.StoreUnit;
 global using CatholicConnect.Parish.API.Validators.StoreUnit;
 global using CatholicConnect.Parish.Application.Contracts.StoreUnit;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.StoreUnit;
+global using CatholicConnect.Parish.API.Controllers.Prayer;
+global using CatholicConnect.Parish.API.Validators.Prayer;
+global using CatholicConnect.Parish.Application.Contracts.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Prayer;

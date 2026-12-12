@@ -99,5 +99,27 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(["href"], ConversionHelper.RichTextAttributes);
             Assert.Equal(["http", "https", "mailto"], ConversionHelper.RichTextSchemes);
         }
+
+        [Theory]
+        [InlineData(null, "")]
+        [InlineData("", "")]
+        [InlineData("   \n  ", "")]
+        [InlineData("One line", "<p>One line</p>")]
+        [InlineData("  First  \n\n\n Second \r\nThird", "<p>First</p><p>Second</p><p>Third</p>")]
+        [InlineData("A & B <b>bold</b>", "<p>A &amp; B &lt;b&gt;bold&lt;/b&gt;</p>")]
+        [InlineData("<script>alert('x')</script>", "<p>&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;</p>")]
+        public void PlainTextToRichText_Text_BecomesEncodedParagraphs(string? text, string expected)
+        {
+            Assert.Equal(expected, ConversionHelper.PlainTextToRichText(text));
+        }
+
+        [Fact]
+        public void PlainTextToRichText_Result_SurvivesTheSanitiserUnchanged()
+        {
+            string html = ConversionHelper.PlainTextToRichText("Mass at 5 pm\n<img src=x onerror=alert(1)>\njavascript:alert(1)");
+
+            Assert.Equal(html, ConversionHelper.ToSafeRichText(html));
+            Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
+        }
     }
 }

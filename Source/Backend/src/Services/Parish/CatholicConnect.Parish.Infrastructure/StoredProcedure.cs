@@ -464,6 +464,163 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string MassRequestManage = "Parish.usp_MassRequest_Manage";
 
+        /// <summary>
+        /// The member prayer wall selected by @ActionId (1 insert a request, 2 close the caller's request, 3 "I prayed", 4 wall list with the count, 5 the caller's
+        /// requests with the count, 6 summary). Parameters: @ActionId, @ParishId, @UserId, @Id, @PrayFor, @Category, @Intention, @Audience, @IsAnonymous,
+        /// @IncludeInPrayersOfFaithful, @PageNumber, @PageSize.
+        /// </summary>
+        public const string PrayerWallManage = "Parish.usp_PrayerWall_Manage";
+
+        /// <summary>
+        /// The staff prayer requests selected by @ActionId (1 get by id, 2 list with the count, 3 set the status, 4 set the Mass intention flag, 5 delete).
+        /// Parameters: @ActionId, @ParishId, @UserId, @Id, @Audience, @Category, @Status, @IncludedInMassIntentions, the paging parameters.
+        /// </summary>
+        public const string PrayerAdminRequestManage = "Parish.usp_PrayerRequest_Manage";
+
+        /// <summary>
+        /// The prayer chain members selected by @ActionId (1 add, 2 remove, 3 list with the count). Parameters: @ActionId, @ParishId, @UserId, @Id, @MemberId,
+        /// @PageNumber, @PageSize, @Search.
+        /// </summary>
+        public const string PrayerChainManage = "Parish.usp_PrayerChain_Manage";
+
+        /// <summary>
+        /// The mysteries and the prayers of the Rosary (two result sets, no parameters).
+        /// </summary>
+        public const string RosaryGet = "Parish.usp_Rosary_Get";
+
+        /// <summary>
+        /// The member novenas selected by @ActionId (1 list with the checked days and the count, 2 join, 3 update the join, 4 leave, 5 check a day). Parameters: @ActionId,
+        /// @ParishId, @UserId, @Id, @DayNo, @ReminderTime, @Intention, @PageNumber, @PageSize.
+        /// </summary>
+        public const string NovenaManage = "Parish.usp_Novena_Manage";
+
+        /// <summary>
+        /// The Mass readings of today (two result sets: the date with the USCCB page, then the readings). Parameter: @ParishId.
+        /// </summary>
+        public const string ReadingGet = "Parish.usp_Reading_Get";
+
+        /// <summary>
+        /// Saves one day of church-wide readings copied from the USCCB page (fills the text, adds the missing kinds and the day row). Parameters: @ReadingDate, @Title, @Translation, @SourceUrl, @SectionsJson.
+        /// </summary>
+        public const string ReadingSaveFeed = "Parish.usp_Reading_SaveFeed";
+
+        /// <summary>
+        /// The member reading plan selected by @ActionId (1 get the plan of today with the caller's progress, 2 toggle a passage). Parameters: @ActionId, @ParishId, @UserId, @Id, @Position.
+        /// </summary>
+        public const string ReadingPlanManage = "Parish.usp_ReadingPlan_Manage";
+
+        /// <summary>
+        /// The Today tab of the member Prayer page (five result sets: the date, the liturgical day, the candles, the caller's novena in progress, the Angelus). Parameters: @ParishId, @UserId.
+        /// </summary>
+        public const string PrayerTodayGet = "Parish.usp_PrayerToday_Get";
+
+        /// <summary>
+        /// The votive candles selected by @ActionId (1 light a candle). Parameters: @ActionId, @ParishId, @UserId, @Intention.
+        /// </summary>
+        public const string CandleManage = "Parish.usp_Candle_Manage";
+
+        /// <summary>
+        /// The member prayer journal selected by @ActionId (1 list with the count, 2 add, 3 delete). Parameters: @ActionId, @ParishId, @UserId, @Id, @Entry, @PageNumber, @PageSize.
+        /// </summary>
+        public const string PrayerJournalManage = "Parish.usp_PrayerJournal_Manage";
+
+        /// <summary>
+        /// The Catholic resources (two result sets: the links, then the parish items). Parameter: @ParishId.
+        /// </summary>
+        public const string ResourceGet = "Parish.usp_Resource_Get";
+
+        /// <summary>
+        /// The stored file of one resource of the parish (one row OriginalFileName, StoredFileName, or none when the resource is not the parish's or has no file). Parameters: @ParishId, @Id.
+        /// </summary>
+        public const string ResourceGetFile = "Parish.usp_Resource_GetFile";
+
+        /// <summary>
+        /// The Livestream tab (four result sets: the featured event, the upcoming events, the recorded homilies, the formation videos with the caller progress). Parameters: @ParishId, @UserId.
+        /// </summary>
+        public const string LivestreamGet = "Parish.usp_Livestream_Get";
+
+        /// <summary>
+        /// The video progress of a member selected by @ActionId (1 save the progress). Parameters: @ActionId, @ParishId, @UserId, @Id, @Status.
+        /// </summary>
+        public const string VideoManage = "Parish.usp_Video_Manage";
+
+        /// <summary>
+        /// The adoration hours selected by @ActionId (1 get a day with its hours, 2 sign up, 3 cancel). Parameters: @ActionId, @ParishId, @UserId, @Id, @DayDate.
+        /// </summary>
+        public const string AdorationManage = "Parish.usp_Adoration_Manage";
+
+        /// <summary>
+        /// The staff livestream events selected by @ActionId (1 list, 2 save, 3 delete). Parameters: @ActionId, @ParishId, @UserId, @Id, @Title, @Presider, @StartsAt, @EndsAt, @WhenText, @Tag,
+        /// @StreamUrl, @ReplayUrl and the paging parameters.
+        /// </summary>
+        public const string LivestreamEventManage = "Parish.usp_LivestreamEvent_Manage";
+
+        /// <summary>
+        /// The staff videos selected by @ActionId (1 list, 2 save, 3 delete). Parameters: @ActionId, @ParishId, @UserId, @Id, @Kind, @Title, @Subtitle, @Category, @DurationSeconds, @VideoUrl,
+        /// @PublishedOn, @SortOrder and the paging parameters.
+        /// </summary>
+        public const string ParishVideoManage = "Parish.usp_ParishVideo_Manage";
+
+        /// <summary>
+        /// The staff adoration hours selected by @ActionId (1 list, 2 save, 3 delete). Parameters: @ActionId, @ParishId, @UserId, @Id, @DayDate, @StartHour, @EndHour, @Location and the paging parameters.
+        /// </summary>
+        public const string AdorationHourManage = "Parish.usp_AdorationHour_Manage";
+
+        /// <summary>
+        /// The staff daily readings selected by @ActionId (1 list, 2 save, 3 delete).
+        /// </summary>
+        public const string ParishDailyReadingManage = "Parish.usp_ParishDailyReading_Manage";
+
+        /// <summary>
+        /// The staff reading plans selected by @ActionId (1 list, 2 save with passages, 3 delete, 4 get one with passages).
+        /// </summary>
+        public const string ParishReadingPlanManage = "Parish.usp_ParishReadingPlan_Manage";
+
+        /// <summary>
+        /// The staff novenas selected by @ActionId (1 list, 2 save, 3 delete).
+        /// </summary>
+        public const string ParishNovenaManage = "Parish.usp_ParishNovena_Manage";
+
+        /// <summary>
+        /// The staff liturgical days selected by @ActionId (1 list, 2 save, 3 delete).
+        /// </summary>
+        public const string LiturgicalDayManage = "Parish.usp_LiturgicalDay_Manage";
+
+        /// <summary>
+        /// The staff resources selected by @ActionId (1 list, 2 save, 3 delete, 4 set the file, 5 clear the file).
+        /// </summary>
+        public const string CatholicResourceManage = "Parish.usp_CatholicResource_Manage";
+
+        /// <summary>
+        /// The staff rosary gatherings selected by @ActionId (1 list, 2 save, 3 delete).
+        /// </summary>
+        public const string RosaryGatheringManage = "Parish.usp_RosaryGathering_Manage";
+
+        /// <summary>
+        /// The rosary gatherings of the parish for the member page (no ActionId).
+        /// </summary>
+        public const string RosaryGatheringGet = "Parish.usp_RosaryGathering_Get";
+
+        /// <summary>
+        /// The member's going-live notice selected by @ActionId (1 get, 2 set).
+        /// </summary>
+        public const string LivestreamReminderManage = "Parish.usp_LivestreamReminder_Manage";
+
+        /// <summary>
+        /// The staff Go Live action of a livestream event (no ActionId).
+        /// </summary>
+        public const string LivestreamEventGoLive = "Parish.usp_LivestreamEvent_GoLive";
+
+        /// <summary>
+        /// The staff list of the members of a novena (no ActionId, paged).
+        /// </summary>
+        public const string NovenaMemberList = "Parish.usp_NovenaMember_List";
+
+        /// <summary>
+        /// The staff list of the adorers of an adoration hour (no ActionId, paged).
+        /// </summary>
+        public const string AdorationAdorerList = "Parish.usp_AdorationAdorer_List";
+
         /// <summary>The table type of the days of a mass schedule (DayId).</summary>
         public const string MassScheduleDayType = "Parish.MassScheduleDayType";
 

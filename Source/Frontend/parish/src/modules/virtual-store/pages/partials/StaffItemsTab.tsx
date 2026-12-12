@@ -11,9 +11,9 @@ import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatUsDateTime } from '@app/utilities/dateFormat'
 import { useDeleteStoreItem, useStoreItemAnnouncement, useStoreItemOptions, useStoreItems, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
 import type { StoreItemRow } from '../../types/VirtualStore.types'
-import { STORE_PATHS, announcementState, emptyStoreItemFilters, lookupOptions, priceText, quantityText, toStoreItemQuery } from '../../utils/virtualStoreUtils'
+import { STORE_AVAILABILITY_VIEW, STORE_PATHS, STORE_PUBLISH_VIEW, announcementState, emptyStoreItemFilters, lookupOptions, priceText, toStoreItemQuery } from '../../utils/virtualStoreUtils'
 import { STORE_OPERATION, STORE_PUBLISH_STATUS } from '../../validators/VirtualStore.validator'
-import { StoreItemStatusBadge } from './StoreStatusBadges'
+import { StoreAvailabilityBadge, StorePublishBadge } from './StoreStatusBadges'
 
 export interface StaffItemsTabProps {
   pageTitle: string
@@ -50,11 +50,6 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
   const [toArchive, setToArchive] = useState<PendingArchive | null>(null)
   const [toDelete, setToDelete] = useState<StoreItemRow | null>(null)
   const hasFilter = filters.categoryId !== '' || filters.availabilityId !== '' || filters.publishStatus !== '' || filters.featuredOnly || filters.staleOnly
-  const statusValue = filters.availabilityId !== '' ? `a${filters.availabilityId}` : filters.publishStatus !== '' ? `p${filters.publishStatus}` : ''
-  const statusOptions = [
-    ...(options.data?.availabilities ?? []).map((item) => ({ value: `a${String(item.id)}`, label: item.name })),
-    ...(options.data?.publishStatuses ?? []).filter((item) => item.id !== STORE_PUBLISH_STATUS.published).map((item) => ({ value: `p${String(item.id)}`, label: item.name })),
-  ]
   const query = toStoreItemQuery(filters, state)
   const { data, isLoading, isFetching, error } = useStoreItems(query)
   //#endregion
@@ -63,14 +58,6 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
   const changeFilters = (patch: Partial<typeof filters>) => {
     setFilters((current) => ({ ...current, ...patch }))
     setState((current) => ({ ...current, pageIndex: 0 }))
-  }
-
-  /** One Status filter, like the Status column: an availability (In Stock ...) means a published item with that availability, any other value is a publish status. */
-  const changeStatusFilter = (value: string) => {
-    const id = value.slice(1)
-    if (value.startsWith('a')) changeFilters({ availabilityId: id, publishStatus: String(STORE_PUBLISH_STATUS.published) })
-    else if (value.startsWith('p')) changeFilters({ availabilityId: '', publishStatus: id })
-    else changeFilters({ availabilityId: '', publishStatus: '' })
   }
 
   const runStatus = useCallback((ids: number[], operation: number) => {
@@ -106,9 +93,11 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
     { id: 'name', header: 'Item Name', accessorKey: 'name' },
     { id: 'code', header: 'Item Code', accessorFn: (row) => row.code ?? '-' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
-    { id: 'quantity', header: 'Quantity Available', accessorFn: (row) => quantityText(row.quantity, row.unitName) },
+    { id: 'quantity', header: 'Quantity Available', accessorKey: 'quantity' },
+    { id: 'unit', header: 'Unit', enableSorting: false, accessorFn: (row) => row.unitName ?? '-' },
     { id: 'price', header: 'Price', enableSorting: false, accessorFn: (row) => (row.price === null ? 'No Price' : priceText(row.price, null)) },
-    { id: 'status', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreItemStatusBadge publishStatus={row.original.publishStatus} availabilityId={row.original.availabilityId} /> },
+    { id: 'status', header: 'Publication Status', accessorFn: (row) => STORE_PUBLISH_VIEW[row.publishStatus]?.label ?? '-', cell: ({ row }) => <StorePublishBadge publishStatus={row.original.publishStatus} /> },
+    { id: 'stockStatus', header: 'Stock Status', enableSorting: false, accessorFn: (row) => STORE_AVAILABILITY_VIEW[row.availabilityId]?.label ?? '-', cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} /> },
     { id: 'updated', header: 'Last Updated', accessorFn: (row) => formatUsDateTime(row.lastUpdated) },
     actionsColumn<StoreItemRow>((row) => {
       const archived = row.publishStatus === STORE_PUBLISH_STATUS.archived
@@ -143,7 +132,8 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
       </Show>
       <FilterBar fit tight>
         <Select id="filterStoreItemCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
-        <Select id="filterStoreItemStatus" label="Status" placeholder="All Except Archived" value={statusValue} onChange={(value) => { changeStatusFilter(value ?? '') }} options={statusOptions} hint="Clear the status to show every item that is not archived." />
+        <Select id="filterStoreItemPublishStatus" label="Publication Status" placeholder="All Except Archived" value={filters.publishStatus} onChange={(value) => { changeFilters({ publishStatus: value ?? '' }) }} options={lookupOptions(options.data?.publishStatuses ?? [])} hint="Clear the status to show every item that is not archived." />
+        <Select id="filterStoreItemStockStatus" label="Stock Status" placeholder="All" value={filters.availabilityId} onChange={(value) => { changeFilters({ availabilityId: value ?? '' }) }} options={lookupOptions(options.data?.availabilities ?? [])} />
         <FilterAction>
           <Button id="btnClearStoreItemFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreItemFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
         </FilterAction>

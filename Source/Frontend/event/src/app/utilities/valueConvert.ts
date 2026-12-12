@@ -90,3 +90,6 @@ export const withoutTrailingSlash = (text: string | null | undefined): string =>
 
 /** The value of one name of a query string (`'?eventId=5'` and `'eventId'` give `'5'`); `null` when the name is not there. */
 export const queryParam = (search: string, name: string): string | null => new URLSearchParams(search).get(name)
+
+/** The first word of a full name (`'Mary Ann Smith'` becomes `'Mary'`); `''` for blank input. */
+export const firstNameOf = (name: string | null | undefined): string => (name ?? '').trim().split(/\s+/)[0] ?? ''

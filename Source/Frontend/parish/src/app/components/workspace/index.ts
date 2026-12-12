@@ -1,6 +1,7 @@
 export * from './Card'
 export * from './CardGrid'
 export * from './CardLink'
+export * from './GroupedSectionNav'
 export * from './KpiCard'
 export * from './PageToolbar'
 export * from './RowList'

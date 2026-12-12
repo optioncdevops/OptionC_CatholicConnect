@@ -161,6 +161,18 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Values of the portal claim (<see cref="SessionField.Portal"/>) and the portal codes of the knowledge catalog.
+        /// </summary>
+        public static class PortalName
+        {
+            /// <summary>The Diocese portal.</summary>
+            public const string Diocese = "diocese";
+
+            /// <summary>The Parish portal.</summary>
+            public const string Parish = "parish";
+        }
+
+        /// <summary>
         /// Names of the claims stored in the JWT access token.
         /// </summary>
         public static class SessionField
@@ -206,6 +218,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the Seminary.Seminarian row of a seminarian of the Seminary Portal in the entered seminary (0 for staff). Only the Seminary service writes it.</summary>
             public const string SeminarianId = "SeminarianId";
+
+            /// <summary>Claim holding the portal the user signed in to: <see cref="PortalName.Diocese"/> or <see cref="PortalName.Parish"/>. Only the Diocese and the Parish service write it, so a token of another portal (Event, which shares the audience) carries none and the AI chat refuses it.</summary>
+            public const string Portal = "Portal";
         }
     }
 }

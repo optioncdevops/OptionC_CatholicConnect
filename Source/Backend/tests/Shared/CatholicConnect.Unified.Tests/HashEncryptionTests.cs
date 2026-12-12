@@ -309,5 +309,22 @@ namespace CatholicConnect.Unified.Tests
         {
             Assert.Throws<ArgumentException>(() => HashEncryption.Decrypt(string.Empty, HashEncryption.GenerateKey()));
         }
+
+        [Fact]
+        public void Sha256Bytes_Text_IsTheRawSha256OfItsUtf8Bytes()
+        {
+            byte[] hash = HashEncryption.Sha256Bytes("{\"fields\":{\"title\":\"Café\"}}");
+
+            Assert.Equal(32, hash.Length);
+            Assert.Equal(SHA256.HashData(Encoding.UTF8.GetBytes("{\"fields\":{\"title\":\"Café\"}}")), hash);
+            Assert.Equal(HashEncryption.Sha256Hex("abc"), Convert.ToHexStringLower(HashEncryption.Sha256Bytes("abc")));
+            Assert.NotEqual(hash, HashEncryption.Sha256Bytes("{\"fields\":{\"title\":\"Cafe\"}}"));
+        }
+
+        [Fact]
+        public void Sha256Bytes_NullText_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => HashEncryption.Sha256Bytes(null!));
+        }
     }
 }

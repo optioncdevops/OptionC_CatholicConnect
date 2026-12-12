@@ -5,6 +5,7 @@ global using System.Security.Cryptography;
 global using System.Text;
 global using System.Text.Json;
 global using System.Text.Json.Serialization;
+global using System.Text.RegularExpressions;
 
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.Logging;
@@ -299,3 +300,7 @@ global using CatholicConnect.DPCommon.Application.Constants;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CfrLaunch;
 global using CatholicConnect.DPCommon.Application.Settings;
+global using CatholicConnect.Parish.Application.Contracts.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Prayer;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Prayer;

@@ -23,7 +23,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AICustomer
         public bool IsEnabled { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether a diocese account also serves the parishes of the diocese that have no account of their own (ignored for a parish account).
+        /// Gets or sets the obsolete "apply to child parishes" flag. It is accepted so the contract stays stable and is IGNORED: a parish user is served only by the account of their own parish and a diocese user only by the diocese account; the value is never sent to the database.
         /// </summary>
         public bool ApplyToChildParishes { get; set; }
 
@@ -58,17 +58,18 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AICustomer
         public string? SupportContactTextEs { get; set; }
 
         /// <summary>
-        /// Gets or sets which key the account uses: 1 platform key (bought by OptionC), 2 client key (given by the customer).
+        /// Gets or sets the old single-key switch (1 platform key, 2 client key). OBSOLETE and IGNORED since script 051: it is still accepted so an older client does not break, but it changes nothing:
+        /// a customer now holds many keys (its own client keys and linked platform keys, see AICustomerController.GetAIAccountKeyList) and the key is chosen per model.
         /// </summary>
         public int KeyMode { get; set; } = AIAssistantKeyMode.Platform;
 
         /// <summary>
-        /// Gets or sets the platform key the account uses (AIAssistant.ApiCredential.Id); null for a client key.
+        /// Gets or sets the old single platform key of the customer. OBSOLETE and IGNORED since script 051: link a platform key with AICustomerController.AddAIAccountPlatformKey instead.
         /// </summary>
         public int? PlatformCredentialId { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the platform key is used when the client key fails.
+        /// Gets or sets the old "use the platform key when the client key fails" switch. OBSOLETE and IGNORED since script 051: a customer simply has every usable key, and for a provider that has both an own key and a platform key the own key is used.
         /// </summary>
         public bool FallbackToPlatform { get; set; }
 
@@ -101,6 +102,79 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AICustomer
         /// Gets or sets the reference of the written consent (a letter or ticket number).
         /// </summary>
         public string? ConsentReference { get; set; }
+
+        /// <summary>
+        /// Gets or sets the models this customer may use. Null leaves the saved models as they are (an older client that does not send the field changes nothing); an empty list means ALL: every active model
+        /// of every provider the customer has a usable key for; ids restrict the customer to exactly those models. A model must be active; when the customer already has a usable key, a model must be of a provider it has a
+        /// usable key for (otherwise 422); when it has no key yet the models are accepted as they are (the Add page saves models and keys in one visit) and checked again at chat time.
+        /// </summary>
+        public int[]? ModelIds { get; set; }
+
+        /// <summary>
+        /// Gets or sets the default model of the customer: one of <see cref="ModelIds"/>. Null marks none, and the platform picks the default (the setting DefaultModelCode, else the smallest size).
+        /// It is only used together with a non-empty list of models.
+        /// </summary>
+        public int? DefaultModelId { get; set; }
+    }
+
+    /// <summary>
+    /// Query DTO of the model picker of the AI Customers form. Bound from the query string of AICustomerController.GetAIAccountModelOptionList.
+    /// </summary>
+    public class AIAccountModelOptionQueryDTO
+    {
+        /// <summary>
+        /// Gets or sets the AI customer whose key providers decide the models listed (the providers of its usable keys, own and platform); null when the account does not exist yet. Ignored when a provider or a provider list is given.
+        /// </summary>
+        public int? AccountId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the provider whose active models are listed; null lists the models of ProviderIds, else of the providers of the account's keys, or of every provider when no account is given either. Wins over ProviderIds.
+        /// </summary>
+        public int? ProviderId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the providers whose active models are listed, as a comma separated list of ids (at most 20, for example "2,5"), so the screen can list the models of several providers at once; null or empty means no provider list.
+        /// </summary>
+        public string? ProviderIds { get; set; }
+    }
+
+    /// <summary>
+    /// Query DTO of the key list of one AI customer. Bound from the query string of AICustomerController.GetAIAccountKeyList.
+    /// </summary>
+    public class AIAccountKeyQueryDTO
+    {
+        /// <summary>
+        /// Gets or sets the AI customer account whose keys are listed (AIAssistant.TenantAiAccount.Id); required.
+        /// </summary>
+        public int AccountId { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to link a platform key to an AI customer: a platform key is shared by customers, so each customer needs its own assignment. Bound from the JSON body of AICustomerController.AddAIAccountPlatformKey.
+    /// The signed-in staff user is the creator, never a value of the request. Only a platform key (Source 1) that is Active, with an active provider, can be linked.
+    /// </summary>
+    public class AIAccountPlatformKeyDTO
+    {
+        /// <summary>
+        /// Gets or sets the AI customer account the key is linked to (AIAssistant.TenantAiAccount.Id).
+        /// </summary>
+        public int AccountId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the platform key to link (AIAssistant.ApiCredential.Id of a Source 1 credential).
+        /// </summary>
+        public int CredentialId { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to switch the link of a platform key on or off for an AI customer (unlinking never deletes the link row). Bound from the JSON body of AICustomerController.UpdateAIAccountPlatformKey.
+    /// </summary>
+    public class AIAccountPlatformKeyUpdateDTO: AIAccountPlatformKeyDTO
+    {
+        /// <summary>
+        /// Gets or sets a value indicating whether the link is active: true switches it on (the key must still be Active), false unlinks the key from the customer.
+        /// </summary>
+        public bool IsActive { get; set; }
     }
 
     /// <summary>
