@@ -1,7 +1,7 @@
 import { X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
+import { Fact, Grid, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Modal, PageSpinner, RichTextView } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useAnnouncement } from '../../hooks/useAnnouncements'
@@ -13,7 +13,7 @@ interface AnnouncementViewModalProps {
   onClose: () => void
 }
 
-/** A read-only view of one announcement: the audiences, the title, the dates and the text. The text is plain text and is shown as text (line breaks kept), never as HTML. */
+/** A read-only view of one announcement: the audiences, the title, the dates and the text. The text is shown with RichTextView: formatted when it is HTML from the editor (the API kept only its allow-list), as text with its line breaks when it was saved as plain text. */
 export function AnnouncementViewModal({ id, onClose }: AnnouncementViewModalProps) {
   //#region Hooks
   const announcement = useAnnouncement(id ?? undefined)
@@ -44,7 +44,10 @@ export function AnnouncementViewModal({ id, onClose }: AnnouncementViewModalProp
             <Fact id="txtViewAnnouncementDateFrom" label="Date From" value={formatDate(data?.dateFrom)} />
             <Fact id="txtViewAnnouncementDateTo" label="Date To" value={formatDate(data?.dateTo)} />
           </Grid>
-          <Fact id="txtViewAnnouncementContent" label="Announcement" value={data?.content} multiline />
+          <Stack gap={1}>
+            <Text size="xs" tone="muted" weight="medium">Announcement</Text>
+            <RichTextView id="txtViewAnnouncementContent" value={data?.content} />
+          </Stack>
         </Stack>
       </Show>
     </Modal>

@@ -44,7 +44,7 @@ export interface DashboardBishopMessage {
   postedOn: string
 }
 
-/** One of the latest announcements the user may see; `content` is plain text, `dateTo` is `null` for no end, `postTo` is the audience names joined. */
+/** One of the latest announcements the user may see; `content` is rich-text HTML (or plain text saved before the editor), `dateTo` is `null` for no end, `postTo` is the audience names joined. */
 export interface DashboardAnnouncement {
   id: number
   title: string

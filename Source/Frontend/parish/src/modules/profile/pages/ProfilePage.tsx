@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Pencil, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
+import { Pencil, ShieldCheck, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
@@ -8,9 +9,8 @@ import { Alert, Avatar, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner 
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useSession } from '@app/stores/sessionStore'
 import { useProfile, useProfilePhoto, useRemovePhoto, useUploadPhoto } from '../hooks/useProfile'
-import { PROFILE_MEMBER_ROLE_ID, addressLine, profileFullName } from '../utils/profileUtils'
+import { ACCOUNT_SECURITY_PATH, PROFILE_MEMBER_ROLE_ID, addressLine, profileFullName } from '../utils/profileUtils'
 import { PROFILE_FILE_LIMITS } from '../validators/Profile.validator'
-import { ChangePasswordCard } from './partials/ChangePasswordCard'
 import { ContactDetailsModal } from './partials/ContactDetailsModal'
 import { SignatureCard } from './partials/SignatureCard'
 
@@ -19,11 +19,12 @@ const PAGE_TITLE = 'My Profile'
 /**
  * My Profile (legacy `user-profile`, the account menu's "Profile"): the photo with upload and remove, the account (name, e-mail, role, parish; read
  * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, the signature card (uploaded and removed by
- * its own calls, printed on certificates; hidden for a member, whom the API refuses) and the change password card. The legacy
+ * its own calls, printed on certificates; hidden for a member, whom the API refuses) and the link to Account & Security (change password, privacy). The legacy
  * Donation / Event / Award figures were constants and are dropped; the date of birth comes with the member record of phase 3.
  */
 export default function ProfilePage() {
   //#region Hooks
+  const navigate = useNavigate()
   const profile = useProfile()
   const photo = useProfilePhoto(profile.data?.hasPhoto)
   const photoUrl = useObjectUrl(photo.data)
@@ -68,7 +69,7 @@ export default function ProfilePage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnAccountSecurity" variant="outline" startIcon={<Icon as={ShieldCheck} />} onClick={() => { void navigate(ACCOUNT_SECURITY_PATH) }}>Account & Security</Button>} />
       <PagePanel>
         <SecondaryCard title="Account Information">
           <Stack gap={4}>
@@ -113,7 +114,6 @@ export default function ProfilePage() {
         <Show when={roleId !== PROFILE_MEMBER_ROLE_ID}>
           <SignatureCard pageTitle={PAGE_TITLE} />
         </Show>
-        <ChangePasswordCard pageTitle={PAGE_TITLE} />
         <ContactDetailsModal profile={data} open={editing} pageTitle={PAGE_TITLE} onClose={() => { setEditing(false) }} />
         <ConfirmDialog
           id="dlgRemovePhoto"

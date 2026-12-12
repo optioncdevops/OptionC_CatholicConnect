@@ -37,5 +37,17 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AICustomer
 
         /// <summary>The longest list of user ids one request may send to replace the allowed set.</summary>
         public const int MaxUsersPerRequest = 5000;
+
+        /// <summary>The most models one customer may be restricted to in one save.</summary>
+        public const int MaxModelsPerCustomer = 50;
+
+        /// <summary>The most provider ids the model picker accepts in one comma separated list.</summary>
+        public const int MaxProviderIds = 20;
+
+        /// <summary>The pattern of the comma separated provider id list of the model picker: one to nine digits each, separated by commas, no spaces (for example 2,5).</summary>
+        public const string ProviderIdListPattern = @"^\d{1,9}(,\d{1,9})*$";
+
+        /// <summary>The size of the comma separated provider id parameter: up to 20 ids of at most 10 digits and the commas between them.</summary>
+        public const int ProviderIdsMaxLength = 220;
     }
 }

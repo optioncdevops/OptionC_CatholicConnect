@@ -23,3 +23,18 @@ export const normalizeRichText = (html: string | null | undefined): string => (r
 
 /** True when a stored text is HTML from the editor, false for plain text (a row saved before the editor existed, shown with its line breaks). */
 export const isRichText = (text: string | null | undefined): boolean => /<\/?[a-z][a-z0-9]*(\s[^>]*)?>/i.test(text ?? '')
+
+/**
+ * The HTML the rich-text editor expects for a stored text: HTML is returned as it is, plain text (a row saved before the editor existed) becomes one paragraph per
+ * non-blank line with `&`, `<` and `>` escaped, so its line breaks survive in the editor. `null`, `undefined` and blank input give `''`.
+ */
+export const plainTextToRichText = (text: string | null | undefined): string => {
+  const source = text ?? ''
+  if (isRichText(source)) return source
+  return source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .map((line) => `<p>${line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .join('')
+}
