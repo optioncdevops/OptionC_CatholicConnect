@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea, FormSelect } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -78,7 +78,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
         <FormGrid cols={3}>
           <FormTextField control={control} id="txtContactFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormTextField control={control} id="txtContactLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
-          <FormNativeSelect control={control} id="ddlContactCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
+          <FormSelect control={control} id="ddlContactCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} clearable={false} />
           <FormTextField control={control} id="txtContactCompany" name="company" label="Company Or Individual Name" required placeholder="Enter company or individual name" maxLength={CONTACT_FIELD_LIMITS.company} disabled={!canChange} />
           <FormTextField control={control} id="txtContactJobTitle" name="jobTitle" label="Job Title" required placeholder="Enter job title" maxLength={CONTACT_FIELD_LIMITS.jobTitle} disabled={!canChange} />
           <FormTextField control={control} id="txtContactEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={CONTACT_FIELD_LIMITS.email} disabled={!canChange} />

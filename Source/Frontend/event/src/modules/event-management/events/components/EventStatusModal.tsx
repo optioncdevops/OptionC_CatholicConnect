@@ -83,8 +83,8 @@ export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventS
           ))}
         </Stack>
         <Row gap={2} justify="center">
-          <Button id="btnCancelEventStatusList" variant="outline" startIcon={<Icon as={X} />} onClick={close}>Cancel</Button>
           <Button id="btnUpdateEventStatusList" startIcon={<Icon as={Check} />} loading={update.isPending} disabled={moves.length === 0 || chosen === current} onClick={save}>Update</Button>
+          <Button id="btnCancelEventStatusList" variant="outline" startIcon={<Icon as={X} />} onClick={close}>Cancel</Button>
         </Row>
       </Stack>
     </Modal>

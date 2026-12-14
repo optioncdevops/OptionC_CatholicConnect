@@ -76,7 +76,7 @@ export function NovenaModal({ pageTitle, row, onClose }: NovenaModalProps) {
             <FormSwitch control={control} id="chkNovenaActive" name="isActive" label="Active" />
           </FormSpan>
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveNovena" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelNovena" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

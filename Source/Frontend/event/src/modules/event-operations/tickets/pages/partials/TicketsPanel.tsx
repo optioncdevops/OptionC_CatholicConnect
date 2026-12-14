@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { TicketLockNotice } from '../../components/TicketLockNotice'
 import { useDeleteTicket, useTicketList } from '../../hooks/useTickets'
@@ -19,6 +19,8 @@ export interface TicketsPanelProps {
   eventId: number
   /** The title of the page the panel sits on: the title of every toast and alert (rule F-11). */
   pageTitle: string
+  /** True when the panel is drawn as a titled section of another panel (the Registration Setup page): the section title and id come from that panel and the card has no title of its own. */
+  inPanel?: boolean
 }
 
 /**
@@ -26,7 +28,7 @@ export interface TicketsPanelProps {
  * `price` and `salesStart` are the sort keys the API whitelists). Add, Edit and Delete show only with Write, for an event that is not Completed and whose Registration Form module is
  * on; otherwise the row opens the read-only form (View).
  */
-export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
+export function TicketsPanel({ eventId, pageTitle, inPanel }: TicketsPanelProps) {
   //#region Hooks
   const currency = useEventCurrency(eventId)
   const navigate = useNavigate()
@@ -93,9 +95,9 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
       <Show when={data}>
         <TicketLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>
-      <PrimaryCard
-        id="sectionTickets"
-        title="Tickets"
+      <SecondaryCard
+        id={inPanel ? undefined : 'sectionTickets'}
+        title={inPanel ? undefined : 'Tickets'}
         actions={
           <Show when={canChange}>
             <Button id="btnAddTicket" startIcon={<Icon as={Plus} />} onClick={addTicket}>Add Ticket</Button>
@@ -127,7 +129,7 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

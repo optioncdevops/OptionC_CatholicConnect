@@ -4,8 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard, type MenuItemDef } from '@app/components/ui'
+import { Grid, Show, StatCard } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { InKindLockNotice } from '../../components/InKindLockNotice'
 import { useDeleteInKindItem, useInKindItemList, useSetInKindItemActive } from '../../hooks/useInKindGifts'
@@ -13,6 +13,7 @@ import type { InKindItem } from '../../types/InKindGift.types'
 import { itemStatusLabel, itemStatusTone, quantityText, requiredQuantityText } from '../../utils/inKindGiftUtils'
 import { InKindGiftsModal } from './InKindGiftsModal'
 import { InKindItemModal } from './InKindItemModal'
+import { FormPanelSection } from '@app/components/form'
 
 /** What the item dialog shows: nothing, a new item, or the item of a row. */
 type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; item: InKindItem }
@@ -102,7 +103,7 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={3}>
+    <FormPanelSection id="sectionInKindGifts" title="In-Kind Gifts">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -113,9 +114,7 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           <StatCard label="Total Received" value={quantityText(data?.totalReceived ?? 0)} />
         </Grid>
       </Show>
-      <PrimaryCard
-        id="sectionInKindGifts"
-        title="In-Kind Gifts"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Button id="btnAddInKindItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Item</Button>
@@ -180,8 +179,8 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

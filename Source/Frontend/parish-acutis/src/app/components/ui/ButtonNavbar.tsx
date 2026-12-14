@@ -21,6 +21,8 @@ export interface ButtonNavbarProps<K extends string> {
   value: K
   onChange: (key: K) => void
   size?: ButtonSize
+  /** Tighter segments (less padding and gap), so a long strip such as the eight tabs of an event fits one row on a desktop screen. */
+  dense?: boolean
   className?: string
 }
 
@@ -43,7 +45,7 @@ const IDLE_CLASS = 'text-fg-muted hover:bg-surface/60 hover:text-fg active:bg-su
  * chosen segment a raised white pill with a brand-colour label and a gold underline accent, the others quiet text. The icon sits before the label. The segments wrap onto more lines inside the track when the width runs out, so every segment is always visible and reachable (nothing
  * scrolls out of sight); the theme and dark mode follow. It is a group of toggle buttons (`aria-pressed`), so Tab moves between the segments and Enter or Space chooses one.
  */
-export function ButtonNavbar<K extends string>({ id, ariaLabel, items, value, onChange, size, className }: ButtonNavbarProps<K>) {
+export function ButtonNavbar<K extends string>({ id, ariaLabel, items, value, onChange, size, dense, className }: ButtonNavbarProps<K>) {
   return (
     <div className={cn('max-w-full', className)}>
       <div
@@ -64,7 +66,7 @@ export function ButtonNavbar<K extends string>({ id, ariaLabel, items, value, on
               onClick={() => { onChange(item.key) }}
               className={cn(
                 'relative inline-flex shrink-0 items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none',
-                SIZE_CLASS[size ?? 'sm'],
+                dense ? 'h-9 gap-1.5 px-2.5 text-sm' : SIZE_CLASS[size ?? 'sm'],
                 active ? ACTIVE_CLASS : IDLE_CLASS,
               )}
             >

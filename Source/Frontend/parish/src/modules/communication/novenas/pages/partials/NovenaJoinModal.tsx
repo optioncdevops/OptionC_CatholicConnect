@@ -56,7 +56,7 @@ export function NovenaJoinModal({ pageTitle, novena, onClose }: NovenaJoinModalP
       <Form id="formNovenaJoin" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
         <FormTextField control={control} id="txtNovenaReminderTime" name="reminderTime" label="Daily Reminder Time" type="time" placeholder="Select reminder time" autoFocus />
         <FormTextarea control={control} id="txtaNovenaIntention" name="intention" label="Your Intention" rows={3} placeholder="Share your intention if you like." maxLength={NOVENA_FIELD_LIMITS.intention} showCount />
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveNovenaJoin" type="submit" variant="primary" loading={isSubmitting}>{novena.isJoined ? 'Save' : 'Join'}</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelNovenaJoin" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

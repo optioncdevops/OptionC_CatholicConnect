@@ -13,6 +13,8 @@ const LIST_HEIGHT = 320
 export interface OptionPickerProps {
   label?: string
   hint?: string
+  /** Help text in a tooltip from an info icon beside the label. */
+  info?: string
   error?: string
   required?: boolean
   placeholder?: string
@@ -36,7 +38,7 @@ export interface OptionPickerProps {
 }
 
 /** Shared engine of `Select` and `MultiSelect`: a combobox button that opens a searchable, keyboard-navigable listbox. The clear and chip-remove controls are real buttons beside it. */
-export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon, hideLabel }: OptionPickerProps) {
+export function OptionPicker({ label, hint, info, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon, hideLabel }: OptionPickerProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [open, setOpen] = useState(false)
@@ -105,7 +107,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
   const removeClass = 'inline-flex cursor-pointer items-center rounded hover:text-danger-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none disabled:cursor-not-allowed dark:hover:text-danger-400 dark:focus-visible:ring-primary-400'
 
   return (
-    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error} hideLabel={hideLabel}>
+    <FieldShell id={fieldId} label={label} required={required} hint={hint} info={info} error={error} hideLabel={hideLabel}>
       <div ref={ref} className="relative" onKeyDown={onKey}>
         <div
           className={cn(
