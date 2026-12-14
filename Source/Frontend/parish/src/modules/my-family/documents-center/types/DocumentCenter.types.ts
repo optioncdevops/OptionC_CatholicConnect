@@ -1,4 +1,4 @@
-import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
 /** An id and a name (a language of a document; `LookupResult`). */
 export interface CenterLookup {
@@ -40,25 +40,71 @@ export interface CenterDocument {
   /** The original name of the default file, saved as the download name; View And Download only. */
   fileName: string | null
   languages: CenterLanguage[] | null
+  /** True when the signed-in person saved the document. */
+  isSaved: boolean
 }
 
-/** The Documents Center start (`DocumentCenterSummaryResult`): the categories with counts, at most 4 featured documents and the languages of the live documents. */
+/**
+ * The Documents Center start (`DocumentCenterSummaryResult`): the categories with counts, at most 4 featured documents, the languages of the live documents, the
+ * person's saved documents and their downloads of the last 90 days.
+ */
 export interface DocumentCenterSummary {
   categories: CenterCategory[]
   featured: CenterDocument[]
   languages: CenterLookup[]
+  savedCount: number
+  downloadCount: number
 }
 
-/** The query of the documents list: the page, the search, the sort (`relevant`, `newest`, `title`) and the filters. */
+/** A page of the documents list (`CenterDocumentPageResult`): the parish office phone comes with it. */
+export interface CenterDocumentPage extends PagedResult<CenterDocument> {
+  officePhone: string | null
+}
+
+/** A page of the documents list with the API's message; an empty page's message is the text of the empty list. */
+export interface CenterDocumentList extends CenterDocumentPage {
+  statusMessage: string
+}
+
+/** One download of the signed-in person (`MyDownloadResult`); `downloadedAt` is UTC; `canDownloadAgain` while the document is live and downloadable. */
+export interface MyDownloadRow {
+  activityId: number
+  id: number
+  title: string
+  categoryName: string
+  downloadedAt: string
+  languageId: number | null
+  languageName: string
+  canDownloadAgain: boolean
+}
+
+/** A page of My Downloads with the API's message (the text shown when the page is empty). */
+export interface MyDownloadList extends PagedResult<MyDownloadRow> {
+  statusMessage: string
+}
+
+/** The JSON body of `SaveCenterDocument`. */
+export interface CenterDocumentSaveInput {
+  documentId: number
+}
+
+/** A save or an unsave of a document. */
+export interface CenterDocumentSaveToggle {
+  documentId: number
+  save: boolean
+}
+
+/** The query of the documents list: the page, the search, the sort (`relevant`, `newest`, `title`), the filters and Saved only. */
 export interface CenterDocumentQuery extends PageQuery {
   categoryId?: number
   languageId?: number
   fileType?: string
+  savedOnly?: boolean
 }
 
-/** The filters of the list as the controls hold them (an id or key text, `''` for all). */
+/** The filters of the list as the controls hold them: the tab (All Documents, a category id, Saved or My Downloads), then an id or key text, `''` for all. */
 export interface CenterDocumentFilters {
-  categoryId: string
+  tab: string
   languageId: string
   fileType: string
   sortBy: string

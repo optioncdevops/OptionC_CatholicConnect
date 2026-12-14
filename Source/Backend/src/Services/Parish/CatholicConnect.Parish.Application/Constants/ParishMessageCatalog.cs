@@ -3647,6 +3647,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The Saved filter of the Documents Center is on and the user has saved no live document.</summary>
         public const string DocumentCenterNoSaved = "You Have No Saved Documents.";
+
+        /// <summary>My Downloads of the Documents Center is empty: the user downloaded no document in the last 90 days.</summary>
+        public const string DocumentCenterNoDownloads = "You Have No Downloads In The Last 90 Days.";
     }
 
     /// <summary>

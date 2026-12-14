@@ -93,6 +93,18 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentCenter
             Assert.Same(_repository.Downloads, result.ResultData);
         }
 
+        /// <summary>An empty My Downloads stays 200 and carries the empty-state message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task MyDownloads_Empty_Returns200AndTheEmptyMessage()
+        {
+            _repository.Downloads = new PagedResult<MyDownloadResult> { Items = [], TotalCount = 0, PageNumber = 1, PageSize = 10 };
+
+            var result = await Service().GetMyDownloadsAsync(new MyDownloadQueryDTO());
+
+            Assert.Equal((ErrorCodes.Success, ParishMessages.DocumentCenterNoDownloads), (result.StatusCode, result.StatusMessage));
+        }
+
         /// <summary>Saving a live document answers 200 with the catalog message; a document that is not live in the parish gives 404.</summary>
         /// <returns>A task.</returns>
         [Fact]

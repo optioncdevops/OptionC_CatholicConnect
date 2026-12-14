@@ -6,24 +6,29 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea,
+  Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea,
 } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useDocumentLibraryOptions, useLibraryDocument, useSaveDocument } from '../hooks/useDocumentLibrary'
+import { useDocumentLibraryOptions, useDocumentPortalPages, useLibraryDocument, useSaveDocument } from '../hooks/useDocumentLibrary'
 import type { DocumentFormValues } from '../types/DocumentLibrary.types'
-import { documentIdFromState, emptyDocument, fieldsOfAccessMode, lookupOptions, toDocumentFormValues, toDocumentInput } from '../utils/documentLibraryUtils'
-import { DOCUMENT_ACCESS_MODE, DOCUMENT_FIELD_LIMITS, DOCUMENT_FILE_LIMITS, documentFileExtensions, documentSchema } from '../validators/DocumentLibrary.validator'
+import {
+  LINK_TYPE_OPTIONS, documentIdFromState, emptyDocument, fieldsOfAccessMode, isPublishedStatusText, lookupOptions, portalPageOptions, toDocumentFormValues, toDocumentInput,
+} from '../utils/documentLibraryUtils'
+import {
+  DOCUMENT_ACCESS_MODE, DOCUMENT_FIELD_LIMITS, DOCUMENT_FILE_LIMITS, DOCUMENT_LINK_TYPE, documentFileExtensions, documentSchema,
+} from '../validators/DocumentLibrary.validator'
 import { DocumentFilesTable } from './partials/DocumentFilesTable'
 
 const PAGE_TITLE = 'Document Details'
 
 /**
  * Add (`/add-library-document`) and edit (`/edit-library-document`, the id in `location.state`) a document of the Document Library: the category, title, description
- * and access mode; then a file with its language (View Only: PDF, JPG or PNG; View And Download: also Word and Excel) or a link (Link); keywords, tag, featured,
- * publish and expiry days, the details parishioners see, and the status on an add. On an edit the stored files are listed per language (Preview, Remove), and a file
+ * and access mode; then a file with its language (View Only: PDF, JPG or PNG; View And Download: also Word and Excel) or a link (Link: a portal page chosen from the
+ * list or an https web address); keywords, tag (with the due date reminder), featured, publish and expiry days, the details parishioners see, and the status on an
+ * add (with Notify Parishioners when it is Published). On an edit the stored files are listed per language (Preview, Remove), and a file
  * chosen with a language adds that language's file or replaces it when the form is saved.
  */
 export default function DocumentFormPage() {
@@ -60,7 +65,11 @@ function DocumentForm({ id }: { id: number | undefined }) {
     resetOptions: { keepDirtyValues: true },
   })
   const accessMode = useWatch({ control, name: 'accessMode' })
+  const linkType = useWatch({ control, name: 'linkType' })
+  const status = useWatch({ control, name: 'status' })
   const used = fieldsOfAccessMode(accessMode)
+  const portalPages = useDocumentPortalPages(used.link)
+  const portalPageChoices = useMemo(() => portalPageOptions(portalPages.data ?? []), [portalPages.data])
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
   const accessModes = useMemo(() => lookupOptions(options.data?.accessModes ?? []), [options.data])
@@ -116,7 +125,29 @@ function DocumentForm({ id }: { id: number | undefined }) {
         </FormSection>
         <Show when={used.link}>
           <FormSection id="sectionDocumentLink" title="Link">
-            <FormTextField control={control} id="txtDocumentLink" name="linkUrl" label="Link" required placeholder="Enter link" maxLength={DOCUMENT_FIELD_LIMITS.linkUrl} hint="A portal page starting with / (for example /family-profile) or a website starting with https://." disabled={!canWrite} />
+            <FormGrid cols={3}>
+              <FormRadioGroup control={control} id="rdoLinkType" name="linkType" legend="Link To" required inline options={LINK_TYPE_OPTIONS} disabled={!canWrite} fieldAligned />
+              <FormSpan span={2}>
+                <Show when={linkType === DOCUMENT_LINK_TYPE.portal}>
+                  <FormSelect
+                    control={control}
+                    id="ddlPortalPage"
+                    name="portalPath"
+                    label="Portal Page"
+                    required
+                    placeholder="Select portal page"
+                    options={portalPageChoices}
+                    loading={portalPages.isLoading}
+                    loadError={portalPages.error ? errorMessage(portalPages.error) : undefined}
+                    hint="A page of this portal that opens inside the app."
+                    disabled={!canWrite}
+                  />
+                </Show>
+                <Show when={linkType === DOCUMENT_LINK_TYPE.web}>
+                  <FormTextField control={control} id="txtLinkUrl" name="linkUrl" label="Web Address" required placeholder="Enter web address" maxLength={DOCUMENT_FIELD_LIMITS.linkUrl} hint="A website starting with https://, opened in a new tab." disabled={!canWrite} />
+                </Show>
+              </FormSpan>
+            </FormGrid>
           </FormSection>
         </Show>
         <Show when={used.file}>
@@ -151,11 +182,17 @@ function DocumentForm({ id }: { id: number | undefined }) {
             <Show when={isNew}>
               <FormSelect control={control} id="ddlDocumentStatus" name="status" label="Status" required placeholder="Select status" options={statuses} searchable={false} clearable={false} disabled={!canWrite} />
             </Show>
+            <Show when={isNew && isPublishedStatusText(status)}>
+              <FormCheckbox control={control} id="chkNotifyParishioners" name="notifyParishioners" label="Notify Parishioners" hint="Sends a notification that the document is published." fieldAligned disabled={!canWrite} />
+            </Show>
             <FormTextField control={control} id="dtpDocumentPublishFrom" name="publishFrom" label="Publish From" type="date" placeholder="Select publish from" disabled={!canWrite} />
             <FormTextField control={control} id="dtpDocumentExpireOn" name="expireOn" label="Expire On" type="date" placeholder="Select expire on" disabled={!canWrite} />
             <FormCheckbox control={control} id="chkDocumentFeatured" name="isFeatured" label="Featured" hint="Shown in Quick Access (at most 4 published documents)." fieldAligned disabled={!canWrite} />
             <FormTextField control={control} id="txtDocumentTag" name="tagText" label="Tag" placeholder="Enter tag" maxLength={DOCUMENT_FIELD_LIMITS.tagText} hint="A short label such as New or Updated." disabled={!canWrite} />
             <FormTextField control={control} id="dtpDocumentTagDate" name="tagDate" label="Show Tag Until" type="date" placeholder="Select show tag until" disabled={!canWrite} />
+            <FormSpan span={2}>
+              <FormCheckbox control={control} id="chkRemindDue" name="remindDue" label="Remind Parishioners Before The Tag Date" hint="Needs a tag and its show until date." fieldAligned disabled={!canWrite} />
+            </FormSpan>
             <FormSpan span={2}>
               <FormTextField control={control} id="txtDocumentKeywords" name="keywords" label="Keywords" placeholder="Enter keywords" maxLength={DOCUMENT_FIELD_LIMITS.keywords} hint="Words that help the search find this document; never shown." disabled={!canWrite} />
             </FormSpan>

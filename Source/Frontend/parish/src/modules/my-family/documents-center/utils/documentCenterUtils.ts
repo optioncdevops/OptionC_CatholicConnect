@@ -3,13 +3,20 @@ import type { TableState } from '@app/components/dataTable'
 import { formatUtcDate } from '@app/utilities/dateFormat'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { CenterDocument, CenterDocumentFilters, CenterDocumentQuery, CenterFileRequest, CenterLookup } from '../types/DocumentCenter.types'
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { CenterDocument, CenterDocumentFilters, CenterDocumentQuery, CenterFileRequest, CenterLookup, MyDownloadRow } from '../types/DocumentCenter.types'
 
 /** The access modes of a document (`DocumentLimits.AccessMode*`): View Only (preview), View And Download (preview and download), Link (open). */
 export const CENTER_ACCESS_MODE = Object.freeze({ viewOnly: 1, viewAndDownload: 2, link: 3 } as const)
 
 /** The tab key of All Documents (every category). */
 export const ALL_CATEGORIES_KEY = 'all'
+
+/** The tab key of Saved (the person's saved documents). */
+export const SAVED_TAB_KEY = 'saved'
+
+/** The tab key of My Downloads (the person's own downloads). */
+export const MY_DOWNLOADS_TAB_KEY = 'downloads'
 
 /** The file type filter (`DocumentLimits.FileType*`, the API keys). */
 export const FILE_TYPE_OPTIONS: FieldOption[] = [
@@ -27,7 +34,7 @@ export const SORT_OPTIONS: FieldOption[] = [
 ]
 
 /** The filters of a new list: every category, language and file type, sorted by relevance. */
-export const INITIAL_CENTER_FILTERS: CenterDocumentFilters = { categoryId: '', languageId: '', fileType: '', sortBy: 'relevant' }
+export const INITIAL_CENTER_FILTERS: CenterDocumentFilters = { tab: ALL_CATEGORIES_KEY, languageId: '', fileType: '', sortBy: 'relevant' }
 
 /** The name a file type key is shown with. */
 const FILE_TYPE_LABEL: Readonly<Record<string, string>> = Object.fromEntries(FILE_TYPE_OPTIONS.map((option) => [option.value, option.label]))
@@ -43,9 +50,10 @@ const EXTENSION_OF_TYPE: Readonly<Record<string, string>> = {
   'image/png': '.png',
 }
 
-/** The query of the list: the table state (page, search) and the filters; the sort comes from the Sort select. */
+/** The query of the list: the table state (page, search) and the filters (a category tab, or Saved only); the sort comes from the Sort select. */
 export const toCenterDocumentQuery = (filters: CenterDocumentFilters, state: TableState): CenterDocumentQuery => ({
-  categoryId: toPositiveInt(filters.categoryId),
+  categoryId: toPositiveInt(filters.tab),
+  savedOnly: filters.tab === SAVED_TAB_KEY ? true : undefined,
   languageId: toPositiveInt(filters.languageId),
   fileType: emptyToUndefined(filters.fileType),
   pageNumber: state.pageIndex + 1,
@@ -70,14 +78,32 @@ export const toFileRequest = (document: CenterDocument, languageId: string): Cen
   return { documentId: document.id, languageId: chosen !== undefined && document.languages?.some((language) => language.id === chosen) ? chosen : undefined }
 }
 
+/** A document title with the extension of the served media type (the download name when no original file name is known). */
+const titledFileName = (title: string, file: Blob): string => `${title}${EXTENSION_OF_TYPE[file.type.toLowerCase()] ?? ''}`
+
 /**
  * The name a downloaded file is saved under: the original name of the file asked for (the chosen language's file, else the default file), or, when the API sends
  * none, the document title with the extension of the served media type.
  */
 export const downloadFileName = (document: CenterDocument, request: CenterFileRequest, file: Blob): string => {
   const original = request.languageId !== undefined ? document.languages?.find((language) => language.id === request.languageId)?.fileName : document.fileName
-  return original ?? `${document.title}${EXTENSION_OF_TYPE[file.type.toLowerCase()] ?? ''}`
+  return original ?? titledFileName(document.title, file)
 }
+
+/** The file to read for Download Again: the document in the language of that download (the API's default language when it has none). */
+export const toDownloadAgainRequest = (row: MyDownloadRow): CenterFileRequest => ({ documentId: row.id, languageId: row.languageId ?? undefined })
+
+/** The name a file downloaded again is saved under: the document title with the extension of the served media type (My Downloads has no file name). */
+export const downloadAgainFileName = (row: MyDownloadRow, file: Blob): string => titledFileName(row.title, file)
+
+/** The query of My Downloads: the table state; Downloaded At sorts `newest`, Title `title`. */
+export const toMyDownloadQuery = (state: TableState): PageQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+})
 
 /** The details of a document the parish lets parishioners see, in order (a hidden detail is `null` and left out). */
 export const documentDetails = (document: CenterDocument): string[] => [
@@ -91,3 +117,6 @@ export const documentDetails = (document: CenterDocument): string[] => [
 /** The Language filter choices: the languages the live documents of the parish are in (sent with the summary), by name. */
 export const languageOptions = (languages: readonly CenterLookup[]): FieldOption[] =>
   languages.map((language) => ({ value: idToText(language.id), label: language.name })).sort((a, b) => a.label.localeCompare(b.label))
+
+/** The name of the Save toggle of a document: Save Document, or Remove From Saved for a saved one. */
+export const saveToggleLabel = (document: CenterDocument): string => (document.isSaved ? 'Remove From Saved' : 'Save Document')

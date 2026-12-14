@@ -279,11 +279,11 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
         /// <remarks>
         /// Purpose: The Activity panel of a document in the Document Library.
         /// Request Flow: DocumentLibraryController.GetDocumentActivity() -> DocumentLibraryService.GetDocumentActivityAsync() -> IDocumentLibraryRepository.GetActivityListAsync().
-        /// Validation Details: DocumentActivityQueryDTOValidator ran before the action; the request must carry a user.
+        /// Validation Details: DocumentActivityQueryDTOValidator ran before the action; the request must carry a user whose role is the Admin or the Pastor (D1).
         /// Business Logic: A document of another parish or a deleted one is not found; the page lists the user, the kind (1 Preview, 2 Download), the language
         /// of the file and the time (UTC).
         /// Repository Interaction: Calls IDocumentLibraryRepository.GetActivityListAsync().
-        /// Response Details: Success with the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; Forbidden (not the Admin or the Pastor: the list names parishioners); NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The document, the activity filter and the paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -297,6 +297,11 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentLibraryRoleForbidden;
                 }
                 else
                 {
@@ -361,10 +366,10 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
         /// Purpose: The Activity report of the Document Library.
         /// Request Flow: DocumentLibraryController.GetDocumentActivityReport() -> DocumentLibraryService.GetActivityReportAsync() -> IDocumentLibraryRepository.GetActivityReportAsync().
         /// Validation Details: DocumentActivityReportQueryDTOValidator ran before the action (both days required, the end on or after the start, at most
-        /// DocumentLimits.ReportMaxDays days); the request must carry a user.
+        /// DocumentLimits.ReportMaxDays days); the request must carry a user whose role is the Admin or the Pastor (D1).
         /// Business Logic: Per live document of the parish the previews, downloads and distinct users of the period.
         /// Repository Interaction: Calls IDocumentLibraryRepository.GetActivityReportAsync().
-        /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; Forbidden (not the Admin or the Pastor); InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The period, the category and the paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -378,6 +383,11 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentLibraryRoleForbidden;
                 }
                 else
                 {
@@ -402,10 +412,10 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
         /// <remarks>
         /// Purpose: The Expiring Soon report of the Document Library.
         /// Request Flow: DocumentLibraryController.GetExpiringDocuments() -> DocumentLibraryService.GetExpiringDocumentsAsync() -> IDocumentLibraryRepository.GetExpiringAsync().
-        /// Validation Details: ExpiringDocumentQueryDTOValidator ran before the action; the request must carry a user.
+        /// Validation Details: ExpiringDocumentQueryDTOValidator ran before the action; the request must carry a user whose role is the Admin or the Pastor (D1).
         /// Business Logic: Published, not deleted documents of the parish whose expiry day is between today and today + 30 days, with the days left.
         /// Repository Interaction: Calls IDocumentLibraryRepository.GetExpiringAsync().
-        /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; Forbidden (not the Admin or the Pastor); InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The category and the paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -419,6 +429,11 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentLibraryRoleForbidden;
                 }
                 else
                 {

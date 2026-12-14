@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Download, ExternalLink, Eye } from '@app/components/icons/fontAwesome'
+import { BookMarked, Download, ExternalLink, Eye } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,16 +7,17 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, FileViewerModal, Icon, Skeleton, Tabs, type TabItem } from '@app/components/ui'
+import { Alert, Badge, FileViewerModal, Icon, IconButton, Skeleton, Tabs, type TabItem } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { idToText, intToText } from '@app/utilities/valueConvert'
-import { useCenterDocumentDownload, useCenterDocumentPreview, useCenterDocuments, useDocumentCenterSummary } from '../hooks/useDocumentCenter'
-import type { CenterDocument, CenterDocumentFilters, CenterFileRequest } from '../types/DocumentCenter.types'
+import { useCenterDocumentDownload, useCenterDocumentPreview, useCenterDocuments, useDocumentCenterSummary, useToggleSavedDocument } from '../hooks/useDocumentCenter'
+import type { CenterDocument, CenterDocumentFilters, CenterFileRequest, MyDownloadRow } from '../types/DocumentCenter.types'
 import {
-  ALL_CATEGORIES_KEY, FILE_TYPE_OPTIONS, INITIAL_CENTER_FILTERS, SORT_OPTIONS, documentActions, documentDetails, downloadFileName, isPortalLink, languageOptions,
-  toCenterDocumentQuery, toFileRequest,
+  ALL_CATEGORIES_KEY, FILE_TYPE_OPTIONS, INITIAL_CENTER_FILTERS, MY_DOWNLOADS_TAB_KEY, SAVED_TAB_KEY, SORT_OPTIONS, documentActions, documentDetails, downloadAgainFileName,
+  downloadFileName, isPortalLink, languageOptions, saveToggleLabel, toCenterDocumentQuery, toDownloadAgainRequest, toFileRequest,
 } from '../utils/documentCenterUtils'
+import { MyDownloadsTable } from './partials/MyDownloadsTable'
 import { QuickAccessCard } from './partials/QuickAccessCard'
 
 const PAGE_TITLE = 'Documents Center'
@@ -29,8 +30,9 @@ interface Previewing {
 
 /**
  * Documents Center (`/documents`, menu "My Family", feature 321, Read Only for every role): the parish's published documents. Quick Access shows the featured ones;
- * the category tabs (All Documents and each category, with counts), the search of the table and the Language, File Type and Sort filters bind a list paged on the
- * server. A row shows the title, the tag and only the details the parish chose to show. Preview (View Only, View And Download) reads the file through the API and
+ * the category tabs (All Documents, each category and Saved, with counts), the search of the table and the Language, File Type and Sort filters bind a list paged on
+ * the server; an empty list shows the API's message. Every row and tile has a Save toggle (the API's message as a toast). My Downloads (with the count of the last 90
+ * days) lists the person's own downloads, with Download Again while the document can still be downloaded. A row shows the title, the tag and only the details the parish chose to show. Preview (View Only, View And Download) reads the file through the API and
  * shows a PDF or a picture in a dialog, with Download only for a View And Download document; Download saves the file; Open follows a Link document (a portal page
  * inside the app, an https address in a new tab).
  */
@@ -39,6 +41,7 @@ export default function DocumentsCenterPage() {
   const navigate = useNavigate()
   const summary = useDocumentCenterSummary()
   const { mutate: downloadFile } = useCenterDocumentDownload()
+  const { mutate: toggleSave } = useToggleSavedDocument()
   //#endregion
 
   //#region States
@@ -46,7 +49,9 @@ export default function DocumentsCenterPage() {
   const [filters, setFilters] = useState<CenterDocumentFilters>(INITIAL_CENTER_FILTERS)
   const [previewing, setPreviewing] = useState<Previewing>()
   const [downloadingId, setDownloadingId] = useState<number>()
-  const { data, isLoading, isFetching, error } = useCenterDocuments(toCenterDocumentQuery(filters, state))
+  const [savingId, setSavingId] = useState<number>()
+  const showDownloads = filters.tab === MY_DOWNLOADS_TAB_KEY
+  const { data, isLoading, isFetching, error } = useCenterDocuments(toCenterDocumentQuery(filters, state), !showDownloads)
   const preview = useCenterDocumentPreview(previewing?.request)
   //#endregion
 
@@ -57,7 +62,9 @@ export default function DocumentsCenterPage() {
   const categoryTabs = useMemo<TabItem[]>(() => [
     { key: ALL_CATEGORIES_KEY, id: 'tabAllDocuments', label: 'All Documents', badge: intToText(categories.reduce((sum, category) => sum + category.documentCount, 0)) },
     ...categories.map((category) => ({ key: idToText(category.id), id: `tabDocumentCategory${idToText(category.id)}`, label: category.name, badge: intToText(category.documentCount) })),
-  ], [categories])
+    { key: SAVED_TAB_KEY, id: 'tabSavedDocuments', label: 'Saved', badge: intToText(summary.data?.savedCount ?? 0) },
+    { key: MY_DOWNLOADS_TAB_KEY, id: 'tabMyDownloads', label: 'My Downloads', badge: intToText(summary.data?.downloadCount ?? 0) },
+  ], [categories, summary.data])
   //#endregion
 
   //#region Handlers
@@ -80,6 +87,24 @@ export default function DocumentsCenterPage() {
       onSettled: () => { setDownloadingId(undefined) },
     })
   }, [downloadFile, languageId])
+
+  const downloadAgain = useCallback((row: MyDownloadRow) => {
+    setDownloadingId(row.id)
+    downloadFile(toDownloadAgainRequest(row), {
+      onSuccess: (file) => { saveFile(file, downloadAgainFileName(row, file)) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+      onSettled: () => { setDownloadingId(undefined) },
+    })
+  }, [downloadFile])
+
+  const toggleSaved = useCallback((document: CenterDocument) => {
+    setSavingId(document.id)
+    toggleSave({ documentId: document.id, save: !document.isSaved }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+      onSettled: () => { setSavingId(undefined) },
+    })
+  }, [toggleSave])
 
   const openLink = useCallback((document: CenterDocument) => {
     const link = document.linkUrl ?? ''
@@ -110,6 +135,24 @@ export default function DocumentsCenterPage() {
       },
     },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
+    {
+      id: 'save',
+      header: 'Save',
+      enableSorting: false,
+      accessorFn: (row) => (row.isSaved ? 'Saved' : ''),
+      cell: ({ row }) => (
+        <IconButton
+          id={`ibtnSaveDocument${idToText(row.original.id)}`}
+          label={saveToggleLabel(row.original)}
+          icon={<Icon as={BookMarked} />}
+          tone={row.original.isSaved ? 'primary' : 'neutral'}
+          size="sm"
+          aria-pressed={row.original.isSaved}
+          disabled={savingId === row.original.id}
+          onClick={() => { toggleSaved(row.original) }}
+        />
+      ),
+    },
     actionsColumn<CenterDocument>((row) => {
       const can = documentActions(row)
       return [
@@ -118,7 +161,7 @@ export default function DocumentsCenterPage() {
         ...(can.open ? [{ key: 'open', id: 'menuItemOpenDocument', label: 'Open', icon: <Icon as={ExternalLink} />, onSelect: () => { openLink(row) } }] : []),
       ]
     }),
-  ], [showPreview, saveDocument, openLink, downloadingId])
+  ], [showPreview, saveDocument, openLink, downloadingId, savingId, toggleSaved])
   //#endregion
 
   //#region Render
@@ -132,25 +175,30 @@ export default function DocumentsCenterPage() {
       <Show when={summary.isLoading}>
         <Skeleton height="lg" />
       </Show>
-      <QuickAccessCard documents={featured} downloadingId={downloadingId} onPreview={showPreview} onDownload={saveDocument} onOpen={openLink} />
-      <Tabs id="tabsDocumentCategories" variant="pill" wrap items={categoryTabs} value={filters.categoryId === '' ? ALL_CATEGORIES_KEY : filters.categoryId} onChange={(key) => { setFilter('categoryId', key === ALL_CATEGORIES_KEY ? '' : key) }} />
-      <FilterBar>
-        <Select id="filterDocumentLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeLanguage} options={languages} />
-        <Select id="filterDocumentFileType" label="File Type" placeholder="All" value={filters.fileType} onChange={(value) => { setFilter('fileType', value ?? '') }} options={FILE_TYPE_OPTIONS} searchable={false} />
-        <Select id="filterDocumentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { setFilter('sortBy', value ?? INITIAL_CENTER_FILTERS.sortBy) }} options={SORT_OPTIONS} searchable={false} clearable={false} />
-      </FilterBar>
-      <DataTable
-        id="tblCenterDocuments"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        columnMenu={false}
-        hidePrint
-        emptyTitle="No Documents Found"
-        emptyDescription="Try a different search, category or filter."
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <QuickAccessCard documents={featured} downloadingId={downloadingId} savingId={savingId} onPreview={showPreview} onDownload={saveDocument} onOpen={openLink} onToggleSave={toggleSaved} />
+      <Tabs id="tabsDocumentCategories" variant="pill" wrap items={categoryTabs} value={filters.tab} onChange={(key) => { setFilter('tab', key) }} />
+      <Show when={showDownloads}>
+        <MyDownloadsTable pageTitle={PAGE_TITLE} downloadingId={downloadingId} onDownloadAgain={downloadAgain} />
+      </Show>
+      <Show when={!showDownloads}>
+        <FilterBar>
+          <Select id="filterDocumentLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeLanguage} options={languages} />
+          <Select id="filterDocumentFileType" label="File Type" placeholder="All" value={filters.fileType} onChange={(value) => { setFilter('fileType', value ?? '') }} options={FILE_TYPE_OPTIONS} searchable={false} />
+          <Select id="filterDocumentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { setFilter('sortBy', value ?? INITIAL_CENTER_FILTERS.sortBy) }} options={SORT_OPTIONS} searchable={false} clearable={false} />
+        </FilterBar>
+        <DataTable
+          id="tblCenterDocuments"
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          columnMenu={false}
+          hidePrint
+          emptyTitle="No Documents Found"
+          emptyDescription={data?.statusMessage}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </Show>
       <FileViewerModal
         id="dlgPreviewDocument"
         open={previewing !== undefined}

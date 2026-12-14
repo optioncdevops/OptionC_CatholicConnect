@@ -25,5 +25,5 @@ export const NAV_ITEMS: NavItem[] = [
  */
 export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/institution-report': ['/institution-compliance'],
-  '/document-library': ['/add-library-document', '/edit-library-document', '/document-categories'],
+  '/document-library': ['/add-library-document', '/edit-library-document', '/document-categories', '/document-reports'],
 }

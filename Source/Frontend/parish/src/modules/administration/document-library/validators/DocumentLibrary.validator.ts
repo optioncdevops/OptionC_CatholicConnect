@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { shiftIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
 /** The column sizes of Parish.DocumentCategory and Parish.Document (script 909) and the limits of `DocumentLimits`; the API validators are authoritative. */
@@ -23,6 +24,15 @@ export const DOCUMENT_ACCESS_MODE = Object.freeze({ viewOnly: '1', viewAndDownlo
 /** The statuses of a document (`DocumentLimits.Status*`). */
 export const DOCUMENT_STATUS = Object.freeze({ draft: 1, published: 2 } as const)
 
+/** Where a Link document goes: a page of this portal (chosen from `GetDocumentPortalPages`) or an https address. */
+export const DOCUMENT_LINK_TYPE = Object.freeze({ portal: 'portal', web: 'web' } as const)
+
+/** The activity types of a document (`DocumentLimits.Activity*`). */
+export const DOCUMENT_ACTIVITY_TYPE = Object.freeze({ preview: 1, download: 2 } as const)
+
+/** The period of the Document Activity report (`DocumentLimits.ReportMaxDays`): at most 366 days; the page starts with the last 30 days. */
+export const DOCUMENT_REPORT_LIMITS = Object.freeze({ maxDays: 366, defaultDays: 30 } as const)
+
 /** The file rules of the API (`DocumentLimits`): at most 10 MB; a View Only document takes PDF, JPG or PNG, a View And Download document also Word and Excel files. */
 export const DOCUMENT_FILE_LIMITS = Object.freeze({
   maxSizeMb: 10,
@@ -44,10 +54,14 @@ export const DOCUMENT_MESSAGES = Object.freeze({
   accessModeRequired: 'Access Mode Is Required.',
   linkRequired: 'Link Is Required.',
   linkTooLong: 'Link Must Be 500 Characters Or Fewer.',
-  linkInvalid: 'The Link Must Start With / For A Portal Page Or With https:// For Another Site.',
+  linkTypeRequired: 'Link To Is Required.',
+  portalPageRequired: 'Portal Page Is Required.',
+  webAddressRequired: 'Web Address Is Required.',
+  linkPageInvalid: 'Choose A Portal Page From The List Or Enter An https:// Address.',
   keywordsTooLong: 'Keywords Must Be 300 Characters Or Fewer.',
   tagTooLong: 'Tag Must Be 50 Characters Or Fewer.',
   tagDateWithoutTag: 'Enter A Tag Before Its Show Until Date.',
+  remindDueNeedsTagDate: 'Enter A Tag And Its Show Until Date Before Turning On The Due Date Reminder.',
   expireBeforePublish: 'Expire On Must Be On Or After Publish From.',
   fileRequired: 'File Is Required.',
   fileTooLarge: 'The File Must Be 10 MB Or Smaller.',
@@ -56,6 +70,10 @@ export const DOCUMENT_MESSAGES = Object.freeze({
   viewOnlyFileTypeNotAllowed: 'A View Only Document Accepts Only PDF, JPG Or PNG Files.',
   languageRequired: 'Language Is Required.',
   statusRequired: 'Status Is Required.',
+  reportStartRequired: 'Start Date Is Required.',
+  reportEndRequired: 'End Date Is Required.',
+  reportEndBeforeStart: 'End Date Must Be On Or After Start Date.',
+  reportRangeTooLong: 'The Period Must Be 366 Days Or Shorter.',
 } as const)
 
 /** Whole numbers only (the display order). */
@@ -75,9 +93,8 @@ export const validateDocumentFile = (file: File, accessMode: string): string | u
   return undefined
 }
 
-/** True when a link goes to a portal page (`/...` but not `//...`) or to an https address. */
-export const isAllowedDocumentLink = (link: string): boolean => {
-  if (link.startsWith('/')) return !link.startsWith('//')
+/** True for an https address (the Web Address of a Link document; a portal page is chosen from the list instead). */
+export const isHttpsDocumentLink = (link: string): boolean => {
   if (!link.toLowerCase().startsWith('https://')) return false
   try {
     return new URL(link).protocol === 'https:'
@@ -86,7 +103,7 @@ export const isAllowedDocumentLink = (link: string): boolean => {
   }
 }
 
-/** True for a link to a page of this portal (opened inside the app). */
+/** True for a link to a page of this portal (`/...` but not `//...`): an edited Link document with one starts on Portal Page. */
 export const isPortalDocumentLink = (link: string): boolean => link.startsWith('/') && !link.startsWith('//')
 
 /** The schema of the category dialog (`DocumentCategoryDTOValidator`). */
@@ -104,7 +121,8 @@ export const documentCategorySchema = z
   })
 
 /**
- * The schema of the document form (`DocumentDTOValidator` / `DocumentUpdateDTOValidator`): a Link document needs a portal or https link and no file; a View Only or
+ * The schema of the document form (`DocumentDTOValidator` / `DocumentUpdateDTOValidator`): a Link document needs a portal page from the list or an https web address
+ * and no file; the due date reminder needs a tag and its date; a View Only or
  * View And Download document needs a file on an add (and on an edit when it has none stored yet), with its language. `isNew` adds the status; `hasFiles` is the
  * stored files of an edited document. The server checks every rule again, the featured limit and the files against the access mode included.
  */
@@ -115,6 +133,8 @@ export const documentSchema = (isNew: boolean, hasFiles: boolean) =>
       title: z.string().trim().min(1, DOCUMENT_MESSAGES.titleRequired).max(DOCUMENT_FIELD_LIMITS.title, DOCUMENT_MESSAGES.titleTooLong),
       description: z.string().trim().max(DOCUMENT_FIELD_LIMITS.description, DOCUMENT_MESSAGES.descriptionTooLong),
       accessMode: z.string().min(1, DOCUMENT_MESSAGES.accessModeRequired),
+      linkType: z.string(),
+      portalPath: z.string(),
       linkUrl: z.string().trim().max(DOCUMENT_FIELD_LIMITS.linkUrl, DOCUMENT_MESSAGES.linkTooLong),
       keywords: z.string().trim().max(DOCUMENT_FIELD_LIMITS.keywords, DOCUMENT_MESSAGES.keywordsTooLong),
       tagText: z.string().trim().max(DOCUMENT_FIELD_LIMITS.tagText, DOCUMENT_MESSAGES.tagTooLong),
@@ -129,17 +149,22 @@ export const documentSchema = (isNew: boolean, hasFiles: boolean) =>
       showLanguage: z.boolean(),
       showUploadedBy: z.boolean(),
       showTag: z.boolean(),
+      remindDue: z.boolean(),
       languageId: z.string(),
       file: z.array(z.instanceof(File)),
       status: z.string(),
+      notifyParishioners: z.boolean(),
     })
     .superRefine((v, ctx) => {
       const isLink = v.accessMode === DOCUMENT_ACCESS_MODE.link
       const usesFile = v.accessMode === DOCUMENT_ACCESS_MODE.viewOnly || v.accessMode === DOCUMENT_ACCESS_MODE.viewAndDownload
       const link = v.linkUrl.trim()
-      if (isLink && link === '') ctx.addIssue({ code: 'custom', path: ['linkUrl'], message: DOCUMENT_MESSAGES.linkRequired })
-      if (isLink && link !== '' && !isAllowedDocumentLink(link)) ctx.addIssue({ code: 'custom', path: ['linkUrl'], message: DOCUMENT_MESSAGES.linkInvalid })
+      if (isLink && v.linkType === '') ctx.addIssue({ code: 'custom', path: ['linkType'], message: DOCUMENT_MESSAGES.linkTypeRequired })
+      if (isLink && v.linkType === DOCUMENT_LINK_TYPE.portal && v.portalPath === '') ctx.addIssue({ code: 'custom', path: ['portalPath'], message: DOCUMENT_MESSAGES.portalPageRequired })
+      if (isLink && v.linkType === DOCUMENT_LINK_TYPE.web && link === '') ctx.addIssue({ code: 'custom', path: ['linkUrl'], message: DOCUMENT_MESSAGES.webAddressRequired })
+      if (isLink && v.linkType === DOCUMENT_LINK_TYPE.web && link !== '' && !isHttpsDocumentLink(link)) ctx.addIssue({ code: 'custom', path: ['linkUrl'], message: DOCUMENT_MESSAGES.linkPageInvalid })
       if (v.tagDate !== '' && v.tagText.trim() === '') ctx.addIssue({ code: 'custom', path: ['tagDate'], message: DOCUMENT_MESSAGES.tagDateWithoutTag })
+      if (v.remindDue && (v.tagText.trim() === '' || v.tagDate === '')) ctx.addIssue({ code: 'custom', path: ['remindDue'], message: DOCUMENT_MESSAGES.remindDueNeedsTagDate })
       if (v.publishFrom !== '' && v.expireOn !== '' && v.expireOn < v.publishFrom) ctx.addIssue({ code: 'custom', path: ['expireOn'], message: DOCUMENT_MESSAGES.expireBeforePublish })
       if (usesFile && v.file.length === 0 && (isNew || !hasFiles)) ctx.addIssue({ code: 'custom', path: ['file'], message: DOCUMENT_MESSAGES.fileRequired })
       const file = usesFile ? v.file[0] : undefined
@@ -148,3 +173,19 @@ export const documentSchema = (isNew: boolean, hasFiles: boolean) =>
       if (file && v.languageId === '') ctx.addIssue({ code: 'custom', path: ['languageId'], message: DOCUMENT_MESSAGES.languageRequired })
       if (isNew && v.status === '') ctx.addIssue({ code: 'custom', path: ['status'], message: DOCUMENT_MESSAGES.statusRequired })
     })
+
+/**
+ * The schema of the Document Activity report filters (`DocumentActivityReportQueryDTOValidator`): both days are required, the end is on or after the start and the
+ * period is at most 366 days (the end before the start plus 366 days).
+ */
+export const documentReportSchema = z
+  .object({
+    startDate: z.string().min(1, DOCUMENT_MESSAGES.reportStartRequired),
+    endDate: z.string().min(1, DOCUMENT_MESSAGES.reportEndRequired),
+    categoryId: z.string(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.startDate === '' || v.endDate === '') return
+    if (v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: DOCUMENT_MESSAGES.reportEndBeforeStart })
+    else if (v.endDate >= shiftIsoDate(v.startDate, 0, DOCUMENT_REPORT_LIMITS.maxDays)) ctx.addIssue({ code: 'custom', path: ['endDate'], message: DOCUMENT_MESSAGES.reportRangeTooLong })
+  })

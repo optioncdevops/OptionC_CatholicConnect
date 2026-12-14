@@ -1,21 +1,36 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { documentCenterService } from '../services/documentCenterService'
-import type { CenterDocumentQuery, CenterFileRequest } from '../types/DocumentCenter.types'
+import type { CenterDocumentList, CenterDocumentQuery, CenterDocumentSaveToggle, CenterFileRequest, MyDownloadList } from '../types/DocumentCenter.types'
 
-/** Query keys of the Documents Center module; the list key holds the whole query. */
+/** Query keys of the Documents Center module; a list key holds the whole query. */
 export const documentCenterKeys = {
   all: ['documents-center'] as const,
   summary: ['documents-center', 'summary'] as const,
+  documentLists: ['documents-center', 'documents'] as const,
   documents: (query: CenterDocumentQuery) => ['documents-center', 'documents', query] as const,
+  myDownloadLists: ['documents-center', 'my-downloads'] as const,
+  myDownloads: (query: PageQuery) => ['documents-center', 'my-downloads', query] as const,
   preview: (request: CenterFileRequest) => ['documents-center', 'preview', request] as const,
 }
 
-/** The categories with counts and the featured documents. */
+/** The categories with counts, the featured documents, the saved and download counts. */
 export const useDocumentCenterSummary = () =>
   useQuery({ queryKey: documentCenterKeys.summary, queryFn: () => documentCenterService.summary(), select: (result) => result.data })
 
-export const useCenterDocuments = (query: CenterDocumentQuery) =>
-  useQuery({ queryKey: documentCenterKeys.documents(query), queryFn: () => documentCenterService.documents(query), select: (result) => result.data, placeholderData: keepPreviousData })
+/** A page of the documents with the API's message (the text of an empty list); not read while My Downloads is shown. */
+export const useCenterDocuments = (query: CenterDocumentQuery, enabled: boolean) =>
+  useQuery({
+    queryKey: documentCenterKeys.documents(query),
+    queryFn: () => documentCenterService.documents(query),
+    select: (result): CenterDocumentList => ({ ...result.data, statusMessage: result.statusMessage }),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+
+/** The person's own downloads (My Downloads), with the API's message (the text of an empty page). */
+export const useMyDownloads = (query: PageQuery) =>
+  useQuery({ queryKey: documentCenterKeys.myDownloads(query), queryFn: () => documentCenterService.myDownloads(query), select: (result): MyDownloadList => ({ ...result.data, statusMessage: result.statusMessage }), placeholderData: keepPreviousData })
 
 /** The file of a document as a `Blob`, read while its preview is open (read again every time, never kept after the dialog closes). */
 export const useCenterDocumentPreview = (request: CenterFileRequest | undefined) =>
@@ -27,7 +42,26 @@ export const useCenterDocumentPreview = (request: CenterFileRequest | undefined)
     staleTime: 0,
   })
 
-/** Reads the file to save; the page saves the `Blob`. */
+/** Reads the file to save; the page saves the `Blob`. The download count and My Downloads read again. */
 export function useCenterDocumentDownload() {
-  return useMutation({ mutationFn: (request: CenterFileRequest): Promise<Blob> => documentCenterService.download(request) })
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (request: CenterFileRequest): Promise<Blob> => documentCenterService.download(request),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: documentCenterKeys.summary })
+      void client.invalidateQueries({ queryKey: documentCenterKeys.myDownloadLists })
+    },
+  })
+}
+
+/** Saves or unsaves a document; the summary (counts, Quick Access) and the lists read again. */
+export function useToggleSavedDocument() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ documentId, save }: CenterDocumentSaveToggle): Promise<ApiResult<null>> =>
+      (save ? documentCenterService.save({ documentId }) : documentCenterService.unsave(documentId)),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: documentCenterKeys.summary }), client.invalidateQueries({ queryKey: documentCenterKeys.documentLists })])
+    },
+  })
 }

@@ -119,6 +119,19 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentLibrary
             Assert.Empty(_repository.Calls);
         }
 
+        /// <summary>The who-viewed list and the two reports name parishioners, so a role other than the Admin or the Pastor gets 403 without a repository call (D1).</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task ActivityAndReports_Member_Return403()
+        {
+            var service = Service(new UserContextData { UserId = 7, ParishId = 12, RoleId = 10 });
+
+            ResultArgs[] results = [await service.GetDocumentActivityAsync(new DocumentActivityQueryDTO { DocumentId = 4 }), await service.GetActivityReportAsync(new DocumentActivityReportQueryDTO()), await service.GetExpiringDocumentsAsync(new ExpiringDocumentQueryDTO())];
+
+            Assert.All(results, result => Assert.Equal((ErrorCodes.Forbidden, ParishMessages.DocumentLibraryRoleForbidden), (result.StatusCode, result.StatusMessage)));
+            Assert.Empty(_repository.Calls);
+        }
+
         /// <summary>The new reads answer 200 with the repository data.</summary>
         /// <returns>A task.</returns>
         [Fact]

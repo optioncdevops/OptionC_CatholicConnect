@@ -1,7 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { documentLibraryService } from '../services/documentLibraryService'
-import type { DocumentCategoryInput, DocumentCategoryQuery, DocumentInput, DocumentStatusInput, LibraryDocumentQuery } from '../types/DocumentLibrary.types'
+import type {
+  DocumentActivityQuery, DocumentActivityReportQuery, DocumentCategoryInput, DocumentCategoryQuery, DocumentInput, DocumentStatusInput, ExpiringDocumentQuery, LibraryDocumentQuery,
+} from '../types/DocumentLibrary.types'
 
 /** Query keys of the Document Library module; a list key holds the whole query. */
 export const documentLibraryKeys = {
@@ -12,6 +14,10 @@ export const documentLibraryKeys = {
   documents: (query: LibraryDocumentQuery) => ['document-library', 'documents', query] as const,
   document: (id: number) => ['document-library', 'document', id] as const,
   file: (documentId: number, fileId: number) => ['document-library', 'file', documentId, fileId] as const,
+  activity: (query: DocumentActivityQuery) => ['document-library', 'activity', query] as const,
+  portalPages: ['document-library', 'portal-pages'] as const,
+  activityReport: (query: DocumentActivityReportQuery) => ['document-library', 'activity-report', query] as const,
+  expiring: (query: ExpiringDocumentQuery) => ['document-library', 'expiring', query] as const,
 }
 
 export const useDocumentCategories = (query: DocumentCategoryQuery) =>
@@ -40,6 +46,22 @@ export const useLibraryDocumentFile = (documentId: number | undefined, fileId: n
     gcTime: 0,
     staleTime: 0,
   })
+
+/** The previews and downloads of one document, read while View Activity is open. */
+export const useDocumentActivity = (query: DocumentActivityQuery) =>
+  useQuery({ queryKey: documentLibraryKeys.activity(query), queryFn: () => documentLibraryService.activity(query), select: (result) => result.data, placeholderData: keepPreviousData, gcTime: 0 })
+
+/** The portal pages a Link document may open (the Portal Page choices). */
+export const useDocumentPortalPages = (enabled: boolean) =>
+  useQuery({ queryKey: documentLibraryKeys.portalPages, queryFn: () => documentLibraryService.portalPages(), select: (result) => result.data, enabled })
+
+/** The Document Activity report of the applied period. */
+export const useDocumentActivityReport = (query: DocumentActivityReportQuery) =>
+  useQuery({ queryKey: documentLibraryKeys.activityReport(query), queryFn: () => documentLibraryService.activityReport(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** Expiring Soon. */
+export const useExpiringDocuments = (query: ExpiringDocumentQuery) =>
+  useQuery({ queryKey: documentLibraryKeys.expiring(query), queryFn: () => documentLibraryService.expiringDocuments(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 /** An add (no id) or an update of a category answers with the `ApiResult`; everything refetches. */
 export function useSaveDocumentCategory() {

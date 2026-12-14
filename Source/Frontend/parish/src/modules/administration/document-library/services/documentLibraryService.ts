@@ -3,7 +3,8 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  DocumentCategoryInput, DocumentCategoryQuery, DocumentCategoryRow, DocumentInput, DocumentLibraryOptions, DocumentStatusInput, LibraryDocument, LibraryDocumentQuery, LibraryDocumentRow,
+  DocumentActivityQuery, DocumentActivityReportQuery, DocumentActivityReportRow, DocumentActivityRow, DocumentCategoryInput, DocumentCategoryQuery, DocumentCategoryRow, DocumentInput,
+  DocumentLibraryOptions, DocumentPortalPage, DocumentStatusInput, ExpiringDocumentQuery, ExpiringDocumentRow, LibraryDocument, LibraryDocumentQuery, LibraryDocumentRow,
 } from '../types/DocumentLibrary.types'
 
 const route = (action: string) => apiPath('parish', 'DocumentLibrary', action)
@@ -29,9 +30,11 @@ const fields = (input: DocumentInput) => ({
   showLanguage: input.showLanguage,
   showUploadedBy: input.showUploadedBy,
   showTag: input.showTag,
+  remindDue: input.remindDue,
   languageId: input.languageId,
   file: input.file,
   status: input.status,
+  notifyParishioners: input.notifyParishioners,
 })
 
 /**
@@ -60,6 +63,22 @@ export const documentLibraryService = {
   file: async (documentId: number, fileId: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetLibraryDocumentFile'), { params: { documentId, fileId }, responseType: 'blob' }),
 
+  /** The previews and downloads of one document (404 when it is not in the parish). */
+  activity: async (query: DocumentActivityQuery): Promise<ApiResult<PagedResult<DocumentActivityRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DocumentActivityRow>>>(route('GetDocumentActivity'), { params: query })),
+
+  /** The portal pages a Link document may open. */
+  portalPages: async (): Promise<ApiResult<DocumentPortalPage[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DocumentPortalPage[]>>(route('GetDocumentPortalPages'))),
+
+  /** The previews, downloads and users of each document in a period. */
+  activityReport: async (query: DocumentActivityReportQuery): Promise<ApiResult<PagedResult<DocumentActivityReportRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DocumentActivityReportRow>>>(route('GetDocumentActivityReport'), { params: query })),
+
+  /** The documents with an expiry day still ahead, soonest first. */
+  expiringDocuments: async (query: ExpiringDocumentQuery): Promise<ApiResult<PagedResult<ExpiringDocumentRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<ExpiringDocumentRow>>>(route('GetExpiringDocuments'), { params: query })),
+
   createCategory: async (input: DocumentCategoryInput): Promise<ApiResult<number | null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('SaveDocumentCategory'), input)),
 
@@ -81,7 +100,7 @@ export const documentLibraryService = {
   removeFile: async (documentId: number, fileId: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('RemoveDocumentFile'), { params: { documentId, fileId } })),
 
-  /** Publishes (2) or returns to draft (1). */
+  /** Publishes (2, optionally notifying the parishioners) or returns to draft (1). */
   setStatus: async (input: DocumentStatusInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetDocumentStatus'), input)),
 

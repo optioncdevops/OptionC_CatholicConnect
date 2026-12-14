@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
-import { EyeOff, Pencil, Plus, Send, Tags, Trash2 } from '@app/components/icons/fontAwesome'
+import { Activity, ChartColumn, EyeOff, Pencil, Plus, Send, Tags, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { CommonCheckbox, Select } from '@app/components/formControls'
+import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatUtcDate } from '@app/utilities/dateFormat'
@@ -16,13 +16,15 @@ import type { LibraryDocumentFilters, LibraryDocumentRow } from '../types/Docume
 import {
   INITIAL_DOCUMENT_FILTERS, YES_NO_OPTIONS, isPublishedDocument, lookupName, lookupOptions, nextDocumentStatus, toLibraryDocumentQuery,
 } from '../utils/documentLibraryUtils'
+import { DocumentActivityModal } from './partials/DocumentActivityModal'
 
 const PAGE_TITLE = 'Document Library'
 
 /**
  * Document Library (menu feature 320, Administration): the parish's documents, paged, sorted and searched on the server, with the filters Category, Status, Access
- * Mode and Featured. Add Document and Edit open the form page; Publish / Unpublish and Delete (after a confirmation) act at once and show the API's message. Only
- * the Parish Admin and the Pastor change the library (the menu gives them Read/Write and the API refuses any other role).
+ * Mode and Featured. Add Document and Edit open the form page; Publish asks first (with Notify Parishioners), Unpublish acts at once, Delete asks first; each shows
+ * the API's message. View Activity lists who previewed or downloaded a document; Document Reports opens the activity and expiry reports. Only the Parish Admin and
+ * the Pastor change the library (the menu gives them Read/Write and the API refuses any other role).
  */
 export default function DocumentLibraryListPage() {
   //#region Hooks
@@ -37,6 +39,9 @@ export default function DocumentLibraryListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filters, setFilters] = useState<LibraryDocumentFilters>(INITIAL_DOCUMENT_FILTERS)
   const [toDelete, setToDelete] = useState<LibraryDocumentRow | null>(null)
+  const [toPublish, setToPublish] = useState<LibraryDocumentRow | null>(null)
+  const [notifyParishioners, setNotifyParishioners] = useState(false)
+  const [activityOf, setActivityOf] = useState<LibraryDocumentRow | null>(null)
   const { data, isLoading, isFetching, error } = useLibraryDocuments(toLibraryDocumentQuery(filters, state))
   //#endregion
 
@@ -46,12 +51,21 @@ export default function DocumentLibraryListPage() {
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
-  const toggleStatus = useCallback((row: LibraryDocumentRow) => {
-    changeStatus({ id: row.id, status: nextDocumentStatus(row.status) }, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
-      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+  const toggleStatus = useCallback((row: LibraryDocumentRow, withNotification?: boolean) => {
+    changeStatus({ id: row.id, status: nextDocumentStatus(row.status), notifyParishioners: withNotification }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToPublish(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setToPublish(null) },
     })
   }, [changeStatus])
+
+  const askPublish = useCallback((row: LibraryDocumentRow) => {
+    setNotifyParishioners(false)
+    setToPublish(row)
+  }, [])
+
+  const confirmPublish = () => {
+    if (toPublish) toggleStatus(toPublish, notifyParishioners)
+  }
 
   const confirmDelete = () => {
     if (!toDelete) return
@@ -91,16 +105,19 @@ export default function DocumentLibraryListPage() {
     { id: 'views', header: 'Views', accessorFn: (row) => intToText(row.viewCount), enableSorting: false, meta: { align: 'right' } },
     { id: 'downloads', header: 'Downloads', accessorFn: (row) => intToText(row.downloadCount), enableSorting: false, meta: { align: 'right' } },
     { id: 'updatedAt', header: 'Updated On', accessorFn: (row) => formatUtcDate(row.updatedAt) },
-    actionsColumn<LibraryDocumentRow>((row) => (access.canWrite
-      ? [
-          { key: 'edit', id: 'menuItemEditDocument', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-library-document', { state: { id: row.id } }) } },
-          isPublishedDocument(row.status)
-            ? { key: 'unpublish', id: 'menuItemUnpublishDocument', label: 'Unpublish', icon: <Icon as={EyeOff} />, onSelect: () => { toggleStatus(row) } }
-            : { key: 'publish', id: 'menuItemPublishDocument', label: 'Publish', icon: <Icon as={Send} />, onSelect: () => { toggleStatus(row) } },
-          { key: 'delete', id: 'menuItemDeleteDocument', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-        ]
-      : [])),
-  ], [navigate, access.canWrite, accessModes, statuses, toggleStatus])
+    actionsColumn<LibraryDocumentRow>((row) => [
+      { key: 'activity', id: 'menuItemViewDocumentActivity', label: 'View Activity', icon: <Icon as={Activity} />, onSelect: () => { setActivityOf(row) } },
+      ...(access.canWrite
+        ? [
+            { key: 'edit', id: 'menuItemEditDocument', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-library-document', { state: { id: row.id } }) } },
+            isPublishedDocument(row.status)
+              ? { key: 'unpublish', id: 'menuItemUnpublishDocument', label: 'Unpublish', icon: <Icon as={EyeOff} />, onSelect: () => { toggleStatus(row) } }
+              : { key: 'publish', id: 'menuItemPublishDocument', label: 'Publish', icon: <Icon as={Send} />, onSelect: () => { askPublish(row) } },
+            { key: 'delete', id: 'menuItemDeleteDocument', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+          ]
+        : []),
+    ]),
+  ], [navigate, access.canWrite, accessModes, statuses, toggleStatus, askPublish])
   //#endregion
 
   //#region Render
@@ -110,12 +127,13 @@ export default function DocumentLibraryListPage() {
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
-          <Show when={access.canWrite}>
-            <Row gap={2}>
+          <Row gap={2}>
+            <Button id="btnDocumentReports" variant="outline" startIcon={<Icon as={ChartColumn} />} onClick={() => { void navigate('/document-reports') }}>Document Reports</Button>
+            <Show when={access.canWrite}>
               <Button id="btnManageCategories" variant="outline" startIcon={<Icon as={Tags} />} onClick={() => { void navigate('/document-categories') }}>Manage Categories</Button>
               <Button id="btnAddDocument" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-library-document') }}>Add Document</Button>
-            </Row>
-          </Show>
+            </Show>
+          </Row>
         }
       />
       <Show when={error ?? options.error}>
@@ -151,6 +169,24 @@ export default function DocumentLibraryListPage() {
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
+      <ConfirmDialog
+        id="dlgPublishDocument"
+        open={toPublish !== null}
+        title="Publish Document"
+        message={
+          <Stack gap={3}>
+            <Text as="span">Are you sure to publish this Document? Parishioners see it in the Documents Center from its Publish From day.</Text>
+            <CommonCheckbox name="chkPublishNotifyParishioners" label="Notify Parishioners" checked={notifyParishioners} onCheckedChange={setNotifyParishioners} disabled={isChangingStatus} />
+          </Stack>
+        }
+        recordName={toPublish?.title}
+        confirmLabel="Publish"
+        tone="primary"
+        loading={isChangingStatus}
+        onConfirm={confirmPublish}
+        onCancel={() => { setToPublish(null) }}
+      />
+      {activityOf && <DocumentActivityModal document={activityOf} pageTitle={PAGE_TITLE} onClose={() => { setActivityOf(null) }} />}
     </Stack>
   )
   //#endregion

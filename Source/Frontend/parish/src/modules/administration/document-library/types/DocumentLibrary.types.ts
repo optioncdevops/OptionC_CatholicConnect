@@ -93,6 +93,8 @@ export interface LibraryDocument extends DocumentBase {
   showLanguage: boolean
   showUploadedBy: boolean
   showTag: boolean
+  /** True when parishioners get a reminder before the tag date. */
+  remindDue: boolean
   createdByName: string | null
   files: LibraryDocumentFile[]
 }
@@ -113,12 +115,17 @@ export interface LibraryDocumentFilters {
   featured: string
 }
 
-/** The values of the document form; `file` holds a chosen file (on an edit it adds or replaces the file of `languageId`). */
+/**
+ * The values of the document form; `file` holds a chosen file (on an edit it adds or replaces the file of `languageId`). A Link document takes either a portal page
+ * (`linkType` `portal`, its route in `portalPath`) or a web address (`linkType` `web`, the address in `linkUrl`).
+ */
 export interface DocumentFormValues {
   categoryId: string
   title: string
   description: string
   accessMode: string
+  linkType: string
+  portalPath: string
   linkUrl: string
   keywords: string
   tagText: string
@@ -133,12 +140,14 @@ export interface DocumentFormValues {
   showLanguage: boolean
   showUploadedBy: boolean
   showTag: boolean
+  remindDue: boolean
   languageId: string
   file: File[]
   status: string
+  notifyParishioners: boolean
 }
 
-/** The multipart fields of `SaveDocument` (no id, with the status) and `UpdateDocument` (with the id, no status). */
+/** The multipart fields of `SaveDocument` (no id, with the status and Notify Parishioners) and `UpdateDocument` (with the id, neither). */
 export interface DocumentInput {
   id?: number
   categoryId?: number
@@ -159,13 +168,82 @@ export interface DocumentInput {
   showLanguage: boolean
   showUploadedBy: boolean
   showTag: boolean
+  remindDue: boolean
   languageId?: number
   file?: File
   status?: number
+  notifyParishioners?: boolean
 }
 
-/** The JSON body of `SetDocumentStatus`. */
+/** The JSON body of `SetDocumentStatus`; `notifyParishioners` sends a notification when the document is published. */
 export interface DocumentStatusInput {
   id: number
   status: number
+  notifyParishioners?: boolean
+}
+
+/** One preview or download of a document (`DocumentActivityResult`); `activityType` 1 Preview, 2 Download; `createdAt` is UTC. */
+export interface DocumentActivityRow {
+  id: number
+  userId: number
+  userName: string
+  activityType: number
+  languageName: string
+  createdAt: string
+}
+
+/** The query of the activity of one document: the page (search on the user name) and an optional activity type. */
+export interface DocumentActivityQuery extends PageQuery {
+  documentId: number
+  activityType?: number
+}
+
+/** A page of the portal a Link document may open (`DocumentPortalPageResult`). */
+export interface DocumentPortalPage {
+  id: number
+  title: string
+  routePath: string
+}
+
+/** The id, title and category of a document (`DocumentTitleResult`). */
+export interface DocumentTitleRow {
+  id: number
+  title: string
+  categoryName: string
+}
+
+/** One row of the Document Activity report (`DocumentActivityReportResult`): the previews, downloads and distinct users in the period; `lastActivityAt` is UTC. */
+export interface DocumentActivityReportRow extends DocumentTitleRow {
+  status: number
+  previewCount: number
+  downloadCount: number
+  userCount: number
+  lastActivityAt: string | null
+}
+
+/** The query of the Document Activity report: the period (`yyyy-MM-dd`, both days included), an optional category and the page (search on the title). */
+export interface DocumentActivityReportQuery extends PageQuery {
+  startDate: string
+  endDate: string
+  categoryId?: number
+}
+
+/** One row of Expiring Soon (`ExpiringDocumentResult`): a document with an expiry day and the days left until it. */
+export interface ExpiringDocumentRow extends DocumentTitleRow {
+  status: number
+  isFeatured: boolean
+  expireOn: string
+  daysLeft: number
+}
+
+/** The query of Expiring Soon: an optional category and the page (search on the title). */
+export interface ExpiringDocumentQuery extends PageQuery {
+  categoryId?: number
+}
+
+/** The filters of the Document Activity report as the form holds them. */
+export interface DocumentReportFormValues {
+  startDate: string
+  endDate: string
+  categoryId: string
 }

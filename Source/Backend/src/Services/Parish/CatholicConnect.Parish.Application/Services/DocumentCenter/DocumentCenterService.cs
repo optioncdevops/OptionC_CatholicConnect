@@ -235,7 +235,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentCenter
         /// Validation Details: MyDownloadQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Only the token's user and parish; each download row says whether the document can still be downloaded (live, View And Download).
         /// Repository Interaction: Calls IDocumentCenterRepository.GetMyDownloadsAsync().
-        /// Response Details: Success with the page (an empty page included); UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page (an empty page included, then with ParishMessages.DocumentCenterNoDownloads as the message for the empty state); UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The paging, search and sort values.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -252,9 +252,10 @@ namespace CatholicConnect.Parish.Application.Services.DocumentCenter
                 }
                 else
                 {
-                    result.ResultData = await repository.GetMyDownloadsAsync(query);
+                    var page = await repository.GetMyDownloadsAsync(query);
+                    result.ResultData = page;
                     result.StatusCode = ErrorCodes.Success;
-                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.StatusMessage = page.TotalCount == 0 ? ParishMessages.DocumentCenterNoDownloads : ErrorMessages.DataRetrievedSuccessfully;
                 }
             }
             catch (Exception ex)
