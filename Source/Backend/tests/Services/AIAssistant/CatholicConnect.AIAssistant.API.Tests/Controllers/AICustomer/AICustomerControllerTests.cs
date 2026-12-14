@@ -7,11 +7,12 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AICustomer
     public class AICustomerControllerTests
     {
         private readonly FakeAICustomerService _service = new();
+        private readonly FakeAIKeyTestService _testService = new();
         private readonly FakeAICustomerUserService _userService = new();
 
         private AICustomerController Controller()
         {
-            return new AICustomerController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new AICustomerController(_service, _testService) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         }
 
         private AICustomerUserController UserController()
@@ -20,7 +21,7 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AICustomer
         }
 
         /// <summary>
-        /// Both controllers need a signed-in user and the staff right on the AI Customers page (menu feature 19).
+        /// Both controllers need a signed-in user and the staff right on the AI Customers page (menu feature 20).
         /// </summary>
         [Fact]
         public void Classes_RequireATokenAndTheCustomersRight()
@@ -31,7 +32,7 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AICustomer
                 Assert.Equal(AIAssistantFeature.Customers, type.GetCustomAttribute<StaffAccessAttribute>()!.Feature);
             }
 
-            Assert.Equal(19, (int)AIAssistantFeature.Customers);
+            Assert.Equal(20, (int)AIAssistantFeature.Customers);
         }
 
         /// <summary>
@@ -222,6 +223,98 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AICustomer
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAICustomerUserService.UpdateAICustomerUserAsync)], _userService.Calls);
             Assert.Same(input, _userService.LastArgument);
+        }
+        /// <summary>
+        /// The model option list is a GET named GetAIAccountModelOptionList; it calls the service once with the bound query and maps the status.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task GetAIAccountModelOptionList_ServiceAnswers_MapsTheStatus()
+        {
+            var query = new AIAccountModelOptionQueryDTO { ProviderId = 1 };
+
+            var result = await Controller().GetAIAccountModelOptionList(query);
+
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(AICustomerController), nameof(AICustomerController.GetAIAccountModelOptionList)));
+            Assert.Equal("GetAIAccountModelOptionList", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AICustomerController), nameof(AICustomerController.GetAIAccountModelOptionList))[0].Name);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAICustomerService.GetAIAccountModelOptionListAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        /// <summary>
+        /// The key list is a GET named GetAIAccountKeyList; it calls the service once with the bound query and maps the status.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task GetAIAccountKeyList_ServiceAnswers_MapsTheStatus()
+        {
+            var query = new AIAccountKeyQueryDTO { AccountId = 5 };
+
+            var result = await Controller().GetAIAccountKeyList(query);
+
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(AICustomerController), nameof(AICustomerController.GetAIAccountKeyList)));
+            Assert.Equal("GetAIAccountKeyList", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AICustomerController), nameof(AICustomerController.GetAIAccountKeyList))[0].Name);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAICustomerService.GetAIAccountKeyListAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        /// <summary>
+        /// Linking a platform key is a POST named AddAIAccountPlatformKey (the write right applies to every non-GET verb); it calls the service once with the bound body and maps a 201 and a 422.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task AddAIAccountPlatformKey_ServiceAnswers_MapsTheStatus()
+        {
+            var input = new AIAccountPlatformKeyDTO { AccountId = 5, CredentialId = 8 };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully };
+            var created = await Controller().AddAIAccountPlatformKey(input);
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = AICustomerMessages.PlatformKeyNotActive };
+            var refused = await Controller().AddAIAccountPlatformKey(input);
+
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(AICustomerController), nameof(AICustomerController.AddAIAccountPlatformKey)));
+            Assert.Equal("AddAIAccountPlatformKey", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AICustomerController), nameof(AICustomerController.AddAIAccountPlatformKey))[0].Name);
+            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(created));
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(refused));
+            Assert.Equal([nameof(IAICustomerService.AddAIAccountPlatformKeyAsync), nameof(IAICustomerService.AddAIAccountPlatformKeyAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        /// <summary>
+        /// Switching a platform key link is a PUT named UpdateAIAccountPlatformKey; it calls the service once with the bound body and maps the status; neither key input carries an audit column.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task UpdateAIAccountPlatformKey_ServiceAnswers_MapsTheStatus()
+        {
+            var input = new AIAccountPlatformKeyUpdateDTO { AccountId = 5, CredentialId = 8, IsActive = false };
+
+            var result = await Controller().UpdateAIAccountPlatformKey(input);
+
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(AICustomerController), nameof(AICustomerController.UpdateAIAccountPlatformKey)));
+            Assert.Equal("UpdateAIAccountPlatformKey", ActionResults.AttributesOf<ActionNameAttribute>(typeof(AICustomerController), nameof(AICustomerController.UpdateAIAccountPlatformKey))[0].Name);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAICustomerService.UpdateAIAccountPlatformKeyAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+            foreach (var type in new[] { typeof(AIAccountPlatformKeyDTO), typeof(AIAccountPlatformKeyUpdateDTO), typeof(AIAccountKeyQueryDTO) })
+            {
+                Assert.DoesNotContain(type.GetProperties(), property => property.Name is "CreatedBy" or "UpdatedBy");
+            }
+        }
+
+        /// <summary>
+        /// The save and update inputs carry the models of the customer (ModelIds, DefaultModelId) from the shared base and no audit column.
+        /// </summary>
+        [Fact]
+        public void SaveAndUpdateInputs_CarryTheModelsFromTheBase()
+        {
+            foreach (var type in new[] { typeof(AICustomerDTO), typeof(AICustomerUpdateDTO) })
+            {
+                Assert.NotNull(type.GetProperty(nameof(AICustomerBaseDTO.ModelIds)));
+                Assert.NotNull(type.GetProperty(nameof(AICustomerBaseDTO.DefaultModelId)));
+                Assert.DoesNotContain(type.GetProperties(), property => property.Name is "CreatedBy" or "UpdatedBy");
+            }
         }
     }
 }

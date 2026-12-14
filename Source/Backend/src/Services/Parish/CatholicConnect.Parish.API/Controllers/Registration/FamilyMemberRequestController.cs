@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.Registration
 {
     /// <summary>
-    /// API controller of the family member requests of the member portal (script 884): on the Family Profile page the Head of Family asks for a new member of
+    /// API controller of the family member requests of the member portal (script 908): on the Family Profile page the Head of Family asks for a new member of
     /// the family; the request waits on the parish's New Registrations page (Member Requests, source Application) and, once approved, the person is a member of
     /// that family. The actions need the right on Family Profile (feature 301; role 10 Member Read Only by default, enough for the request); they take no family
     /// identifier, so no other family can be asked for, and the procedure accepts only the Head of Family.

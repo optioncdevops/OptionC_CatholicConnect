@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.MyHousehold
 {
     /// <summary>
-    /// API controller of the household information of the Member Portal of the Parish microservice (script 882): the household of the signed-in member's family
+    /// API controller of the household information of the Member Portal of the Parish microservice (script 906): the household of the signed-in member's family
     /// (the Household card of the Family Profile, right on feature 301 Family Profile) and the families of the household with their members (the My Household
     /// page, menu feature 313, which only the Head of Household passes). Read only; no action takes a household or family identifier.
     /// Service Responsibility:

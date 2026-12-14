@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Tests.Controllers.SacramentRequest
 {
     /// <summary>
-    /// Tests for <see cref="SacramentRequestController"/>: the class is protected by the token and the Certificate Approvals feature (305, New Registrations until script 876), each request action carries the
+    /// Tests for <see cref="SacramentRequestController"/>: the class is protected by the token and the Certificate Approvals feature (305, New Registrations until script 901), each request action carries the
     /// feature of its register with Read Only enough, the bodies are JSON, each action calls its service method once with the request value (and the register of the
     /// action) and maps the status of the ResultArgs to the HTTP answer.
     /// </summary>

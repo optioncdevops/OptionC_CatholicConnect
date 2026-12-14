@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
 /** The column sizes and rules of the API validators (`ProfileLimits`, `ChangePasswordDTOValidator`). */
-export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40 } as const)
+export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40, email: 255 } as const)
 
 /** The column sizes of Parish.Member the member's own contact update checks (the API's `MemberLimits`); the API is authoritative. */
 export const MEMBER_CONTACT_LIMITS = Object.freeze({ phone: 20, email: 255 } as const)
@@ -41,7 +41,9 @@ export const PROFILE_MESSAGES = Object.freeze({
   newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   confirmPasswordRequired: 'Confirm Password Is Required.',
   confirmPasswordMismatch: 'New Password And Confirm Password Do Not Match.',
+  emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
+  emailTooLong: 'Email Is Too Long.',
 } as const)
 
 /** The hint of the change password card. */
@@ -129,3 +131,14 @@ export const changePasswordSchema = z
   .superRefine((values, ctx) => {
     if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })
   })
+
+/** The schema of the Change Email dialog (the API's `ChangeEmailDTOValidator`): the new sign-in email and the current password. */
+export const changeEmailSchema = z.object({
+  email: z.string().trim().min(1, PROFILE_MESSAGES.emailRequired).max(PROFILE_FIELD_LIMITS.email, PROFILE_MESSAGES.emailTooLong).email(PROFILE_MESSAGES.emailInvalid),
+  currentPassword: z.string().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
+})
+
+/** The schema of the Change Number dialog (the API's `MobileDTOValidator`): only the mobile number, with the Contact Details rule. */
+export const mobileSchema = z.object({
+  mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid),
+})

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Interfaces.SacramentApplication
 {
     /// <summary>
-    /// Repository contract of the sacrament applications of the Parish microservice (Parish.usp_SacramentApplication_Manage, script 877): the Head of Family
+    /// Repository contract of the sacrament applications of the Parish microservice (Parish.usp_SacramentApplication_Manage, script 902): the Head of Family
     /// applies for Baptism, First Holy Communion or Confirmation of a member of the family; the parish staff approve or reject.
     /// </summary>
     public interface ISacramentApplicationRepository

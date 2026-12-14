@@ -1,7 +1,7 @@
 # End-to-end checks of Parish phase 16 step F (Family Formations: the request of parish staff, the other parish's member picker, the
 # approvals of the partner and destination
 # parishes, the completion, reject and cancel, the History tab and the Family Formation History) against a running Parish API and the development database
-# (scripts 857, 870 and 871 applied; 870: one to 20 members of any age, an adult head, at most one other parish; 871: the Member Reference lookup removed). Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
+# (scripts 857, 895 and 896 applied; 895: one to 20 members of any age, an adult head, at most one other parish; 896: the Member Reference lookup removed). Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-phase16-family-formation.ps1 [-BaseUrl http://localhost:5084]
 # The connection string is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString); nothing secret is printed or written.
 # The script creates two fictional dioceses with parish P (automatic codes) and parish Q, an Admin and a Staff user of P, the Admin of Q, a parishioner who
@@ -156,12 +156,12 @@ SELECT CAST(@P AS varchar(12)) + '|' + CAST(@Q AS varchar(12)) + '|' + CAST(@F1 
     $c = Invoke-Api $BaseUrl 'GET' 'FamilyFormation' 'GetFamilyFormationCandidates' $null $tokens.staff "?pageNumber=1&pageSize=20&search=$tag"
     $pq = Invoke-Api $BaseUrl 'GET' 'FamilyFormation' 'GetFamilyFormationParishes' $null $tokens.staff "?pageNumber=1&pageSize=20&search=$tag"
     $parishNames = @($pq.Data.items | ForEach-Object { $_.name })
-    Add-Case 'FF-04' 'Pickers: the four members of P, any age since script 870 (never Q''s members); the parishes offer Q, not P' "200 4; 200 E2E Parish Q $tag" "$($c.Status) $($c.Data.totalCount); $($pq.Status) $($parishNames -join ', ')" ($c.Status -eq 200 -and $c.Data.totalCount -eq 4 -and -not (@($c.Data.items | ForEach-Object { $_.id }) -contains $cal) -and $pq.Status -eq 200 -and $parishNames -contains "E2E Parish Q $tag" -and -not ($parishNames -contains "E2E Parish P $tag"))
+    Add-Case 'FF-04' 'Pickers: the four members of P, any age since script 895 (never Q''s members); the parishes offer Q, not P' "200 4; 200 E2E Parish Q $tag" "$($c.Status) $($c.Data.totalCount); $($pq.Status) $($parishNames -join ', ')" ($c.Status -eq 200 -and $c.Data.totalCount -eq 4 -and -not (@($c.Data.items | ForEach-Object { $_.id }) -contains $cal) -and $pq.Status -eq 200 -and $parishNames -contains "E2E Parish Q $tag" -and -not ($parishNames -contains "E2E Parish P $tag"))
 
     $pcQ = Invoke-Api $BaseUrl 'POST' 'FamilyFormation' 'FindFamilyFormationPartnerCandidates' @{ parishId = $parishQ; pageNumber = 1; pageSize = 20; search = $tag } $tokens.staff
     $pcP = Invoke-Api $BaseUrl 'POST' 'FamilyFormation' 'FindFamilyFormationPartnerCandidates' @{ parishId = $parishP; pageNumber = 1; pageSize = 20; search = $tag } $tokens.staff
     $calRow = @($pcQ.Data.items | Where-Object { $_.id -eq $cal })[0]
-    Add-Case 'FF-05' 'FindFamilyFormationPartnerCandidates (POST, script 870): the two members of Q, Cal an adult without a date of birth; the caller''s own parish gives an empty page' '200 2, Cal adult, no date of birth; 200 0' "$($pcQ.Status) $($pcQ.Data.totalCount), $($calRow.isAdult) $($null -eq $calRow.dateOfBirth); $($pcP.Status) $($pcP.Data.totalCount)" ($pcQ.Status -eq 200 -and $pcQ.Data.totalCount -eq 2 -and $calRow.isAdult -eq $true -and $null -eq $calRow.dateOfBirth -and $pcP.Status -eq 200 -and $pcP.Data.totalCount -eq 0)
+    Add-Case 'FF-05' 'FindFamilyFormationPartnerCandidates (POST, script 895): the two members of Q, Cal an adult without a date of birth; the caller''s own parish gives an empty page' '200 2, Cal adult, no date of birth; 200 0' "$($pcQ.Status) $($pcQ.Data.totalCount), $($calRow.isAdult) $($null -eq $calRow.dateOfBirth); $($pcP.Status) $($pcP.Data.totalCount)" ($pcQ.Status -eq 200 -and $pcQ.Data.totalCount -eq 2 -and $calRow.isAdult -eq $true -and $null -eq $calRow.dateOfBirth -and $pcP.Status -eq 200 -and $pcP.Data.totalCount -eq 0)
     #endregion
 
     #region Same parish: Amy (head of F1, which keeps Ken) and Bob
@@ -175,7 +175,7 @@ SELECT CAST(@P AS varchar(12)) + '|' + CAST(@Q AS varchar(12)) + '|' + CAST(@F1 
     }
     $v = Invoke-Api $BaseUrl 'POST' 'FamilyFormation' 'SaveFamilyFormation' @{ members = @() } $tokens.staff
     $sf = Invoke-Api $BaseUrl 'POST' 'FamilyFormation' 'SaveFamilyFormation' (New-Form @((M $amy 13), (M $amy 12)) $amy $parishP "Same$tag" $null) $tokens.staff
-    Add-Case 'FF-06' 'SaveFamilyFormation refusals: an empty form; the same member twice (script 870)' '400, 400' "$($v.Status), $($sf.Status)" ($v.Status -eq 400 -and $sf.Status -eq 400)
+    Add-Case 'FF-06' 'SaveFamilyFormation refusals: an empty form; the same member twice (script 895)' '400, 400' "$($v.Status), $($sf.Status)" ($v.Status -eq 400 -and $sf.Status -eq 400)
 
     $add = Invoke-Api $BaseUrl 'POST' 'FamilyFormation' 'SaveFamilyFormation' (New-Form @((M $amy 13), (M $bob 12)) $bob $parishP "Formed One $tag" @{ remarks = 'E2E' }) $tokens.staff
     $request1 = [int]$add.Data
@@ -224,7 +224,7 @@ SELECT CAST(@P AS varchar(12)) + '|' + CAST(@Q AS varchar(12)) + '|' + CAST(@F1 
     $oneDet = Invoke-Api $BaseUrl 'GET' 'FamilyFormation' 'GetFamilyFormation' $null $tokens.admin "?id=$([int]$one.Data)"
     $oneRow = @((Invoke-Api $BaseUrl 'GET' 'FamilyFormation' 'GetFamilyFormations' $null $tokens.admin "?pageNumber=1&pageSize=10&box=2&search=Alone").Data.items)[0]
     $oneCancel = Invoke-Api $BaseUrl 'PUT' 'FamilyFormation' 'CancelFamilyFormation' @{ id = [int]$one.Data } $tokens.staff
-    Add-Case 'FF-13' 'One member forms a family (script 870): Ken alone is requested; the details hold one member, the list row names him; then canceled' "201; 200 1; 1 Ken; 200" "$($one.Status); $($oneDet.Status) $(@($oneDet.Data.members).Count); $($oneRow.memberCount) $($oneRow.memberNames); $($oneCancel.Status)" ($one.Status -eq 201 -and $oneDet.Status -eq 200 -and @($oneDet.Data.members).Count -eq 1 -and $oneRow.memberCount -eq 1 -and $oneRow.memberNames -like "*Ken*" -and $oneCancel.Status -eq 200)
+    Add-Case 'FF-13' 'One member forms a family (script 895): Ken alone is requested; the details hold one member, the list row names him; then canceled' "201; 200 1; 1 Ken; 200" "$($one.Status); $($oneDet.Status) $(@($oneDet.Data.members).Count); $($oneRow.memberCount) $($oneRow.memberNames); $($oneCancel.Status)" ($one.Status -eq 201 -and $oneDet.Status -eq 200 -and @($oneDet.Data.members).Count -eq 1 -and $oneRow.memberCount -eq 1 -and $oneRow.memberNames -like "*Ken*" -and $oneCancel.Status -eq 200)
     #endregion
 }
 finally

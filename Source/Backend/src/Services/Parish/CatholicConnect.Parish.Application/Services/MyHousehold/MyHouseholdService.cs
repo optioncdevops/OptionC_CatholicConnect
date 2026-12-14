@@ -4,7 +4,7 @@ namespace CatholicConnect.Parish.Application.Services.MyHousehold
     /// Business-logic implementation of IMyHouseholdService for the Parish microservice.
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the household information of the Member Portal and logs failures; the parish and the user are the token's, never values
-    ///   of the request. Who is the Head of Household is decided by the procedure (script 882).
+    ///   of the request. Who is the Head of Household is decided by the procedure (script 906).
     /// </summary>
     public class MyHouseholdService(IMyHouseholdRepository repository, UserContextData userContext, ILogger<MyHouseholdService> logger): IMyHouseholdService
     {

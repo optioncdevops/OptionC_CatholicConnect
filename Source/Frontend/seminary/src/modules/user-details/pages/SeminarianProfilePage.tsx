@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Church, FileText, Handshake, History, Lock, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { IdentityCard, PageHeader, Show, Stack } from '@app/components/layout'
+import { IdentityCard, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Badge, Button, ButtonNavbar, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useSeminarianProfile } from '../hooks/useSeminarians'
@@ -75,39 +75,41 @@ export default function SeminarianProfilePage() {
         breadcrumbs={crumbs}
         actions={profile.canChangeStatus && allowedChanges(profile).length > 0 ? <Button id="btnChangeStatus" startIcon={<Icon as={Repeat} />} onClick={() => { setChanging(true) }}>Change Status</Button> : undefined}
       />
-      <IdentityCard
-        id="cardSeminarian"
-        title={name}
-        subtitle={`${profile.seminarianNumber} · ${profile.sponsorName ?? ''} · ${pathLabel(profile.path)}`}
-        icon={<Avatar name={name} size="md" />}
-        facts={[
-          { label: 'Stage', value: profile.stageName ?? '' }, { label: 'Year Level', value: profile.yearLevel ?? '' }, { label: 'Formator', value: profile.formatorName ?? '' },
-          { label: 'Spiritual Director', value: profile.spiritualDirector ?? '' },
-        ]}
-        aside={(
-          <Stack gap={1}>
-            <Badge tone={sponsorTypeTone(profile.sponsorType)}>{sponsorTypeLabel(profile.sponsorType)}</Badge>
-            <Badge tone={statusTone(profile.status)} dot>{statusLabel(profile.status, awaitingSponsor)}</Badge>
-          </Stack>
-        )}
-      />
-      <Show when={profile.access === 2}>
-        <Alert tone="info" title="Faculty Summary">You see his personal summary and his current stage.</Alert>
-      </Show>
-      <Show when={profile.status === 2 && profile.leaveStart}>
-        <Alert tone="warning" title={awaitingSponsor ? 'Leave - Awaiting Sponsor' : 'On Leave Of Absence'}>
-          From {formatDate(profile.leaveStart)}; expected return {formatDate(profile.leaveExpectedReturn)}. Time in stage is paused.
-        </Alert>
-      </Show>
-      <Show when={transition}>
-        <Alert tone="info" title="Minor Seminary Transition">{transition ? transitionText(transition) : ''}</Alert>
-      </Show>
-      <ButtonNavbar id="navSeminarianProfile" ariaLabel="Choose Section" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
-      <Show when={shown === 'personal'}><PersonalTab detail={detail} /></Show>
-      <Show when={shown === 'sponsor'}><SponsorTab detail={detail} /></Show>
-      <Show when={shown === 'formation'}><FormationTab detail={detail} /></Show>
-      <Show when={shown === 'documents'}><DocumentsTab detail={detail} /></Show>
-      <Show when={shown === 'history'}><HistoryTab detail={detail} /></Show>
+      <PagePanel>
+        <IdentityCard
+          id="cardSeminarian"
+          title={name}
+          subtitle={`${profile.seminarianNumber} · ${profile.sponsorName ?? ''} · ${pathLabel(profile.path)}`}
+          icon={<Avatar name={name} size="md" />}
+          facts={[
+            { label: 'Stage', value: profile.stageName ?? '' }, { label: 'Year Level', value: profile.yearLevel ?? '' }, { label: 'Formator', value: profile.formatorName ?? '' },
+            { label: 'Spiritual Director', value: profile.spiritualDirector ?? '' },
+          ]}
+          aside={(
+            <Stack gap={1}>
+              <Badge tone={sponsorTypeTone(profile.sponsorType)}>{sponsorTypeLabel(profile.sponsorType)}</Badge>
+              <Badge tone={statusTone(profile.status)} dot>{statusLabel(profile.status, awaitingSponsor)}</Badge>
+            </Stack>
+          )}
+        />
+        <Show when={profile.access === 2}>
+          <Alert tone="info" title="Faculty Summary">You see his personal summary and his current stage.</Alert>
+        </Show>
+        <Show when={profile.status === 2 && profile.leaveStart}>
+          <Alert tone="warning" title={awaitingSponsor ? 'Leave - Awaiting Sponsor' : 'On Leave Of Absence'}>
+            From {formatDate(profile.leaveStart)}; expected return {formatDate(profile.leaveExpectedReturn)}. Time in stage is paused.
+          </Alert>
+        </Show>
+        <Show when={transition}>
+          <Alert tone="info" title="Minor Seminary Transition">{transition ? transitionText(transition) : ''}</Alert>
+        </Show>
+        <ButtonNavbar id="navSeminarianProfile" ariaLabel="Choose Section" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
+        <Show when={shown === 'personal'}><PersonalTab detail={detail} /></Show>
+        <Show when={shown === 'sponsor'}><SponsorTab detail={detail} /></Show>
+        <Show when={shown === 'formation'}><FormationTab detail={detail} /></Show>
+        <Show when={shown === 'documents'}><DocumentsTab detail={detail} /></Show>
+        <Show when={shown === 'history'}><HistoryTab detail={detail} /></Show>
+      </PagePanel>
       <ChangeStatusModal profile={profile} open={changing} onClose={() => { setChanging(false) }} />
     </Stack>
   )

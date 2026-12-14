@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { FormRequiredNote, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -62,6 +62,7 @@ export function AddSupportingParishModal({ institutionId, dioceseId, pageTitle, 
       )}
     >
       <Stack gap={3}>
+        <FormRequiredNote id="txtRequiredNote" />
         <FormSelect id="ddlSupportingParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={toParishOptions(options.data?.parishes ?? [], dioceseId)} loading={options.isFetching} />
         <FormTextField id="dtpSupportStartedOn" control={control} name="startedOn" label="Started On" type="date" required placeholder="Select started on" max={todayIsoDate()} />
         <FormTextarea id="txtaSupportNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={INSTITUTION_FIELD_LIMITS.notes} />

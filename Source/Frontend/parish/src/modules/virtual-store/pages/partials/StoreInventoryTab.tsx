@@ -35,6 +35,7 @@ export interface StoreInventoryTabProps {
 export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequest, onSubTabChange }: StoreInventoryTabProps) {
   //#region States
   const [tab, setTab] = useState<StoreInventoryTabKey>(initialTab ?? 'balance')
+  const [itemSearch, setItemSearch] = useState('')
   const [handledStockIn, setHandledStockIn] = useState(stockInRequest)
   //#endregion
 
@@ -43,7 +44,8 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
     () => STORE_INVENTORY_TABS.filter((item) => item.key !== 'stockOut' && (canWrite || (item.key !== 'stockIn' && item.key !== 'adjustments'))).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })),
     [canWrite],
   )
-  const open = (next: StoreInventoryTabKey) => { setTab(next); onSubTabChange(next) }
+  /** Opens a sub-tab; an item chosen on a row of the Stock Balance or Low Stock tab arrives as the search text of the posting grid, so only that item is shown. */
+  const open = (next: StoreInventoryTabKey, _itemId?: number, search?: string) => { setItemSearch(search ?? ''); setTab(next); onSubTabChange(next) }
 
   if (stockInRequest !== handledStockIn) {
     setHandledStockIn(stockInRequest)
@@ -63,8 +65,8 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
             <PrimaryCard id="cardStoreMovementReport" title="Movement Report"><MovementReportTab pageTitle={pageTitle} /></PrimaryCard>
           </Stack>
         ) : null}
-        {tab === 'stockIn' ? <StockInGrid pageTitle={pageTitle} /> : null}
-        {tab === 'adjustments' ? <StockAdjustmentsTab pageTitle={pageTitle} /> : null}
+        {tab === 'stockIn' ? <StockInGrid pageTitle={pageTitle} initialSearch={itemSearch} /> : null}
+        {tab === 'adjustments' ? <StockAdjustmentsTab pageTitle={pageTitle} initialSearch={itemSearch} /> : null}
         {tab === 'history' ? <StockHistoryTab pageTitle={pageTitle} canWrite={canWrite} /> : null}
         {tab === 'lowStock' ? <LowStockTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} /> : null}
       </TabPanel>

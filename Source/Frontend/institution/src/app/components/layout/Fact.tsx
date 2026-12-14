@@ -11,12 +11,12 @@ export interface FactProps {
   multiline?: boolean
 }
 
-/** One label over its value in a read-only details card (a `Grid` of facts makes the card). */
+/** One label over its value in a read-only details card (a `Grid` of facts makes the card): the label bold and the value regular, both at the same size (the Donor details look, 2026-12-04). */
 export function Fact({ id, label, value, multiline }: FactProps) {
   const empty = value === undefined || value === null || value === ''
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-xs font-medium text-fg-muted">{label}</span>
+      <span className="text-sm font-bold text-fg">{label}</span>
       <span id={id} className={cn('text-sm break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )

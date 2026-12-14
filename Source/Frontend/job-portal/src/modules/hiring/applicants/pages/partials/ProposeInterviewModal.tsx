@@ -64,8 +64,8 @@ function ProposeInterviewForm({ applicationId, pageTitle, onClose }: ProposeInte
         <FormSelect control={control} id="ddlInterviewTimeZone" name="timeZoneId" label="Time Zone" options={zones} required placeholder="Select time zone" clearable={false} />
       </Grid>
       <Grid cols={2}>
-        <FormTextField control={control} id="txtInterviewDuration" name="durationMinutes" label="Length In Minutes" type="number" required placeholder="Enter length in minutes"
-          min={HIRING_LIMITS.durationMin} max={HIRING_LIMITS.durationMax} />
+        <FormTextField control={control} id="txtInterviewDuration" name="durationMinutes" label="Length In Minutes" inputFormat="digits" endSymbol="min" required placeholder="Enter length in minutes"
+          maxLength={3} />
         <FormRadioGroup control={control} id="rdoInterviewMode" name="mode" legend="Mode" options={INTERVIEW_MODE_OPTIONS} inline required />
       </Grid>
       <Show when={mode === INTERVIEW_MODE.online}>

@@ -6,7 +6,7 @@ import type { SacramentApplicationQuery, SacramentApplicationRow, SacramentReque
 const route = (action: string) => apiPath('parish', 'SacramentApplication', action)
 
 /**
- * Sacrament applications of the Heads of Family (Parish API, `SacramentApplicationController`, the right of New Registrations, feature 3; script 877): the
+ * Sacrament applications of the Heads of Family (Parish API, `SacramentApplicationController`, the right of New Registrations, feature 3; script 902): the
  * list of the parish's applications, and the approval and rejection on the Sacrament Applications tab. The decision body is the same as a register request's
  * (`id`, `note`). The parish and the user are never sent: the API takes them from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
  */

@@ -5,7 +5,7 @@ namespace CatholicConnect.Parish.Application.Services.SacramentApplication
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the sacrament applications, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs
     ///   failures; the parish, the applicant and the decider are the token's, never values of the request. The rules of who may apply for whom (the Head of Family,
-    ///   a member of the family, not received, the order, one open application) are the procedure's (script 877).
+    ///   a member of the family, not received, the order, one open application) are the procedure's (script 902).
     /// </summary>
     public class SacramentApplicationService(ISacramentApplicationRepository repository, UserContextData userContext, ILogger<SacramentApplicationService> logger): ISacramentApplicationService
     {

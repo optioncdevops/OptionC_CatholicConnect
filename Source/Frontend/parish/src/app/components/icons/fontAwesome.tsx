@@ -117,6 +117,7 @@ import {
   faOutdent,
   faPalette,
   faPaperPlane,
+  faPaperclip,
   faPenToSquare,
   faPencil,
   faPercent,
@@ -342,6 +343,7 @@ export const Printer = make(faPrint, 'Printer')
 export const Quote = make(faQuoteLeft, 'Quote')
 export const Redo2 = make(faRotateRight, 'Redo2')
 export const RefreshCw = make(faArrowsRotate, 'RefreshCw')
+export const Paperclip = make(faPaperclip, 'Paperclip')
 export const Repeat = make(faRepeat, 'Repeat')
 export const RotateCcw = make(faRotateLeft, 'RotateCcw')
 export const Save = make(faFloppyDisk, 'Save')

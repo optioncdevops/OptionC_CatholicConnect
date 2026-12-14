@@ -1,8 +1,8 @@
-﻿# End-to-end checks of the member self-service of the Member Portal (script 860, 2026-12-10) against a running Parish API and the development database: the two
+﻿# End-to-end checks of the member self-service of the Member Portal (script 885, 2026-12-10) against a running Parish API and the development database: the two
 # General Settings flags, My Profile for a member (GetMyMemberProfile, UpdateMyMemberContact, the member photos), the Head of Family's update on the Family
 # Profile (UpdateMyFamily), the sacrament status (GetMySacramentStatus), My Parish Profile (GetMyParishProfile) and Create As Household on Add Family
-# (SaveFamily, GetFamilyHouseholds), the family e-mail rule of script 861 and the parish office timings of scripts 862 and 863 (saved on Worship Settings,
-# shown on My Parish Profile and on the Parish page) and the mass schedule, ministries and staff of the Parish page (script 865). The multi-result-set reads are checked here because the database test cannot capture them.
+# (SaveFamily, GetFamilyHouseholds), the family e-mail rule of script 886 and the parish office timings of scripts 887 and 888 (saved on Worship Settings,
+# shown on My Parish Profile and on the Parish page) and the mass schedule, ministries and staff of the Parish page (script 890). The multi-result-set reads are checked here because the database test cannot capture them.
 # Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-member-self-service.ps1 [-BaseUrl http://localhost:5084]
 # The connection string is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString); nothing secret is printed or written.
@@ -244,7 +244,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Family1 AS varchar(12)) + '|
     $ownSignIn = Invoke-Api $BaseUrl 'PUT' 'FamilyProfile' 'UpdateMyFamily' (New-FamilyUpdate @{ email = $mail.head }) $tokens.head
     $kept = Get-Scalar "SELECT Email FROM Parish.Family WHERE Id = $family1;"
     $neutral = 'This Email Cannot Be Used For The Family. Please Enter Another Email.'
-    Add-Case 'MS-10' 'Script 861: another user''s sign-in e-mail and another family''s e-mail get the same neutral 409; the head''s own sign-in e-mail is allowed' "409 $neutral (both); 200; $($mail.head)" "$($signIn.Status) $($signIn.Message); $($otherFamily.Status) $($otherFamily.Message); $($ownSignIn.Status); $kept" ($signIn.Status -eq 409 -and $signIn.Message -eq $neutral -and $otherFamily.Status -eq 409 -and $otherFamily.Message -eq $neutral -and $ownSignIn.Status -eq 200 -and $kept -eq $mail.head)
+    Add-Case 'MS-10' 'Script 886: another user''s sign-in e-mail and another family''s e-mail get the same neutral 409; the head''s own sign-in e-mail is allowed' "409 $neutral (both); 200; $($mail.head)" "$($signIn.Status) $($signIn.Message); $($otherFamily.Status) $($otherFamily.Message); $($ownSignIn.Status); $kept" ($signIn.Status -eq 409 -and $signIn.Message -eq $neutral -and $otherFamily.Status -eq 409 -and $otherFamily.Message -eq $neutral -and $ownSignIn.Status -eq 200 -and $kept -eq $mail.head)
 
     $up = Invoke-Upload $BaseUrl 'MemberProfile' 'UploadMyMemberPhoto' $png 'me.png' $tokens.kid
     $own = Invoke-Raw $BaseUrl 'MemberProfile' 'GetMyMemberPhoto' $tokens.kid
@@ -273,7 +273,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Family1 AS varchar(12)) + '|
     $priest = @($mp.Data.clergy)[0]
     Add-Case 'MS-14' 'GetMyParishProfile (a parishioner): the parish with its diocese, the parish priest first, no mass schedule; the administrator holds no right on the Member Portal page' "200; E2E Parish $tag, E2E Diocese $tag; Parish Priest E2E Admin$tag; 0 mass times; 403" "$($mp.Status); $($mp.Data.parish.name), $($mp.Data.parish.dioceseName); $($priest.roleName) $($priest.name); $(@($mp.Data.massSchedule).Count) mass times; $($ma.Status)" ($mp.Status -eq 200 -and $mp.Data.parish.name -eq "E2E Parish $tag" -and $mp.Data.parish.dioceseName -eq "E2E Diocese $tag" -and $priest.roleName -eq 'Parish Priest' -and $priest.name -eq "E2E Admin$tag" -and @($mp.Data.massSchedule).Count -eq 0 -and $ma.Status -eq 403)
 
-    # Script 862: the office timings are saved with the worship settings (feature 89) and shown on My Parish Profile, by day and time.
+    # Script 887: the office timings are saved with the worship settings (feature 89) and shown on My Parish Profile, by day and time.
     $timings = @(@{ dayId = 6; opensAt = '10:00:00'; closesAt = '13:00:00' }, @{ dayId = 1; opensAt = '15:00:00'; closesAt = '18:00:00' }, @{ dayId = 1; opensAt = '09:00:00'; closesAt = '12:30:00' })
     $ws = Invoke-Api $BaseUrl 'POST' 'WorshipSetting' 'SaveWorshipSetting' @{ weekdayMassStartsAt = '07:00:00'; weekdayMassEndsAt = '08:00:00'; officeTimings = $timings } $tokens.admin
     $overlap = Invoke-Api $BaseUrl 'POST' 'WorshipSetting' 'SaveWorshipSetting' @{ officeTimings = @(@{ dayId = 4; opensAt = '09:00:00'; closesAt = '13:00:00' }, @{ dayId = 4; opensAt = '12:00:00'; closesAt = '17:00:00' }) } $tokens.admin
@@ -283,16 +283,16 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@Family1 AS varchar(12)) + '|
     $order = (@($wg.Data.officeTimings) | ForEach-Object { "$($_.dayName) $($_.opensAt)-$($_.closesAt)" }) -join ', '
     $shown = (@($mp2.Data.officeTimings) | ForEach-Object { "$($_.dayName) $($_.opensAt)-$($_.closesAt)" }) -join ', '
     $expectedOrder = 'Monday 09:00:00-12:30:00, Monday 15:00:00-18:00:00, Saturday 10:00:00-13:00:00'
-    Add-Case 'MS-18' 'Script 862: the administrator saves three office timings with the worship settings; an overlap in a day 400; a parishioner cannot save (403); both reads answer them by day and time' "200; 400 overlap; 403; $expectedOrder (settings and My Parish Profile); 07:00:00 kept" "$($ws.Status); $($overlap.Status) $(if ($overlap.Raw -like '*Must Not Overlap*') { 'overlap' } else { $overlap.Raw }); $($byKid.Status); $order | $shown; $($wg.Data.weekdayMassStartsAt)" ($ws.Status -eq 200 -and $overlap.Status -eq 400 -and $overlap.Raw -like '*Office Timings Of The Same Day Must Not Overlap.*' -and $byKid.Status -eq 403 -and $order -eq $expectedOrder -and $shown -eq $expectedOrder -and $wg.Data.weekdayMassStartsAt -eq '07:00:00')
+    Add-Case 'MS-18' 'Script 887: the administrator saves three office timings with the worship settings; an overlap in a day 400; a parishioner cannot save (403); both reads answer them by day and time' "200; 400 overlap; 403; $expectedOrder (settings and My Parish Profile); 07:00:00 kept" "$($ws.Status); $($overlap.Status) $(if ($overlap.Raw -like '*Must Not Overlap*') { 'overlap' } else { $overlap.Raw }); $($byKid.Status); $order | $shown; $($wg.Data.weekdayMassStartsAt)" ($ws.Status -eq 200 -and $overlap.Status -eq 400 -and $overlap.Raw -like '*Office Timings Of The Same Day Must Not Overlap.*' -and $byKid.Status -eq 403 -and $order -eq $expectedOrder -and $shown -eq $expectedOrder -and $wg.Data.weekdayMassStartsAt -eq '07:00:00')
 
-    # Script 863: the Parish page (ParishProfile/GetParishProfile, feature 33) answers the same office timings.
+    # Script 888: the Parish page (ParishProfile/GetParishProfile, feature 33) answers the same office timings.
     $pp = Invoke-Api $BaseUrl 'GET' 'ParishProfile' 'GetParishProfile' $null $tokens.admin
     $onParish = (@($pp.Data.officeTimings) | ForEach-Object { "$($_.dayName) $($_.opensAt)-$($_.closesAt)" }) -join ', '
-    Add-Case 'MS-19' 'Script 863: GetParishProfile (the Parish page) answers the office timings by day and time' "200; $expectedOrder" "$($pp.Status); $onParish" ($pp.Status -eq 200 -and $onParish -eq $expectedOrder)
+    Add-Case 'MS-19' 'Script 888: GetParishProfile (the Parish page) answers the office timings by day and time' "200; $expectedOrder" "$($pp.Status); $onParish" ($pp.Status -eq 200 -and $onParish -eq $expectedOrder)
 
     $names = @('massSchedule', 'ministries', 'staff') | Where-Object { $pp.Data.PSObject.Properties.Name -contains $_ }
     $same = @('massSchedule', 'ministries', 'staff') | Where-Object { (@($pp.Data.$_) | ConvertTo-Json -Compress -Depth 4) -eq (@($mp2.Data.$_) | ConvertTo-Json -Compress -Depth 4) }
-    Add-Case 'MS-20' 'Script 865: GetParishProfile (the redesigned Parish page) answers the mass schedule, the ministries and the staff, the same rows as My Parish Profile' 'massSchedule, ministries, staff present; the same 3 lists' "$($names -join ', ') present; the same $(@($same).Count) lists" (@($names).Count -eq 3 -and @($same).Count -eq 3)
+    Add-Case 'MS-20' 'Script 890: GetParishProfile (the redesigned Parish page) answers the mass schedule, the ministries and the staff, the same rows as My Parish Profile' 'massSchedule, ministries, staff present; the same 3 lists' "$($names -join ', ') present; the same $(@($same).Count) lists" (@($names).Count -eq 3 -and @($same).Count -eq 3)
     #endregion
 
     #region Add Family: Create As Household

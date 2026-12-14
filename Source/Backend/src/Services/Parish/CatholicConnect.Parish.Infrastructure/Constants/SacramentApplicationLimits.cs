@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Constants
 {
     /// <summary>
-    /// The limits of the sacrament applications (the columns of Parish.SacramentApplication, script 877).
+    /// The limits of the sacrament applications (the columns of Parish.SacramentApplication, script 902).
     /// </summary>
     public static class SacramentApplicationLimits
     {

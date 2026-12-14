@@ -18,7 +18,7 @@ export interface OfficeTimingDialogProps {
   onClose: () => void
 }
 
-/** "Add Office Timing" / "Edit Office Timing": a week day with the opening and the closing time, kept in the settings form and saved with it (script 862). */
+/** "Add Office Timing" / "Edit Office Timing": a week day with the opening and the closing time, kept in the settings form and saved with it (script 887). */
 export function OfficeTimingDialog({ open, row, pageTitle, onSave, onClose }: OfficeTimingDialogProps) {
   //#region Form
   const { control, handleSubmit } = useForm<OfficeTimingFormRow>({ resolver: zodResolver(officeTimingRowSchema), defaultValues: row ?? emptyOfficeTimingRow() })

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Text } from '@app/components/layout'
-import { CardCell, CardLink, KpiCard, type CardSpan } from '@app/components/workspace'
+import { CardCell, CardLink, KpiCard, type CardSpan, type KpiTone } from '@app/components/workspace'
 
 export interface DashboardTileProps {
   /** Id of the card (`cardOpenJobs`); its link is `lnk{name}`. */
@@ -19,11 +19,13 @@ export interface DashboardTileProps {
   /** Router state passed to the page the link opens. */
   state?: unknown
   icon: ReactNode
+  /** The soft colour of the card, by what it counts (success: open, info: scheduled or sent, warning: needs attention, primary: totals). */
+  tone?: KpiTone
   span?: CardSpan
 }
 
 /** One count of the dashboard as a card of the card grid: the label, the figure and one icon, the note on the left of the bottom line and the link to its page on the right. */
-export function DashboardTile({ id, label, value, zero, hint, to, linkText = 'View All', state, icon, span = '3' }: DashboardTileProps) {
+export function DashboardTile({ id, label, value, zero, hint, to, linkText = 'View All', state, icon, tone, span = '3' }: DashboardTileProps) {
   //#region Render
   return (
     <CardCell span={span} stretch>
@@ -33,10 +35,11 @@ export function DashboardTile({ id, label, value, zero, hint, to, linkText = 'Vi
         value={value}
         zero={zero}
         icon={icon}
+        tone={tone}
         actions={(
           <>
             <Text tone="muted" size="sm">{hint ?? ''}</Text>
-            <CardLink id={`lnk${id.replace(/^card/, '')}`} to={to} state={state} arrow description={`${linkText}: ${label}`}>{linkText}</CardLink>
+            <CardLink id={`lnk${id.replace(/^card/, '')}`} to={to} state={state} arrow outline description={`${linkText}: ${label}`}>{linkText}</CardLink>
           </>
         )}
       />

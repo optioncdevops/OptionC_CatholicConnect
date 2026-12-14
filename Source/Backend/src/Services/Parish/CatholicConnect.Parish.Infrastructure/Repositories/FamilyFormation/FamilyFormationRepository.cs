@@ -67,7 +67,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         /// Purpose: Fill the member pickers of the request form.
         /// Request Flow: IFamilyFormationService.GetCandidatesAsync() -> IFamilyFormationRepository.GetCandidatesAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 870); search on reference and name.
+        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 895); search on reference and name.
         /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.Three (candidates) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of FamilyFormationCandidateResult.
         /// </remarks>
@@ -87,7 +87,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         /// Request Flow: IFamilyFormationService.GetPartnerCandidatesAsync() -> IFamilyFormationRepository.GetPartnerCandidatesAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
         /// Business Logic: Staff only, a live main parish other than the caller's; live, active, unarchived members without the date of birth; every read audited
-        /// (script 870).
+        /// (script 895).
         /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.Thirteen (partner candidates) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of FamilyFormationCandidateResult.
         /// </remarks>
@@ -197,7 +197,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         /// Request Flow: IFamilyFormationService.AddRequestAsync() -> IFamilyFormationRepository.AddRequestAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The procedure checks the members (of the caller's parish or the partner parish), the relationships, the head (an adult), the destination
-        /// and the active requests, generates the reference and notifies the parish that must act (script 870).
+        /// and the active requests, generates the reference and notifies the parish that must act (script 895).
         /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.One (add) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row and the request identifier.
         /// </remarks>

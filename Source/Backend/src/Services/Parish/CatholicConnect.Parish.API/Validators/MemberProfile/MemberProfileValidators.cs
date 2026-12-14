@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Validators.MemberProfile
 {
     /// <summary>
-    /// FluentValidation validator for MemberProfileContactDTO (the Edit Contact dialog of My Profile for a member, script 860): the mobile number required with at
+    /// FluentValidation validator for MemberProfileContactDTO (the Edit Contact dialog of My Profile for a member, script 885): the mobile number required with at
     /// least 10 digits and the e-mail optional, with the member form's limits. Whether the member may change the contact is a business rule of the procedure.
     /// </summary>
     public class MemberProfileContactDTOValidator: AbstractValidator<MemberProfileContactDTO>

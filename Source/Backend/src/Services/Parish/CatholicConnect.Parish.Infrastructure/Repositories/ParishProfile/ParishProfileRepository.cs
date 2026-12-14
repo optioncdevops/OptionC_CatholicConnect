@@ -16,8 +16,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
         /// Purpose: Fill the Parish page and the edit form.
         /// Request Flow: IParishProfileService.GetProfileAsync() -> IParishProfileRepository.GetProfileAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Eight result sets in one round trip (the office periods since script 863, the mass schedule, ministries and staff since 865, the
-        /// pastor message since 868); null when the parish is gone.
+        /// Business Logic: Eight result sets in one round trip (the office periods since script 888, the mass schedule, ministries and staff since 890, the
+        /// pastor message since 893); null when the parish is gone.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.One (get) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The parish with the clergy, the mission parishes, the office periods, the mass schedule, the ministries, the staff and the pastor
         /// message (null when none), or null.

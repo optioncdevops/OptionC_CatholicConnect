@@ -21,14 +21,14 @@ import { HouseholdCard } from './partials/HouseholdCard'
 const PAGE_TITLE = 'Family Profile'
 
 /**
- * Family Profile (`/family-profile`, menu "My Family", feature 301, phase 16 step B and script 860), laid out after the member profile prototype
+ * Family Profile (`/family-profile`, menu "My Family", feature 301, phase 16 step B and script 885), laid out after the member profile prototype
  * (demo `parish/my-profile.html`, 2026-12-14): a summary card (the head's photo, the family name with its status chips, the family reference number and four
  * key facts), Family Details and Contact Details side by side, My Details and Parish Registration side by side, then the Family Members and the Family
- * Sacramental Status; when the family belongs to a household, the Household card sits above the Family Members (script 882). Another member shows only
+ * Sacramental Status; when the family belongs to a household, the Household card sits above the Family Members (script 906). Another member shows only
  * the photo, name, relationship, Head of Family flag and status; the member's own e-mail, mobile and date of birth are shown in My Details (owner decision
  * F16, applied by the server). When General Settings allows it, the Head of Family updates the family's home phone, e-mail, address and mailing address in
  * the Edit Family Info dialog; otherwise the page is read only and says so. The Head of Family of an active family also asks the parish for a new member
- * with Add Family Member (script 884): the request waits on the parish's New Registrations page and is listed in the Family Member Requests card.
+ * with Add Family Member (script 908): the request waits on the parish's New Registrations page and is listed in the Family Member Requests card.
  */
 export default function FamilyProfilePage() {
   //#region Hooks

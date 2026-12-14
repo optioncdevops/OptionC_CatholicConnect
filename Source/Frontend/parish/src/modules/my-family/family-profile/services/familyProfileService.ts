@@ -15,7 +15,7 @@ const householdRoute = (action: string) => apiPath('parish', 'MyHousehold', acti
 const memberRequestRoute = (action: string) => apiPath('parish', 'FamilyMemberRequest', action)
 
 /**
- * Family Profile (Parish API, `FamilyProfileController`, feature 301, phase 16 step B and script 860): the signed-in member's own family, the Head of
+ * Family Profile (Parish API, `FamilyProfileController`, feature 301, phase 16 step B and script 885): the signed-in member's own family, the Head of
  * Family's update of the contact and address (when General Settings allows it), the members' photos and the family's sacrament status. No family or
  * member of the caller is sent; the server finds them from the token and refuses a member outside the family. Every method returns an `ApiResult` with the
  * API's message (rule F-11), except `memberPhoto`, which is the image itself.
@@ -44,7 +44,7 @@ export const familyProfileService = {
   household: async (): Promise<ApiResult<MyHouseholdSummary | null>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MyHouseholdSummary | null>>(householdRoute('GetMyHousehold'))),
 
-  /** The Head of Family's requests for new family members (`FamilyMemberRequestController`, script 884); another member is refused (403). */
+  /** The Head of Family's requests for new family members (`FamilyMemberRequestController`, script 908); another member is refused (403). */
   memberRequests: async (): Promise<ApiResult<FamilyMemberRequest[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<FamilyMemberRequest[]>>(memberRequestRoute('GetMyFamilyMemberRequests'))),
 

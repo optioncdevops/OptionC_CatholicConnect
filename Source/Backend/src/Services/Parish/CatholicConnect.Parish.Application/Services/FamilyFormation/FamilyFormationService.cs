@@ -109,7 +109,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
         /// Purpose: Fill the member pickers of the request form.
         /// Request Flow: FamilyFormationController.GetFamilyFormationCandidates() -> FamilyFormationService.GetCandidatesAsync() -> IFamilyFormationRepository.GetCandidatesAsync().
         /// Validation Details: FamilyFormationPickerQueryDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role.
-        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 870).
+        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 895).
         /// Repository Interaction: Calls IFamilyFormationRepository.GetCandidatesAsync().
         /// Response Details: Success with "Data retrieved successfully." and the data; UnAuthorized; Forbidden (role 10); InternalServerError (logged).
         /// </remarks>
@@ -155,7 +155,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
         /// Purpose: Fill the member picker of the other parish on the request form.
         /// Request Flow: FamilyFormationController.FindFamilyFormationPartnerCandidates() -> FamilyFormationService.GetPartnerCandidatesAsync() -> IFamilyFormationRepository.GetPartnerCandidatesAsync().
         /// Validation Details: FamilyFormationPartnerCandidateQueryDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role.
-        /// Business Logic: The procedure answers only for a live main parish other than the caller's, without the date of birth, and audits every read (script 870).
+        /// Business Logic: The procedure answers only for a live main parish other than the caller's, without the date of birth, and audits every read (script 895).
         /// Repository Interaction: Calls IFamilyFormationRepository.GetPartnerCandidatesAsync().
         /// Response Details: Success with "Data retrieved successfully." and the data (an empty page for a parish that is not valid); UnAuthorized; Forbidden (role 10); InternalServerError (logged).
         /// </remarks>

@@ -255,7 +255,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
     }
 
     /// <summary>
-    /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 860).
+    /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 885).
     /// </summary>
     public class FamilyHouseholdResult
     {
@@ -283,7 +283,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
         /// <summary>The e-mail address is used by another family.</summary>
         EmailExists = -97,
 
-        /// <summary>The chosen household is not an active household of the parish, or both Create As Household and a household were given (script 860).</summary>
+        /// <summary>The chosen household is not an active household of the parish, or both Create As Household and a household were given (script 885).</summary>
         HouseholdInvalid = -14,
 
         /// <summary>A member code is used by another member of the parish, or twice in the request.</summary>

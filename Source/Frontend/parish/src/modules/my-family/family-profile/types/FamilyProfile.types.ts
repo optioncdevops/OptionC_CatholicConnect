@@ -33,7 +33,7 @@ export interface FamilyProfileFamily {
   headName: string | null
   ownMemberId: number
   isOwnHead: boolean
-  /** The signed-in member is the Head of Family and the parish allows the head to update the family (General Settings, script 860). */
+  /** The signed-in member is the Head of Family and the parish allows the head to update the family (General Settings, script 885). */
   canEditFamily: boolean
   /** The household the family belongs to (script 852, owner decision F20), or null when it belongs to none. */
   householdCode: string | null
@@ -134,7 +134,7 @@ export interface FamilyProfileFormValues {
   mailingZipCode: string
 }
 
-/** The household of the signed-in member's family (`MyHousehold/GetMyHousehold`, script 882); the API answers no data when the family is in none. */
+/** The household of the signed-in member's family (`MyHousehold/GetMyHousehold`, script 906); the API answers no data when the family is in none. */
 export interface MyHouseholdSummary {
   id: number
   code: string | null
@@ -159,7 +159,7 @@ export interface MyHouseholdSummary {
   isHead: boolean
 }
 
-/** One request of the Head of Family for a new family member (`FamilyMemberRequest/GetMyFamilyMemberRequests`, script 884). */
+/** One request of the Head of Family for a new family member (`FamilyMemberRequest/GetMyFamilyMemberRequests`, script 908). */
 export interface FamilyMemberRequest {
   id: number
   /** 1 waiting, 2 approved, 3 rejected. */

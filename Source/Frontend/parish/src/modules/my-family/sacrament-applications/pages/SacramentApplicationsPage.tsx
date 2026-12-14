@@ -18,7 +18,7 @@ import { NewSacramentApplicationModal } from './partials/NewSacramentApplication
 const PAGE_TITLE = 'Sacrament Applications'
 
 /**
- * Sacrament Applications (`/sacrament-applications`, menu "My Family", feature 312, script 877): the applications of the member's family for Baptism, First Holy
+ * Sacrament Applications (`/sacrament-applications`, menu "My Family", feature 312, script 902): the applications of the member's family for Baptism, First Holy
  * Communion or Confirmation, paged, searched and filtered on the server. Only the Head of Family applies (New Application, for a member other than the head);
  * the parish office approves or rejects, and the member reads the decision and its note here.
  */

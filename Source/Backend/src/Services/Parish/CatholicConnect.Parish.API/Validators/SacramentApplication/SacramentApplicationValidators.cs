@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.API.Validators.SacramentApplication
     /// <summary>
     /// FluentValidation validator for SacramentApplicationDTO: a member, a sacrament (Baptism, First Holy Communion or Confirmation), a preferred date that is not
     /// in the past (the earliest time zone's today) and within five years, and the notes within their column. Who may apply for whom, what was received and the
-    /// order are checked by the procedure (script 877).
+    /// order are checked by the procedure (script 902).
     /// </summary>
     public class SacramentApplicationDTOValidator: AbstractValidator<SacramentApplicationDTO>
     {

@@ -29,7 +29,7 @@ export const householdStatusTone = (isActive: boolean): BadgeTone => (isActive ?
 /** The label of the status badge. */
 export const householdStatusLabel = (isActive: boolean): string => (isActive ? 'Active' : 'Inactive')
 
-/** Delete and Deactivate are offered only for a household without families (owner request 2026-12-14, script 883); the server checks it again. */
+/** Delete and Deactivate are offered only for a household without families (owner request 2026-12-14, script 907); the server checks it again. */
 export const canRetireHousehold = (familyCount: number): boolean => familyCount === 0
 
 /** Why a family left the household, as the Association History shows it. */

@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyProfile
     /// <summary>
     /// Dapper (SQL Server) implementation of IFamilyProfileRepository for the Parish microservice.
     /// Infrastructure Responsibility:
-    /// - Calls Parish.usp_FamilyProfile_Get and Parish.usp_FamilyProfile_Update (script 860) through IDapperHandler for the parish and the account of UserContextData; only Result DTOs leave this layer.
+    /// - Calls Parish.usp_FamilyProfile_Get and Parish.usp_FamilyProfile_Update (script 885) through IDapperHandler for the parish and the account of UserContextData; only Result DTOs leave this layer.
     /// </summary>
     public class FamilyProfileRepository(IDapperHandler dapperHandler, UserContextData userContext): IFamilyProfileRepository
     {

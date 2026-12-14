@@ -6,7 +6,7 @@ import type { MyHousehold, MyHouseholdFamilies } from '../types/MyHousehold.type
 const route = (action: string) => apiPath('parish', 'MyHousehold', action)
 
 /**
- * My Household (Parish API, `MyHouseholdController`, feature 313, script 882): the household of the signed-in member's family and, for the Head of Household,
+ * My Household (Parish API, `MyHouseholdController`, feature 313, script 906): the household of the signed-in member's family and, for the Head of Household,
  * its families with their members. Read only; no household or family is sent, the server finds them from the token. Every method returns an `ApiResult` with
  * the API's message (rule F-11).
  */

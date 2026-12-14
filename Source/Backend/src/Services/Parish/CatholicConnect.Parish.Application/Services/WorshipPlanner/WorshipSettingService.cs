@@ -63,7 +63,7 @@ namespace CatholicConnect.Parish.Application.Services.WorshipPlanner
         /// Business Logic: One row per parish; maps the procedure outcome (MapRefusal).
         /// Repository Interaction: Calls IWorshipSettingRepository.SaveAsync().
         /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound (the parish is gone); UnprocessableEntity (an office period the procedure refused,
-        /// script 862); InternalServerError (logged).
+        /// script 887); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The twelve times and the office periods.</param>
         /// <returns>ResultArgs with the outcome.</returns>

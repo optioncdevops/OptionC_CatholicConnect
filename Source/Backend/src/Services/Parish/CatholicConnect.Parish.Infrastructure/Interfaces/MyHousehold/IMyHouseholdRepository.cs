@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Interfaces.MyHousehold
 {
     /// <summary>
-    /// Repository contract of the household reads of the Member Portal (Parish.usp_MyHousehold_Manage, script 882) for the signed-in user.
+    /// Repository contract of the household reads of the Member Portal (Parish.usp_MyHousehold_Manage, script 906) for the signed-in user.
     /// </summary>
     public interface IMyHouseholdRepository
     {

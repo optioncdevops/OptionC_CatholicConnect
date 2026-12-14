@@ -67,6 +67,42 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The identifier of the row a procedure reads, updates or deletes.</summary>
             public const string Id = "@Id";
 
+            /// <summary>The title of a livestream event or a video (nvarchar(200)); two controllers use it.</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The description of a row (nvarchar); several controllers use it.</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The kind of a row (tinyint): video 1 homily or 2 formation, reading 1 to 5, resource 1 link or 2 parish item; three controllers use it.</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The first day of a plan or novena (date); two controllers use it.</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The last day of a plan or novena (date); two controllers use it.</summary>
+            public const string EndDate = "@EndDate";
+
+            /// <summary>The order among rows of one list (int); two controllers use it.</summary>
+            public const string SortOrder = "@SortOrder";
+
+            /// <summary>The schedule text of a livestream event or a rosary gathering (nvarchar(100) or (150)); two controllers use it.</summary>
+            public const string WhenText = "@WhenText";
+
+            /// <summary>The tag of a livestream event or a rosary gathering (nvarchar(50) or (30)); two controllers use it.</summary>
+            public const string Tag = "@Tag";
+
+            /// <summary>The day (date): the day of adoration to read or add, or the date of a liturgical day; two controllers use it.</summary>
+            public const string DayDate = "@DayDate";
+
+            /// <summary>The prayer category (tinyint: 1 Healing, 2 Repose of the soul, 3 Family, 4 Thanksgiving, 5 Guidance, 6 Other) of a prayer request or the category filter of the prayer lists (the member wall and the staff page).</summary>
+            public const string Category = "@Category";
+
+            /// <summary>The prayer request audience (tinyint: 1 Prayer wall, 2 Prayer chain only, 3 Clergy only) or the audience filter of the staff list.</summary>
+            public const string Audience = "@Audience";
+
+            /// <summary>The prayer request status (tinyint: 1 Active, 2 Closed, 3 Hidden) or the status filter of the staff list.</summary>
+            public const string Status = "@Status";
+
             /// <summary>The category of a Virtual Store item, or the category filter of the item lists (the staff list and the member catalogue).</summary>
             public const string CategoryId = "@CategoryId";
 
@@ -359,7 +395,7 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The members of a new family: a table-valued parameter of the table type Parish.FamilyMemberType.</summary>
             public const string Members = "@Members";
 
-            /// <summary>1 when an added family also becomes a household of its own (script 860).</summary>
+            /// <summary>1 when an added family also becomes a household of its own (script 885).</summary>
             public const string CreateAsHousehold = "@CreateAsHousehold";
 
             /// <summary>The families of a bulk update: a table-valued parameter of the table type Parish.IdType.</summary>
@@ -402,7 +438,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public static class FamilyFormation
         {
-            /// <summary>The members of the new family (table type Parish.FamilyFormationMemberType: Seq, MemberId, RelationshipTypeId; script 870).</summary>
+            /// <summary>The members of the new family (table type Parish.FamilyFormationMemberType: Seq, MemberId, RelationshipTypeId; script 895).</summary>
             public const string Members = "@Members";
 
             /// <summary>The Head of Family of the new family (int).</summary>
@@ -937,6 +973,89 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>1 to list only the unread notifications.</summary>
             public const string UnreadOnly = "@UnreadOnly";
         }
+        /// <summary>
+        /// Parameters of the CommunicationCenterController procedures (script 698) that no other controller uses.
+        /// </summary>
+        public static class CommunicationCenter
+        {
+            /// <summary>The master switch of text messages (bit).</summary>
+            public const string SmsOn = "@SmsOn";
+
+            /// <summary>The master switch of emails (bit).</summary>
+            public const string EmailOn = "@EmailOn";
+
+            /// <summary>The master switch of in-app notifications (bit).</summary>
+            public const string NotificationOn = "@NotificationOn";
+
+            /// <summary>The start of the quiet hours, HH:mm (time(0)).</summary>
+            public const string QuietFrom = "@QuietFrom";
+
+            /// <summary>The end of the quiet hours, HH:mm (time(0)).</summary>
+            public const string QuietUntil = "@QuietUntil";
+
+            /// <summary>The news category switches as JSON [{CategoryId, Sms, Email, Notification}] (nvarchar(max)).</summary>
+            public const string Categories = "@Categories";
+
+            /// <summary>Whom a prayer request is for (nvarchar(100)).</summary>
+            public const string PrayFor = "@PrayFor";
+
+            /// <summary>The message a file is attached to (int).</summary>
+            public const string MessageId = "@MessageId";
+
+            /// <summary>The server-chosen name of an attached file (nvarchar(60)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The client's name of an attached file (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The media type of an attached file (nvarchar(100)).</summary>
+            public const string ContentType = "@ContentType";
+
+            /// <summary>The size of an attached file in bytes (bigint).</summary>
+            public const string FileSize = "@FileSize";
+
+            /// <summary>The kind of a pastor post: 1 letter, 2 bulletin (tinyint).</summary>
+            public const string PostType = "@PostType";
+
+            /// <summary>The title of a pastor post (nvarchar(150)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The short summary of a pastor post (nvarchar(300)).</summary>
+            public const string Summary = "@Summary";
+
+            /// <summary>The category of a prayer request (nvarchar(50)).</summary>
+            public const string Category = "@Category";
+
+            /// <summary>The intention of a prayer request (nvarchar(400)).</summary>
+            public const string Intention = "@Intention";
+
+            /// <summary>Who may see a prayer request: 1 all, 2 wall, 3 prayer chain, 4 clergy (tinyint).</summary>
+            public const string Visibility = "@Visibility";
+
+            /// <summary>The last day a prayer request is shown (date).</summary>
+            public const string ValidUntil = "@ValidUntil";
+
+            /// <summary>Whether a prayer request is read at Sunday Mass (bit).</summary>
+            public const string IncludeAtMass = "@IncludeAtMass";
+
+            /// <summary>Whether a priest is asked to contact the requester (bit).</summary>
+            public const string PriestContact = "@PriestContact";
+
+            /// <summary>The subject of a conversation (nvarchar(150)).</summary>
+            public const string Subject = "@Subject";
+
+            /// <summary>A message of a conversation (nvarchar(2000)).</summary>
+            public const string Body = "@Body";
+
+            /// <summary>The priest a new conversation goes to, or NULL for the parish office (int).</summary>
+            public const string RecipientUserId = "@RecipientUserId";
+
+            /// <summary>A newsletter publication (int).</summary>
+            public const string PublicationId = "@PublicationId";
+
+            /// <summary>Whether the user receives a newsletter publication (bit).</summary>
+            public const string IsSubscribed = "@IsSubscribed";
+        }
 
         /// <summary>
         /// Parameters of the SacramentRequestController procedure (Parish.usp_SacramentRequest_Manage) that the other procedures do not take.
@@ -963,7 +1082,7 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the SacramentApplicationController and MySacramentApplicationController procedure (Parish.usp_SacramentApplication_Manage, script 877)
+        /// Parameters of the SacramentApplicationController and MySacramentApplicationController procedure (Parish.usp_SacramentApplication_Manage, script 902)
         /// that no other controller uses; the member (Common.MemberId), the notes (Common.Notes) and the application (Common.Id) are shared.
         /// </summary>
         public static class SacramentApplication
@@ -1001,7 +1120,7 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The reason of a rejection (nvarchar(500)).</summary>
             public const string Reason = "@Reason";
 
-            /// <summary>1 when the public member registration link of the parish is enabled (dbo.Parish.IsMemberRegistrationEnabled; Parish.usp_ParishSetting_Manage ActionId 6, script 867).</summary>
+            /// <summary>1 when the public member registration link of the parish is enabled (dbo.Parish.IsMemberRegistrationEnabled; Parish.usp_ParishSetting_Manage ActionId 6, script 892).</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
         }
 
@@ -1389,7 +1508,7 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The default end of a rehearsal on a special or festival day (time(0)).</summary>
             public const string SpecialRehearsalEndsAt = "@SpecialRehearsalEndsAt";
 
-            /// <summary>The office periods of the parish (Parish.ParishOfficeTimingType, script 862).</summary>
+            /// <summary>The office periods of the parish (Parish.ParishOfficeTimingType, script 887).</summary>
             public const string OfficeTimings = "@OfficeTimings";
 
             /// <summary>The duration of a schedule item (nvarchar(50)).</summary>
@@ -2227,10 +2346,300 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CommunityDirectoryController procedure (Parish.usp_CommunityDirectory_Get, script 860) that no other controller uses.
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>The ministry kind of action 4 (1 association, 2 council, 4 community).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The first letter of the family names of action 2 (nchar(1)).</summary>
+            public const string Letter = "@Letter";
+
+            /// <summary>Whether the household is listed in the member directory (Parish.usp_FamilyDirectoryListing_Manage action 2).</summary>
+            public const string IsListed = "@IsListed";
+
+            /// <summary>Whether the first names of the children are shown.</summary>
+            public const string ShowChildren = "@ShowChildren";
+
+            /// <summary>Whether the home phone is shown.</summary>
+            public const string ShowPhone = "@ShowPhone";
+
+            /// <summary>Whether the family e-mail is shown.</summary>
+            public const string ShowEmail = "@ShowEmail";
+
+            /// <summary>Whether the street address is shown.</summary>
+            public const string ShowAddress = "@ShowAddress";
+
+            /// <summary>Whether the ministries of the household are shown.</summary>
+            public const string ShowMinistries = "@ShowMinistries";
+
+            /// <summary>Whether other users may send the household portal messages.</summary>
+            public const string AllowMessages = "@AllowMessages";
+
+            /// <summary>The topic of a "Who to contact for..." row (Parish.usp_DirectoryContact_Manage, script 868).</summary>
+            public const string Topic = "@Topic";
+
+            /// <summary>The person, office or ministry to contact for the topic.</summary>
+            public const string ContactName = "@ContactName";
+
+            /// <summary>The phone number or extension of the contact.</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The priest or staff member a Message icon of the topic writes to.</summary>
+            public const string MessageUserId = "@MessageUserId";
+
+            /// <summary>The display order of the topic (0 to 999).</summary>
+            public const string SortOrder = "@SortOrder";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish
         {
+        }
+
+        /// <summary>
+        /// Parameters of the PrayerWallController procedure (Parish.usp_PrayerWall_Manage) that no other controller uses; the caller is `Authentication.UserId`, the
+        /// category is `Common.Category`, the audience is `Common.Audience`.
+        /// </summary>
+        public static class PrayerWall
+        {
+            /// <summary>Who the prayer is for (nvarchar(150)).</summary>
+            public const string PrayFor = "@PrayFor";
+
+            /// <summary>The intention text (nvarchar(400), optional).</summary>
+            public const string Intention = "@Intention";
+
+            /// <summary>The name the wall shows for the request (nvarchar(100), optional).</summary>
+            public const string PostedAs = "@PostedAs";
+
+            /// <summary>Whether the wall shows the request as anonymous (bit).</summary>
+            public const string IsAnonymous = "@IsAnonymous";
+
+            /// <summary>Whether the request is included in the Prayers of the Faithful on Sunday (bit).</summary>
+            public const string IncludeInPrayersOfFaithful = "@IncludeInPrayersOfFaithful";
+        }
+
+        /// <summary>
+        /// Parameters of the NovenaController procedure (Parish.usp_Novena_Manage) that no other controller uses; the novena is `Common.Id`, the caller is `Authentication.UserId`.
+        /// </summary>
+        public static class Novena
+        {
+            /// <summary>The day of the novena to check off (int, 1 to the number of days).</summary>
+            public const string DayNo = "@DayNo";
+
+            /// <summary>The time of day of the reminder (time(0), optional).</summary>
+            public const string ReminderTime = "@ReminderTime";
+
+            /// <summary>The intention of the member for the novena (nvarchar(200)).</summary>
+            public const string Intention = "@Intention";
+        }
+
+        /// <summary>
+        /// Parameters of the ReadingController procedures (Parish.usp_Reading_Get, Parish.usp_Reading_SaveFeed) that no other controller uses; the parish is `Common.ParishId`.
+        /// </summary>
+        public static class Reading
+        {
+            /// <summary>The date of the readings (date; NULL = today).</summary>
+            public const string ReadingDate = "@ReadingDate";
+
+            /// <summary>The liturgical day of the readings (nvarchar(255)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The translation of the texts (nvarchar(100)).</summary>
+            public const string Translation = "@Translation";
+
+            /// <summary>The address of the USCCB page the day was copied from (nvarchar(300)).</summary>
+            public const string SourceUrl = "@SourceUrl";
+
+            /// <summary>The sections of the day as a JSON array of kind, reference, summary and text (nvarchar(max)).</summary>
+            public const string SectionsJson = "@SectionsJson";
+        }
+
+        /// <summary>
+        /// Parameters of the ReadingPlanController procedure (Parish.usp_ReadingPlan_Manage) that no other controller uses; the plan is `Common.Id`, the caller is `Authentication.UserId`.
+        /// </summary>
+        public static class ReadingPlan
+        {
+            /// <summary>The position of the passage in the plan (int, 1 to the number of passages).</summary>
+            public const string Position = "@Position";
+        }
+
+        /// <summary>
+        /// Parameters of the CandleController procedure (Parish.usp_Candle_Manage) that no other controller uses; the caller is `Authentication.UserId`.
+        /// </summary>
+        public static class Candle
+        {
+            /// <summary>The private intention of the member for the candle (nvarchar(300), optional).</summary>
+            public const string Intention = "@Intention";
+        }
+
+        /// <summary>
+        /// Parameters of the LivestreamEventController procedure (Parish.usp_LivestreamEvent_Manage) that no other controller uses; the paging, the title and the audit user are common.
+        /// </summary>
+        public static class LivestreamEvent
+        {
+            /// <summary>The presider (nvarchar(100)).</summary>
+            public const string Presider = "@Presider";
+
+            /// <summary>The start of the broadcast (datetime2(0), UTC).</summary>
+            public const string StartsAt = "@StartsAt";
+
+            /// <summary>The end of the broadcast (datetime2(0), UTC).</summary>
+            public const string EndsAt = "@EndsAt";
+
+            /// <summary>The address of the live stream (nvarchar(500)).</summary>
+            public const string StreamUrl = "@StreamUrl";
+
+            /// <summary>The address of the replay (nvarchar(500)).</summary>
+            public const string ReplayUrl = "@ReplayUrl";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishVideoController procedure (Parish.usp_ParishVideo_Manage) that no other controller uses; the paging, the title and the audit user are common.
+        /// </summary>
+        public static class ParishVideo
+        {
+            /// <summary>The line under a homily (nvarchar(200)).</summary>
+            public const string Subtitle = "@Subtitle";
+
+            /// <summary>The length in seconds (int).</summary>
+            public const string DurationSeconds = "@DurationSeconds";
+
+            /// <summary>The address of the video (nvarchar(500)).</summary>
+            public const string VideoUrl = "@VideoUrl";
+
+            /// <summary>The date the video was published (date).</summary>
+            public const string PublishedOn = "@PublishedOn";
+        }
+
+        /// <summary>
+        /// Parameters of the AdorationHourController procedure (Parish.usp_AdorationHour_Manage) that no other controller uses; the day is `Adoration.DayDate`.
+        /// </summary>
+        public static class AdorationHour
+        {
+            /// <summary>The first hour of the day the hour or the range starts at (int, 0 to 23).</summary>
+            public const string StartHour = "@StartHour";
+
+            /// <summary>The last hour of a range to add (int, 0 to 23, optional).</summary>
+            public const string EndHour = "@EndHour";
+
+            /// <summary>The place of the adoration (nvarchar(100)).</summary>
+            public const string Location = "@Location";
+        }
+
+        /// <summary>
+        /// Parameters of the JournalController procedure (Parish.usp_PrayerJournal_Manage) that no other controller uses; the entry is `Common.Id`, the caller is `Authentication.UserId`.
+        /// </summary>
+        public static class Journal
+        {
+            /// <summary>The text of the journal entry (nvarchar(1000)).</summary>
+            public const string Entry = "@Entry";
+        }
+
+        /// <summary>
+        /// Parameters of the PrayerRequestController procedures (Parish.usp_PrayerRequest_Manage and Parish.usp_PrayerChain_Manage) that no other controller uses; the
+        /// caller is `Authentication.UserId`, the member is `Common.MemberId`, the category, audience and status are `Common.Category`, `Common.Audience` and `Common.Status`.
+        /// </summary>
+        public static class PrayerRequest
+        {
+            /// <summary>Whether staff included the request in the Mass intentions (bit).</summary>
+            public const string IncludedInMassIntentions = "@IncludedInMassIntentions";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishDailyReadingController procedure (Parish.usp_ParishDailyReading_Manage) that no other controller uses; the kind is `Common.Kind`.
+        /// </summary>
+        public static class ParishDailyReading
+        {
+            /// <summary>The day of the reading (date).</summary>
+            public const string ReadingDate = "@ReadingDate";
+
+            /// <summary>The scripture reference (nvarchar(100)).</summary>
+            public const string Reference = "@Reference";
+
+            /// <summary>The one-line summary (nvarchar(300)).</summary>
+            public const string Summary = "@Summary";
+
+            /// <summary>The text of the reading (nvarchar(4000)).</summary>
+            public const string Text = "@Text";
+
+            /// <summary>The translation credit (nvarchar(200)).</summary>
+            public const string TextNote = "@TextNote";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishReadingPlanController procedure (Parish.usp_ParishReadingPlan_Manage) that no other controller uses; the title, description, dates and active flag are common.
+        /// </summary>
+        public static class ParishReadingPlan
+        {
+            /// <summary>The passages of the plan as a JSON array of Reference and Title objects (nvarchar(max)); the position is the order.</summary>
+            public const string ItemsJson = "@ItemsJson";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishNovenaController procedure (Parish.usp_ParishNovena_Manage) that no other controller uses; the title, dates and active flag are common.
+        /// </summary>
+        public static class ParishNovena
+        {
+            /// <summary>The prayer of the novena (nvarchar(2000)).</summary>
+            public const string Prayer = "@Prayer";
+
+            /// <summary>The note under the novena (nvarchar(300)).</summary>
+            public const string Note = "@Note";
+
+            /// <summary>The feast note (nvarchar(200)).</summary>
+            public const string FeastNote = "@FeastNote";
+        }
+
+        /// <summary>
+        /// Parameters of the LiturgicalDayController procedure (Parish.usp_LiturgicalDay_Manage) that no other controller uses; the date is `Common.DayDate` and the title is `Common.Title`.
+        /// </summary>
+        public static class LiturgicalDay
+        {
+            /// <summary>The short name shown in the page header (nvarchar(100)).</summary>
+            public const string ShortName = "@ShortName";
+
+            /// <summary>The season, for example "Advent, Week 2" (nvarchar(100)).</summary>
+            public const string Season = "@Season";
+
+            /// <summary>The liturgical colour (nvarchar(30)).</summary>
+            public const string Colour = "@Colour";
+
+            /// <summary>The quote of the day (nvarchar(500)).</summary>
+            public const string Quote = "@Quote";
+
+            /// <summary>The source of the quote (nvarchar(100)).</summary>
+            public const string QuoteSource = "@QuoteSource";
+
+            /// <summary>The details line (nvarchar(500)).</summary>
+            public const string Details = "@Details";
+        }
+
+        /// <summary>
+        /// Parameters of the CatholicResourceController procedure (Parish.usp_CatholicResource_Manage) that no other controller uses; the kind, title, description and order are common.
+        /// </summary>
+        public static class CatholicResource
+        {
+            /// <summary>The address of the resource (nvarchar(500)).</summary>
+            public const string Url = "@Url";
+
+            /// <summary>The file name a resource file was uploaded under (nvarchar(260)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The name the service stored a resource file under (nvarchar(260)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+        }
+
+        /// <summary>
+        /// Parameters of the LivestreamReminderController procedure (Parish.usp_LivestreamReminder_Manage) that no other controller uses; the caller is `Authentication.UserId`.
+        /// </summary>
+        public static class LivestreamReminder
+        {
+            /// <summary>Whether the caller wants the going-live notice (bit).</summary>
+            public const string IsOn = "@IsOn";
         }
     }
 }

@@ -8,7 +8,7 @@ namespace CatholicConnect.DPCommon.Application.Services.News
     ///   News/, server-chosen names, the type taken from the bytes), serves a file only after the procedure said the item is visible, maps the typed procedure outcomes to
     ///   catalog messages and explicit status codes, and logs failures.
     /// </summary>
-    public class NewsService(INewsRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<NewsService> logger): INewsService
+    public class NewsService(INewsRepository repository, IFileHandlerService fileHandler, ISmtpMailService mailService, UserContextData userContext, ILogger<NewsService> logger): INewsService
     {
         #region GET Methods
 
@@ -289,8 +289,10 @@ namespace CatholicConnect.DPCommon.Application.Services.News
         /// Validation Details: NewsDTOValidator ran before the action; the request must carry a user whose token belongs to the calling portal (Forbidden otherwise).
         /// Business Logic: The description is sanitized (ConversionHelper.ToSafeRichText) before it is saved; the Parish portal's AllParishes and parishes are ignored
         /// (cleared here, ignored by the procedure too); maps the procedure outcome (Created with the new id; Forbidden without Read/Write; UnprocessableEntity for the
-        /// category, the type, a role or the parishes).
-        /// Repository Interaction: Calls INewsRepository.GetAccessRightAsync() and INewsRepository.AddAsync().
+        /// category, the type, a role or the parishes). After a save, INewsRepository.SendCategoryAlertAsync() adds the in-app notifications of the users who follow the
+        /// category (only for a published, live item) and each user it returns gets the alert mail through ISmtpMailService; an alert failure is logged and never undoes
+        /// or changes the answer of the save.
+        /// Repository Interaction: Calls INewsRepository.GetAccessRightAsync(), INewsRepository.AddAsync() and INewsRepository.SendCategoryAlertAsync().
         /// Response Details: Created with "Saved Successfully." and the new id; UnAuthorized; Forbidden; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="portal">The calling portal, fixed by its controller; the token must belong to it.</param>
@@ -325,6 +327,22 @@ namespace CatholicConnect.DPCommon.Application.Services.News
                     var saved = await repository.AddAsync(canManage, input);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : MapRefusal((NewsSaveStatus)saved.Result, ErrorCodes.Forbidden, ErrorMessages.Forbidden);
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
+                    if (saved.Result > 0)
+                    {
+                        try
+                        {
+                            var recipients = await repository.SendCategoryAlertAsync(saved.Result);
+                            string subject = DPCommonMessages.NewsAlertMailSubjectPrefix + input.Title;
+                            foreach (var recipient in recipients)
+                            {
+                                await mailService.SendMailAsync(subject, MailContents.NewsCategoryAlert(recipient.FirstName, input.Title, input.ShortDescription), recipient.Email);
+                            }
+                        }
+                        catch (Exception alertEx)
+                        {
+                            AppLogger.LogError(logger, alertEx, DPCommonLogMessages.SendNewsAlertFailed, saved.Result, userContext.UserId);
+                        }
+                    }
                 }
             }
             catch (Exception ex)

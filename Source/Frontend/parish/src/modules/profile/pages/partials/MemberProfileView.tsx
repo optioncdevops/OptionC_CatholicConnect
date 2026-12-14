@@ -24,7 +24,7 @@ interface MemberProfileViewProps {
 }
 
 /**
- * The member view of My Profile (Member role, script 860): the photo, the personal details kept by the parish office, the contact, the family, household
+ * The member view of My Profile (Member role, script 885): the photo, the personal details kept by the parish office, the contact, the family, household
  * and parish, and the family's members with their photos. When General Settings allows it the member uploads or removes their own photo (never required)
  * and edits their mobile number and e-mail; otherwise the view is read only.
  */

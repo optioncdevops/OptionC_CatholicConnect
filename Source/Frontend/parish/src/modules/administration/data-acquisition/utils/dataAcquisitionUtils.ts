@@ -13,7 +13,7 @@ export const PROGRAM_NODE_ID: SupportDataNodeId = 4
 export const DEFAULT_NODE: SupportDataNode = { id: USER_ROLE_NODE_ID, label: 'User Role', namePlaceholder: 'Enter user role' }
 
 /**
- * The seven nodes, in the order of the legacy tree. Song Category and the two Blogs & Forums lists were shown only when the role's menu had the
+ * The eight nodes: the seven of the legacy tree, then Newsletter Category (shown when the role's menu has Newsletters). Song Category and the two Blogs & Forums lists were shown only when the role's menu had the
  * Song Library, Blogs or Forums entry (`menuRoute`); the other four are always shown.
  */
 export const SUPPORT_NODES: readonly SupportDataNode[] = [
@@ -24,6 +24,7 @@ export const SUPPORT_NODES: readonly SupportDataNode[] = [
   { id: 5, label: 'Occupation', namePlaceholder: 'Enter occupation' },
   { id: 6, label: 'Blogs & Forums Category', namePlaceholder: 'Enter category', menuRoute: '/blogs' },
   { id: 7, label: 'Blogs & Forums Tag', namePlaceholder: 'Enter tag', menuRoute: '/blogs' },
+  { id: 8, label: 'Newsletter Category', namePlaceholder: 'Enter newsletter category', menuRoute: '/newsletters' },
 ]
 
 /** The routes that reveal the Blogs & Forums nodes: either entry of the role's menu is enough. */

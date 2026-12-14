@@ -148,7 +148,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
         /// Validation Details: Parameter mapping only; the members go as the table type StoredProcedure.FamilyMemberType.
         /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as CreatedBy, Create As Household and, only when it is off, the chosen household;
         /// the procedure checks the codes, the e-mails, the addresses, the sign-in data and the household and inserts everything (with the new household or the
-        /// association, script 860) in one transaction.
+        /// association, script 885) in one transaction.
         /// Repository Interaction: Runs StoredProcedure.FamilyManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: the new identifier, or a FamilySaveStatus.
         /// </remarks>

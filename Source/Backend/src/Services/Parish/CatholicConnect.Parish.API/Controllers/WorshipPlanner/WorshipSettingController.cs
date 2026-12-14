@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Controllers.WorshipPlanner
 {
     /// <summary>
     /// API controller for the worship settings of the Parish microservice (menu "Worship Settings", feature 89): the twelve default mass and rehearsal times of
-    /// the signed-in parish (P48: they now prefill a new service and a new rehearsal) and its office timings (script 862, shown on My Parish Profile). Every action needs a signed-in user with the right on the feature: Read
+    /// the signed-in parish (P48: they now prefill a new service and a new rehearsal) and its office timings (script 887, shown on My Parish Profile). Every action needs a signed-in user with the right on the feature: Read
     /// Only may read, Read/Write may also change.
     /// Service Responsibility:
     /// - IWorshipSettingService applies the business rules and returns ResultArgs; the parish and the user are the token's.

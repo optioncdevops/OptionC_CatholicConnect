@@ -23,9 +23,9 @@ import { PastorHistoryTable } from './partials/PastorHistoryTable'
 const PAGE_TITLE = 'Parish'
 
 /**
- * Parish (legacy `parish-details` and `parish-profile`, one page), laid out after the parish-profile design (2026-12-10, script 865): a banner with the logo,
+ * Parish (legacy `parish-details` and `parish-profile`, one page), laid out after the parish-profile design (2026-12-10, script 890): a banner with the logo,
  * the name, the diocese, deanery and town, the Id, the year of establishment, the patron and the languages of the masses (the quick links to the cards were
- * removed 2026-12-11, owner request); the Message From The Pastor for every reader of the page (script 868, 2026-12-11); then two columns of cards (the parish information, the parish priest and clergy, the mass schedule, the office timings), the ministries beside the cluster,
+ * removed 2026-12-11, owner request); the Message From The Pastor for every reader of the page (script 893, 2026-12-11); then two columns of cards (the parish information, the parish priest and clergy, the mass schedule, the office timings), the ministries beside the cluster,
  * the staff directory, the history and notes when present and the Pastor History grid (`GetPastorHistory`). Everything but the cluster and the pastor history
  * comes in the one `GetParishProfile` call; those lists are one parish's (bounded) and bound in the browser. The office timings are kept on Worship Settings
  * (read only here, with an Edit button for a Worship Settings writer); a Read/Write role of this page gets the Edit Parish button (`/edit-parish`).

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { CalendarClock, Check } from '@app/components/icons/fontAwesome'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard, TertiaryCard } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
 import type { SeekerInterview, SeekerInterviewView } from '../../types/Application.types'
 import { interviewStatusName, interviewStatusTone, toSeekerInterviewView } from '../../utils/applicationUtils'
@@ -24,7 +24,7 @@ export function ApplicationInterviews({ interviews, onAccept, onAskAnotherTime }
 
   //#region Render
   return (
-    <PrimaryCard id="cardApplicationInterviews" title="Interviews">
+    <SecondaryCard id="cardApplicationInterviews" title="Interviews">
       <Stack gap={3}>
         <Show when={views.length === 0}>
           <Text tone="muted">{HIRING_HINTS.noInterviews}</Text>
@@ -50,7 +50,7 @@ export function ApplicationInterviews({ interviews, onAccept, onAskAnotherTime }
           </TertiaryCard>
         ))}
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

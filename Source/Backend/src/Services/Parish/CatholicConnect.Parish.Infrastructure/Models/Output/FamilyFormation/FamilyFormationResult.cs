@@ -57,7 +57,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
 
     /// <summary>
     /// One row of the Family Formations grid and of a family's formations (Parish.usp_FamilyFormation_Manage ActionIds 5 and 11): the request, its members'
-    /// names and count, the new family and parish, the approvals and what the caller's parish may do (script 870).
+    /// names and count, the new family and parish, the approvals and what the caller's parish may do (script 895).
     /// </summary>
     public class FamilyFormationListResult: FamilyFormationBaseResult
     {

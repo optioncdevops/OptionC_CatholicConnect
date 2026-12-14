@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
     /// <summary>
     /// API controller for the register requests of the Parish microservice: a user asks for a correction of a register entry (the right on that register, Read Only
     /// being enough; certificates are asked through Certificate Requests since phase 16 step C), and the parish staff with the right on Certificate Approvals list,
-    /// approve and reject the requests (the Correction Requests tab of Certificate Approvals since script 876; New Registrations until then).
+    /// approve and reject the requests (the Correction Requests tab of Certificate Approvals since script 901; New Registrations until then).
     /// Service Responsibility:
     /// - ISacramentRequestService applies the business rules and returns ResultArgs; the parish, the requester and the decider are the token's, never values of the
     ///   request (the legacy saved the request with the user id and the parish id sent from the browser).
@@ -20,7 +20,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// Returns one page of the register requests of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Correction Requests tab of Certificate Approvals (server-side paging, search and filters; corrections only, script 876).
+        /// Purpose: The Correction Requests tab of Certificate Approvals (server-side paging, search and filters; corrections only, script 901).
         /// Request Flow: Client API GET -> SacramentRequestController.GetSacramentRequests() -> ISacramentRequestService.GetRequestsAsync() -> Database.
         /// Validation Details: SacramentRequestQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on Certificate Approvals.
         /// Business Logic: None at the controller level; delegates to the service layer.

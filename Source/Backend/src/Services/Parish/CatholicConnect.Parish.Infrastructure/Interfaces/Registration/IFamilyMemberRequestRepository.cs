@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Interfaces.Registration
 {
     /// <summary>
-    /// Data access of the family member requests of the member portal (script 884): the Head of Family asks for a new member of the family; the request is a
+    /// Data access of the family member requests of the member portal (script 908): the Head of Family asks for a new member of the family; the request is a
     /// member registration (Parish.Registration kind 2) sent from the application, with the head's family fixed, and waits on the New Registrations page.
     /// The parish and the account are the token's.
     /// </summary>

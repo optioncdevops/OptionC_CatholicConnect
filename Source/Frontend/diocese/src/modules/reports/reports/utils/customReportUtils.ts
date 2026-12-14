@@ -22,7 +22,7 @@ export const CUSTOM_REPORT_TITLE = 'Custom Report'
 /** The routes of the custom report screens (rule F-22): the list (also the menu route that carries the feature right), the builder (add and edit) and the viewer; the id and the type travel in `location.state`. */
 export const CUSTOM_REPORT_PATHS = Object.freeze({ list: '/reports/custom', add: '/add-custom-report', edit: '/edit-custom-report', view: '/view-custom-report' } as const)
 
-/** The report types the builder offers (the value is the API type id as text): Pastor, Staff, Religious Orders Men and Religious Orders Women (scripts 873 and 874). */
+/** The report types the builder offers (the value is the API type id as text): Pastor, Staff, Religious Orders Men and Religious Orders Women (scripts 898 and 899). */
 export const CUSTOM_REPORT_TYPE_OPTIONS: Option[] = [
   { value: '4', label: 'Pastor' },
   { value: '5', label: 'Staff' },

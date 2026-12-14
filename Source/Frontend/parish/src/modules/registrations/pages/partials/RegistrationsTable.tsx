@@ -23,7 +23,7 @@ export interface RegistrationsTableProps {
 /**
  * The Family Requests and Member Requests tabs of Registrations (legacy tabs of `registers`): the online registrations of the parish, waiting ones first by
  * default filter, paged, searched (the text anywhere in a shown column) and sorted (`name`, `submittedAt`) on the server. The Source column says whether a
- * registration came from the public link or from inside the application (a Head of Family's request, script 884; the search also matches the two words). View opens the registration with its people
+ * registration came from the public link or from inside the application (a Head of Family's request, script 908; the search also matches the two words). View opens the registration with its people
  * and, while it waits, the Approve and Reject actions for a Read/Write role.
  */
 export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsTableProps) {

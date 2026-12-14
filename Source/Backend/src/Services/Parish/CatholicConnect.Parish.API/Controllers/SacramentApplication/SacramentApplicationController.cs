@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.SacramentApplication
 {
     /// <summary>
-    /// API controller of the staff side of the sacrament applications of the Parish microservice (the Sacrament Applications tab of New Registrations, script 877):
+    /// API controller of the staff side of the sacrament applications of the Parish microservice (the Sacrament Applications tab of New Registrations, script 902):
     /// the parish staff with the right on New Registrations list the applications of the Heads of Family and approve or reject them; after an approval the page
     /// opens the register form with the member.
     /// Service Responsibility:

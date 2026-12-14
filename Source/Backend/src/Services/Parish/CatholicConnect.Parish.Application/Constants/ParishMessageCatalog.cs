@@ -12,6 +12,27 @@ namespace CatholicConnect.Parish.Application.Constants
     /// </summary>
     public static class ParishMessages
     {
+        /// <summary>The alert preferences were saved and the SMS and Email choices were passed on to Arc Alerts (Communication Center).</summary>
+        public const string PreferencesSavedWithArcAlerts = "Updated Successfully. Your SMS And Email Choices Were Also Applied To Arc Alerts.";
+
+        /// <summary>The alert preferences were saved but Arc Alerts could not be updated; the reason follows this text (Communication Center).</summary>
+        public const string PreferencesSavedArcAlertsFailed = "Updated Successfully, But Arc Alerts Was Not Updated: ";
+
+        /// <summary>The mobile number or sign-in email was saved and also changed in Arc Alerts (Communication Center).</summary>
+        public const string ContactSavedWithArcAlerts = "Updated Successfully. Arc Alerts Was Also Updated.";
+
+        /// <summary>The mobile number or sign-in email was saved but Arc Alerts could not be updated; the reason follows this text.</summary>
+        public const string ContactSavedArcAlertsFailed = "Saved Here, But Arc Alerts Was Not Updated: ";
+
+        /// <summary>Added after EmailChanged when Arc Alerts got the new email too.</summary>
+        public const string ArcAlertsAlsoUpdated = "Arc Alerts Was Also Updated.";
+
+        /// <summary>Added after EmailChanged when Arc Alerts could not be updated; the reason follows this text.</summary>
+        public const string ArcAlertsNotUpdated = "Arc Alerts Was Not Updated: ";
+
+        /// <summary>The reason used when CFR gave none.</summary>
+        public const string ArcAlertsUnavailable = "Arc Alerts Could Not Be Reached. Please Try Again Later.";
+
         /// <summary>The sacrament of a certificate template save is not one of the four (Report Settings).</summary>
         public const string CertificateSacramentInvalid = "Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.";
 
@@ -200,6 +221,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>A global role is read only: it cannot be renamed or deleted from a parish.</summary>
         public const string SystemRoleReadOnly = "A System Role Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>A system or diocese newsletter category is read only in the parish.</summary>
+        public const string SystemRecordReadOnly = "A System Or Diocese Record Is Read Only And Cannot Be Renamed Or Deleted.";
 
         /// <summary>A role that users or rights hold cannot be deleted.</summary>
         public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
@@ -477,7 +501,7 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A household with current families was to be deleted (F19).</summary>
         public const string HouseholdHasFamilies = "This Household Has Families And Cannot Be Deleted.";
 
-        /// <summary>A household with current families was to be made inactive (owner request 2026-12-14, script 883).</summary>
+        /// <summary>A household with current families was to be made inactive (owner request 2026-12-14, script 907).</summary>
         public const string HouseholdHasFamiliesDeactivate = "This Household Has Families And Cannot Be Made Inactive.";
 
         /// <summary>The family of the Head of Household was to be removed.</summary>
@@ -650,7 +674,7 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A member is not a live, active, unarchived adult of the parish named, or changed family or parish since the request.</summary>
         public const string FamilyFormationMemberInvalid = "A Selected Member Is Not Eligible Or Has Changed Since The Request.";
 
-        /// <summary>A relationship is not active, or the head is not an adult whose relationship can head a family (F2, script 870).</summary>
+        /// <summary>A relationship is not active, or the head is not an adult whose relationship can head a family (F2, script 895).</summary>
         public const string FamilyFormationRelationshipInvalid = "The Selected Relationships Are Not Valid, Or The Head Of Family Is Not An Adult Who Can Head A Family.";
 
         /// <summary>The parish of the new family is not one of the two members' parishes, or the household is not an active one of that parish.</summary>
@@ -671,17 +695,17 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A Member Portal page (Family Profile, Sacramental Records) was opened by an account that is not linked to a live member of the parish.</summary>
         public const string MemberPortalNotAMember = "Your Account Is Not Linked To A Member Of The Parish.";
 
-        /// <summary>The Head of Family tried to update the family from the Family Profile while General Settings does not allow it (script 860).</summary>
+        /// <summary>The Head of Family tried to update the family from the Family Profile while General Settings does not allow it (script 885).</summary>
         public const string FamilyProfileUpdateNotAllowed = "Your Parish Does Not Allow The Family Information To Be Updated From The Member Portal.";
 
-        /// <summary>The Head of Family chose an e-mail that may not be used (another family's, or another user's sign-in e-mail; script 861). Neutral on purpose:
+        /// <summary>The Head of Family chose an e-mail that may not be used (another family's, or another user's sign-in e-mail; script 886). Neutral on purpose:
         /// it does not tell which rule refused it.</summary>
         public const string FamilyProfileEmailNotAllowed = "This Email Cannot Be Used For The Family. Please Enter Another Email.";
 
-        /// <summary>A member who is not the Head of Family tried to update the family from the Family Profile (script 860).</summary>
+        /// <summary>A member who is not the Head of Family tried to update the family from the Family Profile (script 885).</summary>
         public const string FamilyProfileNotHead = "Only The Head Of Family Can Update The Family Information.";
 
-        /// <summary>A member tried to change the own contact or photo while General Settings does not allow it (script 860).</summary>
+        /// <summary>A member tried to change the own contact or photo while General Settings does not allow it (script 885).</summary>
         public const string MemberContactUpdateNotAllowed = "Your Parish Does Not Allow Members To Update Their Contact Details.";
 
         /// <summary>The family still has live members and cannot be deleted.</summary>
@@ -764,6 +788,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The sign-in e-mail is used by another account.</summary>
         public const string LoginEmailExists = "An Account With This Sign-In Email Already Exists.";
+
+        /// <summary>The sign-in e-mail was changed; it is also the address the next sign-in uses.</summary>
+        public const string EmailChanged = "Email Changed Successfully. Use The New Email The Next Time You Sign In.";
 
         /// <summary>The password does not meet the policy.</summary>
         public const string PasswordInvalid = "Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
@@ -1238,6 +1265,90 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The notification identifier is not valid.</summary>
         public const string NotificationInvalid = "The Selected Notification Is Not Valid.";
+
+        /// <summary>No file was sent with an attachment upload.</summary>
+        public const string ConversationAttachmentRequired = "Select A File To Attach.";
+
+        /// <summary>The attached file is larger than 10 MB.</summary>
+        public const string ConversationAttachmentTooLarge = "Each File Must Be At Most 10 MB.";
+
+        /// <summary>The name of the attached file is too long.</summary>
+        public const string ConversationAttachmentNameTooLong = "The File Name Must Be At Most 255 Characters.";
+
+        /// <summary>The attached file is not one of the accepted types (checked from its content).</summary>
+        public const string ConversationAttachmentTypeInvalid = "Attach A PDF, JPG, PNG Or WebP File.";
+
+        /// <summary>The message already has the most files allowed.</summary>
+        public const string ConversationAttachmentLimit = "A Message Can Have At Most 5 Files.";
+
+        /// <summary>The kind of a pastor post is not a letter or a bulletin.</summary>
+        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Bulletin.";
+
+        /// <summary>A pastor post has no title.</summary>
+        public const string PastorPostTitleRequired = "Enter A Title.";
+
+        /// <summary>The title of a pastor post is too long.</summary>
+        public const string PastorPostTitleTooLong = "The Title Must Be At Most 150 Characters.";
+
+        /// <summary>The summary of a pastor post is too long.</summary>
+        public const string PastorPostSummaryTooLong = "The Summary Must Be At Most 300 Characters.";
+
+        /// <summary>A pastor post has no text.</summary>
+        public const string PastorPostBodyRequired = "Enter The Text.";
+
+        /// <summary>The text of a pastor post is too long.</summary>
+        public const string PastorPostBodyTooLong = "The Text Must Be At Most 4000 Characters.";
+
+        /// <summary>The identifier of a prayer request or a conversation is not valid.</summary>
+        public const string CommunicationIdInvalid = "The Selected Item Is Not Valid.";
+
+        /// <summary>The subject of a new conversation is empty.</summary>
+        public const string CommunicationSubjectRequired = "Subject Is Required.";
+
+        /// <summary>The subject of a new conversation is too long.</summary>
+        public const string CommunicationSubjectTooLong = "Subject Must Be At Most 150 Characters.";
+
+        /// <summary>A message is empty.</summary>
+        public const string CommunicationMessageRequired = "Message Is Required.";
+
+        /// <summary>A message is too long.</summary>
+        public const string CommunicationMessageTooLong = "Message Must Be At Most 2000 Characters.";
+
+        /// <summary>The chosen recipient is not the parish office, the pastor or an associate pastor of the parish.</summary>
+        public const string CommunicationRecipientInvalid = "Choose The Parish Office, A Priest Of Your Parish Or A Person Of The Community Directory Who Can Sign In.";
+
+        /// <summary>Whom a prayer request is for is too long.</summary>
+        public const string CommunicationPrayForTooLong = "Pray For Must Be At Most 100 Characters.";
+
+        /// <summary>The category of a prayer request is empty.</summary>
+        public const string CommunicationPrayerCategoryRequired = "Category Is Required.";
+
+        /// <summary>The category of a prayer request is too long.</summary>
+        public const string CommunicationPrayerCategoryTooLong = "Category Must Be At Most 50 Characters.";
+
+        /// <summary>The intention of a prayer request is empty.</summary>
+        public const string CommunicationIntentionRequired = "Your Intention Is Required.";
+
+        /// <summary>The intention of a prayer request is too long.</summary>
+        public const string CommunicationIntentionTooLong = "Your Intention Must Be At Most 400 Characters.";
+
+        /// <summary>The visibility of a prayer request is not one of the four choices.</summary>
+        public const string CommunicationVisibilityInvalid = "Who May See It Is Required.";
+
+        /// <summary>The last day of a prayer request is before today.</summary>
+        public const string CommunicationValidUntilPast = "Valid Until Cannot Be Before Today.";
+
+        /// <summary>A quiet hour is not a time of the day.</summary>
+        public const string CommunicationQuietHoursInvalid = "Enter The Quiet Hours As HH:mm.";
+
+        /// <summary>Only one of the two quiet hours is given.</summary>
+        public const string CommunicationQuietHoursIncomplete = "Enter Both Quiet Hours Or Neither.";
+
+        /// <summary>A news category identifier is not valid.</summary>
+        public const string CommunicationNewsCategoryInvalid = "The Selected News Category Is Not Valid.";
+
+        /// <summary>A newsletter publication identifier is not valid.</summary>
+        public const string CommunicationPublicationInvalid = "The Selected Newsletter Is Not Valid.";
 
         /// <summary>A register request was saved.</summary>
         public const string SacramentRequestSent = "Request Sent Successfully.";
@@ -1797,6 +1908,336 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A parishioner of role 10 whose account is not linked to a member of the parish.</summary>
         public const string MassRequestNotAMember = "Your Account Is Not Linked To A Member Of The Parish.";
 
+        /// <summary>Validation: the "Pray for" text is empty.</summary>
+        public const string PrayerPrayForRequired = "Pray for is required.";
+
+        /// <summary>Validation: the "Pray for" text is longer than PrayerLimits.PrayForMaxLength.</summary>
+        public const string PrayerPrayForTooLong = "Pray for must be 150 characters or fewer.";
+
+        /// <summary>Validation: the "Posted as" name is longer than PrayerLimits.PostedAsMaxLength.</summary>
+        public const string PrayerPostedAsTooLong = "Posted as must be 100 characters or fewer.";
+
+        /// <summary>Validation: the intention is longer than PrayerLimits.IntentionMaxLength.</summary>
+        public const string PrayerIntentionTooLong = "Your intention must be 400 characters or fewer.";
+
+        /// <summary>Validation: the category is not one of the six.</summary>
+        public const string PrayerCategoryInvalid = "The selected category is not valid.";
+
+        /// <summary>Validation: the audience is not one of the three.</summary>
+        public const string PrayerAudienceInvalid = "The selected audience is not valid.";
+
+        /// <summary>Validation: the status is not one of the three.</summary>
+        public const string PrayerStatusInvalid = "The selected status is not valid.";
+
+        /// <summary>Validation: the prayer request identifier is missing.</summary>
+        public const string PrayerRequestInvalid = "The selected prayer request is not valid.";
+
+        /// <summary>Validation: the member identifier is missing.</summary>
+        public const string PrayerMemberInvalid = "The selected member is not valid.";
+
+        /// <summary>Answer to a prayer recorded on the wall.</summary>
+        public const string PrayerPrayed = "Thank you for praying.";
+
+        /// <summary>Answer to a prayer withdrawn from the wall (the second press of "I prayed").</summary>
+        public const string PrayerWithdrawn = "Your prayer was withdrawn.";
+
+        /// <summary>Not found: the intention is not on the prayer wall (another parish, not shared on the wall, closed, hidden or expired).</summary>
+        public const string PrayerNotOnWall = "This intention is not on the prayer wall.";
+
+        /// <summary>Answer to a request closed by its requester.</summary>
+        public const string PrayerRequestClosed = "Prayer request closed successfully.";
+
+        /// <summary>Conflict: the member is already in the prayer chain.</summary>
+        public const string PrayerChainMemberExists = "This member is already in the prayer chain.";
+
+        /// <summary>Unprocessable: the person is not a live member of the parish.</summary>
+        public const string PrayerChainNotAMember = "This person is not a member of the parish.";
+
+        /// <summary>Validation: the novena identifier is missing.</summary>
+        public const string NovenaInvalid = "The selected novena is not valid.";
+
+        /// <summary>Validation: the day of the novena is not a positive number.</summary>
+        public const string NovenaDayInvalid = "The selected day is not valid.";
+
+        /// <summary>Validation: the reminder time is not a time of day like 19:00.</summary>
+        public const string NovenaReminderInvalid = "The reminder time must be a time of day like 19:00.";
+
+        /// <summary>Validation: the intention is longer than NovenaLimits.IntentionMaxLength.</summary>
+        public const string NovenaIntentionTooLong = "Intention must be 200 characters or fewer.";
+
+        /// <summary>Not found: the novena does not exist, is not shown to the parish or has already ended (join), or the caller has not joined it (update, leave).</summary>
+        public const string NovenaNotAvailable = "This novena is not available.";
+
+        /// <summary>Conflict: the caller already joined the novena.</summary>
+        public const string NovenaAlreadyJoined = "You have already joined this novena.";
+
+        /// <summary>Unprocessable: the caller has not joined the novena, so a day cannot be checked off.</summary>
+        public const string NovenaNotJoined = "Join the novena before checking off a day.";
+
+        /// <summary>Not found: the day is not one of the days of the novena.</summary>
+        public const string NovenaDayNotInNovena = "This day is not part of the novena.";
+
+        /// <summary>Unprocessable: the day of the novena has not come yet.</summary>
+        public const string NovenaDayNotYet = "This day has not come yet.";
+
+        /// <summary>Validation: the reading plan identifier is missing.</summary>
+        public const string ReadingPlanInvalid = "The selected reading plan is not valid.";
+
+        /// <summary>Validation: the passage position is not a positive number.</summary>
+        public const string ReadingPositionInvalid = "The selected passage is not valid.";
+
+        /// <summary>Not found: the plan is not available to the parish, or the passage is not part of it.</summary>
+        public const string ReadingPlanItemNotFound = "This passage is not part of an available reading plan.";
+
+        /// <summary>Validation: the candle intention is longer than PrayerTodayLimits.CandleIntentionMaxLength.</summary>
+        public const string CandleIntentionTooLong = "Intention must be 300 characters or fewer.";
+
+        /// <summary>Validation: the journal entry is empty.</summary>
+        public const string JournalEntryRequired = "Entry is required.";
+
+        /// <summary>Validation: the journal entry is longer than PrayerTodayLimits.JournalEntryMaxLength.</summary>
+        public const string JournalEntryTooLong = "Entry must be 1000 characters or fewer.";
+
+        /// <summary>Conflict: the caller already has a candle burning.</summary>
+        public const string CandleAlreadyBurning = "You already have a candle burning.";
+
+        /// <summary>Answer to a candle lit.</summary>
+        public const string CandleLit = "Your candle is lit.";
+
+        /// <summary>Not found: the journal entry does not exist or is not the caller's.</summary>
+        public const string JournalEntryNotFound = "This journal entry was not found.";
+
+        /// <summary>Not found: the video does not exist.</summary>
+        public const string VideoNotFound = "This video was not found.";
+
+        /// <summary>Validation: the video status is not 1 or 2.</summary>
+        public const string VideoStatusInvalid = "The video status must be 1 or 2.";
+
+        /// <summary>Not found: the adoration hour does not exist or has passed.</summary>
+        public const string AdorationHourNotFound = "This adoration hour was not found.";
+
+        /// <summary>Conflict: the member already keeps this adoration hour.</summary>
+        public const string AdorationAlreadySignedUp = "You are already signed up for this hour.";
+
+        /// <summary>Not found: the member is not signed up for this adoration hour.</summary>
+        public const string AdorationNotSignedUp = "You are not signed up for this hour.";
+
+        /// <summary>Not found: the livestream event does not exist in the parish.</summary>
+        public const string LivestreamEventNotFound = "This livestream event was not found.";
+
+        /// <summary>Not found: the video does not exist in the parish.</summary>
+        public const string ParishVideoNotFound = "This video was not found.";
+
+        /// <summary>Conflict: every hour asked for already exists on that day.</summary>
+        public const string AdorationHoursExist = "These adoration hours already exist.";
+
+        /// <summary>Conflict: another hour already holds the day and time.</summary>
+        public const string AdorationSlotTaken = "Another adoration hour already holds this day and time.";
+
+        /// <summary>Validation: the title is empty.</summary>
+        public const string ContentTitleRequired = "Title is required.";
+
+        /// <summary>Validation: the title is longer than PrayerContentLimits.TitleMaxLength.</summary>
+        public const string ContentTitleTooLong = "Title must be at most 200 characters.";
+
+        /// <summary>Validation: the presider is longer than PrayerContentLimits.PresiderMaxLength.</summary>
+        public const string ContentPresiderTooLong = "Presider must be at most 100 characters.";
+
+        /// <summary>Validation: the schedule text is longer than PrayerContentLimits.WhenTextMaxLength.</summary>
+        public const string ContentWhenTextTooLong = "Schedule text must be at most 100 characters.";
+
+        /// <summary>Validation: the tag or the category is longer than PrayerContentLimits.TagMaxLength.</summary>
+        public const string ContentTagTooLong = "Tag or category must be at most 50 characters.";
+
+        /// <summary>Validation: a web address is longer than PrayerContentLimits.UrlMaxLength.</summary>
+        public const string ContentUrlTooLong = "Address must be at most 500 characters.";
+
+        /// <summary>Validation: the subtitle is longer than PrayerContentLimits.SubtitleMaxLength.</summary>
+        public const string ContentSubtitleTooLong = "Subtitle must be at most 200 characters.";
+
+        /// <summary>Validation: the start time of a livestream event is missing.</summary>
+        public const string LivestreamStartRequired = "Start time is required.";
+
+        /// <summary>Validation: the end time of a livestream event is missing.</summary>
+        public const string LivestreamEndRequired = "End time is required.";
+
+        /// <summary>Validation: the end time is before the start time.</summary>
+        public const string LivestreamEndBeforeStart = "End time must not be before the start time.";
+
+        /// <summary>Validation: the video type is not a homily (1) or a faith formation video (2).</summary>
+        public const string VideoKindInvalid = "Video type must be a homily or a faith formation video.";
+
+        /// <summary>Validation: the duration is negative.</summary>
+        public const string VideoDurationInvalid = "Duration must not be negative.";
+
+        /// <summary>Validation: the published date is missing.</summary>
+        public const string VideoPublishedRequired = "Published date is required.";
+
+        /// <summary>Validation: the date of an adoration hour is missing.</summary>
+        public const string AdorationDayRequired = "Date is required.";
+
+        /// <summary>Validation: the start hour is not 0 to 23.</summary>
+        public const string AdorationHourInvalid = "Start hour must be between 0 and 23.";
+
+        /// <summary>Validation: the end hour is not between the start hour and 23.</summary>
+        public const string AdorationEndHourInvalid = "End hour must be between the start hour and 23.";
+
+        /// <summary>Validation: the location is longer than PrayerContentLimits.LocationMaxLength.</summary>
+        public const string AdorationLocationTooLong = "Location must be at most 100 characters.";
+
+        /// <summary>Not found: the staff reading does not exist in the parish.</summary>
+        public const string ParishDailyReadingNotFound = "This reading was not found.";
+
+        /// <summary>Not found: the reading plan does not exist in the parish.</summary>
+        public const string ParishReadingPlanNotFound = "This reading plan was not found.";
+
+        /// <summary>Not found: the novena does not exist in the parish.</summary>
+        public const string ParishNovenaNotFound = "This novena was not found.";
+
+        /// <summary>Not found: the rosary gathering does not exist in the parish.</summary>
+        public const string ParishRosaryGatheringNotFound = "This rosary gathering was not found.";
+
+        /// <summary>Validation: the schedule of a gathering is too long.</summary>
+        public const string GatheringWhenTooLong = "Schedule must be at most 150 characters.";
+
+        /// <summary>Validation: the tag of a gathering is too long.</summary>
+        public const string GatheringTagTooLong = "Tag must be at most 30 characters.";
+
+        /// <summary>Validation: the identifier of the novena or adoration hour is missing.</summary>
+        public const string PeopleIdRequired = "Choose a novena or an adoration hour.";
+
+        /// <summary>Conflict: members were already notified for the event.</summary>
+        public const string LivestreamAlreadyAnnounced = "Members were already notified for this event.";
+
+        /// <summary>Success: members were notified that the event is live.</summary>
+        public const string LivestreamAnnounced = "Members who asked for it were notified.";
+
+        /// <summary>Not found: the liturgical day does not exist in the parish.</summary>
+        public const string LiturgicalDayNotFound = "This liturgical day was not found.";
+
+        /// <summary>Not found: the resource does not exist in the parish.</summary>
+        public const string CatholicResourceNotFound = "This resource was not found.";
+
+        /// <summary>Conflict: the parish already has a reading of that kind on that date.</summary>
+        public const string ParishDailyReadingExists = "Your parish already has this kind of reading on that date.";
+
+        /// <summary>Conflict: the parish already has a liturgical day on that date.</summary>
+        public const string LiturgicalDayExists = "Your parish already has a liturgical day on that date.";
+
+        /// <summary>Validation: a date is missing.</summary>
+        public const string ContentDateRequired = "Date is required.";
+
+        /// <summary>Validation: the reading type is not 1 to 5.</summary>
+        public const string ReadingKindInvalid = "Reading type must be one of the five Mass readings.";
+
+        /// <summary>Validation: the scripture reference is empty.</summary>
+        public const string ContentReferenceRequired = "Reference is required.";
+
+        /// <summary>Validation: the scripture reference is too long.</summary>
+        public const string ContentReferenceTooLong = "Reference must be at most 100 characters.";
+
+        /// <summary>Validation: the summary is too long.</summary>
+        public const string ContentSummaryTooLong = "Summary must be at most 300 characters.";
+
+        /// <summary>Validation: the text of a reading is too long.</summary>
+        public const string ReadingTextTooLong = "Text must be at most 4000 characters.";
+
+        /// <summary>Validation: the text credit is too long.</summary>
+        public const string ReadingTextNoteTooLong = "Text credit must be at most 200 characters.";
+
+        /// <summary>Validation: a title of at most 150 characters is exceeded.</summary>
+        public const string ContentShortTitleTooLong = "Title must be at most 150 characters.";
+
+        /// <summary>Validation: a description is too long.</summary>
+        public const string ContentDescriptionTooLong = "Description must be at most 300 characters.";
+
+        /// <summary>Validation: the start date is missing.</summary>
+        public const string ContentStartDateRequired = "Start date is required.";
+
+        /// <summary>Validation: the end date is missing.</summary>
+        public const string ContentEndDateRequired = "End date is required.";
+
+        /// <summary>Validation: the end date is before the start date.</summary>
+        public const string ContentEndBeforeStart = "End date must not be before the start date.";
+
+        /// <summary>Validation: a reading plan has no passage.</summary>
+        public const string PlanItemsRequired = "A reading plan needs at least one passage.";
+
+        /// <summary>Validation: a reading plan has too many passages.</summary>
+        public const string PlanItemsTooMany = "A reading plan can have at most 366 passages.";
+
+        /// <summary>Validation: a passage has no reference.</summary>
+        public const string PlanItemReferenceRequired = "Every passage needs a reference.";
+
+        /// <summary>Validation: the title of a passage is too long.</summary>
+        public const string PlanItemTitleTooLong = "Passage title must be at most 150 characters.";
+
+        /// <summary>Validation: the prayer of a novena is empty.</summary>
+        public const string NovenaPrayerRequired = "Prayer is required.";
+
+        /// <summary>Validation: the prayer of a novena is too long.</summary>
+        public const string NovenaPrayerTooLong = "Prayer must be at most 2000 characters.";
+
+        /// <summary>Validation: the note of a novena is too long.</summary>
+        public const string NovenaNoteTooLong = "Note must be at most 300 characters.";
+
+        /// <summary>Validation: the feast note of a novena is too long.</summary>
+        public const string NovenaFeastNoteTooLong = "Feast note must be at most 200 characters.";
+
+        /// <summary>Validation: a novena lasts 60 days or more.</summary>
+        public const string NovenaTooLong = "A novena can last at most 60 days.";
+
+        /// <summary>Validation: the short name of a liturgical day is too long.</summary>
+        public const string LiturgicalShortNameTooLong = "Short name must be at most 100 characters.";
+
+        /// <summary>Validation: the season is too long.</summary>
+        public const string LiturgicalSeasonTooLong = "Season must be at most 100 characters.";
+
+        /// <summary>Validation: the colour is too long.</summary>
+        public const string LiturgicalColourTooLong = "Colour must be at most 30 characters.";
+
+        /// <summary>Validation: the quote is too long.</summary>
+        public const string LiturgicalQuoteTooLong = "Quote must be at most 500 characters.";
+
+        /// <summary>Validation: the quote source is too long.</summary>
+        public const string LiturgicalQuoteSourceTooLong = "Quote source must be at most 100 characters.";
+
+        /// <summary>Validation: the details are too long.</summary>
+        public const string LiturgicalDetailsTooLong = "Details must be at most 500 characters.";
+
+        /// <summary>Validation: the resource type is not a link or a parish item.</summary>
+        public const string ResourceKindInvalid = "Resource type must be a link or a parish item.";
+
+        /// <summary>Validation: the resource file upload carries no file.</summary>
+        public const string CatholicResourceFileRequired = "File is required.";
+
+        /// <summary>Validation: the resource file is larger than PrayerContentLimits.ResourceFileMaxBytes.</summary>
+        public const string CatholicResourceFileTooLarge = "The file must be 10 MB or smaller.";
+
+        /// <summary>Validation: the resource file name is longer than PrayerContentLimits.ResourceFileNameMaxLength.</summary>
+        public const string CatholicResourceFileNameTooLong = "The file name must be 260 characters or fewer.";
+
+        /// <summary>Validation (extension) and business rule (signature bytes): the resource file is not a PDF, PNG or JPEG file.</summary>
+        public const string CatholicResourceFileInvalid = "Please upload a PDF, PNG or JPEG file of at most 10 MB.";
+
+        /// <summary>Not found: the resource has no file, is not the parish's, or its file is missing from the folder.</summary>
+        public const string CatholicResourceFileNotFound = "The file of this resource was not found.";
+
+        /// <summary>Validation: the sort order is outside the column.</summary>
+        public const string ContentSortOrderInvalid = "Sort order must be between -32768 and 32767.";
+
+        /// <summary>Answer to a passage marked read.</summary>
+        public const string ReadingPlanItemRead = "Marked as read.";
+
+        /// <summary>Answer to a passage marked unread again.</summary>
+        public const string ReadingPlanItemUnread = "Marked as unread.";
+
+        /// <summary>Answer to a day checked off.</summary>
+        public const string NovenaDayChecked = "Day marked as prayed.";
+
+        /// <summary>Answer to a day taken off again.</summary>
+        public const string NovenaDayUnchecked = "Day unmarked.";
+
         /// <summary>A mass request was approved.</summary>
         public const string MassRequestApproved = "Mass Request Approved Successfully.";
 
@@ -1872,7 +2313,7 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The end time of a service, a rehearsal or a pair of default times is not after the start.</summary>
         public const string WorshipEndTimeInvalid = "End Time Must Be After Start Time.";
 
-        /// <summary>The office timings of the worship settings are missing (null in the request, script 862).</summary>
+        /// <summary>The office timings of the worship settings are missing (null in the request, script 887).</summary>
         public const string OfficeTimingsRequired = "Office Timings Are Required.";
 
         /// <summary>The worship settings carry more office timings than a parish may have (three per day).</summary>
@@ -3002,6 +3443,51 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The closing time of a day is not after the opening time.</summary>
         public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
+
+        /// <summary>The ministry kind of a Community Directory list is not 1, 2 or 4.</summary>
+        public const string CommunityDirectoryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+
+        /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
+        public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
+
+        /// <summary>The signed-in user belongs to no family of the parish, so there is no household listing to change (script 866).</summary>
+        public const string CommunityDirectoryListingNoFamily = "Only A Member Of A Family Of This Parish Can Change Its Directory Listing.";
+
+        /// <summary>The key of a "Who to contact for..." topic is not a positive id (script 868).</summary>
+        public const string DirectoryContactInvalid = "The Selected Topic Is Not Valid.";
+
+        /// <summary>The topic of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactTopicRequired = "Topic Is Required.";
+
+        /// <summary>The topic is longer than CommunityDirectoryLimits.ContactTopicMaxLength.</summary>
+        public const string DirectoryContactTopicTooLong = "Topic Must Be At Most 100 Characters.";
+
+        /// <summary>The contact name of a "Who to contact for..." row is empty.</summary>
+        public const string DirectoryContactNameRequired = "Contact Name Is Required.";
+
+        /// <summary>The contact name is longer than CommunityDirectoryLimits.ContactNameMaxLength.</summary>
+        public const string DirectoryContactNameTooLong = "Contact Name Must Be At Most 150 Characters.";
+
+        /// <summary>The phone is longer than CommunityDirectoryLimits.ContactPhoneMaxLength.</summary>
+        public const string DirectoryContactPhoneTooLong = "Phone Must Be At Most 50 Characters.";
+
+        /// <summary>The e-mail is longer than CommunityDirectoryLimits.ContactEmailMaxLength.</summary>
+        public const string DirectoryContactEmailTooLong = "Email Must Be At Most 255 Characters.";
+
+        /// <summary>The display order is outside 0 to CommunityDirectoryLimits.ContactSortOrderMax.</summary>
+        public const string DirectoryContactSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
+
+        /// <summary>The message person is not a priest or staff member of the parish with an active sign-in (procedure Result -3, or a non-positive id).</summary>
+        public const string DirectoryContactMessageUserInvalid = "Choose A Priest Or Staff Member Of This Parish Who Can Sign In.";
+
+        /// <summary>The topic is already in the parish's list (procedure Result -1).</summary>
+        public const string DirectoryContactTopicExists = "This Topic Is Already In The List.";
+
+        /// <summary>The parish's list already has 50 topics (procedure Result -2).</summary>
+        public const string DirectoryContactLimitReached = "The List Already Has 50 Topics.";
+
+        /// <summary>The date of a readings request is not a valid yyyy-MM-dd date.</summary>
+        public const string ReadingDateInvalid = "Enter A Valid Date As Year-Month-Day.";
     }
 
     /// <summary>
@@ -3152,6 +3638,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Saving the contact details failed with an exception.</summary>
         public const string UpdateContactFailed = "Error while saving the contact details of user {UserId}";
+
+        /// <summary>Changing the sign-in e-mail failed with an exception.</summary>
+        public const string ChangeEmailFailed = "Error while changing the sign-in email of user {UserId}";
+
+        /// <summary>Saving the mobile number failed with an exception.</summary>
+        public const string UpdateMobileFailed = "Error while saving the mobile number of user {UserId}";
 
         /// <summary>Removing the photo failed with an exception.</summary>
         public const string RemovePhotoFailed = "Error while removing the photo of user {UserId}";
@@ -3662,6 +4154,24 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: a notification could not be deleted.</summary>
         public const string DeleteNotificationFailed = "Error while deleting notification {Id} of user {UserId}";
 
+        /// <summary>Log text: a part of the Communication Center could not be read. {Part} names it (preferences, prayer requests, conversations, newsletters).</summary>
+        public const string GetCommunicationCenterFailed = "Error while reading the communication center {Part} of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: a change of the Communication Center could not be saved. {Part} names it.</summary>
+        public const string SaveCommunicationCenterFailed = "Error while saving the communication center {Part} of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: the file of a message attachment is in the database but not in the file folder.</summary>
+        public const string ConversationAttachmentMissing = "The file of conversation attachment {AttachmentId} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>Log text: a stored attachment file could not be removed after its row was refused.</summary>
+        public const string ConversationAttachmentCleanupFailed = "Could not remove the conversation attachment file {StoredFileName}";
+
+        /// <summary>Log text: CFR could not be asked whether the parish holds Arc Alerts, or could not pass the SMS and Email choices on (the local save is kept).</summary>
+        public const string ArcAlertsSyncFailed = "Arc Alerts {Part} through CFR failed for user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: CFR refused to pass the SMS and Email choices on to Arc Alerts. {Reason} is CFR's message.</summary>
+        public const string ArcAlertsSyncRefused = "Arc Alerts refused the SMS and Email choices of user {UserId} of parish {ParishId}: {Reason}";
+
         /// <summary>Log text: the register requests could not be read.</summary>
         public const string GetSacramentRequestsFailed = "Error while reading the register requests of parish {ParishId}";
 
@@ -3817,6 +4327,192 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a mass request could not be deleted.</summary>
         public const string DeleteMassRequestFailed = "Error while deleting mass request {Id} by user {UserId}";
+
+        /// <summary>Log text: the prayer wall, its summary or the caller's own prayer requests could not be read.</summary>
+        public const string GetPrayerWallFailed = "Error while reading the prayer wall of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a prayer request could not be saved, prayed for or closed by the member.</summary>
+        public const string ChangePrayerWallFailed = "Error while changing prayer request {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the prayer requests or the prayer chain could not be read by staff.</summary>
+        public const string GetPrayerRequestsFailed = "Error while reading the prayer requests of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a prayer request or the prayer chain could not be changed by staff.</summary>
+        public const string ChangePrayerRequestFailed = "Error while changing prayer request or chain row {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Rosary could not be read.</summary>
+        public const string GetRosaryFailed = "Error while reading the Rosary for user {UserId}";
+
+        /// <summary>Log text: the novenas could not be read.</summary>
+        public const string GetNovenasFailed = "Error while reading the novenas of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the Today tab could not be read.</summary>
+        public const string GetTodayFailed = "Error while reading the Today tab of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a candle could not be lit.</summary>
+        public const string LightCandleFailed = "Error while lighting a candle of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the prayer journal could not be read.</summary>
+        public const string GetJournalFailed = "Error while reading the prayer journal of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a prayer journal entry could not be saved or deleted.</summary>
+        public const string ChangeJournalFailed = "Error while changing prayer journal entry {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the Catholic resources could not be read.</summary>
+        public const string GetResourcesFailed = "Error while reading the Catholic resources of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the Livestream tab could not be read.</summary>
+        public const string GetLivestreamFailed = "Error while reading the livestream of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the video progress could not be saved.</summary>
+        public const string SaveVideoProgressFailed = "Error while saving the progress of video {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the adoration hours could not be read.</summary>
+        public const string GetAdorationFailed = "Error while reading the adoration hours of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: an adoration sign-up could not be changed.</summary>
+        public const string ChangeAdorationFailed = "Error while changing adoration hour {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the livestream events of the staff list could not be read.</summary>
+        public const string GetLivestreamEventsFailed = "Error while reading the livestream events of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a livestream event could not be saved.</summary>
+        public const string SaveLivestreamEventFailed = "Error while saving livestream event {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a livestream event could not be deleted.</summary>
+        public const string DeleteLivestreamEventFailed = "Error while deleting livestream event {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the videos of the staff list could not be read.</summary>
+        public const string GetParishVideosFailed = "Error while reading the videos of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a video could not be saved.</summary>
+        public const string SaveParishVideoFailed = "Error while saving video {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a video could not be deleted.</summary>
+        public const string DeleteParishVideoFailed = "Error while deleting video {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the adoration hours of the staff list could not be read.</summary>
+        public const string GetAdorationHoursFailed = "Error while reading the adoration hours of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: an adoration hour could not be saved.</summary>
+        public const string SaveAdorationHourFailed = "Error while saving adoration hour {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an adoration hour could not be deleted.</summary>
+        public const string DeleteAdorationHourFailed = "Error while deleting adoration hour {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the staff list of readings could not be read.</summary>
+        public const string GetParishDailyReadingsFailed = "Error while reading the readings of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a reading could not be saved.</summary>
+        public const string SaveParishDailyReadingFailed = "Error while saving reading {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a reading could not be deleted.</summary>
+        public const string DeleteParishDailyReadingFailed = "Error while deleting reading {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the staff list of reading plans could not be read.</summary>
+        public const string GetParishReadingPlansFailed = "Error while reading the reading plans of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a reading plan could not be saved.</summary>
+        public const string SaveParishReadingPlanFailed = "Error while saving reading plan {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a reading plan could not be deleted.</summary>
+        public const string DeleteParishReadingPlanFailed = "Error while deleting reading plan {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the staff list of novenas could not be read.</summary>
+        public const string GetParishNovenasFailed = "Error while reading the novenas of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a novena could not be saved.</summary>
+        public const string SaveParishNovenaFailed = "Error while saving novena {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a novena could not be deleted.</summary>
+        public const string DeleteParishNovenaFailed = "Error while deleting novena {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the staff list of liturgical days could not be read.</summary>
+        public const string GetLiturgicalDaysFailed = "Error while reading the liturgical days of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a liturgical day could not be saved.</summary>
+        public const string SaveLiturgicalDayFailed = "Error while saving liturgical day {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a liturgical day could not be deleted.</summary>
+        public const string DeleteLiturgicalDayFailed = "Error while deleting liturgical day {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the staff list of resources could not be read.</summary>
+        public const string GetCatholicResourcesFailed = "Error while reading the resources of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a resource could not be saved.</summary>
+        public const string SaveCatholicResourceFailed = "Error while saving resource {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a resource could not be deleted.</summary>
+        public const string DeleteCatholicResourceFailed = "Error while deleting resource {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the file of a resource could not be stored or recorded.</summary>
+        public const string UploadCatholicResourceFileFailed = "Error while uploading the file of resource {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the file of a resource could not be removed.</summary>
+        public const string DeleteCatholicResourceFileFailed = "Error while removing the file of resource {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the file of a resource could not be read for a member.</summary>
+        public const string GetResourceFileFailed = "Error while reading the file of resource {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the row of a resource names a file that is missing from the file folder.</summary>
+        public const string ResourceFileMissing = "The file of resource {Id} of parish {ParishId} is missing from the file folder";
+
+        /// <summary>Log text: a replaced, removed or unrecorded resource file could not be deleted from the file folder.</summary>
+        public const string ResourceFileCleanupFailed = "The resource file {FileName} could not be removed";
+
+        /// <summary>Log text: one reading plan with its passages could not be read.</summary>
+        public const string GetParishReadingPlanFailed = "Error while reading reading plan {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the staff list of rosary gatherings could not be read.</summary>
+        public const string GetParishRosaryGatheringsFailed = "Error while reading the rosary gatherings of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a rosary gathering could not be saved.</summary>
+        public const string SaveParishRosaryGatheringFailed = "Error while saving rosary gathering {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a rosary gathering could not be deleted.</summary>
+        public const string DeleteParishRosaryGatheringFailed = "Error while deleting rosary gathering {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the rosary gatherings for the member page could not be read.</summary>
+        public const string GetRosaryGatheringsFailed = "Error while reading the rosary gatherings of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the going-live notice setting could not be read.</summary>
+        public const string GetLivestreamReminderFailed = "Error while reading the going-live notice of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the going-live notice setting could not be saved.</summary>
+        public const string SaveLivestreamReminderFailed = "Error while saving the going-live notice of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the going-live notice could not be sent.</summary>
+        public const string GoLiveLivestreamFailed = "Error while announcing livestream event {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the members of a novena could not be read.</summary>
+        public const string GetNovenaMembersFailed = "Error while reading the members of novena {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the adorers of an adoration hour could not be read.</summary>
+        public const string GetAdorationAdorersFailed = "Error while reading the adorers of hour {Id} of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the readings of today could not be read.</summary>
+        public const string GetReadingsFailed = "Error while reading the Mass readings of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the USCCB page of a day could not be downloaded or read.</summary>
+        public const string ReadingFeedFetchFailed = "The USCCB readings page of {Date} could not be fetched";
+
+        /// <summary>Log text: the USCCB page of a day is not in the expected shape.</summary>
+        public const string ReadingFeedPageUnexpected = "The USCCB readings page of {Date} has no title, first reading or Gospel";
+
+        /// <summary>Log text: a day was copied from the USCCB page.</summary>
+        public const string ReadingFeedDaySaved = "The readings of {Date} were copied from USCCB ({Written} rows written)";
+
+        /// <summary>Log text: the reading sync failed for a day.</summary>
+        public const string ReadingFeedSyncFailed = "Error while copying the Mass readings of {Date}";
+
+        /// <summary>Log text: the reading plan could not be read.</summary>
+        public const string GetReadingPlanFailed = "Error while reading the reading plan of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a passage of the reading plan could not be marked.</summary>
+        public const string ChangeReadingPlanFailed = "Error while marking passage of reading plan {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a novena could not be joined, changed, left or checked off.</summary>
+        public const string ChangeNovenaFailed = "Error while changing novena {Id} of parish {ParishId} by user {UserId}";
 
         /// <summary>Log text: a mass request could not be approved or rejected.</summary>
         public const string DecideMassRequestFailed = "Error while deciding mass request {Id} by user {UserId}";
@@ -4096,6 +4792,21 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a Virtual Store delivery zone or delivery step could not be saved (the address and the phone number are never logged).</summary>
         public const string SaveStoreDeliveryFailed = "Error while changing a Virtual Store delivery of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the counts of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectorySummaryFailed = "Error while reading the Community Directory counts of parish {ParishId}";
+
+        /// <summary>Log text: a list of the Community Directory could not be read.</summary>
+        public const string GetCommunityDirectoryListFailed = "Error while reading the Community Directory list {List} of parish {ParishId}";
+
+        /// <summary>Log text: the household listing of the Community Directory could not be saved.</summary>
+        public const string SaveCommunityDirectoryListingFailed = "Error while saving the directory listing of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the "Who to contact for..." list, a topic or the message people could not be read.</summary>
+        public const string GetDirectoryContactFailed = "Error while reading the directory contacts ({List}) of parish {ParishId}";
+
+        /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
+        public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>

@@ -89,6 +89,14 @@ export const toInputTime = (value: string | null | undefined): string => {
   return match ? `${match[1]}:${match[2]}` : ''
 }
 
+/** `h:mm AM` (12-hour clock), the display of an API time of day (`17:30:00` -> `5:30 PM`); `''` when there is none. */
+export const formatClockTime = (value: string | null | undefined): string => {
+  const match = TIME_START.exec(value?.trim() ?? '')
+  if (!match) return ''
+  const hours = Number(match[1])
+  return `${String(hours % 12 === 0 ? 12 : hours % 12)}:${match[2] ?? '00'} ${hours < 12 ? 'AM' : 'PM'}`
+}
+
 /** `HH:mm:00`, the time the API reads, from a time input (`07:30`); `''` when there is none. */
 export const toApiTime = (value: string | null | undefined): string => {
   const time = toInputTime(value)
@@ -191,4 +199,10 @@ export const wholeYearsSince = (value: string | Date | null | undefined, now: Da
   if (!from || !isValid(now) || from > now) return undefined
   const beforeAnniversary = now.getMonth() < from.getMonth() || (now.getMonth() === from.getMonth() && now.getDate() < from.getDate())
   return now.getFullYear() - from.getFullYear() - (beforeAnniversary ? 1 : 0)
+}
+
+/** The short date `18 Nov 2026` of a UTC audit timestamp (the API sends it without `Z`; it is read as UTC and shown in the browser's time zone); `-` when empty. */
+export const formatUtcDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateMedium(HAS_OFFSET.test(text) ? text : `${text}Z`)
 }

@@ -4,7 +4,7 @@ import type { Control } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { FormSection } from '@app/components/form'
 import { FormRadioGroup } from '@app/components/formControls'
-import { Show, Text } from '@app/components/layout'
+import { Show } from '@app/components/layout'
 import { Alert, Icon, LinkButton, Skeleton } from '@app/components/ui'
 import { usePaymentMethods } from '../../hooks/usePaymentMethods'
 import type { DonationFormValues } from '../../types/Giving.types'
@@ -48,7 +48,7 @@ export function DonationPaymentSection({ control, organizationId, isSchedule, ne
         <LinkButton id="lnkChangeNewPaymentMethod" onClick={onChangeNew}>Change New Card / eCheck</LinkButton>
       </Show>
       <Show when={isSchedule}>
-        <Text id="txtRecurringPaymentNote" tone="muted">{GIVING_MESSAGES.recurringChargedToPrimary}</Text>
+        <Alert id="txtRecurringPaymentNote" tone="info">{GIVING_MESSAGES.recurringChargedToPrimary}</Alert>
       </Show>
     </FormSection>
   )

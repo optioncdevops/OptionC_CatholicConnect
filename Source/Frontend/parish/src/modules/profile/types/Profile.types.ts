@@ -87,7 +87,7 @@ export interface ContactFormValues {
 }
 
 /**
- * The member linked to the signed-in account (`MemberProfile/GetMyMemberProfile`, `member`, script 860): the personal details kept by the parish office,
+ * The member linked to the signed-in account (`MemberProfile/GetMyMemberProfile`, `member`, script 885): the personal details kept by the parish office,
  * the contact the member may update, the family, household and parish, whether the parish lets the member update the contact and photo, and whether a
  * photo is stored. Gender 0 male / 1 female; marital status 1 single / 2 married.
  */
@@ -162,3 +162,43 @@ export interface ChangePasswordInput {
 
 /** The values of the change password form: the same three texts the API receives. */
 export type ChangePasswordFormValues = ChangePasswordInput
+
+/** The body of `Profile/ChangeEmail`: the new sign-in email and the current password (checked by the API). A wrong password is a 422, an email another account uses a 409. */
+export interface ChangeEmailInput {
+  email: string
+  currentPassword: string
+}
+
+/** The values of the Change Email dialog: the same two texts the API receives. */
+export type ChangeEmailFormValues = ChangeEmailInput
+
+/** The body of `Profile/UpdateMobile`: only the mobile number; the addresses are left as they are. */
+export interface MobileInput {
+  mobile: string
+}
+
+/** The value of the Change Number dialog. */
+export type MobileFormValues = MobileInput
+
+/** The sections of Account & Security, in the order of the design. */
+export type AccountSection = 'preferences' | 'password' | 'mfa' | 'privacy' | 'communication' | 'language' | 'history' | 'devices'
+
+/** The Community Directory listing choices of the user's household (the body of `CommunityDirectory/SaveMyDirectoryListing`): the API applies them for every viewer. */
+export interface DirectoryListingInput {
+  isListed: boolean
+  showChildren: boolean
+  showPhone: boolean
+  showEmail: boolean
+  showAddress: boolean
+  showMinistries: boolean
+  allowMessages: boolean
+}
+
+/** The listing of the signed-in user's household (`CommunityDirectory/GetMyDirectoryListing`; null when the user belongs to no family of the parish). */
+export interface DirectoryListing extends DirectoryListingInput {
+  familyId: number
+  familyName: string
+}
+
+/** A listing switch other than "List My Household". */
+export type DirectoryListingOption = Exclude<keyof DirectoryListingInput, 'isListed'>

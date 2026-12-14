@@ -130,7 +130,7 @@ namespace CatholicConnect.Parish.API.Validators.Family
 
     /// <summary>
     /// FluentValidation validator for FamilyDTO (the add form): the shared family rules, the code length, at least one and at most fifty members, each valid,
-    /// at most one head, no sign-in e-mail twice in the request, and a household chosen exactly when Create As Household is not ticked (script 860).
+    /// at most one head, no sign-in e-mail twice in the request, and a household chosen exactly when Create As Household is not ticked (script 885).
     /// </summary>
     public class FamilyDTOValidator: AbstractValidator<FamilyDTO>
     {

@@ -40,6 +40,8 @@ namespace CatholicConnect.Diocese.API.Tests.Security
             var user = UserContextData.FromClaims(new ClaimsPrincipal(validation.ClaimsIdentity));
             Assert.Equal(7, user.UserId);
             Assert.Equal(3, user.DioceseId);
+            Assert.Equal(0, user.ParishId);
+            Assert.Equal(Constant.PortalName.Diocese, user.Portal);
             Assert.Equal(4, user.RoleId);
             Assert.Equal("user@example.org", user.UserDetails.First().Email);
             Assert.InRange(token.ExpiresAt, DateTime.UtcNow.AddMinutes(29), DateTime.UtcNow.AddMinutes(31));

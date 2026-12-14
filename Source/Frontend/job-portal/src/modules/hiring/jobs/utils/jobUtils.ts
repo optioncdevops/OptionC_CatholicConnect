@@ -148,7 +148,7 @@ export const emptyJob = (options: JobOptions | null | undefined): JobFormValues 
     experienceLevelId: '', educationLevelId: '', skillIds: [], languages: [], requirements: [],
     workplaceTypeId: '', location: unit?.defaultLocation ?? '', salaryFrom: '', salaryTo: '', currencyCode: 'USD', salaryPer: '', showSalary: true,
     startDate: '', closingDate: '', contactName: '', contactEmail: '', contactPhone: '',
-    applyMethod: JOB_APPLY_METHOD.jobPortal, applyUrl: '', resumeMode: '1', coverLetterMode: '2', questions: [],
+    applyMethod: JOB_APPLY_METHOD.jobPortal, applyUrl: '', resumeMode: '2', coverLetterMode: '2', questions: [],
     audienceScope: AUDIENCE_SCOPE.places, audiencePlaces: [], openToMovers: false, audienceLimitGroups: false, audienceGroups: [],
   }
 }

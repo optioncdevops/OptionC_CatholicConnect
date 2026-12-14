@@ -25,7 +25,7 @@ const TABS: { key: FamilyFormationTab; id: string; label: string }[] = [
 ]
 
 /**
- * Family Formations (`/family-formations`, feature 308, phase 16 step F; script 870): one or more members form a new family without duplicating
+ * Family Formations (`/family-formations`, feature 308, phase 16 step F; script 895): one or more members form a new family without duplicating
  * their records. Parish staff ask (no member consent, F23); the new family belongs to the parish of one of them (F24); the partner parish approves first
  * when needed, then the parish of the new family approves and the family is created (a leaving head whose family keeps members must be changed first,
  * F25). The Requests tab lists the requests awaiting the parish or involving it; the History tab lists the completed formations (F26). Both are paged,

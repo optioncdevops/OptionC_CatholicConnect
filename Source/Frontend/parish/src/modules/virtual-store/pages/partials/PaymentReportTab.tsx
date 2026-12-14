@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePaymentReport } from '../../hooks/useStorePayment'
@@ -49,7 +49,7 @@ export function PaymentReportTab({ pageTitle }: PaymentReportTabProps) {
       <Show when={rangeError}>
         <Alert tone="warning" title={pageTitle}>{rangeError}</Alert>
       </Show>
-      <Text id="txtPaymentReportNote" tone="muted">Leave the dates empty for the last 30 days. Days are UTC days. Net = Paid - Refunded.</Text>
+      <Alert id="txtPaymentReportNote" tone="info">Leave the dates empty for the last 30 days. Days are UTC days. Net = Paid - Refunded.</Alert>
       <FilterBar>
         <InputField id="dtpPaymentReportFrom" label="From" type="date" placeholder="Select start date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value) }} />
         <InputField id="dtpPaymentReportTo" label="To" type="date" placeholder="Select end date" value={dateTo} onChange={(e) => { setDateTo(e.target.value) }} />

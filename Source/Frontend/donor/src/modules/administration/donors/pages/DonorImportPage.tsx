@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -150,7 +150,7 @@ export default function DonorImportPage() {
       <PrimaryCard>
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one donor per row and keep the columns marked with * filled. Dates are mm/dd/yyyy. Pick the Physical Country from the Countries sheet of the template.</Text>
+            <Alert id="txtImportDownloadHint" tone="info">Download the template, fill one donor per row and keep the columns marked with * filled. Dates are mm/dd/yyyy. Pick the Physical Country from the Countries sheet of the template.</Alert>
             <Row>
               <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
             </Row>
@@ -187,7 +187,7 @@ export default function DonorImportPage() {
                 <Fact id="txtImportMemberCount" label="Already Members" value={countOf('Member')} />
               </Grid>
               <Show when={errorRows > 0}>
-                <Text id="txtImportErrorHint" tone="muted">Edit or remove the rows with errors to continue.</Text>
+                <Alert id="txtImportErrorHint" tone="info">Edit or remove the rows with errors to continue.</Alert>
               </Show>
               <ImportPreviewTable rows={rows ?? []} onEdit={handleEdit} onRemove={handleRemove} />
             </Show>
@@ -199,7 +199,7 @@ export default function DonorImportPage() {
               <Fact id="txtImportJoining" label="Existing Accounts" value={countOf('Existing') + countOf('Deleted')} />
               <Fact id="txtImportSkipped" label="Already Members" value={countOf('Member')} />
             </Grid>
-            <Text id="txtImportSaveHint" tone="muted">Every row is checked again and saved together. New accounts have no password until the donor resets it or an Admin sets one.</Text>
+            <Alert id="txtImportSaveHint" tone="info">Every row is checked again and saved together. New accounts have no password until the donor resets it or an Admin sets one.</Alert>
             <Show when={problem}>
               <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
             </Show>

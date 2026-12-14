@@ -83,7 +83,7 @@ export const FAMILY_MEMBER_REQUEST_MESSAGES = Object.freeze({
 } as const)
 
 /**
- * The schema of the Add Family Member dialog (script 884): a preview of the API validator with the same texts. The e-mail is optional and checked only when
+ * The schema of the Add Family Member dialog (script 908): a preview of the API validator with the same texts. The e-mail is optional and checked only when
  * typed. The server checks everything again, and also that the caller is the Head of Family and that the person is not a member or a waiting request already.
  */
 export const familyMemberRequestSchema = () =>

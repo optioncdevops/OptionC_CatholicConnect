@@ -6,7 +6,7 @@ import type { MyParishProfile } from '../types/MyParishProfile.types'
 const route = (action: string) => apiPath('parish', 'MyParishProfile', action)
 
 /**
- * My Parish Profile (Parish API, `MyParishProfileController`, feature 310, script 860): the signed-in member's parish, read only. No identifier is sent;
+ * My Parish Profile (Parish API, `MyParishProfileController`, feature 310, script 885): the signed-in member's parish, read only. No identifier is sent;
  * the server takes the parish from the token. Returns an `ApiResult` with the API's message (rule F-11).
  */
 export const myParishProfileService = {

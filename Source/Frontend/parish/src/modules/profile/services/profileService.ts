@@ -3,11 +3,12 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangePasswordInput, ContactInput, MemberContactInput, MyMemberProfile, Profile, ProfileOptions } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const memberProfileRoute = (action: string) => apiPath('parish', 'MemberProfile', action)
 const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
+const directoryRoute = (action: string) => apiPath('parish', 'CommunityDirectory', action)
 
 /**
  * My Profile (Parish API, `ProfileController` and `Authentication/ChangePassword`): the signed-in user's own account, contact details, photo,
@@ -27,6 +28,14 @@ export const profileService = {
   updateContact: async (input: ContactInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateContact'), input)),
 
+  /** Saves only the mobile number (the Communication Center's Change Number dialog). */
+  updateMobile: async (input: MobileInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateMobile'), input)),
+
+  /** Changes the sign-in email; a wrong current password is a 422, an email another account uses a 409, each with the API's text. */
+  changeEmail: async (input: ChangeEmailInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('ChangeEmail'), input)),
+
   /** Uploads the photo (PNG or JPEG, at most 1 MB); the previous one is replaced. */
   uploadPhoto: async (photo: File): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('UploadPhoto'), toFormData({ photo }))),
@@ -42,7 +51,7 @@ export const profileService = {
 
   removeSignature: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(profileRoute('RemoveMySignature'))),
 
-  /** The member linked to the account with the family's members (script 860); the member view of My Profile for the Member role, or `null` when the account is not linked to a member (the API answers 404). */
+  /** The member linked to the account with the family's members (script 885); the member view of My Profile for the Member role, or `null` when the account is not linked to a member (the API answers 404). */
   memberProfile: async (): Promise<ApiResult<MyMemberProfile> | null> => {
     const response = await notFoundAsNull(httpClient.get<ApiResponse<MyMemberProfile>>(memberProfileRoute('GetMyMemberProfile')))
     return response === null ? null : unwrapEnvelope(response)
@@ -65,4 +74,12 @@ export const profileService = {
   /** A wrong current password, or a new one equal to the current one, is a 422 with the API's text. */
   changePassword: async (input: ChangePasswordInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(authenticationRoute('ChangePassword'), input)),
+
+  /** The Community Directory listing of the user's household (Privacy Settings), or null when the user belongs to no family of the parish. */
+  directoryListing: async (): Promise<ApiResult<DirectoryListing | null>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DirectoryListing | null>>(directoryRoute('GetMyDirectoryListing'))),
+
+  /** Saves the listing of the user's household (the family is the token's user's, never sent). */
+  saveDirectoryListing: async (input: DirectoryListingInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(directoryRoute('SaveMyDirectoryListing'), input)),
 }

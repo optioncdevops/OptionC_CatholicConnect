@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.FamilyProfile
 {
     /// <summary>
     /// Data access of the Family Profile page of the Member Portal: the family of the member linked to the signed-in account and the Head of Family's update of
-    /// its contact and addresses (script 860).
+    /// its contact and addresses (script 885).
     /// </summary>
     public interface IFamilyProfileRepository
     {

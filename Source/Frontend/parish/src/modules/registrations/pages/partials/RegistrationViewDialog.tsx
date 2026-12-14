@@ -52,7 +52,7 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
   //#region Form
   const { registration } = detail
   const isMember = registration.kind === 2
-  /** A Head of Family's request (script 884) joins the head's family: the server ignores a family chosen here, so no picker is shown. */
+  /** A Head of Family's request (script 908) joins the head's family: the server ignores a family chosen here, so no picker is shown. */
   const familyFixed = isMember && registration.isFromApplication
   const schema = useMemo(() => registrationDecisionSchema(reject), [reject])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<RegistrationDecisionFormValues>({ resolver: zodResolver(schema), defaultValues: emptyRegistrationDecision() })

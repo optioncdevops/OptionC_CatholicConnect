@@ -355,11 +355,11 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     #region General Settings: save
     $prefixes = @{ familyCodePrefix = 'E2E/FC/'; memberCodePrefix = 'E2E/MC/'; staffCodePrefix = 'E2E/SC/'; baptismCodePrefix = 'BAP'; eucharistCodePrefix = 'EUC'; confirmationCodePrefix = 'CF'; matrimonyCodePrefix = 'MA'; anointingCodePrefix = 'AOS'; bereavementCodePrefix = 'BER' }
 
-    # Since script 867 (2026-12-11) every prefix is optional and the registration switch is saved on New Registrations (Registration/SetRegistrationLink),
+    # Since script 892 (2026-12-11) every prefix is optional and the registration switch is saved on New Registrations (Registration/SetRegistrationLink),
     # not by SaveSetting, which keeps it.
     $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $true } $adminToken
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
-    Add-Case 'E1-63' 'SaveSetting: automatic ids without the prefixes (every prefix optional, script 867)' '200, automatic, null prefixes' "$($r.Status) auto=$($g.Data.setting.isAutomaticCode) family=$($g.Data.setting.familyCodePrefix)" ($r.Status -eq 200 -and $g.Data.setting.isAutomaticCode -eq $true -and $null -eq $g.Data.setting.familyCodePrefix)
+    Add-Case 'E1-63' 'SaveSetting: automatic ids without the prefixes (every prefix optional, script 892)' '200, automatic, null prefixes' "$($r.Status) auto=$($g.Data.setting.isAutomaticCode) family=$($g.Data.setting.familyCodePrefix)" ($r.Status -eq 200 -and $g.Data.setting.isAutomaticCode -eq $true -and $null -eq $g.Data.setting.familyCodePrefix)
 
     $tooLong = $prefixes.Clone(); $tooLong['staffCodePrefix'] = 's' * 16
     $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($tooLong + @{ isAutomaticCode = $true }) $adminToken

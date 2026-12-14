@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyProfile
     /// <summary>
     /// Business-logic implementation of IFamilyProfileService for the Parish microservice.
     /// Service Responsibility:
-    /// - Owns the ResultArgs responses of the Family Profile page and of the Head of Family's update (script 860); the family is always the one of the member linked to the signed-in account, never an
+    /// - Owns the ResultArgs responses of the Family Profile page and of the Head of Family's update (script 885); the family is always the one of the member linked to the signed-in account, never an
     ///   identifier of the request, so no other family can be reached.
     /// </summary>
     public class FamilyProfileService(IFamilyProfileRepository repository, UserContextData userContext, ILogger<FamilyProfileService> logger): IFamilyProfileService
@@ -72,7 +72,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyProfile
         /// Validation Details: FamilyProfileUpdateDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: The family is the one of the signed-in account; maps the procedure outcome: Success, NotFound for an account without a member,
         /// Forbidden while General Settings does not allow it or for a member who is not the Head of Family, UnprocessableEntity for a state, Conflict with one neutral
-        /// message for an e-mail that may not be used (another family's, or another user's sign-in e-mail; script 861).
+        /// message for an e-mail that may not be used (another family's, or another user's sign-in e-mail; script 886).
         /// Repository Interaction: Calls IFamilyProfileRepository.UpdateOwnFamilyAsync().
         /// Response Details: Success with "Updated Successfully."; UnAuthorized; NotFound; Forbidden; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>

@@ -92,7 +92,38 @@ export function SeekerDashboardView({ pageTitle }: SeekerDashboardViewProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <CardGrid>
-        <CardCell span="5">
+        <Show when={data} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
+          <DashboardTile id="cardNewAlertJobs" tone="info" label="New Alert Jobs" value={countText(data?.newAlertJobs)} zero={isZero(data?.newAlertJobs)} to={DASHBOARD_PATHS.jobAlerts} icon={<Icon as={BellRing} size="lg" />} span="3" />
+          <DashboardTile
+            id="cardPendingInvitations" tone="primary"
+            label="Pending Invitations"
+            value={countText(data?.invitationsPending)}
+            zero={isZero(data?.invitationsPending)}
+            to={DASHBOARD_PATHS.invitations}
+            icon={<Icon as={Handshake} size="lg" />}
+            span="3"
+          />
+          <DashboardTile
+            id="cardWaitingForYourAnswer" tone="warning"
+            label="Waiting For Your Answer"
+            value={countText(data?.interviews.awaitingAnswerCount)}
+            zero={isZero(data?.interviews.awaitingAnswerCount)}
+            hint="Interviews"
+            to={DASHBOARD_PATHS.applications}
+            icon={<Icon as={CalendarCheck} size="lg" />}
+            span="3"
+          />
+          <DashboardTile
+            id="cardMyApplications" tone="success"
+            label="My Applications"
+            value={countText(data?.applications.total)}
+            zero={isZero(data?.applications.total)}
+            to={DASHBOARD_PATHS.applications}
+            icon={<Icon as={ClipboardCheck} size="lg" />}
+            span="3"
+          />
+        </Show>
+        <CardCell span="5" stretch>
           <Card id="cardProfileCompleteness" title="Profile Completeness" icon={<Icon as={IdCard} />} actions={<CardLink id="lnkProfileCompleteness" to={DASHBOARD_PATHS.profile} arrow description="Open My Profile">My Profile</CardLink>}>
             <Show when={!isLoading} fallback={<Skeleton height="md" />}>
               <Stack gap={3}>
@@ -109,7 +140,7 @@ export function SeekerDashboardView({ pageTitle }: SeekerDashboardViewProps) {
             </Show>
           </Card>
         </CardCell>
-        <CardCell span="7">
+        <CardCell span="7" stretch>
           <Card
             id="cardJobsForYou"
             title="Jobs For You"
@@ -148,58 +179,23 @@ export function SeekerDashboardView({ pageTitle }: SeekerDashboardViewProps) {
             </Show>
           </Card>
         </CardCell>
-        <Show when={data} fallback={<><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell><CardCell span="4"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardTile id="cardNewAlertJobs" label="New Alert Jobs" value={countText(data?.newAlertJobs)} zero={isZero(data?.newAlertJobs)} to={DASHBOARD_PATHS.jobAlerts} icon={<Icon as={BellRing} size="lg" />} span="4" />
-          <DashboardTile
-            id="cardPendingInvitations"
-            label="Pending Invitations"
-            value={countText(data?.invitationsPending)}
-            zero={isZero(data?.invitationsPending)}
-            to={DASHBOARD_PATHS.invitations}
-            icon={<Icon as={Handshake} size="lg" />}
-            span="4"
-          />
-          <DashboardTile
-            id="cardWaitingForYourAnswer"
-            label="Waiting For Your Answer"
-            value={countText(data?.interviews.awaitingAnswerCount)}
-            zero={isZero(data?.interviews.awaitingAnswerCount)}
-            hint="Interviews"
-            to={DASHBOARD_PATHS.applications}
-            icon={<Icon as={CalendarCheck} size="lg" />}
-            span="4"
-          />
-        </Show>
-        <CardCell span="7">
+        <CardCell span={data?.isAdult ? "7" : "12"} stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
             <BarChartCard title="My Applications" data={chart} emptyTitle="No Applications Yet" />
           </Show>
         </CardCell>
-        <CardCell span="5">
-          <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
-            <Stack gap={4}>
-              <DashboardTile
-                id="cardMyApplications"
-                label="My Applications"
-                value={countText(data?.applications.total)}
-                zero={isZero(data?.applications.total)}
-                to={DASHBOARD_PATHS.applications}
-                icon={<Icon as={ClipboardCheck} size="lg" />}
-                span="12"
-              />
-              <Show when={data?.isAdult}>
-                <Card
-                  id="cardOpenToWork"
-                  title="Open To Work"
-                  description={data?.openToWork ? DASHBOARD_HINTS.openToWorkOn : DASHBOARD_HINTS.openToWorkOff}
-                  actions={<CardLink id="lnkOpenToWork" to={DASHBOARD_PATHS.preferences} arrow description="Open Job Preferences">Job Preferences</CardLink>}
-                >
-                  <Badge tone={data?.openToWork ? 'success' : 'neutral'} dot>{data?.openToWork ? 'On' : 'Off'}</Badge>
-                </Card>
-              </Show>
-            </Stack>
-          </Show>
-        </CardCell>
+        <Show when={data?.isAdult}>
+          <CardCell span="5" stretch>
+            <Card
+              id="cardOpenToWork"
+              title="Open To Work"
+              description={data?.openToWork ? DASHBOARD_HINTS.openToWorkOn : DASHBOARD_HINTS.openToWorkOff}
+              actions={<CardLink id="lnkOpenToWork" to={DASHBOARD_PATHS.preferences} arrow description="Open Job Preferences">Job Preferences</CardLink>}
+            >
+              <Badge tone={data?.openToWork ? 'success' : 'neutral'} dot>{data?.openToWork ? 'On' : 'Off'}</Badge>
+            </Card>
+          </CardCell>
+        </Show>
         <CardCell span="12">
           <Card
             id="cardSeekerInterviewsThisWeek"

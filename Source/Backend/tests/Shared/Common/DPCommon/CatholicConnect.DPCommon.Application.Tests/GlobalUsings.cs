@@ -154,6 +154,7 @@ global using CatholicConnect.Unified.CfrSync;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LegacyDioceseApi;
+global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 
@@ -165,7 +166,6 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.InstitutionInvit
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.InstitutionInvitation;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.InstitutionInvitation;
 global using CatholicConnect.Unified.InstitutionPortal;
-global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.DPCommon.Application.Services.InstitutionReport;
 global using CatholicConnect.DPCommon.Application.Services.InstitutionCompliance;
 global using CatholicConnect.DPCommon.Application.Contracts.InstitutionReport;

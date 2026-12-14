@@ -1,0 +1,314 @@
+namespace CatholicConnect.AIAssistant.Application.Tests.Services.AINavigation
+{
+    /// <summary>
+    /// Tests for <see cref="AIPageFinder"/>: which messages are find requests (and which are not: data questions, how-to questions, changes, long messages), the search terms taken from a message, and the ranking of
+    /// the Published pages (every term must name the page, the exact title first, an unavailable page never, at most three routes, no route twice).
+    /// </summary>
+    public class AIPageFinderTests
+    {
+        private static AIChatFinderPageResult Page(string route, string titleEn, string titleEs, string? parentEn = null, string? parentEs = null, string? purpose = null)
+        {
+            return new AIChatFinderPageResult { RoutePath = route, TitleEn = titleEn, TitleEs = titleEs, ParentTitleEn = parentEn, ParentTitleEs = parentEs, PurposeEn = purpose };
+        }
+
+        private static List<AIChatFinderPageResult> DiocesePages()
+        {
+            return
+            [
+                Page("/announcements", "Announcements", "Anuncios", "Dashboard", "Panel Principal", "The announcements of the diocese."),
+                Page("/pastor-transfer", "Transfer", "Traslado", "Directory", "Directorio", "The transfer of a pastor."),
+                Page("/reports/pastor-transfer", "Pastor Transfer", "Traslado De Párrocos", "General Reports", "Informes Generales", "The pastor transfer report."),
+                Page("/parishes", "Parish", "Parroquias", null, null, "The parishes of the diocese."),
+                Page("/parish-profile", "Parish Profile", "Perfil De La Parroquia", "Parish", "Parroquias", "The profile of a parish."),
+                Page("/vicariates", "Vicariates", "Vicariatos", null, null, "The vicariates."),
+                Page("/religious-men-congregations", "Religious Men Congregations", "Congregaciones Religiosas Masculinas", "Religious Congregations", "Congregaciones Religiosas", "The congregations."),
+                Page("/institute", "Institute", "Instituto", "Directory", "Directorio", "The Institute menu entry, which is not built yet: the page only shows Coming Soon."),
+                Page("/parish-calendar", "Parish Calendar", "Calendario Parroquial", null, null, "The Parish Calendar menu entry has no screen of its own in the portal yet."),
+                Page("/reports/hidden", "Hidden Transfer Report", "Informe Oculto", null, null, "This page is listed in the menu but is not available in the portal yet: it has no screen, form or action.")
+            ];
+        }
+
+        /// <summary>The two messages of the owner, the other find requests of English and Spanish, and the "where is" questions are find requests.</summary>
+        [Theory]
+        [InlineData("can you find and give me the transfer page")]
+        [InlineData("can you find the Pastor Transfer page")]
+        [InlineData("Where is the transfer page?")]
+        [InlineData("open the announcements page")]
+        [InlineData("take me to the parishes screen")]
+        [InlineData("give me the link to the vicariates")]
+        [InlineData("where is the pastor transfer")]
+        [InlineData("where do I find the reports")]
+        [InlineData("where can I see the parish profile")]
+        [InlineData("go to the vicariates menu")]
+        [InlineData("necesito la pagina de traslado")]
+        [InlineData("abrir la pantalla de anuncios")]
+        [InlineData("dame el enlace de las parroquias")]
+        [InlineData("¿Dónde está la página de vicariatos?")]
+        [InlineData("donde esta el traslado")]
+        [InlineData("llevame a la pagina de parroquias")]
+        public void IsFindRequest_AskForAPage_IsTrue(string message)
+        {
+            Assert.True(AIPageFinder.IsFindRequest(message));
+        }
+
+        /// <summary>A data question, a how-to question, a change, an empty or a long message is not a find request.</summary>
+        [Theory]
+        [InlineData("show me the announcements")]
+        [InlineData("how many parishes")]
+        [InlineData("how do I add a parish")]
+        [InlineData("add a new announcement")]
+        [InlineData("create the announcements page")]
+        [InlineData("open the page and delete the announcement")]
+        [InlineData("update the pastor transfer page")]
+        [InlineData("what is a vicariate")]
+        [InlineData("who is the bishop")]
+        [InlineData("where is my parish located on the map of the whole diocese today please")]
+        [InlineData("muestrame las parroquias")]
+        [InlineData("cuantas parroquias hay")]
+        [InlineData("agregar un anuncio")]
+        [InlineData("find")]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData(null)]
+        public void IsFindRequest_OtherMessages_IsFalse(string? message)
+        {
+            Assert.False(AIPageFinder.IsFindRequest(message));
+        }
+
+        /// <summary>A message of more than twelve words is never a find request, even with a locate word and a page word.</summary>
+        [Fact]
+        public void IsFindRequest_LongMessage_IsFalse()
+        {
+            Assert.True(AIPageFinder.IsFindRequest("find the transfer page"));
+            Assert.False(AIPageFinder.IsFindRequest("please find the transfer page for me because I would like to read about the pastor and the parish"));
+            Assert.True(AIPageFinder.IsFindRequest(string.Join(' ', Enumerable.Repeat("find", AINavigationLimits.FinderMaxWords - 1)) + " page"));
+            Assert.False(AIPageFinder.IsFindRequest(string.Join(' ', Enumerable.Repeat("find", AINavigationLimits.FinderMaxWords)) + " page"));
+        }
+
+        /// <summary>The terms drop the stop, locate and page words, are lower case, singular, each once and at most five.</summary>
+        [Theory]
+        [InlineData("can you find and give me the transfer page", "transfer")]
+        [InlineData("can you find the Pastor Transfer page", "pastor|transfer")]
+        [InlineData("take me to the parishes screen", "parish")]
+        [InlineData("where is the pastor transfer", "pastor|transfer")]
+        [InlineData("open the Ministries page", "ministry")]
+        [InlineData("give me the link to the announcements", "announcement")]
+        [InlineData("necesito la pagina de traslado", "traslado")]
+        [InlineData("¿Dónde está la página de congregaciones?", "congregacion")]
+        [InlineData("find the transfer transfers page", "transfer")]
+        [InlineData("find page the", "")]
+        public void ExtractTerms_TakesTheWordsThatNameAPage(string message, string expected)
+        {
+            ArgumentNullException.ThrowIfNull(expected);
+            string[] terms = [.. AIPageFinder.ExtractTerms(message)];
+
+            Assert.Equal(expected.Length == 0 ? [] : expected.Split('|'), terms);
+        }
+
+        /// <summary>
+        /// The menu report "Parish Details" (route /reports/directory, parent General Reports) is found by "How do I open the Parish Details report?": the report word stays a term and is a word of the parent and the route, and
+        /// the Parish page, which has no "detail" word, is not on the card.
+        /// </summary>
+        [Fact]
+        public void Rank_ParishDetailsReport_IsTheDirectoryReport()
+        {
+            var pages = DiocesePages();
+            pages.Add(Page("/reports/directory", "Parish Details", "Detalles De La Parroquia", "General Reports", "Informes Generales", "The parish directory report."));
+            var terms = AIPageFinder.ExtractTerms("How do I open the Parish Details report?");
+
+            Assert.Equal(["parish", "detail", "report"], terms);
+            Assert.Equal(["/reports/directory"], AIPageFinder.Rank(pages, terms, "en"));
+        }
+
+        /// <summary>At most five terms are taken, in the order of the message; a null or blank message gives none.</summary>
+        [Fact]
+        public void ExtractTerms_AtMostFive_AndNoneForBlank()
+        {
+            var terms = AIPageFinder.ExtractTerms("find alpha beta gamma delta epsilon zeta page");
+
+            Assert.Equal(["alpha", "beta", "gamma", "delta", "epsilon"], terms);
+            Assert.Empty(AIPageFinder.ExtractTerms(null));
+            Assert.Empty(AIPageFinder.ExtractTerms("  "));
+        }
+
+        /// <summary>The plural rules of English and Spanish give the singular, and short words and words ending in ss, us or is stay.</summary>
+        [Theory]
+        [InlineData("parishes", "parish")]
+        [InlineData("ministries", "ministry")]
+        [InlineData("reports", "report")]
+        [InlineData("churches", "church")]
+        [InlineData("classes", "class")]
+        [InlineData("congregaciones", "congregacion")]
+        [InlineData("parroquias", "parroquia")]
+        [InlineData("address", "address")]
+        [InlineData("status", "status")]
+        [InlineData("diocesis", "diocesis")]
+        [InlineData("bus", "bus")]
+        [InlineData("transfer", "transfer")]
+        public void ToSingular_RulesOfThePlural(string word, string expected)
+        {
+            Assert.Equal(expected, AIPageFinder.ToSingular(word));
+        }
+
+        /// <summary>Two words are the same word when one is a plural form of the other; different words are not.</summary>
+        [Theory]
+        [InlineData("parish", "parishes", true)]
+        [InlineData("parishes", "parish", true)]
+        [InlineData("male", "males", true)]
+        [InlineData("ministry", "ministries", true)]
+        [InlineData("congregacion", "congregaciones", true)]
+        [InlineData("report", "reports", true)]
+        [InlineData("report", "repo", false)]
+        [InlineData("parish", "priest", false)]
+        public void IsSameWord_PluralForms(string first, string second, bool expected)
+        {
+            Assert.Equal(expected, AIPageFinder.IsSameWord(first, second));
+        }
+
+        /// <summary>"transfer" returns both Diocese pages, the page whose title is exactly "Transfer" first; the page that is not built yet is never returned.</summary>
+        [Fact]
+        public void Rank_Transfer_ReturnsBothPages_ExactTitleFirst()
+        {
+            var routes = AIPageFinder.Rank(DiocesePages(), ["transfer"], "en");
+
+            Assert.Equal(["/pastor-transfer", "/reports/pastor-transfer"], routes);
+        }
+
+        /// <summary>"pastor transfer" returns the report page (the exact title) first and the Transfer page (the word "pastor" is in its route) second.</summary>
+        [Fact]
+        public void Rank_PastorTransfer_ReturnsTheReportThenTheTransferPage()
+        {
+            var routes = AIPageFinder.Rank(DiocesePages(), ["pastor", "transfer"], "en");
+
+            Assert.Equal(["/reports/pastor-transfer", "/pastor-transfer"], routes);
+        }
+
+        /// <summary>A page whose purpose says it is not built yet, has no screen, or is not available in the portal yet is never returned, however well its title matches.</summary>
+        [Theory]
+        [InlineData("institute")]
+        [InlineData("calendar")]
+        [InlineData("hidden")]
+        public void Rank_UnavailablePage_IsNeverReturned(string term)
+        {
+            Assert.Empty(AIPageFinder.Rank(DiocesePages(), [term], "en"));
+        }
+
+        /// <summary>The availability check reads the three marks the knowledge extractor writes, without case, and a missing purpose is available.</summary>
+        [Theory]
+        [InlineData("It is NOT AVAILABLE IN THE PORTAL YET.", false)]
+        [InlineData("The Institute menu entry, which is not built yet: the page only shows Coming Soon.", false)]
+        [InlineData("The Parish Calendar menu entry has no screen of its own in the portal yet.", false)]
+        [InlineData("The transfer of a pastor.", true)]
+        [InlineData(null, true)]
+        [InlineData("", true)]
+        public void IsAvailable_ReadsThePurposeText(string? purpose, bool expected)
+        {
+            Assert.Equal(expected, AIPageFinder.IsAvailable(Page("/x", "X", "X", purpose: purpose)));
+        }
+
+        /// <summary>A page with no route is not available.</summary>
+        [Fact]
+        public void IsAvailable_NoRoute_IsFalse()
+        {
+            Assert.False(AIPageFinder.IsAvailable(Page(" ", "X", "X")));
+        }
+
+        /// <summary>Every term must name the page: a word that is in no title, route or parent gives no route, and an unknown word returns none.</summary>
+        [Fact]
+        public void Rank_UnknownWordOrExtraUnknownTerm_ReturnsNone()
+        {
+            Assert.Empty(AIPageFinder.Rank(DiocesePages(), ["zebra"], "en"));
+            Assert.Empty(AIPageFinder.Rank(DiocesePages(), ["transfer", "zebra"], "en"));
+            Assert.Empty(AIPageFinder.Rank(DiocesePages(), [], "en"));
+        }
+
+        /// <summary>A term that is only in the route or the parent is not enough: at least one term must be in a title.</summary>
+        [Fact]
+        public void Rank_TermsOnlyInRouteOrParent_ReturnsNone()
+        {
+            var pages = new List<AIChatFinderPageResult> { Page("/pastor-transfer", "Transfer", "Traslado", "Directory", "Directorio") };
+
+            Assert.Empty(AIPageFinder.Rank(pages, ["directory"], "en"));
+            Assert.Empty(AIPageFinder.Rank(pages, ["pastor"], "en"));
+            Assert.Equal(["/pastor-transfer"], AIPageFinder.Rank(pages, ["directory", "transfer"], "en"));
+        }
+
+        /// <summary>A Spanish term finds the page by its Spanish title, and the English one by its English title, in either chat language.</summary>
+        [Theory]
+        [InlineData("traslado", "es")]
+        [InlineData("traslado", "en")]
+        [InlineData("transfer", "es")]
+        public void Rank_BothLanguages_FindThePage(string term, string language)
+        {
+            Assert.Contains("/pastor-transfer", AIPageFinder.Rank(DiocesePages(), [term], language));
+        }
+
+        /// <summary>A plural term finds the singular title and the other way round.</summary>
+        [Fact]
+        public void Rank_PluralAndSingular_Match()
+        {
+            Assert.Equal(["/parishes", "/parish-profile"], AIPageFinder.Rank(DiocesePages(), ["parish"], "en"));
+            Assert.Equal(["/vicariates"], AIPageFinder.Rank(DiocesePages(), ["vicariate"], "en"));
+            Assert.Equal(["/religious-men-congregations"], AIPageFinder.Rank(DiocesePages(), ["congregation"], "en"));
+        }
+
+        /// <summary>At most three routes are returned, best first, and a route that is in the list twice is returned once.</summary>
+        [Fact]
+        public void Rank_AtMostThree_AndNoRouteTwice()
+        {
+            var pages = new List<AIChatFinderPageResult>
+            {
+                Page("/a-report", "Report A", "Informe A"),
+                Page("/b-report", "Report B", "Informe B"),
+                Page("/report", "Report", "Informe"),
+                Page("/c-report", "Report C", "Informe C"),
+                Page("/report", "Report", "Informe"),
+                Page("/REPORT", "Report", "Informe")
+            };
+
+            var routes = AIPageFinder.Rank(pages, ["report"], "en");
+
+            Assert.Equal(3, routes.Count);
+            Assert.Equal("/report", routes[0], ignoreCase: true);
+            Assert.Equal(routes.Count, routes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        }
+
+        /// <summary>The order is the same every time: terms in the title, exact title, fewer extra words, shorter route, then the route text.</summary>
+        [Fact]
+        public void Rank_Order_IsDeterministic()
+        {
+            var pages = new List<AIChatFinderPageResult>
+            {
+                Page("/zz-news", "News", "Noticias"),
+                Page("/aa-news", "News", "Noticias"),
+                Page("/news-long-route-here", "News", "Noticias")
+            };
+
+            Assert.Equal(["/aa-news", "/zz-news", "/news-long-route-here"], AIPageFinder.Rank(pages, ["news"], "en"));
+            Assert.Equal(["/aa-news", "/zz-news", "/news-long-route-here"], AIPageFinder.Rank([.. pages.AsEnumerable().Reverse()], ["news"], "en"));
+        }
+
+        /// <summary>When both titles name the same number of terms the page is judged by the title in the chat language.</summary>
+        [Fact]
+        public void Rank_ChatLanguageTitle_WinsATie()
+        {
+            var pages = new List<AIChatFinderPageResult>
+            {
+                Page("/mixed-one", "Alpha Beta Gamma", "Alpha"),
+                Page("/mixed-two", "Alpha Beta", "Alpha Gamma Delta")
+            };
+
+            Assert.Equal("/mixed-one", AIPageFinder.Rank(pages, ["alpha"], "es")[0]);
+            Assert.Equal("/mixed-two", AIPageFinder.Rank(pages, ["alpha"], "en")[0]);
+        }
+
+        /// <summary>The pages and the terms are required.</summary>
+        [Fact]
+        public void Rank_NullArguments_Throw()
+        {
+            Assert.Throws<ArgumentNullException>(() => AIPageFinder.Rank(null!, ["a"], "en"));
+            Assert.Throws<ArgumentNullException>(() => AIPageFinder.Rank([], null!, "en"));
+            Assert.Throws<ArgumentNullException>(() => AIPageFinder.IsAvailable(null!));
+        }
+    }
+}

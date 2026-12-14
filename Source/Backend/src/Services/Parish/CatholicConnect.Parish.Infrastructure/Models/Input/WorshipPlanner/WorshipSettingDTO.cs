@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.WorshipPlanner
 {
     /// <summary>
     /// Input DTO of the worship settings of the signed-in user's parish (P48): the twelve default times that prefill a new service and a new rehearsal, each
-    /// optional; when both times of a pair are given the end is after the start; and the office periods of the parish (script 862). Bound from the JSON body of
+    /// optional; when both times of a pair are given the end is after the start; and the office periods of the parish (script 887). Bound from the JSON body of
     /// WorshipSettingController.SaveWorshipSetting.
     /// </summary>
     public class WorshipSettingDTO
@@ -48,7 +48,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.WorshipPlanner
     }
 
     /// <summary>
-    /// One office period of the parish in the worship settings form (script 862): a week day with the opening and the closing time.
+    /// One office period of the parish in the worship settings form (script 887): a week day with the opening and the closing time.
     /// </summary>
     public class OfficeTimingDTO
     {

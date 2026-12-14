@@ -17,7 +17,7 @@ const navLayout: NavLayout = 'side'
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
-  appName: 'Catholic Manager',
+  appName: 'Parish System',
   /** The page title of the one module of this app (the Parish API). */
   moduleTitle: 'Parish',
   /** Rows-per-page choices of a list; 25 is the default (an "All" choice is added by a table that holds its whole list). */

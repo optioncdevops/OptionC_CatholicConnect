@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock, LogIn, Mail, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -7,8 +7,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form } from '@app/components/form'
 import { FormTextField } from '@app/components/formControls'
-import { AuthShell, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, TextLink } from '@app/components/ui'
+import { AuthShell, Row, Stack, Text } from '@app/components/layout'
+import { Button, Icon, TextLink } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { takeSessionNotice } from '@app/utilities/sessionNotice'
@@ -18,7 +18,7 @@ import { SIGN_IN_PATHS, emptySignIn, returnPathOf } from '../utils/signInUtils'
 import { SIGN_IN_FIELD_LIMITS, signInSchema } from '../validators/SignIn.validator'
 import { OrganizationChooser } from './partials/OrganizationChooser'
 
-const PAGE_TITLE = 'Welcome back'
+const PAGE_TITLE = 'Welcome Back'
 
 /** The organisation choice still to make after the sign-in: the token the sign-in issued and the organisations to choose from. */
 interface PendingChoice {
@@ -40,8 +40,8 @@ export default function SignInPage() {
   //#endregion
 
   //#region States
-  const [formError, setFormError] = useState<string>()
   const [notice] = useState(takeSessionNotice)
+  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
   const [pending, setPending] = useState<PendingChoice | null>(null)
   //#endregion
 
@@ -66,13 +66,12 @@ export default function SignInPage() {
 
   //#region Handlers
   const handleValid = async (values: SignInFormValues) => {
-    setFormError(undefined)
     // A new sign-in replaces any session of this browser, so no earlier token goes with the calls of this one.
     logout()
     try {
       complete((await signIn.mutateAsync({ email: values.email, password: values.password })).data)
     } catch (e) {
-      setFormError(errorMessage(e))
+      notify.error(PAGE_TITLE, errorMessage(e))
     }
   }
 
@@ -89,12 +88,9 @@ export default function SignInPage() {
   if (pending) return <OrganizationChooser token={pending.token} organizations={pending.organizations} onChosen={complete} onCancel={handleCancelChoice} />
 
   return (
-    <AuthShell title={PAGE_TITLE} subtitle="Sign in to your EventGive account.">
+    <AuthShell title={PAGE_TITLE} subtitle="Sign in to your EventGive account">
       <Stack gap={5}>
-        <Show when={notice}>
-          <Alert tone="warning" title="Session expired">{notice}</Alert>
-        </Show>
-        <Form compact id="formSignIn" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <Form compact id="formSignIn" onSubmit={(e) => { void submit(e) }}>
           <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} autoFocus startIcon={<Icon as={Mail} />} maxLength={SIGN_IN_FIELD_LIMITS.email} required />
           <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} maxLength={SIGN_IN_FIELD_LIMITS.passwordMax} action={<TextLink id="lnkForgotPassword" to={SIGN_IN_PATHS.forgotPassword}>Forgot password?</TextLink>} required />
           <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing in…' : 'Sign in'}</Button>

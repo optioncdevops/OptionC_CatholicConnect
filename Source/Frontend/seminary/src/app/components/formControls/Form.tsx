@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
 import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
@@ -16,9 +16,11 @@ import { FormPanel, FormPanelSection } from './FormPanel'
 import { defaultSectionIcon } from './sectionIcon'
 import { FormReadOnlyContext } from './FormReadOnly'
 import { FormRequiredNote } from './FormRequiredNote'
-import { FormStateContext, FormStatus } from './FormStatus'
+import { FormStateContext } from './FormStatus'
 
 export interface FormProps {
+  /** An extra information note for the form (a read-only or workflow note): drawn with the view-only note inside the first section, under its title, above the fields. */
+  note?: ReactNode
   /** Id of the form (`formUser`). */
   id?: string
   onSubmit: FormEventHandler<HTMLFormElement>
@@ -43,20 +45,26 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
  * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds (and is left out when it does not), and the required-field note (drawn in the title band) never ends
  * the group. The action bar (`FormActions`) right after the sections becomes the footer of that panel. Anything else (an alert, a section wrapped in another element) stays where it is and ends the group.
  */
-function groupSections(children: ReactNode): ReactNode[] {
+function groupSections(children: ReactNode, notice?: ReactNode, note?: ReactNode): { parts: ReactNode[]; noticePlaced: boolean; notePlaced: boolean } {
   const out: ReactNode[] = []
   let group: ReactElement<SectionElementProps>[] = []
   // The action bar that follows the sections becomes the footer of the panel (it sits inside the card, not under it).
   let footer: ReactNode = null
+  // The notes of the form (view-only, refused save) go into the first panel, under its title band; they are drawn above the form only when the form has no panel.
+  let noticePlaced = false
+  // The view-only note goes inside the first section of the first panel, under its title and rule, above its fields.
+  let notePlaced = false
   const flush = () => {
     if (group.length === 0) return
     out.push(
-      <FormPanel key={`panel${String(out.length)}`} footer={footer}>
-        {group.map((section) => (
-          <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} progress={section.props.progress}>{section.props.children}</FormPanelSection>
+      <FormPanel key={`panel${String(out.length)}`} footer={footer} notice={noticePlaced ? undefined : notice}>
+        {group.map((section, index) => (
+          <FormPanelSection note={index === 0 && !notePlaced ? note : undefined} key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} progress={section.props.progress}>{section.props.children}</FormPanelSection>
         ))}
       </FormPanel>,
     )
+    if (notice) noticePlaced = true
+    if (note) notePlaced = true
     group = []
     footer = null
   }
@@ -94,11 +102,11 @@ function groupSections(children: ReactNode): ReactNode[] {
   }
   visit(children)
   flush()
-  return out
+  return { parts: out, noticePlaced, notePlaced }
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, note, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
   // The last save worked: the form finished submitting with no error, and nothing has been edited since.
@@ -109,6 +117,13 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
     else if (wasSubmitting.current && !error) setSaved(true)
     wasSubmitting.current = submitting ?? false
   }, [submitting, error])
+  const formNote = readOnly || note ? <>{readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}{note}</> : undefined
+  const notice = error ? (
+    <div className="flex flex-col gap-3">
+      {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
+    </div>
+  ) : undefined
+  const { parts, noticePlaced, notePlaced } = groupSections(children, notice, formNote)
   const state = useMemo(() => ({ tracked: dirty !== undefined, dirty: dirty ?? false, saved, readOnly: readOnly ?? false }), [dirty, saved, readOnly])
 
   // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
@@ -120,9 +135,9 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <FormStateContext.Provider value={state}>
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
-        {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
-        {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {groupSections(children)}
+        {!notePlaced && formNote}
+        {!noticePlaced && notice}
+        {parts}
       </form>
       {guard}
       </FormStateContext.Provider>
@@ -181,9 +196,8 @@ export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; child
  * Cancel / Save buttons. `bar` (the default, for a form page) is the Unified Directory action bar (a bar that follows the sections of a form is drawn by `Form` as the footer of the card, `footer`, inside the panel): the buttons centred (the status stays at the left edge, above the buttons on a phone), running to the edges of the page's
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline' }) {
-  const { tracked } = useContext(FormStateContext)
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+export function FormActions({ children, status, variant = 'bar', align = 'center' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline'; /** Where an `inline` row puts its buttons: `center` (the default since 2026-12-07, as page bars and dialog footers) or `end`. */ align?: 'end' | 'center' }) {
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', align === 'center' ? 'justify-center' : 'justify-end')}>{inActionOrder(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
     if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node
@@ -192,7 +206,7 @@ export function FormActions({ children, status, variant = 'bar' }: { children: R
     return node.props.size === undefined ? cloneElement(node, { size: 'md' }) : node
   }
   const buttons = inActionOrder(children).map(large)
-  const shown = status ?? (tracked ? <FormStatus /> : null)
+  const shown = status ?? null
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') {
     return (

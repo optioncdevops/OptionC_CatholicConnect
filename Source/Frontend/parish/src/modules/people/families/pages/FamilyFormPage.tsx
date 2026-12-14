@@ -29,7 +29,7 @@ const PAGE_TITLE = 'Family Details'
 /**
  * Add (`/add-family`) and edit (`/edit-family`, the id in `location.state`) a family of the signed-in user's parish. On an add the members are
  * collected in the dialog and sent with the family (at least one; at most one head); the Id fields are typed only when the parish does not
- * generate codes and never change afterwards; Create As Household (script 860) makes the new family a household of its own, unticked it joins an active
+ * generate codes and never change afterwards; Create As Household (script 885) makes the new family a household of its own, unticked it joins an active
  * household chosen from the list. On an edit the members are managed on the member form and the head is changed with the Change
  * Head Of Family dialog (an eligible member, the effective date and the reason; phase 16 step A). Cancel and a saved form return to the list.
  */

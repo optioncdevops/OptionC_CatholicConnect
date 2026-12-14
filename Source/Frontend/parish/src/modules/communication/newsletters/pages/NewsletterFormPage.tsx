@@ -150,10 +150,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={id !== undefined && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert>
-      </Show>
-      <Form id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert> : undefined} id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNewsletter" title="Details">
           <Show when={id !== undefined}>
@@ -163,7 +160,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
           </Show>
           <FormGrid cols={4}>
             <FormTextField control={control} id="txtNewsletterTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWSLETTER_FIELD_LIMITS.title} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Publication" required placeholder="Select publication" options={publications} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Category" required placeholder="Select category" hint="Add your own categories under Data Acquisition, Newsletter Category." options={publications} disabled={!canWrite} />
             <FormTextField control={control} id="txtNewsletterIssuePeriod" name="issuePeriod" label="Issue Period" placeholder="Enter issue period" hint="For example: Summer/Fall 2026 or Week of Nov 23." maxLength={NEWSLETTER_FIELD_LIMITS.issuePeriod} disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
             <FormRadioGroup control={control} id="rdoNewsletterSourceType" name="sourceType" legend="Source Type" options={NEWSLETTER_SOURCE_TYPE_OPTIONS} inline required disabled={!canWrite} />

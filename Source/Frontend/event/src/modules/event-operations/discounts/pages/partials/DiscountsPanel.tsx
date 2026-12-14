@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack, Text } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { DiscountLockNotice } from '../../components/DiscountLockNotice'
@@ -94,7 +94,7 @@ export function DiscountsPanel({ eventId, pageTitle }: DiscountsPanelProps) {
       </Show>
       <Show when={data}>
         <Show when={noPaidTicket}>
-          <Text id="txtDiscountNoPaidTicket" tone="muted" size="sm">Discounts apply to paid tickets only. Add a paid ticket to this event to create a discount.</Text>
+          <Alert id="txtDiscountNoPaidTicket" tone="info">Discounts apply to paid tickets only. Add a paid ticket to this event to create a discount.</Alert>
         </Show>
         <DiscountLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>

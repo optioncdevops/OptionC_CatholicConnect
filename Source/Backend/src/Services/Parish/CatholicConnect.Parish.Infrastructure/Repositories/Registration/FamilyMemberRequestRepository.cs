@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
 {
     /// <summary>
-    /// Dapper implementation of IFamilyMemberRequestRepository on Parish.usp_Registration_Manage (ActionIds 9, 10 and 11 of script 884). The parish and the
+    /// Dapper implementation of IFamilyMemberRequestRepository on Parish.usp_Registration_Manage (ActionIds 9, 10 and 11 of script 908). The parish and the
     /// account are taken from UserContextData, never from the request.
     /// </summary>
     public class FamilyMemberRequestRepository(IDapperHandler dapperHandler, UserContextData userContext): IFamilyMemberRequestRepository

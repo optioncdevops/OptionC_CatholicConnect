@@ -229,3 +229,9 @@ export const wholeYearsSince = (value: string | Date | null | undefined, now: Da
   const beforeAnniversary = now.getMonth() < from.getMonth() || (now.getMonth() === from.getMonth() && now.getDate() < from.getDate())
   return now.getFullYear() - from.getFullYear() - (beforeAnniversary ? 1 : 0)
 }
+
+/** The short date `18 Nov 2026` of a UTC audit timestamp (the API sends it without `Z`; it is read as UTC and shown in the browser's time zone); `-` when empty. */
+export const formatUtcDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateMedium(HAS_OFFSET.test(text) ? text : `${text}Z`)
+}

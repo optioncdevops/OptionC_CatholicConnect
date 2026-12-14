@@ -70,12 +70,14 @@ export default function PreferencesPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formPreferences" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormSection id="sectionPreferenceTypes" title="Kind Of Work">
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormMultiSelect control={control} id="ddlPreferenceEmploymentTypes" name="employmentTypeIds" label="Employment Types" placeholder="Select employment types" options={employmentTypes} />
             <FormMultiSelect control={control} id="ddlPreferenceWorkplaceTypes" name="workplaceTypeIds" label="Workplace Types" placeholder="Select workplace types" options={workplaceTypes} />
           </FormGrid>
         </FormSection>
-        <PreferencePlacesPicker control={control} setValue={setValue} pageTitle={PAGE_TITLE} busy={isSubmitting} />
+        <FormSection id="sectionPreferencePlaces" title="Places I Would Work" description={PREFERENCE_HINTS.places}>
+          <PreferencePlacesPicker control={control} setValue={setValue} pageTitle={PAGE_TITLE} busy={isSubmitting} />
+        </FormSection>
         <FormSection id="sectionPreferenceOpenToWork" title="Open To Work">
           <FormSwitch control={control} id="chkOpenToWork" name="openToWork" label="Open To Work" description={PREFERENCE_HINTS.openToWork} disabled={!isAdult} />
           <Show when={!isAdult}>

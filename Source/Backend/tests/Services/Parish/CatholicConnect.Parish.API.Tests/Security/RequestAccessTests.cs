@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
     /// <summary>
     /// End-to-end tests of the server-side rights of the phase 6 request controllers: the real FeatureAccessFilter and AuthenticationService run against the attributes
     /// of the real SacramentRequestController and NotificationController. Listing, approving and rejecting need the right on Certificate Approvals (Read Only lists, only
-    /// Read/Write decides; New Registrations until script 876); a request about an entry needs the right on its own register and Read Only is enough (ReadIsEnough), the
+    /// Read/Write decides; New Registrations until script 901); a request about an entry needs the right on its own register and Read Only is enough (ReadIsEnough), the
     /// right on Certificate Approvals not being asked; the notifications need no right; no action is anonymous.
     /// </summary>
     public class RequestAccessTests

@@ -11,7 +11,7 @@ import type { FamilyMemberRequest } from '../../types/FamilyProfile.types'
 import { memberRequestName, memberRequestStatus } from '../../utils/familyProfileUtils'
 
 /**
- * Family Member Requests of the Family Profile (Head of Family only, script 884): the head's requests for new family members with their status, the reason of a
+ * Family Member Requests of the Family Profile (Head of Family only, script 908): the head's requests for new family members with their status, the reason of a
  * rejection and the member id an approval gave; newest first.
  */
 export function FamilyMemberRequestsCard() {

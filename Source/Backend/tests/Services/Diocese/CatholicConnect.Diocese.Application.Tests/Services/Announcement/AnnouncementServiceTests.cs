@@ -166,6 +166,41 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Announcement
         }
 
         [Fact]
+        public async Task AddAnnouncementAsync_MarkupOutsideTheAllowList_IsRemovedBeforeTheSave()
+        {
+            var result = await Service().AddAnnouncementAsync(new AnnouncementDTO { Content = "<p>Mass at 9</p><script>alert(1)</script><img src=x onerror=alert(2)><a href=\"javascript:alert(3)\">link</a>" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.NotNull(_repository.LastContent);
+            Assert.Contains("Mass at 9", _repository.LastContent, StringComparison.Ordinal);
+            Assert.DoesNotContain("script", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("onerror", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("javascript:", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("<img", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public async Task AddAnnouncementAsync_PlainText_KeepsItsLineBreaks()
+        {
+            await Service().AddAnnouncementAsync(new AnnouncementDTO { Content = "First line\nSecond line" });
+
+            Assert.Equal("First line\nSecond line", _repository.LastContent);
+        }
+
+        [Fact]
+        public async Task UpdateAnnouncementAsync_MarkupOutsideTheAllowList_IsRemovedBeforeTheSave()
+        {
+            var result = await Service().UpdateAnnouncementAsync(new AnnouncementUpdateDTO { Id = 5, Content = "<b>Bold</b><iframe src=\"https://evil.example\"></iframe><div onclick=\"x()\">kept text</div>" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.NotNull(_repository.LastContent);
+            Assert.Contains("<b>Bold</b>", _repository.LastContent, StringComparison.Ordinal);
+            Assert.Contains("kept text", _repository.LastContent, StringComparison.Ordinal);
+            Assert.DoesNotContain("iframe", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("onclick", _repository.LastContent, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
         public async Task AddAnnouncementAsync_TitleExists_ReturnsConflict()
         {
             _repository.AddResult = (int)AnnouncementSaveStatus.TitleExists;

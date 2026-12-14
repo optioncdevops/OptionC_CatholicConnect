@@ -114,46 +114,46 @@
 | Script | `857_Parish_FamilyFormation.sql` and `858_Parish_FamilyTransferRequest_StaffSignIn.sql` (the step E acceptance refuses a staff sign-in, -6) each applied twice on 2026-12-09 (no error; the second run changed 0 rows) | Pass |
 | Database | `db-test-857-family-formation.sql`: T01 to T32 with T13b, T28b, T28c (objects, menu row; add refusals: Member, first member of another parish, unmatched partner, same member, same family, head, destination; same-parish completion with the F25 refusal, the staff-role refusal, the counter code, the members, the empty old family Inactive, the household, the notices; two parishes with the partner approval first, the member code clash; destination with manual codes (-98, -99, the household of another parish); reject, cancel; an active transfer blocks; the partner lookup, its audit and its limit; a family's formations) | Pass: 35 / 35 (2026-12-09, applied); `db-test-855` with T24b (858) 38 / 38 |
 | Plan | `db-plan-857-family-formation.sql` on 50,000 requests | Applied: list 62 / 438 ms, search 547 ms (472 reads on Member), History tab 198 ms, candidates 297 ms, parishes 589 ms, family 42 ms (2026-12-09) |
-| E2E | `e2e-phase16-family-formation.ps1` (port 5094): FF-01 sign-ins; FF-02 401 / 403; FF-03 options; FF-04 pickers; FF-05 partner lookup (POST; removed with the lookup by script 871); FF-06 refusals; FF-07 save and FF0001, 409; FF-08 list and details; FF-09 the F25 refusal then the completion; FF-10 two parishes; FF-11 reject and cancel; FF-12 History tab and Family History; FF-99 cleanup | Pass: 13 / 13 (2026-12-09) |
+| E2E | `e2e-phase16-family-formation.ps1` (port 5094): FF-01 sign-ins; FF-02 401 / 403; FF-03 options; FF-04 pickers; FF-05 partner lookup (POST; removed with the lookup by script 896); FF-06 refusals; FF-07 save and FF0001, 409; FF-08 list and details; FF-09 the F25 refusal then the completion; FF-10 two parishes; FF-11 reject and cancel; FF-12 History tab and Family History; FF-99 cleanup | Pass: 13 / 13 (2026-12-09) |
 | Regression | `e2e-phase16-family-transfer` 13 / 13, `e2e-phase16-family-head-member-portal` 13 / 13, `e2e-phase16-household` 15 / 15, `e2e-phase16-certificate-requests` 13 / 13 | 2026-12-09 |
 
 | # | Check | State |
 |---|---|---|
-| UI-23 | Family Formations: Requests tab (Awaiting This Parish / All Requests, status filter), History tab; New Request (since script 870: Other Parish, Member Of, Member select, Relationship In The New Family, Add Member, the members grid with Remove; a one-member request, several members, a child member, a member of the other parish; Head Of Family offers only the adult members; Parish Of The New Family only with a member of the other parish), address; Approve (manual family id, household), Reject (reason), Cancel Request, Details | Not Run |
-| UI-24 | Families > Family History: the Family Formation History card (one Members column since script 870) | Not Run |
+| UI-23 | Family Formations: Requests tab (Awaiting This Parish / All Requests, status filter), History tab; New Request (since script 895: Other Parish, Member Of, Member select, Relationship In The New Family, Add Member, the members grid with Remove; a one-member request, several members, a child member, a member of the other parish; Head Of Family offers only the adult members; Parish Of The New Family only with a member of the other parish), address; Approve (manual family id, household), Reject (reason), Cancel Request, Details | Not Run |
+| UI-24 | Families > Family History: the Family Formation History card (one Members column since script 895) | Not Run |
 
-### Script 870: Family Formation with any number of members (2026-12-11)
+### Script 895: Family Formation with any number of members (2026-12-11)
 
 | Area | Check | State |
 |---|---|---|
 | Build | `dotnet build CatholicConnect.slnx --no-incremental` 0 errors, 0 warnings (only the file-lock MSB3027 of running APIs) | Pass (2026-12-11) |
 | xUnit | Parish API.Tests 6484, Application.Tests 3163 (validator, controller, access and service tests of the members contract and the partner picker) | Pass (2026-12-11) |
 | Frontend | `npm run check` in `Source/Frontend/parish` (only the chunk-size notice) | Pass (2026-12-11) |
-| Script | `870_Parish_FamilyFormation_Members.sql` applied twice on 2026-12-11 | Pass |
-| Database | `Source/Tests/Database/Parish/family-formation/db-test-870-family-formation-members.sql` (rolled back) 10 / 10; `db-test-857-family-formation.sql` no longer runs against 870 (it calls the 857 parameters; superseded) | Pass (2026-12-11) |
+| Script | `895_Parish_FamilyFormation_Members.sql` applied twice on 2026-12-11 | Pass |
+| Database | `Source/Tests/Database/Parish/family-formation/db-test-895-family-formation-members.sql` (rolled back) 10 / 10; `db-test-857-family-formation.sql` no longer runs against 895 (it calls the 857 parameters; superseded) | Pass (2026-12-11) |
 | E2E | `e2e-phase16-family-formation.ps1` (port 5094, the new build): the members body, FF-05b the other parish's member picker, FF-06 empty and duplicate members, FF-13 a one-member request | Pass: 15 / 15 (2026-12-11) |
 
-### Script 871: the partner lookup removed (2026-12-11)
+### Script 896: the partner lookup removed (2026-12-11)
 
 | Area | Check | State |
 |---|---|---|
 | Build | `dotnet build CatholicConnect.slnx --no-incremental` 0 errors, 0 warnings | Pass (2026-12-11) |
 | xUnit | Parish API.Tests 6478, Application.Tests 3162 (the lookup's controller, service, validator and access tests removed; the attribute test checks `FindFamilyFormationPartnerCandidates` is a POST) | Pass (2026-12-11) |
 | Frontend | no change; `npm run check` in `Source/Frontend/parish` | Pass (2026-12-11) |
-| Script | `871_Parish_FamilyFormation_RemoveLookup.sql` applied twice on 2026-12-11 (exit 0) | Pass |
-| Database | `Source/Tests/Database/Parish/family-formation/db-test-871-family-formation-remove-lookup.sql` (read only) 5 / 5; `db-test-870` still 10 / 10 | Pass (2026-12-11) |
+| Script | `896_Parish_FamilyFormation_RemoveLookup.sql` applied twice on 2026-12-11 (exit 0) | Pass |
+| Database | `Source/Tests/Database/Parish/family-formation/db-test-896-family-formation-remove-lookup.sql` (read only) 5 / 5; `db-test-895` still 10 / 10 | Pass (2026-12-11) |
 | E2E | `e2e-phase16-family-formation.ps1` (port 5094, the new build): the old FF-05 lookup case removed, FF-05b renamed FF-05 (the other parish's member picker) | Pass: 14 / 14 (2026-12-11) |
 
-### Scripts 882 and 883: My Household and the household retire rule (2026-12-14)
+### Scripts 906 and 907: My Household and the household retire rule (2026-12-14)
 
 | Area | Check | State |
 |---|---|---|
 | Build | `dotnet build CatholicConnect.slnx --no-incremental` 0 errors, 0 warnings | Pass (2026-12-14) |
-| xUnit | Parish API.Tests 6512, Application.Tests 3186 (new `MyHouseholdControllerTests` (7), `MyHouseholdServiceTests` (6); `HouseholdServiceTests` gains the `SetStatusAsync` HasFamilies -> 409 case; with the Sacrament Applications tests of script 877) | Pass (2026-12-14) |
+| xUnit | Parish API.Tests 6512, Application.Tests 3186 (new `MyHouseholdControllerTests` (7), `MyHouseholdServiceTests` (6); `HouseholdServiceTests` gains the `SetStatusAsync` HasFamilies -> 409 case; with the Sacrament Applications tests of script 902) | Pass (2026-12-14) |
 | Frontend | `npm run check` in `Source/Frontend/parish` | Pass (2026-12-14) |
-| Script | `882_Parish_MyHousehold.sql` and `883_Parish_Household_DeactivateWithoutFamilies.sql` applied twice on 2026-12-14 | Pass |
-| Database | `Source/Tests/Database/Parish/my-household/db-test-882-my-household.ps1` (SqlClient, rolled back, checksums compared): `usp_MyHousehold_Manage` 1 and 2, menu row 313 and the 313 access of v4 for the head and a non-head; no file for 883 | Pass: 19 / 19 (2026-12-14) |
-| E2E | `e2e-phase16-household.ps1` not re-run: HH-12 deactivates a household that still has families and expects 200, which script 883 refuses (409); the case must be changed | Not Run |
+| Script | `906_Parish_MyHousehold.sql` and `907_Parish_Household_DeactivateWithoutFamilies.sql` applied twice on 2026-12-14 | Pass |
+| Database | `Source/Tests/Database/Parish/my-household/db-test-906-my-household.ps1` (SqlClient, rolled back, checksums compared): `usp_MyHousehold_Manage` 1 and 2, menu row 313 and the 313 access of v4 for the head and a non-head; no file for 907 | Pass: 19 / 19 (2026-12-14) |
+| E2E | `e2e-phase16-household.ps1` not re-run: HH-12 deactivates a household that still has families and expects 200, which script 907 refuses (409); the case must be changed | Not Run |
 
 | # | Check | State |
 |---|---|---|
@@ -161,14 +161,14 @@
 | UI-27 | My Household (Head of Household): in the menu after Family Profile; summary card, Families table, View Members; a member who is not the head has no menu entry and gets the API's 403 on `/my-household` | Not Run |
 | UI-28 | Households list and details: Deactivate and Delete only for a household without families; Activate still offered for an inactive household; the new deactivate confirm text | Not Run |
 
-### Script 884: family member requests (2026-12-14)
+### Script 908: family member requests (2026-12-14)
 
 | Area | Check | State |
 |---|---|---|
 | xUnit | Parish API.Tests 6521, Application.Tests 3199 (new `FamilyMemberRequestControllerTests` (9 cases), `FamilyMemberRequestServiceTests` (13 cases)) | Pass (2026-12-14) |
 | Frontend | `npm run check` in `Source/Frontend/parish` | Pass (2026-12-14) |
-| Script | `884_Parish_FamilyMemberRequest.sql` applied twice on 2026-12-14 (exit 0) | Pass |
-| Database | `Source/Tests/Database/Parish/family-member-request/db-test-884-family-member-request.ps1` (SqlClient, rolled back, `Parish.Registration` checksum and `Parish.Member` count compared): ActionIds 9 (saved, -96 twice, -15, 0, -3, -9), 10 (head, non-head), 5 (source, both searches), 4 (source, sender), 11, 2 (the head's family whatever is sent), unknown ActionId 50001 | Pass: 20 / 20 (2026-12-14) |
+| Script | `908_Parish_FamilyMemberRequest.sql` applied twice on 2026-12-14 (exit 0) | Pass |
+| Database | `Source/Tests/Database/Parish/family-member-request/db-test-908-family-member-request.ps1` (SqlClient, rolled back, `Parish.Registration` checksum and `Parish.Member` count compared): ActionIds 9 (saved, -96 twice, -15, 0, -3, -9), 10 (head, non-head), 5 (source, both searches), 4 (source, sender), 11, 2 (the head's family whatever is sent), unknown ActionId 50001 | Pass: 20 / 20 (2026-12-14) |
 | E2E | `e2e-phase16-family-member-request.ps1` (port 5199): FMR-01 sign-ins; FMR-02 401 x3; FMR-03 options; FMR-04 empty list, administrator 403; FMR-05 the son 403 (list and add); FMR-06 400; FMR-07 request 201; FMR-08 409 waiting request and existing member; FMR-09 the head's list; FMR-10 New Registrations source Application and family, search "Application"; FMR-11 View: source, sent by, the family's address; FMR-12 approval with another family sent, the person joins the head's family; FMR-13 approved with member id, 4 members on the Family Profile; FMR-14 rejection and its reason; FMR-15 inactive family 409; FMR-99 cleanup | Pass: 16 / 16 (2026-12-14) |
 
 | # | Check | State |

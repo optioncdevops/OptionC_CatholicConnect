@@ -17,7 +17,7 @@ export const sacramentalRecordService = {
   records: async (query: SacramentalRecordQuery): Promise<ApiResult<SacramentalRecord[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<SacramentalRecord[]>>(route('GetMySacramentalRecords'), { params: query })),
 
-  /** Whether each viewable member has received Baptism, Holy Eucharist, Confirmation and Matrimony (script 860). */
+  /** Whether each viewable member has received Baptism, Holy Eucharist, Confirmation and Matrimony (script 885). */
   status: async (): Promise<ApiResult<SacramentStatus[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<SacramentStatus[]>>(route('GetMySacramentStatus'))),
 }

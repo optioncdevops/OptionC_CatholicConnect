@@ -12,7 +12,7 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest note of a decision (nvarchar(500)).</summary>
         public const int NoteMaxLength = 500;
 
-        /// <summary>The most members of one request (CK_FamilyFormationMember_Seq, Seq 1 to 20, script 870).</summary>
+        /// <summary>The most members of one request (CK_FamilyFormationMember_Seq, Seq 1 to 20, script 895).</summary>
         public const int MaxMembers = 20;
     }
 }

@@ -3,7 +3,7 @@ import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import type { FamilyFormationFormValues, FamilyFormationMemberFormRow } from '../types/FamilyFormation.types'
 
 /**
- * The column sizes of Parish.FamilyFormationRequest and Parish.Family (`FamilyFormationLimits`, `FamilyLimits`), the most members of a request (script 870)
+ * The column sizes of Parish.FamilyFormationRequest and Parish.Family (`FamilyFormationLimits`, `FamilyLimits`), the most members of a request (script 895)
  * and the page size of the pickers; the API is authoritative.
  */
 export const FAMILY_FORMATION_LIMITS = Object.freeze({ name: 100, email: 255, address: 255, city: 100, zip: 10, familyCode: 20, remarks: 500, note: 500, membersMax: 20, pickerPageSize: 20 } as const)

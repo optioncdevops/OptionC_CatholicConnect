@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Contracts.MyHousehold
 {
     /// <summary>
-    /// Service contract of the household information of the Member Portal (script 882): every member sees the household of the own family on the Family Profile;
+    /// Service contract of the household information of the Member Portal (script 906): every member sees the household of the own family on the Family Profile;
     /// the Head of Household also sees the families of the household and their members on My Household. Read only.
     /// </summary>
     public interface IMyHouseholdService

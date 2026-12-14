@@ -285,7 +285,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
         /// Request Flow: IRegistrationService.SetLinkAsync() -> IRegistrationRepository.SetLinkAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only; RegistrationLinkDTOValidator made sure the value is given.
         /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; only dbo.Parish.IsMemberRegistrationEnabled changes. The switch is a
-        /// column of the parish that the General Settings procedure owns, so its ActionId 6 is used (script 867) and not Parish.usp_Registration_Manage.
+        /// column of the parish that the General Settings procedure owns, so its ActionId 6 is used (script 892) and not Parish.usp_Registration_Manage.
         /// Repository Interaction: Runs StoredProcedure.ParishSettingManage with ActionId DefaultNumber.Six (set registration switch) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: 1 done, 0 the parish is gone or is a mission parish.
         /// </remarks>

@@ -237,8 +237,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
     }
 
     /// <summary>
-    /// The answer of ParishProfileController.GetProfile: the parish, its clergy, its mission parishes, its office timings (script 863) and, for the redesigned
-    /// Parish page (script 865), its mass schedule, active ministries and active staff in one call. The last three reuse the rows of My Parish Profile.
+    /// The answer of ParishProfileController.GetProfile: the parish, its clergy, its mission parishes, its office timings (script 888) and, for the redesigned
+    /// Parish page (script 890), its mass schedule, active ministries and active staff in one call. The last three reuse the rows of My Parish Profile.
     /// </summary>
     public class ParishProfileDetailResult
     {
@@ -258,27 +258,27 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public List<MissionParishLinkResult> MissionParishes { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the office periods of the parish by day and time (result set 4, script 863; kept on Worship Settings, script 862).
+        /// Gets or sets the office periods of the parish by day and time (result set 4, script 888; kept on Worship Settings, script 887).
         /// </summary>
         public List<OfficeTimingResult> OfficeTimings { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the mass schedule of the parish church, one row per time (result set 5, script 865).
+        /// Gets or sets the mass schedule of the parish church, one row per time (result set 5, script 890).
         /// </summary>
         public List<ParishProfileMassResult> MassSchedule { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the active ministries (result set 6, script 865).
+        /// Gets or sets the active ministries (result set 6, script 890).
         /// </summary>
         public List<ParishProfileMinistryResult> Ministries { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the active staff with the contact e-mail only (result set 7, script 865).
+        /// Gets or sets the active staff with the contact e-mail only (result set 7, script 890).
         /// </summary>
         public List<ParishProfileStaffResult> Staff { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the pastor message of the parish (result set 8, script 868; kept on the Pastor Message page), or null when none is saved or it is blank.
+        /// Gets or sets the pastor message of the parish (result set 8, script 893; kept on the Pastor Message page), or null when none is saved or it is blank.
         /// </summary>
         public PastorMessageResult? PastorMessage { get; set; }
     }

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Models.Output.MemberProfile
 {
     /// <summary>
-    /// My Profile of a member (Parish.usp_MemberProfile_Manage ActionId 1, script 860): the member linked to the signed-in account and the members of the family.
+    /// My Profile of a member (Parish.usp_MemberProfile_Manage ActionId 1, script 885): the member linked to the signed-in account and the members of the family.
     /// </summary>
     public class MemberProfileResult
     {
@@ -125,7 +125,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.MemberProfile
     }
 
     /// <summary>
-    /// The result codes of Parish.usp_MemberProfile_Manage ActionId 2 and 4 (script 860).
+    /// The result codes of Parish.usp_MemberProfile_Manage ActionId 2 and 4 (script 885).
     /// </summary>
     public enum MemberProfileSaveStatus
     {

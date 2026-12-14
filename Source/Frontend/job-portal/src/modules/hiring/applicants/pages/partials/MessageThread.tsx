@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextarea } from '@app/components/formControls'
 import { Fact, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard, Skeleton, TertiaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, SecondaryCard, Skeleton, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useMessages, useSendMessage } from '../../hooks/useApplicants'
@@ -60,7 +60,7 @@ export function MessageThread({ applicationId, canSend, pageTitle }: MessageThre
 
   //#region Render
   return (
-    <PrimaryCard id="cardMessages" title="Messages" description={HIRING_HINTS.messagesPlain}>
+    <SecondaryCard id="cardMessages" title="Messages" description={HIRING_HINTS.messagesPlain}>
       <Stack gap={3}>
         {thread.isLoading ? <Skeleton height="lg" /> : null}
         {thread.error ? <Alert tone="danger" title={pageTitle}>{errorMessage(thread.error)}</Alert> : null}
@@ -91,7 +91,7 @@ export function MessageThread({ applicationId, canSend, pageTitle }: MessageThre
           </Form>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

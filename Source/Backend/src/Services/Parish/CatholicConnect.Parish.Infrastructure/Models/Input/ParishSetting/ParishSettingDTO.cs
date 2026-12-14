@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.ParishSetting
 {
     /// <summary>
     /// Input DTO of the General Settings form: the code format switch, the nine prefixes (all optional, kept only for automatic codes) and the two
-    /// Member Portal switches; the public registration switch is saved on New Registrations (RegistrationController.SetRegistrationLink, script 867).
+    /// Member Portal switches; the public registration switch is saved on New Registrations (RegistrationController.SetRegistrationLink, script 892).
     /// The parish and the audit columns are never part of the request. Bound from the JSON body of ParishSettingController.SaveSetting.
     /// </summary>
     public class ParishSettingDTO
@@ -59,13 +59,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.ParishSetting
 
         /// <summary>
         /// Gets or sets a value indicating whether the Head of Family may update the family's home phone, e-mail and address from Family Profile
-        /// (Parish.ParishSetting.AllowFamilyHeadUpdate, script 860).
+        /// (Parish.ParishSetting.AllowFamilyHeadUpdate, script 885).
         /// </summary>
         public bool AllowFamilyHeadUpdate { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether a member may update their own mobile number, e-mail and photo from My Profile
-        /// (Parish.ParishSetting.AllowMemberContactUpdate, script 860).
+        /// (Parish.ParishSetting.AllowMemberContactUpdate, script 885).
         /// </summary>
         public bool AllowMemberContactUpdate { get; set; }
     }

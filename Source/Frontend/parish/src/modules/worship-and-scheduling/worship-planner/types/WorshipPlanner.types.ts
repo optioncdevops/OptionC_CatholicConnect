@@ -23,7 +23,7 @@ export interface WorshipService extends WorshipServiceRow {
   scheduleMemo: string | null
 }
 
-/** One office period of the parish (`OfficeTimingResult`, script 862): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
+/** One office period of the parish (`OfficeTimingResult`, script 887): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
 export interface OfficeTiming {
   dayId: number
   dayName: string

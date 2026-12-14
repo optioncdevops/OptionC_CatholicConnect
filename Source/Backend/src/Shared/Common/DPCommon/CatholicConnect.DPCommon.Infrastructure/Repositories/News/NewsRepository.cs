@@ -301,6 +301,27 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.News
             return await dapperHandler.QuerySingleAsync<NewsConversionResult>(StoredProcedure.NewsConversionManage, parameters, CommandType.StoredProcedure);
         }
 
+        /// <summary>
+        /// Sends the category alert of a news item: adds the in-app notifications and returns the users to mail.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Tell the users who follow the item's category (Communication Center, SMS, Email And Notifications tab) that it was published.
+        /// Request Flow: INewsService.AddAsync() -> INewsRepository.SendCategoryAlertAsync() -> SQL Server.
+        /// Validation Details: None; the item was just saved.
+        /// Business Logic: The procedure acts only on a published, live item and respects its parishes and roles; it inserts the Parish.Notification rows itself.
+        /// Repository Interaction: Runs StoredProcedure.NewsCategoryAlertSend through IDapperHandler.QueryAsync.
+        /// Response Details: The users whose Email switches are on; empty for a draft.
+        /// </remarks>
+        /// <param name="newsId">The news item.</param>
+        /// <returns>The users to mail.</returns>
+        public async Task<List<NewsAlertRecipientResult>> SendCategoryAlertAsync(int newsId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.News.NewsId, newsId, DbType.Int32);
+            var recipients = await dapperHandler.QueryAsync<NewsAlertRecipientResult>(StoredProcedure.NewsCategoryAlertSend, parameters, CommandType.StoredProcedure);
+            return [.. recipients];
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

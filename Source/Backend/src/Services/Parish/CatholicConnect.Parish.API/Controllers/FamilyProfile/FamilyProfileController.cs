@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Controllers.FamilyProfile
 {
     /// <summary>
     /// API controller for the Family Profile page of the Member Portal (menu "My Family", feature 301, phase 16 step B): the family of the member linked to the
-    /// signed-in account; its Head of Family updates the phone, e-mail and addresses while General Settings allows it (script 860). The actions need the right on
+    /// signed-in account; its Head of Family updates the phone, e-mail and addresses while General Settings allows it (script 885). The actions need the right on
     /// the feature (role 10 Member Read Only by default, enough for the update); they take no family identifier, so no other family can be asked for.
     /// Service Responsibility:
     /// - IFamilyProfileService returns ResultArgs; the parish and the account are the token's.

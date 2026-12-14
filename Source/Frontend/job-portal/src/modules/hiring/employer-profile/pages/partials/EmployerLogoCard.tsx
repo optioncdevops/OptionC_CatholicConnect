@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
+import { FileDropzone } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useEmployerLogo, useRemoveEmployerLogo } from '../../hooks/useEmployerProfile'
-import { EMPLOYER_FILE_LIMITS, EMPLOYER_LOGO_HINT, validateEmployerLogo } from '../../validators/EmployerProfile.validator'
+import { EMPLOYER_FILE_LIMITS, validateEmployerLogo } from '../../validators/EmployerProfile.validator'
 
 export interface EmployerLogoCardProps {
   hasLogo: boolean
@@ -20,7 +20,7 @@ export interface EmployerLogoCardProps {
 }
 
 /**
- * The Logo section of the Employer Profile: the stored logo (read through the API with the token), a dropzone that queues a JPEG, PNG or WebP (size in `EMPLOYER_FILE_LIMITS`)
+ * The content of the Logo section of the Employer Profile (the page draws the section around it): the stored logo (read through the API with the token), a dropzone that queues a JPEG, PNG or WebP (size in `EMPLOYER_FILE_LIMITS`)
  * (sent by Save, replacing the stored one; the picked file is shown at once) and Remove Logo, which deletes the stored logo after a confirmation.
  */
 export function EmployerLogoCard({ hasLogo, unitName, pageTitle, queued, onQueue, busy }: EmployerLogoCardProps) {
@@ -54,7 +54,7 @@ export function EmployerLogoCard({ hasLogo, unitName, pageTitle, queued, onQueue
 
   //#region Render
   return (
-    <FormSection id="sectionEmployerLogo" title="Logo" description={EMPLOYER_LOGO_HINT}>
+    <>
       <Stack gap={4}>
         <Show when={hasLogo || queued.length > 0} fallback={<Text id="txtNoEmployerLogo" tone="muted">No logo yet.</Text>}>
           <ImagePreview id="imgEmployerLogo" src={queuedUrl ?? storedUrl} alt={unitName} caption={queued.length > 0 ? 'New Logo (Saved With Save)' : 'Current Logo'} loading={hasLogo && queued.length === 0 && logo.isLoading} aspect="square" fit="contain" />
@@ -78,14 +78,14 @@ export function EmployerLogoCard({ hasLogo, unitName, pageTitle, queued, onQueue
         id="dlgRemoveEmployerLogo"
         open={confirmRemove}
         title="Remove Logo"
-        message="The logo will be deleted. This cannot be undone."
+        message="Are you sure to delete this logo? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
         onConfirm={removeLogo}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </FormSection>
+    </>
   )
   //#endregion
 }

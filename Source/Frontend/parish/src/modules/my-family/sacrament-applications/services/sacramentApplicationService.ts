@@ -6,7 +6,7 @@ import type { SacramentApplicationInput, SacramentApplicationOptions, SacramentA
 const route = (action: string) => apiPath('parish', 'MySacramentApplication', action)
 
 /**
- * Sacrament Applications of the Member Portal (Parish API, `MySacramentApplicationController`, feature 312, script 877): the applications of the member's family
+ * Sacrament Applications of the Member Portal (Parish API, `MySacramentApplicationController`, feature 312, script 902): the applications of the member's family
  * (paged, searched and filtered on the server), the New Application options and the application of the Head of Family. The member, the family and the parish are
  * never sent: the API takes them from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
  */

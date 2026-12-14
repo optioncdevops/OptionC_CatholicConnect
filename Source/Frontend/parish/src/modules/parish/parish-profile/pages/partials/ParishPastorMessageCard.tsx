@@ -14,14 +14,14 @@ import { CardHeading } from './CardHeading'
 const PASTOR_MESSAGE_PATH = '/pastor-message'
 
 interface ParishPastorMessageCardProps {
-  /** The pastor message from `GetParishProfile` (script 868); null or absent when none is saved. */
+  /** The pastor message from `GetParishProfile` (script 893); null or absent when none is saved. */
   message: ParishPastorMessage | null | undefined
   /** The parish priest's name from the profile; null when the parish has none. */
   pastorName: string | null
 }
 
 /**
- * The Message From The Pastor card of the Parish page, for every reader of the page (the message comes with `GetParishProfile`, script 868): the parish priest's
+ * The Message From The Pastor card of the Parish page, for every reader of the page (the message comes with `GetParishProfile`, script 893): the parish priest's
  * name, the date the message was last saved, and the message as rich text (sanitised by the API before it was stored): whole when it fits, else its start as
  * plain text and Read More for the whole message in a dialog. A writer of the Pastor Message page gets an
  * Edit Message button; when no message is saved the card shows only to that writer, with an empty line, and is hidden from everyone else.

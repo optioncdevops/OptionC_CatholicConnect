@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Contracts.SacramentApplication
 {
     /// <summary>
-    /// Service contract of the sacrament applications of the Parish microservice (script 877): the Head of Family applies in the Member Portal for Baptism, First
+    /// Service contract of the sacrament applications of the Parish microservice (script 902): the Head of Family applies in the Member Portal for Baptism, First
     /// Holy Communion or Confirmation of a member of the family; the parish staff approve or reject the application on New Registrations.
     /// </summary>
     public interface ISacramentApplicationService

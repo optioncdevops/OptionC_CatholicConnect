@@ -65,7 +65,7 @@ export interface MyParishStaff {
   email: string | null
 }
 
-/** One opening period of the parish office (`officeTimings`, script 862): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
+/** One opening period of the parish office (`officeTimings`, script 887): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
 export interface MyParishOfficeTiming {
   dayId: number
   dayName: string

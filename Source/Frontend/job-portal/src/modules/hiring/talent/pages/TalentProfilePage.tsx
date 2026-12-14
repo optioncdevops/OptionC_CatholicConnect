@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, UserPlus } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { RowList } from '@app/components/workspace'
-import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { useTalentProfile } from '../hooks/useTalent'
 import {
   TALENT_PATHS, idFromState, invitationItems, profileName, reachText, reachTone, toSnapshotView, toTalentSnapshot, updatedText, wantedFacts, wantedPlaceItems,
@@ -75,22 +75,24 @@ export default function TalentProfilePage() {
         <Badge tone={reachTone(detail.reach)} dot>{reachText(detail.reach)}</Badge>
         <Text tone="muted">{updatedText(detail.profileUpdatedAt)}</Text>
       </Row>
-      {view ? <TalentProfileView view={view} /> : null}
-      <PrimaryCard id="cardTalentWants" title="What They Want">
-        <Stack gap={4}>
-          <Grid cols={2}>
-            {wants.map((fact) => <Fact key={fact.key} id={`txtTalentWants${fact.key}`} label={fact.label} value={fact.value} />)}
-          </Grid>
-          <SecondaryCard id="cardTalentWantedPlaces" title="Places They Would Work">
-            {places.length > 0 ? <RowList id="rowTalentWantedPlaces" items={places} /> : <Text tone="muted">{TALENT_HINTS.noPlaces}</Text>}
-          </SecondaryCard>
-        </Stack>
-      </PrimaryCard>
-      <PrimaryCard id="cardTalentInvitations" title="Invitations From You">
-        <Show when={invitations.length > 0} fallback={<Text tone="muted">{TALENT_HINTS.noInvitations}</Text>}>
-          <RowList id="rowTalentInvitations" items={invitations} />
-        </Show>
-      </PrimaryCard>
+      <PagePanel>
+        {view ? <TalentProfileView view={view} /> : null}
+        <SecondaryCard id="cardTalentWants" title="What They Want">
+          <Stack gap={4}>
+            <Grid cols={2}>
+              {wants.map((fact) => <Fact key={fact.key} id={`txtTalentWants${fact.key}`} label={fact.label} value={fact.value} />)}
+            </Grid>
+            <TertiaryCard id="cardTalentWantedPlaces" title="Places They Would Work">
+              {places.length > 0 ? <RowList id="rowTalentWantedPlaces" items={places} /> : <Text tone="muted">{TALENT_HINTS.noPlaces}</Text>}
+            </TertiaryCard>
+          </Stack>
+        </SecondaryCard>
+        <SecondaryCard id="cardTalentInvitations" title="Invitations From You">
+          <Show when={invitations.length > 0} fallback={<Text tone="muted">{TALENT_HINTS.noInvitations}</Text>}>
+            <RowList id="rowTalentInvitations" items={invitations} />
+          </Show>
+        </SecondaryCard>
+      </PagePanel>
       <InviteToApplyModal seekerId={inviteFor} seekerName={name} pageTitle={PAGE_TITLE} onClose={() => { setInviteFor(null) }} />
     </Stack>
   )

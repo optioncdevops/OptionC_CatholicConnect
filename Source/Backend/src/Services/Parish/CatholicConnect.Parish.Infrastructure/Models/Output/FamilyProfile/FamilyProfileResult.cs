@@ -44,7 +44,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
         /// <summary>Gets or sets the city.</summary>
         public string City { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the state identifier, or null (the Edit Family Info dialog, script 860).</summary>
+        /// <summary>Gets or sets the state identifier, or null (the Edit Family Info dialog, script 885).</summary>
         public int? StateId { get; set; }
 
         /// <summary>Gets or sets the state, or null.</summary>
@@ -53,7 +53,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
         /// <summary>Gets or sets the zip code.</summary>
         public string ZipCode { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the country identifier (the Edit Family Info dialog, script 860).</summary>
+        /// <summary>Gets or sets the country identifier (the Edit Family Info dialog, script 885).</summary>
         public int CountryId { get; set; }
 
         /// <summary>Gets or sets the country, or null.</summary>
@@ -111,7 +111,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
         public bool IsOwnHead { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the signed-in member may edit the family's contact and addresses: the Head of Family while General
-        /// Settings allows it (AllowFamilyHeadUpdate, script 860).</summary>
+        /// Settings allows it (AllowFamilyHeadUpdate, script 885).</summary>
         public bool CanEditFamily { get; set; }
 
         /// <summary>Gets or sets the reference of the household the family belongs to, or null when it belongs to none (script 852, owner decision F20).</summary>
@@ -141,7 +141,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
     }
 
     /// <summary>
-    /// The outcome row of Parish.usp_FamilyProfile_Update (script 860).
+    /// The outcome row of Parish.usp_FamilyProfile_Update (script 885).
     /// </summary>
     public class FamilyProfileSaveResult
     {
@@ -150,7 +150,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
     }
 
     /// <summary>
-    /// The result codes of Parish.usp_FamilyProfile_Update (script 860, the e-mail rule of -5 by 861).
+    /// The result codes of Parish.usp_FamilyProfile_Update (script 885, the e-mail rule of -5 by 886).
     /// </summary>
     public enum FamilyProfileSaveStatus
     {
@@ -172,7 +172,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyProfile
         /// <summary>A country with states was given without a state.</summary>
         StateRequired = -4,
 
-        /// <summary>The e-mail may not be used: it belongs to another family (any parish) or is the sign-in e-mail of another user (script 861). One result for
+        /// <summary>The e-mail may not be used: it belongs to another family (any parish) or is the sign-in e-mail of another user (script 886). One result for
         /// both, so the answer does not tell which.</summary>
         EmailNotAllowed = -5
     }

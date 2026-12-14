@@ -1,0 +1,445 @@
+{
+  "templates": {
+    "placeholder": {
+      "en": "This menu entry is not built yet: the page only shows Coming Soon. Tell the user it is not available yet.",
+      "es": "Esta opción del menú aún no está construida: la página solo muestra Coming Soon (Próximamente). Indique al usuario que todavía no está disponible."
+    },
+    "unavailable": {
+      "en": "This page is listed in the menu but is not available in the portal yet: it has no screen, form or action. Tell the user it is not available yet.",
+      "es": "Esta página figura en el menú pero todavía no está disponible en el portal: no tiene pantalla, formulario ni acción. Indique al usuario que aún no está disponible."
+    },
+    "add": {
+      "en": "The form to add a new {entity}. Open it with the add button on the {owner} page.",
+      "es": "El formulario para agregar un nuevo registro. Se abre con el botón de agregar de la página {owner}.",
+      "titleEs": "Agregar ({owner})"
+    },
+    "edit": {
+      "en": "The form to change an existing {entity}. Open it from a row of the {owner} page, where the record is chosen.",
+      "es": "El formulario para modificar un registro existente. Se abre desde una fila de la página {owner}, donde se elige el registro.",
+      "titleEs": "Editar ({owner})"
+    },
+    "details": {
+      "en": "The details of one {entity}. Open it from the {owner} page, where the record is chosen.",
+      "es": "El detalle de un registro. Se abre desde la página {owner}, donde se elige el registro.",
+      "titleEs": "Detalle ({owner})"
+    },
+    "print": {
+      "en": "A print-ready page opened from the {owner} page.",
+      "es": "Una página lista para imprimir que se abre desde la página {owner}.",
+      "titleEs": "Impresión ({owner})"
+    },
+    "import": {
+      "en": "The import page of {owner}: choose an Excel file to bring in many records at once.",
+      "es": "La página de importación de {owner}: elija un archivo de Excel para traer muchos registros a la vez.",
+      "titleEs": "Importar ({owner})"
+    }
+  },
+  "modules": {
+    "group-diocese": { "titleEs": "Diócesis" },
+    "group-religious-congregations": { "titleEs": "Congregaciones Religiosas" },
+    "group-catholic-schools": { "titleEs": "Escuelas Católicas" },
+    "group-directory": { "titleEs": "Directorio" },
+    "group-ministries": { "titleEs": "Ministerios" },
+    "group-communication": { "titleEs": "Comunicación" },
+    "group-administration": { "titleEs": "Administración" },
+    "group-reports": { "titleEs": "Informes" },
+    "group-sacramental-reports": { "titleEs": "Informes Sacramentales" },
+    "group-general-reports": { "titleEs": "Informes Generales" }
+  },
+  "pages": {
+    "/": {
+      "titleEs": "Panel Principal",
+      "purposeEn": "The home page of the Diocese portal: counts of the diocese, upcoming birthdays and jubilees (only for roles that may open a people page), the Bishop's message and the latest announcements.",
+      "purposeEs": "La página de inicio del portal de la Diócesis: cifras de la diócesis, próximos cumpleaños y jubileos (solo para los roles que pueden abrir una página de personas), el mensaje del Obispo y los últimos anuncios."
+    },
+    "/diocese": {
+      "titleEs": "Perfil de la Diócesis",
+      "purposeEn": "The profile of the diocese: its id, name, dates, motto, address and contact details. Roles with Read/Write access can change them and save.",
+      "purposeEs": "El perfil de la diócesis: su identificador, nombre, fechas, lema, dirección y datos de contacto. Los roles con acceso de Lectura/Escritura pueden modificarlos y guardar."
+    },
+    "/diocese-directory": {
+      "titleEs": "Directorio de Diócesis",
+      "purposeEn": "The U.S. Diocese Directory: a read-only directory of dioceses read from the legacy school system.",
+      "purposeEs": "El Directorio de Diócesis de EE. UU.: un directorio de solo lectura de diócesis, leído del sistema escolar anterior."
+    },
+    "/vicariates": {
+      "titleEs": "Vicariatos",
+      "purposeEn": "The vicariates of the diocese: search the list, add, edit or delete a vicariate (a vicar general and its parishes), and import many from an Excel file.",
+      "purposeEs": "Los vicariatos de la diócesis: busque en la lista, agregue, edite o elimine un vicariato (un vicario general y sus parroquias) e importe varios desde un archivo de Excel."
+    },
+    "/parishes": {
+      "titleEs": "Parroquias",
+      "purposeEn": "The parishes of the diocese: search the list, add, edit or delete a parish with its administrator account and clergy, and import many from an Excel file.",
+      "purposeEs": "Las parroquias de la diócesis: busque en la lista, agregue, edite o elimine una parroquia con su cuenta de administrador y su clero, e importe varias desde un archivo de Excel."
+    },
+    "/clusters": {
+      "titleEs": "Clúster",
+      "purposeEn": "The clusters of the diocese: groups of two or more parishes around a main parish, each with a parish priest. Search the list, filter by parish, view a cluster, and add, edit or delete one when the user has the write right.",
+      "purposeEs": "Los clústeres de la diócesis: grupos de dos o más parroquias alrededor de una parroquia principal, cada uno con un párroco. Busque en la lista, filtre por parroquia, vea un clúster y, con el derecho de escritura, agregue, edite o elimine uno."
+    },
+    "/religious-men-congregations": {
+      "titleEs": "Congregaciones Religiosas Masculinas",
+      "purposeEn": "The religious men congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals.",
+      "purposeEs": "Las congregaciones religiosas masculinas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver su perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones."
+    },
+    "/religious-women-congregations": {
+      "titleEs": "Congregaciones Religiosas Femeninas",
+      "purposeEn": "The religious women congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals.",
+      "purposeEs": "Las congregaciones religiosas femeninas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver su perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones."
+    },
+    "/institutions": {
+      "titleEs": "Instituciones",
+      "purposeEn": "The institution register of the diocese: schools, hospitals, charities and other Catholic institutions owned by the diocese, a parish or a congregation, or independent. Search, view details, add, edit, close or import institutions.",
+      "purposeEs": "El registro de instituciones de la diócesis: escuelas, hospitales, obras de caridad y otras instituciones católicas de la diócesis, una parroquia, una congregación o independientes. Busque, vea detalles, agregue, edite, cierre o importe instituciones."
+    },
+    "/catholic-schools": {
+      "titleEs": "Escuelas Católicas",
+      "purposeEn": "The list of Catholic schools of the diocese, read-only from the legacy school system; open a school for its details.",
+      "purposeEs": "La lista de escuelas católicas de la diócesis, de solo lectura desde el sistema escolar anterior; abra una escuela para ver sus detalles."
+    },
+    "/catholic-school-directory": {
+      "titleEs": "Directorio de Escuelas Católicas",
+      "purposeEn": "The directory of Catholic schools, read-only from the legacy school system.",
+      "purposeEs": "El directorio de escuelas católicas, de solo lectura desde el sistema escolar anterior."
+    },
+    "/student-search": {
+      "titleEs": "Búsqueda de Estudiantes",
+      "purposeEn": "Searches students across the Catholic schools of the diocese, read-only from the legacy school system.",
+      "purposeEs": "Busca estudiantes en las escuelas católicas de la diócesis, de solo lectura desde el sistema escolar anterior."
+    },
+    "/seminaries": {
+      "titleEs": "Seminarios",
+      "purposeEn": "The seminaries of the diocese and those standing in it (read only): add a seminary with its first Seminary Portal administrator, edit it, or activate and deactivate it. A seminary is never deleted.",
+      "purposeEs": "Los seminarios de la diócesis y los ubicados en ella (solo lectura): agregue un seminario con su primer administrador del portal de seminarios, edítelo, o actívelo y desactívelo. Un seminario nunca se elimina."
+    },
+    "/priests": {
+      "titleEs": "Clero Parroquial",
+      "purposeEn": "The clergy of the diocese: the bishop, pastors, associate pastors and assistant pastors with their sacraments, education, formation and history. Search, add, edit or delete a pastor.",
+      "purposeEs": "El clero de la diócesis: el obispo, párrocos, vicarios parroquiales y asistentes con sus sacramentos, educación, formación e historial. Busque, agregue, edite o elimine un sacerdote."
+    },
+    "/religious-men": {
+      "titleEs": "Religiosos",
+      "purposeEn": "The religious men of the diocese with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Los religiosos de la diócesis con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/religious-women": {
+      "titleEs": "Religiosas",
+      "purposeEn": "The religious women of the diocese with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Las religiosas de la diócesis con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/seminarians": {
+      "titleEs": "Seminaristas",
+      "purposeEn": "The seminarians of the diocese with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Los seminaristas de la diócesis con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/staff": {
+      "titleEs": "Directorio del Personal",
+      "purposeEn": "The staff of the diocese: sign-in accounts with a staff role or a role the diocese added. Search, add, edit or delete a staff member, and import many from an Excel file.",
+      "purposeEs": "El personal de la diócesis: cuentas de acceso con un rol de personal o un rol agregado por la diócesis. Busque, agregue, edite o elimine un miembro del personal e importe varios desde un archivo de Excel."
+    },
+    "/pastor-transfer": {
+      "titleEs": "Traslado",
+      "purposeEn": "Moves pastors, associate pastors and assistant pastors between the parishes of the diocese. One page: choose the pastors and the parish, then transfer.",
+      "purposeEs": "Traslada párrocos, vicarios parroquiales y asistentes entre las parroquias de la diócesis. Una sola página: elija los sacerdotes y la parroquia y luego realice el traslado."
+    },
+    "/ministries": {
+      "titleEs": "Ministerios",
+      "purposeEn": "Every ministry body of the diocese in one read-only list: associations, councils, commissions and communities.",
+      "purposeEs": "Todos los organismos ministeriales de la diócesis en una sola lista de solo lectura: asociaciones, consejos, comisiones y comunidades."
+    },
+    "/councils": {
+      "titleEs": "Consejos",
+      "purposeEn": "The councils of the diocese with their members and activities: list, add, edit or delete a council.",
+      "purposeEs": "Los consejos de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar un consejo."
+    },
+    "/commissions": {
+      "titleEs": "Comisiones",
+      "purposeEn": "The commissions of the diocese with their members and activities: list, add, edit or delete a commission.",
+      "purposeEs": "Las comisiones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comisión."
+    },
+    "/associations": {
+      "titleEs": "Asociaciones",
+      "purposeEn": "The associations of the diocese with their members and activities: list, add, edit or delete an association.",
+      "purposeEs": "Las asociaciones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una asociación."
+    },
+    "/communities": {
+      "titleEs": "Comunidades",
+      "purposeEn": "The communities of the diocese with their members and activities: list, add, edit or delete a community.",
+      "purposeEs": "Las comunidades de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comunidad."
+    },
+    "/ministry-groups": {
+      "titleEs": "Grupos",
+      "purposeEn": "The ministries the signed-in user is an active member of, with the details of each (read only): Members, Activities and Minutes Of Meeting.",
+      "purposeEs": "Los ministerios de los que el usuario es miembro activo, con el detalle de cada uno (solo lectura): Miembros, Actividades y Actas de Reunión."
+    },
+    "/programs": {
+      "titleEs": "Programas",
+      "purposeEn": "The programs of the diocese with their activities: list, add, edit or delete a program.",
+      "purposeEs": "Los programas de la diócesis con sus actividades: lista, agregar, editar o eliminar un programa."
+    },
+    "/announcements": {
+      "titleEs": "Anuncios",
+      "purposeEn": "The announcements of the diocese. Who sees an announcement is decided on the server; only its author can change or delete it.",
+      "purposeEs": "Los anuncios de la diócesis. El servidor decide quién ve cada anuncio; solo su autor puede modificarlo o eliminarlo."
+    },
+    "/news": {
+      "titleEs": "Noticias",
+      "purposeEn": "The news of the diocese: items for the Vatican or the diocese, aimed at all or chosen parishes and roles, with a banner, a gallery and attachments. Parishes see them read only in the Parish portal.",
+      "purposeEs": "Las noticias de la diócesis: notas del Vaticano o de la diócesis, dirigidas a todas o a parroquias y roles elegidos, con banner, galería y archivos adjuntos. Las parroquias las ven de solo lectura en el portal de Parroquia."
+    },
+    "/events": {
+      "titleEs": "Eventos",
+      "purposeEn": "The events of the diocese: one-day, multi-day and repeating events aimed at all or chosen parishes and roles, with a banner, a gallery and a flyer, shown as a list or a calendar. An event can be converted to news.",
+      "purposeEs": "Los eventos de la diócesis: eventos de un día, de varios días o repetidos, dirigidos a todas o a parroquias y roles elegidos, con banner, galería y volante, en lista o calendario. Un evento puede convertirse en noticia."
+    },
+    "/newsletters": {
+      "titleEs": "Boletines",
+      "purposeEn": "The newsletters of the diocese: issues of a publication (a file or an external link, with a cover), one current issue per publication, aimed at all or chosen parishes and roles.",
+      "purposeEs": "Los boletines de la diócesis: números de una publicación (un archivo o un enlace externo, con portada), un número vigente por publicación, dirigidos a todas o a parroquias y roles elegidos."
+    },
+    "/circulars": {
+      "titleEs": "Circulares",
+      "purposeEn": "The circulars of the diocese: numbered decrees, letters and notices with a PDF and attachments, aimed at all or chosen parishes and roles, withdrawn or replaced when needed, with an acknowledgment per parish and its report.",
+      "purposeEs": "Las circulares de la diócesis: decretos, cartas y avisos numerados con PDF y adjuntos, dirigidos a todas o a parroquias y roles elegidos, retirados o sustituidos cuando haga falta, con acuse de recibo por parroquia y su informe."
+    },
+    "/bishop-message": {
+      "titleEs": "Mensaje del Obispo",
+      "purposeEn": "The Bishop's message shown on the dashboard: write and save it, and view or restore an earlier version.",
+      "purposeEs": "El mensaje del Obispo que se muestra en el panel: escríbalo y guárdelo, y consulte o restaure una versión anterior."
+    },
+    "/notifications": {
+      "titleEs": "Notificaciones",
+      "purposeEn": "The notifications the diocese sends to its parishes: each chosen parish administrator or staff member gets it in the notification bell of the Parish portal. List, send and cancel.",
+      "purposeEs": "Las notificaciones que la diócesis envía a sus parroquias: el administrador o el personal elegido de cada parroquia la recibe en la campana de notificaciones del portal de Parroquia. Lista, enviar y cancelar."
+    },
+    "/data-requests": {
+      "titleEs": "Solicitud de Datos",
+      "purposeEn": "Data requests sent to the Catholic schools, served by the legacy school system. Tabs for the requests, the categories, the school status and the archive; add or edit a request and see the submissions of one request.",
+      "purposeEs": "Solicitudes de datos enviadas a las escuelas católicas, atendidas por el sistema escolar anterior. Pestañas para las solicitudes, las categorías, el estado de las escuelas y el archivo; agregue o edite una solicitud y vea los envíos de una solicitud."
+    },
+    "/school-groups": {
+      "titleEs": "Lista de Grupos Escolares",
+      "purposeEn": "The school groups of the diocese, served by the legacy school system: list, add, edit or delete a group.",
+      "purposeEs": "Los grupos escolares de la diócesis, atendidos por el sistema escolar anterior: lista, agregar, editar o eliminar un grupo."
+    },
+    "/file-library": {
+      "titleEs": "Biblioteca de Archivos",
+      "purposeEn": "The file library shared with the schools, served by the legacy school system: list, add, edit or delete a file.",
+      "purposeEs": "La biblioteca de archivos compartida con las escuelas, atendida por el sistema escolar anterior: lista, agregar, editar o eliminar un archivo."
+    },
+    "/training": {
+      "titleEs": "Capacitación",
+      "purposeEn": "Training events for the schools, served by the legacy school system. Tabs for the training events and the PD certification periods; add or edit an event and see its registrations and attendance.",
+      "purposeEs": "Eventos de capacitación para las escuelas, atendidos por el sistema escolar anterior. Pestañas para los eventos de capacitación y los períodos de certificación PD; agregue o edite un evento y vea sus inscripciones y asistencia."
+    },
+    "/user-rights": {
+      "titleEs": "Derechos de Usuario",
+      "purposeEn": "The menu rights of the roles of the diocese: choose a role and set which pages of the Diocese menu it may open, read only or read and write, then save.",
+      "purposeEs": "Los derechos de menú de los roles de la diócesis: elija un rol y defina qué páginas del menú de la Diócesis puede abrir, solo lectura o lectura y escritura, y guarde."
+    },
+    "/diocese-calendar": {
+      "titleEs": "Calendario de la Diócesis",
+      "purposeEn": "The calendar of the events of the diocese, read-only; events are added and edited on the Events page.",
+      "purposeEs": "El calendario de los eventos de la diócesis, de solo lectura; los eventos se agregan y editan en la página Eventos."
+    },
+    "/settings": {
+      "titleEs": "Configuración General",
+      "purposeEn": "The general settings of the diocese: the id prefixes of vicariates, parishes, clusters and staff, the time zone, the Google Calendar id, the logo, the digital signature and the banner images.",
+      "purposeEs": "La configuración general de la diócesis: los prefijos de identificador de vicariatos, parroquias, clústeres y personal, la zona horaria, el id de Google Calendar, el logotipo, la firma digital y las imágenes de banner."
+    },
+    "/data-acquisition": {
+      "titleEs": "Adquisición de Datos",
+      "purposeEn": "The support lists the diocese uses: its own roles (add, rename, delete) and the designations, education levels, programs and ministry roles shared by every diocese (read only).",
+      "purposeEs": "Las listas de apoyo que usa la diócesis: sus propios roles (agregar, renombrar, eliminar) y las designaciones, niveles de estudio, programas y roles ministeriales compartidos por todas las diócesis (solo lectura)."
+    },
+    "/reports/baptism": { "titleEs": "Bautismo" },
+    "/reports/eucharist": { "titleEs": "Santa Eucaristía" },
+    "/reports/confirmation": { "titleEs": "Confirmación" },
+    "/reports/matrimony": { "titleEs": "Matrimonio" },
+    "/reports/anointing": { "titleEs": "Unción de los Enfermos" },
+    "/reports/funerals": { "titleEs": "Duelo y Funerales" },
+    "/reports/custom": {
+      "titleEs": "Informe Personalizado",
+      "purposeEn": "Custom reports of Pastors, Staff, Religious Men and Religious Women: pick the columns from a catalogue, save the report, view it and run it. List, add, edit, view or delete a report.",
+      "purposeEs": "Informes personalizados de Párrocos, Personal, Religiosos y Religiosas: elija las columnas de un catálogo, guarde el informe, véalo y ejecútelo. Lista, agregar, editar, ver o eliminar un informe."
+    },
+    "/reports/institutions": {
+      "titleEs": "Informe de Instituciones",
+      "purposeEn": "The institution report: every institution of the diocese with its type, owner, parish, head, current staff, staff who can sign in, dates and status. Filter by owner, type, parish and status, then print it or export it to CSV. It links to the compliance report.",
+      "purposeEs": "El informe de instituciones: todas las instituciones de la diócesis con su tipo, propietario, parroquia, responsable, personal actual, personal que puede iniciar sesión, fechas y estado. Filtre por propietario, tipo, parroquia y estado, e imprímalo o expórtelo a CSV. Enlaza con el informe de cumplimiento.",
+      "related": ["/reports/institution-compliance", "/institutions"]
+    },
+    "/reports/institution-compliance": {
+      "titleEs": "Cumplimiento de Instituciones",
+      "purposeEn": "The safe-environment compliance report of the institutions of the diocese: totals of staff compliant, due soon, expired or not cleared, and a list per institution with its compliance figures. Filter by owner, type and compliance. Open it from the Institution Report page.",
+      "purposeEs": "El informe de cumplimiento de ambiente seguro de las instituciones de la diócesis: totales del personal al día, por vencer, vencido o sin autorización, y una lista por institución con sus cifras de cumplimiento. Filtre por propietario, tipo y cumplimiento. Se abre desde la página Informe de Instituciones.",
+      "related": ["/reports/institutions"]
+    },
+    "/reports/directory": {
+      "titleEs": "Detalles de Parroquias",
+      "purposeEn": "The diocese directory report with three tabs: parishes, associations and communities. Paged, searched and sorted; shown on screen only.",
+      "purposeEs": "El informe del directorio de la diócesis con tres pestañas: parroquias, asociaciones y comunidades. Con paginación, búsqueda y orden; solo se muestra en pantalla."
+    },
+    "/reports/congregations": {
+      "titleEs": "Informe de Congregaciones",
+      "purposeEn": "The Congregation Report with five tabs: the summary per congregation, the religious away and overdue, the temporary assignments ending, the houses and the works.",
+      "purposeEs": "El Informe de Congregaciones con cinco pestañas: el resumen por congregación, los religiosos ausentes y vencidos, las asignaciones temporales por terminar, las casas y las obras."
+    },
+    "/reports/pastor-transfer": {
+      "titleEs": "Traslado de Párrocos",
+      "purposeEn": "The pastor transfer report: the transfers of pastors between the parishes of the diocese, filtered by parish.",
+      "purposeEs": "El informe de traslados de párrocos: los traslados de sacerdotes entre las parroquias de la diócesis, filtrados por parroquia."
+    },
+    "/school-reports": {
+      "titleEs": "Informes Escolares",
+      "purposeEn": "The school reports served by the legacy school system: the report catalogue, one report screen, the School Days approval and the ad hoc reports.",
+      "purposeEs": "Los informes escolares atendidos por el sistema escolar anterior: el catálogo de informes, la pantalla de un informe, la aprobación de Días Escolares y los informes ad hoc."
+    },
+    "/institutes": {
+      "titleEn": "Institutes",
+      "titleEs": "Institutos",
+      "purposeEn": "The institutes screens of the diocese (list, add and edit). The Institutes menu entry is not active in the menu.",
+      "purposeEs": "Las pantallas de institutos de la diócesis (lista, agregar y editar). La opción Institutes del menú no está activa."
+    },
+    "/institution": {
+      "titleEs": "Detalle de Institución",
+      "purposeEn": "The details of one institution with its tabs. Open it from the Institutions page, where the institution is chosen.",
+      "purposeEs": "El detalle de una institución con sus pestañas. Se abre desde la página Instituciones, donde se elige la institución."
+    },
+    "/profile": {
+      "titleEn": "My Profile",
+      "titleEs": "Mi Perfil",
+      "owner": "/",
+      "purposeEn": "The profile of the signed-in user: account, contact details, photo and signature, and the change password form. Open it from the account menu in the header.",
+      "purposeEs": "El perfil del usuario con sesión: cuenta, datos de contacto, foto y firma, y el formulario para cambiar la contraseña. Se abre desde el menú de la cuenta en el encabezado."
+    },
+    "/parish-profile": {
+      "titleEn": "Parish Profile",
+      "titleEs": "Perfil de la Parroquia",
+      "purposeEn": "The profile of one parish of the diocese. Open it from the Parishes page, where the parish is chosen.",
+      "purposeEs": "El perfil de una parroquia de la diócesis. Se abre desde la página Parroquias, donde se elige la parroquia."
+    },
+    "/religious-men-congregation": {
+      "titleEn": "Congregation Details",
+      "titleEs": "Detalle de la Congregación",
+      "purposeEn": "The details of one religious men congregation with tabs for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals. Open it from the Religious Men Congregations page.",
+      "purposeEs": "El detalle de una congregación religiosa masculina con pestañas de perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones. Se abre desde la página Congregaciones Religiosas Masculinas."
+    },
+    "/religious-women-congregation": {
+      "titleEn": "Congregation Details",
+      "titleEs": "Detalle de la Congregación",
+      "purposeEn": "The details of one religious women congregation with tabs for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals. Open it from the Religious Women Congregations page.",
+      "purposeEs": "El detalle de una congregación religiosa femenina con pestañas de perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones. Se abre desde la página Congregaciones Religiosas Femeninas."
+    },
+    "/religious-men-congregation-member": {
+      "titleEn": "Congregation Member Details",
+      "titleEs": "Detalle del Miembro de la Congregación",
+      "purposeEn": "The details of one member of a religious men congregation. Open it from the Congregation Details page, where the member is chosen.",
+      "purposeEs": "El detalle de un miembro de una congregación religiosa masculina. Se abre desde la página de detalle de la congregación, donde se elige el miembro."
+    },
+    "/religious-women-congregation-member": {
+      "titleEn": "Congregation Member Details",
+      "titleEs": "Detalle del Miembro de la Congregación",
+      "purposeEn": "The details of one member of a religious women congregation. Open it from the Congregation Details page, where the member is chosen.",
+      "purposeEs": "El detalle de un miembro de una congregación religiosa femenina. Se abre desde la página de detalle de la congregación, donde se elige el miembro."
+    },
+    "/request-religious-men-congregation": {
+      "titleEn": "Request New Congregation",
+      "titleEs": "Solicitar Nueva Congregación",
+      "purposeEn": "The form to request that a new religious men congregation be added. Open it with the request button on the Religious Men Congregations page.",
+      "purposeEs": "El formulario para solicitar que se agregue una nueva congregación religiosa masculina. Se abre con el botón de solicitud de la página Congregaciones Religiosas Masculinas."
+    },
+    "/request-religious-women-congregation": {
+      "titleEn": "Request New Congregation",
+      "titleEs": "Solicitar Nueva Congregación",
+      "purposeEn": "The form to request that a new religious women congregation be added. Open it with the request button on the Religious Women Congregations page.",
+      "purposeEs": "El formulario para solicitar que se agregue una nueva congregación religiosa femenina. Se abre con el botón de solicitud de la página Congregaciones Religiosas Femeninas."
+    },
+    "/catholic-school-details": {
+      "titleEs": "Detalle de la Escuela Católica",
+      "purposeEn": "The details of one Catholic school, read-only from the legacy school system. Open it from the Catholic Schools page, where the school is chosen.",
+      "purposeEs": "El detalle de una escuela católica, de solo lectura desde el sistema escolar anterior. Se abre desde la página Escuelas Católicas, donde se elige la escuela."
+    },
+    "/circular-acknowledgments": {
+      "titleEn": "Circular Acknowledgments",
+      "titleEs": "Acuses de Recibo de la Circular",
+      "purposeEn": "The acknowledgment of one circular per parish and its report. Open it from the Circulars page, where the circular is chosen.",
+      "purposeEs": "El acuse de recibo de una circular por parroquia y su informe. Se abre desde la página Circulares, donde se elige la circular."
+    },
+    "/data-request-submissions": {
+      "titleEs": "Envíos de la Solicitud de Datos",
+      "purposeEn": "The submissions the schools sent for one data request. Open it from the Data Request page, where the request is chosen.",
+      "purposeEs": "Los envíos que las escuelas hicieron para una solicitud de datos. Se abre desde la página Solicitud de Datos, donde se elige la solicitud."
+    },
+    "/school-days": {
+      "titleEs": "Días Escolares",
+      "purposeEn": "The School Days approval of the school reports, served by the legacy school system. Open it from the School Reports page.",
+      "purposeEs": "La aprobación de Días Escolares de los informes escolares, atendida por el sistema escolar anterior. Se abre desde la página Informes Escolares."
+    },
+    "/school-report": {
+      "titleEs": "Informe Escolar",
+      "purposeEn": "One school report, served by the legacy school system. Open it from the School Reports page, where the report is chosen.",
+      "purposeEs": "Un informe escolar, atendido por el sistema escolar anterior. Se abre desde la página Informes Escolares, donde se elige el informe."
+    },
+    "/ad-hoc-reports": {
+      "titleEn": "Ad Hoc Reports",
+      "titleEs": "Informes Ad Hoc",
+      "purposeEn": "The list of ad hoc school reports with add, edit and run, served by the legacy school system. Open it from the School Reports page.",
+      "purposeEs": "La lista de informes escolares ad hoc con agregar, editar y ejecutar, atendida por el sistema escolar anterior. Se abre desde la página Informes Escolares."
+    },
+    "/training-attendance": {
+      "titleEn": "Training Attendance",
+      "titleEs": "Asistencia a la Capacitación",
+      "purposeEn": "The attendance of one training event, served by the legacy school system. Open it from the Training page, where the event is chosen.",
+      "purposeEs": "La asistencia de un evento de capacitación, atendida por el sistema escolar anterior. Se abre desde la página Capacitación, donde se elige el evento."
+    },
+    "/training-registrations": {
+      "titleEn": "Training Registrations",
+      "titleEs": "Inscripciones a la Capacitación",
+      "purposeEn": "The registrations of one training event, served by the legacy school system. Open it from the Training page, where the event is chosen.",
+      "purposeEs": "Las inscripciones de un evento de capacitación, atendidas por el sistema escolar anterior. Se abre desde la página Capacitación, donde se elige el evento."
+    },
+    "/view-circular": {
+      "titleEs": "Ver Circular",
+      "purposeEn": "One circular in read-only view. Open it from the Circulars page, where the circular is chosen.",
+      "purposeEs": "Una circular en vista de solo lectura. Se abre desde la página Circulares, donde se elige la circular. Menú: no es una opción del menú. Se abre desde Circulares (Menú principal > Comunicación > Circulares) con la acción de fila View. Se abre desde Acuses de Recibo de la Circular (Menú principal > Comunicación > Circulares) con el botón View Circular. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-circular; Republish / Withdraw; Back -> /circulars; View Report -> /circular-acknowledgments; Open Circular. Menú de fila: Download; Delete [Escritura] (pide confirmación)."
+    },
+    "/view-event": {
+      "titleEs": "Ver Evento",
+      "purposeEn": "One event in read-only view. Open it from the Events page or the Diocese Calendar, where the event is chosen.",
+      "purposeEs": "Un evento en vista de solo lectura. Se abre desde la página Eventos o el Calendario de la Diócesis, donde se elige el evento. Menú: no es una opción del menú. Se abre desde Eventos (Menú principal > Comunicación > Eventos) con la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-event; Convert To News [Escritura]; Back; Open Map; Join Online; Register; Convert; Download Flyer; Remove Flyer [Escritura] (pide confirmación). Secciones: Flyer, Gallery Images."
+    },
+    "/view-news": {
+      "titleEs": "Ver Noticia",
+      "purposeEn": "One news item in read-only view. Open it from the News page, where the item is chosen.",
+      "purposeEs": "Una noticia en vista de solo lectura. Se abre desde la página Noticias, donde se elige la noticia. Menú: no es una opción del menú. Se abre desde Noticias (Menú principal > Comunicación > Noticias) con la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-news; Back -> /news; Open Video; Open Source. Menú de fila: Download; Delete [Escritura] (pide confirmación). Secciones: Attachments, Gallery Images."
+    },
+    "/view-newsletter": {
+      "titleEs": "Ver Boletín",
+      "purposeEn": "One newsletter issue in read-only view. Open it from the Newsletters page, where the issue is chosen.",
+      "purposeEs": "Un número de boletín en vista de solo lectura. Se abre desde la página Boletines, donde se elige el número. Menú: no es una opción del menú. Se abre desde Boletines (Menú principal > Comunicación > Boletines) con el botón View o la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-newsletter; Back -> /newsletters; Open."
+    },
+    "/view-custom-report": {
+      "titleEs": "Ver Informe Personalizado",
+      "purposeEn": "The result of one custom report, run and shown on screen. Open it from the Custom Report page, where the report is chosen.",
+      "purposeEs": "El resultado de un informe personalizado, ejecutado y mostrado en pantalla. Se abre desde la página Informe Personalizado, donde se elige el informe. Menú: no es una opción del menú. Se abre desde Informe Personalizado (Menú principal > Informes > Informes Generales > Informe Personalizado) con la acción de fila View o un clic en una fila. Necesita el registro elegido en la lista. Botones: Back -> /reports/custom; Edit [Escritura] -> /edit-custom-report; Print. Tabla: buscar, imprimir, exportar a Excel o Word."
+    },
+    "/view-meeting": {
+      "titleEs": "Ver Acta de Reunión",
+      "purposeEn": "The minutes of one meeting of a ministry. Open it from the Groups page or the Minutes Of Meeting tab of a ministry.",
+      "purposeEs": "Las actas de una reunión de un ministerio. Se abre desde la página Grupos o desde la pestaña Minutes Of Meeting de un ministerio. Menú: no es una opción del menú. Pertenece a Grupos (Menú principal > Diócesis > Ministerios > Grupos). Necesita el registro elegido en la lista. Botones: Back -> /edit-meeting; Print. Menú de fila: Download. Columnas: Action Item, Responsible Person, Deadline, File, Size.",
+      "owner": "/ministry-groups"
+    },
+    "/view-ministry-group": {
+      "titleEs": "Ver Grupo",
+      "purposeEn": "One ministry the user belongs to, with the tabs Members, Activities and Minutes Of Meeting (read only). Open it from the Groups page.",
+      "purposeEs": "Un ministerio al que pertenece el usuario, con las pestañas Members, Activities y Minutes Of Meeting (solo lectura). Se abre desde la página Grupos. Menú: no es una opción del menú. Se abre desde Grupos (Menú principal > Diócesis > Ministerios > Grupos) con la acción de fila View Details o un clic en una fila. Necesita el registro elegido en la lista. Botones: Back -> /ministry-groups; Edit [Escritura]. Pestañas: Members, Activities, Minutes Of Meeting. Tabla: buscar. Columnas: Title, Date And Time, Headed By, Sponsored By, Expenses, Status, Meeting, Start, End, Member, Role, Date Of Joining, Date Of Exit."
+    },
+    "/add-institute": { "owner": "/institutes" },
+    "/edit-institute": { "owner": "/institutes" },
+    "/add-meeting": { "owner": "/ministry-groups" },
+    "/edit-meeting": { "owner": "/ministry-groups" },
+    "/add-activity": { "owner": "/ministry-groups" },
+    "/edit-activity": { "owner": "/ministry-groups" }
+  }
+}

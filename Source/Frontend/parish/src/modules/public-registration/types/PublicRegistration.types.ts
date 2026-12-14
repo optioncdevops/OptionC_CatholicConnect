@@ -75,7 +75,7 @@ export interface RegistrationPersonInput {
   relationshipTypeId: number
   email?: string
   mobile: string
-  /** Optional since script 869. */
+  /** Optional since script 894. */
   bloodGroupId?: number
   maritalStatus?: number
   isHead: boolean

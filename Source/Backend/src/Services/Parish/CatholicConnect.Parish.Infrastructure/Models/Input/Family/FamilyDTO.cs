@@ -39,7 +39,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
 
     /// <summary>
     /// The reachable columns of a family: the home phone, the e-mail, the physical address (IPhysicalAddressDTO) and the mailing address or the "same" switch.
-    /// The family contact (FamilyContactDTO) and the Head of Family's own update on the Family Profile (FamilyProfileUpdateDTO, script 860) share them.
+    /// The family contact (FamilyContactDTO) and the Head of Family's own update on the Family Profile (FamilyProfileUpdateDTO, script 885) share them.
     /// </summary>
     public class FamilyAddressDTO: IPhysicalAddressDTO
     {
@@ -210,7 +210,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         public string Mobile { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the blood group (dbo.BloodGroup.Id), or null: optional since script 869.
+        /// Gets or sets the blood group (dbo.BloodGroup.Id), or null: optional since script 894.
         /// </summary>
         public int? BloodGroupId { get; set; }
 
@@ -269,7 +269,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         public List<FamilyMemberDTO> Members { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets a value indicating whether the new family also becomes a household of its own (owner request 2026-12-10, script 860); true by default.
+        /// Gets or sets a value indicating whether the new family also becomes a household of its own (owner request 2026-12-10, script 885); true by default.
         /// When false, <see cref="HouseholdId"/> names the active household the family joins.
         /// </summary>
         public bool CreateAsHousehold { get; set; } = true;

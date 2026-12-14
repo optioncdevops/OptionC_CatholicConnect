@@ -22,7 +22,7 @@ export interface SacramentApplicationsTableProps {
 }
 
 /**
- * The Sacrament Applications tab of New Registrations (script 877): the applications of the Heads of Family for Baptism, First Holy Communion or Confirmation
+ * The Sacrament Applications tab of New Registrations (script 902): the applications of the Heads of Family for Baptism, First Holy Communion or Confirmation
  * of a family member, newest first, paged and searched on the server, filtered by sacrament and status. A Read/Write role approves or rejects a pending
  * application; the head is told the decision in a notification. Recorded shows whether the sacrament is in a register by now.
  */

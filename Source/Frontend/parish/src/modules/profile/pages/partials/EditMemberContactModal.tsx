@@ -70,7 +70,7 @@ export interface EditMemberContactModalProps {
   onClose: () => void
 }
 
-/** "Edit Contact" of the member view (script 860): the member's own mobile number and e-mail, offered only when General Settings allows it. */
+/** "Edit Contact" of the member view (script 885): the member's own mobile number and e-mail, offered only when General Settings allows it. */
 export function EditMemberContactModal({ member, open, pageTitle, onClose }: EditMemberContactModalProps) {
   //#region Render
   return (

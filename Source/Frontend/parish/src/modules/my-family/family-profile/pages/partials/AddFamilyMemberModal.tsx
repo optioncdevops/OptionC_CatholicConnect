@@ -87,7 +87,7 @@ export interface AddFamilyMemberModalProps {
 }
 
 /**
- * "Add Family Member" of the Family Profile (script 884): the Head of Family's request for a new member of the family. It is sent to the parish's New
+ * "Add Family Member" of the Family Profile (script 908): the Head of Family's request for a new member of the family. It is sent to the parish's New
  * Registrations page (Member Requests, source Application); the lists are read when the dialog opens.
  */
 export function AddFamilyMemberModal({ open, pageTitle, onClose }: AddFamilyMemberModalProps) {

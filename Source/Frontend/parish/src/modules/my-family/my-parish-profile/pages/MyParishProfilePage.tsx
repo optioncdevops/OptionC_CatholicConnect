@@ -13,7 +13,7 @@ const PAGE_TITLE = 'My Parish Profile'
 const TABS_ID = 'tabsMyParishProfile'
 
 /**
- * My Parish Profile (`/my-parish-profile`, menu "My Family", feature 310, scripts 860 and 862): the signed-in member's parish, read only, in six tabs: the
+ * My Parish Profile (`/my-parish-profile`, menu "My Family", feature 310, scripts 885 and 887): the signed-in member's parish, read only, in six tabs: the
  * parish information with its history, the parish priest and the clergy, the mass schedule (recurring schedules and dated feasts from today), the parish
  * office timings (kept on Worship Settings: every week day with its hours or "Closed"), the active ministries and the staff directory (contact e-mail only).
  * Each list is one parish's (bounded) and is bound in the browser.

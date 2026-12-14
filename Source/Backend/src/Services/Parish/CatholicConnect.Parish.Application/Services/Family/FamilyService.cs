@@ -135,7 +135,7 @@ namespace CatholicConnect.Parish.Application.Services.Family
         /// Returns one page of the active households of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Household select of the Add Family form when Create As Household is not ticked (script 860).
+        /// Purpose: Fill the Household select of the Add Family form when Create As Household is not ticked (script 885).
         /// Request Flow: FamilyController.GetFamilyHouseholds() -> FamilyService.GetHouseholdsAsync() -> IFamilyRepository.GetHouseholdsAsync().
         /// Validation Details: FamilyHouseholdQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Paged and searched (code and name) in SQL; only active, live households of the parish.

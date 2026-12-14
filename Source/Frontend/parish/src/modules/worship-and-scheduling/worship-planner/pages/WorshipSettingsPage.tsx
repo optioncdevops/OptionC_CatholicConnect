@@ -26,7 +26,7 @@ const PANELS = [
 
 /**
  * Settings / Preferences (legacy `worship-settings`): the twelve default times of the parish (P48), which prefill the times of a new worship service and a new
- * rehearsal; every time is optional, an end after its start. Also the parish office timings (script 862), saved with the times and shown on My Parish Profile.
+ * rehearsal; every time is optional, an end after its start. Also the parish office timings (script 887), saved with the times and shown on My Parish Profile.
  */
 export default function WorshipSettingsPage() {
   //#region Hooks

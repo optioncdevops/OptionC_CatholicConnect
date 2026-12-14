@@ -111,7 +111,7 @@ export interface FamilyOptions {
   relationshipTypes: LookupOption[]
 }
 
-/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 860). */
+/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885). */
 export interface FamilyHousehold {
   id: number
   code: string
@@ -156,7 +156,7 @@ export interface FamilyMemberInput {
   relationshipTypeId: number
   email?: string
   mobile: string
-  /** Optional since script 869. */
+  /** Optional since script 894. */
   bloodGroupId?: number
   maritalStatus?: number
   isHead: boolean
@@ -166,7 +166,7 @@ export interface FamilyMemberInput {
 }
 
 /**
- * The body of `Family/SaveFamily`: the family fields, the code when the parish types its ids, at least one member, and the household (script 860):
+ * The body of `Family/SaveFamily`: the family fields, the code when the parish types its ids, at least one member, and the household (script 885):
  * `createAsHousehold` makes the new family a household of its own, otherwise `householdId` names the active household it joins.
  */
 export interface FamilyInput extends FamilyBaseInput {

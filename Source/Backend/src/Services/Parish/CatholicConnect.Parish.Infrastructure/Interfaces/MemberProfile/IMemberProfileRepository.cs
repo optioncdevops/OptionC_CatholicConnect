@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Interfaces.MemberProfile
 {
     /// <summary>
-    /// Data access of My Profile for a member (script 860): the member linked to the signed-in account, the own mobile and e-mail, and the photos of the family.
+    /// Data access of My Profile for a member (script 885): the member linked to the signed-in account, the own mobile and e-mail, and the photos of the family.
     /// </summary>
     public interface IMemberProfileRepository
     {

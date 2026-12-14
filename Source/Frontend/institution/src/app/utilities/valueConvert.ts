@@ -55,6 +55,12 @@ export const toPascalCase = (text: string | null | undefined): string =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
 
+/** A label in sentence case, for a message that names a field (`'User Role'` becomes `'User role'`): the first letter stays, the rest is lower case; `''` for blank input. */
+export const toSentenceCase = (text: string | null | undefined): string => {
+  const value = (text ?? '').trim()
+  return value.charAt(0) + value.slice(1).toLowerCase()
+}
+
 /** A value that may be one item, a list or nothing, as a list: `null` and `undefined` give `[]`, one item gives `[item]`, a list stays itself (a legacy XML answer sends a one-item list as the item). */
 export function toArray<T>(value: T | T[] | null | undefined): T[] {
   if (value === null || value === undefined) return []

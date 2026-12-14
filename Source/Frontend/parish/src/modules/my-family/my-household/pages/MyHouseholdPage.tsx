@@ -14,7 +14,7 @@ import { HouseholdFamilyMembersDialog } from './partials/HouseholdFamilyMembersD
 const PAGE_TITLE = 'My Household'
 
 /**
- * My Household (`/my-household`, menu "My Family", feature 313, script 882): for the Head of Household only (the menu and the API leave everyone else
+ * My Household (`/my-household`, menu "My Family", feature 313, script 906): for the Head of Household only (the menu and the API leave everyone else
  * out), read only. A summary card of the household (reference, Head of Household, families, members, address), then the current families of the household
  * (bounded per household, bound in the browser) with View Members, which lists a family's members with their relationship, head flags and status. Changes
  * are made by the parish office on the Households page.

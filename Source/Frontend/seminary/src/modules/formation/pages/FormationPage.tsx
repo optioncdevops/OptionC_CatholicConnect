@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, TabPanel, Tabs } from '@app/components/ui'
+import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useAssignFormator, useFormation, useFormationLookups, useProposals } from '../hooks/useFormation'
@@ -67,10 +67,7 @@ export default function FormationPage() {
   const tab: FormationTabKey = params.get('tab') === FORMATION_TABS.proposals ? FORMATION_TABS.proposals : FORMATION_TABS.seminarians
   const tabs = [
     { key: FORMATION_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians' },
-    {
-      key: FORMATION_TABS.proposals, id: 'tabPendingProposals', label: 'Pending Proposals',
-      badge: pendingCount > 0 ? <Badge tone="warning">{intToText(pendingCount)}</Badge> : undefined,
-    },
+    { key: FORMATION_TABS.proposals, id: 'tabPendingProposals', label: pendingCount > 0 ? `Pending Proposals (${intToText(pendingCount)})` : 'Pending Proposals' },
   ]
   //#endregion
 
@@ -147,42 +144,40 @@ export default function FormationPage() {
         title={PAGE_TITLE}
         actions={admin ? <Button id="btnStartNewYear" variant="outline" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setNewYear(true) }}>Start New Academic Year</Button> : undefined}
       />
-      <Tabs id="tabsFormation" value={tab} onChange={handleTab} items={tabs} />
+      <PagePanel>
+        <ButtonNavbar id="navFormation" ariaLabel="Choose Section" value={tab} onChange={handleTab} items={tabs} />
+      </PagePanel>
       <Show when={tab === FORMATION_TABS.seminarians}>
-        <TabPanel tabsId="tabsFormation" tabKey={FORMATION_TABS.seminarians} tabId="tabSeminarians">
-          <Stack gap={5}>
-            <Show when={error}>
-              <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-            </Show>
-            <StageGuideCard showMinor={rows.some((row) => row.stageId === STAGE_ID.minorPathway)} />
-            <FilterBar fit>
-              <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
-              <Select id="filterFormator" label="Formator" placeholder="All formators" options={formators} value={filters.formator} onChange={setFilter('formator')} />
-              <Select id="filterYearLevel" label="Year Level" placeholder="All year levels" options={yearLevelOptions(lookups)} value={filters.yearLevel} onChange={setFilter('yearLevel')} />
-              <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} searchable={false} />
-            </FilterBar>
-            <DataTable
-              id="tblFormation"
-              columns={columns}
-              data={rows}
-              getRowId={(row) => String(row.id)}
-              loading={isLoading || isFetching}
-              error={error ? errorMessage(error) : undefined}
-              onRetry={() => { void refetch() }}
-              exportFileName="formation"
-              selectable={canDecide}
-              bulkActions={(selected) => <Button id="btnBulkAssignFormator" size="sm" startIcon={<Icon as={Users} />} onClick={() => { setBulk(selected) }}>Assign Formator</Button>}
-              emptyTitle="No Seminarians"
-              emptyDescription={admin ? 'Nobody matches these filters.' : 'No seminarian is assigned to you, or nobody matches these filters.'}
-              server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-            />
-          </Stack>
-        </TabPanel>
+        <Stack gap={5}>
+          <Show when={error}>
+            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+          </Show>
+          <StageGuideCard showMinor={rows.some((row) => row.stageId === STAGE_ID.minorPathway)} />
+          <FilterBar fit>
+            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
+            <Select id="filterFormator" label="Formator" placeholder="All formators" options={formators} value={filters.formator} onChange={setFilter('formator')} />
+            <Select id="filterYearLevel" label="Year Level" placeholder="All year levels" options={yearLevelOptions(lookups)} value={filters.yearLevel} onChange={setFilter('yearLevel')} />
+            <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} searchable={false} />
+          </FilterBar>
+          <DataTable
+            id="tblFormation"
+            columns={columns}
+            data={rows}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            error={error ? errorMessage(error) : undefined}
+            onRetry={() => { void refetch() }}
+            exportFileName="formation"
+            selectable={canDecide}
+            bulkActions={(selected) => <Button id="btnBulkAssignFormator" size="sm" startIcon={<Icon as={Users} />} onClick={() => { setBulk(selected) }}>Assign Formator</Button>}
+            emptyTitle="No Seminarians"
+            emptyDescription={admin ? 'Nobody matches these filters.' : 'No seminarian is assigned to you, or nobody matches these filters.'}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        </Stack>
       </Show>
       <Show when={tab === FORMATION_TABS.proposals}>
-        <TabPanel tabsId="tabsFormation" tabKey={FORMATION_TABS.proposals} tabId="tabPendingProposals">
-          <ProposalsTab canDecide={canDecide} />
-        </TabPanel>
+        <ProposalsTab canDecide={canDecide} />
       </Show>
       <ProposeModal row={proposing} lookups={lookups} onClose={() => { setProposing(null) }} />
       <SpiritualDirectorModal row={directing} lookups={lookups} onClose={() => { setDirecting(null) }} />

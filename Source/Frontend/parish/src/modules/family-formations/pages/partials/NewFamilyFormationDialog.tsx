@@ -216,7 +216,7 @@ export interface NewFamilyFormationDialogProps {
 
 /**
  * "New Family Formation": parish staff ask to form a new family from one or more members of any age, of this parish and at most one other parish, headed
- * by an adult (no member consent, F23; script 870). The new family belongs to this parish or the other parish (F24); the other parish approves first when
+ * by an adult (no member consent, F23; script 895). The new family belongs to this parish or the other parish (F24); the other parish approves first when
  * needed, then the parish of the new family approves and it is created.
  */
 export function NewFamilyFormationDialog({ open, pageTitle, onClose }: NewFamilyFormationDialogProps) {

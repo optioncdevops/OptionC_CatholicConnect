@@ -32,6 +32,8 @@ const OPPOSITE: Record<TooltipSide, TooltipSide> = { top: 'bottom', bottom: 'top
 
 /** Fixed position of the tip and of its arrow from the trigger rectangle, flipped to the other side when the first has no room: no clipping parent can cut it off. */
 function place(rect: DOMRect, wanted: TooltipSide, tip: HTMLElement | null): Placement {
+  // The bubble is not measured yet: keep it off screen for this first pass, so a tall one never opens over the pointer (that would end the hover) before its real size is known.
+  if (!tip) return { side: wanted, style: { left: -9999, top: -9999 }, arrow: {} }
   const width = tip?.offsetWidth ?? 160
   const height = tip?.offsetHeight ?? 28
   const room: Record<TooltipSide, number> = { top: rect.top, bottom: window.innerHeight - rect.bottom, left: rect.left, right: window.innerWidth - rect.right }
@@ -77,7 +79,7 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
   }, [])
   const hideSoon = useCallback(() => {
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => { setPlacement(null) }, 120)
+    timer.current = window.setTimeout(() => { setPlacement(null) }, 350)
   }, [])
 
   const shown = placement !== null
@@ -87,11 +89,17 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
     locate()
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide() }
     document.addEventListener('keydown', onKey)
-    window.addEventListener('scroll', hide, true)
+    // A scroll anywhere (a text area, a menu list) fires this too: the tip closes only when the trigger itself has moved.
+    const start = anchorRef.current?.getBoundingClientRect()
+    const onScroll = () => {
+      const now = anchorRef.current?.getBoundingClientRect()
+      if (!start || !now || Math.abs(now.top - start.top) > 1 || Math.abs(now.left - start.left) > 1) hide()
+    }
+    window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', hide)
     return () => {
       document.removeEventListener('keydown', onKey)
-      window.removeEventListener('scroll', hide, true)
+      window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', hide)
     }
   }, [shown, locate, hide])
@@ -105,9 +113,9 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
     <span ref={anchorRef} className={cn('relative inline-flex', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={(e) => { if (e.target.matches(':focus-visible')) showNow() }} onBlur={hide} onClick={hide}>
       {described}
       {shown && createPortal(
-        <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 rounded-md bg-fg px-2.5 py-1.5 text-xs leading-snug font-medium text-surface shadow-pop', className)}>
+        <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 animate-fade-in rounded-lg bg-primary-700 px-3 py-1.5 text-sm leading-snug font-semibold text-white shadow-pop dark:bg-primary-600', className)}>
           {content}
-          <span aria-hidden style={placement.arrow} className="absolute size-2.5 rotate-45 bg-fg" />
+          <span aria-hidden style={placement.arrow} className="absolute size-2.5 rotate-45 bg-primary-700 dark:bg-primary-600" />
         </span>,
         document.body,
       )}

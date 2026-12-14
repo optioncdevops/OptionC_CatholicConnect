@@ -19,6 +19,10 @@ export interface ModalProps {
   onClose: () => void
   title: string
   description?: string
+  /** A small element after the title (a `Badge`). */
+  badge?: ReactNode
+  /** Controls before the Close button, at the end of the header (a width toggle); the Close button stays last. */
+  headerActions?: ReactNode
   /** An outline icon on a soft tile before the title (what the dialog is about). */
   icon?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
@@ -41,7 +45,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * The look: a soft blurred backdrop, a large radius and a deep, soft shadow; a header with an optional icon tile, the title, one description line and the Close button; a body with room to
  * breathe; and a footer on a quiet grey band with centered buttons.
  */
-export function Modal({ id, open, onClose, title, description, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
+export function Modal({ id, open, onClose, title, description, badge, headerActions, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -69,7 +73,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
 
   return createPortal(
     <div className={cn('fixed inset-0 z-50 flex', drawer ? 'justify-end' : 'items-center justify-center p-4')}>
-      <div className="absolute inset-0 animate-fade-in bg-slate-900/45 backdrop-blur-sm" onClick={highlight} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-sm" onClick={highlight} aria-hidden />
       <div
         ref={panelRef}
         id={id}
@@ -79,7 +83,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-full w-full flex-col overflow-hidden bg-surface-raised shadow-[0_24px_64px_-16px_rgb(16_24_40/0.45),0_4px_12px_rgb(16_24_40/0.08)] outline-none',
+          'relative flex max-h-full w-full flex-col overflow-hidden bg-surface-raised shadow-pop outline-none',
           drawer ? cn('h-full animate-slide-in border-l border-line', DRAWER_WIDTH[size]) : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
@@ -88,11 +92,14 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
           <div className="flex min-w-0 items-start gap-3">
             {icon ? <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-base text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
-              <h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>
+              {badge ? <div className="flex flex-wrap items-center gap-2"><h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>{badge}</div> : <h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>}
               {description && <p id={descriptionId} className="text-sm leading-5 text-fg-muted">{description}</p>}
             </div>
           </div>
-          <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} className="border border-line bg-surface hover:border-primary-200 hover:bg-primary-50 dark:hover:border-primary-800 dark:hover:bg-primary-950" />
+          <div className="flex shrink-0 items-center gap-1">
+            {headerActions}
+            <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} className="border border-line bg-surface hover:border-primary-200 hover:bg-primary-50 dark:hover:border-primary-800 dark:hover:bg-primary-950" />
+          </div>
         </header>
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line-strong px-6 py-5">{children}</div>
         {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}

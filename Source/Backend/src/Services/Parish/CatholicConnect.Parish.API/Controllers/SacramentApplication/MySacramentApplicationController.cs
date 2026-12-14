@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentApplication
 {
     /// <summary>
     /// API controller of the member's Sacrament Applications page of the Parish microservice (menu feature 312 "Sacrament Applications" under My Family, script
-    /// 877): the applications of the member's own family, the form options and the application (only the Head of Family applies, for a member of the family other
+    /// 902): the applications of the member's own family, the form options and the application (only the Head of Family applies, for a member of the family other
     /// than the head; checked by the procedure). Every action needs a signed-in user with the right on the feature (role 10 Member has Read/Write by default).
     /// Service Responsibility:
     /// - ISacramentApplicationService applies the business rules and returns ResultArgs; the parish and the user are the signed-in user's, never values of the

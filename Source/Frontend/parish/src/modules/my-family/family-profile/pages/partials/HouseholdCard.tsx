@@ -12,7 +12,7 @@ interface HouseholdCardProps {
 }
 
 /**
- * The Household card of the Family Profile (script 882): the household the member's family belongs to, read only, for every member. The Head of Household
+ * The Household card of the Family Profile (script 906): the household the member's family belongs to, read only, for every member. The Head of Household
  * also gets View My Household, which opens the My Household page (feature 313, in the menu only for the head).
  */
 export function HouseholdCard({ household }: HouseholdCardProps) {

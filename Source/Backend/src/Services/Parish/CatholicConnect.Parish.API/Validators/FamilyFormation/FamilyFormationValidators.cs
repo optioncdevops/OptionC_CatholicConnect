@@ -4,7 +4,7 @@ namespace CatholicConnect.Parish.API.Validators.FamilyFormation
     /// FluentValidation validator for FamilyFormationDTO (the request form): one to FamilyFormationLimits.MaxMembers members, each once, each with a member and
     /// a relationship, a head who is one of them, a positive partner parish when one is named, a destination, the new family's name, home phone, e-mail and
     /// address (the rules of the family form), an optional proposed date not in the past and the remarks. Whether the members are eligible and of the caller's
-    /// or the partner parish, whether the head is an adult and whether the relationships can head a family are business rules of the procedure (script 870).
+    /// or the partner parish, whether the head is an adult and whether the relationships can head a family are business rules of the procedure (script 895).
     /// </summary>
     public class FamilyFormationDTOValidator: AbstractValidator<FamilyFormationDTO>
     {

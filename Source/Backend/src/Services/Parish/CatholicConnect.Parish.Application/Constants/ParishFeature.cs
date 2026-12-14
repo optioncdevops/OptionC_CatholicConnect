@@ -69,10 +69,10 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The mission parishes (menu "Mission Parishes").</summary>
         MissionParishes = 34,
 
-        /// <summary>The religious men (menu "Religious Orders Men", script 872).</summary>
+        /// <summary>The religious men (menu "Religious Orders Men", script 897).</summary>
         ReligiousMen = 36,
 
-        /// <summary>The religious women (menu "Religious Orders Women", script 872).</summary>
+        /// <summary>The religious women (menu "Religious Orders Women", script 897).</summary>
         ReligiousWomen = 37,
 
         /// <summary>The institutes (menu "Institute").</summary>
@@ -268,6 +268,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
         ClusterDashboard = 129,
 
+        /// <summary>The staff Prayer Requests page (menu "Prayer Requests", script 858; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): every request with its audience, the status, delete and Mass intention actions, and the prayer chain members.</summary>
+        PrayerRequests = 130,
+
+        /// <summary>The member Prayer Wall page (menu "Prayer Wall", script 858; every parish role Read/Write by default): the wall, "I prayed", the request form and "My prayer requests", always the caller's own.</summary>
+        PrayerWall = 131,
+
+        /// <summary>The staff Prayer Content tab (script 866; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): the livestream events, the videos and the adoration hours of the parish.</summary>
+        PrayerContent = 132,
+
         /// <summary>The Member Portal folder "My Family" in the Parish section (script 848, phase 16 step B; 128 until script 854 moved the phase 16 menu rows to 300 to 305): a menu folder without a page; its pages carry their own features.</summary>
         MyFamily = 300,
 
@@ -295,10 +304,13 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The Family Formations page (script 857, phase 16 step F; roles 1, 6, 7, 11 and 12 Read/Write by default; staff only, F23): the formation requests, approve, reject, cancel and the History tab.</summary>
         FamilyFormations = 308,
 
-        /// <summary>The Sacrament Applications page of the Member Portal (menu "Sacrament Applications" under My Family, script 877; role 10 Member Read/Write by default; only the Head of Family applies, checked by the procedure): applications for Baptism, First Holy Communion or Confirmation of a member of the family. Id 309 is the Virtual Store "Master" menu row (script 796); 310 was My Parish Profile (removed by script 878); 311 is used on the dev branch.</summary>
+        /// <summary>The Community Directory page (script 860; roles 1, 6, 7, 11 and 12 Read Only by default): read-only lists of the families, staff, associations, councils and communities of the parish.</summary>
+        CommunityDirectory = 311,
+
+        /// <summary>The Sacrament Applications page of the Member Portal (menu "Sacrament Applications" under My Family, script 902; role 10 Member Read/Write by default; only the Head of Family applies, checked by the procedure): applications for Baptism, First Holy Communion or Confirmation of a member of the family. Id 309 is the Virtual Store "Master" menu row (script 796); 310 was My Parish Profile (removed by script 903); 311 is Community Directory.</summary>
         SacramentApplications = 312,
 
-        /// <summary>The My Household page of the Member Portal (menu "My Household" under My Family, script 882; role 10 Member Read Only by default): the families of the household and their members, read only. Only the Head of Household sees the menu and passes the right check (Parish.usp_ModuleRight_GetAccess version 4).</summary>
+        /// <summary>The My Household page of the Member Portal (menu "My Household" under My Family, script 906; role 10 Member Read Only by default): the families of the household and their members, read only. Only the Head of Household sees the menu and passes the right check (Parish.usp_ModuleRight_GetAccess version 4).</summary>
         MyHousehold = 313
     }
 

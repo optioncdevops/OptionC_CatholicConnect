@@ -120,7 +120,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
         public string? FamilyCode { get; set; }
 
         /// <summary>
-        /// Gets or sets where the registration came from (script 884): true when it was sent from inside the application (a Head of Family's request for a new
+        /// Gets or sets where the registration came from (script 908): true when it was sent from inside the application (a Head of Family's request for a new
         /// family member, whose family is fixed), false when it came from the public registration link.
         /// </summary>
         public bool IsFromApplication { get; set; }
@@ -314,7 +314,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     }
 
     /// <summary>
-    /// One request of the Head of Family for a new family member, as the member portal shows it (Parish.usp_Registration_Manage ActionId 10, script 884): the
+    /// One request of the Head of Family for a new family member, as the member portal shows it (Parish.usp_Registration_Manage ActionId 10, script 908): the
     /// person, the status, the dates, the reason of a rejection and the member id given by the approval.
     /// </summary>
     public class FamilyMemberRequestResult
@@ -370,7 +370,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     }
 
     /// <summary>
-    /// The lists of the Add Family Member dialog of the member portal (Parish.usp_Registration_Manage ActionId 11, script 884).
+    /// The lists of the Add Family Member dialog of the member portal (Parish.usp_Registration_Manage ActionId 11, script 908).
     /// </summary>
     public class FamilyMemberRequestOptionsResult
     {
@@ -408,7 +408,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
         AlreadyDecided = -98,
 
         /// <summary>
-        /// A Head of Family's request (ActionId 9, script 884): the person is a live member of the family already, or the family has a waiting request for the
+        /// A Head of Family's request (ActionId 9, script 908): the person is a live member of the family already, or the family has a waiting request for the
         /// same person (same names and date of birth).
         /// </summary>
         PersonExists = -96,
@@ -443,7 +443,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
         /// <summary>A state does not belong to its country.</summary>
         StateNotInCountry = -6,
 
-        /// <summary>A request for a new family member (ActionId 9, script 884) sent by a member who is not the Head of Family.</summary>
+        /// <summary>A request for a new family member (ActionId 9, script 908) sent by a member who is not the Head of Family.</summary>
         NotFamilyHead = -3,
 
         /// <summary>The parish does not accept registrations (its switch is off).</summary>

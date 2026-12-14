@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { profileService } from '../services/profileService'
-import type { ChangePasswordInput, ContactInput, MemberContactInput } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListingInput, MemberContactInput, MobileInput } from '../types/Profile.types'
 
 /** Query keys of the profile module: one place, so a save invalidates the profile and a photo change the photo. */
 export const profileKeys = {
@@ -12,6 +12,7 @@ export const profileKeys = {
   signature: ['profile', 'signature'] as const,
   member: ['profile', 'member'] as const,
   memberPhoto: (memberId: number) => ['profile', 'member-photo', memberId] as const,
+  directoryListing: ['profile', 'directoryListing'] as const,
 }
 
 /** The query key of the Family Profile module (another module): its member photos and details refetch after the member changes their own. */
@@ -35,6 +36,24 @@ export function useUpdateContact() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ContactInput): Promise<ApiResult<null>> => profileService.updateContact(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
+  })
+}
+
+/** A mobile number save answers with the `ApiResult` for the toast; the profile refetches so the new number shows. */
+export function useUpdateMobile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: MobileInput): Promise<ApiResult<null>> => profileService.updateMobile(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
+  })
+}
+
+/** An email change answers with the `ApiResult` for the toast; the profile refetches so the new email shows. */
+export function useChangeEmail() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ChangeEmailInput): Promise<ApiResult<null>> => profileService.changeEmail(input),
     onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.profile }),
   })
 }
@@ -130,3 +149,22 @@ export function useRemoveSignature() {
 /** Changes the signed-in user's password; the answer's message is shown in the toast. */
 export const useChangePassword = () =>
   useMutation({ mutationFn: (input: ChangePasswordInput): Promise<ApiResult<null>> => profileService.changePassword(input) })
+
+/** The Community Directory listing of the user's household (null: the user belongs to no family, so Privacy Settings shows a note instead of the switches). */
+export const useDirectoryListing = () =>
+  useQuery({ queryKey: profileKeys.directoryListing, queryFn: () => profileService.directoryListing(), select: (result) => result.data })
+
+/** The query key root of the Community Directory module: its lists change with what the household shares, so a listing save marks them stale. */
+const COMMUNITY_DIRECTORY_QUERY_ROOT = ['communityDirectory'] as const
+
+/** Saves the household listing; the listing and every Community Directory list are read again. */
+export function useSaveDirectoryListing() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DirectoryListingInput): Promise<ApiResult<null>> => profileService.saveDirectoryListing(input),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: profileKeys.directoryListing })
+      await client.invalidateQueries({ queryKey: COMMUNITY_DIRECTORY_QUERY_ROOT })
+    },
+  })
+}

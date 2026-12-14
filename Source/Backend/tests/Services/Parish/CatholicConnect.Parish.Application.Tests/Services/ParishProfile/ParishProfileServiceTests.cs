@@ -58,7 +58,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Equal("St. Mary", profile.Parish.Name);
         }
 
-        /// <summary>The office timings (script 863) reach every role unchanged: they are public opening hours, not internal like the Notes.</summary>
+        /// <summary>The office timings (script 888) reach every role unchanged: they are public opening hours, not internal like the Notes.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetProfileAsync_OfficeTimings_ArePassedToEveryRole()
@@ -73,7 +73,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Same(timing, Assert.Single(profile.OfficeTimings));
         }
 
-        /// <summary>The mass schedule, the ministries and the staff directory (script 865) reach every role unchanged: they are the public parts of the parish page.</summary>
+        /// <summary>The mass schedule, the ministries and the staff directory (script 890) reach every role unchanged: they are the public parts of the parish page.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetProfileAsync_MassMinistriesAndStaff_ArePassedToEveryRole()
@@ -92,7 +92,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Same(staff, Assert.Single(profile.Staff));
         }
 
-        /// <summary>The pastor message (script 868) reaches every role unchanged, a member included: the Parish page shows it without the Pastor Message right.</summary>
+        /// <summary>The pastor message (script 893) reaches every role unchanged, a member included: the Parish page shows it without the Pastor Message right.</summary>
         /// <returns>A task.</returns>
         [Fact]
         public async Task GetProfileAsync_PastorMessage_IsPassedToEveryRole()

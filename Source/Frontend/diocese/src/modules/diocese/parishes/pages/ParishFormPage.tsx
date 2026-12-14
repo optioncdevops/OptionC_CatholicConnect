@@ -13,6 +13,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
+import { useParishPrefill, useValidateOnce } from '../hooks/useParishPrefill'
 import { useParish, useParishLogo, useParishOptions, useRemoveParishLogo, useSaveParish, useUploadParishLogo } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
 import {
@@ -40,6 +41,7 @@ export default function ParishFormPage() {
   const access = useFeatureAccess(PARISH_PATHS.list)
   const existing = useParish(id)
   const options = useParishOptions()
+  const prefilled = useParishPrefill(location.state, options.data, isEdit)
   const save = useSaveParish(id)
   const logo = useParishLogo(id)
   const uploadLogo = useUploadParishLogo()
@@ -53,12 +55,13 @@ export default function ParishFormPage() {
 
   //#region Form
   const schema = useMemo(() => parishSchema(!isEdit), [isEdit])
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
+  const { control, handleSubmit, setValue, trigger, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyParish(),
-    values: existing.data ? toFormValues(existing.data) : undefined,
+    values: existing.data ? toFormValues(existing.data) : prefilled?.values,
   })
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
+  useValidateOnce(prefilled !== undefined, trigger)
   //#endregion
 
   //#region Functions
@@ -130,6 +133,11 @@ export default function ParishFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Show when={prefilled !== undefined}>
+        <Alert tone="info" title="Filled From The Chat">
+          {prefilled && prefilled.unmatched.length > 0 ? `Check the fields that are still empty. These values were not found in the lists, so choose them yourself: ${prefilled.unmatched.join(', ')}.` : 'Check the values and complete the fields that are still empty before you save.'}
+        </Alert>
+      </Show>
       <Form id="formParish" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the parish is saved.' : undefined}>

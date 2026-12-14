@@ -95,7 +95,7 @@ const REGISTRATION_STATUSES: readonly { value: number; label: string; tone: Badg
   { value: 3, label: 'Rejected', tone: 'danger' },
 ]
 
-/** The text and the badge tone of where a registration came from (script 884): the application (a Head of Family's request) or the public registration link. */
+/** The text and the badge tone of where a registration came from (script 908): the application (a Head of Family's request) or the public registration link. */
 export const registrationSource = (isFromApplication: boolean): { label: string; tone: BadgeTone } =>
   (isFromApplication ? { label: 'Application', tone: 'info' } : { label: 'Public Registration', tone: 'neutral' })
 

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Infrastructure.Models.Input.MemberProfile
 {
     /// <summary>
-    /// The Edit Contact dialog of My Profile for a member (Parish.usp_MemberProfile_Manage ActionId 2, script 860): the member's own mobile number and e-mail.
+    /// The Edit Contact dialog of My Profile for a member (Parish.usp_MemberProfile_Manage ActionId 2, script 885): the member's own mobile number and e-mail.
     /// The member is always the one linked to the signed-in account; the sign-in e-mail never changes here.
     /// </summary>
     public class MemberProfileContactDTO

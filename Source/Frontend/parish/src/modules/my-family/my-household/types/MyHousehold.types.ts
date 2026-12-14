@@ -1,4 +1,4 @@
-/** The household of the signed-in member's family (`MyHousehold/GetMyHousehold`, script 882); the API answers no data when the family is in none. */
+/** The household of the signed-in member's family (`MyHousehold/GetMyHousehold`, script 906); the API answers no data when the family is in none. */
 export interface MyHousehold {
   id: number
   code: string | null

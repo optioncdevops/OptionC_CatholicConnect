@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useWatch, type Control } from 'react-hook-form'
 import { FormSection } from '@app/components/formControls'
 import { Stack } from '@app/components/layout'
@@ -11,6 +11,8 @@ import { toAudienceView, toFormQuestions, toJobViewFromForm } from '../../utils/
 import { JOB_APPLY_METHOD } from '../../validators/Job.validator'
 
 export interface JobPreviewStepProps {
+  /** The step bar (Back, Next, Save, Publish, Cancel), drawn as the footer of this step's panel. */
+  footer?: ReactNode
   control: Control<JobFormValues>
   options: JobOptions | null | undefined
   /** The saved job (its cover photo or the employer logo); `undefined` before the first save. */
@@ -21,7 +23,7 @@ export interface JobPreviewStepProps {
  * Step 9, Preview: the job as a seeker will read it, built from what is typed now (saved or not), with the stored cover photo or the employer logo, the
  * application form (answers that screen out marked for the poster) and who can see it.
  */
-export function JobPreviewStep({ control, options, job }: JobPreviewStepProps) {
+export function JobPreviewStep({ footer, control, options, job }: JobPreviewStepProps) {
   //#region Hooks
   const values = useWatch({ control }) as JobFormValues
   //#endregion
@@ -34,7 +36,7 @@ export function JobPreviewStep({ control, options, job }: JobPreviewStepProps) {
 
   //#region Render
   return (
-    <FormSection id="sectionJobPreview" title="Preview" description="This is how seekers will see the job. Nothing here is saved until you save the draft or publish.">
+    <FormSection footer={footer} id="sectionJobPreview" title="Preview" description="This is how seekers will see the job. Nothing here is saved until you save the draft or publish.">
       <Stack gap={6}>
         {job ? <JobPicture jobId={job.id} title={job.title} hasCover={job.hasCover} hasEmployerLogo={job.hasEmployerLogo} /> : null}
         <JobReadView idPrefix="jobPreview" view={view} level="secondary" />

@@ -124,7 +124,7 @@ namespace CatholicConnect.Parish.API.Validators.WorshipPlanner
 
     /// <summary>
     /// FluentValidation validator for WorshipSettingDTO: every time is optional; when both times of a pair are given, the end is after the start. The office
-    /// periods (script 862): a list (empty when the office keeps no hours), at most 21, each valid (OfficeTimingDTOValidator), no two of the same day overlapping.
+    /// periods (script 887): a list (empty when the office keeps no hours), at most 21, each valid (OfficeTimingDTOValidator), no two of the same day overlapping.
     /// </summary>
     public class WorshipSettingDTOValidator: AbstractValidator<WorshipSettingDTO>
     {

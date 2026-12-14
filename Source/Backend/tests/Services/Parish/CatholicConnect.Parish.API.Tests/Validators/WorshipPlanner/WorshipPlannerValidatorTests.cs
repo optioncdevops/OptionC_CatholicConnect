@@ -660,7 +660,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.WorshipPlanner
             Assert.Empty(Messages(input));
         }
 
-        /// <summary>The limits of the office periods match script 862 (three per week day, days 1 to 7).</summary>
+        /// <summary>The limits of the office periods match script 887 (three per week day, days 1 to 7).</summary>
         [Fact]
         public void OfficeTimings_Limits_MatchTheScript()
         {

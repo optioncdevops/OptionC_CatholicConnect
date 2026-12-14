@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField, Select } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -139,12 +139,12 @@ function AssignmentForm({ member, assignment, record }: AssignmentFormProps) {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAssignment" title="Assignment">
           <Show when={needsApproval(assignmentKind)}>
-            <Text id="txtAssignmentApprovalNote" tone="muted" size="sm">This assignment is sent to the diocese and stays Pending until the diocese approves it.</Text>
+            <Alert id="txtAssignmentApprovalNote" tone="info">This assignment is sent to the diocese and stays Pending until the diocese approves it.</Alert>
           </Show>
           <Show when={isInstitution}>
-            <Text id="txtAssignmentInstitutionNote" tone="muted" size="sm">An assignment to an institution your congregation does not own is sent to the diocese and stays Pending until the diocese approves it; the member is added to the institution's staff once it is current and approved.</Text>
+            <Alert id="txtAssignmentInstitutionNote" tone="info">An assignment to an institution your congregation does not own is sent to the diocese and stays Pending until the diocese approves it; the member is added to the institution's staff once it is current and approved.</Alert>
           </Show>
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             {needsMember ? (
               <FormSelect id="ddlAssignmentMember" control={control} name="memberId" label="Member" required placeholder="Select member" options={toMemberOptions(members.data?.items ?? [])} onSearch={setMemberSearch} loading={members.isFetching} />
             ) : (
@@ -200,7 +200,7 @@ function AssignmentForm({ member, assignment, record }: AssignmentFormProps) {
           </FormGrid>
           <FormCheckbox id="chkAssignmentTemporary" control={control} name="isTemporary" label="Temporary" />
           <Show when={isTemporary}>
-            <FormGrid cols={2}>
+            <FormGrid cols={3}>
               <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" required placeholder="Select expected end date" />
             </FormGrid>
           </Show>

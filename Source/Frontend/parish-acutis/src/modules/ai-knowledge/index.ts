@@ -1,0 +1,5 @@
+export { aiKnowledgeRoutes } from './routes'
+export * from './types/AIKnowledge.types'
+export * from './services/aiKnowledgeService'
+export * from './utils/aiKnowledgeUtils'
+export * from './validators/AIKnowledge.validator'

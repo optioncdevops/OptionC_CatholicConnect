@@ -1,7 +1,7 @@
-# End-to-end checks of the family member requests of the Member Portal (script 884, owner request 2026-12-14): the Head of Family asks for a new family member
+# End-to-end checks of the family member requests of the Member Portal (script 908, owner request 2026-12-14): the Head of Family asks for a new family member
 # from the Family Profile (FamilyMemberRequest controller), the request waits on New Registrations with the source Application (Registration controller), the
 # approval adds the person to the head's family whatever family is sent, a rejection shows its reason to the head; against a running Parish API and the
-# development database (script 884 applied).
+# development database (script 908 applied).
 # Usage (the API must be running; direct: http://localhost:5084, through the gateway: http://localhost:5080/parish):
 #   powershell -File e2e-phase16-family-member-request.ps1 [-BaseUrl http://localhost:5084]
 # The connection string is read from the user-secrets of the Parish API project (ConnectionStrings:ConnString); nothing secret is printed or written.

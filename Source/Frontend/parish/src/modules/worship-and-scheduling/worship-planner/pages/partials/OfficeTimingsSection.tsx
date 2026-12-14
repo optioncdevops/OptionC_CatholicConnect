@@ -21,7 +21,7 @@ export interface OfficeTimingsSectionProps {
 }
 
 /**
- * Parish Office Timings of the Worship Settings page (script 862): the opening periods of the parish office, added, edited and removed here and saved with
+ * Parish Office Timings of the Worship Settings page (script 887): the opening periods of the parish office, added, edited and removed here and saved with
  * the settings (at most 21; a day may have more than one period, a day without one is closed). My Parish Profile shows them to the members.
  */
 export function OfficeTimingsSection({ control, canWrite, pageTitle }: OfficeTimingsSectionProps) {

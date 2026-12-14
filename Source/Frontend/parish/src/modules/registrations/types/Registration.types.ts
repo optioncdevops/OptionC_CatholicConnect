@@ -104,7 +104,7 @@ export interface RegistrationRow {
   familyId: number | null
   familyCode: string | null
   /**
-   * Where the registration came from (script 884): true when it was sent from inside the application (a Head of Family's request for a new family member, whose
+   * Where the registration came from (script 908): true when it was sent from inside the application (a Head of Family's request for a new family member, whose
    * family is fixed), false when it came from the public registration link.
    */
   isFromApplication: boolean
@@ -208,7 +208,7 @@ export interface RegistrationDecisionFormValues {
 /** The sacrament of an application (Parish API `SacramentApplicationKind`): 1 Baptism, 2 First Holy Communion, 3 Confirmation. */
 export type SacramentApplicationKind = 1 | 2 | 3
 
-/** One sacrament application of a Head of Family (`SacramentApplicationController.GetSacramentApplications`, script 877); status 1 Pending, 2 Approved, 3 Rejected. */
+/** One sacrament application of a Head of Family (`SacramentApplicationController.GetSacramentApplications`, script 902); status 1 Pending, 2 Approved, 3 Rejected. */
 export interface SacramentApplicationRow {
   id: number
   kind: SacramentApplicationKind

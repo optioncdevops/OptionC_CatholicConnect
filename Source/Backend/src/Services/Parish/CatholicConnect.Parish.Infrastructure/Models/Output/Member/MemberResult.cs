@@ -240,7 +240,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Member
         /// <summary>Gets or sets the mobile number.</summary>
         public string Mobile { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the blood group, or null when none is recorded (optional since script 869).</summary>
+        /// <summary>Gets or sets the blood group, or null when none is recorded (optional since script 894).</summary>
         public int? BloodGroupId { get; set; }
 
         /// <summary>Gets or sets the blood group name, or null when none is recorded.</summary>

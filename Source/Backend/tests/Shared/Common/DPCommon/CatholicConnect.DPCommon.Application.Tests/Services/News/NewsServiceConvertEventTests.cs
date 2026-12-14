@@ -18,10 +18,11 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.News
         private readonly FakeNewsRepository _repository = new();
 
         private readonly FakeFileHandlerService _files = new();
+        private readonly FakeSmtpMailService _mail = new();
 
         private NewsService Service(UserContextData? user = null)
         {
-            return new NewsService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<NewsService>.Instance);
+            return new NewsService(_repository, _files, _mail, user ?? TestUsers.SignedIn(), NullLogger<NewsService>.Instance);
         }
 
         private static NewsConvertEventDTO Input()

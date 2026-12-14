@@ -183,7 +183,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
             Assert.Equal([ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired], Messages(input));
         }
 
-        /// <summary>The blood group of a family member is optional (script 869): none is valid, a given one must be a list id.</summary>
+        /// <summary>The blood group of a family member is optional (script 894): none is valid, a given one must be a list id.</summary>
         [Fact]
         public void Family_MemberBloodGroup_IsOptionalButMustBeAListId()
         {

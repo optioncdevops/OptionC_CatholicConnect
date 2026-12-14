@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.MemberProfile
 {
     /// <summary>
-    /// API controller for My Profile of a member in the Member Portal (script 860): the member linked to the signed-in account, the own mobile, e-mail and photo,
+    /// API controller for My Profile of a member in the Member Portal (script 885): the member linked to the signed-in account, the own mobile, e-mail and photo,
     /// and the photos of the family's members. Like ProfileController there is no menu feature (My Profile is the account menu's page); every action acts on
     /// the member linked to the token's account, and an account without a member answers 404. Changes are allowed while General Settings allows members to
     /// update their contact (AllowMemberContactUpdate), checked by the procedure.

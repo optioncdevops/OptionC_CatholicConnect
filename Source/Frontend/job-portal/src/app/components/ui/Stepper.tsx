@@ -5,17 +5,21 @@ export interface StepperProps {
   steps: string[]
   /** Zero-based index of the current step. */
   current: number
+  /** When set, each step other than the current one is a button that opens it (the caller decides what a jump checks). */
+  onStepClick?: (index: number) => void
+  /** Prefix of the step button ids: `{idPrefix}{index + 1}` (rule F-20). */
+  idPrefix?: string
 }
 
-/** Horizontal progress through a multi-step form or workflow. */
-export function Stepper({ steps, current }: StepperProps) {
+/** Horizontal progress through a multi-step form or workflow; the steps can be clickable. */
+export function Stepper({ steps, current, onStepClick, idPrefix = 'btnStep' }: StepperProps) {
   return (
     <ol className="flex items-center gap-2" aria-label="Progress">
       {steps.map((step, index) => {
         const done = index < current
         const active = index === current
-        return (
-          <li key={step} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={active ? 'step' : undefined}>
+        const marker = (
+          <>
             <span
               className={cn(
                 'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
@@ -27,6 +31,22 @@ export function Stepper({ steps, current }: StepperProps) {
               {done ? <Check className="size-4" aria-hidden /> : index + 1}
             </span>
             <span className={cn('hidden text-sm sm:block', active ? 'font-semibold text-fg' : 'text-fg-muted')}>{step}</span>
+          </>
+        )
+        return (
+          <li key={step} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={active ? 'step' : undefined}>
+            {onStepClick && !active ? (
+              <button
+                type="button"
+                id={`${idPrefix}${String(index + 1)}`}
+                className="flex items-center gap-2 rounded-md hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80"
+                onClick={() => { onStepClick(index) }}
+              >
+                {marker}
+              </button>
+            ) : (
+              marker
+            )}
             {index < steps.length - 1 && <span className={cn('h-px flex-1', done ? 'bg-primary-600' : 'bg-line')} aria-hidden />}
           </li>
         )

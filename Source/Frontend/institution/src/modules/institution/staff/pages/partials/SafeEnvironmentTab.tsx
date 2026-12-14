@@ -3,7 +3,7 @@ import { Download, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesom
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard, Skeleton, TertiaryCard } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useDeleteSafeEnvironment, useDownloadTrackingCopy, useSafeEnvironment } from '../../hooks/useStaffTracking'
@@ -66,7 +66,7 @@ export function SafeEnvironmentTab({ staffId, pageTitle, canWrite }: SafeEnviron
         <Alert tone="danger" title={pageTitle}>{errorMessage(record.error)}</Alert>
       </Show>
       <Show when={data}>
-        <PrimaryCard>
+        <SecondaryCard>
           <Stack gap={4}>
             <Row gap={2} justify="between">
               <Badge tone={status?.tone}>{status?.label ?? '-'}</Badge>
@@ -84,24 +84,36 @@ export function SafeEnvironmentTab({ staffId, pageTitle, canWrite }: SafeEnviron
               </Row>
             </Row>
             <Grid cols={3}>
-              <Fact id="txtBackgroundCheckOn" label="Background Check On" value={formatDate(data?.backgroundCheckOn)} />
-              <Fact id="txtBackgroundCheckResult" label="Background Check Result" value={backgroundCheckName(data?.backgroundCheckResult ?? null)} />
-              <Fact id="txtTrainingProgram" label="Training Program" value={data?.trainingProgram} />
-              <Fact id="txtTrainingCompletedOn" label="Training Completed On" value={formatDate(data?.trainingCompletedOn)} />
-              <Fact id="txtRenewalDueOn" label="Renewal Due On" value={formatDate(data?.renewalDueOn)} />
-              <Fact id="txtSafeEnvironmentCopy" label="Copy" value={data?.originalFileName} />
-              <Fact id="txtSafeEnvironmentUpdatedAt" label="Last Updated" value={formatDateTime(data?.updatedAt)} />
-              <Fact id="txtSafeEnvironmentNotes" label="Notes" value={data?.notes} multiline />
+              <TertiaryCard title="Background Check">
+                <Stack gap={4}>
+                  <Fact id="txtBackgroundCheckOn" label="Background Check On" value={formatDate(data?.backgroundCheckOn)} />
+                  <Fact id="txtBackgroundCheckResult" label="Background Check Result" value={backgroundCheckName(data?.backgroundCheckResult ?? null)} />
+                </Stack>
+              </TertiaryCard>
+              <TertiaryCard title="Training">
+                <Stack gap={4}>
+                  <Fact id="txtTrainingProgram" label="Training Program" value={data?.trainingProgram} />
+                  <Fact id="txtTrainingCompletedOn" label="Training Completed On" value={formatDate(data?.trainingCompletedOn)} />
+                  <Fact id="txtRenewalDueOn" label="Renewal Due On" value={formatDate(data?.renewalDueOn)} />
+                </Stack>
+              </TertiaryCard>
+              <TertiaryCard title="Record">
+                <Stack gap={4}>
+                  <Fact id="txtSafeEnvironmentCopy" label="Copy" value={data?.originalFileName} />
+                  <Fact id="txtSafeEnvironmentUpdatedAt" label="Last Updated" value={formatDateTime(data?.updatedAt)} />
+                  <Fact id="txtSafeEnvironmentNotes" label="Notes" value={data?.notes} multiline />
+                </Stack>
+              </TertiaryCard>
             </Grid>
           </Stack>
-        </PrimaryCard>
+        </SecondaryCard>
       </Show>
       <SafeEnvironmentModal open={editing} staffId={staffId} record={data} pageTitle={pageTitle} onClose={() => { setEditing(false) }} />
       <ConfirmDialog
         id="dlgDeleteSafeEnvironment"
         open={deleting}
         title="Delete Safe Environment"
-        message="Delete The Safe Environment Record And Its Copy? This Cannot Be Undone."
+        message="Are you sure to delete this safe environment record and its copy? This cannot be undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

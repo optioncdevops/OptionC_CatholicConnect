@@ -51,7 +51,7 @@ export const STORE_AVAILABILITY = Object.freeze({ available: 1, lowStock: 2, out
 export const STORE_OPERATION = Object.freeze({ publish: 1, unpublish: 2, archive: 3, restore: 4, feature: 5, unfeature: 6 } as const)
 
 /** The movement types of the stock ledger (`StoreLimits.Movement*`). */
-export const STORE_MOVEMENT_TYPE = Object.freeze({ opening: 1, stockIn: 2, stockOut: 3, adjustment: 4, reversal: 5 } as const)
+export const STORE_MOVEMENT_TYPE = Object.freeze({ opening: 1, stockIn: 2, stockOut: 3, adjustment: 4, reversal: 5, sale: 6, return: 7 } as const)
 
 /** The sources of a Stock In (`StoreLimits.Source*`). */
 export const STORE_SOURCE = Object.freeze({ purchase: 1, donation: 2 } as const)
@@ -90,10 +90,10 @@ export const STORE_MESSAGES = Object.freeze({
   quantityRequired: 'Quantity Available Is Required.',
   quantityInvalid: 'Quantity Available Must Be A Whole Number From 0 To 99999.',
   openingStockRequired: 'Opening Stock Is Required.',
-  openingStockInvalid: 'Opening Stock Must Be A Whole Number From 0 To 99999.',
+  openingStockInvalid: 'Opening Stock Must Be A Whole Number From 1 To 99999.',
   lowStockLevelInvalid: 'Low Stock Level Must Be A Whole Number From 0 To 99998.',
   priceRequired: 'Price Is Required.',
-  priceInvalid: 'Price Must Be An Amount From 0.00 To 999999.99 With Two Decimals At Most.',
+  priceInvalid: 'Price Must Be An Amount From 0.01 To 999999.99 With Two Decimals At Most.',
   priceNoteTooLong: 'Price Note Must Be 50 Characters Or Fewer.',
   notesTooLong: 'Notes For Office Must Be 1000 Characters Or Fewer.',
   photosTooMany: 'An Item Can Have At Most 5 Photos.',
@@ -169,17 +169,19 @@ export const storeCategorySchema = z.object({
  * The schema of the item form: the required name, category, quantity and price (an item without a price cannot be ordered), the optional numbers and the lengths. `showPrices` decides whether the price fields
  * are checked (they are not on the form otherwise); `photosAllowed` is the room left for photos on an edit. The server checks the same rules and the rest.
  */
-export const storeItemSchema = (photosAllowed: number) =>
+export const storeItemSchema = (photosAllowed: number, isEdit = false) =>
   z.object({
     categoryId: z.string().min(1, STORE_MESSAGES.categoryRequired),
     name: z.string().trim().min(1, STORE_MESSAGES.itemNameRequired).max(STORE_FIELD_LIMITS.itemName, STORE_MESSAGES.itemNameTooLong),
     code: z.string().trim().max(STORE_FIELD_LIMITS.itemCode, STORE_MESSAGES.itemCodeTooLong),
     shortDescription: z.string().trim().max(STORE_FIELD_LIMITS.shortDescription, STORE_MESSAGES.shortDescriptionTooLong),
     fullDescription: z.string().trim().max(STORE_FIELD_LIMITS.fullDescription, STORE_MESSAGES.fullDescriptionTooLong),
-    quantity: z.string().trim().min(1, STORE_MESSAGES.openingStockRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.openingStockInvalid),
+    quantity: isEdit
+      ? z.string().trim().min(1, STORE_MESSAGES.quantityRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax), STORE_MESSAGES.quantityInvalid)
+      : z.string().trim().min(1, STORE_MESSAGES.openingStockRequired).refine((text) => isWholeNumberUpTo(text, STORE_FIELD_LIMITS.quantityMax) && numberOf(text) >= 1, STORE_MESSAGES.openingStockInvalid),
     unitId: z.string(),
     lowStockLevel: z.string().trim().refine((text) => text === '' || isWholeNumberUpTo(text, STORE_FIELD_LIMITS.lowStockLevelMax), STORE_MESSAGES.lowStockLevelInvalid),
-    price: z.string().trim().min(1, STORE_MESSAGES.priceRequired).refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
+    price: z.string().trim().min(1, STORE_MESSAGES.priceRequired).refine((text) => text === '' || (AMOUNT.test(text) && numberOf(text) > 0 && numberOf(text) <= STORE_FIELD_LIMITS.priceMax), STORE_MESSAGES.priceInvalid),
     priceNote: z.string().trim().max(STORE_FIELD_LIMITS.priceNote, STORE_MESSAGES.priceNoteTooLong),
     isFeatured: z.boolean(),
     newUntil: z.string(),

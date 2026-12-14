@@ -1,7 +1,7 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { BadgeTone } from '@app/components/ui'
-import type { ChangePasswordFormValues, ContactFormValues, ContactInput, MemberContactFormValues, MemberContactInput, MemberProfile, Profile } from '../types/Profile.types'
+import type { AccountSection, ChangePasswordFormValues, ContactFormValues, ContactInput, DirectoryListing, DirectoryListingInput, DirectoryListingOption, MemberContactFormValues, MemberContactInput, MemberProfile, Profile } from '../types/Profile.types'
 
 /** The Member role of the Parish API (`PrimaryRoleId` 10): a member has no signature (the API answers 403), so My Profile hides the signature card. */
 export const PROFILE_MEMBER_ROLE_ID = 10
@@ -98,3 +98,43 @@ export const toContactInput = (values: ContactFormValues): ContactInput => {
   }
   return input
 }
+
+/** The route of Account & Security (opened from My Profile). */
+export const ACCOUNT_SECURITY_PATH = '/account-security'
+
+/** The route of My Profile (Account & Security links back to it). */
+export const PROFILE_PATH = '/profile'
+
+/** The sections of Account & Security in the order of the design; `built` is false for a section whose API does not exist yet. */
+export const ACCOUNT_SECTIONS: readonly { key: AccountSection; id: string; label: string; built: boolean }[] = [
+  { key: 'preferences', id: 'tabAccountPreferences', label: 'User Preferences', built: false },
+  { key: 'password', id: 'tabAccountPassword', label: 'Change Password', built: true },
+  { key: 'mfa', id: 'tabAccountMfa', label: 'Multi-Factor Authentication', built: false },
+  { key: 'privacy', id: 'tabAccountPrivacy', label: 'Privacy Settings', built: true },
+  { key: 'communication', id: 'tabAccountCommunication', label: 'Communication Preferences', built: false },
+  { key: 'language', id: 'tabAccountLanguage', label: 'Language Settings', built: false },
+  { key: 'history', id: 'tabAccountHistory', label: 'Login History', built: false },
+  { key: 'devices', id: 'tabAccountDevices', label: 'Device Management', built: false },
+]
+
+/** The Community Directory switches under "List My Household", in the order of the design. */
+export const DIRECTORY_LISTING_OPTIONS: readonly { key: DirectoryListingOption; id: string; label: string }[] = [
+  { key: 'showChildren', id: 'chkListingShowChildren', label: "Children's First Names" },
+  { key: 'showPhone', id: 'chkListingShowPhone', label: 'Phone Number' },
+  { key: 'showEmail', id: 'chkListingShowEmail', label: 'Email Address' },
+  { key: 'showAddress', id: 'chkListingShowAddress', label: 'Street Address' },
+  { key: 'showMinistries', id: 'chkListingShowMinistries', label: 'My Ministries' },
+  { key: 'allowMessages', id: 'chkListingAllowMessages', label: 'Portal Messages' },
+]
+
+/** The body of a listing save: the stored choices with one switch changed. */
+export const withListingChange = (listing: DirectoryListing, key: keyof DirectoryListingInput, value: boolean): DirectoryListingInput => ({
+  isListed: listing.isListed,
+  showChildren: listing.showChildren,
+  showPhone: listing.showPhone,
+  showEmail: listing.showEmail,
+  showAddress: listing.showAddress,
+  showMinistries: listing.showMinistries,
+  allowMessages: listing.allowMessages,
+  [key]: value,
+})

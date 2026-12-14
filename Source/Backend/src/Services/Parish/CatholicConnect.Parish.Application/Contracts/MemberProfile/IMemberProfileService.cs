@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Contracts.MemberProfile
 {
     /// <summary>
-    /// Business operations of My Profile for a member (script 860): the member linked to the signed-in account, the own mobile and e-mail, the own photo and the
+    /// Business operations of My Profile for a member (script 885): the member linked to the signed-in account, the own mobile and e-mail, the own photo and the
     /// photos of the family's members.
     /// </summary>
     public interface IMemberProfileService

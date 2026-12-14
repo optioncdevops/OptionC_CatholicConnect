@@ -3,7 +3,7 @@ import { IdCard, MapPin } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { PageHeader, Row, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { JobCardTable, type JobCardInfoColumn } from '../components/JobCardTable'
 import { useJobsForYou } from '../hooks/useJobSearch'
@@ -44,34 +44,38 @@ export default function JobsForYouPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      {noSignals ? (
-        <Alert tone="info" title="Tell Us What You Are Looking For">
-          <Stack gap={3}>
-            <Text>{JOBS_FOR_YOU_HINTS.noSignals}</Text>
-            <Row gap={2} wrap>
-              <Button id="btnGoToMyProfile" variant="outline" startIcon={<Icon as={IdCard} />} onClick={() => { void navigate(JOB_ALERT_PATHS.profile) }}>Go To My Profile</Button>
-              <Button id="btnGoToJobPreferences" variant="outline" startIcon={<Icon as={MapPin} />} onClick={() => { void navigate(JOB_ALERT_PATHS.preferences) }}>Go To Job Preferences</Button>
-            </Row>
-          </Stack>
-        </Alert>
-      ) : (
-        <Text id="txtJobsForYouHint" tone="muted">{JOBS_FOR_YOU_HINTS.intro}</Text>
-      )}
-      <JobCardTable
-        id="tblJobsForYou"
-        pageTitle={PAGE_TITLE}
-        rows={data?.page.items ?? []}
-        total={data?.page.totalCount ?? 0}
-        state={state}
-        onStateChange={setState}
-        loading={isLoading || isFetching}
-        error={error ? errorMessage(error) : null}
-        onRetry={() => { void refetch() }}
-        infoColumn={REASON_COLUMN}
-        emptyTitle="No Jobs For You Yet"
-        emptyDescription="No recent job matches your skills, preferences or places. Find Jobs lists every job you can see."
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={noSignals ? (
+          <Row gap={2} wrap>
+            <Button id="btnGoToMyProfile" variant="outline" startIcon={<Icon as={IdCard} />} onClick={() => { void navigate(JOB_ALERT_PATHS.profile) }}>Go To My Profile</Button>
+            <Button id="btnGoToJobPreferences" variant="outline" startIcon={<Icon as={MapPin} />} onClick={() => { void navigate(JOB_ALERT_PATHS.preferences) }}>Go To Job Preferences</Button>
+          </Row>
+        ) : undefined}
       />
+      <PagePanel>
+        {noSignals ? (
+          <Alert tone="info" title="Tell Us What You Are Looking For">{JOBS_FOR_YOU_HINTS.noSignals}</Alert>
+        ) : (
+          <Alert id="txtJobsForYouHint" tone="info">{JOBS_FOR_YOU_HINTS.intro}</Alert>
+        )}
+        <JobCardTable
+          level="secondary"
+          id="tblJobsForYou"
+          pageTitle={PAGE_TITLE}
+          rows={data?.page.items ?? []}
+          total={data?.page.totalCount ?? 0}
+          state={state}
+          onStateChange={setState}
+          loading={isLoading || isFetching}
+          error={error ? errorMessage(error) : null}
+          onRetry={() => { void refetch() }}
+          infoColumn={REASON_COLUMN}
+          emptyTitle="No Jobs For You Yet"
+          emptyDescription="No recent job matches your skills, preferences or places. Find Jobs lists every job you can see."
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

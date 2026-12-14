@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Validators.SupportData
 {
     /// <summary>
-    /// FluentValidation validator for SupportDataKeyDTO (get by id and delete): the node is one of the seven lists and the identifier is given.
+    /// FluentValidation validator for SupportDataKeyDTO (get by id and delete): the node is one of the eight lists and the identifier is given.
     /// </summary>
     public class SupportDataKeyDTOValidator: AbstractValidator<SupportDataKeyDTO>
     {
@@ -11,7 +11,7 @@ namespace CatholicConnect.Parish.API.Validators.SupportData
         public SupportDataKeyDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.PostTag).WithMessage(ParishMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.NewsletterCategory).WithMessage(ParishMessages.SupportDataNodeInvalid);
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(ParishMessages.SupportDataIdRequired);
         }
     }
@@ -29,7 +29,7 @@ namespace CatholicConnect.Parish.API.Validators.SupportData
         public SupportDataDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.PostTag).WithMessage(ParishMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.NewsletterCategory).WithMessage(ParishMessages.SupportDataNodeInvalid);
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.SupportDataNameRequired);
             RuleFor(input => input.Name).MaximumLength(SupportDataLimits.RoleNameMaxLength).WithMessage(ParishMessages.SupportDataNameTooLong).When(input => input.SupportDataId == (int)SupportDataNode.UserRole);
             RuleFor(input => input.Name).MaximumLength(SupportDataLimits.NameMaxLength).WithMessage(ParishMessages.SupportDataNameTooLong).When(input => input.SupportDataId != (int)SupportDataNode.UserRole);
@@ -66,7 +66,7 @@ namespace CatholicConnect.Parish.API.Validators.SupportData
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
-            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.PostTag).WithMessage(ParishMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.SongCategory, (int)SupportDataNode.NewsletterCategory).WithMessage(ParishMessages.SupportDataNodeInvalid);
             RuleFor(input => input.StudyLevelId).GreaterThan(0).WithMessage(ParishMessages.ProgramStudyLevelRequired).When(input => input.StudyLevelId is not null);
         }
     }

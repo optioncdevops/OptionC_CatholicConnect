@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Contracts.Registration
 {
     /// <summary>
-    /// Business contract of the family member requests of the member portal (script 884): the Head of Family asks for a new member of the family; the parish
+    /// Business contract of the family member requests of the member portal (script 908): the Head of Family asks for a new member of the family; the parish
     /// office approves or rejects the request on New Registrations, and on approval the person becomes a member of that family.
     /// </summary>
     public interface IFamilyMemberRequestService

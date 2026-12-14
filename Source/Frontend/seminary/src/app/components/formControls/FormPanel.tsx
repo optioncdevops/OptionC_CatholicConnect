@@ -10,13 +10,16 @@ export interface FormPanelProps {
   children: ReactNode
   /** The last part of the card, under the sections (the Save and Cancel bar of the form). */
   footer?: ReactNode
+  /** A note at the top of the card, under the title band and above the first section (the view-only note of a form). */
+  notice?: ReactNode
 }
 
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
-export function FormPanel({ children, footer }: FormPanelProps) {
+export function FormPanel({ children, footer, notice }: FormPanelProps) {
   return (
     <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
       <div ref={claimTitleSlot} className="empty:hidden" />
+      {notice && <div className="px-3 py-3 sm:px-4">{notice}</div>}
       {children}
       {footer}
     </div>
@@ -24,6 +27,8 @@ export function FormPanel({ children, footer }: FormPanelProps) {
 }
 
 export interface FormPanelSectionProps {
+  /** An information note (the view-only note of a form) shown under the section title and rule, above the fields. */
+  note?: ReactNode
   /** Id of the section (`sectionBasicInformation`). */
   id?: string
   title: string
@@ -36,7 +41,7 @@ export interface FormPanelSectionProps {
 }
 
 /** A titled group of fields inside a `FormPanel` (the header counts its required fields by itself: "1 Of 3 Required", a tick when all are filled): a small outline icon, a medium-weight title, an optional info tooltip and the required count, over a thin rule, then the fields. */
-export function FormPanelSection({ id, title, description, icon, progress: given, children }: FormPanelSectionProps) {
+export function FormPanelSection({ note, id, title, description, icon, progress: given, children }: FormPanelSectionProps) {
   const headingId = useId()
   // The required fields inside report whether they hold a value; the header counts them unless the page passes its own `progress`.
   const [filled, setFilled] = useState<Record<string, boolean>>({})
@@ -74,7 +79,7 @@ export function FormPanelSection({ id, title, description, icon, progress: given
           </span>
         )}
       </div>
-      <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{children}</div></SectionProgressContext.Provider>
+      <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{note}{children}</div></SectionProgressContext.Provider>
     </section>
   )
 }

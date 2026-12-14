@@ -28,7 +28,7 @@ export function PresenceDetailModal({ id, title, onClose }: PresenceDetailModalP
       onClose={onClose}
       title={title}
       size="lg"
-      footer={<Button id="btnCancelViewDiocese" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>}
+      footer={<Button id="btnCloseViewDiocese" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>}
     >
       <Stack gap={3}>
         <Show when={error}>

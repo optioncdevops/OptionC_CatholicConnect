@@ -134,7 +134,7 @@ export interface EditFamilyInfoModalProps {
   onClose: () => void
 }
 
-/** "Edit Family Info": the Head of Family's update of the family's contact and address (script 860); the countries and states are read when it opens. */
+/** "Edit Family Info": the Head of Family's update of the family's contact and address (script 885); the countries and states are read when it opens. */
 export function EditFamilyInfoModal({ family, open, pageTitle, onClose }: EditFamilyInfoModalProps) {
   //#region Hooks
   const options = useFamilyProfileOptions(open)

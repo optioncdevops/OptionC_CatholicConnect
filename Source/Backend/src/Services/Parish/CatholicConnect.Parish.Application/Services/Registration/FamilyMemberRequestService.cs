@@ -4,7 +4,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
     /// Business-logic implementation of IFamilyMemberRequestService for the Parish microservice.
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the family member requests of the member portal and logs failures; the parish and the account are the token's.
-    ///   Who is the Head of Family, and every other rule of a request, is decided by Parish.usp_Registration_Manage (script 884).
+    ///   Who is the Head of Family, and every other rule of a request, is decided by Parish.usp_Registration_Manage (script 908).
     /// </summary>
     public class FamilyMemberRequestService(IFamilyMemberRequestRepository repository, UserContextData userContext, ILogger<FamilyMemberRequestService> logger): IFamilyMemberRequestService
     {

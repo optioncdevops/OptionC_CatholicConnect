@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select } from '@app/components/formControls'
-import { Row, Stack, Text } from '@app/components/layout'
+import { FilterBar, Row, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -118,73 +118,74 @@ export function ApplicantReportTab({ pageTitle }: ApplicantReportTabProps) {
 
   //#region Render
   return (
-    <DataTable
-      id="tblApplicantReport"
-      columns={columns}
-      data={list.data?.items ?? []}
-      getRowId={(row) => idToText(row.applicationId)}
-      onRowClick={open}
-      loading={list.isLoading || list.isFetching}
-      error={list.error ? errorMessage(list.error) : null}
-      onRetry={() => { void list.refetch() }}
-      hidePrint
-      columnMenu={false}
-      toolbarActions={(
-        <Button id="btnExportApplicantReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={filterError !== undefined} onClick={exportExcel}>
-          Export To Excel
-        </Button>
-      )}
-      filters={
-        <>
-          <ReportJobFilter id="filterApplicantReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
-          <Select id="filterApplicantReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_APPLICATION_STATUS_OPTIONS} searchable={false} />
-          <DatePicker
-            id="dtpApplicantReportAppliedFrom"
-            name="dtpApplicantReportAppliedFrom"
-            label="Applied From"
-            placeholder="Select applied from"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            maxDate={filters.appliedTo || undefined}
-            value={filters.appliedFrom}
-            onChange={(value) => { changeFilter('appliedFrom', value) }}
-          />
-          <DatePicker
-            id="dtpApplicantReportAppliedTo"
-            name="dtpApplicantReportAppliedTo"
-            label="Applied To"
-            placeholder="Select applied to"
-            format="MM/dd/yyyy"
-            outputFormat="yyyy-MM-dd"
-            minDate={filters.appliedFrom || undefined}
-            value={filters.appliedTo}
-            error={filterError}
-            onChange={(value) => { changeFilter('appliedTo', value) }}
-          />
-          <Select
-            id="filterApplicantReportQualified"
-            label="Qualification"
-            placeholder="All"
-            value={filters.notQualified}
-            onChange={(value) => { changeFilter('notQualified', value ?? '') }}
-            options={REPORT_QUALIFIED_OPTIONS}
-            searchable={false}
-          />
-          <Select
-            id="filterApplicantReportSort"
-            label="Sort By"
-            value={filters.sortBy}
-            onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
-            options={APPLICANT_REPORT_SORT_OPTIONS}
-            searchable={false}
-            clearable={false}
-          />
-        </>
-      }
-      emptyTitle="No Applications Found"
-      emptyDescription="The applications to your hiring team's jobs that match the filters show here."
-      server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
-    />
+    <>
+      <FilterBar tight>
+        <ReportJobFilter id="filterApplicantReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
+        <Select id="filterApplicantReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_APPLICATION_STATUS_OPTIONS} searchable={false} />
+        <DatePicker
+          id="dtpApplicantReportAppliedFrom"
+          name="dtpApplicantReportAppliedFrom"
+          label="Applied From"
+          placeholder="Select applied from"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          maxDate={filters.appliedTo || undefined}
+          value={filters.appliedFrom}
+          onChange={(value) => { changeFilter('appliedFrom', value) }}
+        />
+        <DatePicker
+          id="dtpApplicantReportAppliedTo"
+          name="dtpApplicantReportAppliedTo"
+          label="Applied To"
+          placeholder="Select applied to"
+          format="MM/dd/yyyy"
+          outputFormat="yyyy-MM-dd"
+          minDate={filters.appliedFrom || undefined}
+          value={filters.appliedTo}
+          error={filterError}
+          onChange={(value) => { changeFilter('appliedTo', value) }}
+        />
+        <Select
+          id="filterApplicantReportQualified"
+          label="Qualification"
+          placeholder="All"
+          value={filters.notQualified}
+          onChange={(value) => { changeFilter('notQualified', value ?? '') }}
+          options={REPORT_QUALIFIED_OPTIONS}
+          searchable={false}
+        />
+        <Select
+          id="filterApplicantReportSort"
+          label="Sort By"
+          value={filters.sortBy}
+          onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
+          options={APPLICANT_REPORT_SORT_OPTIONS}
+          searchable={false}
+          clearable={false}
+        />
+      </FilterBar>
+      <DataTable
+        level="secondary"
+        id="tblApplicantReport"
+        columns={columns}
+        data={list.data?.items ?? []}
+        getRowId={(row) => idToText(row.applicationId)}
+        onRowClick={open}
+        loading={list.isLoading || list.isFetching}
+        error={list.error ? errorMessage(list.error) : null}
+        onRetry={() => { void list.refetch() }}
+        hidePrint
+        columnMenu={false}
+        toolbarActions={(
+          <Button id="btnExportApplicantReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} disabled={filterError !== undefined} onClick={exportExcel}>
+            Export To Excel
+          </Button>
+        )}
+        emptyTitle="No Applications Found"
+        emptyDescription="The applications to your hiring team's jobs that match the filters show here."
+        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}
+      />
+    </>
   )
   //#endregion
 }

@@ -16,7 +16,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.WorshipPlanner
         /// Purpose: Fill the Worship Settings form and prefill a new service or rehearsal.
         /// Request Flow: IWorshipSettingService.GetSettingAsync() / IWorshipServiceService.GetOptionsAsync() -> IWorshipSettingRepository.GetAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: One row of times per parish, or none before the first save; the office periods by day and time (script 862).
+        /// Business Logic: One row of times per parish, or none before the first save; the office periods by day and time (script 887).
         /// Repository Interaction: Runs StoredProcedure.WorshipSettingManage with ActionId DefaultNumber.Two (get) through IDapperHandler.QueryMultipleAsync (two
         /// result sets).
         /// Response Details: The settings with the office periods, or null when the parish has saved neither.

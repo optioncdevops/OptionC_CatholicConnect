@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useStockBalance, useStockInBulk, useStoreItemOptions } from '../../hooks/useVirtualStore'
@@ -16,6 +16,8 @@ import { STORE_MESSAGES, storeBulkStockInSchema } from '../../validators/Virtual
 
 export interface StockInGridProps {
   pageTitle: string
+  /** The search text the grid opens with (the name of the item chosen on another tab). */
+  initialSearch: string
 }
 
 /**
@@ -24,14 +26,14 @@ export interface StockInGridProps {
  * with one source, day, reference and notes: all items or none. The quantities are checked before saving and the submission key changes only after a successful save, so a double press or a
  * retry cannot post the same delivery twice.
  */
-export function StockInGrid({ pageTitle }: StockInGridProps) {
+export function StockInGrid({ pageTitle, initialSearch }: StockInGridProps) {
   //#region Hooks
   const options = useStoreItemOptions()
   const stockIn = useStockInBulk()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE })
+  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE, search: initialSearch })
   const [categoryId, setCategoryId] = useState('')
   const [values, setValues] = useState(emptyBulkStockIn)
   const [errors, setErrors] = useState<Record<number, string>>({})
@@ -126,7 +128,7 @@ export function StockInGrid({ pageTitle }: StockInGridProps) {
       <FilterBar>
         <Select id="filterStockInCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
       </FilterBar>
-      <Text id="txtStockInHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the received quantity of every item that came in, then save them together. Quantities you typed stay while you search or change page.`}</Text>
+      <Alert id="txtStockInHint" tone="info">{`${String(data?.totalCount ?? 0)} Items. Enter the received quantity of every item that came in, then save them together. Quantities you typed stay while you search or change page.`}</Alert>
       <DataTable
         id="tblStockIn"
         columns={columns}

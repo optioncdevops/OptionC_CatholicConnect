@@ -22,7 +22,7 @@ export interface ReligiousKindConfig {
 
 /**
  * The three pages (legacy "Religious Men Details", "Religious Women Details", "Semenarian Details"); the list path is the menu route the right is read from. The
- * list titles follow the menu names (script 872: "Religious Orders Men" / "Religious Orders Women").
+ * list titles follow the menu names (script 897: "Religious Orders Men" / "Religious Orders Women").
  */
 export const RELIGIOUS_KINDS: Readonly<Record<ReligiousKind, ReligiousKindConfig>> = Object.freeze({
   men: { controller: 'ReligiousMen', listPath: '/religious-men', addPath: '/add-religious-man', editPath: '/edit-religious-man', listTitle: 'Religious Orders Men', formTitle: 'Religious Man Details', addLabel: 'Add Religious Man', singular: 'Religious Man', exportName: 'religious-men' },
