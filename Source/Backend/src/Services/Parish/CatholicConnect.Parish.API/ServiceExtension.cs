@@ -57,6 +57,7 @@
             services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
             services.AddScoped<IMinistryRepository, MinistryRepository>();
+            services.AddScoped<ICommunityDirectoryRepository, CommunityDirectoryRepository>();
             services.AddScoped<IParishProgramRepository, ParishProgramRepository>();
             services.AddScoped<IActivityRepository, ActivityRepository>();
             services.AddScoped<IMeetingRepository, MeetingRepository>();
@@ -174,6 +175,7 @@
             services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();
             services.AddScoped<IRegistrationService, RegistrationService>();
             services.AddScoped<IMinistryService, MinistryService>();
+            services.AddScoped<ICommunityDirectoryService, CommunityDirectoryService>();
             services.AddScoped<IParishProgramService, ParishProgramService>();
             services.AddScoped<IActivityService, ActivityService>();
             services.AddScoped<IMeetingService, MeetingService>();

@@ -2957,6 +2957,24 @@ namespace CatholicConnect.Unified
             /// <summary>Adds a message to a conversation (CommunicationCenterController).</summary>
             public const string ReplyConversation = nameof(ReplyConversation);
 
+            /// <summary>Attaches a file to the caller's own message (CommunicationCenterController).</summary>
+            public const string SaveConversationAttachment = nameof(SaveConversationAttachment);
+
+            /// <summary>Returns one file attached to a message of a conversation (CommunicationCenterController).</summary>
+            public const string GetConversationAttachment = nameof(GetConversationAttachment);
+
+            /// <summary>Returns one page of the pastor letters or parish bulletins (CommunicationCenterController).</summary>
+            public const string GetPastorPosts = nameof(GetPastorPosts);
+
+            /// <summary>Returns the count of new pastor posts and whether the caller may publish (CommunicationCenterController).</summary>
+            public const string GetPastorPostSummary = nameof(GetPastorPostSummary);
+
+            /// <summary>Publishes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string SavePastorPost = nameof(SavePastorPost);
+
+            /// <summary>Removes a pastor letter or a parish bulletin (CommunicationCenterController).</summary>
+            public const string DeletePastorPost = nameof(DeletePastorPost);
+
             /// <summary>Marks the messages of a conversation read (CommunicationCenterController).</summary>
             public const string MarkConversationRead = nameof(MarkConversationRead);
 
@@ -4428,6 +4446,60 @@ namespace CatholicConnect.Unified
 
             /// <summary>Acknowledges a diocese circular for the caller's parish (CircularController).</summary>
             public const string AcknowledgeCircular = nameof(AcknowledgeCircular);
+
+            /// <summary>Returns the counts of the Community Directory of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySummary = nameof(GetCommunityDirectorySummary);
+
+            /// <summary>Returns one page of the families of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryFamilies = nameof(GetCommunityDirectoryFamilies);
+
+            /// <summary>Returns one page of the staff of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryStaff = nameof(GetCommunityDirectoryStaff);
+
+            /// <summary>Returns one page of the associations, councils or communities of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMinistries = nameof(GetCommunityDirectoryMinistries);
+
+            /// <summary>Returns the Parish tab of the Community Directory: the parish, its clergy and its Mass times (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryParish = nameof(GetCommunityDirectoryParish);
+
+            /// <summary>Returns the councils of the Community Directory with their members (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryCouncils = nameof(GetCommunityDirectoryCouncils);
+
+            /// <summary>Returns the next and the last council meetings of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryMeetings = nameof(GetCommunityDirectoryMeetings);
+
+            /// <summary>Returns the schools of the Community Directory with their staff (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectorySchools = nameof(GetCommunityDirectorySchools);
+
+            /// <summary>Searches the Community Directory by name (CommunityDirectoryController).</summary>
+            public const string SearchCommunityDirectory = nameof(SearchCommunityDirectory);
+
+            /// <summary>Returns the first letters of the family names of the Community Directory (CommunityDirectoryController).</summary>
+            public const string GetCommunityDirectoryLetters = nameof(GetCommunityDirectoryLetters);
+
+            /// <summary>Returns the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string GetMyDirectoryListing = nameof(GetMyDirectoryListing);
+
+            /// <summary>Saves the directory listing choices of the caller's household (CommunityDirectoryController).</summary>
+            public const string SaveMyDirectoryListing = nameof(SaveMyDirectoryListing);
+
+            /// <summary>Returns the "Who to contact for..." list of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContacts = nameof(GetDirectoryContacts);
+
+            /// <summary>Returns one "Who to contact for..." topic of the caller's parish (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactById = nameof(GetDirectoryContactById);
+
+            /// <summary>Returns the priests and staff a "Who to contact for..." topic may write to (CommunityDirectoryController).</summary>
+            public const string GetDirectoryContactOptions = nameof(GetDirectoryContactOptions);
+
+            /// <summary>Adds a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string SaveDirectoryContact = nameof(SaveDirectoryContact);
+
+            /// <summary>Updates a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string UpdateDirectoryContact = nameof(UpdateDirectoryContact);
+
+            /// <summary>Deletes a "Who to contact for..." topic (CommunityDirectoryController).</summary>
+            public const string DeleteDirectoryContact = nameof(DeleteDirectoryContact);
         }
 
         /// <summary>

@@ -83,6 +83,17 @@ export interface ConversationMessageRow {
   fromName: string
   /** True when the signed-in user wrote it. */
   isMine: boolean
+  /** The files attached to the message. */
+  attachments: ConversationAttachmentRow[]
+}
+
+/** One file attached to a message; downloaded with `CommunicationCenter/GetConversationAttachment`. */
+export interface ConversationAttachmentRow {
+  id: number
+  messageId: number
+  originalFileName: string
+  contentType: string
+  fileSize: number
 }
 
 /** The body of `CommunicationCenter/StartConversation`. */
@@ -99,6 +110,17 @@ export interface MessageRecipientRow {
   name: string
   /** Pastor, Associate Pastor or Assistant Pastor. */
   roleName: string
+}
+
+/** A person to write to, chosen on another page (the Community Directory); the API decides whether the person may receive it. */
+export interface MessageRecipientPreset {
+  userId: number
+  name: string
+}
+
+/** The route state of `/communication-center`: `messageTo` opens New Message addressed to that person. */
+export interface CommunicationCenterRouteState {
+  messageTo?: MessageRecipientPreset
 }
 
 /** The body of `CommunicationCenter/ReplyConversation`. */
@@ -139,23 +161,48 @@ export interface CenterNotificationSummary {
   unreadCount: number
 }
 
-/** A letter of the pastor (sample content: the Parish API has no pastor letters yet). */
-export interface PastorLetter {
-  id: string
+/** The kind of a pastor post (`Parish.PastorPost.PostType`): 1 a letter of the pastor, 2 a parish bulletin. */
+export type PastorPostType = 1 | 2
+
+/** One pastor letter or parish bulletin (`CommunicationCenter/GetPastorPosts`). */
+export interface PastorPostRow {
+  id: number
+  postType: PastorPostType
   title: string
-  summary: string
-  /** ISO date. */
-  sentOn: string
-  paragraphs: string[]
+  summary: string | null
+  /** Plain text; paragraphs are split by blank lines. */
+  body: string
+  /** ISO date and time (UTC). */
+  publishedAt: string
+  authorName: string
 }
 
-/** An issue of the weekly bulletin (sample content: the Parish API has no bulletin yet). */
-export interface BulletinIssue {
-  id: string
+/** The query of the pastor post list. */
+export type PastorPostQuery = Pick<PageQuery, 'pageNumber' | 'pageSize'> & { postType: PastorPostType }
+
+/** The tile of the Pastor And Bulletin tab (`CommunicationCenter/GetPastorPostSummary`). */
+export interface PastorPostSummary {
+  /** Letters and bulletins published in the last 7 days. */
+  newCount: number
+  /** True for parish office staff, who may publish and remove posts. */
+  canPublish: boolean
+}
+
+/** The body of `CommunicationCenter/SavePastorPost`. */
+export interface PastorPostInput {
+  postType: PastorPostType
   title: string
-  /** ISO date. */
-  publishedOn: string
-  inside: string[]
+  summary: string | null
+  body: string
+}
+
+/** The Publish form of the Pastor And Bulletin tab. */
+export interface PastorPostFormValues {
+  /** '1' a letter, '2' a bulletin (text for the select). */
+  postType: '1' | '2'
+  title: string
+  summary: string
+  body: string
 }
 
 /** The New Message form (a message to the parish office). */

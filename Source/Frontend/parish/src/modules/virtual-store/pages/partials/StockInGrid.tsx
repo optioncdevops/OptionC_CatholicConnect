@@ -16,6 +16,8 @@ import { STORE_MESSAGES, storeBulkStockInSchema } from '../../validators/Virtual
 
 export interface StockInGridProps {
   pageTitle: string
+  /** The search text the grid opens with (the name of the item chosen on another tab). */
+  initialSearch: string
 }
 
 /**
@@ -24,14 +26,14 @@ export interface StockInGridProps {
  * with one source, day, reference and notes: all items or none. The quantities are checked before saving and the submission key changes only after a successful save, so a double press or a
  * retry cannot post the same delivery twice.
  */
-export function StockInGrid({ pageTitle }: StockInGridProps) {
+export function StockInGrid({ pageTitle, initialSearch }: StockInGridProps) {
   //#region Hooks
   const options = useStoreItemOptions()
   const stockIn = useStockInBulk()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE })
+  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE, search: initialSearch })
   const [categoryId, setCategoryId] = useState('')
   const [values, setValues] = useState(emptyBulkStockIn)
   const [errors, setErrors] = useState<Record<number, string>>({})

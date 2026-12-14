@@ -48,6 +48,19 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CommunicationCenter
         /// <returns>The priests (never the user).</returns>
         Task<IReadOnlyList<MessageRecipientResult>> GetMessageRecipientsAsync();
 
+        /// <summary>
+        /// Reads one page of the pastor letters or the parish bulletins of the parish.
+        /// </summary>
+        /// <param name="query">The kind and the paging.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<PastorPostResult>> GetPastorPostsAsync(PastorPostQueryDTO query);
+
+        /// <summary>
+        /// Reads the count of posts of the last 7 days and whether the user may publish.
+        /// </summary>
+        /// <returns>The summary.</returns>
+        Task<PastorPostSummaryResult> GetPastorPostSummaryAsync();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -70,8 +83,29 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CommunicationCenter
         /// Adds a message to a conversation the user may see.
         /// </summary>
         /// <param name="input">The conversation and the message.</param>
-        /// <returns>1 when added, 0 when the conversation is not found.</returns>
+        /// <returns>The new message id, or 0 when the conversation is not found.</returns>
         Task<CommunicationSaveResult> ReplyConversationAsync(ConversationReplyDTO input);
+
+        /// <summary>
+        /// Writes the row of a stored attachment of the user's own message.
+        /// </summary>
+        /// <param name="input">The message and the stored file.</param>
+        /// <returns>The new id; 0 not found; -1 the message already has 5 files.</returns>
+        Task<CommunicationSaveResult> AddAttachmentAsync(ConversationAttachmentRecordDTO input);
+
+        /// <summary>
+        /// Reads where one attachment of a conversation the user may see is stored.
+        /// </summary>
+        /// <param name="id">The attachment.</param>
+        /// <returns>The stored file, or null.</returns>
+        Task<ConversationAttachmentFileResult?> GetAttachmentFileAsync(int id);
+
+        /// <summary>
+        /// Stores a new pastor letter or parish bulletin (the parish office only, checked again by the procedure).
+        /// </summary>
+        /// <param name="input">The post.</param>
+        /// <returns>The new id, or 0 for a member.</returns>
+        Task<CommunicationSaveResult> AddPastorPostAsync(PastorPostDTO input);
 
         #endregion POST Methods
 
@@ -110,6 +144,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CommunicationCenter
         /// </summary>
         /// <returns>The number of subscriptions changed.</returns>
         Task<CommunicationSaveResult> UnsubscribeAllNewslettersAsync();
+
+        /// <summary>
+        /// Removes a pastor letter or parish bulletin of the parish (the parish office only).
+        /// </summary>
+        /// <param name="id">The post.</param>
+        /// <returns>1 removed; 0 not found or a member.</returns>
+        Task<CommunicationSaveResult> DeletePastorPostAsync(int id);
 
         #endregion PUT Methods
     }

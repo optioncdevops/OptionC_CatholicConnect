@@ -160,6 +160,45 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunicationCente
 
         /// <summary>Gets or sets a value indicating whether the signed-in user sent it.</summary>
         public bool IsMine { get; set; }
+
+        /// <summary>Gets or sets the files attached to the message (ActionId 5, result set 3).</summary>
+        public List<ConversationAttachmentResult> Attachments { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One file attached to a message (Parish.usp_Conversation_Manage ActionId 5, result set 3). The stored name never leaves the server.
+    /// </summary>
+    public class ConversationAttachmentResult
+    {
+        /// <summary>Gets or sets the identifier (used to download it).</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the message.</summary>
+        public int MessageId { get; set; }
+
+        /// <summary>Gets or sets the client's file name.</summary>
+        public string OriginalFileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the media type.</summary>
+        public string ContentType { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the size in bytes.</summary>
+        public long FileSize { get; set; }
+    }
+
+    /// <summary>
+    /// Where one attachment is stored (Parish.usp_ConversationAttachment_Manage ActionId 2); read by the service only, never sent to the browser.
+    /// </summary>
+    public class ConversationAttachmentFileResult
+    {
+        /// <summary>Gets or sets the server-chosen file name.</summary>
+        public string StoredFileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the client's file name.</summary>
+        public string OriginalFileName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the media type.</summary>
+        public string ContentType { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -184,5 +223,44 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunicationCente
     {
         /// <summary>Gets or sets the outcome.</summary>
         public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// One pastor letter or parish bulletin (Parish.usp_PastorPost_Manage ActionId 1).
+    /// </summary>
+    public class PastorPostResult
+    {
+        /// <summary>Gets or sets the identifier.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the kind: 1 letter, 2 bulletin.</summary>
+        public byte PostType { get; set; }
+
+        /// <summary>Gets or sets the title.</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the short summary, or null.</summary>
+        public string? Summary { get; set; }
+
+        /// <summary>Gets or sets the text.</summary>
+        public string Body { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets when it was published (UTC).</summary>
+        public DateTime PublishedAt { get; set; }
+
+        /// <summary>Gets or sets the name of the person who published it.</summary>
+        public string AuthorName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The tile of the Pastor And Bulletin tab (ActionId 4): posts of the last 7 days and whether the caller may publish.
+    /// </summary>
+    public class PastorPostSummaryResult
+    {
+        /// <summary>Gets or sets the number of letters and bulletins published in the last 7 days.</summary>
+        public int NewCount { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the caller is parish office staff and may publish.</summary>
+        public bool CanPublish { get; set; }
     }
 }

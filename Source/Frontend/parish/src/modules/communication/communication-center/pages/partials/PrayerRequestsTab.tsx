@@ -67,7 +67,8 @@ export default function PrayerRequestsTab({ pageTitle }: { pageTitle: string }) 
       <Stack gap={4}>
         <Form id="formPrayerRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
           <FormSection id="sectionPrayerRequest" title="Submit A Prayer Request" icon={<Icon as={HandHeart} />}>
-            <FormRequiredNote id="txtPrayerRequiredNote" />
+            {/* Inline in the form, at the right edge under the section title. */}
+            <Row justify="end"><FormRequiredNote id="txtPrayerRequiredNote" placement="inline" /></Row>
             <FormGrid cols={2}>
               <FormTextField control={control} id="txtPrayFor" name="prayFor" label="Pray For" placeholder="Enter pray for (for example my mother, Margaret)" maxLength={COMMUNICATION_FIELD_LIMITS.prayFor} />
               <FormSelect control={control} id="ddlPrayerCategory" name="category" label="Category" required placeholder="Select category" options={PRAYER_CATEGORY_OPTIONS} clearable={false} />

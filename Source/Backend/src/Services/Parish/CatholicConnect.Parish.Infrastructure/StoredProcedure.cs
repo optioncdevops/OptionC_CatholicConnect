@@ -351,9 +351,16 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>
         /// The conversations with the parish office selected by @ActionId (1 start, 2 reply, 3 mark read, 4 the list page, 5 the messages page; each page then the
-        /// count). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Subject, @Body, @PageNumber, @PageSize, @Search.
+        /// count; script 701: 6 recipients). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Subject, @Body, @PageNumber, @PageSize, @Search,
+        /// @RecipientUserId (null the parish office; a priest, or since script 865 any person of the Community Directory with an active account).
         /// </summary>
         public const string ConversationManage = "Parish.usp_Conversation_Manage";
+
+        /// <summary>Adds and reads the files attached to a Communication Center message (script 860).</summary>
+        public const string ConversationAttachmentManage = "Parish.usp_ConversationAttachment_Manage";
+
+        /// <summary>The pastor letters and parish bulletins of the Communication Center (script 861).</summary>
+        public const string PastorPostManage = "Parish.usp_PastorPost_Manage";
 
         /// <summary>
         /// The newsletter subscriptions of the signed-in user selected by @ActionId (1 list, 2 save one, 3 unsubscribe all). Parameters: @ActionId, @ParishId,
@@ -983,5 +990,27 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>The table type of the chosen columns of a custom report (ColumnId, SortOrder).</summary>
         public const string CustomReportColumnType = "Parish.CustomReportColumnType";
+
+        /// <summary>
+        /// The read-only Community Directory of a parish (script 860), selected by @ActionId (1 counts, 2 families page, 3 staff page, 4 ministries page of a kind;
+        /// script 863: 5 parish, 6 councils, 7 council meetings, 8 schools (staff class and leadership flag since script 864, the signed-in user's children in each class since script 867), 9 search, 10 family letters). Parameters: @ActionId, @ParishId, @Kind (action 4),
+        /// @Letter (action 2), the paging, @UserId (script 865: the signed-in user, left out of MessageUserId of actions 3, 5, 6 and 8).
+        /// </summary>
+        public const string CommunityDirectoryGet = "Parish.usp_CommunityDirectory_Get";
+
+        /// <summary>
+        /// The directory listing choices of the signed-in user's household (script 866), selected by @ActionId (1 get, with the defaults when the family has no
+        /// row; 2 save, Result 1 saved or 0 the user belongs to no family of the parish). Parameters: @ActionId, @ParishId, @UserId, @IsListed, @ShowChildren,
+        /// @ShowPhone, @ShowEmail, @ShowAddress, @ShowMinistries, @AllowMessages.
+        /// </summary>
+        public const string FamilyDirectoryListingManage = "Parish.usp_FamilyDirectoryListing_Manage";
+
+        /// <summary>
+        /// The "Who to contact for..." list of the Community Directory (script 868), selected by @ActionId (1 insert: the new id, -1 the topic exists, -2 the
+        /// parish has 50 rows, -3 the message person is not a priest or staff member of the parish with an active sign-in; 2 update: 1, 0 not found, -1, -3;
+        /// 3 delete (soft): 1 or 0; 4 get one row; 5 the list by order and topic with MessageUserName and CanMessage; 6 the people a topic may write to).
+        /// Parameters: @ActionId, @ParishId, @UserId, @Id, @Topic, @ContactName, @Phone, @Email, @MessageUserId, @SortOrder.
+        /// </summary>
+        public const string DirectoryContactManage = "Parish.usp_DirectoryContact_Manage";
     }
 }

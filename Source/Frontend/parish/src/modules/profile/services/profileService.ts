@@ -3,10 +3,11 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangeEmailInput, ChangePasswordInput, ContactInput, MobileInput, Profile, ProfileOptions } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MobileInput, Profile, ProfileOptions } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
+const directoryRoute = (action: string) => apiPath('parish', 'CommunityDirectory', action)
 
 /**
  * My Profile (Parish API, `ProfileController` and `Authentication/ChangePassword`): the signed-in user's own account, contact details, photo,
@@ -52,4 +53,12 @@ export const profileService = {
   /** A wrong current password, or a new one equal to the current one, is a 422 with the API's text. */
   changePassword: async (input: ChangePasswordInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(authenticationRoute('ChangePassword'), input)),
+
+  /** The Community Directory listing of the user's household (Privacy Settings), or null when the user belongs to no family of the parish. */
+  directoryListing: async (): Promise<ApiResult<DirectoryListing | null>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DirectoryListing | null>>(directoryRoute('GetMyDirectoryListing'))),
+
+  /** Saves the listing of the user's household (the family is the token's user's, never sent). */
+  saveDirectoryListing: async (input: DirectoryListingInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(directoryRoute('SaveMyDirectoryListing'), input)),
 }
