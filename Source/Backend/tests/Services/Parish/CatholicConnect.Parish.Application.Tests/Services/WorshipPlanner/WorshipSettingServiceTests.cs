@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             { WorshipPlannerSaveStatus.StartTaken, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed },
             { WorshipPlannerSaveStatus.SongInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed },
             { WorshipPlannerSaveStatus.RoleInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed },
-            { WorshipPlannerSaveStatus.ReferenceInvalid, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed },
+            { WorshipPlannerSaveStatus.ReferenceInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.OfficeTimingInvalid },
             { WorshipPlannerSaveStatus.InUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed }
         };
 
@@ -56,9 +56,10 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var settings = Assert.IsType<WorshipSettingResult>(result.ResultData);
-            var properties = typeof(WorshipSettingResult).GetProperties();
+            var properties = typeof(WorshipSettingResult).GetProperties().Where(property => property.Name != nameof(WorshipSettingResult.OfficeTimings)).ToArray();
             Assert.Equal(12, properties.Length);
             Assert.All(properties, property => Assert.Null(property.GetValue(settings)));
+            Assert.Empty(settings.OfficeTimings);
         }
 
         /// <summary>A done save answers Success (200) with "Saved successfully.", no identifier, and passes the settings.</summary>

@@ -27,6 +27,18 @@ export interface SacramentalRecord {
   spouseName: string | null
 }
 
+/** Whether a viewable member has received the four sacraments of the status card (`SacramentalRecord/GetMySacramentStatus`, script 885): a register entry in any parish or a date in the member's sacrament summary. */
+export interface SacramentStatus {
+  id: number
+  fullName: string
+  relationshipName: string
+  isSelf: boolean
+  hasBaptism: boolean
+  hasEucharist: boolean
+  hasConfirmation: boolean
+  hasMatrimony: boolean
+}
+
 /** The query of the records: the member filter (empty: every viewable member). */
 export interface SacramentalRecordQuery {
   memberId?: number

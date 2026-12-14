@@ -169,6 +169,30 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
         }
 
         [Fact]
+        public async Task SetLinkAsync_Done_ReturnsUpdatedAndPassesTheSwitch()
+        {
+            var input = new RegistrationLinkDTO { IsOpen = true };
+
+            var result = await Service().SetLinkAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal([nameof(IRegistrationRepository.SetLinkAsync)], _repository.Calls);
+            Assert.Same(input, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task SetLinkAsync_ParishGoneOrMission_ReturnsNotFound()
+        {
+            _repository.Outcome = new RegistrationSaveResult { Result = 0 };
+
+            var result = await Service().SetLinkAsync(new RegistrationLinkDTO { IsOpen = false });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task EveryMethod_NoUser_ReturnsUnAuthorizedWithoutReading()
         {
             var service = Service(TestUsers.Anonymous());
@@ -180,7 +204,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
                 await service.GetLinkAsync(),
                 await service.SearchFamiliesAsync(new RegistrationFamilyQueryDTO()),
                 await service.ApproveAsync(new RegistrationApproveDTO { Id = 3 }),
-                await service.RejectAsync(new RegistrationRejectDTO { Id = 3, Reason = "No." })
+                await service.RejectAsync(new RegistrationRejectDTO { Id = 3, Reason = "No." }),
+                await service.SetLinkAsync(new RegistrationLinkDTO { IsOpen = true })
             ];
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
@@ -200,7 +225,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
                 await service.GetLinkAsync(),
                 await service.SearchFamiliesAsync(new RegistrationFamilyQueryDTO()),
                 await service.ApproveAsync(new RegistrationApproveDTO { Id = 3 }),
-                await service.RejectAsync(new RegistrationRejectDTO { Id = 3, Reason = "No." })
+                await service.RejectAsync(new RegistrationRejectDTO { Id = 3, Reason = "No." }),
+                await service.SetLinkAsync(new RegistrationLinkDTO { IsOpen = true })
             ];
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
@@ -213,6 +239,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().SearchFamiliesAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().ApproveAsync(null!));
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().RejectAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().SetLinkAsync(null!));
         }
 
         [Theory]

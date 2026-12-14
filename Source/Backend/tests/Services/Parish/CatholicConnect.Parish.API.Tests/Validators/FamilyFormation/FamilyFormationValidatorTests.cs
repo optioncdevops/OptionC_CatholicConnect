@@ -2,8 +2,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
 {
     /// <summary>
     /// Tests for the family formation validators: a valid request, query, lookup, cancel, approval and rejection pass, and each failing rule gives its catalog
-    /// message (the members, the relationships, the head, the destination, the family details, the proposed date, the partner reference and date of birth, the
-    /// list, the status, the request, the note, the family code, the household).
+    /// message (the members (one to 20, each once), the relationships, the head, the partner parish, the destination, the family details, the proposed date,
+    /// the partner candidates' parish, the partner reference and date of birth, the list, the status, the request, the note, the family code, the household).
     /// </summary>
     public class FamilyFormationValidatorTests
     {
@@ -11,10 +11,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
         {
             return new FamilyFormationDTO
             {
-                FirstMemberId = 1,
-                SecondMemberId = 2,
-                FirstRelationshipTypeId = 12,
-                SecondRelationshipTypeId = 13,
+                Members = [new FamilyFormationMemberDTO { MemberId = 1, RelationshipTypeId = 12 }, new FamilyFormationMemberDTO { MemberId = 2, RelationshipTypeId = 13 }],
                 HeadMemberId = 1,
                 DestinationParishId = 12,
                 FamilyName = "Doe",
@@ -40,31 +37,56 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
         }
 
         [Fact]
-        public void Request_PartnerOfAnotherParish_WithReferenceAndDateOfBirth_IsValid()
+        public void Request_OneMember_IsValid()
         {
             var input = Request();
-            input.SecondMemberCode = "M-9";
-            input.SecondMemberDateOfBirth = new DateTime(1990, 1, 1);
+            input.Members = [new FamilyFormationMemberDTO { MemberId = 1, RelationshipTypeId = 1 }];
 
             Assert.Empty(Messages(input));
         }
 
         [Fact]
-        public void Request_MissingMembers_GiveTheCatalogMessages()
+        public void Request_ManyMembersWithPartnerParish_IsValid()
         {
             var input = Request();
-            input.FirstMemberId = 0;
-            input.SecondMemberId = 0;
+            input.Members = [.. Enumerable.Range(1, FamilyFormationLimits.MaxMembers).Select(id => new FamilyFormationMemberDTO { MemberId = id, RelationshipTypeId = 12 })];
+            input.PartnerParishId = 4;
 
-            Assert.Contains(ParishMessages.FamilyFormationFirstMemberRequired, Messages(input));
-            Assert.Contains(ParishMessages.FamilyFormationSecondMemberRequired, Messages(input));
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Request_NoMembers_GivesTheCatalogMessage()
+        {
+            var input = Request();
+            input.Members = [];
+
+            Assert.Contains(ParishMessages.FamilyFormationMembersRequired, Messages(input));
+        }
+
+        [Fact]
+        public void Request_TooManyMembers_GivesTheCatalogMessage()
+        {
+            var input = Request();
+            input.Members = [.. Enumerable.Range(1, FamilyFormationLimits.MaxMembers + 1).Select(id => new FamilyFormationMemberDTO { MemberId = id, RelationshipTypeId = 12 })];
+
+            Assert.Equal([ParishMessages.FamilyFormationTooManyMembers], Messages(input));
+        }
+
+        [Fact]
+        public void Request_MemberRowWithoutMember_GivesTheCatalogMessage()
+        {
+            var input = Request();
+            input.Members[1].MemberId = 0;
+
+            Assert.Equal([ParishMessages.FamilyFormationMemberRequired], Messages(input));
         }
 
         [Fact]
         public void Request_SameMemberTwice_GivesTheCatalogMessage()
         {
             var input = Request();
-            input.SecondMemberId = 1;
+            input.Members[1].MemberId = 1;
 
             Assert.Equal([ParishMessages.FamilyFormationSameMember], Messages(input));
         }
@@ -73,7 +95,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
         public void Request_NoRelationship_GivesTheCatalogMessage()
         {
             var input = Request();
-            input.SecondRelationshipTypeId = 0;
+            input.Members[1].RelationshipTypeId = 0;
 
             Assert.Equal([ParishMessages.FamilyFormationRelationshipRequired], Messages(input));
         }
@@ -87,6 +109,15 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
             input.HeadMemberId = head;
 
             Assert.Equal([ParishMessages.FamilyFormationHeadRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Request_NonPositivePartnerParish_GivesTheCatalogMessage()
+        {
+            var input = Request();
+            input.PartnerParishId = 0;
+
+            Assert.Equal([ParishMessages.FamilyFormationPartnerParishRequired], Messages(input));
         }
 
         [Fact]
@@ -134,24 +165,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
         }
 
         [Fact]
-        public void Request_ReferenceWithoutDateOfBirth_GivesTheCatalogMessage()
-        {
-            var input = Request();
-            input.SecondMemberCode = "M-9";
-
-            Assert.Equal([ParishMessages.FamilyFormationPartnerDateOfBirthRequired], Messages(input));
-        }
-
-        [Fact]
-        public void Request_DateOfBirthWithoutReference_GivesTheCatalogMessage()
-        {
-            var input = Request();
-            input.SecondMemberDateOfBirth = new DateTime(1990, 1, 1);
-
-            Assert.Equal([ParishMessages.FamilyFormationPartnerCodeRequired], Messages(input));
-        }
-
-        [Fact]
         public void Query_UnknownBoxOrStatus_GiveTheCatalogMessages()
         {
             var validator = new FamilyFormationQueryDTOValidator();
@@ -169,16 +182,13 @@ namespace CatholicConnect.Parish.API.Tests.Validators.FamilyFormation
         }
 
         [Fact]
-        public void Partner_EachMissingPart_GivesTheCatalogMessage()
+        public void PartnerCandidates_ParishRequiredAndPageBounded()
         {
-            var validator = new FamilyFormationPartnerQueryDTOValidator();
-            var valid = new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = "M-9", DateOfBirth = new DateTime(1990, 1, 1) };
+            var validator = new FamilyFormationPartnerCandidateQueryDTOValidator();
 
-            Assert.True(validator.Validate(valid).IsValid);
-            Assert.Equal(ParishMessages.FamilyFormationPartnerParishRequired, validator.Validate(new FamilyFormationPartnerQueryDTO { MemberCode = "M-9", DateOfBirth = valid.DateOfBirth }).Errors.Single().ErrorMessage);
-            Assert.Equal(ParishMessages.FamilyFormationPartnerCodeRequired, validator.Validate(new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = "  ", DateOfBirth = valid.DateOfBirth }).Errors.Single().ErrorMessage);
-            Assert.Equal(ParishMessages.FamilyFormationPartnerCodeTooLong, validator.Validate(new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = new string('M', FamilyFormationLimits.MemberCodeMaxLength + 1), DateOfBirth = valid.DateOfBirth }).Errors.Single().ErrorMessage);
-            Assert.Equal(ParishMessages.FamilyFormationPartnerDateOfBirthRequired, validator.Validate(new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = "M-9" }).Errors.Single().ErrorMessage);
+            Assert.True(validator.Validate(new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4, PageNumber = 1, PageSize = 20 }).IsValid);
+            Assert.Equal(ParishMessages.FamilyFormationPartnerParishRequired, validator.Validate(new FamilyFormationPartnerCandidateQueryDTO { PageNumber = 1, PageSize = 20 }).Errors.Single().ErrorMessage);
+            Assert.False(validator.Validate(new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4, PageNumber = 1, PageSize = 100000 }).IsValid);
         }
 
         [Fact]

@@ -105,7 +105,26 @@ namespace CatholicConnect.Parish.API.Validators.WorshipPlanner
     }
 
     /// <summary>
-    /// FluentValidation validator for WorshipSettingDTO: every time is optional; when both times of a pair are given, the end is after the start.
+    /// FluentValidation validator for OfficeTimingDTO: a week day (1 Monday to 7 Sunday), the opening and the closing time, the closing after the opening.
+    /// </summary>
+    public class OfficeTimingDTOValidator: AbstractValidator<OfficeTimingDTO>
+    {
+        /// <summary>
+        /// Declares the rules of one office period.
+        /// </summary>
+        public OfficeTimingDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.DayId).InclusiveBetween(WorshipPlannerLimits.FirstWeekDay, WorshipPlannerLimits.LastWeekDay).WithMessage(ParishMessages.OfficeTimingDayInvalid);
+            RuleFor(input => input.OpensAt).NotNull().WithMessage(ParishMessages.OfficeTimingOpensRequired);
+            RuleFor(input => input.ClosesAt).NotNull().WithMessage(ParishMessages.OfficeTimingClosesRequired)
+                .Must((input, closesAt) => closesAt > input.OpensAt).WithMessage(ParishMessages.OfficeTimingClosesInvalid).When(input => input.OpensAt is not null);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for WorshipSettingDTO: every time is optional; when both times of a pair are given, the end is after the start. The office
+    /// periods (script 887): a list (empty when the office keeps no hours), at most 21, each valid (OfficeTimingDTOValidator), no two of the same day overlapping.
     /// </summary>
     public class WorshipSettingDTOValidator: AbstractValidator<WorshipSettingDTO>
     {
@@ -127,6 +146,12 @@ namespace CatholicConnect.Parish.API.Validators.WorshipPlanner
                 .When(input => input.SpecialMassStartsAt is not null && input.SpecialMassEndsAt is not null);
             RuleFor(input => input.SpecialRehearsalEndsAt).Must((input, endsAt) => endsAt > input.SpecialRehearsalStartsAt).WithMessage(ParishMessages.WorshipEndTimeInvalid)
                 .When(input => input.SpecialRehearsalStartsAt is not null && input.SpecialRehearsalEndsAt is not null);
+            RuleFor(input => input.OfficeTimings).NotNull().WithMessage(ParishMessages.OfficeTimingsRequired)
+                .Must(timings => timings.Count <= WorshipPlannerLimits.OfficeTimingsMax).WithMessage(ParishMessages.OfficeTimingsTooMany);
+            RuleForEach(input => input.OfficeTimings).SetValidator(new OfficeTimingDTOValidator());
+            RuleFor(input => input.OfficeTimings)
+                .Must(timings => !timings.Any(a => timings.Any(b => !ReferenceEquals(a, b) && a.DayId == b.DayId && b.OpensAt < a.ClosesAt && a.OpensAt < b.ClosesAt)))
+                .WithMessage(ParishMessages.OfficeTimingOverlap).When(input => input.OfficeTimings is not null && input.OfficeTimings.Count <= WorshipPlannerLimits.OfficeTimingsMax);
         }
     }
 

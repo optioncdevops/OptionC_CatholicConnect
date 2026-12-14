@@ -18,5 +18,11 @@ namespace CatholicConnect.Parish.Application.Contracts.SacramentalRecord
         /// <param name="query">The member filter.</param>
         /// <returns>ResultArgs containing the entries.</returns>
         Task<ResultArgs> GetRecordsAsync(SacramentalRecordQueryDTO query);
+
+        /// <summary>
+        /// Returns whether each member the signed-in member may see has received Baptism, First Communion, Confirmation and Marriage.
+        /// </summary>
+        /// <returns>ResultArgs containing the status per member.</returns>
+        Task<ResultArgs> GetSacramentStatusAsync();
     }
 }

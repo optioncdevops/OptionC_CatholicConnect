@@ -38,16 +38,11 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
     }
 
     /// <summary>
-    /// The contact columns of a family: the name, the home phone, the e-mail, the physical address (IPhysicalAddressDTO) and the mailing address or the "same"
-    /// switch. The family form (FamilyBaseDTO) and the public family registration (PublicFamilyRegistrationDTO) share them.
+    /// The reachable columns of a family: the home phone, the e-mail, the physical address (IPhysicalAddressDTO) and the mailing address or the "same" switch.
+    /// The family contact (FamilyContactDTO) and the Head of Family's own update on the Family Profile (FamilyProfileUpdateDTO, script 885) share them.
     /// </summary>
-    public class FamilyContactDTO: IPhysicalAddressDTO
+    public class FamilyAddressDTO: IPhysicalAddressDTO
     {
-        /// <summary>
-        /// Gets or sets the family name (required, at most 100 characters).
-        /// </summary>
-        public string Name { get; set; } = string.Empty;
-
         /// <summary>
         /// Gets or sets the home phone (required, at least 10 digits).
         /// </summary>
@@ -122,6 +117,18 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         /// Gets or sets the country of the mailing address (dbo.Country.Id, required when it differs).
         /// </summary>
         public int? MailingCountryId { get; set; }
+    }
+
+    /// <summary>
+    /// The contact columns of a family: the name and the reachable columns of FamilyAddressDTO. The family form (FamilyBaseDTO) and the public family
+    /// registration (PublicFamilyRegistrationDTO) share them.
+    /// </summary>
+    public class FamilyContactDTO: FamilyAddressDTO
+    {
+        /// <summary>
+        /// Gets or sets the family name (required, at most 100 characters).
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -203,9 +210,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         public string Mobile { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the blood group (dbo.BloodGroup.Id, required).
+        /// Gets or sets the blood group (dbo.BloodGroup.Id), or null: optional since script 894.
         /// </summary>
-        public int BloodGroupId { get; set; }
+        public int? BloodGroupId { get; set; }
 
         /// <summary>
         /// Gets or sets the marital status: 1 Single, 2 Married, or null.
@@ -260,6 +267,24 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
         /// Gets or sets the members of the new family (at least one; at most one head).
         /// </summary>
         public List<FamilyMemberDTO> Members { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the new family also becomes a household of its own (owner request 2026-12-10, script 885); true by default.
+        /// When false, <see cref="HouseholdId"/> names the active household the family joins.
+        /// </summary>
+        public bool CreateAsHousehold { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets the active household of the parish the new family joins; required when <see cref="CreateAsHousehold"/> is false, empty otherwise.
+        /// </summary>
+        public int? HouseholdId { get; set; }
+    }
+
+    /// <summary>
+    /// The query of the household list of the Add Family form (Family/GetFamilyHouseholds): the shared paging and search of PagedQueryDTO.
+    /// </summary>
+    public class FamilyHouseholdQueryDTO: PagedQueryDTO
+    {
     }
 
     /// <summary>

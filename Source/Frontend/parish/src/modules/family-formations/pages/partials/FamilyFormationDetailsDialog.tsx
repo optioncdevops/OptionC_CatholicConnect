@@ -17,7 +17,7 @@ export interface FamilyFormationDetailsDialogProps {
   onClose: () => void
 }
 
-/** "Family Formation Details": the request with both decisions, its two members (previous family and parish, new relationship) and every action, latest first. */
+/** "Family Formation Details": the request with both decisions, its members (previous family and parish, new relationship) and every action, latest first. */
 export function FamilyFormationDetailsDialog({ item, pageTitle, onClose }: FamilyFormationDetailsDialogProps) {
   //#region Hooks
   const details = useFamilyFormationDetails(item?.id)

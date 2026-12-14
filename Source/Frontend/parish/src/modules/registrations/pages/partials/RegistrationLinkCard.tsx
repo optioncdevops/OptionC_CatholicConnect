@@ -1,22 +1,45 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { InputField } from '@app/components/formControls'
+import { notify } from '@app/components/feedback'
+import { CommonSwitch, InputField } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, SecondaryCard, Skeleton } from '@app/components/ui'
-import { useRegistrationLink } from '../../hooks/useRegistrations'
+import { Alert, SecondaryCard, Skeleton } from '@app/components/ui'
+import { useRegistrationLink, useSetRegistrationLink } from '../../hooks/useRegistrations'
 import { registrationLinkUrl } from '../../utils/registrationUtils'
 
 export interface RegistrationLinkCardProps {
+  /** Read/Write on New Registrations: the switch can be changed. */
+  canWrite: boolean
   pageTitle: string
 }
 
 /**
- * The public registration link of the parish (legacy General Settings link with the encrypted parish id; now the parish's random key, P36): the address to share
- * with the families, and whether the registration switch of General Settings is on.
+ * The public registration link of the parish (legacy General Settings link with the encrypted parish id; now the parish's random key, P36): the Enable
+ * Registration Link switch, moved here from General Settings on 2026-12-11 and saved on every toggle (no Save or Cancel), and the address to share with the
+ * families. While a toggle is being saved the switch shows the new value and waits; a refused save shows the stored value again.
  */
-export function RegistrationLinkCard({ pageTitle }: RegistrationLinkCardProps) {
+export function RegistrationLinkCard({ canWrite, pageTitle }: RegistrationLinkCardProps) {
+  //#region Hooks
   const link = useRegistrationLink()
+  const setLink = useSetRegistrationLink()
+  //#endregion
+
+  //#region Functions
+  const checked = (setLink.isPending ? setLink.variables?.isOpen : undefined) ?? link.data?.isOpen ?? false
+  //#endregion
+
+  //#region Handlers
+  const handleToggle = async (isOpen: boolean) => {
+    try {
+      notify.result(pageTitle, await setLink.mutateAsync({ isOpen }))
+    } catch (e) {
+      notify.failure(pageTitle, e)
+    }
+  }
+  //#endregion
+
+  //#region Render
   return (
-    <SecondaryCard title="Registration Link" description="Share this address with the families who want to register with the parish." actions={link.data ? <Badge tone={link.data.isOpen ? 'success' : 'neutral'}>{link.data.isOpen ? 'Open' : 'Closed'}</Badge> : undefined}>
+    <SecondaryCard title="Registration Link" description="Share this address with the families who want to register with the parish.">
       <Stack gap={3}>
         <Show when={link.isLoading}>
           <Skeleton />
@@ -25,9 +48,18 @@ export function RegistrationLinkCard({ pageTitle }: RegistrationLinkCardProps) {
           <Alert tone="danger" title={pageTitle}>{errorMessage(link.error)}</Alert>
         </Show>
         <Show when={link.data}>
-          <InputField id="txtRegistrationLink" label="Registration Link" value={link.data ? registrationLinkUrl(window.location.origin, link.data.registrationKey) : ''} readOnly onChange={() => undefined} helperText="Select the address and copy it. Registration is accepted only while the registration switch of General Settings is on." />
+          <CommonSwitch
+            name="chkRegistrationLink"
+            label="Enable Registration Link"
+            helperText="When it is on, families can register online with the address below; when it is off, the address shows that registration is closed."
+            checked={checked}
+            onCheckedChange={(isOpen) => { void handleToggle(isOpen) }}
+            disabled={!canWrite || setLink.isPending}
+          />
+          <InputField id="txtRegistrationLink" label="Registration Link" value={link.data ? registrationLinkUrl(window.location.origin, link.data.registrationKey) : ''} readOnly onChange={() => undefined} helperText="Select the address and copy it." />
         </Show>
       </Stack>
     </SecondaryCard>
   )
+  //#endregion
 }

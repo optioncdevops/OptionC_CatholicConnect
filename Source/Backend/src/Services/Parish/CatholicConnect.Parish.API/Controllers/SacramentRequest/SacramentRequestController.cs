@@ -1,14 +1,15 @@
 namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
 {
     /// <summary>
-    /// API controller for the register requests of the Parish microservice: a user asks for a certificate or a correction of a register entry (the right on that register,
-    /// Read Only being enough), and the parish staff with the right on New Registrations list, approve and reject the requests.
+    /// API controller for the register requests of the Parish microservice: a user asks for a correction of a register entry (the right on that register, Read Only
+    /// being enough; certificates are asked through Certificate Requests since phase 16 step C), and the parish staff with the right on Certificate Approvals list,
+    /// approve and reject the requests (the Correction Requests tab of Certificate Approvals since script 901; New Registrations until then).
     /// Service Responsibility:
     /// - ISacramentRequestService applies the business rules and returns ResultArgs; the parish, the requester and the decider are the token's, never values of the
     ///   request (the legacy saved the request with the user id and the parish id sent from the browser).
     /// </summary>
     [Authorize]
-    [FeatureAccess(ParishFeature.NewRegistrations)]
+    [FeatureAccess(ParishFeature.CertificateApprovals)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Parish)]
     [SwaggerTag(ParishSwaggerOperationDocs.SacramentRequest.ControllerDescription)]
     public class SacramentRequestController(ISacramentRequestService service): BaseController
@@ -19,9 +20,9 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// Returns one page of the register requests of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Sacramental Requests tab of New Registrations (server-side paging, search and filters).
+        /// Purpose: The Correction Requests tab of Certificate Approvals (server-side paging, search and filters; corrections only, script 901).
         /// Request Flow: Client API GET -> SacramentRequestController.GetSacramentRequests() -> ISacramentRequestService.GetRequestsAsync() -> Database.
-        /// Validation Details: SacramentRequestQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on New Registrations.
+        /// Validation Details: SacramentRequestQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on Certificate Approvals.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ISacramentRequestService.GetRequestsAsync().
         /// Response Details: Standard ResultArgs holding a PagedResult of SacramentRequestResult with status 200, or 400, 401, 403, 500.
@@ -30,7 +31,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// <returns>The page and the total count.</returns>
         /// <response code="200">The page.</response>
         /// <response code="400">The query values are invalid.</response>
-        /// <response code="403">No right on New Registrations.</response>
+        /// <response code="403">No right on Certificate Approvals.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
         [ActionName(ApiActionName.Parish.GetSacramentRequests)]
@@ -45,7 +46,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         #region POST Methods
 
         /// <summary>
-        /// Asks for a certificate or a correction of a baptism entry.
+        /// Asks for a correction of a baptism entry.
         /// </summary>
         /// <remarks>
         /// Purpose: The Request action of the Baptism list.
@@ -73,7 +74,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         }
 
         /// <summary>
-        /// Asks for a certificate or a correction of a holy eucharist entry.
+        /// Asks for a correction of a holy eucharist entry.
         /// </summary>
         /// <remarks>
         /// Purpose: The Request action of the Holy Eucharist list.
@@ -101,7 +102,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         }
 
         /// <summary>
-        /// Asks for a certificate or a correction of a confirmation entry.
+        /// Asks for a correction of a confirmation entry.
         /// </summary>
         /// <remarks>
         /// Purpose: The Request action of the Confirmation list.
@@ -129,7 +130,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         }
 
         /// <summary>
-        /// Asks for a certificate or a correction of a matrimony entry.
+        /// Asks for a correction of a matrimony entry.
         /// </summary>
         /// <remarks>
         /// Purpose: The Request action of the Matrimony list.
@@ -157,7 +158,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         }
 
         /// <summary>
-        /// Asks for a certificate or a correction of a funeral entry.
+        /// Asks for a correction of a funeral entry.
         /// </summary>
         /// <remarks>
         /// Purpose: The Request action of the Bereavement And Funerals list.
@@ -192,9 +193,9 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// Approves an open request of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Approve action of the Sacramental Requests tab.
+        /// Purpose: The Approve action of the Correction Requests tab of Certificate Approvals.
         /// Request Flow: Client API PUT -> SacramentRequestController.ApproveSacramentRequest() -> ISacramentRequestService.ApproveAsync() -> Database.
-        /// Validation Details: SacramentRequestDecisionDTOValidator runs before the action; FeatureAccessFilter checks the Read/Write right on New Registrations.
+        /// Validation Details: SacramentRequestDecisionDTOValidator runs before the action; FeatureAccessFilter checks the Read/Write right on Certificate Approvals.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ISacramentRequestService.ApproveAsync().
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 500.
@@ -203,7 +204,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// <returns>The outcome.</returns>
         /// <response code="200">Approved.</response>
         /// <response code="400">The body is invalid.</response>
-        /// <response code="403">No Read/Write right on New Registrations.</response>
+        /// <response code="403">No Read/Write right on Certificate Approvals.</response>
         /// <response code="404">No such request in the parish.</response>
         /// <response code="409">The request was already decided.</response>
         /// <response code="500">Internal server error occurred.</response>
@@ -219,10 +220,10 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// Rejects an open request of the parish.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Reject action of the Sacramental Requests tab.
+        /// Purpose: The Reject action of the Correction Requests tab of Certificate Approvals.
         /// Request Flow: Client API PUT -> SacramentRequestController.RejectSacramentRequest() -> ISacramentRequestService.RejectAsync() -> Database.
-        /// Validation Details: SacramentRequestRejectDTOValidator runs before the action (the reason is required); FeatureAccessFilter checks the Read/Write right on New
-        /// Registrations.
+        /// Validation Details: SacramentRequestRejectDTOValidator runs before the action (the reason is required); FeatureAccessFilter checks the Read/Write right on
+        /// Certificate Approvals.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ISacramentRequestService.RejectAsync().
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 500.
@@ -231,7 +232,7 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentRequest
         /// <returns>The outcome.</returns>
         /// <response code="200">Rejected.</response>
         /// <response code="400">The body is invalid.</response>
-        /// <response code="403">No Read/Write right on New Registrations.</response>
+        /// <response code="403">No Read/Write right on Certificate Approvals.</response>
         /// <response code="404">No such request in the parish.</response>
         /// <response code="409">The request was already decided.</response>
         /// <response code="500">Internal server error occurred.</response>

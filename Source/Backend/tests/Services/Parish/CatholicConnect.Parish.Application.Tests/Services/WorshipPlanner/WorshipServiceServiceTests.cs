@@ -123,7 +123,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.WorshipPlanner
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             var times = Assert.IsType<WorshipSettingResult>(result.ResultData);
-            Assert.All(typeof(WorshipSettingResult).GetProperties(), property => Assert.Null(property.GetValue(times)));
+            Assert.All(typeof(WorshipSettingResult).GetProperties().Where(property => property.Name != nameof(WorshipSettingResult.OfficeTimings)), property => Assert.Null(property.GetValue(times)));
+            Assert.Empty(times.OfficeTimings);
         }
 
         /// <summary>A non-positive id answers NotFound without a database call in the read and the delete.</summary>

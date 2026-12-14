@@ -10,14 +10,16 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
+import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { idToText } from '@app/utilities/valueConvert'
-import { useCreateFamily, useFamily, useFamilyOptions, useUpdateFamily } from '../hooks/useFamilies'
+import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
+import { useCreateFamily, useFamily, useFamilyHouseholds, useFamilyOptions, useUpdateFamily } from '../hooks/useFamilies'
 import type { FamilyFormValues, FamilyMemberDraft, FamilyMemberFormValues, FamilyMemberRow } from '../types/Family.types'
-import { emptyFamily, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
+import { emptyFamily, familyHouseholdLabel, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
 import { FAMILY_FIELD_LIMITS, FAMILY_MESSAGES, familySchema } from '../validators/Family.validator'
 import { ChangeFamilyHeadDialog } from './partials/ChangeFamilyHeadDialog'
 import { FamilyMemberDialog } from './partials/FamilyMemberDialog'
@@ -27,7 +29,8 @@ const PAGE_TITLE = 'Family Details'
 /**
  * Add (`/add-family`) and edit (`/edit-family`, the id in `location.state`) a family of the signed-in user's parish. On an add the members are
  * collected in the dialog and sent with the family (at least one; at most one head); the Id fields are typed only when the parish does not
- * generate codes and never change afterwards. On an edit the members are managed on the member form and the head is changed with the Change
+ * generate codes and never change afterwards; Create As Household (script 885) makes the new family a household of its own, unticked it joins an active
+ * household chosen from the list. On an edit the members are managed on the member form and the head is changed with the Change
  * Head Of Family dialog (an eligible member, the effective date and the reason; phase 16 step A). Cancel and a saved form return to the list.
  */
 export default function FamilyFormPage() {
@@ -49,6 +52,7 @@ export default function FamilyFormPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingDraft, setEditingDraft] = useState<FamilyMemberDraft | null>(null)
   const [headDialogOpen, setHeadDialogOpen] = useState(false)
+  const [householdSearch, setHouseholdSearch] = useState('')
   const draftKey = useRef(1)
   //#endregion
 
@@ -57,14 +61,18 @@ export default function FamilyFormPage() {
   const codeShown = !isEdit && setting !== undefined && !setting.isAutoCode
   const countries = options.data?.countries
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
-  const schema = useMemo(() => familySchema(codeShown, stateRequired), [codeShown, stateRequired])
+  const schema = useMemo(() => familySchema(codeShown, stateRequired, !isEdit), [codeShown, stateRequired, isEdit])
   const stored = useMemo(() => (isEdit ? (existing.data ? toFamilyFormValues(existing.data.family) : undefined) : (setting ? emptyFamily(setting) : undefined)), [isEdit, existing.data, setting])
   const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FamilyFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamily(),
     values: stored,
   })
-  const [countryId, stateId, mailingCountryId, mailingStateId, isMailingSameAsPhysical] = useWatch({ control, name: ['countryId', 'stateId', 'mailingCountryId', 'mailingStateId', 'isMailingSameAsPhysical'] })
+  const [countryId, stateId, mailingCountryId, mailingStateId, isMailingSameAsPhysical, createAsHousehold] = useWatch({ control, name: ['countryId', 'stateId', 'mailingCountryId', 'mailingStateId', 'isMailingSameAsPhysical', 'createAsHousehold'] })
+  const householdPickerShown = !isEdit && !createAsHousehold
+  const debouncedHouseholdSearch = useDebounce(householdSearch, appConfig.searchDebounceMs)
+  const households = useFamilyHouseholds({ pageNumber: 1, pageSize: FAMILY_FIELD_LIMITS.householdPageSize, search: emptyToUndefined(debouncedHouseholdSearch) }, householdPickerShown)
+  const householdOptions = useMemo(() => (households.data?.items ?? []).map((household) => ({ value: idToText(household.id), label: familyHouseholdLabel(household) })), [households.data])
 
   const allStates = options.data?.states
   const hasStates = stateRequired(countryId)
@@ -184,6 +192,14 @@ export default function FamilyFormPage() {
           </FormGrid>
           <Show when={isEdit}>
             <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
+          </Show>
+          <Show when={!isEdit}>
+            <FormGrid>
+              <FormCheckbox fieldAligned control={control} id="chkCreateAsHousehold" name="createAsHousehold" label="Create As Household" hint="The new family also becomes a household of its own. Untick to add the family to an existing household." />
+              <Show when={householdPickerShown}>
+                <FormSelect control={control} id="ddlHousehold" name="householdId" label="Household" required placeholder="Select household" options={householdOptions} loading={households.isFetching} loadError={households.error ? errorMessage(households.error) : undefined} onSearch={setHouseholdSearch} hint="Type to search the active households by name or id." />
+              </Show>
+            </FormGrid>
           </Show>
         </FormSection>
 

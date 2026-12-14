@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Controllers.ReligiousPerson
 {
     /// <summary>
-    /// API controller for the Religious Men screens of the Parish microservice (menu feature "Religious Men"): the religious men of the signed-in user's parish with their sacraments,
+    /// API controller for the Religious Men screens of the Parish microservice (menu feature "Religious Orders Men"): the religious men of the signed-in user's parish with their sacraments,
     /// education, formation, contact details, sign-in account and photo. Every action needs a signed-in user with the right on the feature: Read Only may read,
     /// Read/Write may also change. The type (Men) is fixed by this controller and passed to the shared DPCommon service.
     /// Service Responsibility:

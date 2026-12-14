@@ -176,7 +176,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
             using var members = ToMemberTable(input.Members);
             var parameters = Submission(input.Key, RegistrationKind.Family, members);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: FamilyLimits.NameMaxLength);
-            parameters.Add(Params.Family.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: FamilyLimits.EmailMaxLength);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.AddressLine2, input.AddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
@@ -184,7 +184,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
             parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: FamilyLimits.ZipMaxLength);
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
-            parameters.Add(Params.Family.IsMailingSameAsPhysical, input.IsMailingSameAsPhysical, DbType.Boolean);
+            parameters.Add(Params.Common.IsMailingSameAsPhysical, input.IsMailingSameAsPhysical, DbType.Boolean);
             parameters.Add(Params.Common.MailingAddressLine1, input.MailingAddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.MailingAddressLine2, input.MailingAddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.MailingCity, input.MailingCity, DbType.String, size: FamilyLimits.CityMaxLength);
@@ -277,6 +277,32 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
             return outcome;
         }
 
+        /// <summary>
+        /// Turns the public registration link of the signed-in user's parish on or off.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Enable Registration Link switch of New Registrations (saved on every toggle).
+        /// Request Flow: IRegistrationService.SetLinkAsync() -> IRegistrationRepository.SetLinkAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; RegistrationLinkDTOValidator made sure the value is given.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; only dbo.Parish.IsMemberRegistrationEnabled changes. The switch is a
+        /// column of the parish that the General Settings procedure owns, so its ActionId 6 is used (script 892) and not Parish.usp_Registration_Manage.
+        /// Repository Interaction: Runs StoredProcedure.ParishSettingManage with ActionId DefaultNumber.Six (set registration switch) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 done, 0 the parish is gone or is a mission parish.
+        /// </remarks>
+        /// <param name="input">The switch value.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<RegistrationSaveResult> SetLinkAsync(RegistrationLinkDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Registration.IsMemberRegistrationEnabled, input.IsOpen, DbType.Boolean);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<RegistrationSaveResult>(StoredProcedure.ParishSettingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion PUT Methods
 
         #region Helpers
@@ -362,7 +388,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
             {
                 var member = members[index];
                 table.Rows.Add(index + 1, Value(member.PrefixId), member.FirstName, Value(member.MiddleName), member.LastName, Value(member.DateOfBirth), Value(member.Gender), Value(member.IsHispanic),
-                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, member.BloodGroupId, Value(member.MaritalStatus), member.IsHead, DBNull.Value, DBNull.Value, DBNull.Value,
+                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, Value(member.BloodGroupId), Value(member.MaritalStatus), member.IsHead, DBNull.Value, DBNull.Value, DBNull.Value,
                     DBNull.Value);
             }
 

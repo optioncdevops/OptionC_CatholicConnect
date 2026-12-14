@@ -118,6 +118,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
 
         /// <summary>Gets or sets the code of that family, or null.</summary>
         public string? FamilyCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets where the registration came from (script 908): true when it was sent from inside the application (a Head of Family's request for a new
+        /// family member, whose family is fixed), false when it came from the public registration link.
+        /// </summary>
+        public bool IsFromApplication { get; set; }
     }
 
     /// <summary>
@@ -138,6 +144,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     /// </summary>
     public class RegistrationResult: RegistrationBaseResult
     {
+        /// <summary>Gets or sets the name of the account that sent a request from the application, or null (the public link).</summary>
+        public string? SubmittedByName { get; set; }
+
         /// <summary>Gets or sets the first line of the physical address, or null (a member registration sent before the member address existed).</summary>
         public string? AddressLine1 { get; set; }
 
@@ -305,6 +314,80 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     }
 
     /// <summary>
+    /// One request of the Head of Family for a new family member, as the member portal shows it (Parish.usp_Registration_Manage ActionId 10, script 908): the
+    /// person, the status, the dates, the reason of a rejection and the member id given by the approval.
+    /// </summary>
+    public class FamilyMemberRequestResult
+    {
+        /// <summary>Gets or sets the registration identifier.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the status (1 waiting, 2 approved, 3 rejected).</summary>
+        public byte Status { get; set; }
+
+        /// <summary>Gets or sets the first name.</summary>
+        public string FirstName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the middle name, or null.</summary>
+        public string? MiddleName { get; set; }
+
+        /// <summary>Gets or sets the last name.</summary>
+        public string LastName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the date of birth.</summary>
+        public DateTime DateOfBirth { get; set; }
+
+        /// <summary>Gets or sets the gender: 0 male, 1 female.</summary>
+        public byte Gender { get; set; }
+
+        /// <summary>Gets or sets the name of the relationship to the head, or null.</summary>
+        public string? RelationshipName { get; set; }
+
+        /// <summary>Gets or sets when the request was sent (UTC).</summary>
+        public DateTime SubmittedAt { get; set; }
+
+        /// <summary>Gets or sets when it was decided (UTC), or null.</summary>
+        public DateTime? DecidedAt { get; set; }
+
+        /// <summary>Gets or sets the reason of a rejection, or null.</summary>
+        public string? Reason { get; set; }
+
+        /// <summary>Gets or sets the code of the member made by the approval, or null.</summary>
+        public string? MemberCode { get; set; }
+    }
+
+    /// <summary>
+    /// The requests of the caller's family (Parish.usp_Registration_Manage ActionId 10): whether the caller is the Head of Family and, for the head only, the
+    /// family's requests made in the application, newest first.
+    /// </summary>
+    public class FamilyMemberRequestListResult
+    {
+        /// <summary>Gets or sets a value indicating whether the caller is the Head of Family.</summary>
+        public bool IsHead { get; set; }
+
+        /// <summary>Gets or sets the requests (empty when the caller is not the head).</summary>
+        public List<FamilyMemberRequestResult> Requests { get; set; } = [];
+    }
+
+    /// <summary>
+    /// The lists of the Add Family Member dialog of the member portal (Parish.usp_Registration_Manage ActionId 11, script 908).
+    /// </summary>
+    public class FamilyMemberRequestOptionsResult
+    {
+        /// <summary>Gets or sets the active name prefixes.</summary>
+        public List<LookupResult> Prefixes { get; set; } = [];
+
+        /// <summary>Gets or sets the active ethnicities.</summary>
+        public List<LookupResult> Ethnicities { get; set; } = [];
+
+        /// <summary>Gets or sets the active blood groups.</summary>
+        public List<BloodGroupResult> BloodGroups { get; set; } = [];
+
+        /// <summary>Gets or sets the active relationship types.</summary>
+        public List<LookupResult> RelationshipTypes { get; set; } = [];
+    }
+
+    /// <summary>
     /// The outcome row of the submit, approve and reject actions.
     /// </summary>
     public class RegistrationSaveResult
@@ -323,6 +406,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
 
         /// <summary>The registration was already approved or rejected.</summary>
         AlreadyDecided = -98,
+
+        /// <summary>
+        /// A Head of Family's request (ActionId 9, script 908): the person is a live member of the family already, or the family has a waiting request for the
+        /// same person (same names and date of birth).
+        /// </summary>
+        PersonExists = -96,
 
         /// <summary>A live family or a waiting registration has the e-mail.</summary>
         EmailExists = -97,
@@ -353,6 +442,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
 
         /// <summary>A state does not belong to its country.</summary>
         StateNotInCountry = -6,
+
+        /// <summary>A request for a new family member (ActionId 9, script 908) sent by a member who is not the Head of Family.</summary>
+        NotFamilyHead = -3,
 
         /// <summary>The parish does not accept registrations (its switch is off).</summary>
         Closed = -2,

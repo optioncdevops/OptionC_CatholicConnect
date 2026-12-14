@@ -20,7 +20,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         private static readonly (Type Controller, string Action)[] _writeActions =
         [
-            (typeof(FamilyFormationController), nameof(FamilyFormationController.FindFamilyFormationPartner)),
+            (typeof(FamilyFormationController), nameof(FamilyFormationController.FindFamilyFormationPartnerCandidates)),
             (typeof(FamilyFormationController), nameof(FamilyFormationController.SaveFamilyFormation)),
             (typeof(FamilyFormationController), nameof(FamilyFormationController.CancelFamilyFormation)),
             (typeof(FamilyFormationController), nameof(FamilyFormationController.ApproveFamilyFormation)),

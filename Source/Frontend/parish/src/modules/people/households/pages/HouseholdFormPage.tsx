@@ -1,18 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
+import { Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, Select } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
-import { appConfig } from '@app/config/app.config'
+import { CommonCheckbox, Form, FormActions, FormAddressLines, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
-import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
@@ -21,11 +19,15 @@ import type { HouseholdFamilyChoice, HouseholdFormValues } from '../types/Househ
 import { emptyHousehold, householdIdFromState, toHouseholdFormValues, toHouseholdInput, toHouseholdUpdateInput } from '../utils/householdUtils'
 import { HOUSEHOLD_FAMILY_SEARCH_PAGE_SIZE, HOUSEHOLD_FIELD_LIMITS, householdFamiliesError, householdSchema } from '../validators/Household.validator'
 
+/** The first page of the families table (a search narrows it). */
+const FAMILY_TABLE_START: TableState = { ...INITIAL_TABLE_STATE, pageSize: HOUSEHOLD_FAMILY_SEARCH_PAGE_SIZE }
+
 const PAGE_TITLE = 'Household Details'
 
 /**
  * Add (`/add-household`) and edit (`/edit-household`, the id in `location.state`) a household of the signed-in user's parish. On an add the families are
- * picked one by one from the live, active families of the parish that are in no household (searched on the server) and the Head of Household is chosen
+ * ticked in a table of the live, active families of the parish that are in no household (paged and searched on the server; the ticks stay across pages and
+ * searches, and the ticked families are listed under it with Remove), and the Head of Household is chosen
  * among the eligible members of those families (owner decision F17); the reference is generated. On an edit only the name and the household's own address
  * change (the families and the head change on the details page); an inactive household cannot be edited (F18). Cancel and a saved form return.
  */
@@ -45,8 +47,7 @@ export default function HouseholdFormPage() {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [families, setFamilies] = useState<HouseholdFamilyChoice[]>([])
-  const [pick, setPick] = useState('')
-  const [searchText, setSearchText] = useState('')
+  const [familyTable, setFamilyTable] = useState<TableState>(FAMILY_TABLE_START)
   //#endregion
 
   //#region Form
@@ -66,11 +67,10 @@ export default function HouseholdFormPage() {
   const countryStates = useMemo(() => (allStates ?? []).filter((item) => idToText(item.countryId) === countryId), [allStates, countryId])
   const countryOptions = useMemo(() => (countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName })), [countries])
 
-  // The families picker: a server search among the free families, without the families already chosen.
-  const search = useDebounce(searchText, appConfig.searchDebounceMs)
-  const choices = useHouseholdFamilyChoices(isEdit ? undefined : { pageNumber: 1, pageSize: HOUSEHOLD_FAMILY_SEARCH_PAGE_SIZE, search: emptyToUndefined(search) })
+  // The families table: one server page of the free families; a tick adds the family to the chosen list, which keeps it across pages and searches.
+  const choices = useHouseholdFamilyChoices(isEdit ? undefined : { pageNumber: familyTable.pageIndex + 1, pageSize: familyTable.pageSize, search: emptyToUndefined(familyTable.search) })
   const chosenIds = useMemo(() => families.map((family) => family.id), [families])
-  const familyOptions = useMemo(() => (choices.data?.items ?? []).filter((family) => !chosenIds.includes(family.id)).map((family) => ({ value: idToText(family.id), label: `${family.name} (${family.code})` })), [choices.data, chosenIds])
+  const atLimit = families.length >= HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies
 
   // The Head of Household: the eligible members of the chosen families (F17).
   const candidates = useHouseholdHeadCandidates({ familyIds: isEdit ? [] : chosenIds })
@@ -94,12 +94,11 @@ export default function HouseholdFormPage() {
   //#endregion
 
   //#region Handlers
-  const addFamily = () => {
-    const family = choices.data?.items.find((item) => idToText(item.id) === pick)
-    if (!family) return
-    setFamilies((current) => [...current, family])
-    setPick('')
-  }
+  const toggleFamily = useCallback((family: HouseholdFamilyChoice, checked: boolean) => {
+    setFamilies((current) => (checked
+      ? current.some((item) => item.id === family.id) || current.length >= HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies ? current : [...current, family]
+      : current.filter((item) => item.id !== family.id)))
+  }, [])
 
   const handleValid = async (values: HouseholdFormValues) => {
     setFormError(undefined)
@@ -123,6 +122,20 @@ export default function HouseholdFormPage() {
   //#endregion
 
   //#region Columns
+  const choiceColumns = useMemo<ColumnDef<HouseholdFamilyChoice>[]>(() => [
+    {
+      id: 'select', header: 'Select', enableSorting: false,
+      cell: ({ row }) => {
+        const checked = chosenIds.includes(row.original.id)
+        return <CommonCheckbox name={`chkHouseholdFamily${String(row.original.id)}`} label={`Select ${row.original.name}`} hideLabel checked={checked} disabled={!checked && atLimit} onCheckedChange={(next) => { toggleFamily(row.original, next) }} />
+      },
+    },
+    { id: 'code', header: 'Family Ref', accessorKey: 'code', enableSorting: false },
+    { id: 'name', header: 'Family Name', accessorKey: 'name', enableSorting: false },
+    { id: 'headName', header: 'Head Of Family', accessorFn: (row) => row.headName ?? '-', enableSorting: false },
+    { id: 'memberCount', header: 'Members', accessorKey: 'memberCount', enableSorting: false, meta: { align: 'right' } },
+  ], [atLimit, chosenIds, toggleFamily])
+
   const familyColumns = useMemo<ColumnDef<HouseholdFamilyChoice>[]>(() => [
     { id: 'code', header: 'Family Ref', accessorKey: 'code' },
     { id: 'name', header: 'Family Name', accessorKey: 'name' },
@@ -158,22 +171,26 @@ export default function HouseholdFormPage() {
 
         <Show when={!isEdit}>
           <FormSection id="sectionHouseholdFamilies" title="Families">
-            <SecondaryCard title="Families">
+            <SecondaryCard title="Select Families" actions={<Badge tone={families.length > 0 ? 'success' : 'neutral'}>{`${String(families.length)} Selected`}</Badge>}>
               <Stack gap={4}>
-                <Row gap={2} align="end">
-                  <Select
-                    id="ddlPickFamily"
-                    label="Family"
-                    placeholder="Select family"
-                    hint="Search by reference, name or head; only active families that belong to no household are listed."
-                    value={pick}
-                    options={familyOptions}
-                    onChange={(value) => { setPick(value ?? '') }}
-                    onSearch={setSearchText}
-                    disabled={families.length >= HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies}
-                  />
-                  <Button size="sm" id="btnAddHouseholdFamily" startIcon={<Icon as={Plus} />} disabled={pick === ''} onClick={addFamily}>Add Family</Button>
-                </Row>
+                <Show when={atLimit}>
+                  <Alert tone="info" title="Select Families">{`A new household can have at most ${String(HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies)} families.`}</Alert>
+                </Show>
+                <DataTable level="tertiary"
+                  id="tblHouseholdFamilyChoices"
+                  columns={choiceColumns}
+                  data={choices.data?.items ?? []}
+                  getRowId={(row) => String(row.id)}
+                  loading={choices.isFetching}
+                  columnMenu={false}
+                  server={{ total: choices.data?.totalCount ?? 0, state: familyTable, onStateChange: setFamilyTable }}
+                  emptyTitle="No Families Found"
+                  emptyDescription="Only active families that belong to no household are listed; search by reference, name or head."
+                />
+              </Stack>
+            </SecondaryCard>
+            <Show when={families.length > 0}>
+              <SecondaryCard title="Selected Families">
                 <DataTable level="tertiary"
                   id="tblChosenFamilies"
                   columns={familyColumns}
@@ -181,15 +198,15 @@ export default function HouseholdFormPage() {
                   getRowId={(row) => String(row.id)}
                   searchable={false}
                   columnMenu={false}
-                  emptyTitle="No Families Added"
-                  emptyDescription="Add at least one family that lives in the household."
+                  emptyTitle="No Families Selected"
+                  emptyDescription="Tick at least one family that lives in the household."
                 />
-              </Stack>
-            </SecondaryCard>
+              </SecondaryCard>
+            </Show>
           </FormSection>
           <FormSection id="sectionHeadOfHousehold" title="Head Of Household">
             <FormGrid>
-              <FormSelect control={control} id="ddlHeadOfHousehold" name="headMemberId" label="Head Of Household" required clearable={false} placeholder={families.length === 0 ? 'Add a family first' : 'Select head of household'} options={headOptions} loading={candidates.isFetching} disabled={families.length === 0} hint="An active member, 18 or older, whose relationship allows being a head (for example Father, Mother or Legal Guardian)." />
+              <FormSelect control={control} id="ddlHeadOfHousehold" name="headMemberId" label="Head Of Household" required clearable={false} placeholder={families.length === 0 ? 'Select a family first' : 'Select head of household'} options={headOptions} loading={candidates.isFetching} disabled={families.length === 0} hint="An active member, 18 or older, whose relationship allows being a head (for example Father, Mother or Legal Guardian)." />
             </FormGrid>
           </FormSection>
         </Show>

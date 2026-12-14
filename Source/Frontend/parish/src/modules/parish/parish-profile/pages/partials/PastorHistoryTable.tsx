@@ -9,7 +9,7 @@ import type { PastorHistoryRow } from '../../types/ParishProfile.types'
 import { INITIAL_PASTOR_HISTORY_STATE, toPastorHistoryQuery } from '../../utils/parishProfileUtils'
 
 /**
- * The Pastor History grid at the bottom of the Parish page: the priests posted to the parish (`GetPastorHistory`, the postings the Diocese portal
+ * The Pastor History grid at the bottom of the Parish page (inside its card, so the table draws no frame of its own): the priests posted to the parish (`GetPastorHistory`, the postings the Diocese portal
  * records), paged, searched and sorted on the server (the column ids are the sort keys the API whitelists), newest first. A posting without an end
  * date is still running and shows "Current".
  */
@@ -34,7 +34,7 @@ export function PastorHistoryTable() {
   return (
     <DataTable
       id="tblPastorHistory"
-      level="secondary"
+      embedded
       columns={columns}
       data={data?.items ?? []}
       getRowId={(row) => String(row.id)}

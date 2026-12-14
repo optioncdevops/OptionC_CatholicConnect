@@ -75,7 +75,8 @@ export interface RegistrationPersonInput {
   relationshipTypeId: number
   email?: string
   mobile: string
-  bloodGroupId: number
+  /** Optional since script 894. */
+  bloodGroupId?: number
   maritalStatus?: number
   isHead: boolean
 }
@@ -171,3 +172,6 @@ export interface FamilyRegistrationFormValues {
   mailingStateId: string
   mailingZipCode: string
 }
+
+/** The two registrations of the online registration, each on its own page. */
+export type RegistrationKind = 'family' | 'member'

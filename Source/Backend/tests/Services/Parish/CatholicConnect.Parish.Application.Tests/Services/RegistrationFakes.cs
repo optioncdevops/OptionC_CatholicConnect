@@ -112,6 +112,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Records the switch and returns the configured outcome.</summary>
+        /// <param name="input">The switch value.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<RegistrationSaveResult> SetLinkAsync(RegistrationLinkDTO input)
+        {
+            Record(nameof(SetLinkAsync), input);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
         /// <summary>Records a call.</summary>
         /// <param name="name">The method name.</param>
         /// <param name="argument">The argument received.</param>

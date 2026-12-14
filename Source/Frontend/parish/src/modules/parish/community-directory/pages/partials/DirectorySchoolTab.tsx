@@ -38,6 +38,7 @@ export default function DirectorySchoolTab() {
                     <Heading id={`txtSchoolName${key}`} level={3}>{school.name}</Heading>
                   </Stack>
                   <DetailList
+                    compact
                     id={`listSchool${key}`}
                     items={[
                       { id: `txtSchoolAddress${key}`, label: 'Address', value: addressText([school.addressLine1, school.addressLine2, school.city, school.stateName, school.zipCode]) },

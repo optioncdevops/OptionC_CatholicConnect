@@ -1,16 +1,17 @@
 namespace CatholicConnect.Parish.Application.Tests.Services.Family
 {
     /// <summary>
-    /// Tests for <see cref="FamilyService"/>: every outcome of the list, read, options, add, update, bulk update and delete operations with its exact status
-    /// code and message, the unauthenticated refusal and the exception path.
+    /// Tests for <see cref="FamilyService"/>: every outcome of the list, read, options, household choices, add, update, bulk update and delete operations with
+    /// its exact status code and message, the unauthenticated refusal and the exception path.
     /// </summary>
     public class FamilyServiceTests
     {
         private readonly FakeFamilyRepository _repository = new();
+        private readonly RecordingLogger<FamilyService> _logger = new();
 
         private FamilyService Service(UserContextData? user = null)
         {
-            return new FamilyService(_repository, user ?? TestUsers.SignedIn(), NullLogger<FamilyService>.Instance);
+            return new FamilyService(_repository, user ?? TestUsers.SignedIn(), _logger);
         }
 
         private static FamilySaveResult Outcome(FamilySaveStatus status)
@@ -81,6 +82,48 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
             Assert.Same(_repository.Options, result.ResultData);
         }
 
+        /// <summary>The household choices answer the page of the repository for the query passed on.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetHouseholdsAsync_Page_ReturnsSuccessWithThePage()
+        {
+            _repository.Households = new PagedResult<FamilyHouseholdResult> { Items = [new FamilyHouseholdResult { Id = 2, Code = "H-002", Name = "North Block" }], TotalCount = 1 };
+            var query = new FamilyHouseholdQueryDTO { Search = "North" };
+
+            var result = await Service().GetHouseholdsAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Households, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        /// <summary>A request without a user is refused before any data is read.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetHouseholdsAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetHouseholdsAsync(new FamilyHouseholdQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        /// <summary>A failing read answers InternalServerError and is logged.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetHouseholdsAsync_RepositoryThrows_ReturnsInternalServerErrorAndLogs()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetHouseholdsAsync(new FamilyHouseholdQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Single(_logger.Entries, entry => entry.Level == LogLevel.Error && entry.Template == ParishLogMessages.GetFamilyHouseholdsFailed);
+        }
+
         [Fact]
         public async Task AddFamilyAsync_NewRow_ReturnsCreatedWithTheNewId()
         {
@@ -107,6 +150,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [InlineData(FamilySaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry)]
         [InlineData(FamilySaveStatus.MissionParishInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid)]
         [InlineData(FamilySaveStatus.CodeRequired, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyCodeRequired)]
+        [InlineData(FamilySaveStatus.HouseholdInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.HouseholdInvalid)]
         [InlineData(FamilySaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         public async Task AddFamilyAsync_Refused_ReturnsTheStatusAndMessage(FamilySaveStatus status, int code, string message)
         {

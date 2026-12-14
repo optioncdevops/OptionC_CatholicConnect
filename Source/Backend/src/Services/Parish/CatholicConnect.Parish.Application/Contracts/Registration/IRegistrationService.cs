@@ -46,5 +46,12 @@ namespace CatholicConnect.Parish.Application.Contracts.Registration
         /// <param name="input">The registration and the reason.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> RejectAsync(RegistrationRejectDTO input);
+
+        /// <summary>
+        /// Turns the public registration link of the parish on or off.
+        /// </summary>
+        /// <param name="input">The switch value.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SetLinkAsync(RegistrationLinkDTO input);
     }
 }
