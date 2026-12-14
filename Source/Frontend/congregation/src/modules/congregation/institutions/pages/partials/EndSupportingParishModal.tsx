@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarCheck, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormTextField } from '@app/components/formControls'
+import { FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -58,6 +58,7 @@ export function EndSupportingParishModal({ link, pageTitle, onClose }: EndSuppor
       )}
     >
       <Stack gap={3}>
+        <FormRequiredNote id="txtRequiredNote" />
         <Text id="txtEndSupportingParishName">{link.parishName}</Text>
         <FormTextField id="dtpSupportEndedOn" control={control} name="endedOn" label="Ended On" type="date" required autoFocus placeholder="Select ended on" min={startedOn} max={todayIsoDate()} />
       </Stack>

@@ -170,10 +170,7 @@ function CircularForm({ id }: { id: number | undefined }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={id !== undefined && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>This circular is read only for you.</Alert>
-      </Show>
-      <Form id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueued} submitting={isSubmitting}>
+      <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This circular is read only for you.</Alert> : undefined} id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueued} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCircular" title="Details">
           <FormGrid cols={4}>

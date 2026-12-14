@@ -104,17 +104,17 @@ export default function DashboardPage() {
       <CardGrid>
         <DashboardKpiRow data={data} finance={finance} />
         <Show when={data.access.events}>
-          <CardCell span="7"><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
+          <CardCell span="7" stretch><DashboardSchedule cards={scheduleCards(data.cards)} /></CardCell>
         </Show>
-        <CardCell span="5"><DashboardActionCenter data={data} completingId={completeTask.isPending ? completeTask.variables.id : undefined} onComplete={setTaskToComplete} /></CardCell>
+        <CardCell span="5" stretch><DashboardActionCenter data={data} completingId={completeTask.isPending ? completeTask.variables.id : undefined} onComplete={setTaskToComplete} /></CardCell>
         <Show when={data.access.events}>
-          <CardCell span="5"><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
+          <CardCell span="5" stretch><DonutPanel id="crdDashboardStatus" title="Event Status" description={`Events by status · ${periodText}`} data={statusSlices(data)} centerLabel="Events" /></CardCell>
         </Show>
         <Show when={data.access.finance}>
         {finance.length === 0
-          ? <CardCell span="7"><BarsPanel id="crdDashboardFinance0" title="Financial Collection" description={`Bookings, donations and sponsorships · ${periodText}`} rows={[]} empty={{ title: 'No Income Yet', description: 'Confirmed bookings, donations and cash sponsorships appear here by currency.' }} /></CardCell>
+          ? <CardCell span="7" stretch><BarsPanel id="crdDashboardFinance0" title="Financial Collection" description={`Bookings, donations and sponsorships · ${periodText}`} rows={[]} empty={{ title: 'No Income Yet', description: 'Confirmed bookings, donations and cash sponsorships appear here by currency.' }} /></CardCell>
           : finance.map((row) => (
-              <CardCell key={row.currencyCode} span="7">
+              <CardCell key={row.currencyCode} span="7" stretch>
                 <BarsPanel
                   id={`crdDashboardFinance${row.currencyCode}`}
                   title={finance.length > 1 ? `Financial Collection (${row.currencyCode})` : 'Financial Collection'}
@@ -126,10 +126,10 @@ export default function DashboardPage() {
             ))}
         </Show>
         <Show when={data.access.events}>
-          <CardCell span="6"><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
+          <CardCell span={campaigns.length > 0 ? '6' : '12'} stretch><ProgressPanel id="crdDashboardReadiness" title="Event Readiness" description="Checklist completion of the ongoing and upcoming events" rows={readinessRows(data.cards, data.tasks)} empty={{ title: 'No Events To Show', description: 'Checklist progress appears here for ongoing and upcoming events.' }} /></CardCell>
         </Show>
         <Show when={data.access.events && campaigns.length > 0}>
-          <CardCell span="6"><ProgressPanel id="crdDashboardCampaigns" title="Fundraising Progress" description="Amount raised against each target; above 100% the target is exceeded" rows={campaigns} labelWidth={280} empty={{ title: 'No Fundraising Events' }} /></CardCell>
+          <CardCell span="6" stretch><ProgressPanel id="crdDashboardCampaigns" title="Fundraising Progress" description="Amount raised against each target; above 100% the target is exceeded" rows={campaigns} labelWidth={280} empty={{ title: 'No Fundraising Events' }} /></CardCell>
         </Show>
       </CardGrid>
       <ConfirmDialog

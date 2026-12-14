@@ -28,6 +28,8 @@ const MOVEMENT_TONE: Record<number, BadgeTone> = {
   [STORE_MOVEMENT_TYPE.stockOut]: 'warning',
   [STORE_MOVEMENT_TYPE.adjustment]: 'primary',
   [STORE_MOVEMENT_TYPE.reversal]: 'neutral',
+  [STORE_MOVEMENT_TYPE.sale]: 'success',
+  [STORE_MOVEMENT_TYPE.return]: 'info',
 }
 
 /**
@@ -77,10 +79,10 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
       id: 'state',
       header: 'Status',
       enableSorting: false,
-      accessorFn: (row) => (row.isReversed ? 'Reversed' : ''),
-      cell: ({ row }) => (row.original.isReversed ? <Badge tone="neutral">Reversed</Badge> : <Text tone="subtle">-</Text>),
+      accessorFn: (row) => (row.isReversed ? 'Reversed' : 'Posted'),
+      cell: ({ row }) => <Badge tone={row.original.isReversed ? 'neutral' : 'success'}>{row.original.isReversed ? 'Reversed' : 'Posted'}</Badge>,
     },
-    actionsColumn<StoreStockMovement>((row) => (canWrite && row.canReverse
+    actionsColumn<StoreStockMovement>((row) => (canWrite && row.canReverse && row.movementType !== STORE_MOVEMENT_TYPE.sale && row.movementType !== STORE_MOVEMENT_TYPE.return
       ? [{ key: 'reverse', id: 'menuItemReverseMovement', label: 'Reverse', icon: <Icon as={Undo2} />, onSelect: () => { setToReverse(row) } }]
       : []), (row) => row.itemName),
   ], [canWrite])
@@ -92,7 +94,7 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <Text id="txtStockHistoryNote" tone="muted">Posted movements are never deleted or edited. To correct one, reverse it: the reversal is a new movement linked to the first.</Text>
+      <Alert id="txtStockHistoryNote" tone="info">Posted movements are never deleted or edited. To correct one, reverse it: the reversal is a new movement linked to the first.</Alert>
       <FilterBar fit tight>
         <Select id="filterStockHistoryCategory" label="Category" placeholder="All Categories" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <Select id="filterStockHistoryType" label="Movement Type" placeholder="All Movement Types" value={filters.movementType} onChange={(value) => { changeFilters({ movementType: value ?? '' }) }} options={STORE_MOVEMENT_TYPE_OPTIONS} />

@@ -106,9 +106,13 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
+export function FilterBar({ children, fourAcross = false }: {
+  children?: ReactNode
+  /** Four filters on one row from a large screen (the default is three). */
+  fourAcross?: boolean
+}) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
-  const bar = <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+  const bar = <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', fourAcross ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   return slot ? createPortal(bar, slot) : bar
 }

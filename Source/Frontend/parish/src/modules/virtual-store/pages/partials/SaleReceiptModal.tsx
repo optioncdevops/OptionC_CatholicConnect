@@ -8,8 +8,8 @@ import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyReceipt } from '../../hooks/useStoreOrders'
 import { useSale } from '../../hooks/useStoreSales'
-import type { StoreSaleLine, StoreSalePayment, StoreSaleReturnSummary } from '../../types/StoreSales.types'
-import { STORE_PAYMENT_METHOD_LABEL, STORE_SALE_STATUS_VIEW, moneyText } from '../../utils/storeSalesUtils'
+import type { StoreSaleLine, StoreSaleReturnSummary } from '../../types/StoreSales.types'
+import { STORE_PAYMENT_METHOD_LABEL, STORE_SALE_STATUS_VIEW, moneyText, paymentMethodText } from '../../utils/storeSalesUtils'
 import { OrderSectionCard } from './OrderSectionCard'
 
 export interface SaleReceiptModalProps {
@@ -41,12 +41,6 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
     { id: 'price', header: 'Unit Price', accessorFn: (row) => moneyText(row.unitPrice, currency), enableSorting: false },
     { id: 'total', header: 'Line Total', accessorFn: (row) => moneyText(row.lineTotal, currency), enableSorting: false },
     { id: 'returned', header: 'Returned', accessorFn: (row) => row.returnedQuantity, enableSorting: false },
-  ], [currency])
-
-  const paymentColumns = useMemo<ColumnDef<StoreSalePayment>[]>(() => [
-    { id: 'method', header: 'Payment Method', accessorFn: (row) => STORE_PAYMENT_METHOD_LABEL[row.method] ?? 'Other', enableSorting: false },
-    { id: 'amount', header: 'Amount', accessorFn: (row) => moneyText(row.amount, currency), enableSorting: false },
-    { id: 'reference', header: 'Reference', accessorFn: (row) => row.reference ?? '-', enableSorting: false },
   ], [currency])
 
   const returnColumns = useMemo<ColumnDef<StoreSaleReturnSummary>[]>(() => [
@@ -86,15 +80,18 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
             <OrderSectionCard id="cardReceiptItems" icon={ClipboardList} title="Items Sold">
               <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
             </OrderSectionCard>
-            <Grid cols={2} gap={4}>
+            <Grid cols={3} gap={4}>
+              <StatCard label="Total Quantity" value={String(sale.lines.reduce((sum, line) => sum + line.quantity, 0))} icon={<Icon as={ClipboardList} />} tone="info" />
               <StatCard label="Subtotal" value={moneyText(sale.header.subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
               <StatCard label="Total" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
             </Grid>
             <OrderSectionCard id="cardReceiptPayments" icon={Wallet} title="Payments">
-              <Stack gap={2}>
-                <DataTable id="tblReceiptPayments" level="secondary" columns={paymentColumns} data={sale.payments} getRowId={(row) => String(row.paymentId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Payments" emptyDescription="No payment was recorded for this sale." />
-                <Text id="txtReceiptChange" weight="semibold">{`Change Given: ${moneyText(sale.header.changeDue, currency)}`}</Text>
-              </Stack>
+              <Grid cols={4} gap={4}>
+                <StatCard label="Payment Method" value={paymentMethodText(sale.payments)} icon={<Icon as={Wallet} />} />
+                <StatCard label="Cash Tendered" value={moneyText(sale.header.amountPaid, currency)} icon={<Icon as={Layers} />} tone="info" />
+                <StatCard label="Amount Applied" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
+                <StatCard label="Change Due" value={moneyText(sale.header.changeDue, currency)} icon={<Icon as={Tag} />} tone="info" />
+              </Grid>
             </OrderSectionCard>
             <Show when={sale.returns.length > 0}>
               <OrderSectionCard id="cardReceiptReturns" icon={Undo2} title="Returns">

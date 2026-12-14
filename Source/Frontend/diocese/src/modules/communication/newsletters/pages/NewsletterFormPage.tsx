@@ -152,10 +152,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={id !== undefined && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert>
-      </Show>
-      <Form id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert> : undefined} id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNewsletter" title="Details">
           <Show when={id !== undefined}>

@@ -12,6 +12,8 @@ import { FormReadOnlyContext } from './FormReadOnly'
 import { FormRequiredNote } from './FormRequiredNote'
 
 export interface FormProps {
+  /** An extra information note for the form (a read-only or workflow note): drawn with the view-only note inside the first section, under its title, above the fields. */
+  note?: ReactNode
   /** Id of the form (`formUser`). */
   id?: string
   onSubmit: FormEventHandler<HTMLFormElement>
@@ -41,17 +43,23 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
  * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds, and the required-field note never ends the group. The action bar (`FormActions`) right after the sections becomes the footer of that panel.
  * Anything else (an alert, a section wrapped in another element) stays where it is and ends the group.
  */
-function groupSections(children: ReactNode): ReactNode[] {
+function groupSections(children: ReactNode, noteSlot: { node?: ReactNode }): ReactNode[] {
   const out: ReactNode[] = []
   let group: ReactElement<SectionElementProps>[] = []
   // The action bar that follows the sections becomes the footer of the panel (it sits inside the card, not under it).
   let footer: ReactNode = null
+  // The view-only note goes inside the first section of the first panel, under its title and rule, above its fields.
+  const takeNote = () => {
+    const node = noteSlot.node
+    noteSlot.node = undefined
+    return node
+  }
   const flush = () => {
     if (group.length === 0) return
     out.push(
       <FormPanel key={`panel${String(out.length)}`} footer={footer}>
-        {group.map((section) => (
-          <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} actions={section.props.actions}>{section.props.children}</FormPanelSection>
+        {group.map((section, index) => (
+          <FormPanelSection note={index === 0 ? takeNote() : undefined} key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} actions={section.props.actions}>{section.props.children}</FormPanelSection>
         ))}
       </FormPanel>,
     )
@@ -96,7 +104,7 @@ function groupSections(children: ReactNode): ReactNode[] {
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, note, compact, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
 
@@ -105,12 +113,16 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
     if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [error])
 
+  // Drawn inside the first section when the form has one; above the sections only when it has none.
+  const noteSlot: { node?: ReactNode } = { node: readOnly || note ? <>{readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}{note}</> : undefined }
+  const body = groupSections(children, noteSlot)
+
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className={cn('flex flex-col', compact ? 'gap-1.5' : 'gap-6')}>
-        {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
+        {noteSlot.node}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {groupSections(children)}
+        {body}
       </form>
       {guard}
     </FormReadOnlyContext.Provider>

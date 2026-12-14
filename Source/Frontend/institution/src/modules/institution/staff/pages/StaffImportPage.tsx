@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -124,7 +124,7 @@ export default function StaffImportPage() {
       <PagePanel>
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template and fill one staff person per row; keep the columns marked with * filled. The Job Role List worksheet shows the roles you can use. Can Sign In is Yes or No and needs an e-mail.</Text>
+            <Alert id="txtImportDownloadHint" tone="info">Download the template and fill one staff person per row; keep the columns marked with * filled. The Job Role List worksheet shows the roles you can use. Can Sign In is Yes or No and needs an e-mail.</Alert>
             <Row>
               <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
             </Row>
@@ -156,7 +156,7 @@ export default function StaffImportPage() {
           </Show>
           <Show when={step === STEP_CONFIRM}>
             <Fact id="txtImportRowsToSave" label="Rows To Import" value={result?.validRows} />
-            <Text id="txtImportConfirmHint" tone="muted">Rows with an error are skipped. Each row with Can Sign In gets an invitation e-mail after the import.</Text>
+            <Alert id="txtImportConfirmHint" tone="info">Rows with an error are skipped. Each row with Can Sign In gets an invitation e-mail after the import.</Alert>
             <Show when={problem}>
               <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
             </Show>

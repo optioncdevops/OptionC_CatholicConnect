@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone, FormActions } from '@app/components/formControls'
-import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -137,7 +137,7 @@ export default function InstitutionImportPage() {
       >
         <Stepper steps={[...INSTITUTION_IMPORT_STEPS]} current={step} />
         <Show when={step === STEP_DOWNLOAD}>
-          <Text id="txtImportDownloadHint" tone="muted">Download the template and fill one institution per row; keep the columns marked with * filled. The Type List and Parish List worksheets show the names you can use. Owned By is Diocese or Independent Catholic.</Text>
+          <Alert id="txtImportDownloadHint" tone="info">Download the template and fill one institution per row; keep the columns marked with * filled. The Type List and Parish List worksheets show the names you can use. Owned By is Diocese or Independent Catholic.</Alert>
           <Row>
             <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
           </Row>
@@ -170,7 +170,7 @@ export default function InstitutionImportPage() {
         </Show>
         <Show when={step === STEP_CONFIRM}>
           <Fact id="txtImportRowsToSave" label="Rows To Import" value={result?.validRows} />
-          <Text id="txtImportConfirmHint" tone="muted">Rows with an error are skipped; rows with a similar-name warning are imported. Each imported institution gets the starter job roles of its type and its first administrator when one is given.</Text>
+          <Alert id="txtImportConfirmHint" tone="info">Rows with an error are skipped; rows with a similar-name warning are imported. Each imported institution gets the starter job roles of its type and its first administrator when one is given.</Alert>
           <Show when={problem}>
             <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
           </Show>

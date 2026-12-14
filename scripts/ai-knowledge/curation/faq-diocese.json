@@ -1,0 +1,2893 @@
+{
+  "entries": [
+    {
+      "route": "/",
+      "en": {
+        "question": "How do I post an announcement from the dashboard?",
+        "phrases": [
+          "create announcement from dashboard",
+          "quick announcement",
+          "add an announcement here",
+          "write an announcement from the home page",
+          "post a diocese announcement",
+          "new announcement shortcut"
+        ],
+        "answer": "Click **Create Announcement** on the dashboard. It opens the announcement form, where you fill in the details and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo publico un anuncio desde el Panel Principal?",
+        "phrases": [
+          "crear un anuncio desde el panel",
+          "anuncio rápido",
+          "agregar un anuncio aquí",
+          "escribir un anuncio desde la página de inicio",
+          "publicar un anuncio de la diócesis",
+          "atajo para un nuevo anuncio"
+        ],
+        "answer": "Haga clic en **Create Announcement** en el Panel Principal. Se abre el formulario del anuncio, donde completa los datos y hace clic en **Save**."
+      }
+    },
+    {
+      "route": "/",
+      "en": {
+        "question": "How do I read the full Bishop's message?",
+        "phrases": [
+          "read full message",
+          "open the Bishop's message",
+          "see the whole Bishop's message",
+          "Bishop's message history",
+          "message from the Bishop",
+          "expand the Bishop's message"
+        ],
+        "answer": "Click **Read Full Message** in the Bishop's message section of the dashboard. It opens the Bishop's Message page."
+      },
+      "es": {
+        "question": "¿Cómo leo el mensaje completo del Obispo?",
+        "phrases": [
+          "leer el mensaje completo",
+          "abrir el mensaje del Obispo",
+          "ver todo el mensaje del Obispo",
+          "historial del mensaje del Obispo",
+          "mensaje del Obispo",
+          "ampliar el mensaje del Obispo"
+        ],
+        "answer": "Haga clic en **Read Full Message** en la sección del mensaje del Obispo del Panel Principal. Se abre la página Mensaje del Obispo."
+      }
+    },
+    {
+      "route": "/ad-hoc-reports",
+      "en": {
+        "question": "How do I create an ad hoc school report?",
+        "phrases": [
+          "add ad hoc report",
+          "new ad hoc report",
+          "build a school report",
+          "create a report for schools",
+          "make a custom school report",
+          "where do I add an ad hoc report"
+        ],
+        "answer": "Click **Add Ad Hoc Report** (it needs the write right). Fill in **Report Name**, **Category**, **Share Report** and **School Or School Group**, choose the report filters and columns, then click **Save** to keep it as a template."
+      },
+      "es": {
+        "question": "¿Cómo creo un informe ad hoc de escuelas?",
+        "phrases": [
+          "agregar informe ad hoc",
+          "nuevo informe ad hoc",
+          "armar un informe escolar",
+          "crear un informe para las escuelas",
+          "hacer un informe escolar personalizado",
+          "¿Dónde agrego un informe ad hoc?"
+        ],
+        "answer": "Haga clic en **Add Ad Hoc Report** (requiere permiso de escritura). Complete **Report Name**, **Category**, **Share Report** y **School Or School Group**, elija los filtros y las columnas del informe, y haga clic en **Save** para guardarlo como plantilla."
+      }
+    },
+    {
+      "route": "/add-ad-hoc-report",
+      "en": {
+        "question": "How do I run the report before saving it?",
+        "phrases": [
+          "run report",
+          "see the report results",
+          "test the report",
+          "preview the ad hoc report",
+          "run the report now",
+          "check the report filters"
+        ],
+        "answer": "After choosing the filters and columns in the sections Report Filters and Report Columns, click **Run Report** to see the result. Click **Save** when you want to keep it as a template."
+      },
+      "es": {
+        "question": "¿Cómo ejecuto el informe antes de guardarlo?",
+        "phrases": [
+          "ejecutar informe",
+          "ver los resultados del informe",
+          "probar el informe",
+          "vista previa del informe ad hoc",
+          "ejecutar el informe ahora",
+          "revisar los filtros del informe"
+        ],
+        "answer": "Después de elegir los filtros y las columnas en las secciones Report Filters y Report Columns, haga clic en **Run Report** para ver el resultado. Haga clic en **Save** cuando quiera guardarlo como plantilla."
+      }
+    },
+    {
+      "route": "/add-custom-report",
+      "en": {
+        "question": "How do I preview a custom report before saving it?",
+        "phrases": [
+          "preview report",
+          "see the custom report result",
+          "test the custom report",
+          "check the columns before saving",
+          "preview columns",
+          "view report before save"
+        ],
+        "answer": "Fill in the Report Details, choose the report columns in the Columns section, then click **Preview** to see the result. Click **Save** when you are happy with it."
+      },
+      "es": {
+        "question": "¿Cómo veo una vista previa de un informe personalizado antes de guardarlo?",
+        "phrases": [
+          "vista previa del informe",
+          "ver el resultado del informe personalizado",
+          "probar el informe personalizado",
+          "revisar las columnas antes de guardar",
+          "previsualizar columnas",
+          "ver el informe antes de guardar"
+        ],
+        "answer": "Complete los datos en Report Details, elija las columnas del informe en la sección Columns y haga clic en **Preview** para ver el resultado. Haga clic en **Save** cuando esté conforme."
+      }
+    },
+    {
+      "route": "/add-priest",
+      "en": {
+        "question": "Where do I enter the sacrament dates of a pastor?",
+        "phrases": [
+          "add baptism date for a priest",
+          "where do I record ordination",
+          "enter confirmation date for a pastor",
+          "sacraments tab",
+          "record a priest's baptism",
+          "ordination date and bishop"
+        ],
+        "answer": "Open the **Sacraments** tab of the form. There are sections for each sacrament, with fields such as Date Of Baptism, Name Of Godfather, Date Of Confirmation, Date Of Ordination and Name Of The Bishop. All of them are optional. Click **Save** when you finish."
+      },
+      "es": {
+        "question": "¿Dónde ingreso las fechas de los sacramentos de un sacerdote?",
+        "phrases": [
+          "agregar la fecha de bautismo de un sacerdote",
+          "¿Dónde registro la ordenación?",
+          "poner la fecha de confirmación",
+          "pestaña de sacramentos",
+          "registrar el bautismo del sacerdote",
+          "fecha de ordenación y obispo"
+        ],
+        "answer": "Abra la pestaña **Sacraments** del formulario. Hay una sección por cada sacramento, con campos como Date Of Baptism, Name Of Godfather, Date Of Confirmation, Date Of Ordination y Name Of The Bishop. Todos son opcionales. Haga clic en **Save** al terminar."
+      }
+    },
+    {
+      "route": "/add-priest",
+      "en": {
+        "question": "How do I add education records for a pastor?",
+        "phrases": [
+          "add education to a priest",
+          "record a pastor's degree",
+          "add studies for a priest",
+          "education tab",
+          "where do I add a program or institution",
+          "add formation to a pastor"
+        ],
+        "answer": "Open the **Education** tab and click **Add Education** (needs the write right). Fill in Education Level, Program, Institution, Year Of Passing, Stage, Head Of Institution, Date From and Date To. The **Formation** tab works the same way with **Add Formation**. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego los estudios de un sacerdote?",
+        "phrases": [
+          "agregar estudios a un sacerdote",
+          "registrar el título de un párroco",
+          "añadir educación de un sacerdote",
+          "pestaña de educación",
+          "¿Dónde agrego la institución y el programa?",
+          "agregar formación a un sacerdote"
+        ],
+        "answer": "Abra la pestaña **Education** y haga clic en **Add Education** (necesita el permiso de escritura). Complete Education Level, Program, Institution, Year Of Passing, Stage, Head Of Institution, Date From y Date To. La pestaña **Formation** funciona igual con **Add Formation**. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/add-priest",
+      "en": {
+        "question": "How do I add a photo or signature for a pastor?",
+        "phrases": [
+          "upload a priest photo",
+          "add a picture of a pastor",
+          "upload pastor signature",
+          "photo and signature section",
+          "what photo format can I use",
+          "how big can the photo be"
+        ],
+        "answer": "Use the **Photo And Signature** section of the form. Choose a PNG or JPEG image of up to 1 MB. Saving a photo or signature needs the write right."
+      },
+      "es": {
+        "question": "¿Cómo agrego la foto o la firma de un sacerdote?",
+        "phrases": [
+          "subir la foto de un sacerdote",
+          "agregar una imagen del párroco",
+          "subir la firma del sacerdote",
+          "sección de foto y firma",
+          "¿Qué formato de foto puedo usar?",
+          "¿De qué tamaño puede ser la foto?"
+        ],
+        "answer": "Use la sección **Photo And Signature** del formulario. Elija una imagen PNG o JPEG de hasta 1 MB. Guardar una foto o una firma necesita el permiso de escritura."
+      }
+    },
+    {
+      "route": "/add-religious-man",
+      "en": {
+        "question": "How do I upload a photo of a religious man?",
+        "phrases": [
+          "add a picture",
+          "upload photo",
+          "photo section",
+          "what image types are allowed",
+          "attach a photo to the record",
+          "put a picture of the person"
+        ],
+        "answer": "In the **Photo** section of the form, click **Upload Photo** (needs the write right) and choose a PNG or JPEG image of up to 1 MB. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo subo la foto de un religioso?",
+        "phrases": [
+          "agregar una imagen",
+          "subir foto",
+          "sección de foto",
+          "¿Qué tipos de imagen se permiten?",
+          "adjuntar una foto al registro",
+          "poner la imagen de la persona"
+        ],
+        "answer": "En la sección **Photo** del formulario, haga clic en **Upload Photo** (necesita el permiso de escritura) y elija una imagen PNG o JPEG de hasta 1 MB. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/add-training-event",
+      "en": {
+        "question": "How do I add a session to a training event?",
+        "phrases": [
+          "add session",
+          "set start and end time",
+          "add instructor and location",
+          "credit hours for a session",
+          "multiple sessions for an event",
+          "session grid"
+        ],
+        "answer": "Click **Add Session** (needs the write right) and fill in Start Time, End Time, Credit Hours, Instructor and Location. The sessions appear in the grid, and each row has **Edit** in its row menu. Click **Save** to keep the event."
+      },
+      "es": {
+        "question": "¿Cómo agrego una sesión a un evento de capacitación?",
+        "phrases": [
+          "agregar sesión",
+          "poner hora de inicio y fin",
+          "agregar instructor y lugar",
+          "horas de crédito de una sesión",
+          "varias sesiones para un evento",
+          "cuadrícula de sesiones"
+        ],
+        "answer": "Haga clic en **Add Session** (necesita el permiso de escritura) y complete Start Time, End Time, Credit Hours, Instructor y Location. Las sesiones aparecen en la cuadrícula y cada fila tiene **Edit** en su menú. Haga clic en **Save** para guardar el evento."
+      }
+    },
+    {
+      "route": "/announcements",
+      "en": {
+        "question": "How do I add an announcement?",
+        "phrases": [
+          "add announcement",
+          "create a new announcement",
+          "post an announcement to the diocese",
+          "where do I write an announcement",
+          "new announcement",
+          "how can I send an announcement to parishes"
+        ],
+        "answer": "Click **Add Announcement** on this page (it needs the write right). Fill in **Announcement Title**, **Post To**, **Date From** and the **Announcement** text; **Date To** is optional. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un anuncio?",
+        "phrases": [
+          "agregar anuncio",
+          "¿Cómo creo un anuncio nuevo?",
+          "publicar un anuncio para la diócesis",
+          "¿Dónde escribo un anuncio?",
+          "nuevo anuncio",
+          "¿Cómo envío un anuncio a las parroquias?"
+        ],
+        "answer": "Haga clic en **Add Announcement** en esta página (requiere permiso de escritura). Complete **Announcement Title**, **Post To**, **Date From** y el texto de **Announcement**; **Date To** es opcional. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/announcements",
+      "en": {
+        "question": "How do I see previous announcements?",
+        "phrases": [
+          "old announcements",
+          "past announcements",
+          "earlier announcements",
+          "show previous announcements",
+          "find an old announcement",
+          "announcement history"
+        ],
+        "answer": "Use the **Previous Announcements** filter on this page to bring up earlier announcements. To look for a particular one, type in the table search box."
+      },
+      "es": {
+        "question": "¿Cómo veo los anuncios anteriores?",
+        "phrases": [
+          "anuncios antiguos",
+          "anuncios pasados",
+          "ver anuncios anteriores",
+          "¿Cómo encuentro un anuncio viejo?",
+          "historial de anuncios",
+          "mostrar anuncios previos"
+        ],
+        "answer": "Use el filtro **Previous Announcements** en esta página para ver los anuncios anteriores. Para buscar uno en particular, escriba en el cuadro de búsqueda de la tabla."
+      }
+    },
+    {
+      "route": "/announcements",
+      "en": {
+        "question": "Who can change an announcement, and how?",
+        "phrases": [
+          "edit an announcement",
+          "change an announcement",
+          "why can't I edit an announcement",
+          "update announcement text",
+          "modify announcement",
+          "who can edit announcements"
+        ],
+        "answer": "Only the author of an announcement can change it. If you wrote it, open the row menu and choose **Edit** (it needs the write right), change what you need and click **Save**."
+      },
+      "es": {
+        "question": "¿Quién puede modificar un anuncio y cómo?",
+        "phrases": [
+          "editar un anuncio",
+          "cambiar un anuncio",
+          "¿Por qué no puedo editar un anuncio?",
+          "actualizar el texto de un anuncio",
+          "modificar anuncio",
+          "¿Quién puede editar anuncios?"
+        ],
+        "answer": "Solo el autor de un anuncio puede modificarlo. Si usted lo escribió, abra el menú de la fila y elija **Edit** (requiere permiso de escritura), cambie lo que necesite y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/associations",
+      "en": {
+        "question": "How do I add an association?",
+        "phrases": [
+          "add association",
+          "create a new association",
+          "register an association",
+          "new association",
+          "where do I add an association",
+          "set up an association"
+        ],
+        "answer": "Click **Add Association** (it needs the write right). Fill in **Association Name**, **Establishment Date**, **Status** and **Description**; Vision and Mission are optional. Then click **Save**. Members and activities are added from the same form with **Add Member** and **Add Activity**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una asociación?",
+        "phrases": [
+          "agregar asociación",
+          "crear una asociación nueva",
+          "registrar una asociación",
+          "nueva asociación",
+          "¿Dónde agrego una asociación?",
+          "dar de alta una asociación"
+        ],
+        "answer": "Haga clic en **Add Association** (requiere permiso de escritura). Complete **Association Name**, **Establishment Date**, **Status** y **Description**; Vision y Mission son opcionales. Luego haga clic en **Save**. Los miembros y las actividades se agregan desde el mismo formulario con **Add Member** y **Add Activity**."
+      }
+    },
+    {
+      "route": "/bishop-message",
+      "en": {
+        "question": "How do I update the Bishop's message?",
+        "phrases": [
+          "edit the Bishop's message",
+          "change the message on the dashboard",
+          "write the Bishop's message",
+          "post a new Bishop's message",
+          "update message to the diocese",
+          "save the Bishop's message"
+        ],
+        "answer": "Type or change the text in the **Message** box under Message To The Diocese, then click **Save**. The message appears on the dashboard."
+      },
+      "es": {
+        "question": "¿Cómo actualizo el mensaje del Obispo?",
+        "phrases": [
+          "editar el mensaje del Obispo",
+          "cambiar el mensaje del panel principal",
+          "escribir el mensaje del Obispo",
+          "publicar un nuevo mensaje del Obispo",
+          "actualizar el mensaje a la diócesis",
+          "guardar el mensaje del Obispo"
+        ],
+        "answer": "Escriba o cambie el texto en el cuadro **Message** de la sección Message To The Diocese y haga clic en **Save**. El mensaje aparece en el Panel Principal."
+      }
+    },
+    {
+      "route": "/bishop-message",
+      "en": {
+        "question": "How do I see or restore an earlier version of the Bishop's message?",
+        "phrases": [
+          "message history",
+          "previous versions of the message",
+          "restore an old message",
+          "compare versions",
+          "go back to an earlier message",
+          "who changed the message"
+        ],
+        "answer": "Open the **Changes** tab. In the row menu of a version choose **View** to read it, **Compare** to see the differences, or **Restore** to bring it back. The table shows **Updated On** and **Updated By** for each version."
+      },
+      "es": {
+        "question": "¿Cómo veo o restauro una versión anterior del mensaje del Obispo?",
+        "phrases": [
+          "historial del mensaje",
+          "versiones anteriores del mensaje",
+          "restaurar un mensaje antiguo",
+          "comparar versiones",
+          "volver a un mensaje anterior",
+          "¿Quién cambió el mensaje?"
+        ],
+        "answer": "Abra la pestaña **Changes**. En el menú de la fila de una versión elija **View** para leerla, **Compare** para ver las diferencias o **Restore** para recuperarla. La tabla muestra **Updated On** y **Updated By** de cada versión."
+      }
+    },
+    {
+      "route": "/catholic-school-directory",
+      "en": {
+        "question": "How do I find the contacts of one school?",
+        "phrases": [
+          "school contacts",
+          "find a school phone number",
+          "directory of a school",
+          "filter directory by school",
+          "who works at a school",
+          "school email list"
+        ],
+        "answer": "Use the **School** filter on this page to choose a school. The table shows each person's **Name**, **Role**, **Phone**, **Email** and **Address**, and you can search, print or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo encuentro los contactos de una escuela?",
+        "phrases": [
+          "contactos de una escuela",
+          "buscar el teléfono de una escuela",
+          "directorio de una escuela",
+          "filtrar el directorio por escuela",
+          "¿Quién trabaja en una escuela?",
+          "lista de correos de una escuela"
+        ],
+        "answer": "Use el filtro **School** en esta página para elegir una escuela. La tabla muestra **Name**, **Role**, **Phone**, **Email** y **Address** de cada persona, y puede buscar, imprimir o exportar a Excel o Word."
+      }
+    },
+    {
+      "route": "/catholic-schools",
+      "en": {
+        "question": "How do I see the details of a Catholic school?",
+        "phrases": [
+          "school details",
+          "open a school",
+          "view school information",
+          "find a school",
+          "see school enrollment",
+          "school address and contact"
+        ],
+        "answer": "Find the school with the table search box and click its row. The details page shows general, address, contact and enrollment information (read only)."
+      },
+      "es": {
+        "question": "¿Cómo veo los detalles de una escuela católica?",
+        "phrases": [
+          "detalles de la escuela",
+          "abrir una escuela",
+          "ver la información de una escuela",
+          "encontrar una escuela",
+          "ver la matrícula de una escuela",
+          "dirección y contacto de la escuela"
+        ],
+        "answer": "Encuentre la escuela con el cuadro de búsqueda de la tabla y haga clic en su fila. La página de detalle muestra la información general, de dirección, de contacto y de matrícula (solo lectura)."
+      }
+    },
+    {
+      "route": "/circular-acknowledgments",
+      "en": {
+        "question": "How do I see only the parishes with a certain acknowledgment status?",
+        "phrases": [
+          "filter acknowledgments",
+          "show parishes that have not acknowledged",
+          "acknowledgment status filter",
+          "who is late on the circular",
+          "print the acknowledgment report",
+          "export acknowledgments"
+        ],
+        "answer": "Use the **Status** filter on this page. You can also search the table, print it or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo veo solo las parroquias con un estado de acuse determinado?",
+        "phrases": [
+          "filtrar acuses de recibo",
+          "mostrar parroquias que no han confirmado",
+          "filtro de estado del acuse",
+          "¿Quién está atrasado con la circular?",
+          "imprimir el informe de acuses",
+          "exportar acuses de recibo"
+        ],
+        "answer": "Use el filtro **Status** en esta página. También puede buscar en la tabla, imprimirla o exportarla a Excel o Word."
+      }
+    },
+    {
+      "route": "/circular-acknowledgments",
+      "en": {
+        "question": "How do I go back to the circular itself?",
+        "phrases": [
+          "open the circular",
+          "view the circular",
+          "back to the circular",
+          "go to the circulars list",
+          "see the circular text",
+          "return to circulars"
+        ],
+        "answer": "Click **View Circular** to open the circular, or **Back** to return to the list of circulars."
+      },
+      "es": {
+        "question": "¿Cómo vuelvo a la circular?",
+        "phrases": [
+          "abrir la circular",
+          "ver la circular",
+          "regresar a la circular",
+          "ir a la lista de circulares",
+          "ver el texto de la circular",
+          "volver a circulares"
+        ],
+        "answer": "Haga clic en **View Circular** para abrir la circular, o en **Back** para volver a la lista de circulares."
+      }
+    },
+    {
+      "route": "/circulars",
+      "en": {
+        "question": "How do I add a circular?",
+        "phrases": [
+          "add circular",
+          "create a new circular",
+          "issue a circular to the parishes",
+          "how do I publish a circular",
+          "new circular",
+          "upload a circular PDF"
+        ],
+        "answer": "Click **Add Circular** (it needs the write right). The form has the sections Details, Content, Acknowledgment, Publishing, Audience and Files. Fill in the required fields such as **Issue Date**, **Issued By**, **Category**, **Title** and **Short Description**, choose the **Status** (Draft or Published) and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una circular?",
+        "phrases": [
+          "agregar circular",
+          "¿Cómo creo una circular nueva?",
+          "emitir una circular a las parroquias",
+          "¿Cómo publico una circular?",
+          "nueva circular",
+          "subir el PDF de una circular"
+        ],
+        "answer": "Haga clic en **Add Circular** (requiere permiso de escritura). El formulario tiene las secciones Details, Content, Acknowledgment, Publishing, Audience y Files. Complete los campos obligatorios como **Issue Date**, **Issued By**, **Category**, **Title** y **Short Description**, elija el **Status** (Draft o Published) y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/circulars",
+      "en": {
+        "question": "How do I see which parishes acknowledged a circular?",
+        "phrases": [
+          "circular acknowledgments",
+          "who has acknowledged the circular",
+          "acknowledgment report",
+          "which parishes read the circular",
+          "check circular acknowledgment status",
+          "see late acknowledgments"
+        ],
+        "answer": "In the row menu of the circular choose **Acknowledgments** (it needs the write right). The page lists each **Parish** with its **Status**, **Acknowledged By** and **Acknowledged At**, and you can narrow it with the **Status** filter."
+      },
+      "es": {
+        "question": "¿Cómo veo qué parroquias dieron acuse de recibo de una circular?",
+        "phrases": [
+          "acuses de recibo de la circular",
+          "¿Quién ha confirmado la circular?",
+          "informe de acuses de recibo",
+          "¿Qué parroquias leyeron la circular?",
+          "revisar el estado del acuse de una circular",
+          "ver acuses tardíos"
+        ],
+        "answer": "En el menú de la fila de la circular elija **Acknowledgments** (requiere permiso de escritura). La página muestra cada **Parish** con su **Status**, **Acknowledged By** y **Acknowledged At**, y puede acotarla con el filtro **Status**."
+      }
+    },
+    {
+      "route": "/circulars",
+      "en": {
+        "question": "How do I find a circular by category, status or year?",
+        "phrases": [
+          "filter circulars",
+          "search circulars",
+          "find a circular",
+          "circulars of a certain year",
+          "show only published circulars",
+          "filter by category"
+        ],
+        "answer": "Use the **Category**, **Status** and **Year** filters on this page, and type in the table search box to look for words in the list. You can also print the list or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo encuentro una circular por categoría, estado o año?",
+        "phrases": [
+          "filtrar circulares",
+          "buscar circulares",
+          "encontrar una circular",
+          "circulares de un año",
+          "mostrar solo circulares publicadas",
+          "filtrar por categoría"
+        ],
+        "answer": "Use los filtros **Category**, **Status** y **Year** en esta página, y escriba en el cuadro de búsqueda de la tabla para buscar palabras en la lista. También puede imprimir la lista o exportarla a Excel o Word."
+      }
+    },
+    {
+      "route": "/clusters",
+      "en": {
+        "question": "How do I add a cluster of parishes?",
+        "phrases": [
+          "add cluster",
+          "create a cluster",
+          "group parishes into a cluster",
+          "new cluster",
+          "set a main parish for a cluster",
+          "where do I add a cluster"
+        ],
+        "answer": "Click **Add Cluster** (it needs the write right). Fill in **Id**, **Name**, **Parishes** (choose two or more) and the **Main Parish**; **Parish Priest** is optional. A parish can be in only one cluster. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un clúster de parroquias?",
+        "phrases": [
+          "agregar clúster",
+          "crear un clúster",
+          "agrupar parroquias en un clúster",
+          "nuevo clúster",
+          "definir la parroquia principal de un clúster",
+          "¿Dónde agrego un clúster?"
+        ],
+        "answer": "Haga clic en **Add Cluster** (requiere permiso de escritura). Complete **Id**, **Name**, **Parishes** (elija dos o más) y **Main Parish**; **Parish Priest** es opcional. Una parroquia solo puede estar en un clúster. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/commissions",
+      "en": {
+        "question": "How do I add a commission?",
+        "phrases": [
+          "add commission",
+          "create a new commission",
+          "register a commission",
+          "new commission",
+          "where do I add a commission",
+          "set up a commission"
+        ],
+        "answer": "Click **Add Commission** (it needs the write right). Fill in **Commission Name**, **Establishment Date**, **Status** and **Description**; Vision and Mission are optional. Then click **Save**. Members and activities are added from the same form with **Add Member** and **Add Activity**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una comisión?",
+        "phrases": [
+          "agregar comisión",
+          "crear una comisión nueva",
+          "registrar una comisión",
+          "nueva comisión",
+          "¿Dónde agrego una comisión?",
+          "dar de alta una comisión"
+        ],
+        "answer": "Haga clic en **Add Commission** (requiere permiso de escritura). Complete **Commission Name**, **Establishment Date**, **Status** y **Description**; Vision y Mission son opcionales. Luego haga clic en **Save**. Los miembros y las actividades se agregan desde el mismo formulario con **Add Member** y **Add Activity**."
+      }
+    },
+    {
+      "route": "/communities",
+      "en": {
+        "question": "How do I add a community?",
+        "phrases": [
+          "add community",
+          "create a new community",
+          "register a community",
+          "new community",
+          "where do I add a community",
+          "set up a community"
+        ],
+        "answer": "Click **Add Community** (it needs the write right). Fill in **Community Name**, **Establishment Date**, **Status** and **Description**; Vision and Mission are optional. Then click **Save**. Members and activities are added from the same form with **Add Member** and **Add Activity**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una comunidad?",
+        "phrases": [
+          "agregar comunidad",
+          "crear una comunidad nueva",
+          "registrar una comunidad",
+          "nueva comunidad",
+          "¿Dónde agrego una comunidad?",
+          "dar de alta una comunidad"
+        ],
+        "answer": "Haga clic en **Add Community** (requiere permiso de escritura). Complete **Community Name**, **Establishment Date**, **Status** y **Description**; Vision y Mission son opcionales. Luego haga clic en **Save**. Los miembros y las actividades se agregan desde el mismo formulario con **Add Member** y **Add Activity**."
+      }
+    },
+    {
+      "route": "/councils",
+      "en": {
+        "question": "How do I add a council?",
+        "phrases": [
+          "add council",
+          "create a new council",
+          "register a council",
+          "new council",
+          "where do I add a council",
+          "set up a council"
+        ],
+        "answer": "Click **Add Council** (it needs the write right). Fill in **Council Name**, **Establishment Date**, **Status** and **Description**; Vision and Mission are optional. Then click **Save**. Members and activities are added from the same form with **Add Member** and **Add Activity**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un consejo?",
+        "phrases": [
+          "agregar consejo",
+          "crear un consejo nuevo",
+          "registrar un consejo",
+          "nuevo consejo",
+          "¿Dónde agrego un consejo?",
+          "dar de alta un consejo"
+        ],
+        "answer": "Haga clic en **Add Council** (requiere permiso de escritura). Complete **Council Name**, **Establishment Date**, **Status** y **Description**; Vision y Mission son opcionales. Luego haga clic en **Save**. Los miembros y las actividades se agregan desde el mismo formulario con **Add Member** y **Add Activity**."
+      }
+    },
+    {
+      "route": "/data-request-submissions",
+      "en": {
+        "question": "How do I accept or reject a school's submission?",
+        "phrases": [
+          "accept a submission",
+          "reject a submission",
+          "review school submissions",
+          "approve a school's data",
+          "set a submission back to pending",
+          "download a submitted file"
+        ],
+        "answer": "Open the row menu of the submission and choose **Accept** or **Reject** (Reject asks you to confirm). **Set Back To Pending** returns it to pending, and **Download File** gets the file the school sent."
+      },
+      "es": {
+        "question": "¿Cómo acepto o rechazo el envío de una escuela?",
+        "phrases": [
+          "aceptar un envío",
+          "rechazar un envío",
+          "revisar los envíos de las escuelas",
+          "aprobar los datos de una escuela",
+          "volver un envío a pendiente",
+          "descargar un archivo enviado"
+        ],
+        "answer": "Abra el menú de la fila del envío y elija **Accept** o **Reject** (Reject le pide confirmar). **Set Back To Pending** lo devuelve a pendiente y **Download File** obtiene el archivo que envió la escuela."
+      }
+    },
+    {
+      "route": "/data-requests",
+      "en": {
+        "question": "How do I create a data request for the schools?",
+        "phrases": [
+          "add data request",
+          "new data request",
+          "ask the schools for data",
+          "create a request for schools",
+          "request data from schools",
+          "set a due date for a data request"
+        ],
+        "answer": "Click **Add Data Request**. Fill in **Request Name**, **Category**, **Type Of Data Requested**, **Type Of Schools**, **Due Date** and **Description**, tick **Mandatory Submission** if it is required, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo creo una solicitud de datos para las escuelas?",
+        "phrases": [
+          "agregar solicitud de datos",
+          "nueva solicitud de datos",
+          "pedir datos a las escuelas",
+          "crear una solicitud para las escuelas",
+          "solicitar datos a las escuelas",
+          "poner una fecha límite a una solicitud"
+        ],
+        "answer": "Haga clic en **Add Data Request**. Complete **Request Name**, **Category**, **Type Of Data Requested**, **Type Of Schools**, **Due Date** y **Description**, marque **Mandatory Submission** si es obligatoria y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/data-requests",
+      "en": {
+        "question": "How do I see what the schools submitted for a request?",
+        "phrases": [
+          "view submissions",
+          "schools submissions",
+          "who answered the data request",
+          "see submitted data",
+          "check responses to a request",
+          "open data request submissions"
+        ],
+        "answer": "In the row menu of the request choose **View Submissions**, or simply click the row. The page lists each school with its **Date Submitted** and **Status**."
+      },
+      "es": {
+        "question": "¿Cómo veo lo que enviaron las escuelas para una solicitud?",
+        "phrases": [
+          "ver los envíos",
+          "envíos de las escuelas",
+          "¿Quién respondió la solicitud de datos?",
+          "ver los datos enviados",
+          "revisar las respuestas a una solicitud",
+          "abrir los envíos de la solicitud"
+        ],
+        "answer": "En el menú de la fila de la solicitud elija **View Submissions**, o simplemente haga clic en la fila. La página muestra cada escuela con su **Date Submitted** y su **Status**."
+      }
+    },
+    {
+      "route": "/diocese",
+      "en": {
+        "question": "How do I update the diocese profile?",
+        "phrases": [
+          "edit diocese details",
+          "change the diocese address",
+          "update diocese contact information",
+          "change the diocese motto",
+          "edit the diocese profile",
+          "save diocese profile"
+        ],
+        "answer": "Change the fields you need on this page, such as the address, contact details or motto, and click **Save**. Only roles with read and write access can change and save the profile."
+      },
+      "es": {
+        "question": "¿Cómo actualizo el perfil de la diócesis?",
+        "phrases": [
+          "editar los datos de la diócesis",
+          "cambiar la dirección de la diócesis",
+          "actualizar el contacto de la diócesis",
+          "cambiar el lema de la diócesis",
+          "editar el perfil de la diócesis",
+          "guardar el perfil de la diócesis"
+        ],
+        "answer": "Cambie los campos que necesite en esta página, como la dirección, los datos de contacto o el lema (**Motto**), y haga clic en **Save**. Solo los roles con acceso de lectura y escritura pueden modificar y guardar el perfil."
+      }
+    },
+    {
+      "route": "/diocese-calendar",
+      "en": {
+        "question": "How do I add an event to the diocese calendar?",
+        "phrases": [
+          "add event to calendar",
+          "put an event on the calendar",
+          "edit a calendar event",
+          "create a calendar entry",
+          "schedule something on the diocese calendar",
+          "why can't I add events here"
+        ],
+        "answer": "This calendar is read-only. Events are added and edited on the **Events** page, under Communication; they then show here."
+      },
+      "es": {
+        "question": "¿Cómo agrego un evento al calendario de la diócesis?",
+        "phrases": [
+          "agregar un evento al calendario",
+          "poner un evento en el calendario",
+          "editar un evento del calendario",
+          "crear una entrada en el calendario",
+          "programar algo en el calendario de la diócesis",
+          "¿Por qué no puedo agregar eventos aquí?"
+        ],
+        "answer": "Este calendario es de solo lectura. Los eventos se agregan y se editan en la página **Events**, dentro de Comunicación; después aparecen aquí."
+      }
+    },
+    {
+      "route": "/edit-association",
+      "en": {
+        "question": "How do I add an activity to an association?",
+        "phrases": [
+          "add activity",
+          "register an activity for the association",
+          "new association activity",
+          "log an activity",
+          "add an event to the association",
+          "record an activity"
+        ],
+        "answer": "Click **Add Activity** (it needs the write right). In the activity form fill in **Title**, **Date**, **Start Time**, **Status**, **Headed By**, and the numbers of **Men**, **Women** and **Children** and the **Expenses**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una actividad a una asociación?",
+        "phrases": [
+          "agregar actividad",
+          "registrar una actividad de la asociación",
+          "nueva actividad de la asociación",
+          "anotar una actividad",
+          "agregar un evento a la asociación",
+          "registrar una actividad"
+        ],
+        "answer": "Haga clic en **Add Activity** (requiere permiso de escritura). En el formulario de la actividad complete **Title**, **Date**, **Start Time**, **Status**, **Headed By**, las cantidades de **Men**, **Women** y **Children** y los **Expenses**, y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/edit-program",
+      "en": {
+        "question": "How do I add an activity to a program?",
+        "phrases": [
+          "add activity",
+          "create an activity for a program",
+          "new activity under a program",
+          "where are the activities of a program",
+          "add an event to a program",
+          "program activities list"
+        ],
+        "answer": "In the **Activities** section of the program, click **Add Activity** (needs the write right). The activities are listed below with Title, Date And Time, Headed By, Sponsored By, Expenses and Status. Use the **Edit** row action to change one."
+      },
+      "es": {
+        "question": "¿Cómo agrego una actividad a un programa?",
+        "phrases": [
+          "agregar actividad",
+          "crear una actividad para un programa",
+          "nueva actividad dentro de un programa",
+          "¿Dónde están las actividades de un programa?",
+          "añadir un evento a un programa",
+          "lista de actividades del programa"
+        ],
+        "answer": "En la sección **Activities** del programa, haga clic en **Add Activity** (necesita el permiso de escritura). Abajo se listan las actividades con Title, Date And Time, Headed By, Sponsored By, Expenses y Status. Use la acción de fila **Edit** para cambiar una."
+      }
+    },
+    {
+      "route": "/edit-training-event",
+      "en": {
+        "question": "How do I record attendance for a training event?",
+        "phrases": [
+          "record attendance",
+          "mark who attended",
+          "attendance for an event",
+          "open the attendance page",
+          "take attendance for a training",
+          "mark all attended"
+        ],
+        "answer": "In the event form, click **Record Attendance** (needs the write right). On the attendance page, use the **Attended** column for each person, or **Mark All Attended** for everyone. **Clear All** clears the marks."
+      },
+      "es": {
+        "question": "¿Cómo registro la asistencia a un evento de capacitación?",
+        "phrases": [
+          "registrar asistencia",
+          "marcar quién asistió",
+          "asistencia de un evento",
+          "abrir la página de asistencia",
+          "pasar lista en una capacitación",
+          "marcar a todos como asistentes"
+        ],
+        "answer": "En el formulario del evento, haga clic en **Record Attendance** (necesita el permiso de escritura). En la página de asistencia, use la columna **Attended** para cada persona, o **Mark All Attended** para todos. **Clear All** borra las marcas."
+      }
+    },
+    {
+      "route": "/edit-vicariate",
+      "en": {
+        "question": "Where do I see the parishes of a deanery?",
+        "phrases": [
+          "parishes in a deanery",
+          "list parishes of a vicariate",
+          "add a parish to the deanery",
+          "see pastor names of the deanery parishes",
+          "parish details of a deanery",
+          "open a parish from the deanery"
+        ],
+        "answer": "In the **Parish Details** section of the deanery, the grid lists each Parish Name, Parish Id, Pastor Name and City. Click a row to open that parish. To add parishes, use **Add Parish To The Deanery** (needs the write right)."
+      },
+      "es": {
+        "question": "¿Dónde veo las parroquias de un decanato?",
+        "phrases": [
+          "parroquias de un decanato",
+          "lista de parroquias de un vicariato",
+          "agregar una parroquia al decanato",
+          "ver los nombres de los párrocos del decanato",
+          "detalle de parroquias de un decanato",
+          "abrir una parroquia desde el decanato"
+        ],
+        "answer": "En la sección **Parish Details** del decanato, la cuadrícula lista Parish Name, Parish Id, Pastor Name y City. Haga clic en una fila para abrir esa parroquia. Para agregar parroquias, use **Add Parish To The Deanery** (necesita el permiso de escritura)."
+      }
+    },
+    {
+      "route": "/events",
+      "en": {
+        "question": "How do I add an event?",
+        "phrases": [
+          "add event",
+          "create a new event",
+          "schedule an event",
+          "new diocese event",
+          "where do I add an event",
+          "post an event for the parishes"
+        ],
+        "answer": "Click **Add Event** (it needs the write right). The form has the sections Details, Schedule, Venue, Registration And Contact, Publishing, Audience, Files, Flyer, Gallery Images and Banner. Fill in the required fields and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un evento?",
+        "phrases": [
+          "agregar evento",
+          "¿Cómo creo un evento nuevo?",
+          "programar un evento",
+          "nuevo evento de la diócesis",
+          "¿Dónde agrego un evento?",
+          "publicar un evento para las parroquias"
+        ],
+        "answer": "Haga clic en **Add Event** (requiere permiso de escritura). El formulario tiene las secciones Details, Schedule, Venue, Registration And Contact, Publishing, Audience, Files, Flyer, Gallery Images y Banner. Complete los campos obligatorios y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/events",
+      "en": {
+        "question": "How do I see the events in a calendar?",
+        "phrases": [
+          "calendar view of events",
+          "month view",
+          "switch to calendar",
+          "show events by month",
+          "events list or calendar",
+          "see events on a calendar"
+        ],
+        "answer": "Use the tabs on this page: **List** shows the events as a table and **Month** shows them in a monthly calendar."
+      },
+      "es": {
+        "question": "¿Cómo veo los eventos en un calendario?",
+        "phrases": [
+          "vista de calendario de eventos",
+          "vista mensual",
+          "cambiar a calendario",
+          "mostrar eventos por mes",
+          "eventos en lista o calendario",
+          "ver los eventos en un calendario"
+        ],
+        "answer": "Use las pestañas de esta página: **List** muestra los eventos en una tabla y **Month** los muestra en un calendario mensual."
+      }
+    },
+    {
+      "route": "/events",
+      "en": {
+        "question": "How do I convert an event to news?",
+        "phrases": [
+          "turn an event into news",
+          "convert event to news",
+          "make news from an event",
+          "event to news item",
+          "publish an event as news",
+          "convert to news"
+        ],
+        "answer": "In the row menu of the event choose **Convert To News** (it needs the write right)."
+      },
+      "es": {
+        "question": "¿Cómo convierto un evento en noticia?",
+        "phrases": [
+          "convertir un evento en noticia",
+          "pasar un evento a noticias",
+          "crear una noticia desde un evento",
+          "evento a noticia",
+          "publicar un evento como noticia",
+          "convertir a noticia"
+        ],
+        "answer": "En el menú de la fila del evento elija **Convert To News** (requiere permiso de escritura)."
+      }
+    },
+    {
+      "route": "/events",
+      "en": {
+        "question": "How do I filter the events?",
+        "phrases": [
+          "search events",
+          "find an event",
+          "filter events by category",
+          "show published events",
+          "events by date",
+          "filter by status"
+        ],
+        "answer": "Use the **When**, **Category** and **Status** filters on this page, and the table search box to look for a title. You can also print the list or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo filtro los eventos?",
+        "phrases": [
+          "buscar eventos",
+          "encontrar un evento",
+          "filtrar eventos por categoría",
+          "mostrar eventos publicados",
+          "eventos por fecha",
+          "filtrar por estado"
+        ],
+        "answer": "Use los filtros **When**, **Category** y **Status** en esta página, y el cuadro de búsqueda de la tabla para buscar un título. También puede imprimir la lista o exportarla a Excel o Word."
+      }
+    },
+    {
+      "route": "/file-library",
+      "en": {
+        "question": "How do I add a file to the library?",
+        "phrases": [
+          "add file",
+          "upload a file for the schools",
+          "share a document with schools",
+          "new library file",
+          "where do I upload a file",
+          "add a document to the file library"
+        ],
+        "answer": "Click **Add File** (it needs the write right). Fill in **Title**, **Start Date**, **End Date**, **Target Audience** and choose the **File** (up to 5 MB); **Target Schools** and **Description** are optional. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un archivo a la biblioteca?",
+        "phrases": [
+          "agregar archivo",
+          "subir un archivo para las escuelas",
+          "compartir un documento con las escuelas",
+          "nuevo archivo de la biblioteca",
+          "¿Dónde subo un archivo?",
+          "agregar un documento a la biblioteca de archivos"
+        ],
+        "answer": "Haga clic en **Add File** (requiere permiso de escritura). Complete **Title**, **Start Date**, **End Date**, **Target Audience** y elija el **File** (hasta 5 MB); **Target Schools** y **Description** son opcionales. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/file-library",
+      "en": {
+        "question": "How do I see who opened a file?",
+        "phrases": [
+          "access log",
+          "who accessed the file",
+          "file access history",
+          "see who downloaded a file",
+          "first and last accessed",
+          "check file views"
+        ],
+        "answer": "In the row menu of the file choose **Access Log**. The columns **First Accessed** and **Last Accessed** show when each person opened it."
+      },
+      "es": {
+        "question": "¿Cómo veo quién abrió un archivo?",
+        "phrases": [
+          "registro de acceso",
+          "¿Quién accedió al archivo?",
+          "historial de acceso a un archivo",
+          "ver quién descargó un archivo",
+          "primer y último acceso",
+          "revisar quién vio un archivo"
+        ],
+        "answer": "En el menú de la fila del archivo elija **Access Log**. Las columnas **First Accessed** y **Last Accessed** muestran cuándo lo abrió cada persona."
+      }
+    },
+    {
+      "route": "/import-staff",
+      "en": {
+        "question": "How do I read the errors after validating my staff file?",
+        "phrases": [
+          "validation messages in the import",
+          "what does the Message column mean",
+          "fix errors in the staff import",
+          "import shows an error row",
+          "which row has a problem",
+          "import status column"
+        ],
+        "answer": "After the validation step, the table lists each line with its Row, Staff Id, Name, Status, Column and Message. Look at the Column and Message to see what to correct in your Excel file, then upload it again."
+      },
+      "es": {
+        "question": "¿Cómo leo los errores después de validar mi archivo de personal?",
+        "phrases": [
+          "mensajes de validación en la importación",
+          "¿Qué significa la columna Message?",
+          "corregir errores en la importación de personal",
+          "la importación muestra una fila con error",
+          "¿Qué fila tiene un problema?",
+          "columna de estado de la importación"
+        ],
+        "answer": "Después del paso de validación, la tabla lista cada línea con Row, Staff Id, Name, Status, Column y Message. Revise Column y Message para saber qué corregir en su archivo de Excel y luego súbalo de nuevo."
+      }
+    },
+    {
+      "route": "/institution",
+      "en": {
+        "question": "How do I add a supporting parish to an institution?",
+        "phrases": [
+          "add supporting parish",
+          "link a parish to the institution",
+          "parish that supports the institution",
+          "register a supporting parish",
+          "institution supporters",
+          "add a parish to this institution"
+        ],
+        "answer": "Click **Add Supporting Parish** on this page (it needs the write right), fill in the details and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una parroquia de apoyo a una institución?",
+        "phrases": [
+          "agregar parroquia de apoyo",
+          "vincular una parroquia a la institución",
+          "parroquia que apoya la institución",
+          "registrar una parroquia de apoyo",
+          "apoyos de la institución",
+          "agregar una parroquia a esta institución"
+        ],
+        "answer": "Haga clic en **Add Supporting Parish** en esta página (requiere permiso de escritura), complete los datos y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/institutions",
+      "en": {
+        "question": "How do I add an institution?",
+        "phrases": [
+          "add institution",
+          "create a new institution",
+          "register a school or hospital",
+          "new institution",
+          "where do I add an institution",
+          "add a charity"
+        ],
+        "answer": "Click **Add Institution** (it needs the write right). The form has the sections Owner, Institution, Similar Names In This Diocese and First Administrator. Fill in the required fields such as **Owned By**, **Institution Name** and **Type**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una institución?",
+        "phrases": [
+          "agregar institución",
+          "crear una institución nueva",
+          "registrar una escuela u hospital",
+          "nueva institución",
+          "¿Dónde agrego una institución?",
+          "agregar una obra de caridad"
+        ],
+        "answer": "Haga clic en **Add Institution** (requiere permiso de escritura). El formulario tiene las secciones Owner, Institution, Similar Names In This Diocese y First Administrator. Complete los campos obligatorios como **Owned By**, **Institution Name** y **Type**, y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/institutions",
+      "en": {
+        "question": "How do I import institutions from an Excel file?",
+        "phrases": [
+          "import institutions",
+          "upload institutions from Excel",
+          "bulk add institutions",
+          "add many institutions at once",
+          "institution Excel template",
+          "import institution list"
+        ],
+        "answer": "Click **Import Institutions** (it needs the write right). The import page has four steps: Download Template, Upload Workbook, Check The Rows and Confirm Or Discard. Use **Download Template** to get the Excel file, and **Confirm** when the rows look right."
+      },
+      "es": {
+        "question": "¿Cómo importo instituciones desde un archivo de Excel?",
+        "phrases": [
+          "importar instituciones",
+          "subir instituciones desde Excel",
+          "agregar instituciones en lote",
+          "agregar muchas instituciones a la vez",
+          "plantilla de Excel para instituciones",
+          "importar lista de instituciones"
+        ],
+        "answer": "Haga clic en **Import Institutions** (requiere permiso de escritura). La página de importación tiene cuatro pasos: Download Template, Upload Workbook, Check The Rows y Confirm Or Discard. Use **Download Template** para obtener el archivo de Excel, y **Confirm** cuando las filas se vean correctas."
+      }
+    },
+    {
+      "route": "/institutions",
+      "en": {
+        "question": "How do I filter institutions by owner, type or status?",
+        "phrases": [
+          "filter institutions",
+          "search institutions",
+          "show only schools",
+          "institutions by owner",
+          "find an institution",
+          "filter by status"
+        ],
+        "answer": "Use the **Owner**, **Type** and **Status** filters on this page, and the table search box to look for a name. You can also print the list or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo filtro las instituciones por propietario, tipo o estado?",
+        "phrases": [
+          "filtrar instituciones",
+          "buscar instituciones",
+          "mostrar solo escuelas",
+          "instituciones por propietario",
+          "encontrar una institución",
+          "filtrar por estado"
+        ],
+        "answer": "Use los filtros **Owner**, **Type** y **Status** en esta página, y el cuadro de búsqueda de la tabla para buscar un nombre. También puede imprimir la lista o exportarla a Excel o Word."
+      }
+    },
+    {
+      "route": "/ministries",
+      "en": {
+        "question": "How do I see only associations, councils, commissions or communities?",
+        "phrases": [
+          "filter ministries by kind",
+          "show only councils",
+          "list of associations only",
+          "ministry types",
+          "search ministries",
+          "find a ministry"
+        ],
+        "answer": "Use the **Kind** filter on this page to choose the type of ministry body, and the table search box to look for a name. This list is read-only."
+      },
+      "es": {
+        "question": "¿Cómo veo solo asociaciones, consejos, comisiones o comunidades?",
+        "phrases": [
+          "filtrar ministerios por tipo",
+          "mostrar solo consejos",
+          "lista de solo asociaciones",
+          "tipos de ministerios",
+          "buscar ministerios",
+          "encontrar un ministerio"
+        ],
+        "answer": "Use el filtro **Kind** en esta página para elegir el tipo de ministerio, y el cuadro de búsqueda de la tabla para buscar un nombre. Esta lista es de solo lectura."
+      }
+    },
+    {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "How do I see the members, activities and minutes of my group?",
+        "phrases": [
+          "open my group",
+          "group details",
+          "see group members",
+          "view group activities",
+          "minutes of meeting of my group",
+          "view details of my ministry"
+        ],
+        "answer": "Click the row of the group, or open its row menu and choose **View Details**. The page has the tabs **Members**, **Activities** and **Minutes Of Meeting**."
+      },
+      "es": {
+        "question": "¿Cómo veo los miembros, las actividades y las actas de mi grupo?",
+        "phrases": [
+          "abrir mi grupo",
+          "detalles del grupo",
+          "ver los miembros del grupo",
+          "ver las actividades del grupo",
+          "actas de reunión de mi grupo",
+          "ver los detalles de mi ministerio"
+        ],
+        "answer": "Haga clic en la fila del grupo, o abra su menú de fila y elija **View Details**. La página tiene las pestañas **Members**, **Activities** y **Minutes Of Meeting**."
+      }
+    },
+    {
+      "route": "/news",
+      "en": {
+        "question": "How do I add a news item?",
+        "phrases": [
+          "add news",
+          "create news",
+          "post news for the diocese",
+          "new news item",
+          "publish a Vatican news",
+          "where do I add news"
+        ],
+        "answer": "Click **Add News** (it needs the write right). The form has the sections Details, Content, Publishing, Audience, Files, Attachments, Gallery Images and Banner. Fill in the required fields such as **Title**, **Category**, **Type**, **News Date** and **Short Description**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una noticia?",
+        "phrases": [
+          "agregar noticia",
+          "crear una noticia",
+          "publicar una noticia de la diócesis",
+          "nueva noticia",
+          "publicar una noticia del Vaticano",
+          "¿Dónde agrego noticias?"
+        ],
+        "answer": "Haga clic en **Add News** (requiere permiso de escritura). El formulario tiene las secciones Details, Content, Publishing, Audience, Files, Attachments, Gallery Images y Banner. Complete los campos obligatorios como **Title**, **Category**, **Type**, **News Date** y **Short Description**, y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/news",
+      "en": {
+        "question": "How do I filter or search the news?",
+        "phrases": [
+          "find a news item",
+          "filter news by category",
+          "show published news",
+          "search news",
+          "news by status",
+          "look for a news title"
+        ],
+        "answer": "Use the **Category** and **Status** filters on this page, and the table search box to look for a title. You can also print the list or export it to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo filtro o busco noticias?",
+        "phrases": [
+          "encontrar una noticia",
+          "filtrar noticias por categoría",
+          "mostrar noticias publicadas",
+          "buscar noticias",
+          "noticias por estado",
+          "buscar el título de una noticia"
+        ],
+        "answer": "Use los filtros **Category** y **Status** en esta página, y el cuadro de búsqueda de la tabla para buscar un título. También puede imprimir la lista o exportarla a Excel o Word."
+      }
+    },
+    {
+      "route": "/newsletters",
+      "en": {
+        "question": "How do I add a newsletter?",
+        "phrases": [
+          "add newsletter",
+          "create a new newsletter issue",
+          "upload a newsletter",
+          "new newsletter",
+          "publish a newsletter",
+          "add a newsletter with a cover"
+        ],
+        "answer": "Click **Add Newsletter** (it needs the write right). The form has the sections Details, Content, Publishing, Audience, Files, Cover and Newsletter File; an issue can be a file or an external link. Fill in the required fields such as **Title**, **Publication** and **Issue Date**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un boletín?",
+        "phrases": [
+          "agregar boletín",
+          "crear un número nuevo del boletín",
+          "subir un boletín",
+          "nuevo boletín",
+          "publicar un boletín",
+          "agregar un boletín con portada"
+        ],
+        "answer": "Haga clic en **Add Newsletter** (requiere permiso de escritura). El formulario tiene las secciones Details, Content, Publishing, Audience, Files, Cover y Newsletter File; un número puede ser un archivo o un enlace externo. Complete los campos obligatorios como **Title**, **Publication** e **Issue Date**, y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/newsletters",
+      "en": {
+        "question": "How do I find a newsletter by publication, year or status?",
+        "phrases": [
+          "filter newsletters",
+          "search newsletters",
+          "newsletters of a year",
+          "find a newsletter issue",
+          "show published newsletters",
+          "which issue is current"
+        ],
+        "answer": "Use the **Publication**, **Year** and **Status** filters on this page, and the table search box to look for a title. The **Current** column shows which issue is the current one."
+      },
+      "es": {
+        "question": "¿Cómo encuentro un boletín por publicación, año o estado?",
+        "phrases": [
+          "filtrar boletines",
+          "buscar boletines",
+          "boletines de un año",
+          "encontrar un número del boletín",
+          "mostrar boletines publicados",
+          "¿Cuál es el número vigente?"
+        ],
+        "answer": "Use los filtros **Publication**, **Year** y **Status** en esta página, y el cuadro de búsqueda de la tabla para buscar un título. La columna **Current** indica cuál es el número vigente."
+      }
+    },
+    {
+      "route": "/notifications",
+      "en": {
+        "question": "How do I send a notification to the parishes?",
+        "phrases": [
+          "add notification",
+          "send a notification",
+          "notify the parishes",
+          "create a notification",
+          "new notification",
+          "message all parish users"
+        ],
+        "answer": "Click **Add Notification** (it needs the write right). In the form choose the recipient type, fill in the notification details and choose who to **Send To**, then click **Save**. Each chosen parish administrator or staff member gets it in the notification bell of the Parish portal."
+      },
+      "es": {
+        "question": "¿Cómo envío una notificación a las parroquias?",
+        "phrases": [
+          "agregar notificación",
+          "enviar una notificación",
+          "avisar a las parroquias",
+          "crear una notificación",
+          "nueva notificación",
+          "mandar un mensaje a los usuarios de las parroquias"
+        ],
+        "answer": "Haga clic en **Add Notification** (requiere permiso de escritura). En el formulario elija el tipo de destinatario, complete los detalles de la notificación y elija a quién enviarla en **Send To**, y haga clic en **Save**. Cada administrador o miembro del personal de parroquia elegido la recibe en la campana de notificaciones del portal de Parroquia."
+      }
+    },
+    {
+      "route": "/notifications",
+      "en": {
+        "question": "Where do parishes see the notification I send?",
+        "phrases": [
+          "where does the notification appear",
+          "who receives my notification",
+          "notification bell",
+          "how do parishes get notifications",
+          "do parish users see the notification",
+          "where is the notification delivered"
+        ],
+        "answer": "Each chosen parish administrator or staff member gets it in the notification bell of the Parish portal."
+      },
+      "es": {
+        "question": "¿Dónde ven las parroquias la notificación que envío?",
+        "phrases": [
+          "¿Dónde aparece la notificación?",
+          "¿Quién recibe mi notificación?",
+          "campana de notificaciones",
+          "¿Cómo reciben las parroquias las notificaciones?",
+          "¿Los usuarios de la parroquia ven la notificación?",
+          "¿Dónde se entrega la notificación?"
+        ],
+        "answer": "Cada administrador o miembro del personal de parroquia elegido la recibe en la campana de notificaciones del portal de Parroquia."
+      }
+    },
+    {
+      "route": "/parishes",
+      "en": {
+        "question": "How do I add a parish?",
+        "phrases": [
+          "add parish",
+          "create a new parish",
+          "register a parish",
+          "new parish",
+          "where do I add a parish",
+          "set up a parish with its administrator"
+        ],
+        "answer": "Click **Add Parish** (it needs the write right). The form has the sections Basic Information, Logo, Contact Details, User Account and History And Landmark. Fill in the required fields and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una parroquia?",
+        "phrases": [
+          "agregar parroquia",
+          "¿Cómo creo una parroquia nueva?",
+          "registrar una parroquia",
+          "nueva parroquia",
+          "¿Dónde agrego una parroquia?",
+          "crear una parroquia con su administrador"
+        ],
+        "answer": "Haga clic en **Add Parish** (requiere permiso de escritura). El formulario tiene las secciones Basic Information, Logo, Contact Details, User Account y History And Landmark. Complete los campos obligatorios y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/parishes",
+      "en": {
+        "question": "How do I import many parishes from an Excel file?",
+        "phrases": [
+          "import parishes",
+          "upload parishes from Excel",
+          "bulk add parishes",
+          "import parish list",
+          "add many parishes at once",
+          "Excel template for parishes"
+        ],
+        "answer": "Click **Import** (it needs the write right). The import page has four steps: Download Template, Upload Data, Validate Data and Save Data. Use **Download Template** to get the Excel file to fill in."
+      },
+      "es": {
+        "question": "¿Cómo importo muchas parroquias desde un archivo de Excel?",
+        "phrases": [
+          "importar parroquias",
+          "subir parroquias desde Excel",
+          "agregar parroquias en lote",
+          "importar lista de parroquias",
+          "agregar muchas parroquias a la vez",
+          "plantilla de Excel para parroquias"
+        ],
+        "answer": "Haga clic en **Import** (requiere permiso de escritura). La página de importación tiene cuatro pasos: Download Template, Upload Data, Validate Data y Save Data. Use **Download Template** para obtener el archivo de Excel que debe completar."
+      }
+    },
+    {
+      "route": "/parishes",
+      "en": {
+        "question": "How do I open the profile of a parish?",
+        "phrases": [
+          "view parish profile",
+          "parish details",
+          "see a parish",
+          "open a parish",
+          "look at parish information",
+          "view parish"
+        ],
+        "answer": "Click a row, or open its row menu and choose **View**, to see the parish profile. From there **Edit** (it needs the write right) opens the form to change it."
+      },
+      "es": {
+        "question": "¿Cómo abro el perfil de una parroquia?",
+        "phrases": [
+          "ver el perfil de la parroquia",
+          "detalles de la parroquia",
+          "ver una parroquia",
+          "abrir una parroquia",
+          "consultar la información de una parroquia",
+          "ver parroquia"
+        ],
+        "answer": "Haga clic en una fila, o abra su menú de fila y elija **View**, para ver el perfil de la parroquia. Desde allí **Edit** (requiere permiso de escritura) abre el formulario para modificarla."
+      }
+    },
+    {
+      "route": "/pastor-transfer",
+      "en": {
+        "question": "How do I clear the pastors I selected on this page?",
+        "phrases": [
+          "clear selection",
+          "unselect all pastors",
+          "start over with my selection",
+          "reset the pastor selection",
+          "how to deselect pastors",
+          "remove my selection on the transfer page"
+        ],
+        "answer": "Click **Clear Selection** on the **Transfer** page and the pastors you had chosen are cleared, so you can start your choice again. This button needs the write right. Nothing is moved until you use **Confirm Transfer**."
+      },
+      "es": {
+        "question": "¿Cómo borro la selección de sacerdotes en esta página?",
+        "phrases": [
+          "borrar selección",
+          "quitar la selección de sacerdotes",
+          "empezar de nuevo mi selección",
+          "cómo deselecciono a los sacerdotes",
+          "limpiar la selección en traslado",
+          "¿Cómo reinicio la selección?"
+        ],
+        "answer": "Haga clic en **Clear Selection** en la página **Transfer** y se borran los sacerdotes que había elegido, para que pueda empezar su elección de nuevo. Este botón necesita el permiso de escritura. No se mueve nada hasta que use **Confirm Transfer**."
+      }
+    },
+    {
+      "route": "/pastor-transfer",
+      "en": {
+        "question": "How do I narrow the list of pastors by type?",
+        "phrases": [
+          "filter pastors by type",
+          "show only associate pastors",
+          "filter the transfer list",
+          "find a pastor on the transfer page",
+          "search for a pastor to transfer",
+          "filter by role type"
+        ],
+        "answer": "Use the **Type** filter above the table to narrow the list. You can also use the table search to find a pastor by name. The columns show each pastor's **Current Parish**, **Current Role** and **Years In Post**."
+      },
+      "es": {
+        "question": "¿Cómo filtro la lista de sacerdotes por tipo?",
+        "phrases": [
+          "filtrar sacerdotes por tipo",
+          "mostrar solo vicarios parroquiales",
+          "¿Cómo filtro la lista de traslado?",
+          "buscar un sacerdote en traslado",
+          "quiero ver solo un tipo de sacerdote",
+          "filtro por tipo"
+        ],
+        "answer": "Use el filtro **Type** que está sobre la tabla para reducir la lista. También puede usar la búsqueda de la tabla para encontrar a un sacerdote por nombre. Las columnas muestran **Current Parish**, **Current Role** y **Years In Post** de cada uno."
+      }
+    },
+    {
+      "route": "/priests",
+      "en": {
+        "question": "How do I add a pastor?",
+        "phrases": [
+          "add pastor",
+          "register a new priest",
+          "add a new priest to the directory",
+          "create a pastor record",
+          "where do I add an associate pastor",
+          "new priest"
+        ],
+        "answer": "On **Parish Clergy**, click **Add Pastor** (needs the write right). Fill in the details in the form, such as First Name, Last Name, Date Of Birth, Role and Designation, then click **Save**. Sacraments, education, formation, history and tags have their own tabs."
+      },
+      "es": {
+        "question": "¿Cómo agrego un sacerdote?",
+        "phrases": [
+          "agregar sacerdote",
+          "registrar un nuevo párroco",
+          "¿Dónde agrego un vicario parroquial?",
+          "crear el registro de un sacerdote",
+          "añadir un sacerdote al directorio",
+          "nuevo sacerdote"
+        ],
+        "answer": "En **Parish Clergy**, haga clic en **Add Pastor** (necesita el permiso de escritura). Complete los datos del formulario, como First Name, Last Name, Date Of Birth, Role y Designation, y luego haga clic en **Save**. Los sacramentos, estudios, formación, historial y etiquetas tienen sus propias pestañas."
+      }
+    },
+    {
+      "route": "/priests",
+      "en": {
+        "question": "How do I change the details of a pastor?",
+        "phrases": [
+          "edit a priest",
+          "update pastor information",
+          "open a pastor record",
+          "change a priest's contact details",
+          "how do I edit a pastor",
+          "modify priest details"
+        ],
+        "answer": "On **Parish Clergy**, click the row of the pastor. The **Edit Priest** form opens with the saved details. Change what you need and click **Save**. Saving needs the write right."
+      },
+      "es": {
+        "question": "¿Cómo cambio los datos de un sacerdote?",
+        "phrases": [
+          "editar un sacerdote",
+          "actualizar la información de un párroco",
+          "abrir el registro de un sacerdote",
+          "cambiar el contacto de un sacerdote",
+          "¿Cómo edito a un sacerdote?",
+          "modificar datos del sacerdote"
+        ],
+        "answer": "En **Parish Clergy**, haga clic en la fila del sacerdote. Se abre el formulario **Edit Priest** con los datos guardados. Cambie lo que necesite y haga clic en **Save**. Guardar necesita el permiso de escritura."
+      }
+    },
+    {
+      "route": "/priests",
+      "en": {
+        "question": "How do I print or export the list of clergy?",
+        "phrases": [
+          "export clergy to Excel",
+          "print the priest list",
+          "download pastors to Word",
+          "export the parish clergy",
+          "search the clergy list",
+          "get the priests in a spreadsheet"
+        ],
+        "answer": "Above the table on **Parish Clergy** you can search the list, print it, or export it to Excel or Word. The table shows First Name, Last Name, Current Parish, Role, Designation, Congregation, Email and Mobile Number."
+      },
+      "es": {
+        "question": "¿Cómo imprimo o exporto la lista del clero?",
+        "phrases": [
+          "exportar el clero a Excel",
+          "imprimir la lista de sacerdotes",
+          "descargar los sacerdotes en Word",
+          "¿Cómo exporto el clero parroquial?",
+          "buscar en la lista del clero",
+          "sacar la lista de sacerdotes a una hoja de cálculo"
+        ],
+        "answer": "Sobre la tabla de **Parish Clergy** puede buscar en la lista, imprimirla o exportarla a Excel o Word. La tabla muestra First Name, Last Name, Current Parish, Role, Designation, Congregation, Email y Mobile Number."
+      }
+    },
+    {
+      "route": "/profile",
+      "en": {
+        "question": "How do I upload my profile photo?",
+        "phrases": [
+          "add my photo",
+          "change my picture",
+          "upload my picture",
+          "set a profile photo",
+          "what photo size can I use",
+          "put a photo on my profile"
+        ],
+        "answer": "On **My Profile**, click **Upload Photo** and choose a PNG or JPEG picture of up to 1 MB. The picture then shows as your photo."
+      },
+      "es": {
+        "question": "¿Cómo subo mi foto de perfil?",
+        "phrases": [
+          "agregar mi foto",
+          "cambiar mi imagen",
+          "subir mi fotografía",
+          "poner una foto en mi perfil",
+          "¿Qué tamaño de foto puedo usar?",
+          "quiero una foto en mi perfil"
+        ],
+        "answer": "En **My Profile**, haga clic en **Upload Photo** y elija una imagen PNG o JPEG de hasta 1 MB. La imagen se mostrará como su foto."
+      }
+    },
+    {
+      "route": "/profile",
+      "en": {
+        "question": "How do I upload my signature?",
+        "phrases": [
+          "add my digital signature",
+          "upload signature image",
+          "set my signature",
+          "where do I put my signature",
+          "signature file format",
+          "add signature to my profile"
+        ],
+        "answer": "On **My Profile**, click **Upload Signature** and choose a PNG or JPEG file of up to 1 MB. It is stored as the signature of your own account."
+      },
+      "es": {
+        "question": "¿Cómo subo mi firma?",
+        "phrases": [
+          "agregar mi firma digital",
+          "subir la imagen de mi firma",
+          "poner mi firma",
+          "¿Dónde pongo mi firma?",
+          "formato del archivo de firma",
+          "añadir la firma a mi perfil"
+        ],
+        "answer": "En **My Profile**, haga clic en **Upload Signature** y elija un archivo PNG o JPEG de hasta 1 MB. Se guarda como la firma de su propia cuenta."
+      }
+    },
+    {
+      "route": "/profile",
+      "en": {
+        "question": "How do I update my phone number or address?",
+        "phrases": [
+          "edit my contact details",
+          "change my mobile number",
+          "update my mailing address",
+          "change my address",
+          "edit contact details on my profile",
+          "same as address for mailing"
+        ],
+        "answer": "On **My Profile**, click **Edit Contact Details**. Change your Mobile Number, the address or the mailing address, then click **Save**. If your mailing address is the same as your address, use the **Same As Address** option."
+      },
+      "es": {
+        "question": "¿Cómo actualizo mi teléfono o mi dirección?",
+        "phrases": [
+          "editar mis datos de contacto",
+          "cambiar mi número de celular",
+          "actualizar mi dirección postal",
+          "cambiar mi dirección",
+          "modificar mis datos en mi perfil",
+          "dirección postal igual a la dirección"
+        ],
+        "answer": "En **My Profile**, haga clic en **Edit Contact Details**. Cambie su Mobile Number, la dirección o la dirección postal y luego haga clic en **Save**. Si su dirección postal es la misma que su dirección, use la opción **Same As Address**."
+      }
+    },
+    {
+      "route": "/programs",
+      "en": {
+        "question": "How do I add a program?",
+        "phrases": [
+          "add program",
+          "create a new program",
+          "register a ministry program",
+          "new program for the diocese",
+          "where do I add a program",
+          "start a program"
+        ],
+        "answer": "On **Programs**, click **Add Program** (needs the write right). Fill in Program Name, Establishment Date and Status, and if you like Vision, Mission and Description, then click **Save**. The program name must not be already used in the diocese."
+      },
+      "es": {
+        "question": "¿Cómo agrego un programa?",
+        "phrases": [
+          "agregar programa",
+          "crear un programa nuevo",
+          "registrar un programa de ministerio",
+          "nuevo programa para la diócesis",
+          "¿Dónde agrego un programa?",
+          "iniciar un programa"
+        ],
+        "answer": "En **Programs**, haga clic en **Add Program** (necesita el permiso de escritura). Complete Program Name, Establishment Date y Status y, si desea, Vision, Mission y Description; luego haga clic en **Save**. El nombre del programa no debe estar ya en uso en la diócesis."
+      }
+    },
+    {
+      "route": "/religious-men",
+      "en": {
+        "question": "How do I add a religious man to the directory?",
+        "phrases": [
+          "add religious man",
+          "register a religious brother",
+          "new member of a religious order",
+          "add a person to religious orders men",
+          "where do I add a religious",
+          "create a religious man record"
+        ],
+        "answer": "On **Religious Orders Men**, click **Add Religious Man** (needs the write right). Fill in the required details such as First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email and the address, then click **Save**. Sacraments, education and formation are in the same form."
+      },
+      "es": {
+        "question": "¿Cómo agrego un religioso al directorio?",
+        "phrases": [
+          "agregar religioso",
+          "registrar a un hermano religioso",
+          "nuevo miembro de una orden religiosa",
+          "añadir una persona a religiosos",
+          "¿Dónde agrego un religioso?",
+          "crear el registro de un religioso"
+        ],
+        "answer": "En **Religious Orders Men**, haga clic en **Add Religious Man** (necesita el permiso de escritura). Complete los datos obligatorios como First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email y la dirección, y luego haga clic en **Save**. Los sacramentos, estudios y formación están en el mismo formulario."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I add a house to a congregation?",
+        "phrases": [
+          "add house",
+          "register a community house",
+          "new house for the congregation",
+          "where do I add a convent",
+          "add a house with address",
+          "congregation houses"
+        ],
+        "answer": "On **Congregation Details**, click **Add House** (needs the write right). Fill in House Name and House Type, and if you like the Parish, dates, address, phone and email. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una casa a una congregación?",
+        "phrases": [
+          "agregar casa",
+          "registrar una casa de la comunidad",
+          "nueva casa para la congregación",
+          "¿Dónde agrego un convento?",
+          "agregar una casa con dirección",
+          "casas de la congregación"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Add House** (necesita el permiso de escritura). Complete House Name y House Type y, si desea, Parish, fechas, dirección, teléfono y correo electrónico. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I add a member to a congregation?",
+        "phrases": [
+          "add member",
+          "link a religious to a congregation",
+          "register a member of the order",
+          "add a person as a member",
+          "new member with profession dates",
+          "where do I add members"
+        ],
+        "answer": "On **Congregation Details**, click **Add Member** (needs the write right). Choose the **Person** and the **Status**, and if you like Entry Date, First Profession Date, Perpetual Profession Date and Notes. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un miembro a una congregación?",
+        "phrases": [
+          "agregar miembro",
+          "vincular a un religioso con una congregación",
+          "registrar a un miembro de la orden",
+          "añadir a una persona como miembro",
+          "nuevo miembro con fechas de profesión",
+          "¿Dónde agrego miembros?"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Add Member** (necesita el permiso de escritura). Elija la **Person** y el **Status** y, si desea, Entry Date, First Profession Date, Perpetual Profession Date y Notes. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I record that a member is away or abroad?",
+        "phrases": [
+          "add absence",
+          "register a member abroad",
+          "record an absence",
+          "away and abroad record",
+          "member studying overseas",
+          "add expected return date"
+        ],
+        "answer": "On **Congregation Details**, click **Add Absence** (needs the write right). Choose the Member and Purpose, then fill in Country, City and Start Date, and if you like the Host Institution and Expected Return Date. Click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo registro que un miembro está ausente o en el extranjero?",
+        "phrases": [
+          "agregar ausencia",
+          "registrar a un miembro en el extranjero",
+          "anotar una ausencia",
+          "registro de ausencia y extranjero",
+          "miembro estudiando en otro país",
+          "poner la fecha de regreso prevista"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Add Absence** (necesita el permiso de escritura). Elija el Member y el Purpose, complete Country, City y Start Date y, si desea, Host Institution y Expected Return Date. Haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I record the return of a member who was away?",
+        "phrases": [
+          "record return",
+          "member came back",
+          "enter the return date",
+          "close an absence",
+          "mark a member as returned",
+          "return date for an absence"
+        ],
+        "answer": "In the away and abroad records, open the row menu of the absence and choose **Record Return** (needs the write right). Enter the Return Date, add a Note if it asks for one."
+      },
+      "es": {
+        "question": "¿Cómo registro el regreso de un miembro que estaba ausente?",
+        "phrases": [
+          "registrar regreso",
+          "el miembro volvió",
+          "ingresar la fecha de regreso",
+          "cerrar una ausencia",
+          "marcar a un miembro como regresado",
+          "fecha de regreso de una ausencia"
+        ],
+        "answer": "En los registros de ausencia y del extranjero, abra el menú de fila de la ausencia y elija **Record Return** (necesita el permiso de escritura). Ingrese la Return Date, agregue una Note si se la piden."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I upload a document for a congregation?",
+        "phrases": [
+          "upload document",
+          "add an agreement file",
+          "attach a PDF to a congregation",
+          "congregation documents",
+          "what file types can I upload",
+          "add a document with an expiry date"
+        ],
+        "answer": "On **Congregation Details**, click **Upload Document** (needs the write right). Choose the Document Type, type a Title, and if you like the House, Document Date and Valid To. Add a PDF, JPEG or PNG file of up to 5 MB and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo subo un documento de una congregación?",
+        "phrases": [
+          "subir documento",
+          "agregar un archivo de convenio",
+          "adjuntar un PDF a una congregación",
+          "documentos de la congregación",
+          "¿Qué tipos de archivo puedo subir?",
+          "agregar un documento con fecha de vencimiento"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Upload Document** (necesita el permiso de escritura). Elija el Document Type, escriba un Title y, si desea, House, Document Date y Valid To. Agregue un archivo PDF, JPEG o PNG de hasta 5 MB y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I add a parish link for a congregation?",
+        "phrases": [
+          "add parish",
+          "link a congregation to a parish",
+          "congregation serves in a parish",
+          "add a parish to the congregation",
+          "parish agreement date",
+          "where do I connect a parish"
+        ],
+        "answer": "On **Congregation Details**, click **Add Parish** (needs the write right). Choose the Parish and the Link, enter Started On, and if you like Agreement Valid To and Notes. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego el vínculo de una parroquia a una congregación?",
+        "phrases": [
+          "agregar parroquia",
+          "vincular una congregación con una parroquia",
+          "la congregación sirve en una parroquia",
+          "añadir una parroquia a la congregación",
+          "fecha del convenio con la parroquia",
+          "¿Dónde conecto una parroquia?"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Add Parish** (necesita el permiso de escritura). Elija la Parish y el Link, ingrese Started On y, si desea, Agreement Valid To y Notes. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation",
+      "en": {
+        "question": "How do I add an assignment for a member?",
+        "phrases": [
+          "add assignment",
+          "assign a religious to a house",
+          "new assignment with a job role",
+          "record a temporary assignment",
+          "member's place and role",
+          "where do I add assignments"
+        ],
+        "answer": "On **Congregation Details**, click **Add Assignment** (needs the write right). Choose the Member, the House / Place, the Job Role, enter the Role Note and the Start Date, and an Expected End Date. Tick **Temporary** if it is temporary, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una asignación para un miembro?",
+        "phrases": [
+          "agregar asignación",
+          "asignar a un religioso a una casa",
+          "nueva asignación con un cargo",
+          "registrar una asignación temporal",
+          "lugar y cargo del miembro",
+          "¿Dónde agrego asignaciones?"
+        ],
+        "answer": "En **Congregation Details**, haga clic en **Add Assignment** (necesita el permiso de escritura). Elija el Member, la House / Place y el Job Role, ingrese Role Note, Start Date y Expected End Date. Marque **Temporary** si es temporal y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregation-member",
+      "en": {
+        "question": "Where do I see the assignments and away records of a member?",
+        "phrases": [
+          "member assignments",
+          "see where a member is assigned",
+          "member away and abroad records",
+          "formation of a member",
+          "filter by status or kind",
+          "member details tabs"
+        ],
+        "answer": "On **Congregation Member Details**, open the **Assignments** tab for assignments or the **Away & Abroad** tab for absences. The **Formation** tab shows formation and **Details** the membership. The **Status** and **Kind** filters narrow the lists."
+      },
+      "es": {
+        "question": "¿Dónde veo las asignaciones y ausencias de un miembro?",
+        "phrases": [
+          "asignaciones del miembro",
+          "ver dónde está asignado un miembro",
+          "ausencias y extranjero de un miembro",
+          "formación de un miembro",
+          "filtrar por estado o tipo",
+          "pestañas del detalle del miembro"
+        ],
+        "answer": "En **Congregation Member Details**, abra la pestaña **Assignments** para las asignaciones o **Away & Abroad** para las ausencias. La pestaña **Formation** muestra la formación y **Details** la membresía. Los filtros **Status** y **Kind** reducen las listas."
+      }
+    },
+    {
+      "route": "/religious-men-congregations",
+      "en": {
+        "question": "How do I add a congregation to the diocese?",
+        "phrases": [
+          "add congregation",
+          "register a religious men congregation",
+          "add a congregation present in the diocese",
+          "new congregation",
+          "where do I add a congregation",
+          "link a congregation to the diocese"
+        ],
+        "answer": "On **Religious Men Congregations**, click **Add Congregation** (needs the write right). Choose the **Congregation** and its **Status**, and if you like the Province, Arrived On, the agreement dates and the contact details. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una congregación a la diócesis?",
+        "phrases": [
+          "agregar congregación",
+          "registrar una congregación religiosa masculina",
+          "añadir una congregación presente en la diócesis",
+          "nueva congregación",
+          "¿Dónde agrego una congregación?",
+          "vincular una congregación a la diócesis"
+        ],
+        "answer": "En **Religious Men Congregations**, haga clic en **Add Congregation** (necesita el permiso de escritura). Elija la **Congregation** y su **Status** y, si desea, Province, Arrived On, las fechas del convenio y los datos de contacto. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-men-congregations",
+      "en": {
+        "question": "How do I request a congregation that is not in the list?",
+        "phrases": [
+          "request new congregation",
+          "ask to add a missing congregation",
+          "my congregation is not listed",
+          "suggest a new congregation",
+          "send a congregation request",
+          "congregation not found"
+        ],
+        "answer": "Click **Request New Congregation** (needs the write right). Fill in Name, Canonical Right, Form and Clerical Or Lay, and if you like Abbreviation, Province Name, Website and Notes, then click **Save**. Your requests appear in a tab of this page."
+      },
+      "es": {
+        "question": "¿Cómo solicito una congregación que no está en la lista?",
+        "phrases": [
+          "solicitar una nueva congregación",
+          "pedir que agreguen una congregación faltante",
+          "mi congregación no aparece",
+          "sugerir una congregación nueva",
+          "enviar una solicitud de congregación",
+          "no encuentro la congregación"
+        ],
+        "answer": "Haga clic en **Request New Congregation** (necesita el permiso de escritura). Complete Name, Canonical Right, Form y Clerical Or Lay y, si desea, Abbreviation, Province Name, Website y Notes; luego haga clic en **Save**. Sus solicitudes aparecen en una pestaña de esta página."
+      }
+    },
+    {
+      "route": "/religious-men-congregations",
+      "en": {
+        "question": "How do I open a congregation to see its houses and members?",
+        "phrases": [
+          "view congregation details",
+          "see the houses of a congregation",
+          "where are the members of a congregation",
+          "open a congregation",
+          "congregation profile",
+          "see congregation parishes and documents"
+        ],
+        "answer": "In the table, open the row menu of the congregation and choose **View**. The details page has tabs for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals."
+      },
+      "es": {
+        "question": "¿Cómo abro una congregación para ver sus casas y miembros?",
+        "phrases": [
+          "ver el detalle de la congregación",
+          "ver las casas de una congregación",
+          "¿Dónde están los miembros de una congregación?",
+          "abrir una congregación",
+          "perfil de la congregación",
+          "ver parroquias y documentos de la congregación"
+        ],
+        "answer": "En la tabla, abra el menú de fila de la congregación y elija **View**. La página de detalle tiene pestañas para su perfil, casas, miembros, formación, asignaciones, registros de ausencia y del extranjero, instituciones, parroquias, documentos y aprobaciones."
+      }
+    },
+    {
+      "route": "/religious-men-congregations",
+      "en": {
+        "question": "How do I edit the agreement or contact of a congregation?",
+        "phrases": [
+          "edit a congregation",
+          "change the agreement dates",
+          "update congregation contact",
+          "edit congregation notes",
+          "agreement valid to date",
+          "change the province of a congregation"
+        ],
+        "answer": "Open the row menu of the congregation and choose **Edit** (needs the write right). The form has the sections Congregation In The Diocese, Agreement and Contact, with fields such as Agreement Signed On, Agreement Valid To and Contact Name. Change what you need and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo edito el convenio o el contacto de una congregación?",
+        "phrases": [
+          "editar una congregación",
+          "cambiar las fechas del convenio",
+          "actualizar el contacto de la congregación",
+          "editar las notas de la congregación",
+          "fecha de vigencia del convenio",
+          "cambiar la provincia de una congregación"
+        ],
+        "answer": "Abra el menú de fila de la congregación y elija **Edit** (necesita el permiso de escritura). El formulario tiene las secciones Congregation In The Diocese, Agreement y Contact, con campos como Agreement Signed On, Agreement Valid To y Contact Name. Cambie lo que necesite y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-women",
+      "en": {
+        "question": "How do I add a religious woman to the directory?",
+        "phrases": [
+          "add religious woman",
+          "register a religious sister",
+          "new member of a women's order",
+          "add a person to religious orders women",
+          "where do I add a sister",
+          "create a religious woman record"
+        ],
+        "answer": "On **Religious Orders Women**, click **Add Religious Woman** (needs the write right). Fill in the required details such as First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email and the address, then click **Save**. Sacraments, education and formation are in the same form."
+      },
+      "es": {
+        "question": "¿Cómo agrego una religiosa al directorio?",
+        "phrases": [
+          "agregar religiosa",
+          "registrar a una hermana religiosa",
+          "nueva miembro de una congregación femenina",
+          "añadir una persona a religiosas",
+          "¿Dónde agrego a una hermana?",
+          "crear el registro de una religiosa"
+        ],
+        "answer": "En **Religious Orders Women**, haga clic en **Add Religious Woman** (necesita el permiso de escritura). Complete los datos obligatorios como First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email y la dirección, y luego haga clic en **Save**. Los sacramentos, estudios y formación están en el mismo formulario."
+      }
+    },
+    {
+      "route": "/religious-women-congregations",
+      "en": {
+        "question": "How do I add a women's congregation to the diocese?",
+        "phrases": [
+          "add congregation",
+          "register a religious women congregation",
+          "add a women's congregation present in the diocese",
+          "new women congregation",
+          "where do I add a sisters congregation",
+          "link a congregation to the diocese"
+        ],
+        "answer": "On **Religious Women Congregations**, click **Add Congregation** (needs the write right). Choose the **Congregation** and its **Status**, and if you like the Province, Arrived On, the agreement dates and the contact details. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una congregación femenina a la diócesis?",
+        "phrases": [
+          "agregar congregación",
+          "registrar una congregación religiosa femenina",
+          "añadir una congregación de religiosas presente en la diócesis",
+          "nueva congregación femenina",
+          "¿Dónde agrego una congregación de hermanas?",
+          "vincular una congregación a la diócesis"
+        ],
+        "answer": "En **Religious Women Congregations**, haga clic en **Add Congregation** (necesita el permiso de escritura). Elija la **Congregation** y su **Status** y, si desea, Province, Arrived On, las fechas del convenio y los datos de contacto. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/religious-women-congregations",
+      "en": {
+        "question": "How do I request a women's congregation that is not listed?",
+        "phrases": [
+          "request new congregation",
+          "ask to add a missing women congregation",
+          "my sisters congregation is not listed",
+          "suggest a new women's congregation",
+          "send a congregation request",
+          "congregation not found"
+        ],
+        "answer": "Click **Request New Congregation** (needs the write right). Fill in Name, Canonical Right, Form and Clerical Or Lay, and if you like Abbreviation, Province Name, Website and Notes, then click **Save**. Your requests appear in a tab of this page."
+      },
+      "es": {
+        "question": "¿Cómo solicito una congregación femenina que no está en la lista?",
+        "phrases": [
+          "solicitar una nueva congregación",
+          "pedir que agreguen una congregación femenina faltante",
+          "la congregación de hermanas no aparece",
+          "sugerir una congregación femenina nueva",
+          "enviar una solicitud de congregación",
+          "no encuentro la congregación"
+        ],
+        "answer": "Haga clic en **Request New Congregation** (necesita el permiso de escritura). Complete Name, Canonical Right, Form y Clerical Or Lay y, si desea, Abbreviation, Province Name, Website y Notes; luego haga clic en **Save**. Sus solicitudes aparecen en una pestaña de esta página."
+      }
+    },
+    {
+      "route": "/reports/congregations",
+      "en": {
+        "question": "Where do I see which religious are away or overdue?",
+        "phrases": [
+          "congregation report tabs",
+          "religious away report",
+          "temporary assignments ending",
+          "houses and works report",
+          "overdue religious",
+          "print the congregation report"
+        ],
+        "answer": "The **Congregation Report** has five tabs: the summary per congregation, the religious away and overdue, the temporary assignments ending, the houses and the works. Open the tab you need, and use the table search or **Print** if you want a copy."
+      },
+      "es": {
+        "question": "¿Dónde veo qué religiosos están ausentes o con retraso?",
+        "phrases": [
+          "pestañas del informe de congregaciones",
+          "informe de religiosos ausentes",
+          "asignaciones temporales que terminan",
+          "informe de casas y obras",
+          "religiosos con regreso vencido",
+          "imprimir el informe de congregaciones"
+        ],
+        "answer": "El **Congregation Report** tiene cinco pestañas: el resumen por congregación, los religiosos ausentes y con retraso, las asignaciones temporales por terminar, las casas y las obras. Abra la pestaña que necesite y use la búsqueda de la tabla o **Print** si quiere una copia."
+      }
+    },
+    {
+      "route": "/reports/custom",
+      "en": {
+        "question": "How do I create a custom report?",
+        "phrases": [
+          "add custom report",
+          "build my own report",
+          "pick columns for a report",
+          "make a report of pastors or staff",
+          "save a custom report",
+          "new report with chosen columns"
+        ],
+        "answer": "On **Custom Report**, click **Add Custom Report** (needs the write right). You can build a report of Pastors, Staff, Religious Men or Religious Women: pick the columns from the catalogue, save it, and run it later by clicking its row or using **View**."
+      },
+      "es": {
+        "question": "¿Cómo creo un informe personalizado?",
+        "phrases": [
+          "agregar informe personalizado",
+          "armar mi propio informe",
+          "elegir columnas para un informe",
+          "hacer un informe de sacerdotes o personal",
+          "guardar un informe personalizado",
+          "nuevo informe con columnas elegidas"
+        ],
+        "answer": "En **Custom Report**, haga clic en **Add Custom Report** (necesita el permiso de escritura). Puede armar un informe de Pastors, Staff, Religious Men o Religious Women: elija las columnas del catálogo, guárdelo y ejecútelo después con un clic en su fila o con **View**."
+      }
+    },
+    {
+      "route": "/reports/institutions",
+      "en": {
+        "question": "How do I filter the institution report?",
+        "phrases": [
+          "filter institutions by owner",
+          "institution report by parish",
+          "show only active institutions",
+          "export institution report to CSV",
+          "print the institution report",
+          "filter institutions by type"
+        ],
+        "answer": "On the **Institution Report**, filter by owner, type, parish and status. You can then print the result or export it to CSV, and the table also has a search."
+      },
+      "es": {
+        "question": "¿Cómo filtro el informe de instituciones?",
+        "phrases": [
+          "filtrar instituciones por propietario",
+          "informe de instituciones por parroquia",
+          "mostrar solo instituciones activas",
+          "exportar el informe de instituciones a CSV",
+          "imprimir el informe de instituciones",
+          "filtrar instituciones por tipo"
+        ],
+        "answer": "En el **Institution Report**, filtre por propietario, tipo, parroquia y estado. Luego puede imprimir el resultado o exportarlo a CSV, y la tabla también tiene una búsqueda."
+      }
+    },
+    {
+      "route": "/reports/institutions",
+      "en": {
+        "question": "Where do I see the safe environment compliance of institutions?",
+        "phrases": [
+          "safe environment compliance",
+          "compliance report for institutions",
+          "staff compliance by institution",
+          "who is expired or not cleared",
+          "open the compliance report",
+          "institution compliance totals"
+        ],
+        "answer": "On the **Institution Report**, click **Safe Environment Compliance**. It shows totals of staff compliant, due soon, expired or not cleared, and a list per institution. Use **Back To Institution Report** to return."
+      },
+      "es": {
+        "question": "¿Dónde veo el cumplimiento de ambiente seguro de las instituciones?",
+        "phrases": [
+          "cumplimiento de ambiente seguro",
+          "informe de cumplimiento de instituciones",
+          "cumplimiento del personal por institución",
+          "¿Quién está vencido o sin autorización?",
+          "abrir el informe de cumplimiento",
+          "totales de cumplimiento de las instituciones"
+        ],
+        "answer": "En el **Institution Report**, haga clic en **Safe Environment Compliance**. Muestra los totales del personal que cumple, por vencer, vencido o no autorizado, y una lista por institución. Use **Back To Institution Report** para regresar."
+      }
+    },
+    {
+      "route": "/reports/pastor-transfer",
+      "en": {
+        "question": "How do I see the transfers of one parish?",
+        "phrases": [
+          "filter pastor transfers by parish",
+          "transfers for a parish",
+          "pastor transfer history",
+          "print the transfer report",
+          "find a pastor's transfer",
+          "filter the transfer report"
+        ],
+        "answer": "On the **Pastor Transfer** report, pick the parish in the filter and click **Filter**. The list then shows the transfers of pastors for that parish. You can also search the table, or use **Print**."
+      },
+      "es": {
+        "question": "¿Cómo veo los traslados de una parroquia?",
+        "phrases": [
+          "filtrar traslados de sacerdotes por parroquia",
+          "traslados de una parroquia",
+          "historial de traslados de sacerdotes",
+          "imprimir el informe de traslados",
+          "buscar el traslado de un sacerdote",
+          "filtrar el informe de traslados"
+        ],
+        "answer": "En el informe **Pastor Transfer**, elija la parroquia en el filtro y haga clic en **Filter**. La lista mostrará los traslados de sacerdotes de esa parroquia. También puede buscar en la tabla o usar **Print**."
+      }
+    },
+    {
+      "route": "/school-days",
+      "en": {
+        "question": "How do I update the School Days approval of a school?",
+        "phrases": [
+          "update approval",
+          "change approval status",
+          "set approval reason",
+          "approve instruction days",
+          "school days approval status",
+          "edit professional days approval"
+        ],
+        "answer": "On **School Days**, open the row menu of the school and choose **Update Approval** (needs the write right). Choose the Approval Status, add a Reason if you wish, and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo actualizo la aprobación de School Days de una escuela?",
+        "phrases": [
+          "actualizar aprobación",
+          "cambiar el estado de aprobación",
+          "poner el motivo de la aprobación",
+          "aprobar los días de instrucción",
+          "estado de aprobación de días escolares",
+          "editar la aprobación de días profesionales"
+        ],
+        "answer": "En **School Days**, abra el menú de fila de la escuela y elija **Update Approval** (necesita el permiso de escritura). Elija el Approval Status, agregue un Reason si lo desea y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/school-groups",
+      "en": {
+        "question": "How do I add a school group?",
+        "phrases": [
+          "add school group",
+          "create a group of schools",
+          "new school group",
+          "group schools together",
+          "where do I add a school group",
+          "add group members"
+        ],
+        "answer": "On **School Group List**, click **Add School Group** (needs the write right). Type the Name, choose the Schools of the group, and if you like the Group Members. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un grupo de escuelas?",
+        "phrases": [
+          "agregar grupo de escuelas",
+          "crear un grupo de escuelas",
+          "nuevo grupo escolar",
+          "agrupar escuelas",
+          "¿Dónde agrego un grupo escolar?",
+          "agregar miembros del grupo"
+        ],
+        "answer": "En **School Group List**, haga clic en **Add School Group** (necesita el permiso de escritura). Escriba el Name, elija las Schools del grupo y, si desea, los Group Members. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/seminarians",
+      "en": {
+        "question": "How do I add a seminarian?",
+        "phrases": [
+          "add seminarian",
+          "register a new seminarian",
+          "new seminarian in the directory",
+          "where do I add a seminarian",
+          "create a seminarian record",
+          "enroll a seminarian"
+        ],
+        "answer": "On **Seminarians**, click **Add Seminarian** (needs the write right). Fill in the required details such as First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email and the address, then click **Save**. Education and formation records can be added in the same form."
+      },
+      "es": {
+        "question": "¿Cómo agrego un seminarista?",
+        "phrases": [
+          "agregar seminarista",
+          "registrar un nuevo seminarista",
+          "nuevo seminarista en el directorio",
+          "¿Dónde agrego un seminarista?",
+          "crear el registro de un seminarista",
+          "inscribir a un seminarista"
+        ],
+        "answer": "En **Seminarians**, haga clic en **Add Seminarian** (necesita el permiso de escritura). Complete los datos obligatorios como First Name, Last Name, Date Of Birth, Designation, Mobile Number, Email y la dirección, y luego haga clic en **Save**. Los registros de estudios y formación se pueden agregar en el mismo formulario."
+      }
+    },
+    {
+      "route": "/seminaries",
+      "en": {
+        "question": "How do I add a seminary?",
+        "phrases": [
+          "add seminary",
+          "register a new seminary",
+          "create a seminary with an administrator",
+          "new seminary in the diocese",
+          "where do I add a seminary",
+          "add seminary administrator"
+        ],
+        "answer": "On **Seminaries**, click **Add Seminary** (needs the write right). Fill in the Seminary Details, the Address And Contact, and the Seminary Administrator, who becomes the first Seminary Portal administrator. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un seminario?",
+        "phrases": [
+          "agregar seminario",
+          "registrar un seminario nuevo",
+          "crear un seminario con administrador",
+          "nuevo seminario en la diócesis",
+          "¿Dónde agrego un seminario?",
+          "agregar el administrador del seminario"
+        ],
+        "answer": "En **Seminaries**, haga clic en **Add Seminary** (necesita el permiso de escritura). Complete Seminary Details, Address And Contact y Seminary Administrator, quien será el primer administrador del Seminary Portal. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/seminaries",
+      "en": {
+        "question": "Why can I only view some seminaries?",
+        "phrases": [
+          "seminary is read only",
+          "cannot edit a seminary",
+          "view a seminary",
+          "seminaries standing in the diocese",
+          "seminary owner column",
+          "open a seminary"
+        ],
+        "answer": "The list also shows seminaries that stand in the diocese but are owned by someone else, and those are read only. Use the **View** row action to open one. The **Owner** column shows who owns each seminary."
+      },
+      "es": {
+        "question": "¿Por qué solo puedo ver algunos seminarios?",
+        "phrases": [
+          "el seminario es de solo lectura",
+          "no puedo editar un seminario",
+          "ver un seminario",
+          "seminarios ubicados en la diócesis",
+          "columna de propietario del seminario",
+          "abrir un seminario"
+        ],
+        "answer": "La lista también muestra seminarios que están en la diócesis pero pertenecen a otro propietario, y esos son de solo lectura. Use la acción de fila **View** para abrir uno. La columna **Owner** muestra quién es el propietario de cada seminario."
+      }
+    },
+    {
+      "route": "/staff",
+      "en": {
+        "question": "How do I add a staff member?",
+        "phrases": [
+          "add staff",
+          "register a new staff member",
+          "create a staff record",
+          "new person in the staff directory",
+          "where do I add staff",
+          "add a diocese employee"
+        ],
+        "answer": "On **Staff Directory**, click **Add Staff** (needs the write right). Fill in the Basic Information, Contact Details and Access And Security sections, including the required fields, and add Notes if you like. A signature can be added in the **Signature** section. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego a un miembro del personal?",
+        "phrases": [
+          "agregar personal",
+          "registrar un nuevo empleado",
+          "crear el registro de un miembro del personal",
+          "nueva persona en el directorio de personal",
+          "¿Dónde agrego personal?",
+          "añadir un empleado de la diócesis"
+        ],
+        "answer": "En **Staff Directory**, haga clic en **Add Staff** (necesita el permiso de escritura). Complete las secciones Basic Information, Contact Details y Access And Security, incluidos los campos obligatorios, y agregue Notes si lo desea. Puede agregar una firma en la sección **Signature**. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/staff",
+      "en": {
+        "question": "How do I import many staff members from Excel?",
+        "phrases": [
+          "import staff",
+          "upload a staff spreadsheet",
+          "bulk add staff",
+          "download the staff template",
+          "add many staff at once",
+          "import staff from an Excel file"
+        ],
+        "answer": "On **Staff Directory**, click **Import** (needs the write right). Follow the steps: **Download Template**, fill it in and upload the data, validate it, then save it. The file must be an Excel file (xlsx) of up to 2 MB."
+      },
+      "es": {
+        "question": "¿Cómo importo muchos miembros del personal desde Excel?",
+        "phrases": [
+          "importar personal",
+          "subir una hoja de cálculo de personal",
+          "agregar personal de forma masiva",
+          "descargar la plantilla de personal",
+          "agregar muchos empleados a la vez",
+          "importar personal desde un archivo de Excel"
+        ],
+        "answer": "En **Staff Directory**, haga clic en **Import** (necesita el permiso de escritura). Siga los pasos: **Download Template**, complétela y suba los datos, valídelos y guárdelos. El archivo debe ser de Excel (xlsx) de hasta 2 MB."
+      }
+    },
+    {
+      "route": "/student-search",
+      "en": {
+        "question": "How do I search for a student?",
+        "phrases": [
+          "find a student",
+          "student lookup",
+          "search students by name",
+          "look up a student in the Catholic schools",
+          "student search filter",
+          "find a child's school"
+        ],
+        "answer": "On **Student Search**, type in the **Search** filter and the matching students appear in the table, with columns such as Student, Date Of Birth, Grade, School Name, Father and Mother. This page is read only."
+      },
+      "es": {
+        "question": "¿Cómo busco a un estudiante?",
+        "phrases": [
+          "encontrar a un estudiante",
+          "consulta de estudiantes",
+          "buscar estudiantes por nombre",
+          "buscar un estudiante en las escuelas católicas",
+          "filtro de búsqueda de estudiantes",
+          "encontrar la escuela de un niño"
+        ],
+        "answer": "En **Student Search**, escriba en el filtro **Search** y los estudiantes que coinciden aparecen en la tabla, con columnas como Student, Date Of Birth, Grade, School Name, Father y Mother. Esta página es de solo lectura."
+      }
+    },
+    {
+      "route": "/training",
+      "en": {
+        "question": "How do I add a training event?",
+        "phrases": [
+          "add event",
+          "create a training event",
+          "new training for schools",
+          "schedule a training",
+          "where do I add a training",
+          "set up a training with capacity"
+        ],
+        "answer": "On **Training**, click **Add Event** (needs the write right). Fill in General Information, Content, Event Type and Event Location, such as Event Name, Registration Starts, Registration Ends, Category, Capacity, City and State. Add its sessions, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un evento de capacitación?",
+        "phrases": [
+          "agregar evento",
+          "crear un evento de capacitación",
+          "nueva capacitación para escuelas",
+          "programar una capacitación",
+          "¿Dónde agrego una capacitación?",
+          "organizar una capacitación con cupo"
+        ],
+        "answer": "En **Training**, haga clic en **Add Event** (necesita el permiso de escritura). Complete General Information, Content, Event Type y Event Location, como Event Name, Registration Starts, Registration Ends, Category, Capacity, City y State. Agregue sus sesiones y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/training",
+      "en": {
+        "question": "How do I see who registered for a training event?",
+        "phrases": [
+          "training registrations",
+          "list of registrants",
+          "see registered staff",
+          "open registrations of an event",
+          "who signed up for the training",
+          "registrations row action"
+        ],
+        "answer": "In the **Training Events** tab, open the row menu of the event and choose **Registrations**. The page lists First Name, Last Name, Teaches, Email, Phone, School and Status, and you can filter by School."
+      },
+      "es": {
+        "question": "¿Cómo veo quién se inscribió en un evento de capacitación?",
+        "phrases": [
+          "inscripciones de la capacitación",
+          "lista de inscritos",
+          "ver el personal inscrito",
+          "abrir las inscripciones de un evento",
+          "¿Quién se registró en la capacitación?",
+          "acción de fila Registrations"
+        ],
+        "answer": "En la pestaña **Training Events**, abra el menú de fila del evento y elija **Registrations**. La página lista First Name, Last Name, Teaches, Email, Phone, School y Status, y puede filtrar por School."
+      }
+    },
+    {
+      "route": "/training-registrations",
+      "en": {
+        "question": "How do I register staff members for a training event?",
+        "phrases": [
+          "add selected staff members",
+          "register a whole school",
+          "add all school members",
+          "add a person to the event",
+          "show the email list",
+          "register teachers for a training"
+        ],
+        "answer": "On **Training Registrations**, choose the School filter, select people and click **Add Selected Staff Members** (needs the write right), or use **Add All School Members**. A row also has **Add To Event** in its menu. **Show Email List** shows the emails."
+      },
+      "es": {
+        "question": "¿Cómo inscribo a miembros del personal en un evento de capacitación?",
+        "phrases": [
+          "agregar miembros seleccionados",
+          "inscribir a toda una escuela",
+          "agregar a todos los miembros de la escuela",
+          "agregar a una persona al evento",
+          "mostrar la lista de correos",
+          "inscribir maestros en una capacitación"
+        ],
+        "answer": "En **Training Registrations**, elija el filtro School, seleccione a las personas y haga clic en **Add Selected Staff Members** (necesita el permiso de escritura), o use **Add All School Members**. Cada fila también tiene **Add To Event** en su menú. **Show Email List** muestra los correos."
+      }
+    },
+    {
+      "route": "/vicariates",
+      "en": {
+        "question": "How do I add a deanery?",
+        "phrases": [
+          "add deanery",
+          "create a vicariate",
+          "register a new deanery",
+          "new vicariate with a vicar general",
+          "where do I add a vicariate",
+          "add a deanery with contact details"
+        ],
+        "answer": "On **Deanery**, click **Add Deanery** (needs the write right). Fill in Id, Name, Start Date, Establishment Date, Mobile Number and Email, and choose a Vicar General if you like. Then click **Save**. Many deaneries can be loaded at once with **Import**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un decanato?",
+        "phrases": [
+          "agregar decanato",
+          "crear un vicariato",
+          "registrar un nuevo decanato",
+          "nuevo vicariato con un vicario general",
+          "¿Dónde agrego un vicariato?",
+          "agregar un decanato con datos de contacto"
+        ],
+        "answer": "En **Deanery**, haga clic en **Add Deanery** (necesita el permiso de escritura). Complete Id, Name, Start Date, Establishment Date, Mobile Number y Email, y elija un Vicar General si lo desea. Luego haga clic en **Save**. Puede cargar muchos decanatos a la vez con **Import**."
+      }
+    },
+    {
+      "route": "/view-circular",
+      "en": {
+        "question": "How do I withdraw or republish a circular?",
+        "phrases": [
+          "withdraw a circular",
+          "republish a circular",
+          "take a circular off",
+          "make a withdrawn circular active again",
+          "circular withdrawn badge",
+          "republish withdrawn circular"
+        ],
+        "answer": "Use the **Republish / Withdraw** button on this page. It withdraws a published circular (the circular stays visible with a Withdrawn badge) or republishes a withdrawn one."
+      },
+      "es": {
+        "question": "¿Cómo retiro o vuelvo a publicar una circular?",
+        "phrases": [
+          "retirar una circular",
+          "volver a publicar una circular",
+          "quitar una circular de la vista",
+          "reactivar una circular retirada",
+          "insignia de circular retirada",
+          "republicar circular retirada"
+        ],
+        "answer": "Use el botón **Republish / Withdraw** en esta página. Retira una circular publicada (la circular sigue visible con una insignia de Withdrawn) o vuelve a publicar una retirada."
+      }
+    },
+    {
+      "route": "/view-custom-report",
+      "en": {
+        "question": "How do I print or export this custom report?",
+        "phrases": [
+          "print the report",
+          "export report to Excel",
+          "export report to Word",
+          "download the report",
+          "get a copy of the report",
+          "print custom report"
+        ],
+        "answer": "Click **Print** on this page to print the report. The table also lets you search, print, or export to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo imprimo o exporto este informe personalizado?",
+        "phrases": [
+          "imprimir el informe",
+          "exportar el informe a Excel",
+          "exportar el informe a Word",
+          "descargar el informe",
+          "obtener una copia del informe",
+          "imprimir informe personalizado"
+        ],
+        "answer": "Haga clic en **Print** en esta página para imprimir el informe. La tabla también permite buscar, imprimir o exportar a Excel o Word."
+      }
+    },
+    {
+      "route": "/view-event",
+      "en": {
+        "question": "How do I download the event flyer?",
+        "phrases": [
+          "download flyer",
+          "get the event flyer",
+          "event flyer file",
+          "save the flyer",
+          "where is the flyer",
+          "print the event flyer"
+        ],
+        "answer": "Click **Download Flyer** on this page. The flyer is shown in the Flyer section."
+      },
+      "es": {
+        "question": "¿Cómo descargo el volante del evento?",
+        "phrases": [
+          "descargar volante",
+          "obtener el volante del evento",
+          "archivo del volante",
+          "guardar el volante",
+          "¿Dónde está el volante?",
+          "imprimir el volante del evento"
+        ],
+        "answer": "Haga clic en **Download Flyer** en esta página. El volante aparece en la sección Flyer."
+      }
+    },
+    {
+      "route": "/view-event",
+      "en": {
+        "question": "How do I edit this event?",
+        "phrases": [
+          "change this event",
+          "edit event details",
+          "update the event",
+          "modify the event",
+          "correct the event date",
+          "change event venue"
+        ],
+        "answer": "Click **Edit** on this page (it needs the write right), change what you need and click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo edito este evento?",
+        "phrases": [
+          "cambiar este evento",
+          "editar los datos del evento",
+          "actualizar el evento",
+          "modificar el evento",
+          "corregir la fecha del evento",
+          "cambiar el lugar del evento"
+        ],
+        "answer": "Haga clic en **Edit** en esta página (requiere permiso de escritura), cambie lo que necesite y haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/view-meeting",
+      "en": {
+        "question": "How do I print the minutes of a meeting?",
+        "phrases": [
+          "print meeting minutes",
+          "print the meeting",
+          "minutes of meeting printout",
+          "get a paper copy of the minutes",
+          "print action items",
+          "print this page"
+        ],
+        "answer": "Click **Print** on this page. To get a file attached to an action item, open the row menu and choose **Download**."
+      },
+      "es": {
+        "question": "¿Cómo imprimo el acta de una reunión?",
+        "phrases": [
+          "imprimir el acta de la reunión",
+          "imprimir la reunión",
+          "copia impresa del acta",
+          "obtener el acta en papel",
+          "imprimir los puntos de acción",
+          "imprimir esta página"
+        ],
+        "answer": "Haga clic en **Print** en esta página. Para obtener un archivo adjunto a un punto de acción, abra el menú de la fila y elija **Download**."
+      }
+    },
+    {
+      "route": "/view-news",
+      "en": {
+        "question": "How do I download an attachment of this news item?",
+        "phrases": [
+          "download news attachment",
+          "get the attached file",
+          "open attachments of the news",
+          "save a news file",
+          "where are the attachments",
+          "download file from news"
+        ],
+        "answer": "Go to the **Attachments** section, open the row menu of the file and choose **Download**."
+      },
+      "es": {
+        "question": "¿Cómo descargo un adjunto de esta noticia?",
+        "phrases": [
+          "descargar adjunto de la noticia",
+          "obtener el archivo adjunto",
+          "abrir los adjuntos de la noticia",
+          "guardar un archivo de la noticia",
+          "¿Dónde están los adjuntos?",
+          "descargar archivo de una noticia"
+        ],
+        "answer": "Vaya a la sección **Attachments**, abra el menú de la fila del archivo y elija **Download**."
+      }
+    },
+    {
+      "route": "/view-newsletter",
+      "en": {
+        "question": "How do I open the newsletter itself?",
+        "phrases": [
+          "open newsletter",
+          "read the newsletter",
+          "view the newsletter file",
+          "open the issue",
+          "see the newsletter content",
+          "open newsletter link"
+        ],
+        "answer": "Click **Open** on this page to open the newsletter issue. Use **Back** to return to the list of newsletters."
+      },
+      "es": {
+        "question": "¿Cómo abro el boletín?",
+        "phrases": [
+          "abrir boletín",
+          "leer el boletín",
+          "ver el archivo del boletín",
+          "abrir el número",
+          "ver el contenido del boletín",
+          "abrir el enlace del boletín"
+        ],
+        "answer": "Haga clic en **Open** en esta página para abrir el número del boletín. Use **Back** para volver a la lista de boletines."
+      }
+    }
+  ]
+}

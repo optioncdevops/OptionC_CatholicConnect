@@ -415,6 +415,24 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
 
         /// <summary>Gets or sets the actions on the page the role may use and that open with a route (the add pages), at most two.</summary>
         public List<AINavigationLinkResult> Links { get; set; } = [];
+
+        /// <summary>Gets or sets the values the chat read from a table the user pasted, to fill the form this page opens (an add page only); null for every other page.</summary>
+        public AINavigationPrefillResult? Prefill { get; set; }
+    }
+
+    /// <summary>
+    /// The values of one pasted record for an add form, and the fields that are still empty. The portal fills the form from them when the person opens the page from the card; nothing is saved by the chat.
+    /// </summary>
+    public class AINavigationPrefillResult
+    {
+        /// <summary>Gets or sets the record name shown on the card (for example the parish name).</summary>
+        public string Subject { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the values by form field name (name, patron, addressLine1 ...), as text; a date is yyyy-MM-dd. A password is never in it.</summary>
+        public Dictionary<string, string> Values { get; set; } = [];
+
+        /// <summary>Gets or sets the labels (in the chat language) of the required fields the table did not fill, so the person knows what to complete.</summary>
+        public List<string> Missing { get; set; } = [];
     }
 
     /// <summary>

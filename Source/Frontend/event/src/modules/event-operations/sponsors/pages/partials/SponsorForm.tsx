@@ -9,7 +9,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, TextField } from '@app/components/form'
 import { Grid, Show, Text } from '@app/components/layout'
-import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Alert, Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
@@ -212,7 +212,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               exportFileName="in-kind-items"
               emptyTitle="No In Kind Gift Items"
             />
-            <Text id="txtSponsorInKindHint" size="sm" tone="muted">Enter the quantity in the row of the item the sponsor gives. A sponsor gives one item.</Text>
+            <Alert id="txtSponsorInKindHint" tone="info">Enter the quantity in the row of the item the sponsor gives. A sponsor gives one item.</Alert>
           </Show>
           <Show when={!useItemList}>
             <FormGrid>

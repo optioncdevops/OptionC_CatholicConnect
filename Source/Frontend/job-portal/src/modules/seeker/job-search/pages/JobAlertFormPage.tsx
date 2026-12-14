@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
-import { PageHeader, Stack, Text } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAddJobAlert, useJobAlert, useJobAlerts, useUpdateJobAlert } from '../hooks/useJobAlerts'
@@ -128,7 +128,7 @@ function JobAlertForm({ id, defaults, options, optionsError, summary, pageTitle 
           </FormGrid>
         </FormSection>
         <FormSection id="sectionJobAlertFilters" title="Filters">
-          <Text id="txtJobAlertFormHint" tone="muted">{JOB_ALERT_HINTS.form}</Text>
+          <Alert id="txtJobAlertFormHint" tone="info">{JOB_ALERT_HINTS.form}</Alert>
           <FormGrid cols={3}>
             <FormSelect control={control} id="ddlJobAlertCategory" name="categoryId" label="Category" placeholder="Select category" options={categories} />
             <FormSelect control={control} id="ddlJobAlertHiringKind" name="hiringKind" label="Hiring For" placeholder="Select hiring for" options={HIRING_KIND_OPTIONS} searchable={false} />
