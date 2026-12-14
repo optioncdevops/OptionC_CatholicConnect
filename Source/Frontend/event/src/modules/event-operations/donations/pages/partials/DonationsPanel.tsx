@@ -4,8 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PrimaryCard, type ButtonNavbarItem } from '@app/components/ui'
+import { Grid, Show, StatCard } from '@app/components/layout'
+import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, SecondaryCard, type ButtonNavbarItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { DonationLockNotice } from '../../components/DonationLockNotice'
@@ -15,6 +15,7 @@ import { amountText, remainingToRaise, toDonationQuery } from '../../utils/donat
 import { DonationModal } from './DonationModal'
 import { PledgesTable } from './PledgesTable'
 import { useEventCurrency } from '@modules/event-context'
+import { FormPanelSection } from '@app/components/form'
 
 /** The tabs of the section: the donations received and the pledges visitors made on the public event page. */
 type DonationTab = 'donations' | 'pledges'
@@ -90,7 +91,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={3}>
+    <FormPanelSection id="sectionDonations" title="Donations">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -109,9 +110,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
             </Show>
           </Grid>
         </Show>
-        <PrimaryCard
-          id="sectionDonations"
-          title="Donations"
+        <SecondaryCard
           actions={
             <Show when={canChange}>
               <Button id="btnAddDonation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Donation</Button>
@@ -131,7 +130,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
             emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first donation to get started.' : 'No donations have been recorded for this event.')}
             server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
           />
-        </PrimaryCard>
+        </SecondaryCard>
       </Show>
       <Show when={tab === 'pledges'}>
         <PledgesTable key={eventId} eventId={eventId} pageTitle={pageTitle} canWrite={access.canWrite} />
@@ -157,7 +156,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Stack>
+    </FormPanelSection>
   )
   //#endregion
 }

@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, useLastEvent } from '@modules/event-context'
+import { EventBand, EventSummaryNote, useLastEvent } from '@modules/event-context'
 import { useEvent, useEventOptions } from '../hooks/useEvents'
 import { canEditEventDetails, eventIdFromParam } from '../utils/eventUtils'
 import { EventForm } from './partials/EventForm'
@@ -61,6 +61,7 @@ export default function EventFormPage() {
       options={options.data}
       locked={locked}
       pageTitle={pageTitle}
+      summary={event && <EventSummaryNote id="txtEventSummary" eventId={event.id} name={event.name} />}
       coverImages={event && <EventImagesCard eventId={event.id} images={event.images} locked={locked} pageTitle={pageTitle} />}
       eventLogo={event && <OrganizerLogoCard eventId={event.id} fileName={event.organizerLogoFileName} locked={locked} pageTitle={pageTitle} />}
     />
@@ -70,7 +71,7 @@ export default function EventFormPage() {
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
       {event ? (
-        <EventBand id="txtEventName" eventId={event.id} name={event.name}>
+        <EventBand id="txtEventName" eventId={event.id} name={event.name} separateChildren>
           {form}
         </EventBand>
       ) : form}

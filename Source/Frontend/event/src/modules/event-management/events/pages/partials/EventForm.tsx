@@ -32,6 +32,8 @@ export interface EventFormProps {
   coverImages?: ReactNode
   /** The body of the Event Logo section (the edit page only, like the cover images). */
   eventLogo?: ReactNode
+  /** The event summary note (name, dates, location, status), drawn inside the first section of the edit page. */
+  summary?: ReactNode
 }
 
 const MODE_OPTIONS_BASE = [
@@ -44,7 +46,7 @@ const MODE_OPTIONS_BASE = [
  * only; an edit changes it through the Status card. The coordinator is searched on the server (debounced). A saved add or edit opens the read-only view page
  * of the event (`/events/:id`). The API checks every rule again, and answers each refusal with its own message.
  */
-export function EventForm({ event, currentStatusId, options, locked, pageTitle, coverImages, eventLogo }: EventFormProps) {
+export function EventForm({ event, currentStatusId, options, locked, pageTitle, coverImages, eventLogo, summary }: EventFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const create = useCreateEvent()
@@ -162,7 +164,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
 
   //#region Render
   return (
-    <Form id="formEvent" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} flat={event !== undefined}>
+    <Form id="formEvent" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} note={summary || locked ? <>{summary}{locked && <Alert tone="info" title={pageTitle}>This event is completed, so its details can no longer be changed. To change it, reopen it from the event view page.</Alert>}</> : undefined}>
       <FormRequiredNote id="txtEventRequiredNote" />
       {/* One panel: the sections follow each other in the form, so the form gathers them (Basic, the cover images and the event logo of the edit page, Schedule, Money, Greetings, Event Settings). */}
       <FormSection id="sectionEventBasic" title="Basic">
@@ -178,8 +180,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
               </FormGrid>
             </FormGrid>
           </FormSpan>
-          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" hint="The broad group used for reports and budgets, e.g. Fundraiser." required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
-          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" hint="The format of the gathering, e.g. Retreat or Conference." placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Event Category" info="The broad group used for reports and budgets, e.g. Fundraiser." required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
+          <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" info="The format of the gathering, e.g. Retreat or Conference." placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
           <FormSelect
             control={control}
             id="ddlEventCoordinator"
@@ -270,7 +272,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         </FormSection>
       </Show>
 
-      <FormActions variant={event ? 'centered' : 'bar'}>
+      <FormActions>
         <Show when={!locked}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

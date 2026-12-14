@@ -63,7 +63,7 @@ export function AdorationHourModal({ pageTitle, row, onClose }: AdorationHourMod
           <FormSelect control={control} id="ddlAdorationHourStart" name="startHour" label="Start Hour" required placeholder="Select start hour" options={HOUR_OPTIONS} clearable={false} />
           {row ? null : <FormSelect control={control} id="ddlAdorationHourEnd" name="endHour" label="End Hour" placeholder="Select end hour" options={HOUR_OPTIONS} />}
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveAdorationHour" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelAdorationHour" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

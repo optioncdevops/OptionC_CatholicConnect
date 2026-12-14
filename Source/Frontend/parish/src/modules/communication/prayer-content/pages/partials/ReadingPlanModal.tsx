@@ -89,7 +89,7 @@ function ReadingPlanForm({ pageTitle, id, initial, onClose }: ReadingPlanFormPro
           </Stack>
         </FormSpan>
       </FormGrid>
-      <FormActions>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveReadingPlan" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelReadingPlan" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>

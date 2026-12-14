@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormSelect } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -92,7 +92,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
           <Show when={showTicket}>
-            <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required placeholder="Select ticket" options={ticketOptions} disabled={!canChange || discount !== undefined} />
+            <FormSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required placeholder="Select ticket" options={ticketOptions} disabled={!canChange || discount !== undefined} clearable={false} />
           </Show>
           <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required autoFocus placeholder="Enter discount code" inputFormat="alphanumeric" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>

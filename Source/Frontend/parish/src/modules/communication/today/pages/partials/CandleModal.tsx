@@ -54,7 +54,7 @@ export function CandleModal({ pageTitle, onClose }: CandleModalProps) {
       <Form id="formLightCandle" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
         <FormTextarea control={control} id="txtaCandleIntention" name="intention" label="Your Intention (Private)" rows={3} placeholder="Enter your intention" maxLength={TODAY_FIELD_LIMITS.intention} showCount/>
         <Text size="xs" tone="muted">{TODAY_TEXT.candleNote}</Text>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Flame} />} id="btnSaveCandle" type="submit" variant="primary" loading={isSubmitting}>Light Candle</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelCandle" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
