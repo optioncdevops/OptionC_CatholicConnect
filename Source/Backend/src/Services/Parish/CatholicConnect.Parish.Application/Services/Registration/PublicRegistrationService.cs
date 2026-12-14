@@ -143,7 +143,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
                 RegistrationSaveStatus.MemberCountInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.NoMember),
                 RegistrationSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.ParishSelectionInvalid),
                 RegistrationSaveStatus.FamilyCodeExists or RegistrationSaveStatus.AlreadyDecided or RegistrationSaveStatus.MemberCodeExists or RegistrationSaveStatus.FamilyInactive
-                    or RegistrationSaveStatus.FamilyInvalid or RegistrationSaveStatus.AddressMissing or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    or RegistrationSaveStatus.FamilyInvalid or RegistrationSaveStatus.AddressMissing or RegistrationSaveStatus.Done or RegistrationSaveStatus.NotFamilyHead or RegistrationSaveStatus.PersonExists => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
         }

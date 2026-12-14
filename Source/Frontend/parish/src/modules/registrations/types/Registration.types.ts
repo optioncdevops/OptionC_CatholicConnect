@@ -103,9 +103,14 @@ export interface RegistrationRow {
   reason: string | null
   familyId: number | null
   familyCode: string | null
+  /**
+   * Where the registration came from (script 884): true when it was sent from inside the application (a Head of Family's request for a new family member, whose
+   * family is fixed), false when it came from the public registration link.
+   */
+  isFromApplication: boolean
 }
 
-/** The query of the registrations grid: the shared paging, search (prefix of the name or e-mail), sort (`submittedAt`, `name`) and the kind and status. */
+/** The query of the registrations grid: the shared paging, search (the text anywhere in a shown column, or the words of a status or source), sort (`submittedAt`, `name`) and the kind and status. */
 export interface RegistrationQuery extends PageQuery {
   kind?: number
   status?: number
@@ -127,6 +132,8 @@ export interface RegistrationRecord extends Omit<RegistrationRow, 'memberCount' 
   mailingZipCode: string | null
   mailingCountryName: string | null
   familyName: string | null
+  /** The name of the account that sent a request from the application, or null (the public link). */
+  submittedByName: string | null
 }
 
 /** One person of a registration with the names of the lookups and the member created. */

@@ -2167,6 +2167,33 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of FamilyMemberRequestController.
+        /// </summary>
+        public static class FamilyMemberRequest
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Requests of the Head of Family in the Member Portal for a new member of the family; the parish approves or rejects them on New Registrations, and an approved person becomes a member of that family.";
+
+            /// <summary>Summary of GetMyFamilyMemberRequests.</summary>
+            public const string GetMyFamilyMemberRequestsSummary = "Get my family member requests";
+
+            /// <summary>Description of GetMyFamilyMemberRequests.</summary>
+            public const string GetMyFamilyMemberRequestsDescription = "Returns the requests of the signed-in Head of Family for new family members (person, relationship, status, dates, rejection reason and the member id given on approval), newest first; another member is refused.";
+
+            /// <summary>Summary of GetFamilyMemberRequestOptions.</summary>
+            public const string GetFamilyMemberRequestOptionsSummary = "Get the family member request lists";
+
+            /// <summary>Description of GetFamilyMemberRequestOptions.</summary>
+            public const string GetFamilyMemberRequestOptionsDescription = "Returns the active prefixes, ethnicities, blood groups and relationship types of the Add Family Member dialog.";
+
+            /// <summary>Summary of AddMyFamilyMemberRequest.</summary>
+            public const string AddMyFamilyMemberRequestSummary = "Request a new family member";
+
+            /// <summary>Description of AddMyFamilyMemberRequest.</summary>
+            public const string AddMyFamilyMemberRequestDescription = "Sends a request of the signed-in Head of Family for a new member of the family to the parish's New Registrations page (source Application, the family fixed); approved, the person becomes a member of the family.";
+        }
+
+        /// <summary>
         /// Swagger text of SacramentRequestController.
         /// </summary>
         public static class SacramentRequest

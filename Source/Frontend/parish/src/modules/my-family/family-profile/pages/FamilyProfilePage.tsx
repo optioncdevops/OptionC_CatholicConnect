@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Church, House, IdCard, Pencil, Phone, Users } from '@app/components/icons/fontAwesome'
+import { Church, House, IdCard, Pencil, Phone, UserPlus, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { DetailList, Grid, PageHeader, ProfileHero, Row, Show, Stack, Text } from '@app/components/layout'
@@ -12,8 +12,10 @@ import {
   STATUS_SACRAMENTS, familyProfileAddress, familyProfileMailingAddress, familyProfileStatusTone, memberCountLabel, sacramentStatusLabel,
   sacramentStatusTone, yearsLabel,
 } from '../utils/familyProfileUtils'
+import { AddFamilyMemberModal } from './partials/AddFamilyMemberModal'
 import { EditFamilyInfoModal } from './partials/EditFamilyInfoModal'
 import { FamilyMemberAvatar } from './partials/FamilyMemberAvatar'
+import { FamilyMemberRequestsCard } from './partials/FamilyMemberRequestsCard'
 import { HouseholdCard } from './partials/HouseholdCard'
 
 const PAGE_TITLE = 'Family Profile'
@@ -25,7 +27,8 @@ const PAGE_TITLE = 'Family Profile'
  * Sacramental Status; when the family belongs to a household, the Household card sits above the Family Members (script 882). Another member shows only
  * the photo, name, relationship, Head of Family flag and status; the member's own e-mail, mobile and date of birth are shown in My Details (owner decision
  * F16, applied by the server). When General Settings allows it, the Head of Family updates the family's home phone, e-mail, address and mailing address in
- * the Edit Family Info dialog; otherwise the page is read only and says so.
+ * the Edit Family Info dialog; otherwise the page is read only and says so. The Head of Family of an active family also asks the parish for a new member
+ * with Add Family Member (script 884): the request waits on the parish's New Registrations page and is listed in the Family Member Requests card.
  */
 export default function FamilyProfilePage() {
   //#region Hooks
@@ -36,6 +39,7 @@ export default function FamilyProfilePage() {
 
   //#region States
   const [editing, setEditing] = useState(false)
+  const [addingMember, setAddingMember] = useState(false)
   //#endregion
 
   //#region Columns
@@ -85,9 +89,14 @@ export default function FamilyProfilePage() {
         title={PAGE_TITLE}
         description="Your family as held in the parish register."
         actions={
-          <Show when={family.canEditFamily}>
-            <Button id="btnEditFamilyInfo" startIcon={<Icon as={Pencil} />} onClick={() => { setEditing(true) }}>Edit Family Info</Button>
-          </Show>
+          <Row gap={2} wrap>
+            <Show when={family.isOwnHead && family.isActive}>
+              <Button id="btnAddFamilyMember" variant="outline" startIcon={<Icon as={UserPlus} />} onClick={() => { setAddingMember(true) }}>Add Family Member</Button>
+            </Show>
+            <Show when={family.canEditFamily}>
+              <Button id="btnEditFamilyInfo" startIcon={<Icon as={Pencil} />} onClick={() => { setEditing(true) }}>Edit Family Info</Button>
+            </Show>
+          </Row>
         }
       />
       <Alert tone="info" title={family.canEditFamily ? 'Head Of Family' : 'Read Only'}>
@@ -175,6 +184,9 @@ export default function FamilyProfilePage() {
           emptyDescription="The parish has not registered members for this family."
         />
       </PrimaryCard>
+      <Show when={family.isOwnHead}>
+        <FamilyMemberRequestsCard />
+      </Show>
       <PrimaryCard id="sectionFamilySacramentalStatus" title="Family Sacramental Status" description="The sacraments recorded by the parishes. Contact the parish office if one is missing.">
         <DataTable
           id="tblFamilySacramentalStatus"
@@ -191,6 +203,9 @@ export default function FamilyProfilePage() {
           emptyDescription="No member's sacraments can be shown yet."
         />
       </PrimaryCard>
+      <Show when={family.isOwnHead && family.isActive}>
+        <AddFamilyMemberModal open={addingMember} pageTitle={PAGE_TITLE} onClose={() => { setAddingMember(false) }} />
+      </Show>
       <Show when={family.canEditFamily}>
         <EditFamilyInfoModal family={family} open={editing} pageTitle={PAGE_TITLE} onClose={() => { setEditing(false) }} />
       </Show>

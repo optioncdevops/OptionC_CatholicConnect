@@ -2789,6 +2789,15 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the families of the household and their members, for the Head of Household (MyHouseholdController).</summary>
             public const string GetMyHouseholdFamilies = nameof(GetMyHouseholdFamilies);
 
+            /// <summary>Returns the requests of the Head of Family for new family members (FamilyMemberRequestController, Family Profile right).</summary>
+            public const string GetMyFamilyMemberRequests = nameof(GetMyFamilyMemberRequests);
+
+            /// <summary>Returns the lists of the Add Family Member dialog of the member portal (FamilyMemberRequestController).</summary>
+            public const string GetFamilyMemberRequestOptions = nameof(GetFamilyMemberRequestOptions);
+
+            /// <summary>Saves a request of the Head of Family for a new family member; it goes to New Registrations (FamilyMemberRequestController).</summary>
+            public const string AddMyFamilyMemberRequest = nameof(AddMyFamilyMemberRequest);
+
             /// <summary>Returns the public registration page of a registration key (PublicRegistrationController, anonymous).</summary>
             public const string GetRegistrationForm = nameof(GetRegistrationForm);
 

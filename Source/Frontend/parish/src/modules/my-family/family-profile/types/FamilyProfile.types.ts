@@ -158,3 +158,78 @@ export interface MyHouseholdSummary {
   /** The signed-in member is the Head of Household (only then the My Household page is in the menu). */
   isHead: boolean
 }
+
+/** One request of the Head of Family for a new family member (`FamilyMemberRequest/GetMyFamilyMemberRequests`, script 884). */
+export interface FamilyMemberRequest {
+  id: number
+  /** 1 waiting, 2 approved, 3 rejected. */
+  status: number
+  firstName: string
+  middleName: string | null
+  lastName: string
+  dateOfBirth: string
+  /** 0 male, 1 female. */
+  gender: number
+  relationshipName: string | null
+  submittedAt: string
+  decidedAt: string | null
+  /** The reason of a rejection. */
+  reason: string | null
+  /** The id of the member made by the approval. */
+  memberCode: string | null
+}
+
+/** One row of a list of the Add Family Member dialog. */
+export interface FamilyMemberRequestLookup {
+  id: number
+  name: string
+}
+
+/** One blood group of the Add Family Member dialog. */
+export interface FamilyMemberRequestBloodGroup {
+  id: number
+  code: string
+  name: string
+}
+
+/** The lists of the Add Family Member dialog (`FamilyMemberRequest/GetFamilyMemberRequestOptions`). */
+export interface FamilyMemberRequestOptions {
+  prefixes: FamilyMemberRequestLookup[]
+  ethnicities: FamilyMemberRequestLookup[]
+  bloodGroups: FamilyMemberRequestBloodGroup[]
+  relationshipTypes: FamilyMemberRequestLookup[]
+}
+
+/** The body of `FamilyMemberRequest/AddMyFamilyMemberRequest`: the person (the family is the head's, found by the server). */
+export interface FamilyMemberRequestInput {
+  prefixId?: number
+  firstName: string
+  middleName?: string
+  lastName: string
+  dateOfBirth: string
+  gender: number
+  isHispanic?: boolean
+  ethnicityId: number
+  relationshipTypeId: number
+  email?: string
+  mobile: string
+  bloodGroupId?: number
+  maritalStatus?: number
+}
+
+/** The values of the Add Family Member dialog (the selects as id text; gender `'0'` / `'1'`; Hispanic `''` not stated, `'1'`, `'0'`). */
+export interface FamilyMemberRequestFormValues {
+  prefixId: string
+  firstName: string
+  middleName: string
+  lastName: string
+  dateOfBirth: string
+  gender: string
+  isHispanic: string
+  ethnicityId: string
+  relationshipTypeId: string
+  email: string
+  mobile: string
+  bloodGroupId: string
+  maritalStatus: string
+}

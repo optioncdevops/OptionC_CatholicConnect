@@ -1332,6 +1332,18 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A member who is not the Head of Household asked for the families of the household.</summary>
         public const string MyHouseholdNotHead = "Only The Head Of Household Can See The Families Of The Household.";
 
+        /// <summary>A Head of Family's request for a new family member was saved (it waits on New Registrations).</summary>
+        public const string FamilyMemberRequestSubmitted = "Request Sent Successfully. The Parish Will Review It.";
+
+        /// <summary>A member who is not the Head of Family asked for, or sent, a request for a new family member.</summary>
+        public const string FamilyMemberRequestNotHead = "Only The Head Of Family Can Request A New Family Member.";
+
+        /// <summary>The person of a request is a member of the family already, or the family has a waiting request for the same person.</summary>
+        public const string FamilyMemberRequestPersonExists = "This Person Is Already A Member Of Your Family Or Has A Waiting Request.";
+
+        /// <summary>The signed-in account is not a member of a live family of the parish.</summary>
+        public const string FamilyMemberRequestNoFamily = "Your Account Is Not Linked To A Family Of This Parish.";
+
         /// <summary>A public registration was saved.</summary>
         public const string RegistrationSubmitted = "Registration Sent Successfully. The Parish Will Contact You.";
 
@@ -3682,6 +3694,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: the families of the signed-in Head of Household's household could not be read.</summary>
         public const string GetMyHouseholdFamiliesFailed = "Error while reading the household families of user {UserId}";
+
+        /// <summary>Log text: the family member requests of the signed-in Head of Family, or the lists of the request dialog, could not be read.</summary>
+        public const string GetFamilyMemberRequestsFailed = "Error while reading the family member requests of user {UserId}";
+
+        /// <summary>Log text: a Head of Family's request for a new family member could not be saved.</summary>
+        public const string AddFamilyMemberRequestFailed = "Error while saving a family member request of user {UserId}";
 
         /// <summary>Log text: the public registration page could not be read.</summary>
         public const string GetRegistrationFormFailed = "Error while reading the public registration page of a key";

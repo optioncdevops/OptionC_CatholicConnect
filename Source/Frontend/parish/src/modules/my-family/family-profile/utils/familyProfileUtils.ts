@@ -2,7 +2,10 @@ import type { BadgeTone } from '@app/components/ui'
 import { wholeYearsSince } from '@app/utilities/dateFormat'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { FamilyProfileFamily, FamilyProfileFormValues, FamilyProfileUpdateInput, FamilySacramentStatus, MyHouseholdSummary } from '../types/FamilyProfile.types'
+import type {
+  FamilyMemberRequest, FamilyMemberRequestFormValues, FamilyMemberRequestInput, FamilyMemberRequestOptions, FamilyProfileFamily, FamilyProfileFormValues,
+  FamilyProfileUpdateInput, FamilySacramentStatus, MyHouseholdSummary,
+} from '../types/FamilyProfile.types'
 
 /** The family address on one line: the address lines, the city, the state with the zip code, the country. */
 export const familyProfileAddress = (family: FamilyProfileFamily): string =>
@@ -88,3 +91,57 @@ export const myHouseholdHead = (household: MyHouseholdSummary): string | undefin
 
 /** The family count of the Household card ("1 Family", "3 Families"). */
 export const familyCountLabel = (count: number): string => `${String(count)} ${count === 1 ? 'Family' : 'Families'}`
+
+/** The gender values of the API: 0 male, 1 female. */
+export const GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
+
+/** The Hispanic values: empty means not stated. */
+export const HISPANIC_OPTIONS = [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }]
+
+/** The marital status values of the API: 1 Single, 2 Married. */
+export const MARITAL_OPTIONS = [{ value: '1', label: 'Single' }, { value: '2', label: 'Married' }]
+
+/** The states of a family member request, with the tone of the status badge. */
+const MEMBER_REQUEST_STATUSES: readonly { value: number; label: string; tone: BadgeTone }[] = [
+  { value: 1, label: 'Waiting', tone: 'warning' },
+  { value: 2, label: 'Approved', tone: 'success' },
+  { value: 3, label: 'Rejected', tone: 'danger' },
+]
+
+/** The text and the badge tone of a family member request status. */
+export const memberRequestStatus = (status: number): { label: string; tone: BadgeTone } =>
+  MEMBER_REQUEST_STATUSES.find((item) => item.value === status) ?? { label: '', tone: 'neutral' }
+
+/** The full name of the person of a request ("First Middle Last"). */
+export const memberRequestName = (request: FamilyMemberRequest): string => joinFilled([request.firstName, request.middleName, request.lastName], ' ')
+
+/** The select options of the Add Family Member dialog from its lists. */
+export const familyMemberRequestOptions = (options: FamilyMemberRequestOptions) => ({
+  prefixes: options.prefixes.map((item) => ({ value: idToText(item.id), label: item.name })),
+  ethnicities: options.ethnicities.map((item) => ({ value: idToText(item.id), label: item.name })),
+  relationships: options.relationshipTypes.map((item) => ({ value: idToText(item.id), label: item.name })),
+  bloodGroups: options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code })),
+})
+
+/** A new Add Family Member form: nothing typed. */
+export const emptyFamilyMemberRequest = (): FamilyMemberRequestFormValues => ({
+  prefixId: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '', isHispanic: '', ethnicityId: '', relationshipTypeId: '', email: '', mobile: '',
+  bloodGroupId: '', maritalStatus: '',
+})
+
+/** The body of a family member request from the form values: the trimmed texts, the selects as numbers. */
+export const toFamilyMemberRequestInput = (v: FamilyMemberRequestFormValues): FamilyMemberRequestInput => ({
+  prefixId: toPositiveInt(v.prefixId),
+  firstName: v.firstName.trim(),
+  middleName: emptyToUndefined(v.middleName),
+  lastName: v.lastName.trim(),
+  dateOfBirth: v.dateOfBirth,
+  gender: v.gender === '1' ? 1 : 0,
+  isHispanic: v.isHispanic === '' ? undefined : v.isHispanic === '1',
+  ethnicityId: toPositiveInt(v.ethnicityId) ?? 0,
+  relationshipTypeId: toPositiveInt(v.relationshipTypeId) ?? 0,
+  email: emptyToUndefined(v.email),
+  mobile: v.mobile.trim(),
+  bloodGroupId: toPositiveInt(v.bloodGroupId),
+  maritalStatus: toPositiveInt(v.maritalStatus),
+})

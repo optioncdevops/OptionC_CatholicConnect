@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { familyProfileService } from '../services/familyProfileService'
-import type { FamilyProfileUpdateInput } from '../types/FamilyProfile.types'
+import type { FamilyMemberRequestInput, FamilyProfileUpdateInput } from '../types/FamilyProfile.types'
 
 /** Query keys of the Family Profile module. */
 export const familyProfileKeys = {
@@ -11,6 +11,8 @@ export const familyProfileKeys = {
   photo: (memberId: number) => ['family-profile', 'photo', memberId] as const,
   sacramentStatus: ['family-profile', 'sacrament-status'] as const,
   household: ['family-profile', 'household'] as const,
+  memberRequests: ['family-profile', 'member-requests'] as const,
+  memberRequestOptions: ['family-profile', 'member-request-options'] as const,
 }
 
 const FIVE_MINUTES_MS = 5 * 60_000
@@ -41,5 +43,22 @@ export function useUpdateFamilyProfile() {
   return useMutation({
     mutationFn: (input: FamilyProfileUpdateInput): Promise<ApiResult<null>> => familyProfileService.update(input),
     onSuccess: () => client.invalidateQueries({ queryKey: familyProfileKeys.own }),
+  })
+}
+
+/** The Head of Family's requests for new family members (only fetched for the head). */
+export const useFamilyMemberRequests = (enabled: boolean) =>
+  useQuery({ queryKey: familyProfileKeys.memberRequests, queryFn: () => familyProfileService.memberRequests(), select: (result) => result.data ?? [], enabled })
+
+/** The lists of the Add Family Member dialog: fetched when the dialog opens and kept. */
+export const useFamilyMemberRequestOptions = (enabled: boolean) =>
+  useQuery({ queryKey: familyProfileKeys.memberRequestOptions, queryFn: () => familyProfileService.memberRequestOptions(), select: (result) => result.data, enabled, staleTime: FIVE_MINUTES_MS })
+
+/** The Head of Family's request for a new family member answers with the `ApiResult` for the page's toast; the requests refetch. */
+export function useAddFamilyMemberRequest() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: FamilyMemberRequestInput): Promise<ApiResult<null>> => familyProfileService.addMemberRequest(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: familyProfileKeys.memberRequests }),
   })
 }

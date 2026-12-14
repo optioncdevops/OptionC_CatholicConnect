@@ -161,6 +161,21 @@
 | UI-27 | My Household (Head of Household): in the menu after Family Profile; summary card, Families table, View Members; a member who is not the head has no menu entry and gets the API's 403 on `/my-household` | Not Run |
 | UI-28 | Households list and details: Deactivate and Delete only for a household without families; Activate still offered for an inactive household; the new deactivate confirm text | Not Run |
 
+### Script 884: family member requests (2026-12-14)
+
+| Area | Check | State |
+|---|---|---|
+| xUnit | Parish API.Tests 6521, Application.Tests 3199 (new `FamilyMemberRequestControllerTests` (9 cases), `FamilyMemberRequestServiceTests` (13 cases)) | Pass (2026-12-14) |
+| Frontend | `npm run check` in `Source/Frontend/parish` | Pass (2026-12-14) |
+| Script | `884_Parish_FamilyMemberRequest.sql` applied twice on 2026-12-14 (exit 0) | Pass |
+| Database | `Source/Tests/Database/Parish/family-member-request/db-test-884-family-member-request.ps1` (SqlClient, rolled back, `Parish.Registration` checksum and `Parish.Member` count compared): ActionIds 9 (saved, -96 twice, -15, 0, -3, -9), 10 (head, non-head), 5 (source, both searches), 4 (source, sender), 11, 2 (the head's family whatever is sent), unknown ActionId 50001 | Pass: 20 / 20 (2026-12-14) |
+| E2E | `e2e-phase16-family-member-request.ps1` (port 5199): FMR-01 sign-ins; FMR-02 401 x3; FMR-03 options; FMR-04 empty list, administrator 403; FMR-05 the son 403 (list and add); FMR-06 400; FMR-07 request 201; FMR-08 409 waiting request and existing member; FMR-09 the head's list; FMR-10 New Registrations source Application and family, search "Application"; FMR-11 View: source, sent by, the family's address; FMR-12 approval with another family sent, the person joins the head's family; FMR-13 approved with member id, 4 members on the Family Profile; FMR-14 rejection and its reason; FMR-15 inactive family 409; FMR-99 cleanup | Pass: 16 / 16 (2026-12-14) |
+
+| # | Check | State |
+|---|---|---|
+| UI-29 | Family Profile (Head of Family of an active family): Add Family Member in the header (not for another member, not for an inactive family); the dialog's required fields and inline errors; Save shows "Request Sent Successfully. The Parish Will Review It." titled Family Profile; the same person again gives the API's 409; the Family Member Requests card under Family Members lists the request as Waiting, then Approved with the Member Id or Rejected with the reason; another member sees neither the button nor the card | Not Run |
+| UI-30 | New Registrations: the Source column (Application / Public Registration) on Family Requests and Member Requests; search "Application"; View of an application request shows Source, Sent By and Family; Approve shows the info alert and no family picker, and the person joins the head's family; a public member registration still offers the family picker | Not Run |
+
 ## Certificate Return For Correction (script 859)
 
 | Area | Check | State |

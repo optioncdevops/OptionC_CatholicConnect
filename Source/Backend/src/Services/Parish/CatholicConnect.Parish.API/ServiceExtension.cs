@@ -58,6 +58,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMyHouseholdRepository, MyHouseholdRepository>();
             services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+            services.AddScoped<IFamilyMemberRequestRepository, FamilyMemberRequestRepository>();
             services.AddScoped<IMinistryRepository, MinistryRepository>();
             services.AddScoped<IParishProgramRepository, ParishProgramRepository>();
             services.AddScoped<IActivityRepository, ActivityRepository>();
@@ -150,6 +151,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISacramentRequestService, SacramentRequestService>();
             services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();
             services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<IFamilyMemberRequestService, FamilyMemberRequestService>();
             services.AddScoped<IMinistryService, MinistryService>();
             services.AddScoped<IParishProgramService, ParishProgramService>();
             services.AddScoped<IActivityService, ActivityService>();

@@ -156,7 +156,7 @@
 - Frontend (parish): the New Family Formation dialog without Member Reference, Date Of Birth and Find Member: Other Parish (optional), Member Of, a searchable Member select, Relationship In The New Family, Add Member, the members grid with Remove, Head Of Family from the adult members added, Parish Of The New Family only with a member of the other parish; the Family Formations grid and the Family Formation History card show one Members column. `npm run check` passes.
 - E2E on port 5094: `e2e-phase16-family-formation.ps1` updated (members body, FF-05b the partner picker, FF-06 empty and duplicate members, FF-13 a one-member request) 15 / 15.
 - Notes: the architecture notes, `Doc/Frontend/MENUS.md` and `Doc/Migration/ParishPortal/MAPPING.md` updated (doc-sync). `PHASES.md` gave `FamilyFormationController` 12 endpoints for 2026-12-09; the code had 11 (12 with the history controller), corrected.
-- Open: Pilot, Staging and Live; the browser check UI-23 against the new dialog; whether to remove the unused `FindFamilyFormationPartner` (ActionId 8) is for the owner (settled the same day: removed by script 871, next entry); `db-test-857` to rewrite or retire.
+- Open: Staging and Live (Pilot `pilot_catholiconnect`: applied 2026-12-14); the browser check UI-23 against the new dialog; whether to remove the unused `FindFamilyFormationPartner` (ActionId 8) is for the owner (settled the same day: removed by script 871, next entry); `db-test-857` to rewrite or retire.
 
 ## 2026-12-11 - Step F: the partner lookup removed (script 871, built, applied, tested)
 
@@ -166,7 +166,7 @@
 - Tests: the lookup's controller, service, validator and access tests removed; the attribute test now checks `FindFamilyFormationPartnerCandidates` is a POST. Parish.API.Tests 6478, Parish.Application.Tests 3162 pass; full solution build 0 errors, 0 warnings.
 - E2E on port 5094 (the new build): `e2e-phase16-family-formation.ps1`, the old FF-05 lookup case removed, FF-05b renamed FF-05 (partner candidates): 14 / 14.
 - Frontend: no change (the parish app stopped calling the lookup with 870); `npm run check` passes.
-- Open: Pilot, Staging and Live for 870 and 871; the browser check UI-23 of the New Family Formation dialog; `db-test-857` still uses the 857 parameters (superseded).
+- Open: Staging and Live (Pilot `pilot_catholiconnect`: applied 2026-12-14) for 870 and 871; the browser check UI-23 of the New Family Formation dialog; `db-test-857` still uses the 857 parameters (superseded).
 
 ## 2026-12-11 - Step D rework: Add Household families ticked in a table (frontend only)
 
@@ -183,4 +183,21 @@
 - Backend: `MyHouseholdController` (`GetMyHousehold` on feature 301 by an action-level attribute, `GetMyHouseholdFamilies` on 313, 403 `MyHouseholdNotHead`), `MyHouseholdService`, `MyHouseholdRepository`, the `MyHousehold*Result` classes, `ParishFeature.MyHousehold` = 313; `HouseholdService.SetStatusAsync` maps HasFamilies to 409 `HouseholdHasFamiliesDeactivate`. Parish.API.Tests 6512, Parish.Application.Tests 3186 pass; solution build 0 warnings, 0 errors.
 - Frontend (parish): the Household card of the Family Profile (`HouseholdCard.tsx`; the Household rows left Parish Registration), the module `my-family/my-household`, and Deactivate / Delete on Households only without families (`canRetireHousehold`). `npm run check` passes.
 - Notes: the architecture notes, `Doc/Frontend/MENUS.md` and `Source/Database/2.Script/README.md` updated (doc-sync); the same doc-sync added the endpoints and tests of script 877 (Sacrament Applications) to the notes and recorded that the README bullets of 876 to 878 and the notes of 876 and 878 are still missing.
-- Open: Pilot, Staging and Live for 882 and 883; browser checks UI-26 to UI-28; `e2e-phase16-household.ps1` HH-12 to change (it deactivates a household with families and expects 200).
+- Open: Staging and Live (Pilot `pilot_catholiconnect`: applied 2026-12-14) for 882 and 883; browser checks UI-26 to UI-28; `e2e-phase16-household.ps1` HH-12 to change (it deactivates a household with families and expects 200).
+
+## 2026-12-14 - Family member requests (script 884) (built, applied, tested)
+
+- Owner request 2026-12-14: a Head of Family asks from the Member Portal for a new family member; the parish approves it on New Registrations and the person joins the head's family. Owner choices for the source flag: two values, Application or Public Registration; shown on the New Registrations page only (a Source column in both tabs, Source and Sent By in the View dialog), not on Families or Members. F20 extended (annotated in `PHASE.md`).
+- **Script 884** `884_Parish_FamilyMemberRequest.sql`: `Parish.Registration` + `IsFromApplication` (bit, default 0, no backfill) and `SubmittedBy` (FK `dbo.UserDetails`), + `IX_Registration_Family`; `Parish.usp_Registration_Manage` from the 869 text: ActionId 2 keeps the request's family, 4 and 5 return the source (5 searches the two words), new 9 (the head's request: id, 0, -3, -9, -10, -15, -96, -97), 10 (IsHead and the family's application requests), 11 (the dialog lists), THROW 50001 for an unknown ActionId. Applied twice to `optionccom_parish` (exit 0); `db-test-884-family-member-request.ps1` 20 / 20.
+- Backend: `FamilyMemberRequestController` (feature 301 on the class; `GetMyFamilyMemberRequests`, `GetFamilyMemberRequestOptions`, `AddMyFamilyMemberRequest` with `ReadIsEnough` and `FamilyMemberProfileDTO`), `FamilyMemberRequestService`, `FamilyMemberRequestRepository`, the `FamilyMemberRequest*Result` classes, `RegistrationBaseResult.IsFromApplication`, `RegistrationResult.SubmittedByName`, `RegistrationSaveStatus.NotFamilyHead` (-3) and `PersonExists` (-96), four `ParishMessages` and two log texts, 3 `ApiActionName.Parish` names, `ParishSwaggerOperationDocs.FamilyMemberRequest`. Parish.API.Tests 6521, Parish.Application.Tests 3199 pass. Parish endpoints 746.
+- Frontend (parish): Add Family Member (`AddFamilyMemberModal`) and the Family Member Requests card (`FamilyMemberRequestsCard`, head only) on the Family Profile; on New Registrations the Source column, the Source / Sent By / Family facts and, for an application request, an info alert instead of the family picker. `npm run check` passes.
+- Notes: the architecture notes, `Doc/Frontend/MENUS.md` and `Source/Database/2.Script/README.md` updated (doc-sync). Next free script number 885.
+- E2E: `Source/Tests/E2E/Parish/phase-16-family-household/e2e-phase16-family-member-request.ps1` (FMR-01 to FMR-15, FMR-99) 16 / 16 against the Parish API on port 5199, 2026-12-14.
+- Open: Staging and Live (Pilot `pilot_catholiconnect`: applied 2026-12-14) for 884; browser checks UI-29 and UI-30.
+
+## 2026-12-14 - Scripts 860 to 884 on Pilot
+
+- Owner request: run on `pilot_catholiconnect` only the owner's own scripts that were not yet executed there, compared with the development database. No script log table exists, so the two databases were compared by schema (tables, columns, indexes, types, constraints) and by a hash of every procedure, function, view and trigger definition, matched against each script's text; the menu rows were compared by data.
+- Result before the run: every script of the owner's up to 859 was already on Pilot (where Pilot differs, it holds the newer text: `Diocese.usp_Staff_Manage` from 505, `Parish.usp_CertificateTemplate_Manage` from 673); 860 to 884 (24 scripts, no 879) were missing, all of them the owner's. Scripts of other authors were not run.
+- Applied 860 to 884 in order with `sqlcmd -C -I -b`: every script exit 0, no message. After the run Pilot has every table, column, index and type of the development database except two not created by these scripts (`AIAssistant.Message`, `Parish.EmailChangeCode`), every object of 860 to 884 has the same definition as on the development database, and the Parish menu rows match.
+- Open: Staging and Live.

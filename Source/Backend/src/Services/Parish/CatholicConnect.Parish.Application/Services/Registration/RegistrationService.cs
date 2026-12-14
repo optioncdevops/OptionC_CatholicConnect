@@ -332,7 +332,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
                 RegistrationSaveStatus.FamilyInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyInvalid),
                 RegistrationSaveStatus.AddressMissing => (ErrorCodes.UnprocessableEntity, ParishMessages.RegistrationAddressMissing),
                 RegistrationSaveStatus.LookupInvalid or RegistrationSaveStatus.MemberCountInvalid or RegistrationSaveStatus.StateRequired or RegistrationSaveStatus.StateNotInCountry
-                    or RegistrationSaveStatus.Closed or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    or RegistrationSaveStatus.Closed or RegistrationSaveStatus.Done or RegistrationSaveStatus.NotFamilyHead or RegistrationSaveStatus.PersonExists => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
         }

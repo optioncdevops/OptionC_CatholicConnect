@@ -2,13 +2,17 @@ import { notFoundAsNull } from '@app/api/notFoundAsNull'
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { FamilyProfile, FamilyProfileOptions, FamilyProfileUpdateInput, FamilySacramentStatus, MyHouseholdSummary } from '../types/FamilyProfile.types'
+import type {
+  FamilyMemberRequest, FamilyMemberRequestInput, FamilyMemberRequestOptions, FamilyProfile, FamilyProfileOptions, FamilyProfileUpdateInput, FamilySacramentStatus,
+  MyHouseholdSummary,
+} from '../types/FamilyProfile.types'
 
 const route = (action: string) => apiPath('parish', 'FamilyProfile', action)
 const memberProfileRoute = (action: string) => apiPath('parish', 'MemberProfile', action)
 const sacramentalRecordRoute = (action: string) => apiPath('parish', 'SacramentalRecord', action)
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const householdRoute = (action: string) => apiPath('parish', 'MyHousehold', action)
+const memberRequestRoute = (action: string) => apiPath('parish', 'FamilyMemberRequest', action)
 
 /**
  * Family Profile (Parish API, `FamilyProfileController`, feature 301, phase 16 step B and script 860): the signed-in member's own family, the Head of
@@ -39,4 +43,16 @@ export const familyProfileService = {
   /** The household of the member's family (`MyHouseholdController`, Family Profile right); `data` is null when the family is in no household. */
   household: async (): Promise<ApiResult<MyHouseholdSummary | null>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MyHouseholdSummary | null>>(householdRoute('GetMyHousehold'))),
+
+  /** The Head of Family's requests for new family members (`FamilyMemberRequestController`, script 884); another member is refused (403). */
+  memberRequests: async (): Promise<ApiResult<FamilyMemberRequest[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<FamilyMemberRequest[]>>(memberRequestRoute('GetMyFamilyMemberRequests'))),
+
+  /** The prefixes, ethnicities, blood groups and relationship types of the Add Family Member dialog, in one call. */
+  memberRequestOptions: async (): Promise<ApiResult<FamilyMemberRequestOptions>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<FamilyMemberRequestOptions>>(memberRequestRoute('GetFamilyMemberRequestOptions'))),
+
+  /** The Head of Family's request for a new family member; it waits on the parish's New Registrations page. */
+  addMemberRequest: async (input: FamilyMemberRequestInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(memberRequestRoute('AddMyFamilyMemberRequest'), input)),
 }
