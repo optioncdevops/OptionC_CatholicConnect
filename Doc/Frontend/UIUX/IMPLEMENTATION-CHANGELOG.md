@@ -1017,3 +1017,19 @@ Owner request: on Diocese, Institutions, Institute Details the note "You have vi
 Not moved (still outside a panel, left for a page-by-page decision): list and detail pages that draw a note as a sibling of the panels (event Country and State lists, Diocese Congregation detail and member pages, Parish group-inactive notes on list pages, job-portal share and withdrawn notes, and similar).
 
 Files: `src/app/components/formControls/Form.tsx` and `FormPanel.tsx` (`form/` in `event`, and in `donor` both folders) in all nine apps, plus the form pages above. Not browser-verified.
+
+## 2026-12-14: Event app, Edit Event and its tabs
+
+Reference: the Add Event page. Scope: `Source/Frontend/event` only, except `ButtonNavbar` (see below). Not opened in a signed-in browser (no backend or sign-in in that session); checked by type-check, ESLint and build.
+
+| Change | Files |
+|---|---|
+| Edit Event form is its own panel under the event summary and tabs, with the grey page title band and the required-field note at its top, as on Add Event; a Completed event shows an info note above the first section | `event-context/components/EventBand.tsx` (`separateChildren`), `events/pages/EventFormPage.tsx`, `events/pages/partials/EventForm.tsx` |
+| The tab strip has no outer card and uses tighter segments (`dense`), so the eight tabs fit one row on a wide screen and still wrap on a narrow one | `EventBand.tsx`, `ui/ButtonNavbar.tsx` (new optional `dense` prop; copied byte-identical to the other eight apps, F-15) |
+| The content of every other tab (Checklist, Speakers And Sponsors, Photos, Registration Setup, Registrations, Promotions, Money) sits in one `PagePanel` with the page title band at its top; the section cards inside are secondary cards, so there is no panel inside a panel | `EventBand.tsx`, the `*Panel.tsx` partials of the event-operations, orders and promotions modules (`PrimaryCard` to `SecondaryCard`) |
+| Info icon beside the label for Event Category and Event Type, instead of a line under the field | `form/FieldShell.tsx`, `form/OptionPicker.tsx` (new optional `info` prop), `EventForm.tsx` |
+| Change Status dialog: Update first, Cancel last | `events/components/EventStatusModal.tsx` |
+
+Follow-up (same day): every tab now follows the Registration Setup design. `EventBand` draws the tab content in one `FormPanel` (title band at its top) and each section of a tab is a titled `FormPanelSection` (Speakers, Sponsors, Photo Gallery, Live Streaming, Orders, Check-In, Badges, Promotion Links, Send Invitations, Budgets, Donations, In-Kind Gifts, Tasks); the Registration Setup page holds Registration, Questions, Tickets and Discounts as sections of its one panel with Save and Cancel as its footer. The inner card of a section keeps its actions (Add buttons) but not a second title; a section with two blocks keeps the sub-block title (Badge Options, Links, Share, Already Invited).
+
+Left as it was: table actions, modal footers and the sub-pages that open from a tab (add or edit speaker, ticket and so on); they were not audited in a browser.

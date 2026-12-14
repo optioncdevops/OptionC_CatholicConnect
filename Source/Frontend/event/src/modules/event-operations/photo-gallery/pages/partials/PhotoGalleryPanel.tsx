@@ -3,9 +3,9 @@ import { ImageOff, UploadCloud } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { SegmentedControl } from '@app/components/form'
+import { SegmentedControl, FormPanelSection } from '@app/components/form'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner, Spinner } from '@app/components/ui'
+import { Alert, Button, SecondaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner, Spinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeletePhoto, usePhotoList } from '../../hooks/usePhotoGallery'
 import type { EventPhoto, PhotoGalleryState, PhotoOrder } from '../../types/PhotoGallery.types'
@@ -64,7 +64,7 @@ export function PhotoGalleryPanel({ eventId, pageTitle }: PhotoGalleryPanelProps
 
   //#region Render
   return (
-    <Stack id="sectionPhotoGallery" gap={4}>
+    <FormPanelSection id="sectionPhotoGallery" title="Photo Gallery">
       <Show when={isLoading}>
         <PageSpinner />
       </Show>
@@ -74,15 +74,14 @@ export function PhotoGalleryPanel({ eventId, pageTitle }: PhotoGalleryPanelProps
       {data && (
         <Stack gap={4}>
           <PhotoLockNotice pageTitle={pageTitle} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />
-          <PrimaryCard
-            title="Photo Gallery"
+          <SecondaryCard
             actions={(
               <Row gap={3}>
                 <Show when={isFetching}>
                   <Spinner label="Loading Photos" />
                 </Show>
                 <Show when={canChange}>
-                  <Button id="btnUploadPhoto" startIcon={<Icon as={UploadCloud} />} onClick={() => { setUploading(true) }}>Upload Photo</Button>
+                  <Button startIcon={<Icon as={UploadCloud} />} onClick={() => { setUploading(true) }}>Upload Photo</Button>
                 </Show>
                 <SegmentedControl id="rdoPhotoOrder" label="Order" options={[...PHOTO_ORDERS]} value={state.order} onChange={changeOrder} />
               </Row>
@@ -108,7 +107,7 @@ export function PhotoGalleryPanel({ eventId, pageTitle }: PhotoGalleryPanelProps
                 />
               </Stack>
             </Show>
-          </PrimaryCard>
+          </SecondaryCard>
           {uploading && <PhotoUploadModal eventId={eventId} stored={data.totalCount} pageTitle={pageTitle} onUploaded={() => { setState((current) => ({ ...current, order: 'newest', pageIndex: 0 })) }} onClose={() => { setUploading(false) }} />}
           {toView && <PhotoViewerModal eventId={eventId} photo={toView} photos={photos} onChange={setToView} onClose={() => { setToView(null) }} />}
         </Stack>
@@ -124,7 +123,7 @@ export function PhotoGalleryPanel({ eventId, pageTitle }: PhotoGalleryPanelProps
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Stack>
+    </FormPanelSection>
   )
   //#endregion
 }

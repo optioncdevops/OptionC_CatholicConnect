@@ -38,7 +38,7 @@ export interface FormProps {
 const isOfType = (node: ReactElement, component: unknown, name: string): boolean => node.type === component || (typeof node.type === 'function' && (node.type as { displayName?: string }).displayName === name)
 
 /** The props of a page-level section, read from the element when the form gathers its sections into one panel. */
-type SectionElementProps = { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }
+type SectionElementProps = { id?: string; title?: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }
 
 /**
  * Gathers the page-level `FormSection`s that sit next to each other directly in a form into ONE `FormPanel` (the sections become its hairline-separated parts), so a form page reads as a single
@@ -136,7 +136,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
  * and the fields sit under it (owner request 2026-11-23: no column of text at the left; this copy differs from the other apps). The heading level follows the card level
  * (h2 primary, h3 secondary, h4 tertiary). `id` is the section id (`sectionAddress`).
  */
-export function FormSection({ id, title, description, icon, footer, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The last part of the card of a page-level section: the Save and Cancel bar when this is the last section of the page (rule F-21). */ footer?: ReactNode; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, footer, level = 'primary', children }: { id?: string; title?: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The last part of the card of a page-level section: the Save and Cancel bar when this is the last section of the page (rule F-21). */ footer?: ReactNode; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   if (level === 'primary') return <FormPanel footer={footer}><FormPanelSection id={id} title={title} description={description} icon={icon}>{children}</FormPanelSection></FormPanel>

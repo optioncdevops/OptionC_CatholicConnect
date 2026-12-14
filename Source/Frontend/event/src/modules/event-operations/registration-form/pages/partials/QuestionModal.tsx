@@ -2,8 +2,8 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
-import { Row, Show } from '@app/components/layout'
+import { Form, FormActions, FormCheckbox, FormRequiredNote, FormTextField, FormSelect } from '@app/components/form'
+import { FilterAction, FilterBar, Row, Show } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import type { RegistrationQuestionFormValues } from '../../types/Registration.types'
@@ -55,9 +55,9 @@ export function QuestionModal({ question, otherLabels, pageTitle, onSave, onClos
         <Row justify="end">
           <FormRequiredNote id="txtQuestionRequiredNote" placement="inline" />
         </Row>
-        <FormGrid cols={3}>
+        <FilterBar cols={3}>
           <FormTextField control={control} id="txtQuestionLabel" name="label" label="Field Name" required autoFocus placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} autoComplete="off" />
-          <FormNativeSelect control={control} id="ddlQuestionInputType" name="inputType" label="Input Type" required placeholder="Select input type" options={toInputTypeOptions()} />
+          <FormSelect control={control} id="ddlQuestionInputType" name="inputType" label="Input Type" required placeholder="Select input type" options={toInputTypeOptions()} clearable={false} searchable={false} />
           <Show when={needsOptions(inputType)}>
             <FormTextField
               control={control}
@@ -70,9 +70,11 @@ export function QuestionModal({ question, otherLabels, pageTitle, onSave, onClos
               maxLength={REGISTRATION_FIELD_LIMITS.options}
             />
           </Show>
-          <FormCheckbox control={control} id="chkQuestionRequired" name="isRequired" label="Required" />
-        </FormGrid>
-        <FormActions variant="centered">
+          <FilterAction>
+            <FormCheckbox control={control} id="chkQuestionRequired" name="isRequired" label="Required" />
+          </FilterAction>
+        </FilterBar>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveQuestion" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelQuestion" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
