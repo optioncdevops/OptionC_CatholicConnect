@@ -230,6 +230,23 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunityDirectory
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> AddContactAsync(DirectoryContactDTO input);
 
+        /// <summary>
+        /// Tells a ministry or group of the signed-in user's parish that the user is interested ("I'm Interested", script 880).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send the interest of the Ministries and Groups tabs of the Community Directory.
+        /// Request Flow: CommunityDirectoryController.ExpressMinistryInterest() -> ICommunityDirectoryService.ExpressInterestAsync() -> ICommunityDirectoryRepository.ExpressInterestAsync().
+        /// Validation Details: MinistryInterestDTOValidator ran before the action; FeatureAccessFilter accepted Read Only on feature 311 (ReadIsEnough).
+        /// Business Logic: The leader of the ministry (or the parish office) gets a portal message and a notification; a person tells a ministry once and never one
+        /// they serve in.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.ExpressInterestAsync().
+        /// Response Details: Created with the thank-you message and the new id; NotFound (no such active ministry or group); Conflict (already told, or already
+        /// serving); UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The ministry and the optional note.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ExpressInterestAsync(MinistryInterestDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -243,7 +260,7 @@ namespace CatholicConnect.Parish.Application.Contracts.CommunityDirectory
         /// Validation Details: CommunityDirectoryListingDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Any member of the family with a sign-in may change it (owner decision 2026-12-11); the family is the token's user's, never the request's.
         /// Repository Interaction: Calls ICommunityDirectoryRepository.SaveMyListingAsync().
-        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only A Member Of A Family Of This Parish Can Change Its Directory Listing." when the
+        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only a member of a family of this parish can change its directory listing." when the
         /// user belongs to no family of the parish; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The seven switches.</param>

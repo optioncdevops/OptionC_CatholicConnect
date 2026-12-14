@@ -229,6 +229,22 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.CommunityDirectory
         /// <returns>The procedure's result code.</returns>
         Task<int> AddContactAsync(DirectoryContactDTO input);
 
+        /// <summary>
+        /// Tells a ministry or group of the signed-in user's parish that the user is interested ("I'm Interested", script 880).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send the interest of the Ministries and Groups tabs of the Community Directory.
+        /// Request Flow: ICommunityDirectoryService.ExpressInterestAsync() -> ICommunityDirectoryRepository.ExpressInterestAsync() -> SQL Server.
+        /// Validation Details: None; the DTO was validated before the action ran.
+        /// Business Logic: The procedure checks that the ministry is an active ministry or group of the parish, that the user does not serve in it and has not told it
+        /// before, then writes the interest and a portal message to the first leader who signs in (or the parish office) with a notification, in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.MinistryInterestManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The new id, or 0, -1, -2.
+        /// </remarks>
+        /// <param name="input">The ministry and the optional note.</param>
+        /// <returns>The procedure's result code.</returns>
+        Task<int> ExpressInterestAsync(MinistryInterestDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods

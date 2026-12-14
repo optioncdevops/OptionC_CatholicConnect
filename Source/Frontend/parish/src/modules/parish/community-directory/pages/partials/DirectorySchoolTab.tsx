@@ -1,18 +1,20 @@
+import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DetailList, Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, ContactCard, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, ContactCard, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
-import { Mail, Phone } from '@app/components/icons/fontAwesome'
+import { Phone } from '@app/components/icons/fontAwesome'
 import { useCommunityDirectorySchools } from '../../hooks/useCommunityDirectory'
-import { COMMUNITY_DIRECTORY_PAGE_TITLE, addressText, childClassText } from '../../utils/communityDirectoryUtils'
+import { COMMUNICATION_CENTER_PATH, COMMUNITY_DIRECTORY_PAGE_TITLE, addressText, childClassText, phoneText, schoolOfficeMessageState } from '../../utils/communityDirectoryUtils'
 import DirectoryMessageButton from './DirectoryMessageButton'
 
 /**
  * School tab: per school of the parish, the school card (address and contacts) beside its leadership (President, Vice President, Dean: the API decides),
- * then the teachers and staff with their class; a teacher of one of the signed-in user's children (matched by the API) comes first, with a green badge naming the child.
+ * then the teachers and staff with their class; the school card ends with "Message The School Office" (to the first leader who signs in, else the parish office); a teacher of one of the signed-in user's children (matched by the API) comes first, with a green badge naming the child.
  */
 export default function DirectorySchoolTab() {
   //#region Hooks
+  const navigate = useNavigate()
   const schools = useCommunityDirectorySchools()
   //#endregion
 
@@ -34,18 +36,19 @@ export default function DirectorySchoolTab() {
               <PrimaryCard id={`cardSchool${key}`}>
                 <Stack gap={4}>
                   <Stack gap={1}>
-                    <Row><Badge tone="gold">{school.typeName}</Badge></Row>
                     <Heading id={`txtSchoolName${key}`} level={3}>{school.name}</Heading>
                   </Stack>
                   <DetailList
                     id={`listSchool${key}`}
                     items={[
                       { id: `txtSchoolAddress${key}`, label: 'Address', value: addressText([school.addressLine1, school.addressLine2, school.city, school.stateName, school.zipCode]) },
-                      { id: `txtSchoolPhone${key}`, label: 'Phone', value: school.phone },
-                      { id: `txtSchoolEmail${key}`, label: 'Email', value: school.email },
+                      { id: `txtSchoolPhone${key}`, label: 'Phone', value: phoneText(school.phone) },
                       { id: `txtSchoolWebsite${key}`, label: 'Website', value: school.website },
                     ]}
                   />
+                  <Row gap={2}>
+                    <Button id={`btnMessageSchoolOffice${key}`} variant="primary" size="sm" onClick={() => { void navigate(COMMUNICATION_CENTER_PATH, { state: schoolOfficeMessageState(school) }) }}>Message The School Office</Button>
+                  </Row>
                 </Stack>
               </PrimaryCard>
               <PrimaryCard id={`cardSchoolLeadership${key}`} title="Leadership">
@@ -60,8 +63,7 @@ export default function DirectorySchoolTab() {
                         title={person.name}
                         subtitle={person.roleNote ?? person.roleName ?? undefined}
                         lines={[
-                          ...(person.phone ? [{ id: `txtSchoolLeaderPhone${String(person.id)}`, icon: <Icon as={Phone} />, text: person.phone }] : []),
-                          ...(person.email ? [{ id: `txtSchoolLeaderEmail${String(person.id)}`, icon: <Icon as={Mail} />, text: person.email }] : []),
+                          ...(person.phone ? [{ id: `txtSchoolLeaderPhone${String(person.id)}`, icon: <Icon as={Phone} />, text: phoneText(person.phone) }] : []),
                         ]}
                         actions={person.messageUserId === null ? undefined : <DirectoryMessageButton id={`ibtnMessageSchoolLeader${String(person.id)}`} userId={person.messageUserId} name={person.name} />}
                       />
@@ -85,7 +87,6 @@ export default function DirectorySchoolTab() {
                       primary: person.name,
                       secondary: person.roleNote ?? person.email ?? undefined,
                       leading: <Avatar name={person.name} size="sm" />,
-                      badge: person.roleName ?? undefined,
                       action: (
                         <Row gap={2}>
                           {person.childNames && <Badge tone="success">{childClassText(person.childNames)}</Badge>}

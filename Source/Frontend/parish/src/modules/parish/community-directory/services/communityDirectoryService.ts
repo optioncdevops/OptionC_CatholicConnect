@@ -19,6 +19,7 @@ import type {
   DirectoryContactOption,
   DirectoryContactRow,
   DirectoryContactUpdateInput,
+  MinistryInterestInput,
 } from '../types/CommunityDirectory.types'
 
 const route = (action: string) => apiPath('parish', 'CommunityDirectory', action)
@@ -75,6 +76,10 @@ export const communityDirectoryService = {
 
   updateContact: async (input: DirectoryContactUpdateInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDirectoryContact'), input)),
+
+  /** Tells the leader of a ministry or group that the signed-in user is interested (a portal message); the answer's data is the new id (201). */
+  expressInterest: async (input: MinistryInterestInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('ExpressMinistryInterest'), input)),
 
   removeContact: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDirectoryContact'), { params: { id } })),
