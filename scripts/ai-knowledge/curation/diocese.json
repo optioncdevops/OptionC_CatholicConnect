@@ -72,20 +72,20 @@
       "purposeEn": "The parishes of the diocese: search the list, add, edit or delete a parish with its administrator account and clergy, and import many from an Excel file.",
       "purposeEs": "Las parroquias de la diócesis: busque en la lista, agregue, edite o elimine una parroquia con su cuenta de administrador y su clero, e importe varias desde un archivo de Excel."
     },
-    "/mission-parishes": {
+    "/clusters": {
       "titleEs": "Clúster",
-      "purposeEn": "The mission parishes (clusters) of the diocese: list, add, edit or delete a mission parish linked to its parish.",
-      "purposeEs": "Las parroquias misioneras (clústeres) de la diócesis: lista, agregar, editar o eliminar una parroquia misionera vinculada a su parroquia."
+      "purposeEn": "The clusters of the diocese: groups of two or more parishes around a main parish, each with a parish priest. Search the list, filter by parish, view a cluster, and add, edit or delete one when the user has the write right.",
+      "purposeEs": "Los clústeres de la diócesis: grupos de dos o más parroquias alrededor de una parroquia principal, cada uno con un párroco. Busque en la lista, filtre por parroquia, vea un clúster y, con el derecho de escritura, agregue, edite o elimine uno."
     },
     "/religious-men-congregations": {
       "titleEs": "Congregaciones Religiosas Masculinas",
-      "purposeEn": "The religious men congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its members, houses, works, assignments and documents.",
-      "purposeEs": "Las congregaciones religiosas masculinas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver sus miembros, casas, obras, asignaciones y documentos."
+      "purposeEn": "The religious men congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals.",
+      "purposeEs": "Las congregaciones religiosas masculinas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver su perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones."
     },
     "/religious-women-congregations": {
       "titleEs": "Congregaciones Religiosas Femeninas",
-      "purposeEn": "The religious women congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its members, houses, works, assignments and documents.",
-      "purposeEs": "Las congregaciones religiosas femeninas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver sus miembros, casas, obras, asignaciones y documentos."
+      "purposeEn": "The religious women congregations present in the diocese. Tabs for the congregations, the approvals waiting for the diocese and the requests the diocese made; add a congregation, request a new one, and open one for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals.",
+      "purposeEs": "Las congregaciones religiosas femeninas presentes en la diócesis. Pestañas para las congregaciones, las aprobaciones pendientes de la diócesis y las solicitudes hechas; agregue una congregación, solicite una nueva y abra una para ver su perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones."
     },
     "/institutions": {
       "titleEs": "Instituciones",
@@ -263,10 +263,22 @@
       "purposeEn": "Custom reports of Pastors, Staff, Religious Men and Religious Women: pick the columns from a catalogue, save the report, view it and run it. List, add, edit, view or delete a report.",
       "purposeEs": "Informes personalizados de Párrocos, Personal, Religiosos y Religiosas: elija las columnas de un catálogo, guarde el informe, véalo y ejecútelo. Lista, agregar, editar, ver o eliminar un informe."
     },
+    "/reports/institutions": {
+      "titleEs": "Informe de Instituciones",
+      "purposeEn": "The institution report: every institution of the diocese with its type, owner, parish, head, current staff, staff who can sign in, dates and status. Filter by owner, type, parish and status, then print it or export it to CSV. It links to the compliance report.",
+      "purposeEs": "El informe de instituciones: todas las instituciones de la diócesis con su tipo, propietario, parroquia, responsable, personal actual, personal que puede iniciar sesión, fechas y estado. Filtre por propietario, tipo, parroquia y estado, e imprímalo o expórtelo a CSV. Enlaza con el informe de cumplimiento.",
+      "related": ["/reports/institution-compliance", "/institutions"]
+    },
+    "/reports/institution-compliance": {
+      "titleEs": "Cumplimiento de Instituciones",
+      "purposeEn": "The safe-environment compliance report of the institutions of the diocese: totals of staff compliant, due soon, expired or not cleared, and a list per institution with its compliance figures. Filter by owner, type and compliance. Open it from the Institution Report page.",
+      "purposeEs": "El informe de cumplimiento de ambiente seguro de las instituciones de la diócesis: totales del personal al día, por vencer, vencido o sin autorización, y una lista por institución con sus cifras de cumplimiento. Filtre por propietario, tipo y cumplimiento. Se abre desde la página Informe de Instituciones.",
+      "related": ["/reports/institutions"]
+    },
     "/reports/directory": {
       "titleEs": "Detalles de Parroquias",
-      "purposeEn": "The diocese directory report with four tabs: parishes, mission parishes, communities and associations. Paged, searched and sorted; shown on screen only.",
-      "purposeEs": "El informe del directorio de la diócesis con cuatro pestañas: parroquias, parroquias misioneras, comunidades y asociaciones. Con paginación, búsqueda y orden; solo se muestra en pantalla."
+      "purposeEn": "The diocese directory report with three tabs: parishes, associations and communities. Paged, searched and sorted; shown on screen only.",
+      "purposeEs": "El informe del directorio de la diócesis con tres pestañas: parroquias, asociaciones y comunidades. Con paginación, búsqueda y orden; solo se muestra en pantalla."
     },
     "/reports/congregations": {
       "titleEs": "Informe de Congregaciones",
@@ -310,14 +322,14 @@
     "/religious-men-congregation": {
       "titleEn": "Congregation Details",
       "titleEs": "Detalle de la Congregación",
-      "purposeEn": "The details of one religious men congregation with tabs for its members, houses, works, parishes, assignments, absences and documents. Open it from the Religious Men Congregations page.",
-      "purposeEs": "El detalle de una congregación religiosa masculina con pestañas de miembros, casas, obras, parroquias, asignaciones, ausencias y documentos. Se abre desde la página Congregaciones Religiosas Masculinas."
+      "purposeEn": "The details of one religious men congregation with tabs for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals. Open it from the Religious Men Congregations page.",
+      "purposeEs": "El detalle de una congregación religiosa masculina con pestañas de perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones. Se abre desde la página Congregaciones Religiosas Masculinas."
     },
     "/religious-women-congregation": {
       "titleEn": "Congregation Details",
       "titleEs": "Detalle de la Congregación",
-      "purposeEn": "The details of one religious women congregation with tabs for its members, houses, works, parishes, assignments, absences and documents. Open it from the Religious Women Congregations page.",
-      "purposeEs": "El detalle de una congregación religiosa femenina con pestañas de miembros, casas, obras, parroquias, asignaciones, ausencias y documentos. Se abre desde la página Congregaciones Religiosas Femeninas."
+      "purposeEn": "The details of one religious women congregation with tabs for its profile, houses, members, formation, assignments, away and abroad records, institutions, parishes, documents and approvals. Open it from the Religious Women Congregations page.",
+      "purposeEs": "El detalle de una congregación religiosa femenina con pestañas de perfil, casas, miembros, formación, asignaciones, ausencias y estancias en el extranjero, instituciones, parroquias, documentos y aprobaciones. Se abre desde la página Congregaciones Religiosas Femeninas."
     },
     "/religious-men-congregation-member": {
       "titleEn": "Congregation Member Details",
@@ -389,32 +401,39 @@
     },
     "/view-circular": {
       "titleEs": "Ver Circular",
-      "purposeEn": "One circular in read-only view. Open it from the Circulars page, where the circular is chosen."
+      "purposeEn": "One circular in read-only view. Open it from the Circulars page, where the circular is chosen.",
+      "purposeEs": "Una circular en vista de solo lectura. Se abre desde la página Circulares, donde se elige la circular. Menú: no es una opción del menú. Se abre desde Circulares (Menú principal > Comunicación > Circulares) con la acción de fila View. Se abre desde Acuses de Recibo de la Circular (Menú principal > Comunicación > Circulares) con el botón View Circular. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-circular; Republish / Withdraw; Back -> /circulars; View Report -> /circular-acknowledgments; Open Circular. Menú de fila: Download; Delete [Escritura] (pide confirmación)."
     },
     "/view-event": {
       "titleEs": "Ver Evento",
-      "purposeEn": "One event in read-only view. Open it from the Events page or the Diocese Calendar, where the event is chosen."
+      "purposeEn": "One event in read-only view. Open it from the Events page or the Diocese Calendar, where the event is chosen.",
+      "purposeEs": "Un evento en vista de solo lectura. Se abre desde la página Eventos o el Calendario de la Diócesis, donde se elige el evento. Menú: no es una opción del menú. Se abre desde Eventos (Menú principal > Comunicación > Eventos) con la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-event; Convert To News [Escritura]; Back; Open Map; Join Online; Register; Convert; Download Flyer; Remove Flyer [Escritura] (pide confirmación). Secciones: Flyer, Gallery Images."
     },
     "/view-news": {
       "titleEs": "Ver Noticia",
-      "purposeEn": "One news item in read-only view. Open it from the News page, where the item is chosen."
+      "purposeEn": "One news item in read-only view. Open it from the News page, where the item is chosen.",
+      "purposeEs": "Una noticia en vista de solo lectura. Se abre desde la página Noticias, donde se elige la noticia. Menú: no es una opción del menú. Se abre desde Noticias (Menú principal > Comunicación > Noticias) con la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-news; Back -> /news; Open Video; Open Source. Menú de fila: Download; Delete [Escritura] (pide confirmación). Secciones: Attachments, Gallery Images."
     },
     "/view-newsletter": {
       "titleEs": "Ver Boletín",
-      "purposeEn": "One newsletter issue in read-only view. Open it from the Newsletters page, where the issue is chosen."
+      "purposeEn": "One newsletter issue in read-only view. Open it from the Newsletters page, where the issue is chosen.",
+      "purposeEs": "Un número de boletín en vista de solo lectura. Se abre desde la página Boletines, donde se elige el número. Menú: no es una opción del menú. Se abre desde Boletines (Menú principal > Comunicación > Boletines) con el botón View o la acción de fila View. Necesita el registro elegido en la lista. Botones: Edit [Escritura] -> /edit-newsletter; Back -> /newsletters; Open."
     },
     "/view-custom-report": {
       "titleEs": "Ver Informe Personalizado",
-      "purposeEn": "The result of one custom report, run and shown on screen. Open it from the Custom Report page, where the report is chosen."
+      "purposeEn": "The result of one custom report, run and shown on screen. Open it from the Custom Report page, where the report is chosen.",
+      "purposeEs": "El resultado de un informe personalizado, ejecutado y mostrado en pantalla. Se abre desde la página Informe Personalizado, donde se elige el informe. Menú: no es una opción del menú. Se abre desde Informe Personalizado (Menú principal > Informes > Informes Generales > Informe Personalizado) con la acción de fila View o un clic en una fila. Necesita el registro elegido en la lista. Botones: Back -> /reports/custom; Edit [Escritura] -> /edit-custom-report; Print. Tabla: buscar, imprimir, exportar a Excel o Word."
     },
     "/view-meeting": {
       "titleEs": "Ver Acta de Reunión",
-      "owner": "/ministry-groups",
-      "purposeEn": "The minutes of one meeting of a ministry. Open it from the Groups page or the Minutes Of Meeting tab of a ministry."
+      "purposeEn": "The minutes of one meeting of a ministry. Open it from the Groups page or the Minutes Of Meeting tab of a ministry.",
+      "purposeEs": "Las actas de una reunión de un ministerio. Se abre desde la página Grupos o desde la pestaña Minutes Of Meeting de un ministerio. Menú: no es una opción del menú. Pertenece a Grupos (Menú principal > Diócesis > Ministerios > Grupos). Necesita el registro elegido en la lista. Botones: Back -> /edit-meeting; Print. Menú de fila: Download. Columnas: Action Item, Responsible Person, Deadline, File, Size.",
+      "owner": "/ministry-groups"
     },
     "/view-ministry-group": {
       "titleEs": "Ver Grupo",
-      "purposeEn": "One ministry the user belongs to, with the tabs Members, Activities and Minutes Of Meeting (read only). Open it from the Groups page."
+      "purposeEn": "One ministry the user belongs to, with the tabs Members, Activities and Minutes Of Meeting (read only). Open it from the Groups page.",
+      "purposeEs": "Un ministerio al que pertenece el usuario, con las pestañas Members, Activities y Minutes Of Meeting (solo lectura). Se abre desde la página Grupos. Menú: no es una opción del menú. Se abre desde Grupos (Menú principal > Diócesis > Ministerios > Grupos) con la acción de fila View Details o un clic en una fila. Necesita el registro elegido en la lista. Botones: Back -> /ministry-groups; Edit [Escritura]. Pestañas: Members, Activities, Minutes Of Meeting. Tabla: buscar. Columnas: Title, Date And Time, Headed By, Sponsored By, Expenses, Status, Meeting, Start, End, Member, Role, Date Of Joining, Date Of Exit."
     },
     "/add-institute": { "owner": "/institutes" },
     "/edit-institute": { "owner": "/institutes" },

@@ -8,7 +8,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         private static readonly HashSet<string> _refusalTexts = new(new[]
         {
             AIChatText.RefusedGeneral, AIChatText.RefusedRules, AIChatText.RefusedSensitiveInput, AIChatText.RefusedSensitiveReply, AIChatText.RefusedDelete,
-            AIChatText.RefusedTenant, AIChatText.RefusedNoChange, AIChatText.RefusedRight, AIChatText.RefusedCatalog, AIChatText.DataLookupFailed, AIChatText.RefusedRestricted
+            AIChatText.RefusedTenant, AIChatText.RefusedNoChange, AIChatText.RefusedRight, AIChatText.RefusedCatalog, AIChatText.DataLookupFailed, AIChatText.RefusedRestricted,
+            AIChatText.SafetySupport, AIChatText.RefusedHarmful, AIChatText.RefusedPeopleData
         }.SelectMany(text => new[] { Get(text, AIChatMessages.English), Get(text, AIChatMessages.Spanish) }), StringComparer.Ordinal);
         /// <summary>
         /// Resolves the language of the fixed texts: the user's language, else the account default, and English when it is automatic, empty or unknown.
@@ -60,6 +61,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 AIChatText.RefusedRight => spanish ? AIChatMessages.RefusedRightEs : AIChatMessages.RefusedRightEn,
                 AIChatText.RefusedCatalog => spanish ? AIChatMessages.RefusedCatalogEs : AIChatMessages.RefusedCatalogEn,
                 AIChatText.RefusedRestricted => spanish ? AIChatMessages.RefusedRestrictedEs : AIChatMessages.RefusedRestrictedEn,
+                AIChatText.SafetySupport => spanish ? AIChatMessages.SafetySupportEs : AIChatMessages.SafetySupportEn,
+                AIChatText.RefusedHarmful => spanish ? AIChatMessages.RefusedHarmfulEs : AIChatMessages.RefusedHarmfulEn,
+                AIChatText.RefusedPeopleData => spanish ? AIChatMessages.RefusedPeopleDataEs : AIChatMessages.RefusedPeopleDataEn,
+                AIChatText.PrefillReady => spanish ? AIChatMessages.PrefillReadyEs : AIChatMessages.PrefillReadyEn,
                 AIChatText.PageFound => spanish ? AIChatMessages.PageFoundEs : AIChatMessages.PageFoundEn,
                 AIChatText.PagesFound => spanish ? AIChatMessages.PagesFoundEs : AIChatMessages.PagesFoundEn,
                 AIChatText.RefusedGeneral => spanish ? AIChatMessages.RefusedGeneralEs : AIChatMessages.RefusedGeneralEn,

@@ -79,7 +79,7 @@ export const AI_PROMPT_CATEGORIES: readonly AIPromptCategory[] = [
     icon: CalendarDays,
     tone: 'gold',
     prompts: [
-      'Where can I see the liturgy calendar?',
+      'Where can I see the parish calendar?',
       'How do I add a daily reading?',
       'How do I change the Mass schedule?',
       'How do I create a worship service?',
@@ -122,7 +122,7 @@ export const AI_PROMPT_CATEGORIES: readonly AIPromptCategory[] = [
     tone: 'primary',
     prompts: [
       'Summarize what I can do on the Families page.',
-      'Give me an overview of the Sacramental Register.',
+      'Give me an overview of the Sacramental Records.',
       'Summarize the reports I can run for members.',
       'Summarize how the Mass schedule is managed.',
       'Summarize what the Virtual Store offers.',
