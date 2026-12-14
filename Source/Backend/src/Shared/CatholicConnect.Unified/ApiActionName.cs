@@ -2279,6 +2279,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the lists of the family form (FamilyController).</summary>
             public const string GetFamilyOptions = nameof(GetFamilyOptions);
 
+            /// <summary>Returns one page of the active households for the Household select of the Add Family form (FamilyController).</summary>
+            public const string GetFamilyHouseholds = nameof(GetFamilyHouseholds);
+
             /// <summary>Adds a family with its first members (FamilyController).</summary>
             public const string SaveFamily = nameof(SaveFamily);
 
@@ -2423,8 +2426,8 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the members of the parish who may form a family (FamilyFormationController).</summary>
             public const string GetFamilyFormationCandidates = nameof(GetFamilyFormationCandidates);
 
-            /// <summary>Finds a member of another parish by Member Reference and date of birth (FamilyFormationController).</summary>
-            public const string FindFamilyFormationPartner = nameof(FindFamilyFormationPartner);
+            /// <summary>Returns one page of the members of the partner parish who may form a family (FamilyFormationController).</summary>
+            public const string FindFamilyFormationPartnerCandidates = nameof(FindFamilyFormationPartnerCandidates);
 
             /// <summary>Returns one page of the parishes of the partner picker (FamilyFormationController).</summary>
             public const string GetFamilyFormationParishes = nameof(GetFamilyFormationParishes);
@@ -2465,11 +2468,32 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the signed-in member's own family (FamilyProfileController).</summary>
             public const string GetMyFamilyProfile = nameof(GetMyFamilyProfile);
 
+            /// <summary>Saves the phone, e-mail and addresses of the signed-in member's family, Head of Family only (FamilyProfileController).</summary>
+            public const string UpdateMyFamily = nameof(UpdateMyFamily);
+
+            /// <summary>Returns the member linked to the signed-in account and the family's members (MemberProfileController).</summary>
+            public const string GetMyMemberProfile = nameof(GetMyMemberProfile);
+
+            /// <summary>Returns the photo of the signed-in member or of a member of the family (MemberProfileController).</summary>
+            public const string GetMyMemberPhoto = nameof(GetMyMemberPhoto);
+
+            /// <summary>Uploads the signed-in member's own photo (MemberProfileController).</summary>
+            public const string UploadMyMemberPhoto = nameof(UploadMyMemberPhoto);
+
+            /// <summary>Saves the signed-in member's own mobile and e-mail (MemberProfileController).</summary>
+            public const string UpdateMyMemberContact = nameof(UpdateMyMemberContact);
+
+            /// <summary>Removes the signed-in member's own photo (MemberProfileController).</summary>
+            public const string RemoveMyMemberPhoto = nameof(RemoveMyMemberPhoto);
+
             /// <summary>Returns the members whose sacramental records the signed-in member may see (SacramentalRecordController).</summary>
             public const string GetMySacramentalRecordMembers = nameof(GetMySacramentalRecordMembers);
 
             /// <summary>Returns the sacramental records the signed-in member may see (SacramentalRecordController).</summary>
             public const string GetMySacramentalRecords = nameof(GetMySacramentalRecords);
+
+            /// <summary>Returns whether each viewable member received Baptism, First Communion, Confirmation and Marriage (SacramentalRecordController).</summary>
+            public const string GetMySacramentStatus = nameof(GetMySacramentStatus);
 
             /// <summary>Returns one page of the members of the parish (MemberController).</summary>
             public const string GetMembers = nameof(GetMembers);
@@ -3014,6 +3038,39 @@ namespace CatholicConnect.Unified
             /// <summary>Asks for a certificate or a correction of a funeral entry (SacramentRequestController).</summary>
             public const string RequestFuneralEntry = nameof(RequestFuneralEntry);
 
+            /// <summary>Returns one page of the sacrament applications of the parish (SacramentApplicationController).</summary>
+            public const string GetSacramentApplications = nameof(GetSacramentApplications);
+
+            /// <summary>Approves a sacrament application (SacramentApplicationController).</summary>
+            public const string ApproveSacramentApplication = nameof(ApproveSacramentApplication);
+
+            /// <summary>Rejects a sacrament application (SacramentApplicationController).</summary>
+            public const string RejectSacramentApplication = nameof(RejectSacramentApplication);
+
+            /// <summary>Returns one page of the signed-in member's sacrament applications (MySacramentApplicationController).</summary>
+            public const string GetMySacramentApplications = nameof(GetMySacramentApplications);
+
+            /// <summary>Returns whether the signed-in member heads the family and the members the head may apply for (MySacramentApplicationController).</summary>
+            public const string GetMySacramentApplicationOptions = nameof(GetMySacramentApplicationOptions);
+
+            /// <summary>Saves an application of the Head of Family for a sacrament of a family member (MySacramentApplicationController).</summary>
+            public const string AddMySacramentApplication = nameof(AddMySacramentApplication);
+
+            /// <summary>Returns the household of the signed-in member's family (MyHouseholdController, Family Profile right).</summary>
+            public const string GetMyHousehold = nameof(GetMyHousehold);
+
+            /// <summary>Returns the families of the household and their members, for the Head of Household (MyHouseholdController).</summary>
+            public const string GetMyHouseholdFamilies = nameof(GetMyHouseholdFamilies);
+
+            /// <summary>Returns the requests of the Head of Family for new family members (FamilyMemberRequestController, Family Profile right).</summary>
+            public const string GetMyFamilyMemberRequests = nameof(GetMyFamilyMemberRequests);
+
+            /// <summary>Returns the lists of the Add Family Member dialog of the member portal (FamilyMemberRequestController).</summary>
+            public const string GetFamilyMemberRequestOptions = nameof(GetFamilyMemberRequestOptions);
+
+            /// <summary>Saves a request of the Head of Family for a new family member; it goes to New Registrations (FamilyMemberRequestController).</summary>
+            public const string AddMyFamilyMemberRequest = nameof(AddMyFamilyMemberRequest);
+
             /// <summary>Returns the public registration page of a registration key (PublicRegistrationController, anonymous).</summary>
             public const string GetRegistrationForm = nameof(GetRegistrationForm);
 
@@ -3040,6 +3097,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Rejects a registration (RegistrationController).</summary>
             public const string RejectRegistration = nameof(RejectRegistration);
+
+            /// <summary>Turns the public registration link of the parish on or off (RegistrationController).</summary>
+            public const string SetRegistrationLink = nameof(SetRegistrationLink);
 
             /// <summary>Returns one page of the ministries of the controller's kind (CouncilController, AssociationController, CommunityController); in ParishReportController, one page of the parish ministries report.</summary>
             public const string GetMinistries = nameof(GetMinistries);

@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteHousehold, useHousehold, useSetHouseholdStatus } from '../hooks/useHouseholds'
 import type { HouseholdFamily, HouseholdHistory, HouseholdMember } from '../types/Household.types'
-import { householdAddress, householdEndReasonLabel, householdIdFromState, householdStatusLabel, householdStatusTone } from '../utils/householdUtils'
+import { canRetireHousehold, householdAddress, householdEndReasonLabel, householdIdFromState, householdStatusLabel, householdStatusTone } from '../utils/householdUtils'
 import { AssociateFamilyDialog } from './partials/AssociateFamilyDialog'
 import { ChangeHouseholdHeadDialog } from './partials/ChangeHouseholdHeadDialog'
 import { RemoveFamilyDialog } from './partials/RemoveFamilyDialog'
@@ -22,7 +22,8 @@ const PAGE_TITLE = 'Household Details'
  * Household Details (`/household-details`, the id in `location.state`): the household, its current families, the members of those families with the Head of
  * Family and Head of Household flags, and the Association History (bounded lists, bound in the browser). With Read/Write: Edit, Associate Family, Remove
  * Family Association, Change Head Of Household, Activate or Deactivate and Delete. An inactive household only allows removing a family, activating and
- * deleting (owner decision F18); a household with families cannot be deleted (F19). The server checks every rule again.
+ * deleting (owner decision F18); a household with families cannot be deleted (F19) or deactivated (owner request 2026-12-14): both buttons show only
+ * when it has none. The server checks every rule again.
  */
 export default function HouseholdDetailsPage() {
   //#region Hooks
@@ -125,8 +126,10 @@ export default function HouseholdDetailsPage() {
               <Button id="btnAssociateFamily" variant="outline" startIcon={<Icon as={Link} />} onClick={() => { setAssociateOpen(true) }}>Associate Family</Button>
               <Button id="btnChangeHouseholdHead" variant="outline" startIcon={<Icon as={UserCheck} />} onClick={() => { setHeadOpen(true) }}>Change Head Of Household</Button>
             </Show>
-            <Show when={access.canWrite}>
+            <Show when={access.canWrite && (!household.isActive || canRetireHousehold(household.familyCount))}>
               <Button id="btnToggleHousehold" variant={household.isActive ? 'warning' : 'success'} startIcon={<Icon as={Power} />} onClick={() => { setConfirmToggle(true) }}>{household.isActive ? 'Deactivate' : 'Activate'}</Button>
+            </Show>
+            <Show when={access.canWrite && canRetireHousehold(household.familyCount)}>
               <Button id="btnDeleteHousehold" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setConfirmDelete(true) }}>Delete</Button>
             </Show>
           </Row>
@@ -204,7 +207,7 @@ export default function HouseholdDetailsPage() {
         id="dlgToggleHousehold"
         open={confirmToggle}
         title={household.isActive ? 'Deactivate Household' : 'Activate Household'}
-        message={household.isActive ? `${household.name} will be deactivated. Its families stay, but it cannot be changed until it is activated again.` : `${household.name} will be activated again.`}
+        message={household.isActive ? `${household.name} will be deactivated. It cannot be changed until it is activated again.` : `${household.name} will be activated again.`}
         confirmLabel={household.isActive ? 'Deactivate' : 'Activate'}
         tone={household.isActive ? 'warning' : 'primary'}
         loading={setStatus.isPending}

@@ -25,10 +25,10 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string InactiveMembersTitle = "Inactive Members";
 
         /// <summary>Title of the religious men directory.</summary>
-        public const string ReligiousMenTitle = "Religious Men";
+        public const string ReligiousMenTitle = "Religious Orders Men";
 
         /// <summary>Title of the religious women directory.</summary>
-        public const string ReligiousWomenTitle = "Religious Women";
+        public const string ReligiousWomenTitle = "Religious Orders Women";
 
         /// <summary>Title of the clergy directory.</summary>
         public const string ClergyTitle = "Clergy";
@@ -321,10 +321,10 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string FamilyTypeText = "Family";
 
         /// <summary>The word of the religious men custom report type.</summary>
-        public const string ReligiousMenTypeText = "Religious Men";
+        public const string ReligiousMenTypeText = "Religious Orders Men";
 
         /// <summary>The word of the religious women custom report type.</summary>
-        public const string ReligiousWomenTypeText = "Religious Women";
+        public const string ReligiousWomenTypeText = "Religious Orders Women";
 
         /// <summary>The value of a filter that is not applied.</summary>
         public const string AllValue = "All";

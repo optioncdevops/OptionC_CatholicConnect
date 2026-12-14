@@ -237,7 +237,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
     }
 
     /// <summary>
-    /// The answer of ParishProfileController.GetProfile: the parish, its clergy and its mission parishes in one call.
+    /// The answer of ParishProfileController.GetProfile: the parish, its clergy, its mission parishes, its office timings (script 888) and, for the redesigned
+    /// Parish page (script 890), its mass schedule, active ministries and active staff in one call. The last three reuse the rows of My Parish Profile.
     /// </summary>
     public class ParishProfileDetailResult
     {
@@ -255,6 +256,31 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         /// Gets or sets the mission parishes by name.
         /// </summary>
         public List<MissionParishLinkResult> MissionParishes { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the office periods of the parish by day and time (result set 4, script 888; kept on Worship Settings, script 887).
+        /// </summary>
+        public List<OfficeTimingResult> OfficeTimings { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the mass schedule of the parish church, one row per time (result set 5, script 890).
+        /// </summary>
+        public List<ParishProfileMassResult> MassSchedule { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active ministries (result set 6, script 890).
+        /// </summary>
+        public List<ParishProfileMinistryResult> Ministries { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active staff with the contact e-mail only (result set 7, script 890).
+        /// </summary>
+        public List<ParishProfileStaffResult> Staff { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the pastor message of the parish (result set 8, script 893; kept on the Pastor Message page), or null when none is saved or it is blank.
+        /// </summary>
+        public PastorMessageResult? PastorMessage { get; set; }
     }
 
     /// <summary>
@@ -335,5 +361,74 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
 
         /// <summary>Done.</summary>
         Done = 1
+    }
+
+    /// <summary>
+    /// The identifier and name the ministry and staff lists of the Parish Profile share.
+    /// </summary>
+    public class ParishProfileItemResult
+    {
+        /// <summary>Gets or sets the identifier (the user for a person, the ministry for a ministry).</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// One active ministry of the parish (Parish.usp_ParishProfile_Manage).
+    /// </summary>
+    public class ParishProfileMinistryResult: ParishProfileItemResult
+    {
+        /// <summary>Gets or sets the kind (1 association, 2 council, 4 community).</summary>
+        public byte Kind { get; set; }
+    }
+
+    /// <summary>
+    /// One active staff member of the parish (Parish.usp_ParishProfile_Manage): the name, the role as the designation and the contact e-mail (never the sign-in e-mail).
+    /// </summary>
+    public class ParishProfileStaffResult: ParishProfileItemResult
+    {
+        /// <summary>Gets or sets the designation (the primary role), or null.</summary>
+        public string? Designation { get; set; }
+
+        /// <summary>Gets or sets the contact e-mail, or null.</summary>
+        public string? Email { get; set; }
+    }
+
+    /// <summary>
+    /// One time of the mass schedule of the parish church (Parish.usp_ParishProfile_Manage): the recurring schedules and the dated ones from today.
+    /// </summary>
+    public class ParishProfileMassResult
+    {
+        /// <summary>Gets or sets the identifier of the time row.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the mass type.</summary>
+        public byte TypeId { get; set; }
+
+        /// <summary>Gets or sets the mass type name.</summary>
+        public string TypeName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the days of a recurring schedule ("Sunday, Monday"), or null.</summary>
+        public string? Days { get; set; }
+
+        /// <summary>Gets or sets the date of a dated schedule, or null.</summary>
+        public DateTime? ScheduleDate { get; set; }
+
+        /// <summary>Gets or sets the description, or null.</summary>
+        public string? Description { get; set; }
+
+        /// <summary>Gets or sets the start time.</summary>
+        public TimeSpan StartsAt { get; set; }
+
+        /// <summary>Gets or sets the place.</summary>
+        public string PlaceName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the language.</summary>
+        public string LanguageName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the note, or null.</summary>
+        public string? Note { get; set; }
     }
 }

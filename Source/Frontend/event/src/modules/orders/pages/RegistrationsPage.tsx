@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { FormPanelSection } from '@app/components/form'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { BadgesPanel } from '@modules/event-operations/badges'
@@ -35,7 +36,7 @@ export default function RegistrationsPage() {
       ) : (
         <EventBand id="txtRegistrationsEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>No registration page is available for this event with your role.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <FormPanelSection id="sectionNotice" title="Notice"><Alert tone="info" title={PAGE_TITLE}>No registration page is available for this event with your role.</Alert></FormPanelSection>}
           {!sections.isPending && sections.paths.includes('/orders') && <OrdersPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/check-in') && <CheckInPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
           {!sections.isPending && sections.paths.includes('/badges') && <BadgesPanel eventId={eventId} pageTitle={PAGE_TITLE} />}

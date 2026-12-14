@@ -10,7 +10,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile
         #region GET Methods
 
         /// <summary>
-        /// Reads the parish of the signed-in user with its clergy and mission parishes.
+        /// Reads the parish of the signed-in user with its clergy, mission parishes office timings, mass schedule, ministries and staff.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Parish page and the edit form.

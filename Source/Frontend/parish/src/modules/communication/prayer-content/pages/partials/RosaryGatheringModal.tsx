@@ -67,7 +67,7 @@ export function RosaryGatheringModal({ pageTitle, row, onClose }: RosaryGatherin
           <FormTextField control={control} id="txtRosaryGatheringTag" name="tag" label="Tag" placeholder="Enter tag" maxLength={PRAYER_CONTENT_FIELD_LIMITS.gatheringTag} />
           <FormTextField control={control} id="txtRosaryGatheringSortOrder" name="sortOrder" label="Sort Order" placeholder="Enter sort order" />
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveRosaryGathering" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelRosaryGathering" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

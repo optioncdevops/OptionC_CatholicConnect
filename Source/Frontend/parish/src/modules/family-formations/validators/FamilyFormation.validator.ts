@@ -1,8 +1,12 @@
 import { z } from 'zod'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import type { FamilyFormationFormValues, FamilyFormationMemberFormRow } from '../types/FamilyFormation.types'
 
-/** The column sizes of Parish.FamilyFormationRequest and Parish.Family (`FamilyFormationLimits`, `FamilyLimits`) and the page size of the pickers; the API is authoritative. */
-export const FAMILY_FORMATION_LIMITS = Object.freeze({ name: 100, email: 255, address: 255, city: 100, zip: 10, memberCode: 20, familyCode: 20, remarks: 500, note: 500, pickerPageSize: 20 } as const)
+/**
+ * The column sizes of Parish.FamilyFormationRequest and Parish.Family (`FamilyFormationLimits`, `FamilyLimits`), the most members of a request (script 895)
+ * and the page size of the pickers; the API is authoritative.
+ */
+export const FAMILY_FORMATION_LIMITS = Object.freeze({ name: 100, email: 255, address: 255, city: 100, zip: 10, familyCode: 20, remarks: 500, note: 500, membersMax: 20, pickerPageSize: 20 } as const)
 
 /** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text). */
 const UNITED_STATES_ID = '1'
@@ -13,17 +17,16 @@ const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const FAMILY_FORMATION_MESSAGES = Object.freeze({
-  firstMemberRequired: 'First Member Is Required.',
-  secondMemberRequired: 'Second Member Is Required.',
-  sameMember: 'The Two Members Must Be Different People.',
-  sameFamily: 'The Two Members Belong To The Same Family.',
+  membersRequired: 'Add At Least One Member To The New Family.',
+  tooManyMembers: 'A New Family Can Have At Most 20 Members.',
+  memberRequired: 'Member Is Required.',
+  sameMember: 'Each Member Can Be Added Only Once.',
   relationshipRequired: 'Relationship Is Required.',
+  headRequired: 'Head Of Family Must Be One Of The Members.',
+  headNotAdult: 'The Head Of Family Must Be 18 Or Above.',
   headNotEligible: 'The Relationship Of The Head Of Family Cannot Head A Family.',
   partnerParishRequired: 'Parish Is Required.',
-  partnerCodeRequired: 'Member Reference Is Required.',
-  partnerCodeTooLong: 'Member Reference Must Be 20 Characters Or Fewer.',
-  partnerDateOfBirthRequired: 'Date Of Birth Is Required.',
-  partnerNotFound: 'Find The Second Member Before Saving.',
+  partnerParishChanged: 'Every Member Of Another Parish Must Be Of The Selected Other Parish.',
   nameRequired: 'Family Name Is Required.',
   nameTooLong: 'Family Name Must Be 100 Characters Or Fewer.',
   homePhoneRequired: 'Home Phone Is Required.',
@@ -47,27 +50,36 @@ export const FAMILY_FORMATION_MESSAGES = Object.freeze({
   familyCodeTooLong: 'Family Id Must Be 20 Characters Or Fewer.',
 } as const)
 
-/** What the form rules need beyond the fields: the families of the chosen members, the found partner, the head-eligible relationships, the states. */
+/** What the form rules need beyond the fields: the head-eligible relationships and the countries with states. */
 export interface FamilyFormationRuleContext {
-  familyOf: (memberId: string) => number | undefined
-  partnerFound: boolean
   isHeadEligible: (relationshipId: string) => boolean
   stateRequired: (countryId: string) => boolean
 }
 
-/** The schema of the request form; the server checks the members, the families, the relationships and the destination again. */
+/** One added member (the grid row); the API checks the member, the parish and the relationship again. */
+const memberRowSchema = z.object({
+  memberId: z.string().min(1, FAMILY_FORMATION_MESSAGES.memberRequired),
+  relationshipTypeId: z.string().min(1, FAMILY_FORMATION_MESSAGES.relationshipRequired),
+  relationshipName: z.string(),
+  fullName: z.string(),
+  label: z.string(),
+  place: z.enum(['mine', 'partner']),
+  parishId: z.string(),
+  parishName: z.string(),
+  isAdult: z.boolean(),
+})
+
+/** The schema of the request form; the server checks the members, the parishes, the relationships, the head and the destination again. */
 export const familyFormationSchema = (rules: FamilyFormationRuleContext) =>
   z
     .object({
-      firstMemberId: z.string().min(1, FAMILY_FORMATION_MESSAGES.firstMemberRequired),
-      partnerPlace: z.enum(['same', 'other']),
-      secondMemberId: z.string(),
       partnerParishId: z.string(),
-      partnerCode: z.string().trim().max(FAMILY_FORMATION_LIMITS.memberCode, FAMILY_FORMATION_MESSAGES.partnerCodeTooLong),
-      partnerDateOfBirth: z.string(),
-      firstRelationshipTypeId: z.string().min(1, FAMILY_FORMATION_MESSAGES.relationshipRequired),
-      secondRelationshipTypeId: z.string().min(1, FAMILY_FORMATION_MESSAGES.relationshipRequired),
-      head: z.enum(['first', 'second']),
+      pickPlace: z.enum(['mine', 'partner']),
+      pickMemberId: z.string(),
+      pickRelationshipTypeId: z.string(),
+      members: z.array(memberRowSchema).min(1, FAMILY_FORMATION_MESSAGES.membersRequired).max(FAMILY_FORMATION_LIMITS.membersMax, FAMILY_FORMATION_MESSAGES.tooManyMembers)
+        .refine((rows) => new Set(rows.map((row) => row.memberId)).size === rows.length, FAMILY_FORMATION_MESSAGES.sameMember),
+      headMemberId: z.string().min(1, FAMILY_FORMATION_MESSAGES.headRequired),
       destination: z.enum(['mine', 'partner']),
       familyName: z.string().trim().min(1, FAMILY_FORMATION_MESSAGES.nameRequired).max(FAMILY_FORMATION_LIMITS.name, FAMILY_FORMATION_MESSAGES.nameTooLong),
       homePhone: z.string().trim().min(1, FAMILY_FORMATION_MESSAGES.homePhoneRequired).refine((value) => PHONE_PATTERN.test(value), FAMILY_FORMATION_MESSAGES.homePhoneInvalid),
@@ -82,27 +94,24 @@ export const familyFormationSchema = (rules: FamilyFormationRuleContext) =>
       remarks: z.string().max(FAMILY_FORMATION_LIMITS.remarks, FAMILY_FORMATION_MESSAGES.remarksTooLong),
     })
     .superRefine((v, ctx) => {
-      if (v.partnerPlace === 'same') {
-        if (v.secondMemberId === '') ctx.addIssue({ code: 'custom', path: ['secondMemberId'], message: FAMILY_FORMATION_MESSAGES.secondMemberRequired })
-        else if (v.secondMemberId === v.firstMemberId) ctx.addIssue({ code: 'custom', path: ['secondMemberId'], message: FAMILY_FORMATION_MESSAGES.sameMember })
-        else if (rules.familyOf(v.firstMemberId) !== undefined && rules.familyOf(v.firstMemberId) === rules.familyOf(v.secondMemberId)) ctx.addIssue({ code: 'custom', path: ['secondMemberId'], message: FAMILY_FORMATION_MESSAGES.sameFamily })
-      } else {
-        if (v.partnerParishId === '') ctx.addIssue({ code: 'custom', path: ['partnerParishId'], message: FAMILY_FORMATION_MESSAGES.partnerParishRequired })
-        if (v.partnerCode.trim() === '') ctx.addIssue({ code: 'custom', path: ['partnerCode'], message: FAMILY_FORMATION_MESSAGES.partnerCodeRequired })
-        if (v.partnerDateOfBirth === '') ctx.addIssue({ code: 'custom', path: ['partnerDateOfBirth'], message: FAMILY_FORMATION_MESSAGES.partnerDateOfBirthRequired })
-        if (!rules.partnerFound) ctx.addIssue({ code: 'custom', path: ['partnerCode'], message: FAMILY_FORMATION_MESSAGES.partnerNotFound })
-      }
-      const headRelationship = v.head === 'first' ? v.firstRelationshipTypeId : v.secondRelationshipTypeId
-      if (headRelationship !== '' && !rules.isHeadEligible(headRelationship)) ctx.addIssue({ code: 'custom', path: [v.head === 'first' ? 'firstRelationshipTypeId' : 'secondRelationshipTypeId'], message: FAMILY_FORMATION_MESSAGES.headNotEligible })
+      if (v.members.some((row) => row.place === 'partner' && row.parishId !== v.partnerParishId)) ctx.addIssue({ code: 'custom', path: ['partnerParishId'], message: FAMILY_FORMATION_MESSAGES.partnerParishChanged })
+      const head = v.members.find((row) => row.memberId === v.headMemberId)
+      if (v.headMemberId !== '' && head === undefined) ctx.addIssue({ code: 'custom', path: ['headMemberId'], message: FAMILY_FORMATION_MESSAGES.headRequired })
+      else if (head !== undefined && !head.isAdult) ctx.addIssue({ code: 'custom', path: ['headMemberId'], message: FAMILY_FORMATION_MESSAGES.headNotAdult })
+      else if (head !== undefined && !rules.isHeadEligible(head.relationshipTypeId)) ctx.addIssue({ code: 'custom', path: ['headMemberId'], message: FAMILY_FORMATION_MESSAGES.headNotEligible })
       if (v.countryId !== '' && rules.stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: FAMILY_FORMATION_MESSAGES.stateRequired })
       if (v.countryId === UNITED_STATES_ID && v.zipCode.trim() !== '' && !UNITED_STATES_ZIP.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: FAMILY_FORMATION_MESSAGES.zipInvalidUnitedStates })
     })
 
-/** The fields the partner lookup needs, with the message of each one that is missing (an empty list when the lookup can run). */
-export const familyFormationLookupErrors = (v: { partnerParishId: string; partnerCode: string; partnerDateOfBirth: string }): { field: 'partnerParishId' | 'partnerCode' | 'partnerDateOfBirth'; message: string }[] => [
-  ...(v.partnerParishId === '' ? [{ field: 'partnerParishId' as const, message: FAMILY_FORMATION_MESSAGES.partnerParishRequired }] : []),
-  ...(v.partnerCode.trim() === '' ? [{ field: 'partnerCode' as const, message: FAMILY_FORMATION_MESSAGES.partnerCodeRequired }] : []),
-  ...(v.partnerDateOfBirth === '' ? [{ field: 'partnerDateOfBirth' as const, message: FAMILY_FORMATION_MESSAGES.partnerDateOfBirthRequired }] : []),
+/** The add-member row's problems, each with its field (an empty list when the member can be added): a member and a relationship, each member once, at most 20. */
+export const familyFormationPickErrors = (
+  v: Pick<FamilyFormationFormValues, 'pickMemberId' | 'pickRelationshipTypeId'>,
+  members: readonly FamilyFormationMemberFormRow[],
+): { field: 'pickMemberId' | 'pickRelationshipTypeId'; message: string }[] => [
+  ...(v.pickMemberId === '' ? [{ field: 'pickMemberId' as const, message: FAMILY_FORMATION_MESSAGES.memberRequired }] : []),
+  ...(v.pickMemberId !== '' && members.some((row) => row.memberId === v.pickMemberId) ? [{ field: 'pickMemberId' as const, message: FAMILY_FORMATION_MESSAGES.sameMember }] : []),
+  ...(members.length >= FAMILY_FORMATION_LIMITS.membersMax ? [{ field: 'pickMemberId' as const, message: FAMILY_FORMATION_MESSAGES.tooManyMembers }] : []),
+  ...(v.pickRelationshipTypeId === '' ? [{ field: 'pickRelationshipTypeId' as const, message: FAMILY_FORMATION_MESSAGES.relationshipRequired }] : []),
 ]
 
 /** The schema of the decision dialog: the reason is required on a rejection; the family code when the destination uses manual codes. */

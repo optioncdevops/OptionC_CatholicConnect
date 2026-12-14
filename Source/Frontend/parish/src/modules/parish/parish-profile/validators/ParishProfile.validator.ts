@@ -8,6 +8,9 @@ export const PARISH_PROFILE_FIELD_LIMITS = Object.freeze({ name: 250, patron: 25
 /** The logo rules of the API: PNG or JPEG, at most 1 MB (the API checks the content of the file as well). */
 export const PARISH_PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
+/** The pastor message card of the Parish page shows this many characters of the message, then Read More opens the whole text (the message holds up to 20000). */
+export const PARISH_PASTOR_MESSAGE_PREVIEW_LENGTH = 600
+
 /** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text). */
 export const PARISH_PROFILE_UNITED_STATES_ID = '1'
 

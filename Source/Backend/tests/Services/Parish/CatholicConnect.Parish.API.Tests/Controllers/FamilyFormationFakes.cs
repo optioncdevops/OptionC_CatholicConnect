@@ -49,12 +49,12 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetCandidatesAsync), query);
         }
 
-        /// <summary>Records GetPartnerAsync.</summary>
+        /// <summary>Records GetPartnerCandidatesAsync.</summary>
         /// <param name="query">The argument.</param>
         /// <returns>The configured answer.</returns>
-        public Task<ResultArgs> GetPartnerAsync(FamilyFormationPartnerQueryDTO query)
+        public Task<ResultArgs> GetPartnerCandidatesAsync(FamilyFormationPartnerCandidateQueryDTO query)
         {
-            return Record(nameof(GetPartnerAsync), query);
+            return Record(nameof(GetPartnerCandidatesAsync), query);
         }
 
         /// <summary>Records GetParishesAsync.</summary>

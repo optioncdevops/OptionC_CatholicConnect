@@ -90,10 +90,8 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
     <Form id="formOrganizationProfile" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtOrganizationProfileRequiredNote" />
       <FormSection id="sectionOrganization" title="Organization">
-        <FormGrid cols={1}>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtOrganizationName" name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.organizationName} disabled={!canWrite} autoComplete="off" />
-          </FormGrid>
-        <FormGrid cols={2}>
           <FormSelect control={control} id="ddlIndustry" name="industryId" label="Industry" placeholder="Select industry" options={toLookupOptions(options.data?.industries)} disabled={!canWrite} />
           <FormSelect control={control} id="ddlBusinessType" name="businessTypeId" label="Business Type" placeholder="Select business type" options={toLookupOptions(options.data?.businessTypes)} disabled={!canWrite} />
           <FormSelect control={control} id="ddlOrganizationCurrency" name="currencyCode" label="Default Currency" placeholder="Select currency" options={toCurrencyOptions(options.data?.currencies)} disabled={!canWrite} />

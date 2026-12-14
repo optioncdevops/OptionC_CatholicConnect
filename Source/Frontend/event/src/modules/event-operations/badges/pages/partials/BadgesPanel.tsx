@@ -5,9 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, SegmentedControl } from '@app/components/form'
-import { FilterAction, FilterBar, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { NativeSelect, SegmentedControl, FormPanelSection } from '@app/components/form'
+import { FilterAction, FilterBar, Show, Text } from '@app/components/layout'
+import { Alert, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useBadgePeople, useBadgeTemplates, usePreviewBadge, usePrintBadges } from '../../hooks/useBadges'
@@ -90,14 +90,14 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={3}>
+    <FormPanelSection id="sectionBadges" title="Badges">
       <Show when={people.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(people.error)}</Alert>
       </Show>
       <Show when={templates.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(templates.error)}</Alert>
       </Show>
-      <PrimaryCard id="sectionBadgeOptions" title="Badge Options">
+      <SecondaryCard id="sectionBadgeOptions" title="Badge Options">
         <FilterBar cols={3}>
           <NativeSelect
             id="ddlBadgeTemplate"
@@ -114,10 +114,8 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
             </Show>
           </FilterAction>
         </FilterBar>
-      </PrimaryCard>
-      <PrimaryCard
-        id="sectionBadges"
-        title="Badges"
+      </SecondaryCard>
+      <SecondaryCard
         actions={<Button id="btnBadgeTemplates" variant="outline" startIcon={<Icon as={Tags} />} onClick={() => { void navigate(badgeTemplatesPath(eventId)) }}>Badge Templates</Button>}
         flush
       >
@@ -127,7 +125,7 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
           filters={(
             <>
               <SegmentedControl id="filterBadgeRole" label="Role" options={BADGE_ROLE_FILTERS} value={roleFilter} onChange={changeRole} />
-              <FilterAction>
+              <FilterAction inline>
                 <Text id="txtBadgeSelectedCount" tone="muted">{selectedKeys.length === 0 ? `0 Selected: ${BADGE_MESSAGES.selectionRange}` : `${String(selectedKeys.length)} Selected`}</Text>
               </FilterAction>
             </>
@@ -142,8 +140,8 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
           emptyDescription="Try a different search or role. Participants are the attendees of the event."
           server={{ total: people.data?.totalCount ?? 0, state, onStateChange: setState }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

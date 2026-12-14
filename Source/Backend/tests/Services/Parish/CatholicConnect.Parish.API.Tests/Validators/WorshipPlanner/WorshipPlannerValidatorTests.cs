@@ -213,6 +213,14 @@ namespace CatholicConnect.Parish.API.Tests.Validators.WorshipPlanner
         public void Messages_AreTheCatalogTexts()
         {
             Assert.Equal("End Time Must Be After Start Time.", ParishMessages.WorshipEndTimeInvalid);
+            Assert.Equal("Office Timings Are Required.", ParishMessages.OfficeTimingsRequired);
+            Assert.Equal("At Most 21 Office Timings Can Be Added.", ParishMessages.OfficeTimingsTooMany);
+            Assert.Equal("Choose A Valid Day.", ParishMessages.OfficeTimingDayInvalid);
+            Assert.Equal("Opening Time Is Required.", ParishMessages.OfficeTimingOpensRequired);
+            Assert.Equal("Closing Time Is Required.", ParishMessages.OfficeTimingClosesRequired);
+            Assert.Equal("Closing Time Must Be After Opening Time.", ParishMessages.OfficeTimingClosesInvalid);
+            Assert.Equal("Office Timings Of The Same Day Must Not Overlap.", ParishMessages.OfficeTimingOverlap);
+            Assert.Equal("One Or More Office Timings Are Not Valid.", ParishMessages.OfficeTimingInvalid);
             Assert.Equal("Status Is Required.", ParishMessages.WorshipStatusRequired);
             Assert.Equal("Service Title Is Required.", ParishMessages.WorshipServiceTitleRequired);
             Assert.Equal("Service Title Must Be 50 Characters Or Fewer.", ParishMessages.WorshipServiceTitleTooLong);
@@ -650,6 +658,101 @@ namespace CatholicConnect.Parish.API.Tests.Validators.WorshipPlanner
             var input = new WorshipSettingDTO { WeekdayMassStartsAt = new TimeSpan(20, 0, 0), SundayMassEndsAt = new TimeSpan(8, 0, 0), SpecialRehearsalStartsAt = new TimeSpan(22, 0, 0), WeekdayRehearsalEndsAt = new TimeSpan(6, 0, 0) };
 
             Assert.Empty(Messages(input));
+        }
+
+        /// <summary>The limits of the office periods match script 887 (three per week day, days 1 to 7).</summary>
+        [Fact]
+        public void OfficeTimings_Limits_MatchTheScript()
+        {
+            Assert.Equal(21, WorshipPlannerLimits.OfficeTimingsMax);
+            Assert.Equal(1, WorshipPlannerLimits.FirstWeekDay);
+            Assert.Equal(7, WorshipPlannerLimits.LastWeekDay);
+        }
+
+        /// <summary>A morning and an afternoon period of one day and periods of other days are valid; the closing may meet the next opening.</summary>
+        [Fact]
+        public void OfficeTimings_SplitDayAndOtherDays_AreValid()
+        {
+            var input = new WorshipSettingDTO
+            {
+                OfficeTimings =
+                [
+                    Timing(1, new TimeSpan(9, 0, 0), new TimeSpan(12, 30, 0)),
+                    Timing(1, new TimeSpan(12, 30, 0), new TimeSpan(17, 0, 0)),
+                    Timing(7, new TimeSpan(9, 0, 0), new TimeSpan(12, 0, 0))
+                ]
+            };
+
+            Assert.Empty(Messages(input));
+        }
+
+        /// <summary>A null list is refused; an empty list (the office keeps no hours) is valid.</summary>
+        [Fact]
+        public void OfficeTimings_NullOrEmpty()
+        {
+            Assert.Equal([ParishMessages.OfficeTimingsRequired], Messages(new WorshipSettingDTO { OfficeTimings = null! }));
+            Assert.Empty(Messages(new WorshipSettingDTO { OfficeTimings = [] }));
+        }
+
+        /// <summary>At most 21 periods: 21 on distinct days and hours are valid, 22 are refused.</summary>
+        [Fact]
+        public void OfficeTimings_MoreThanTheLimit_AreRefused()
+        {
+            var limit = new WorshipSettingDTO { OfficeTimings = [.. Enumerable.Range(0, 21).Select(i => Timing((byte)((i % 7) + 1), new TimeSpan(6 + (i / 7 * 4), 0, 0), new TimeSpan(8 + (i / 7 * 4), 0, 0)))] };
+            var over = new WorshipSettingDTO { OfficeTimings = [.. limit.OfficeTimings, Timing(1, new TimeSpan(20, 0, 0), new TimeSpan(21, 0, 0))] };
+
+            Assert.Empty(Messages(limit));
+            Assert.Equal([ParishMessages.OfficeTimingsTooMany], Messages(over));
+        }
+
+        /// <summary>A day outside 1 to 7 is refused.</summary>
+        /// <param name="dayId">The day.</param>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(8)]
+        [InlineData(10)]
+        public void OfficeTimings_DayOutsideTheWeek_IsRefused(int dayId)
+        {
+            var input = new WorshipSettingDTO { OfficeTimings = [Timing((byte)dayId, new TimeSpan(9, 0, 0), new TimeSpan(12, 0, 0))] };
+
+            Assert.Equal([ParishMessages.OfficeTimingDayInvalid], Messages(input));
+        }
+
+        /// <summary>A missing opening or closing time is refused with its own message.</summary>
+        [Fact]
+        public void OfficeTimings_MissingTimes_AreRefused()
+        {
+            Assert.Equal([ParishMessages.OfficeTimingOpensRequired], Messages(new WorshipSettingDTO { OfficeTimings = [Timing(1, null, new TimeSpan(12, 0, 0))] }));
+            Assert.Equal([ParishMessages.OfficeTimingClosesRequired], Messages(new WorshipSettingDTO { OfficeTimings = [Timing(1, new TimeSpan(9, 0, 0), null)] }));
+        }
+
+        /// <summary>A closing equal to or before the opening is refused.</summary>
+        [Fact]
+        public void OfficeTimings_ClosingNotAfterOpening_IsRefused()
+        {
+            Assert.Equal([ParishMessages.OfficeTimingClosesInvalid], Messages(new WorshipSettingDTO { OfficeTimings = [Timing(1, new TimeSpan(9, 0, 0), new TimeSpan(9, 0, 0))] }));
+            Assert.Equal([ParishMessages.OfficeTimingClosesInvalid], Messages(new WorshipSettingDTO { OfficeTimings = [Timing(1, new TimeSpan(9, 0, 0), new TimeSpan(8, 0, 0))] }));
+        }
+
+        /// <summary>Two periods of the same day that overlap are refused; the same hours on different days are valid.</summary>
+        [Fact]
+        public void OfficeTimings_OverlapOnTheSameDay_IsRefused()
+        {
+            var overlap = new WorshipSettingDTO { OfficeTimings = [Timing(3, new TimeSpan(9, 0, 0), new TimeSpan(13, 0, 0)), Timing(3, new TimeSpan(12, 0, 0), new TimeSpan(17, 0, 0))] };
+            var otherDays = new WorshipSettingDTO { OfficeTimings = [Timing(3, new TimeSpan(9, 0, 0), new TimeSpan(13, 0, 0)), Timing(4, new TimeSpan(9, 0, 0), new TimeSpan(13, 0, 0))] };
+
+            Assert.Equal([ParishMessages.OfficeTimingOverlap], Messages(overlap));
+            Assert.Empty(Messages(otherDays));
+        }
+
+        /// <summary>Builds one office period.</summary>
+        /// <param name="dayId">The week day.</param>
+        /// <param name="opensAt">The opening time.</param>
+        /// <param name="closesAt">The closing time.</param>
+        /// <returns>The period.</returns>
+        private static OfficeTimingDTO Timing(byte dayId, TimeSpan? opensAt, TimeSpan? closesAt)
+        {
+            return new OfficeTimingDTO { DayId = dayId, OpensAt = opensAt, ClosesAt = closesAt };
         }
 
         #endregion Settings

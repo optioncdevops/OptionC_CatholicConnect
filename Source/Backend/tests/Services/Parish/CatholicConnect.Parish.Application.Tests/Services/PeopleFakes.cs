@@ -14,6 +14,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the lists answered by GetOptionsAsync.</summary>
         public FamilyOptionsResult Options { get; set; } = new();
 
+        /// <summary>Gets or sets the page answered by GetHouseholdsAsync.</summary>
+        public PagedResult<FamilyHouseholdResult> Households { get; set; } = new();
+
         /// <summary>Gets or sets the outcome answered by the add, update, delete and bulk update methods.</summary>
         public FamilySaveResult Outcome { get; set; } = new() { Result = 1 };
 
@@ -52,6 +55,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Options);
+        }
+
+        /// <summary>Records the query and returns the configured household page.</summary>
+        /// <param name="query">The paging and search.</param>
+        /// <returns>The configured household page.</returns>
+        public Task<PagedResult<FamilyHouseholdResult>> GetHouseholdsAsync(FamilyHouseholdQueryDTO query)
+        {
+            Calls++;
+            ReceivedArgument = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Households);
         }
 
         /// <summary>Records the form and returns the configured outcome.</summary>

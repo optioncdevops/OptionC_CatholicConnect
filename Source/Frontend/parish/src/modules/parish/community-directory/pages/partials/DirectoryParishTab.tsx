@@ -32,6 +32,7 @@ export default function DirectoryParishTab() {
             <Text tone="muted">{joinFilled([info.dioceseName, info.vicariateName], ' · ')}</Text>
           </Stack>
           <DetailList
+            compact
             id="listDirectoryParish"
             items={[
               { id: 'txtDirectoryParishAddress', label: 'Address', value: addressText([info.addressLine1, info.addressLine2, info.city, info.stateName, info.zipCode]) },

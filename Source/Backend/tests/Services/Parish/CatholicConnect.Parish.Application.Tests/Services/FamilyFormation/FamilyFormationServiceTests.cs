@@ -54,6 +54,19 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         }
 
         [Fact]
+        public async Task GetPartnerCandidatesAsync_Staff_ReturnsThePageAndPassesTheQuery()
+        {
+            var query = new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4, PageNumber = 1, PageSize = 20 };
+
+            var result = await Service().GetPartnerCandidatesAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.PartnerCandidates, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
         public async Task GetRequestAsync_FoundOrMissing_ReturnsTheDetailsOrNotFound()
         {
             var missing = await Service().GetRequestAsync(7);
@@ -67,22 +80,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         }
 
         [Fact]
-        public async Task GetPartnerAsync_FoundOrMissing_ReturnsTheMemberOrTheCatalogMessage()
-        {
-            var query = new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = "M-9", DateOfBirth = new DateTime(1990, 1, 1) };
-
-            var missing = await Service().GetPartnerAsync(query);
-            _repository.Partner = new FamilyFormationPartnerResult { Id = 8 };
-            var found = await Service().GetPartnerAsync(query);
-
-            Assert.Equal(ErrorCodes.NotFound, missing.StatusCode);
-            Assert.Equal(ParishMessages.FamilyFormationPartnerNotFound, missing.StatusMessage);
-            Assert.Equal(ErrorCodes.Success, found.StatusCode);
-            Assert.Same(_repository.Partner, found.ResultData);
-            Assert.Same(query, _repository.ReceivedArgument);
-        }
-
-        [Fact]
         public async Task Everything_Member_ReturnsForbiddenWithoutCallingTheRepository()
         {
             var query = new FamilyFormationPickerQueryDTO();
@@ -91,7 +88,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
                 await Service(Member()).GetRequestsAsync(new FamilyFormationQueryDTO()),
                 await Service(Member()).GetRequestAsync(1),
                 await Service(Member()).GetCandidatesAsync(query),
-                await Service(Member()).GetPartnerAsync(new FamilyFormationPartnerQueryDTO()),
+                await Service(Member()).GetPartnerCandidatesAsync(new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4 }),
                 await Service(Member()).GetParishesAsync(query),
                 await Service(Member()).GetHouseholdsAsync(query),
                 await Service(Member()).GetFamilyFormationsAsync(3),
@@ -110,7 +107,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         public async Task Everything_NoUser_ReturnsUnAuthorized()
         {
             var a = await Service(TestUsers.Anonymous()).GetRequestsAsync(new FamilyFormationQueryDTO());
-            var b = await Service(TestUsers.Anonymous()).GetPartnerAsync(new FamilyFormationPartnerQueryDTO());
+            var b = await Service(TestUsers.Anonymous()).GetPartnerCandidatesAsync(new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4 });
             var c = await Service(TestUsers.Anonymous()).AddRequestAsync(new FamilyFormationDTO());
             var d = await Service(TestUsers.Anonymous()).ApproveRequestAsync(new FamilyFormationApprovalDTO());
 
@@ -122,7 +119,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         [InlineData(FamilyFormationSaveStatus.Done, ErrorCodes.Created, ErrorMessages.SavedSuccessfully)]
         [InlineData(FamilyFormationSaveStatus.MemberInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationMemberInvalid)]
         [InlineData(FamilyFormationSaveStatus.SameMember, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationSameMember)]
-        [InlineData(FamilyFormationSaveStatus.SameFamily, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationSameFamily)]
         [InlineData(FamilyFormationSaveStatus.RelationshipInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationRelationshipInvalid)]
         [InlineData(FamilyFormationSaveStatus.DestinationInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationDestinationInvalid)]
         [InlineData(FamilyFormationSaveStatus.AlreadyActive, ErrorCodes.Conflict, ParishMessages.FamilyFormationAlreadyActive)]
@@ -131,7 +127,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         public async Task AddRequestAsync_Outcome_ReturnsTheStatusAndMessage(FamilyFormationSaveStatus status, int code, string message)
         {
             _repository.Outcome = new FamilyFormationSaveResult { Result = (int)status, Id = 5 };
-            var input = new FamilyFormationDTO { FirstMemberId = 1, SecondMemberId = 2 };
+            var input = new FamilyFormationDTO { Members = [new FamilyFormationMemberDTO { MemberId = 1, RelationshipTypeId = 12 }, new FamilyFormationMemberDTO { MemberId = 2, RelationshipTypeId = 13 }] };
 
             var result = await Service().AddRequestAsync(input);
 
@@ -171,7 +167,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
         [InlineData(FamilyFormationSaveStatus.FamilyCodeExists, ErrorCodes.Conflict, ParishMessages.TransferCodeExists)]
         [InlineData(FamilyFormationSaveStatus.FamilyCodeRequired, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationFamilyCodeRequired)]
         [InlineData(FamilyFormationSaveStatus.DestinationInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationDestinationInvalid)]
-        [InlineData(FamilyFormationSaveStatus.SameFamily, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(FamilyFormationSaveStatus.SameMember, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task ApproveRequestAsync_Outcome_ReturnsTheStatusAndMessage(FamilyFormationSaveStatus status, int code, string message)
         {
             _repository.Outcome = new FamilyFormationSaveResult { Result = (int)status, Id = 5 };
@@ -212,7 +208,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
             [
                 await Service().GetRequestAsync(1),
                 await Service().GetCandidatesAsync(query),
-                await Service().GetPartnerAsync(new FamilyFormationPartnerQueryDTO()),
+                await Service().GetPartnerCandidatesAsync(new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4 }),
                 await Service().GetParishesAsync(query),
                 await Service().GetHouseholdsAsync(query),
                 await Service().GetFamilyFormationsAsync(3),
@@ -221,7 +217,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.FamilyFormation
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage));
-            string[] templates = [ParishLogMessages.GetFamilyFormationFailed, ParishLogMessages.GetFamilyFormationCandidatesFailed, ParishLogMessages.GetFamilyFormationPartnerFailed,
+            string[] templates = [ParishLogMessages.GetFamilyFormationFailed, ParishLogMessages.GetFamilyFormationCandidatesFailed, ParishLogMessages.GetFamilyFormationPartnerCandidatesFailed,
                 ParishLogMessages.GetFamilyFormationParishesFailed, ParishLogMessages.GetFamilyFormationHouseholdsFailed, ParishLogMessages.GetFamilyFormationHistoryFailed,
                 ParishLogMessages.GetFamilyFormationOptionsFailed];
             Assert.All(templates, template => Assert.Single(_logger.Entries, entry => entry.Template == template));

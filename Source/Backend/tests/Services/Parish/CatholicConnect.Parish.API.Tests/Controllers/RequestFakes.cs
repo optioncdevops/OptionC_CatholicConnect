@@ -134,4 +134,77 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(RejectAsync), input);
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of ISacramentApplicationService: every method answers with the same configured ResultArgs and records its name and argument.
+    /// </summary>
+    public sealed class FakeSacramentApplicationService: ISacramentApplicationService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? LastArgument { get; private set; }
+
+        /// <summary>Records a call and returns the configured answer.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> Record(string name, object? argument = null)
+        {
+            Calls.Add(name);
+            LastArgument = argument;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetApplicationsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetApplicationsAsync(SacramentApplicationQueryDTO query)
+        {
+            return Record(nameof(GetApplicationsAsync), query);
+        }
+
+        /// <summary>Records GetMyApplicationsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyApplicationsAsync(SacramentApplicationQueryDTO query)
+        {
+            return Record(nameof(GetMyApplicationsAsync), query);
+        }
+
+        /// <summary>Records GetMyOptionsAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyOptionsAsync()
+        {
+            return Record(nameof(GetMyOptionsAsync));
+        }
+
+        /// <summary>Records AddApplicationAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddApplicationAsync(SacramentApplicationDTO input)
+        {
+            return Record(nameof(AddApplicationAsync), input);
+        }
+
+        /// <summary>Records ApproveAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ApproveAsync(SacramentApplicationDecisionDTO input)
+        {
+            return Record(nameof(ApproveAsync), input);
+        }
+
+        /// <summary>Records RejectAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RejectAsync(SacramentApplicationRejectDTO input)
+        {
+            return Record(nameof(RejectAsync), input);
+        }
+    }
 }

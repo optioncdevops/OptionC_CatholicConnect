@@ -62,7 +62,7 @@ function StoreUnitForm({ unit, pageTitle, onClose }: StoreUnitFormProps) {
     <Form id="formStoreUnit" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormTextField control={control} id="txtStoreUnitName" name="name" label="Unit Name" required autoFocus placeholder="Enter unit name" maxLength={STORE_FIELD_LIMITS.unitName} autoComplete="off" />
       <FormRequiredNote id="txtStoreUnitRequiredNote" placement="inline" />
-      <FormActions>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveStoreUnit" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelStoreUnit" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
