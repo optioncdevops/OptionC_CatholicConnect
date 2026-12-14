@@ -10,7 +10,7 @@ export const COMMUNICATION_TABS: readonly { key: CommunicationTab; label: string
   { key: 'messages', label: 'Messages', path: 'messages' },
   { key: 'notifications', label: 'Notifications', path: 'notifications' },
   { key: 'alerts', label: 'SMS, Email And Notifications', path: 'sms-email-notifications' },
-  { key: 'pastor', label: 'Pastor And Bulletin', path: 'pastor-bulletin' },
+  { key: 'pastor', label: 'Pastor And Newsletter', path: 'pastor-bulletin' },
   { key: 'prayer', label: 'Prayer Requests', path: 'prayer-requests' },
   { key: 'newsletters', label: 'Newsletters', path: 'newsletters' },
 ]
@@ -35,22 +35,20 @@ export const NOTIFICATION_FILTERS: readonly { key: 'all' | 'unread'; label: stri
 /** The categories of a prayer request. */
 export const PRAYER_CATEGORY_OPTIONS: readonly FieldOption[] = ['Healing', 'Repose Of The Soul', 'Family', 'Thanksgiving', 'Guidance', 'Other'].map((name) => ({ value: name, label: name }))
 
-/** Who may see a prayer request, with the number the API stores (1 to 4, Parish.PrayerRequest.Visibility). */
-const VISIBILITY_NUMBER: Record<PrayerVisibility, number> = { all: 1, wall: 2, chain: 3, clergy: 4 }
+/** Who may see a prayer request, with the number the API stores (Parish.CommunityPrayer.Visibility: 2 wall, 4 clergy; 1 and 3 are no longer offered). */
+const VISIBILITY_NUMBER: Record<PrayerVisibility, number> = { wall: 2, clergy: 4 }
 
 /** Who may see a prayer request. */
 export const PRAYER_VISIBILITY_OPTIONS: readonly FieldOption[] = [
-  { value: 'all', label: 'All (Prayer Wall, Prayer Chain And Clergy)' },
-  { value: 'wall', label: 'Parish Prayer Wall', description: 'Shown on the prayer wall with your name until the Valid Until date.' },
-  { value: 'chain', label: 'Prayer Chain Only', description: 'Shared privately with the parish prayer chain.' },
-  { value: 'clergy', label: 'Clergy Only', description: 'Seen only by the parish clergy.' },
+  { value: 'wall', label: 'Parish Prayer Wall (Everyone In The Parish)', description: 'Every parishioner and the priests see it on the prayer wall, with your first name, until the Valid Until date.' },
+  { value: 'clergy', label: 'Clergy Only (Parish Priests)', description: 'Hidden from parishioners; only the parish priests and staff see it.' },
 ]
 
+/** The label of each stored visibility number, including the older values 1 (all) and 3 (prayer chain) that saved requests may still carry. */
+const VISIBILITY_LABEL: Record<number, string> = { 1: 'Everyone In The Parish', 2: 'Parish Prayer Wall', 3: 'Only You', 4: 'Clergy Only' }
+
 /** The label of a stored visibility number. */
-export const prayerVisibilityLabel = (visibility: number) => {
-  const key = (Object.keys(VISIBILITY_NUMBER) as PrayerVisibility[]).find((name) => VISIBILITY_NUMBER[name] === visibility)
-  return PRAYER_VISIBILITY_OPTIONS.find((option) => option.value === key)?.label ?? ''
-}
+export const prayerVisibilityLabel = (visibility: number) => VISIBILITY_LABEL[visibility] ?? ''
 
 /** The text of a prayer request: "For {pray for}: {intention}", or the intention alone. */
 export const prayerText = (row: { prayFor: string | null; intention: string }) => (row.prayFor ? `For ${row.prayFor}: ${row.intention}` : row.intention)
@@ -59,19 +57,14 @@ export const prayerText = (row: { prayFor: string | null; intention: string }) =
 export const isStillValid = (validUntil: string) => isoDatePart(validUntil) >= todayIsoDate()
 
 /** The empty New Message form. */
-export const EMPTY_NEW_MESSAGE: NewMessageFormValues = { to: 'office', subject: '', message: '' }
+export const EMPTY_NEW_MESSAGE: NewMessageFormValues = { to: '', subject: '', message: '' }
 
-/** The To value of the parish office. */
-export const OFFICE_RECIPIENT = 'office'
+/** The To options of a new message, "Name (Role)": the priests and the admin and staff users of the parish, in the API's order (owner request 2026-12-14: no Parish Office). */
+export const messageRecipientOptions = (users: readonly MessageRecipientRow[]) =>
+  users.map((p) => ({ value: String(p.userId), label: `${p.name} (${p.roleName})` }))
 
-/** The To options of a new message: the parish office first, then the pastor, associate and assistant pastors of the parish. */
-export const messageRecipientOptions = (priests: readonly MessageRecipientRow[]) => [
-  { value: OFFICE_RECIPIENT, label: 'Parish Office' },
-  ...priests.map((p) => ({ value: String(p.userId), label: `${p.name} (${p.roleName})` })),
-]
-
-/** The recipient sent to the API: null for the parish office, else the priest's user id. */
-export const toRecipientUserId = (to: string): number | null => (to === OFFICE_RECIPIENT ? null : Number(to))
+/** The recipient sent to the API: the chosen user's id. */
+export const toRecipientUserId = (to: string): number => Number(to)
 
 /** The empty prayer request form: shown on the prayer wall, valid for 30 days from today. */
 export const emptyPrayerRequest = (): PrayerRequestFormValues => ({ prayFor: '', category: 'Healing', intention: '', visibility: 'wall', validUntil: shiftIsoDate(todayIsoDate(), 0, 30), includeAtMass: false, priestContact: false })
@@ -104,7 +97,7 @@ export const tabLabel = (label: string, count: number | undefined) => (count ? `
 export const EMPTY_PASTOR_POST: PastorPostFormValues = { postType: '1', title: '', summary: '', body: '' }
 
 /** The kinds a post can be published as. */
-export const PASTOR_POST_TYPE_OPTIONS: readonly FieldOption[] = [{ value: '1', label: 'Pastor Letter' }, { value: '2', label: 'Parish Bulletin' }]
+export const PASTOR_POST_TYPE_OPTIONS: readonly FieldOption[] = [{ value: '1', label: 'Pastor Letter' }, { value: '2', label: 'Parish Newsletter' }]
 
 /** The body of a pastor post save. */
 export const toPastorPostInput = (values: PastorPostFormValues): PastorPostInput => ({

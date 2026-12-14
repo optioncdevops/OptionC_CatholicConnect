@@ -2,7 +2,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
 import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
-import { Tooltip } from '@app/components/ui/Tooltip'
 import { toPascalCase } from '@app/utilities/valueConvert'
 
 /** Row actions shown as icon buttons; a longer list keeps this many and moves the rest into the "More" menu (Unified Directory rule). */
@@ -27,7 +26,7 @@ const ROW_ACTION_CURSOR = 'cursor-pointer'
  * (`menuItemEditPriest` becomes `menuItemEditPriest12`), so the ids are unique in the table.
  *
  * `rowLabel` names the row for a screen reader: the button label becomes "Edit Fr. John Smith" instead of "Edit" (the tooltip shows the action only: "Edit").
- * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
+ * A disabled item with a `disabledReason` adds the reason to its name and shows only the reason in its tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
  */
 export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: (row: T) => string, maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
@@ -50,8 +49,8 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={[item.label, reason].filter(Boolean).join(', ')} tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
-            return reason ? <Tooltip key={item.key} content={reason}>{button}</Tooltip> : button
+            // One short tooltip only (defect TSL-Seminarians 2026-12-12): the action name, or the reason alone when it is disabled; the wrapper span still gets the hover of a disabled button.
+            return <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={reason ?? item.label} tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
           })}
           {overflow.length > 0 && (
             <MenuDropdown

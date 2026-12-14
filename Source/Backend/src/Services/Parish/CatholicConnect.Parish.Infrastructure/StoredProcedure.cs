@@ -81,6 +81,11 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ProfileChangeEmail = "Parish.usp_Profile_ChangeEmail";
 
         /// <summary>
+        /// The signed-in user's change of their own sign-in e-mail, proved by a code mailed to the new address (script 883). ActionId 1 send code, 2 verify and change.
+        /// </summary>
+        public const string ProfileEmailChangeManage = "Parish.usp_Profile_EmailChange_Manage";
+
+        /// <summary>
         /// The signed-in user's change of their own mobile number only (script 700).
         /// </summary>
         public const string ProfileUpdateMobile = "Parish.usp_Profile_UpdateMobile";

@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  AcceptInput, AdmissionLookups, ApplicationCounts, DocumentLink, ApplicationDetail, ApplicationInput, ApplicationQuery, ApplicationRow, ChecklistItemInput, DuplicateMatch, DuplicateQuery, ReturnInput,
+  AcceptInput, AdmissionLookups, ApplicationCounts, DocumentLink, ApplicationDetail, ApplicationInput, ApplicationQuery, ApplicationUpdateInput, ApplicationRow, ChecklistItemInput, DuplicateMatch, DuplicateQuery, ReturnInput,
 } from '../types/Admissions.types'
 
 const route = (action: string) => apiPath('seminary', 'Application', action)
@@ -25,6 +25,9 @@ export const admissionsService = {
     unwrapEnvelope(await httpClient.get<ApiResponse<DocumentLink>>(route('GetApplicationDocumentLink'), { params: { documentId } })),
   create: async (input: ApplicationInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveApplication'), input)),
+  /** Edit Application: the details of an open application (the checklist, status and number stay). */
+  update: async (input: ApplicationUpdateInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<number>>(route('UpdateApplication'), input)),
   uploadDocument: async (itemId: number, file: File): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.upload<ApiResponse<number>>(route('SaveApplicationDocument'), toFormData({ itemId, file }))),
   updateChecklist: async (input: ChecklistItemInput): Promise<ApiResult<number>> =>

@@ -91,6 +91,14 @@ namespace CatholicConnect.Seminary.API.Tests.Fakes
             return Record(nameof(AttachDocumentAsync), input);
         }
 
+        /// <summary>Records UpdateAsync.</summary>
+        /// <param name="input">The application.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateAsync(ApplicationUpdateDTO input)
+        {
+            return Record(nameof(UpdateAsync), input);
+        }
+
         /// <summary>Records UpdateItemAsync.</summary>
         /// <param name="input">The row.</param>
         /// <returns>The configured answer.</returns>

@@ -274,6 +274,33 @@ namespace CatholicConnect.Seminary.API.Controllers.Application
         }
 
         /// <summary>
+        /// Changes the details of an open application.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Application.
+        /// Request Flow: Client API PUT -> ApplicationController.UpdateApplication() -> IApplicationService.UpdateAsync() -> Database.
+        /// Validation Details: ApplicationUpdateDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on Admissions.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IApplicationService.UpdateAsync().
+        /// Response Details: Standard ResultArgs holding the application id with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The application and its new details.</param>
+        /// <returns>The application id.</returns>
+        /// <response code="200">The application was changed.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No Read/Write right on Admissions.</response>
+        /// <response code="404">Not an application of the seminary.</response>
+        /// <response code="422">The application is already accepted or returned, or the state is not of the country.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Seminary.UpdateApplication)]
+        [SwaggerOperation(Summary = SeminarySwaggerOperationDocs.Application.UpdateApplicationSummary, Description = SeminarySwaggerOperationDocs.Application.UpdateApplicationDescription)]
+        public async Task<IActionResult> UpdateApplication([FromBody] ApplicationUpdateDTO input)
+        {
+            return ApiResultArgs(await service.UpdateAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
         /// Accepts a Ready application.
         /// </summary>
         /// <remarks>

@@ -36,6 +36,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Profile
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetMySignature)));
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ProfileController), nameof(ProfileController.UploadMySignature)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(ProfileController), nameof(ProfileController.RemoveMySignature)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ProfileController), nameof(ProfileController.SendEmailChangeCode)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ProfileController), nameof(ProfileController.ChangeEmail)));
             foreach (var method in typeof(ProfileController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             {
                 Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(ProfileController), method.Name));
@@ -53,7 +55,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Profile
         [Fact]
         public void Requests_DoNotCarryAUserOrAStoredFileName()
         {
-            foreach (var type in new[] { typeof(ContactDTO), typeof(ProfilePhotoDTO), typeof(UserSignatureImageDTO) })
+            foreach (var type in new[] { typeof(ContactDTO), typeof(ProfilePhotoDTO), typeof(UserSignatureImageDTO), typeof(SendEmailChangeCodeDTO), typeof(ChangeEmailDTO) })
             {
                 string[] names = [.. type.GetProperties().Select(property => property.Name)];
 
@@ -82,6 +84,38 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Profile
 
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
             Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCode_ServiceSucceeds_ReturnsOkAndPassesTheInput()
+        {
+            var input = new SendEmailChangeCodeDTO { Email = "new@example.org" };
+
+            var result = await Controller().SendEmailChangeCode(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IProfileService.SendEmailChangeCodeAsync)], _service.Calls);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCode_ServiceAnswersConflict_Returns409()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ParishMessages.LoginEmailExists };
+
+            var result = await Controller().SendEmailChangeCode(new SendEmailChangeCodeDTO { Email = "taken@example.org" });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task ChangeEmail_ServiceAnswersWrongCode_Returns422()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = ParishMessages.EmailCodeWrong };
+
+            var result = await Controller().ChangeEmail(new ChangeEmailDTO { Email = "new@example.org", Code = "000000" });
+
+            Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IProfileService.ChangeEmailAsync)], _service.Calls);
         }
 
         [Fact]

@@ -7,9 +7,10 @@ import { DOCUMENT_VIEW_ROUTE } from '@app/utilities/documentFile'
  */
 export const documentViewRoute: RouteObject = { path: `${DOCUMENT_VIEW_ROUTE}/*`, lazy: async () => ({ Component: (await import('../pages/DocumentViewPage')).default }) }
 
-/** Admissions: the list, Add Application (paper) and Review Application (the ids in `location.state`). */
+/** Admissions: the list, Add Application (paper), Edit Application (same form) and Review Application (the ids in `location.state`). */
 export const admissionsRoutes: RouteObject[] = [
   { path: 'admissions', lazy: async () => ({ Component: (await import('../pages/AdmissionsListPage')).default }) },
   { path: 'add-application', lazy: async () => ({ Component: (await import('../pages/ApplicationFormPage')).default }) },
+  { path: 'edit-application', lazy: async () => ({ Component: (await import('../pages/ApplicationFormPage')).default }) },
   { path: 'review-application', lazy: async () => ({ Component: (await import('../pages/ReviewApplicationPage')).default }) },
 ]

@@ -1009,3 +1009,9 @@ Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (th
 Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
 
 Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.
+
+## 2026-12-12: Seminary defect fixes, application fields and Edit Application (`seminary`)
+
+Defect list TSL-Seminarians.xlsx. Row actions show one tooltip; modal buttons sit on the right; the checklist upload dialog is titled Upload Document; formation stages are numbered, Minor Seminary Pathway first, and the skip offers forward stages only; every Admissions column sorts (script 864) and Review uses the clipboard icon; a staff member whose access has ended shows the Active switch off, disabled, Access Ended. Add Application gains the sections Citizenship And Ethnicity (Country Of Origin required when not a United States citizen), Parish Details (Parish Name, City, Pastor, Phone) and Family Details (father and mother); the same form is the new `/edit-application` page (`PUT Application/UpdateApplication`, script 866), opened by Edit Application on Review Application while the application is open, which also shows the three new cards.
+
+Files: `Source/Frontend/seminary/src/modules/admissions` (types, validator, utils, service, hooks, routes, `ApplicationFormPage`, `ReviewApplicationPage`, `ChecklistCard`), `formation` (`formationUtils`, `StageGuideCard`, `FormationPage`), `user-details` (`StaffTab`), `src/app/components` (`RowActions`, `Modal`, `layout/nav.ts`). `npm run check` passes in `seminary`.

@@ -46,7 +46,7 @@ export interface PrayerRequestRow {
 }
 
 /** Who may see a prayer request (the form value; the API takes its number, 1 to 4). */
-export type PrayerVisibility = 'all' | 'wall' | 'chain' | 'clergy'
+export type PrayerVisibility = 'wall' | 'clergy'
 
 /** The body of `CommunicationCenter/SavePrayerRequest`. */
 export interface PrayerRequestInput {
@@ -104,7 +104,7 @@ export interface ConversationStartInput {
   recipientUserId: number | null
 }
 
-/** A priest of the parish a new message can go to (`GetMessageRecipients`). */
+/** A user of the parish a new message can go to: a priest, admin or staff user (`GetMessageRecipients`). */
 export interface MessageRecipientRow {
   userId: number
   name: string

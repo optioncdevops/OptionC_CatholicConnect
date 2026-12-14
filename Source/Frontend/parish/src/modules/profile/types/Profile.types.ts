@@ -96,10 +96,14 @@ export interface ChangePasswordInput {
 /** The values of the change password form: the same three texts the API receives. */
 export type ChangePasswordFormValues = ChangePasswordInput
 
-/** The body of `Profile/ChangeEmail`: the new sign-in email and the current password (checked by the API). A wrong password is a 422, an email another account uses a 409. */
-export interface ChangeEmailInput {
+/** The body of `Profile/SendEmailChangeCode`: the new sign-in email the six-digit code is mailed to. An email another account uses is a 409, a resend within a minute a 422. */
+export interface SendEmailChangeCodeInput {
   email: string
-  currentPassword: string
+}
+
+/** The body of `Profile/ChangeEmail`: the new sign-in email and the code mailed to it. A wrong, expired or exhausted code is a 422, an email another account uses a 409. */
+export interface ChangeEmailInput extends SendEmailChangeCodeInput {
+  code: string
 }
 
 /** The values of the Change Email dialog: the same two texts the API receives. */
