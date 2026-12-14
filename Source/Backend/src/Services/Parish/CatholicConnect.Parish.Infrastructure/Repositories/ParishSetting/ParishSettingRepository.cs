@@ -100,7 +100,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishSetting
         /// Purpose: Save the General Settings form.
         /// Request Flow: IParishSettingService.SaveSettingAsync() -> IParishSettingRepository.SaveSettingAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the procedure upserts the row and the registration switch in one transaction.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the procedure upserts the row (a blank prefix is stored as NULL) and keeps the registration switch, which New Registrations saves (script 867).
         /// Repository Interaction: Runs StoredProcedure.ParishSettingManage with ActionId DefaultNumber.Two (save) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: 1 or 0.
         /// </remarks>
@@ -122,7 +122,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishSetting
             parameters.Add(Params.ParishSetting.MatrimonyCodePrefix, input.MatrimonyCodePrefix, DbType.String, size: ParishSettingLimits.RegisterPrefixMaxLength);
             parameters.Add(Params.ParishSetting.AnointingCodePrefix, input.AnointingCodePrefix, DbType.String, size: ParishSettingLimits.RegisterPrefixMaxLength);
             parameters.Add(Params.ParishSetting.BereavementCodePrefix, input.BereavementCodePrefix, DbType.String, size: ParishSettingLimits.RegisterPrefixMaxLength);
-            parameters.Add(Params.ParishSetting.IsMemberRegistrationEnabled, input.IsMemberRegistrationEnabled, DbType.Boolean);
+            parameters.Add(Params.ParishSetting.AllowFamilyHeadUpdate, input.AllowFamilyHeadUpdate, DbType.Boolean);
+            parameters.Add(Params.ParishSetting.AllowMemberContactUpdate, input.AllowMemberContactUpdate, DbType.Boolean);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ParishSettingSaveResult>(StoredProcedure.ParishSettingManage, parameters, CommandType.StoredProcedure);
             return outcome;

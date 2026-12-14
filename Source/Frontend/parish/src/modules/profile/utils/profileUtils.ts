@@ -1,9 +1,35 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
-import { idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { ChangePasswordFormValues, ContactFormValues, ContactInput, Profile } from '../types/Profile.types'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import type { BadgeTone } from '@app/components/ui'
+import type { ChangePasswordFormValues, ContactFormValues, ContactInput, MemberContactFormValues, MemberContactInput, MemberProfile, Profile } from '../types/Profile.types'
 
 /** The Member role of the Parish API (`PrimaryRoleId` 10): a member has no signature (the API answers 403), so My Profile hides the signature card. */
 export const PROFILE_MEMBER_ROLE_ID = 10
+
+/** The genders of a member by their number (0 male, 1 female). */
+const GENDERS: readonly { value: number; label: string }[] = Object.freeze([{ value: 0, label: 'Male' }, { value: 1, label: 'Female' }])
+
+/** The marital statuses of a member by their number (1 single, 2 married). */
+const MARITAL_STATUSES: readonly { value: number; label: string }[] = Object.freeze([{ value: 1, label: 'Single' }, { value: 2, label: 'Married' }])
+
+/** The gender of a member as text, or '' when none is stored. */
+export const memberGenderName = (gender: number | null): string => GENDERS.find((item) => item.value === gender)?.label ?? ''
+
+/** The marital status of a member as text, or '' when none is stored. */
+export const memberMaritalStatusName = (maritalStatus: number | null): string => MARITAL_STATUSES.find((item) => item.value === maritalStatus)?.label ?? ''
+
+/** The full name of a member with the prefix and the middle name. */
+export const memberFullName = (member: Pick<MemberProfile, 'prefixName' | 'firstName' | 'middleName' | 'lastName'>): string =>
+  joinFilled([member.prefixName, member.firstName, member.middleName, member.lastName], ' ')
+
+/** The tone of a member status badge: green when active, grey when inactive. */
+export const memberStatusTone = (isActive: boolean): BadgeTone => (isActive ? 'success' : 'neutral')
+
+/** Fills the member's Edit Contact dialog from the member (a missing value is an empty field). */
+export const toMemberContactFormValues = (member: MemberProfile): MemberContactFormValues => ({ mobile: formatUsPhone(member.mobile), email: member.email ?? '' })
+
+/** The body of the member's contact save: the trimmed mobile number and the e-mail (left out when blank, which clears it). */
+export const toMemberContactInput = (values: MemberContactFormValues): MemberContactInput => ({ mobile: values.mobile.trim(), email: emptyToUndefined(values.email) })
 
 /** An empty change password form. */
 export const emptyChangePassword = (): ChangePasswordFormValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' })

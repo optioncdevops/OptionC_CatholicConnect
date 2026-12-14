@@ -20,10 +20,13 @@ export interface ReligiousKindConfig {
   exportName: string
 }
 
-/** The three pages (legacy "Religious Men Details", "Religious Women Details", "Semenarian Details"); the list path is the menu route the right is read from. */
+/**
+ * The three pages (legacy "Religious Men Details", "Religious Women Details", "Semenarian Details"); the list path is the menu route the right is read from. The
+ * list titles follow the menu names (script 872: "Religious Orders Men" / "Religious Orders Women").
+ */
 export const RELIGIOUS_KINDS: Readonly<Record<ReligiousKind, ReligiousKindConfig>> = Object.freeze({
-  men: { controller: 'ReligiousMen', listPath: '/religious-men', addPath: '/add-religious-man', editPath: '/edit-religious-man', listTitle: 'Religious Men', formTitle: 'Religious Man Details', addLabel: 'Add Religious Man', singular: 'Religious Man', exportName: 'religious-men' },
-  women: { controller: 'ReligiousWomen', listPath: '/religious-women', addPath: '/add-religious-woman', editPath: '/edit-religious-woman', listTitle: 'Religious Women', formTitle: 'Religious Woman Details', addLabel: 'Add Religious Woman', singular: 'Religious Woman', exportName: 'religious-women' },
+  men: { controller: 'ReligiousMen', listPath: '/religious-men', addPath: '/add-religious-man', editPath: '/edit-religious-man', listTitle: 'Religious Orders Men', formTitle: 'Religious Man Details', addLabel: 'Add Religious Man', singular: 'Religious Man', exportName: 'religious-men' },
+  women: { controller: 'ReligiousWomen', listPath: '/religious-women', addPath: '/add-religious-woman', editPath: '/edit-religious-woman', listTitle: 'Religious Orders Women', formTitle: 'Religious Woman Details', addLabel: 'Add Religious Woman', singular: 'Religious Woman', exportName: 'religious-women' },
   seminarians: { controller: 'Seminarians', listPath: '/seminarians', addPath: '/add-seminarian', editPath: '/edit-seminarian', listTitle: 'Seminarians', formTitle: 'Seminarian Details', addLabel: 'Add Seminarian', singular: 'Seminarian', exportName: 'seminarians' },
 })
 

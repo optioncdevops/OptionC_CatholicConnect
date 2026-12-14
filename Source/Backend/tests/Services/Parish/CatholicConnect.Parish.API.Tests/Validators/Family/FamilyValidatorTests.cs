@@ -2,8 +2,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
 {
     /// <summary>
     /// Tests for <see cref="PhysicalAddressDTOValidator"/>, <see cref="FamilyBaseDTOValidator"/> (through the forms that include it), <see cref="FamilyMemberDTOValidator"/>,
-    /// <see cref="FamilyDTOValidator"/>, <see cref="FamilyUpdateDTOValidator"/> and <see cref="FamilyBulkUpdateDTOValidator"/>: a valid form passes and each failing
-    /// rule gives its catalog message.
+    /// <see cref="FamilyDTOValidator"/>, <see cref="FamilyUpdateDTOValidator"/>, <see cref="FamilyBulkUpdateDTOValidator"/>, <see cref="FamilyContactDTOValidator"/>,
+    /// <see cref="FamilyAddressDTOValidator"/> and <see cref="FamilyHouseholdQueryDTOValidator"/>: a valid form passes and each failing rule gives its catalog message.
     /// </summary>
     public class FamilyValidatorTests
     {
@@ -180,7 +180,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
             var input = Family();
             input.Members = [new FamilyMemberDTO()];
 
-            Assert.Equal([ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired, ParishMessages.BloodGroupRequired], Messages(input));
+            Assert.Equal([ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired], Messages(input));
+        }
+
+        /// <summary>The blood group of a family member is optional (script 869): none is valid, a given one must be a list id.</summary>
+        [Fact]
+        public void Family_MemberBloodGroup_IsOptionalButMustBeAListId()
+        {
+            var input = Family();
+            input.Members[0].BloodGroupId = null;
+            Assert.Empty(Messages(input));
+
+            input.Members[0].BloodGroupId = 0;
+            Assert.Equal([ParishMessages.ParishSelectionInvalid], Messages(input));
         }
 
         [Fact]
@@ -331,6 +343,112 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
             var errors = new FamilyContactDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage);
 
             Assert.Equal([ParishMessages.ParishEmailInvalid], errors);
+        }
+
+        /// <summary>A new family is created as its own household by default and then needs no household.</summary>
+        [Fact]
+        public void Family_CreatedAsHouseholdByDefault_NeedsNoHousehold()
+        {
+            var input = Family();
+
+            Assert.True(input.CreateAsHousehold);
+            Assert.Null(input.HouseholdId);
+            Assert.Empty(Messages(input));
+        }
+
+        /// <summary>A family added to an existing household with a household chosen passes.</summary>
+        [Fact]
+        public void Family_AddedToAHousehold_IsValid()
+        {
+            var input = Family();
+            input.CreateAsHousehold = false;
+            input.HouseholdId = 3;
+
+            Assert.Empty(Messages(input));
+        }
+
+        /// <summary>A family added to an existing household without a household fails with FamilyHouseholdRequired.</summary>
+        [Fact]
+        public void Family_AddedToAHouseholdWithoutOne_FailsWithFamilyHouseholdRequired()
+        {
+            var input = Family();
+            input.CreateAsHousehold = false;
+
+            Assert.Equal([ParishMessages.FamilyHouseholdRequired], Messages(input));
+        }
+
+        /// <summary>A household identifier that is not positive fails with HouseholdInvalid.</summary>
+        /// <param name="householdId">The household identifier.</param>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-4)]
+        public void Family_AddedToAHouseholdNotPositive_FailsWithHouseholdInvalid(int householdId)
+        {
+            var input = Family();
+            input.CreateAsHousehold = false;
+            input.HouseholdId = householdId;
+
+            Assert.Equal([ParishMessages.HouseholdInvalid], Messages(input));
+        }
+
+        /// <summary>A household sent while the family is created as its own household fails with FamilyHouseholdNotExpected.</summary>
+        [Fact]
+        public void Family_CreatedAsHouseholdWithAHousehold_FailsWithFamilyHouseholdNotExpected()
+        {
+            var input = Family();
+            input.HouseholdId = 3;
+
+            Assert.Equal([ParishMessages.FamilyHouseholdNotExpected], Messages(input));
+        }
+
+        /// <summary>The contact form still requires the family name, on top of the address rules.</summary>
+        [Fact]
+        public void Contact_NameMissing_FailsWithFamilyNameRequired()
+        {
+            var input = new FamilyContactDTO();
+            Fill(input);
+            input.Name = string.Empty;
+
+            var errors = new FamilyContactDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage);
+
+            Assert.Equal([ParishMessages.FamilyNameRequired], errors);
+        }
+
+        /// <summary>The address validator checks the phone, e-mail and addresses and never the name.</summary>
+        [Fact]
+        public void Address_ValidAddressWithoutAName_IsValid()
+        {
+            var input = new FamilyContactDTO();
+            Fill(input);
+            input.Name = string.Empty;
+
+            Assert.True(new FamilyAddressDTOValidator().Validate(input).IsValid);
+        }
+
+        /// <summary>An empty address form reports the phone, e-mail and physical address fields in order.</summary>
+        [Fact]
+        public void Address_EmptyForm_ReportsEachRequiredField()
+        {
+            var errors = new FamilyAddressDTOValidator().Validate(new FamilyContactDTO()).Errors.Select(error => error.ErrorMessage);
+
+            Assert.Equal([ParishMessages.HomePhoneRequired, ParishMessages.ParishEmailRequired, ParishMessages.Address1Required, ParishMessages.CityRequired, ParishMessages.CountryRequired, ParishMessages.ZipRequired], errors);
+        }
+
+        /// <summary>The household choices accept the default paging and a search at the limit.</summary>
+        [Fact]
+        public void HouseholdQuery_DefaultPagingAndSearchAtTheLimit_IsValid()
+        {
+            Assert.True(new FamilyHouseholdQueryDTOValidator().Validate(new FamilyHouseholdQueryDTO { Search = new string('a', Constant.Paging.MaxSearchLength) }).IsValid);
+        }
+
+        /// <summary>The shared paging and search rules apply to the household choices.</summary>
+        [Fact]
+        public void HouseholdQuery_PagingOrSearchOutOfRange_FailsWithTheSharedMessages()
+        {
+            var validator = new FamilyHouseholdQueryDTOValidator();
+
+            Assert.Equal([ValidationMessages.PageSizeInvalid], validator.Validate(new FamilyHouseholdQueryDTO { PageSize = 0 }).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ValidationMessages.SearchTooLong], validator.Validate(new FamilyHouseholdQueryDTO { Search = new string('a', Constant.Paging.MaxSearchLength + 1) }).Errors.Select(error => error.ErrorMessage));
         }
     }
 }

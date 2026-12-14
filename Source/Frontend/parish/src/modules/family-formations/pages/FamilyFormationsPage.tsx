@@ -25,7 +25,7 @@ const TABS: { key: FamilyFormationTab; id: string; label: string }[] = [
 ]
 
 /**
- * Family Formations (`/family-formations`, feature 308, phase 16 step F): two adult members of different families form a new family without duplicating
+ * Family Formations (`/family-formations`, feature 308, phase 16 step F; script 870): one or more members form a new family without duplicating
  * their records. Parish staff ask (no member consent, F23); the new family belongs to the parish of one of them (F24); the partner parish approves first
  * when needed, then the parish of the new family approves and the family is created (a leaving head whose family keeps members must be changed first,
  * F25). The Requests tab lists the requests awaiting the parish or involving it; the History tab lists the completed formations (F26). Both are paged,
@@ -79,8 +79,7 @@ export default function FamilyFormationsPage() {
   const columns = useMemo<ColumnDef<FamilyFormationRow>[]>(() => [
     { id: 'code', header: 'Formation Ref', accessorKey: 'code' },
     { id: 'familyName', header: 'New Family', accessorFn: (row) => (row.newFamilyCode ? `${row.familyName} (${row.newFamilyCode})` : row.familyName) },
-    { id: 'firstMemberName', header: 'First Member', accessorFn: (row) => `${row.firstMemberName} · ${row.firstPreviousFamilyName} · ${row.firstPreviousParishName}`, enableSorting: false },
-    { id: 'secondMemberName', header: 'Second Member', accessorFn: (row) => `${row.secondMemberName} · ${row.secondPreviousFamilyName} · ${row.secondPreviousParishName}`, enableSorting: false },
+    { id: 'memberNames', header: 'Members', accessorKey: 'memberNames', enableSorting: false },
     { id: 'destinationParishName', header: 'Parish Of The New Family', accessorFn: (row) => `${row.destinationParishName} (${row.destinationDioceseName})`, enableSorting: false },
     history
       ? { id: 'effectiveOn', header: 'Effective Date', accessorFn: (row) => formatDate(row.effectiveOn) }
@@ -108,7 +107,7 @@ export default function FamilyFormationsPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        description="Two adult members of different families form a new family; the parishes involved approve it."
+        description="One or more members of this parish and at most one other parish form a new family; the parishes involved approve it."
         actions={
           <Show when={access.canWrite}>
             <Button id="btnNewFamilyFormation" startIcon={<Icon as={Plus} />} onClick={() => { setNewOpen(true) }}>New Request</Button>

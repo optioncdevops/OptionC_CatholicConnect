@@ -87,6 +87,33 @@ namespace CatholicConnect.Parish.API.Controllers.Family
             return ApiResultArgs(await service.GetOptionsAsync(), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns one page of the active households of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Household select of the Add Family form when Create As Household is not ticked.
+        /// Request Flow: Client API GET -> FamilyController.GetFamilyHouseholds() -> IFamilyService.GetHouseholdsAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter requires Read/Write on the feature, as Add Family does (the list only feeds that form, so a role with read
+        /// only, such as a Member granted Families read, cannot page through the parish's households); FamilyHouseholdQueryDTOValidator checks the paging and search.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IFamilyService.GetHouseholdsAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of FamilyHouseholdResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The paging and search.</param>
+        /// <returns>The page.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The paging or search is not valid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [FeatureAccess(ParishFeature.Families, WriteRequired = true)]
+        [ActionName(ApiActionName.Parish.GetFamilyHouseholds)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Family.GetFamilyHouseholdsSummary, Description = ParishSwaggerOperationDocs.Family.GetFamilyHouseholdsDescription)]
+        public async Task<IActionResult> GetFamilyHouseholds([FromQuery] FamilyHouseholdQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetHouseholdsAsync(query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

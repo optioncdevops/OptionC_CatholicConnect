@@ -83,7 +83,7 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
           <FormSelect control={control} id="ddlRelationship" name="relationshipTypeId" label="Relationship" required clearable={false} placeholder="Select relationship" options={options.relationshipTypes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
           <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />
           <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
-          <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
+          <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" placeholder="Select blood group" options={options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
           <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
         </FormGrid>
         <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />

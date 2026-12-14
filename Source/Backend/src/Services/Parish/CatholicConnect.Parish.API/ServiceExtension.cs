@@ -37,6 +37,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFamilyTransferRequestRepository, FamilyTransferRequestRepository>();
             services.AddScoped<IFamilyFormationRepository, FamilyFormationRepository>();
             services.AddScoped<IFamilyProfileRepository, FamilyProfileRepository>();
+            services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
             services.AddScoped<IMemberRepository, MemberRepository>();
             services.AddScoped<IMemberNoteRepository, MemberNoteRepository>();
             services.AddScoped<IStaffRepository, StaffRepository>();
@@ -53,6 +54,8 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISacramentImportRepository, SacramentImportRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<ISacramentalRecordRepository, SacramentalRecordRepository>();
+            services.AddScoped<ISacramentApplicationRepository, SacramentApplicationRepository>();
+            services.AddScoped<IMyHouseholdRepository, MyHouseholdRepository>();
             services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
             services.AddScoped<IMinistryRepository, MinistryRepository>();
@@ -126,6 +129,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFamilyTransferRequestService, FamilyTransferRequestService>();
             services.AddScoped<IFamilyFormationService, FamilyFormationService>();
             services.AddScoped<IFamilyProfileService, FamilyProfileService>();
+            services.AddScoped<IMemberProfileService, MemberProfileService>();
             services.AddScoped<IMemberService, MemberService>();
             services.AddScoped<IMemberNoteService, MemberNoteService>();
             services.AddScoped<IStaffService, StaffService>();
@@ -141,6 +145,8 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISacramentImportService, SacramentImportService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<ISacramentalRecordService, SacramentalRecordService>();
+            services.AddScoped<ISacramentApplicationService, SacramentApplicationService>();
+            services.AddScoped<IMyHouseholdService, MyHouseholdService>();
             services.AddScoped<ISacramentRequestService, SacramentRequestService>();
             services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();
             services.AddScoped<IRegistrationService, RegistrationService>();

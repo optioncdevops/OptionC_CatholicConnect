@@ -11,13 +11,13 @@ namespace CatholicConnect.Parish.Application.Services.WorshipPlanner
         #region GET Methods
 
         /// <summary>
-        /// Returns the default times of the parish.
+        /// Returns the default times and the office periods of the parish.
         /// </summary>
         /// <remarks>
         /// Purpose: The Worship Settings form.
         /// Request Flow: WorshipSettingController.GetWorshipSetting() -> WorshipSettingService.GetSettingAsync() -> IWorshipSettingRepository.GetAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A parish that has saved no settings gets every time null.
+        /// Business Logic: A parish that has saved no settings gets every time null and no office period.
         /// Repository Interaction: Calls IWorshipSettingRepository.GetAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the settings; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -54,7 +54,7 @@ namespace CatholicConnect.Parish.Application.Services.WorshipPlanner
         #region POST Methods
 
         /// <summary>
-        /// Saves the default times of the parish (insert on the first save, update afterwards).
+        /// Saves the default times of the parish (insert on the first save, update afterwards) and replaces its office periods.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the Worship Settings form.
@@ -62,9 +62,10 @@ namespace CatholicConnect.Parish.Application.Services.WorshipPlanner
         /// Validation Details: WorshipSettingDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: One row per parish; maps the procedure outcome (MapRefusal).
         /// Repository Interaction: Calls IWorshipSettingRepository.SaveAsync().
-        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound (the parish is gone); InternalServerError (logged).
+        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound (the parish is gone); UnprocessableEntity (an office period the procedure refused,
+        /// script 862); InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The twelve times.</param>
+        /// <param name="input">The twelve times and the office periods.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         public async Task<ResultArgs> SaveSettingAsync(WorshipSettingDTO input)
         {
@@ -111,7 +112,7 @@ namespace CatholicConnect.Parish.Application.Services.WorshipPlanner
                 WorshipPlannerSaveStatus.StartTaken => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 WorshipPlannerSaveStatus.SongInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 WorshipPlannerSaveStatus.RoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
-                WorshipPlannerSaveStatus.ReferenceInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                WorshipPlannerSaveStatus.ReferenceInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.OfficeTimingInvalid),
                 WorshipPlannerSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 WorshipPlannerSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)

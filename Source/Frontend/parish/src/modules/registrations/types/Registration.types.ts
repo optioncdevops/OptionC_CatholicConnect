@@ -167,6 +167,11 @@ export interface RegistrationLink {
   isOpen: boolean
 }
 
+/** The body of `Registration/SetRegistrationLink`: the Enable Registration Link switch, saved on every toggle. The API knows the parish. */
+export interface RegistrationLinkInput {
+  isOpen: boolean
+}
+
 /** One family of the picker of a member registration (`Registration/SearchRegistrationFamilies`). */
 export interface RegistrationFamilyOption {
   id: number
@@ -191,4 +196,33 @@ export interface RegistrationRejectInput {
 export interface RegistrationDecisionFormValues {
   familyId: string
   reason: string
+}
+
+/** The sacrament of an application (Parish API `SacramentApplicationKind`): 1 Baptism, 2 First Holy Communion, 3 Confirmation. */
+export type SacramentApplicationKind = 1 | 2 | 3
+
+/** One sacrament application of a Head of Family (`SacramentApplicationController.GetSacramentApplications`, script 877); status 1 Pending, 2 Approved, 3 Rejected. */
+export interface SacramentApplicationRow {
+  id: number
+  kind: SacramentApplicationKind
+  memberId: number
+  memberName: string
+  memberCode: string | null
+  familyCode: string | null
+  familyName: string
+  preferredDate: string | null
+  notes: string | null
+  status: number
+  requestedAt: string
+  requestedByName: string | null
+  decidedAt: string | null
+  decidedByName: string | null
+  decisionNote: string | null
+  isReceived: boolean
+}
+
+/** The query of the Sacrament Applications grid. */
+export interface SacramentApplicationQuery extends PageQuery {
+  kind?: number
+  status?: number
 }

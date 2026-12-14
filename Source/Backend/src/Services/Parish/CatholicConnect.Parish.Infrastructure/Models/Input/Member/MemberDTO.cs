@@ -162,9 +162,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Member
         public string Mobile { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the blood group (dbo.BloodGroup.Id, required).
+        /// Gets or sets the blood group (dbo.BloodGroup.Id), or null: optional since script 869.
         /// </summary>
-        public int BloodGroupId { get; set; }
+        public int? BloodGroupId { get; set; }
 
         /// <summary>
         /// Gets or sets the marital status: 1 Single, 2 Married, or null.

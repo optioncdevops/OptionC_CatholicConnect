@@ -69,7 +69,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.ParishSetting
         /// Purpose: Save the General Settings form.
         /// Request Flow: IParishSettingService.SaveSettingAsync() -> IParishSettingRepository.SaveSettingAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the procedure upserts the row and the registration switch in one transaction.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the procedure upserts the row (a blank prefix is stored as NULL) and keeps the registration switch, which New Registrations saves (script 867).
         /// Repository Interaction: Runs StoredProcedure.ParishSettingManage with ActionId DefaultNumber.Two (save) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: 1 or 0.
         /// </remarks>

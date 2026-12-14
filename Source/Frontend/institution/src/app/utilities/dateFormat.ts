@@ -177,3 +177,11 @@ export const isoYear = (value: string | null | undefined): number | undefined =>
   const date = isoDatePart(value)
   return date === '' ? undefined : Number(date.slice(0, 4))
 }
+
+/** The whole years from a date to today (an age, how long a family is registered), or `undefined` when the value is empty, not a date or in the future. */
+export const wholeYearsSince = (value: string | Date | null | undefined, now: Date = new Date()): number | undefined => {
+  const from = toDate(value)
+  if (!from || !isValid(now) || from > now) return undefined
+  const beforeAnniversary = now.getMonth() < from.getMonth() || (now.getMonth() === from.getMonth() && now.getDate() < from.getDate())
+  return now.getFullYear() - from.getFullYear() - (beforeAnniversary ? 1 : 0)
+}

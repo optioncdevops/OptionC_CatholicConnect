@@ -69,10 +69,10 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The mission parishes (menu "Mission Parishes").</summary>
         MissionParishes = 34,
 
-        /// <summary>The religious men (menu "Religious Men").</summary>
+        /// <summary>The religious men (menu "Religious Orders Men", script 872).</summary>
         ReligiousMen = 36,
 
-        /// <summary>The religious women (menu "Religious Women").</summary>
+        /// <summary>The religious women (menu "Religious Orders Women", script 872).</summary>
         ReligiousWomen = 37,
 
         /// <summary>The institutes (menu "Institute").</summary>
@@ -293,7 +293,13 @@ namespace CatholicConnect.Parish.Application.Constants
         FamilyTransfers = 307,
 
         /// <summary>The Family Formations page (script 857, phase 16 step F; roles 1, 6, 7, 11 and 12 Read/Write by default; staff only, F23): the formation requests, approve, reject, cancel and the History tab.</summary>
-        FamilyFormations = 308
+        FamilyFormations = 308,
+
+        /// <summary>The Sacrament Applications page of the Member Portal (menu "Sacrament Applications" under My Family, script 877; role 10 Member Read/Write by default; only the Head of Family applies, checked by the procedure): applications for Baptism, First Holy Communion or Confirmation of a member of the family. Id 309 is the Virtual Store "Master" menu row (script 796); 310 was My Parish Profile (removed by script 878); 311 is used on the dev branch.</summary>
+        SacramentApplications = 312,
+
+        /// <summary>The My Household page of the Member Portal (menu "My Household" under My Family, script 882; role 10 Member Read Only by default): the families of the household and their members, read only. Only the Head of Household sees the menu and passes the right check (Parish.usp_ModuleRight_GetAccess version 4).</summary>
+        MyHousehold = 313
     }
 
     /// <summary>

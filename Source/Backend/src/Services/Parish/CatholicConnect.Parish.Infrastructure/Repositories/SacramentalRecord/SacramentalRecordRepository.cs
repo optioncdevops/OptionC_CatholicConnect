@@ -58,6 +58,29 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.SacramentalRecord
             return [.. records];
         }
 
+        /// <summary>
+        /// Reads whether each viewable member has received Baptism, First Communion, Confirmation and Marriage.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Sacrament Status card of the Sacramental Records page and the Family Sacramental Status grid of the Family Profile.
+        /// Request Flow: ISacramentalRecordService.GetSacramentStatusAsync() -> ISacramentalRecordRepository.GetSacramentStatusAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId; the procedure answers the same members as ActionId 1 (the member, or the
+        /// family for its head, owner decision F4).
+        /// Repository Interaction: Runs StoredProcedure.SacramentalRecordManage with ActionId DefaultNumber.Three (sacrament status) through IDapperHandler.QueryAsync.
+        /// Response Details: The status per viewable member.
+        /// </remarks>
+        /// <returns>The status per viewable member.</returns>
+        public async Task<List<SacramentStatusResult>> GetSacramentStatusAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            var status = await dapperHandler.QueryAsync<SacramentStatusResult>(StoredProcedure.SacramentalRecordManage, parameters, CommandType.StoredProcedure);
+            return [.. status];
+        }
+
         #endregion GET Methods
     }
 }

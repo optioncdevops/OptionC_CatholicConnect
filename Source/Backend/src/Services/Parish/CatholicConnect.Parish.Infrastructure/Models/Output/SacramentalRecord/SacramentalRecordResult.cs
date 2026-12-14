@@ -88,4 +88,24 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.SacramentalRecord
         /// <summary>Anointing of the Sick.</summary>
         AnointingOfTheSick = 6
     }
+
+    /// <summary>
+    /// The sacrament status of one member whose records the signed-in member may see (Parish.usp_SacramentalRecord_Manage ActionId 3, script 860): whether the
+    /// member has received Baptism, First Communion, Confirmation and Marriage, from a live register entry linked to the member in any parish or a date in the
+    /// member's sacrament summary (Parish.MemberSacrament). The Sacrament Status card and the Family Sacramental Status grid of the Member Portal.
+    /// </summary>
+    public class SacramentStatusResult: SacramentalRecordMemberResult
+    {
+        /// <summary>Gets or sets a value indicating whether the member has received Baptism.</summary>
+        public bool HasBaptism { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the member has received First Communion.</summary>
+        public bool HasEucharist { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the member has received Confirmation.</summary>
+        public bool HasConfirmation { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the member has received Marriage.</summary>
+        public bool HasMatrimony { get; set; }
+    }
 }

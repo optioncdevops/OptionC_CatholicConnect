@@ -70,7 +70,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Member
         {
             var input = new MemberDTO();
 
-            Assert.Equal([ParishMessages.FamilyInvalid, ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired, ParishMessages.BloodGroupRequired], Messages(input));
+            Assert.Equal([ParishMessages.FamilyInvalid, ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired], Messages(input));
+        }
+
+        /// <summary>The blood group of a member is optional (script 869): none is valid, a given one must be a list id.</summary>
+        [Fact]
+        public void Member_BloodGroup_IsOptionalButMustBeAListId()
+        {
+            var input = Update();
+            input.BloodGroupId = null;
+            Assert.Empty(Messages(input));
+
+            input.BloodGroupId = -1;
+            Assert.Equal([ParishMessages.ParishSelectionInvalid], Messages(input));
         }
 
         [Fact]

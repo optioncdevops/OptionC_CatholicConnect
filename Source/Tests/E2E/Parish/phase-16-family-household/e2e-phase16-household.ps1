@@ -206,13 +206,16 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@F1 AS varchar(12)) + '|' + C
     Add-Case 'HH-11' 'GetMyFamilyProfile (Mia): the household reference, name and Head of Household' "200; HH0001, E2E House $tag, Two$tag, Greg" "$($p.Status); $($p.Data.family.householdCode), $($p.Data.family.householdName), $($p.Data.family.householdHeadName)" ($p.Status -eq 200 -and $p.Data.family.householdCode -eq 'HH0001' -and $p.Data.family.householdName -eq "E2E House $tag" -and $p.Data.family.householdHeadName -eq "Two$tag, Greg")
     #endregion
 
-    #region Update, deactivate (F18), delete (F19)
+    #region Update, deactivate (F18, script 883), delete (F19)
     $up = Invoke-Api $BaseUrl 'PUT' 'Household' 'UpdateHousehold' (@{ id = $hid; name = "E2E House Renamed $tag" } + $address) $tokens.admin
+    # Script 883: a household with families cannot be deactivated (409). The frozen rules of F18 still hold for an inactive household that kept its families
+    # (made inactive before script 883), so the test makes it inactive in the database.
     $st = Invoke-Api $BaseUrl 'PUT' 'Household' 'SetHouseholdStatus' @{ householdId = $hid; isActive = $false } $tokens.admin
+    Invoke-Sql "UPDATE Parish.Household SET IsActive = 0, InactiveOn = CAST(SYSUTCDATETIME() AS date) WHERE Id = $hid;" | Out-Null
     $fe = Invoke-Api $BaseUrl 'PUT' 'Household' 'UpdateHousehold' (@{ id = $hid; name = 'Frozen' } + $address) $tokens.admin
     $fa = Invoke-Api $BaseUrl 'POST' 'Household' 'AssociateHouseholdFamily' @{ householdId = $hid; familyId = $f3 } $tokens.admin
     $fh = Invoke-Api $BaseUrl 'POST' 'Household' 'ChangeHouseholdHead' @{ householdId = $hid; memberId = $mia } $tokens.admin
-    Add-Case 'HH-12' 'Update; deactivate; an inactive household refuses edit, associate and head change' '200, 200, 422 This Household Is Inactive... x3' "$($up.Status), $($st.Status), $($fe.Status) $($fe.Message), $($fa.Status), $($fh.Status)" ($up.Status -eq 200 -and $st.Status -eq 200 -and $fe.Status -eq 422 -and $fe.Message -eq 'This Household Is Inactive. Activate It Before Making Changes.' -and $fa.Status -eq 422 -and $fh.Status -eq 422)
+    Add-Case 'HH-12' 'Update; deactivate with families is refused (409, script 883); an inactive household refuses edit, associate and head change' '200, 409 This Household Has Families And Cannot Be Made Inactive., 422 This Household Is Inactive... x3' "$($up.Status), $($st.Status) $($st.Message), $($fe.Status) $($fe.Message), $($fa.Status), $($fh.Status)" ($up.Status -eq 200 -and $st.Status -eq 409 -and $st.Message -eq 'This Household Has Families And Cannot Be Made Inactive.' -and $fe.Status -eq 422 -and $fe.Message -eq 'This Household Is Inactive. Activate It Before Making Changes.' -and $fa.Status -eq 422 -and $fh.Status -eq 422)
 
     $del = Invoke-Api $BaseUrl 'DELETE' 'Household' 'DeleteHousehold' $null $tokens.admin "?id=$hid"
     $r1 = Invoke-Api $BaseUrl 'POST' 'Household' 'ChangeHouseholdHead' @{ householdId = $hid; memberId = $mia } $tokens.admin

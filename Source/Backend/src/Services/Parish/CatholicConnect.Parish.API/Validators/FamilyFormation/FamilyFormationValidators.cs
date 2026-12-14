@@ -1,10 +1,10 @@
 namespace CatholicConnect.Parish.API.Validators.FamilyFormation
 {
     /// <summary>
-    /// FluentValidation validator for FamilyFormationDTO (the request form): two different members, a relationship for each, a head who is one of them, a
-    /// destination, the new family's name, home phone, e-mail and address (the rules of the family form), an optional proposed date not in the past, the remarks,
-    /// and the reference and date of birth of a second member of another parish together. Whether the members are eligible, of different families and of the
-    /// destination's parish, and whether the relationships can head a family, are business rules of the procedure.
+    /// FluentValidation validator for FamilyFormationDTO (the request form): one to FamilyFormationLimits.MaxMembers members, each once, each with a member and
+    /// a relationship, a head who is one of them, a positive partner parish when one is named, a destination, the new family's name, home phone, e-mail and
+    /// address (the rules of the family form), an optional proposed date not in the past and the remarks. Whether the members are eligible and of the caller's
+    /// or the partner parish, whether the head is an adult and whether the relationships can head a family are business rules of the procedure (script 870).
     /// </summary>
     public class FamilyFormationDTOValidator: AbstractValidator<FamilyFormationDTO>
     {
@@ -14,12 +14,16 @@ namespace CatholicConnect.Parish.API.Validators.FamilyFormation
         public FamilyFormationDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.FirstMemberId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationFirstMemberRequired);
-            RuleFor(input => input.SecondMemberId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationSecondMemberRequired)
-                .NotEqual(input => input.FirstMemberId).WithMessage(ParishMessages.FamilyFormationSameMember);
-            RuleFor(input => input.FirstRelationshipTypeId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationRelationshipRequired);
-            RuleFor(input => input.SecondRelationshipTypeId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationRelationshipRequired);
-            RuleFor(input => input.HeadMemberId).Must((input, head) => head > 0 && (head == input.FirstMemberId || head == input.SecondMemberId)).WithMessage(ParishMessages.FamilyFormationHeadRequired);
+            RuleFor(input => input.Members).NotEmpty().WithMessage(ParishMessages.FamilyFormationMembersRequired)
+                .Must(members => members.Count <= FamilyFormationLimits.MaxMembers).WithMessage(ParishMessages.FamilyFormationTooManyMembers)
+                .Must(members => members.Select(member => member.MemberId).Distinct().Count() == members.Count).WithMessage(ParishMessages.FamilyFormationSameMember);
+            RuleForEach(input => input.Members).ChildRules(member =>
+            {
+                member.RuleFor(row => row.MemberId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationMemberRequired);
+                member.RuleFor(row => row.RelationshipTypeId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationRelationshipRequired);
+            });
+            RuleFor(input => input.HeadMemberId).Must((input, head) => head > 0 && input.Members?.Exists(member => member.MemberId == head) == true).WithMessage(ParishMessages.FamilyFormationHeadRequired);
+            RuleFor(input => input.PartnerParishId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationPartnerParishRequired).When(input => input.PartnerParishId is not null);
             RuleFor(input => input.DestinationParishId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationDestinationRequired);
             RuleFor(input => input.FamilyName).NotEmpty().WithMessage(ParishMessages.FamilyNameRequired).MaximumLength(FamilyLimits.NameMaxLength).WithMessage(ParishMessages.FamilyNameTooLong);
             RuleFor(input => input.HomePhone).NotEmpty().WithMessage(ParishMessages.HomePhoneRequired).MaximumLength(FamilyLimits.PhoneMaxLength).WithMessage(ParishMessages.HomePhoneInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.HomePhoneInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.HomePhoneInvalid);
@@ -28,9 +32,6 @@ namespace CatholicConnect.Parish.API.Validators.FamilyFormation
             RuleFor(input => input.ProposedOn).GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddHours(-ParishPlaceLimits.EarliestUtcOffsetHours).Date)
                 .WithMessage(ParishMessages.FamilyFormationProposedDatePast).When(input => input.ProposedOn is not null);
             RuleFor(input => input.Remarks).MaximumLength(FamilyFormationLimits.RemarksMaxLength).WithMessage(ParishMessages.FamilyFormationRemarksTooLong);
-            RuleFor(input => input.SecondMemberCode).MaximumLength(FamilyFormationLimits.MemberCodeMaxLength).WithMessage(ParishMessages.FamilyFormationPartnerCodeTooLong);
-            RuleFor(input => input.SecondMemberCode).NotEmpty().WithMessage(ParishMessages.FamilyFormationPartnerCodeRequired).When(input => input.SecondMemberDateOfBirth is not null);
-            RuleFor(input => input.SecondMemberDateOfBirth).NotNull().WithMessage(ParishMessages.FamilyFormationPartnerDateOfBirthRequired).When(input => !string.IsNullOrWhiteSpace(input.SecondMemberCode));
         }
     }
 
@@ -65,22 +66,18 @@ namespace CatholicConnect.Parish.API.Validators.FamilyFormation
     }
 
     /// <summary>
-    /// FluentValidation validator for FamilyFormationPartnerQueryDTO (the partner lookup): a parish, a Member Reference of at most
-    /// FamilyFormationLimits.MemberCodeMaxLength and a date of birth.
+    /// FluentValidation validator for FamilyFormationPartnerCandidateQueryDTO (the member picker of the other parish): the shared paging, search and sort rules
+    /// and a positive parish.
     /// </summary>
-    public class FamilyFormationPartnerQueryDTOValidator: AbstractValidator<FamilyFormationPartnerQueryDTO>
+    public class FamilyFormationPartnerCandidateQueryDTOValidator: AbstractValidator<FamilyFormationPartnerCandidateQueryDTO>
     {
         /// <summary>
-        /// Declares the rules of the lookup.
+        /// Declares the rules of the picker query.
         /// </summary>
-        public FamilyFormationPartnerQueryDTOValidator()
+        public FamilyFormationPartnerCandidateQueryDTOValidator()
         {
-            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
             RuleFor(query => query.ParishId).GreaterThan(0).WithMessage(ParishMessages.FamilyFormationPartnerParishRequired);
-            RuleFor(query => query.MemberCode).NotEmpty().WithMessage(ParishMessages.FamilyFormationPartnerCodeRequired)
-                .Must(code => code.Trim().Length > 0).WithMessage(ParishMessages.FamilyFormationPartnerCodeRequired)
-                .MaximumLength(FamilyFormationLimits.MemberCodeMaxLength).WithMessage(ParishMessages.FamilyFormationPartnerCodeTooLong);
-            RuleFor(query => query.DateOfBirth).NotEmpty().WithMessage(ParishMessages.FamilyFormationPartnerDateOfBirthRequired);
         }
     }
 

@@ -4,6 +4,9 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 /** The column sizes and rules of the API validators (`ProfileLimits`, `ChangePasswordDTOValidator`). */
 export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40 } as const)
 
+/** The column sizes of Parish.Member the member's own contact update checks (the API's `MemberLimits`); the API is authoritative. */
+export const MEMBER_CONTACT_LIMITS = Object.freeze({ phone: 20, email: 255 } as const)
+
 /** The photo rules of the API (`ProfilePhotoDTOValidator`): PNG or JPEG, at most 1 MB. */
 export const PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
@@ -38,6 +41,7 @@ export const PROFILE_MESSAGES = Object.freeze({
   newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   confirmPasswordRequired: 'Confirm Password Is Required.',
   confirmPasswordMismatch: 'New Password And Confirm Password Do Not Match.',
+  emailInvalid: 'Enter A Valid Email Address.',
 } as const)
 
 /** The hint of the change password card. */
@@ -103,6 +107,12 @@ export const contactSchema = (stateRequired: (countryId: string) => boolean) =>
       if (v.physicalZipCode === '') ctx.addIssue({ code: 'custom', path: ['physicalZipCode'], message: PROFILE_MESSAGES.zipRequired })
       else if (v.physicalCountryId === PROFILE_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.physicalZipCode)) ctx.addIssue({ code: 'custom', path: ['physicalZipCode'], message: PROFILE_MESSAGES.zipInvalidUnitedStates })
     })
+
+/** The schema of the member's Edit Contact dialog: the mobile number as (999) 999-9999 and an optional e-mail; the server checks both again. */
+export const memberContactSchema = z.object({
+  mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid),
+  email: z.string().trim().refine((value) => value === '' || (value.length <= MEMBER_CONTACT_LIMITS.email && z.email().safeParse(value).success), PROFILE_MESSAGES.emailInvalid),
+})
 
 /** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
 export const changePasswordSchema = z

@@ -31,11 +31,11 @@ export const CUSTOM_REPORT_TYPE_OPTIONS: readonly { value: CustomReportType; lab
   { value: 3, label: 'Family' },
   { value: 1, label: 'Member' },
   { value: 2, label: 'Staff' },
-  { value: 6, label: 'Religious Men' },
-  { value: 7, label: 'Religious Women' },
+  { value: 6, label: 'Religious Orders Men' },
+  { value: 7, label: 'Religious Orders Women' },
 ]
 
-/** "Member", "Staff", "Family", "Religious Men", "Religious Women" or `''`. */
+/** "Member", "Staff", "Family", "Religious Orders Men", "Religious Orders Women" or `''`. */
 export const customReportTypeText = (reportType: number | null | undefined): string => CUSTOM_REPORT_TYPE_OPTIONS.find((option) => option.value === reportType)?.label ?? ''
 
 /** The report type a page received in `location.state` (`{ reportType }`), or `undefined`. */

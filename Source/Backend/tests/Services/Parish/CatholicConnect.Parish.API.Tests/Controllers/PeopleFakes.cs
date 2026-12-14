@@ -48,6 +48,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetOptionsAsync));
         }
 
+        /// <summary>Records GetHouseholdsAsync.</summary>
+        /// <param name="query">The paging and search.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetHouseholdsAsync(FamilyHouseholdQueryDTO query)
+        {
+            return Record(nameof(GetHouseholdsAsync), query);
+        }
+
         /// <summary>Records AddFamilyAsync.</summary>
         /// <param name="input">The form.</param>
         /// <returns>The configured answer.</returns>

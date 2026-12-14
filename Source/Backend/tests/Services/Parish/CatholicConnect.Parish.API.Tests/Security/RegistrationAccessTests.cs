@@ -15,7 +15,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
             nameof(RegistrationController.SearchRegistrationFamilies)
         ];
 
-        private static readonly string[] _decisionActions = [nameof(RegistrationController.ApproveRegistration), nameof(RegistrationController.RejectRegistration)];
+        private static readonly string[] _decisionActions = [nameof(RegistrationController.ApproveRegistration), nameof(RegistrationController.RejectRegistration), nameof(RegistrationController.SetRegistrationLink)];
 
         private static readonly string[] _publicActions =
         [

@@ -355,25 +355,33 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@ParishRoleId AS varchar(12))
     #region General Settings: save
     $prefixes = @{ familyCodePrefix = 'E2E/FC/'; memberCodePrefix = 'E2E/MC/'; staffCodePrefix = 'E2E/SC/'; baptismCodePrefix = 'BAP'; eucharistCodePrefix = 'EUC'; confirmationCodePrefix = 'CF'; matrimonyCodePrefix = 'MA'; anointingCodePrefix = 'AOS'; bereavementCodePrefix = 'BER' }
 
-    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $true; isMemberRegistrationEnabled = $false } $adminToken
-    Add-Case 'E1-63' 'SaveSetting: automatic ids without the prefixes' '400' "$($r.Status)" ($r.Status -eq 400)
+    # Since script 867 (2026-12-11) every prefix is optional and the registration switch is saved on New Registrations (Registration/SetRegistrationLink),
+    # not by SaveSetting, which keeps it.
+    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $true } $adminToken
+    $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
+    Add-Case 'E1-63' 'SaveSetting: automatic ids without the prefixes (every prefix optional, script 867)' '200, automatic, null prefixes' "$($r.Status) auto=$($g.Data.setting.isAutomaticCode) family=$($g.Data.setting.familyCodePrefix)" ($r.Status -eq 200 -and $g.Data.setting.isAutomaticCode -eq $true -and $null -eq $g.Data.setting.familyCodePrefix)
 
     $tooLong = $prefixes.Clone(); $tooLong['staffCodePrefix'] = 's' * 16
-    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($tooLong + @{ isAutomaticCode = $true; isMemberRegistrationEnabled = $false }) $adminToken
+    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($tooLong + @{ isAutomaticCode = $true }) $adminToken
     Add-Case 'E1-64' 'SaveSetting: a 16-character id prefix' '400' "$($r.Status)" ($r.Status -eq 400)
 
-    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($prefixes + @{ isAutomaticCode = $true; isMemberRegistrationEnabled = $true }) $adminToken
+    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' ($prefixes + @{ isAutomaticCode = $true }) $adminToken
+    $l = Invoke-Api 'PUT' 'Registration' 'SetRegistrationLink' @{ isOpen = $true } $adminToken
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
     $flag = (Invoke-Sql "SELECT CAST(IsMemberRegistrationEnabled AS varchar(1)) FROM dbo.Parish WHERE Id = $parishId;" | Select-Object -Last 1).Trim()
-    Add-Case 'E1-65' 'SaveSetting: automatic ids with every prefix and the registration link on' '200 Updated successfully., stored, dbo.Parish flag 1' "$($r.Status) $($r.Message) family=$($g.Data.setting.familyCodePrefix) ber=$($g.Data.setting.bereavementCodePrefix) link=$($g.Data.setting.isMemberRegistrationEnabled) flag=$flag" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $g.Data.setting.familyCodePrefix -eq 'E2E/FC/' -and $g.Data.setting.bereavementCodePrefix -eq 'BER' -and $g.Data.setting.isMemberRegistrationEnabled -eq $true -and $flag -eq '1')
+    Add-Case 'E1-65' 'SaveSetting with every prefix, then SetRegistrationLink on' '200 Updated successfully. twice, stored, dbo.Parish flag 1' "$($r.Status) $($r.Message), $($l.Status) $($l.Message) family=$($g.Data.setting.familyCodePrefix) ber=$($g.Data.setting.bereavementCodePrefix) flag=$flag" ($r.Status -eq 200 -and $r.Message -eq 'Updated successfully.' -and $l.Status -eq 200 -and $l.Message -eq 'Updated successfully.' -and $g.Data.setting.familyCodePrefix -eq 'E2E/FC/' -and $g.Data.setting.bereavementCodePrefix -eq 'BER' -and $flag -eq '1')
 
-    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $false; isMemberRegistrationEnabled = $false } $adminToken
+    $r = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $false } $adminToken
     $g = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $adminToken
-    Add-Case 'E1-66' 'SaveSetting: manual ids clear the prefixes and switch the link off' '200, manual, null prefixes, link off' "$($r.Status) auto=$($g.Data.setting.isAutomaticCode) family=$($g.Data.setting.familyCodePrefix) link=$($g.Data.setting.isMemberRegistrationEnabled)" ($r.Status -eq 200 -and $g.Data.setting.isAutomaticCode -eq $false -and $null -eq $g.Data.setting.familyCodePrefix -and $g.Data.setting.isMemberRegistrationEnabled -eq $false)
+    $kept = (Invoke-Sql "SELECT CAST(IsMemberRegistrationEnabled AS varchar(1)) FROM dbo.Parish WHERE Id = $parishId;" | Select-Object -Last 1).Trim()
+    $l = Invoke-Api 'PUT' 'Registration' 'SetRegistrationLink' @{ isOpen = $false } $adminToken
+    $flag = (Invoke-Sql "SELECT CAST(IsMemberRegistrationEnabled AS varchar(1)) FROM dbo.Parish WHERE Id = $parishId;" | Select-Object -Last 1).Trim()
+    $missing = Invoke-Api 'PUT' 'Registration' 'SetRegistrationLink' @{ } $adminToken
+    Add-Case 'E1-66' 'SaveSetting manual ids clear the prefixes and keep the link; SetRegistrationLink off; no value refused' '200 manual null prefixes kept 1, 200 flag 0, 400' "$($r.Status) auto=$($g.Data.setting.isAutomaticCode) family=$($g.Data.setting.familyCodePrefix) kept=$kept, $($l.Status) flag=$flag, $($missing.Status)" ($r.Status -eq 200 -and $g.Data.setting.isAutomaticCode -eq $false -and $null -eq $g.Data.setting.familyCodePrefix -and $kept -eq '1' -and $l.Status -eq 200 -and $flag -eq '0' -and $missing.Status -eq 400)
 
     Invoke-Sql "INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) VALUES ($parishId, 7, 65, 2);" | Out-Null
     $r = Invoke-Api 'GET' 'ParishSetting' 'GetSetting' $null $staffToken
-    $w = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $false; isMemberRegistrationEnabled = $true } $staffToken
+    $w = Invoke-Api 'PUT' 'ParishSetting' 'SaveSetting' @{ isAutomaticCode = $false } $staffToken
     Add-Case 'E1-67' 'Staff with Read Only on General Settings: may read, may not save' '200, 403' "$($r.Status), $($w.Status)" ($r.Status -eq 200 -and $w.Status -eq 403)
     #endregion
 

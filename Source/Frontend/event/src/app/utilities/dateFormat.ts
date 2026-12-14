@@ -221,3 +221,11 @@ export const timeUntil = (date: string, time: string, now: Date = new Date()): T
     seconds: total % SECONDS_PER_MINUTE,
   }
 }
+
+/** The whole years from a date to today (an age, how long a family is registered), or `undefined` when the value is empty, not a date or in the future. */
+export const wholeYearsSince = (value: string | Date | null | undefined, now: Date = new Date()): number | undefined => {
+  const from = toDate(value)
+  if (!from || !isValid(now) || from > now) return undefined
+  const beforeAnniversary = now.getMonth() < from.getMonth() || (now.getMonth() === from.getMonth() && now.getDate() < from.getDate())
+  return now.getFullYear() - from.getFullYear() - (beforeAnniversary ? 1 : 0)
+}

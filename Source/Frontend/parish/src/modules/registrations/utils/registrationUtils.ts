@@ -4,7 +4,7 @@ import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/util
 import type {
   SacramentRequestDecisionFormValues, SacramentRequestDecisionInput, SacramentRequestFormValues, SacramentRequestInput, SacramentRequestKind, SacramentRequestQuery,
   SacramentRequestTarget, RegistrationApproveInput, RegistrationDecisionFormValues, RegistrationFamilyOption, RegistrationKind, RegistrationPerson, RegistrationQuery,
-  RegistrationRejectInput,
+  RegistrationRejectInput, SacramentApplicationKind, SacramentApplicationQuery,
 } from '../types/Registration.types'
 
 /** The registers, with the list each request form returns to. */
@@ -136,3 +136,41 @@ export const registrationPersonName = (person: RegistrationPerson): string => jo
 
 /** An address of a registration on one line. */
 export const registrationAddress = (parts: readonly (string | null)[]): string => joinFilled([...parts])
+
+/** The sacraments of an application, for the Sacrament filter and the grid. */
+const SACRAMENT_APPLICATION_KINDS: readonly { kind: SacramentApplicationKind; label: string }[] = [
+  { kind: 1, label: 'Baptism' },
+  { kind: 2, label: 'First Holy Communion' },
+  { kind: 3, label: 'Confirmation' },
+]
+
+/** The Sacrament filter of the Sacrament Applications grid. */
+export const SACRAMENT_APPLICATION_KIND_OPTIONS = SACRAMENT_APPLICATION_KINDS.map((item) => ({ value: String(item.kind), label: item.label }))
+
+/** The states of a sacrament application, with the tone of the status badge. */
+const SACRAMENT_APPLICATION_STATUSES: readonly { value: number; label: string; tone: BadgeTone }[] = [
+  { value: 1, label: 'Pending', tone: 'warning' },
+  { value: 2, label: 'Approved', tone: 'success' },
+  { value: 3, label: 'Rejected', tone: 'danger' },
+]
+
+/** The Status filter of the Sacrament Applications grid. */
+export const SACRAMENT_APPLICATION_STATUS_OPTIONS = SACRAMENT_APPLICATION_STATUSES.map((status) => ({ value: String(status.value), label: status.label }))
+
+/** The name of the sacrament of an application. */
+export const sacramentApplicationKindLabel = (kind: number): string => SACRAMENT_APPLICATION_KINDS.find((item) => item.kind === kind)?.label ?? ''
+
+/** The text and the badge tone of the status of an application. */
+export const sacramentApplicationStatus = (status: number): { label: string; tone: BadgeTone } =>
+  SACRAMENT_APPLICATION_STATUSES.find((item) => item.value === status) ?? { label: '', tone: 'neutral' }
+
+/** The query of the Sacrament Applications grid from the table state and the filters (an empty filter lists every sacrament or every status). */
+export const toSacramentApplicationQuery = (state: TableState, kind: string | null, status: string | null): SacramentApplicationQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  kind: toPositiveInt(kind),
+  status: toPositiveInt(status),
+})

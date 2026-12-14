@@ -13,6 +13,7 @@ import { useSaveWorshipSetting, useWorshipSetting } from '../hooks/useWorshipPla
 import type { WorshipSettingFormValues } from '../types/WorshipPlanner.types'
 import { toWorshipSettingFormValues, toWorshipSettingInput } from '../utils/worshipPlannerUtils'
 import { worshipSettingSchema } from '../validators/WorshipPlanner.validator'
+import { OfficeTimingsSection } from './partials/OfficeTimingsSection'
 
 const PAGE_TITLE = 'Settings And Preferences'
 
@@ -25,7 +26,7 @@ const PANELS = [
 
 /**
  * Settings / Preferences (legacy `worship-settings`): the twelve default times of the parish (P48), which prefill the times of a new worship service and a new
- * rehearsal; every time is optional, an end after its start.
+ * rehearsal; every time is optional, an end after its start. Also the parish office timings (script 862), saved with the times and shown on My Parish Profile.
  */
 export default function WorshipSettingsPage() {
   //#region Hooks
@@ -68,7 +69,7 @@ export default function WorshipSettingsPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The default times prefill a new worship service and a new rehearsal." />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The default times prefill a new worship service and a new rehearsal; the office timings are shown to the members." />
       <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         {PANELS.map((panel, index) => (
           <FormSection key={panel.prefix} id={`section${panel.id}Times`} title={panel.title}>
@@ -80,6 +81,7 @@ export default function WorshipSettingsPage() {
             </FormGrid>
           </FormSection>
         ))}
+        <OfficeTimingsSection control={control} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
         <Show when={access.canWrite}>
           <FormActions>
             <Button startIcon={<Icon as={Save} />} id="btnSaveWorshipSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

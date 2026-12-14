@@ -1,9 +1,9 @@
 namespace CatholicConnect.Parish.API.Controllers.ParishSetting
 {
     /// <summary>
-    /// API controller for the General Settings page of the Parish microservice (menu feature "General Settings"): the id and register prefixes, the public
-    /// registration switch and the banner images of the signed-in user's parish. Every action needs a signed-in user with the right on the feature: Read Only
-    /// may read, Read/Write may also change.
+    /// API controller for the General Settings page of the Parish microservice (menu feature "General Settings"): the optional id and register prefixes, the Member
+    /// Portal switches and the banner images (the public registration switch is set on New Registrations, script 867) of the signed-in user's parish. Every
+    /// action needs a signed-in user with the right on the feature: Read Only may read, Read/Write may also change.
     /// Service Responsibility:
     /// - IParishSettingService applies the business rules, stores the banner files and returns ResultArgs; the parish and the user are the signed-in user's, never a value of the request.
     /// </summary>

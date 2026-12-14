@@ -56,28 +56,16 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
     }
 
     /// <summary>
-    /// One row of the Family Formations grid and of a family's formations (Parish.usp_FamilyFormation_Manage ActionIds 5 and 11): the request, both members
-    /// with their previous families and parishes, the new family and parish, the approvals and what the caller's parish may do.
+    /// One row of the Family Formations grid and of a family's formations (Parish.usp_FamilyFormation_Manage ActionIds 5 and 11): the request, its members'
+    /// names and count, the new family and parish, the approvals and what the caller's parish may do (script 870).
     /// </summary>
     public class FamilyFormationListResult: FamilyFormationBaseResult
     {
-        /// <summary>Gets or sets the first member.</summary>
-        public string FirstMemberName { get; set; } = string.Empty;
+        /// <summary>Gets or sets the members' names in the order of the request, separated by "; ".</summary>
+        public string MemberNames { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the first member's previous family.</summary>
-        public string FirstPreviousFamilyName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the first member's previous parish.</summary>
-        public string FirstPreviousParishName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the second member.</summary>
-        public string SecondMemberName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the second member's previous family.</summary>
-        public string SecondPreviousFamilyName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the second member's previous parish.</summary>
-        public string SecondPreviousParishName { get; set; } = string.Empty;
+        /// <summary>Gets or sets the number of members.</summary>
+        public int MemberCount { get; set; }
     }
 
     /// <summary>
@@ -234,8 +222,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
     }
 
     /// <summary>
-    /// A member of the signed-in user's parish who may take part in a formation (ActionId 3): the member, the current family and relationship, and whether the
-    /// member heads that family.
+    /// A member who may take part in a formation: of the signed-in user's parish (ActionId 3) or of the partner parish (ActionId 13, without the date of birth);
+    /// the member, the current family and relationship, whether the member heads that family and whether the member is an adult (who may head the new one).
     /// </summary>
     public class FamilyFormationCandidateResult
     {
@@ -248,8 +236,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
         /// <summary>Gets or sets the member's name.</summary>
         public string FullName { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the date of birth (staff of the member's own parish).</summary>
-        public DateTime DateOfBirth { get; set; }
+        /// <summary>Gets or sets the date of birth (staff of the member's own parish only; null for a member of the partner parish).</summary>
+        public DateTime? DateOfBirth { get; set; }
 
         /// <summary>Gets or sets the current family.</summary>
         public int FamilyId { get; set; }
@@ -265,30 +253,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
 
         /// <summary>Gets or sets whether the member heads the current family.</summary>
         public bool IsHead { get; set; }
-    }
 
-    /// <summary>
-    /// The member of another parish the partner lookup found (ActionId 8): only what confirms the person (security review of step F).
-    /// </summary>
-    public class FamilyFormationPartnerResult
-    {
-        /// <summary>Gets or sets the member identifier.</summary>
-        public int Id { get; set; }
-
-        /// <summary>Gets or sets the member's name.</summary>
-        public string FullName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the member's family name.</summary>
-        public string FamilyName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the member's parish.</summary>
-        public int ParishId { get; set; }
-
-        /// <summary>Gets or sets the parish's name.</summary>
-        public string ParishName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the parish's diocese.</summary>
-        public string DioceseName { get; set; } = string.Empty;
+        /// <summary>Gets or sets whether the member is 18 or above (only an adult may head the new family).</summary>
+        public bool IsAdult { get; set; }
     }
 
     /// <summary>
@@ -403,9 +370,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyFormation
 
         /// <summary>Not allowed (a Member).</summary>
         NotAllowed = -4,
-
-        /// <summary>The two members are of the same family (F15).</summary>
-        SameFamily = -3,
 
         /// <summary>The same member twice.</summary>
         SameMember = -2,

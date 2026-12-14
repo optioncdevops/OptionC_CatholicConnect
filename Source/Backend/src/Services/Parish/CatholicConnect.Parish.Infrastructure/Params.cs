@@ -159,6 +159,15 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The kind of person: 6 pastor, 8 religious man, 9 religious woman, 10 member (PersonSearchType; Parish.usp_Person_Search and the ministry members).</summary>
             public const string PersonType = "@PersonType";
+
+            /// <summary>The home phone of a family (nvarchar(20)): the family form, the public registration and the Head of Family's update (FamilyProfile).</summary>
+            public const string HomePhone = "@HomePhone";
+
+            /// <summary>1 when the mailing address is the physical address (the mailing columns are then NULL): the family form, the registration and FamilyProfile.</summary>
+            public const string IsMailingSameAsPhysical = "@IsMailingSameAsPhysical";
+
+            /// <summary>A household of the parish (Parish.Household.Id, int): the household a formed family joins, or the household an added family joins.</summary>
+            public const string HouseholdId = "@HouseholdId";
         }
 
         /// <summary>
@@ -257,8 +266,11 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The Bereavement register prefix (nvarchar(5)).</summary>
             public const string BereavementCodePrefix = "@BereavementCodePrefix";
 
-            /// <summary>1 when the public member registration link of the parish is enabled (dbo.Parish.IsMemberRegistrationEnabled).</summary>
-            public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
+            /// <summary>1 when the Head of Family may update the family's contact and address (Parish.ParishSetting.AllowFamilyHeadUpdate; NULL keeps the stored value).</summary>
+            public const string AllowFamilyHeadUpdate = "@AllowFamilyHeadUpdate";
+
+            /// <summary>1 when a member may update their own contact and photo (Parish.ParishSetting.AllowMemberContactUpdate; NULL keeps the stored value).</summary>
+            public const string AllowMemberContactUpdate = "@AllowMemberContactUpdate";
 
             /// <summary>The banner (Parish.BannerImage.Id) read or deleted.</summary>
             public const string BannerId = "@BannerId";
@@ -341,17 +353,14 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public static class Family
         {
-            /// <summary>The home phone of the family (nvarchar(20)).</summary>
-            public const string HomePhone = "@HomePhone";
-
             /// <summary>The mission parish of the family (dbo.Parish.Id of the parish), or NULL.</summary>
             public const string MissionParishId = "@MissionParishId";
 
-            /// <summary>1 when the mailing address is the physical address (the mailing columns are then NULL).</summary>
-            public const string IsMailingSameAsPhysical = "@IsMailingSameAsPhysical";
-
             /// <summary>The members of a new family: a table-valued parameter of the table type Parish.FamilyMemberType.</summary>
             public const string Members = "@Members";
+
+            /// <summary>1 when an added family also becomes a household of its own (script 860).</summary>
+            public const string CreateAsHousehold = "@CreateAsHousehold";
 
             /// <summary>The families of a bulk update: a table-valued parameter of the table type Parish.IdType.</summary>
             public const string Ids = "@Ids";
@@ -393,17 +402,8 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public static class FamilyFormation
         {
-            /// <summary>The first member, of the signed-in user's parish (int).</summary>
-            public const string FirstMemberId = "@FirstMemberId";
-
-            /// <summary>The second member (int).</summary>
-            public const string SecondMemberId = "@SecondMemberId";
-
-            /// <summary>The first member's relationship in the new family (int).</summary>
-            public const string FirstRelationshipTypeId = "@FirstRelationshipTypeId";
-
-            /// <summary>The second member's relationship in the new family (int).</summary>
-            public const string SecondRelationshipTypeId = "@SecondRelationshipTypeId";
+            /// <summary>The members of the new family (table type Parish.FamilyFormationMemberType: Seq, MemberId, RelationshipTypeId; script 870).</summary>
+            public const string Members = "@Members";
 
             /// <summary>The Head of Family of the new family (int).</summary>
             public const string HeadMemberId = "@HeadMemberId";
@@ -429,17 +429,8 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The new family's code typed by the destination when it uses manual codes (nvarchar(20)).</summary>
             public const string NewFamilyCode = "@NewFamilyCode";
 
-            /// <summary>The household of the destination the new family joins (int).</summary>
-            public const string HouseholdId = "@HouseholdId";
-
-            /// <summary>The partner's parish of the lookup (int).</summary>
+            /// <summary>The other parish of the request and of its member picker (int).</summary>
             public const string PartnerParishId = "@PartnerParishId";
-
-            /// <summary>The Member Reference of the partner lookup and of a second member of another parish (nvarchar(20)).</summary>
-            public const string MemberCode = "@MemberCode";
-
-            /// <summary>The date of birth of the partner lookup and of a second member of another parish (date).</summary>
-            public const string DateOfBirth = "@DateOfBirth";
 
             /// <summary>The list of the grid (tinyint: 1 awaiting the caller's parish, 2 every request involving it).</summary>
             public const string Box = "@Box";
@@ -972,6 +963,25 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the SacramentApplicationController and MySacramentApplicationController procedure (Parish.usp_SacramentApplication_Manage, script 877)
+        /// that no other controller uses; the member (Common.MemberId), the notes (Common.Notes) and the application (Common.Id) are shared.
+        /// </summary>
+        public static class SacramentApplication
+        {
+            /// <summary>The sacrament (1 baptism, 2 first holy communion, 3 confirmation): the sacrament applied for, or the filter of the lists.</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The preferred date of the sacrament, or NULL.</summary>
+            public const string PreferredDate = "@PreferredDate";
+
+            /// <summary>The status: the filter of the lists, or the decision (2 approve, 3 reject).</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The note of the decision (nvarchar(500)), or NULL.</summary>
+            public const string DecisionNote = "@DecisionNote";
+        }
+
+        /// <summary>
         /// Parameters of the registration controllers' procedure (Parish.usp_Registration_Manage) that the other procedures do not take.
         /// </summary>
         public static class Registration
@@ -990,6 +1000,9 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The reason of a rejection (nvarchar(500)).</summary>
             public const string Reason = "@Reason";
+
+            /// <summary>1 when the public member registration link of the parish is enabled (dbo.Parish.IsMemberRegistrationEnabled; Parish.usp_ParishSetting_Manage ActionId 6, script 867).</summary>
+            public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
         }
 
         /// <summary>
@@ -1375,6 +1388,9 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The default end of a rehearsal on a special or festival day (time(0)).</summary>
             public const string SpecialRehearsalEndsAt = "@SpecialRehearsalEndsAt";
+
+            /// <summary>The office periods of the parish (Parish.ParishOfficeTimingType, script 862).</summary>
+            public const string OfficeTimings = "@OfficeTimings";
 
             /// <summary>The duration of a schedule item (nvarchar(50)).</summary>
             public const string Duration = "@Duration";

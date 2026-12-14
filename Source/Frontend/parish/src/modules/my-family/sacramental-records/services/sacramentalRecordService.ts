@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { SacramentalRecord, SacramentalRecordMember, SacramentalRecordQuery } from '../types/SacramentalRecord.types'
+import type { SacramentStatus, SacramentalRecord, SacramentalRecordMember, SacramentalRecordQuery } from '../types/SacramentalRecord.types'
 
 const route = (action: string) => apiPath('parish', 'SacramentalRecord', action)
 
@@ -16,4 +16,8 @@ export const sacramentalRecordService = {
 
   records: async (query: SacramentalRecordQuery): Promise<ApiResult<SacramentalRecord[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<SacramentalRecord[]>>(route('GetMySacramentalRecords'), { params: query })),
+
+  /** Whether each viewable member has received Baptism, Holy Eucharist, Confirmation and Matrimony (script 860). */
+  status: async (): Promise<ApiResult<SacramentStatus[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<SacramentStatus[]>>(route('GetMySacramentStatus'))),
 }

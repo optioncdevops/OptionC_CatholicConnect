@@ -58,6 +58,55 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Equal("St. Mary", profile.Parish.Name);
         }
 
+        /// <summary>The office timings (script 863) reach every role unchanged: they are public opening hours, not internal like the Notes.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetProfileAsync_OfficeTimings_ArePassedToEveryRole()
+        {
+            var timing = new OfficeTimingResult { DayId = 1, DayName = "Monday", OpensAt = new TimeSpan(9, 0, 0), ClosesAt = new TimeSpan(12, 30, 0) };
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary" }, OfficeTimings = [timing] };
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(member).GetProfileAsync();
+
+            var profile = Assert.IsType<ParishProfileDetailResult>(result.ResultData);
+            Assert.Same(timing, Assert.Single(profile.OfficeTimings));
+        }
+
+        /// <summary>The mass schedule, the ministries and the staff directory (script 865) reach every role unchanged: they are the public parts of the parish page.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetProfileAsync_MassMinistriesAndStaff_ArePassedToEveryRole()
+        {
+            var mass = new ParishProfileMassResult { Id = 3, TypeId = 1, TypeName = "Regular", Days = "Sunday", StartsAt = new TimeSpan(7, 0, 0), PlaceName = "Church", LanguageName = "English" };
+            var ministry = new ParishProfileMinistryResult { Id = 5, Name = "Legion of Mary", Kind = 1 };
+            var staff = new ParishProfileStaffResult { Id = 9, Name = "Anna Joseph", Designation = "Secretary", Email = "office@example.org" };
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary" }, MassSchedule = [mass], Ministries = [ministry], Staff = [staff] };
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(member).GetProfileAsync();
+
+            var profile = Assert.IsType<ParishProfileDetailResult>(result.ResultData);
+            Assert.Same(mass, Assert.Single(profile.MassSchedule));
+            Assert.Same(ministry, Assert.Single(profile.Ministries));
+            Assert.Same(staff, Assert.Single(profile.Staff));
+        }
+
+        /// <summary>The pastor message (script 868) reaches every role unchanged, a member included: the Parish page shows it without the Pastor Message right.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetProfileAsync_PastorMessage_IsPassedToEveryRole()
+        {
+            var message = new PastorMessageResult { Message = "Welcome to our parish.", ChangedAt = new DateTime(2026, 12, 11, 5, 0, 0, DateTimeKind.Utc) };
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary" }, PastorMessage = message };
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(member).GetProfileAsync();
+
+            var profile = Assert.IsType<ParishProfileDetailResult>(result.ResultData);
+            Assert.Same(message, profile.PastorMessage);
+        }
+
         [Fact]
         public async Task GetProfileAsync_ParishGone_ReturnsNotFound()
         {

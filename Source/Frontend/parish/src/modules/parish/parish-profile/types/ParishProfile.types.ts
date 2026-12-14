@@ -48,10 +48,82 @@ export interface ParishClergyMember {
   isParishPriest: boolean
 }
 
-/** The answer of `ParishProfile/GetParishProfile`: the parish and its clergy in one call (the API's mission parishes are not shown). */
+/** One opening period of the parish office (`officeTimings`, script 863; kept on Worship Settings): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
+export interface ParishOfficeTiming {
+  dayId: number
+  dayName: string
+  opensAt: string
+  closesAt: string
+}
+
+/** One week day of the Office Timings section: the day and its opening hours ("09:00 - 12:30, 15:00 - 18:00", or "Closed"). */
+export interface ParishOfficeDay {
+  dayId: number
+  dayName: string
+  hours: string
+}
+
+/**
+ * One time of the parish mass schedule (`massSchedule`, script 865; kept on Mass Schedule): a recurring schedule names its days (`days`, "Sunday, Monday"), a
+ * dated one its date (`scheduleDate`, from today on); the start time as `HH:mm:ss`.
+ */
+export interface ParishMassTime {
+  id: number
+  typeId: number
+  typeName: string
+  days: string | null
+  scheduleDate: string | null
+  description: string | null
+  startsAt: string
+  placeName: string
+  languageName: string
+  note: string | null
+}
+
+/** The kind of a parish ministry (`Parish.vw_Ministry`): 1 association, 2 council, 4 community. */
+export type ParishMinistryKind = 1 | 2 | 4
+
+/** One active ministry of the parish (`ministries`, script 865): the id is unique within its kind only. */
+export interface ParishMinistry {
+  id: number
+  kind: ParishMinistryKind
+  name: string
+}
+
+/** One active staff member of the parish (`staff`, script 865): the primary role as the designation and the contact e-mail (never the sign-in e-mail). */
+export interface ParishStaffMember {
+  id: number
+  name: string
+  designation: string | null
+  email: string | null
+}
+
+/**
+ * The answer of `ParishProfile/GetParishProfile`: the parish, its clergy, its office timings, its mass schedule, its ministries, its staff and the pastor message in one call (the
+ * API's mission parishes are not shown).
+ */
 export interface ParishProfileDetail {
   parish: ParishProfile
   clergy: ParishClergyMember[]
+  /** The office periods by day and time; absent from an API older than script 863, which the page shows as no office timings. */
+  officeTimings?: ParishOfficeTiming[]
+  /** The mass times; absent from an API older than script 865, which the page shows as no mass times. */
+  massSchedule?: ParishMassTime[]
+  /** The active ministries; absent from an API older than script 865. */
+  ministries?: ParishMinistry[]
+  /** The active staff; absent from an API older than script 865. */
+  staff?: ParishStaffMember[]
+  /** The pastor message (script 868), null when none is saved; absent from an API older than script 868, which the page shows as no message. */
+  pastorMessage?: ParishPastorMessage | null
+}
+
+/**
+ * The pastor message of the parish (`ParishProfile/GetParishProfile`, `pastorMessage`, script 868; kept on the Pastor Message page, feature 91): the plain text and
+ * when it was last saved.
+ */
+export interface ParishPastorMessage {
+  message: string
+  changedAt: string | null
 }
 
 /** An entry of the Vicariate, Parish Priest, Pastors and clergy selects (`ParishProfile/GetParishOptions`). */

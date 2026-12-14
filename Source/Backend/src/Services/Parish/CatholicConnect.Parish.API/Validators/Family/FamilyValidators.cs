@@ -24,9 +24,8 @@ namespace CatholicConnect.Parish.API.Validators.Family
     }
 
     /// <summary>
-    /// FluentValidation validator for FamilyContactDTO: the contact rules of the family form and the public family registration (name, home phone with at least
-    /// 10 digits, e-mail, the physical address of PhysicalAddressDTOValidator, the mailing address when it differs; the United States zip format for country 1).
-    /// Whether a state belongs to the country and is required, and whether the e-mail is free, are business rules of the procedures.
+    /// FluentValidation validator for FamilyContactDTO: the contact rules of the family form and the public family registration (the name, then the rules of
+    /// FamilyAddressDTOValidator).
     /// </summary>
     public class FamilyContactDTOValidator: AbstractValidator<FamilyContactDTO>
     {
@@ -37,6 +36,23 @@ namespace CatholicConnect.Parish.API.Validators.Family
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.FamilyNameRequired).MaximumLength(FamilyLimits.NameMaxLength).WithMessage(ParishMessages.FamilyNameTooLong);
+            Include(new FamilyAddressDTOValidator());
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for FamilyAddressDTO: the home phone with at least 10 digits, the e-mail, the physical address of PhysicalAddressDTOValidator
+    /// and the mailing address when it differs (the United States zip format for country 1). Whether a state belongs to the country and is required, and
+    /// whether the e-mail is free, are business rules of the procedures.
+    /// </summary>
+    public class FamilyAddressDTOValidator: AbstractValidator<FamilyAddressDTO>
+    {
+        /// <summary>
+        /// Declares the reachable-column rules of a family.
+        /// </summary>
+        public FamilyAddressDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.HomePhone).NotEmpty().WithMessage(ParishMessages.HomePhoneRequired).MaximumLength(FamilyLimits.PhoneMaxLength).WithMessage(ParishMessages.HomePhoneInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.HomePhoneInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.HomePhoneInvalid);
             RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.ParishEmailRequired).MaximumLength(FamilyLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid);
             Include(new PhysicalAddressDTOValidator());
@@ -88,7 +104,7 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleFor(input => input.RelationshipTypeId).GreaterThan(0).WithMessage(ParishMessages.RelationshipRequired);
             RuleFor(input => input.Email).MaximumLength(MemberLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid).When(input => !string.IsNullOrEmpty(input.Email));
             RuleFor(input => input.Mobile).NotEmpty().WithMessage(ParishMessages.MobileRequired).MaximumLength(MemberLimits.PhoneMaxLength).WithMessage(ParishMessages.MobileInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.MobileInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.MobileInvalid);
-            RuleFor(input => input.BloodGroupId).GreaterThan(0).WithMessage(ParishMessages.BloodGroupRequired);
+            RuleFor(input => input.BloodGroupId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.BloodGroupId is not null);
             RuleFor(input => input.MaritalStatus).InclusiveBetween((byte)1, MemberLimits.MaritalStatusMax).WithMessage(ParishMessages.MaritalStatusInvalid).When(input => input.MaritalStatus is not null);
         }
     }
@@ -114,7 +130,7 @@ namespace CatholicConnect.Parish.API.Validators.Family
 
     /// <summary>
     /// FluentValidation validator for FamilyDTO (the add form): the shared family rules, the code length, at least one and at most fifty members, each valid,
-    /// at most one head, and no sign-in e-mail twice in the request.
+    /// at most one head, no sign-in e-mail twice in the request, and a household chosen exactly when Create As Household is not ticked (script 860).
     /// </summary>
     public class FamilyDTOValidator: AbstractValidator<FamilyDTO>
     {
@@ -128,6 +144,8 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleFor(input => input.Code).MaximumLength(FamilyLimits.CodeMaxLength).WithMessage(ParishMessages.FamilyCodeTooLong);
             RuleFor(input => input.Members).NotEmpty().WithMessage(ParishMessages.NoMember).Must(members => members.Count <= FamilyLimits.NewFamilyMaxMembers).WithMessage(ParishMessages.TooManyMembers).Must(members => members.Count(member => member.IsHead) <= 1).WithMessage(ParishMessages.OneHeadOnly).Must(members => members.Where(member => member.HasPortalAccess).GroupBy(member => member.LoginEmail, StringComparer.OrdinalIgnoreCase).All(group => group.Count() == 1)).WithMessage(ParishMessages.LoginEmailExists);
             RuleForEach(input => input.Members).SetValidator(new FamilyMemberDTOValidator());
+            RuleFor(input => input.HouseholdId).NotNull().WithMessage(ParishMessages.FamilyHouseholdRequired).GreaterThan(0).WithMessage(ParishMessages.HouseholdInvalid).When(input => !input.CreateAsHousehold);
+            RuleFor(input => input.HouseholdId).Null().WithMessage(ParishMessages.FamilyHouseholdNotExpected).When(input => input.CreateAsHousehold);
         }
     }
 
@@ -157,6 +175,21 @@ namespace CatholicConnect.Parish.API.Validators.Family
         /// Declares the rules of the list query.
         /// </summary>
         public FamilyQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for FamilyHouseholdQueryDTO: the shared paging and search rules of the Household select of the Add Family form.
+    /// </summary>
+    public class FamilyHouseholdQueryDTOValidator: AbstractValidator<FamilyHouseholdQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the household query.
+        /// </summary>
+        public FamilyHouseholdQueryDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());

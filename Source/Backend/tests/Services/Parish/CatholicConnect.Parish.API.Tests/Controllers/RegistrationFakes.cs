@@ -121,5 +121,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(RejectAsync), input);
         }
+
+        /// <summary>Records SetLinkAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SetLinkAsync(RegistrationLinkDTO input)
+        {
+            return Record(nameof(SetLinkAsync), input);
+        }
     }
 }

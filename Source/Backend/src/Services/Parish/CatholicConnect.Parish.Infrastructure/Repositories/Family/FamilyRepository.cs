@@ -103,6 +103,38 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             return options;
         }
 
+        /// <summary>
+        /// Reads one page of the active households of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Household select of the Add Family form when Create As Household is off.
+        /// Request Flow: IFamilyService.GetHouseholdsAsync() -> IFamilyRepository.GetHouseholdsAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The active, live households of UserContextData.ParishId; search anywhere in the reference and name; sorted by name.
+        /// Repository Interaction: Runs StoredProcedure.FamilyManage with ActionId DefaultNumber.Seven (households) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of FamilyHouseholdResult.
+        /// </remarks>
+        /// <param name="query">The paging and search.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<FamilyHouseholdResult>> GetHouseholdsAsync(FamilyHouseholdQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            AddScope(parameters);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.FamilyManage, parameters, async grid => new PagedResult<FamilyHouseholdResult>
+            {
+                Items = [.. await grid.ReadAsync<FamilyHouseholdResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -114,7 +146,9 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
         /// Purpose: Save the add form.
         /// Request Flow: IFamilyService.AddFamilyAsync() -> IFamilyRepository.AddFamilyAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only; the members go as the table type StoredProcedure.FamilyMemberType.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as CreatedBy; the procedure checks the codes, the e-mails, the addresses and the sign-in data and inserts everything in one transaction.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as CreatedBy, Create As Household and, only when it is off, the chosen household;
+        /// the procedure checks the codes, the e-mails, the addresses, the sign-in data and the household and inserts everything (with the new household or the
+        /// association, script 860) in one transaction.
         /// Repository Interaction: Runs StoredProcedure.FamilyManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: the new identifier, or a FamilySaveStatus.
         /// </remarks>
@@ -130,6 +164,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             parameters.Add(Params.Common.Code, input.Code, DbType.String, size: FamilyLimits.CodeMaxLength);
             AddFamilyParameters(parameters, input);
             parameters.Add(Params.Family.Members, members.AsTableValuedParameter(StoredProcedure.FamilyMemberType));
+            parameters.Add(Params.Family.CreateAsHousehold, input.CreateAsHousehold, DbType.Boolean);
+            parameters.Add(Params.Common.HouseholdId, input.CreateAsHousehold ? null : input.HouseholdId, DbType.Int32);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<FamilySaveResult>(StoredProcedure.FamilyManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -191,7 +227,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Family.Ids, ids.AsTableValuedParameter(StoredProcedure.IdType));
-            parameters.Add(Params.Family.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
             parameters.Add(Params.Family.MissionParishId, input.MissionParishId, DbType.Int32);
             parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.Common.MailingCity, input.MailingCity, DbType.String, size: FamilyLimits.CityMaxLength);
@@ -258,23 +294,36 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             ArgumentNullException.ThrowIfNull(parameters);
             ArgumentNullException.ThrowIfNull(input);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: FamilyLimits.NameMaxLength);
-            parameters.Add(Params.Family.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
-            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: FamilyLimits.EmailMaxLength);
             parameters.Add(Params.Family.MissionParishId, input.MissionParishId, DbType.Int32);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
+            AddFamilyAddressParameters(parameters, input);
+        }
+
+        /// <summary>
+        /// Adds the reachable columns of a family (the fields of FamilyAddressDTO): the home phone, the e-mail, the physical address and the mailing address. The
+        /// family add and update and the Head of Family's update on the Family Profile (FamilyProfileRepository) share them.
+        /// </summary>
+        /// <param name="parameters">The parameter set of the call.</param>
+        /// <param name="input">The home phone, e-mail and addresses.</param>
+        public static void AddFamilyAddressParameters(DynamicParameters parameters, FamilyAddressDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(parameters);
+            ArgumentNullException.ThrowIfNull(input);
+            parameters.Add(Params.Common.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: FamilyLimits.EmailMaxLength);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.AddressLine2, input.AddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.City, input.City, DbType.String, size: FamilyLimits.CityMaxLength);
             parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: FamilyLimits.ZipMaxLength);
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
-            parameters.Add(Params.Family.IsMailingSameAsPhysical, input.IsMailingSameAsPhysical, DbType.Boolean);
+            parameters.Add(Params.Common.IsMailingSameAsPhysical, input.IsMailingSameAsPhysical, DbType.Boolean);
             parameters.Add(Params.Common.MailingAddressLine1, input.MailingAddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.MailingAddressLine2, input.MailingAddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.MailingCity, input.MailingCity, DbType.String, size: FamilyLimits.CityMaxLength);
             parameters.Add(Params.Common.MailingStateId, input.MailingStateId, DbType.Int32);
             parameters.Add(Params.Common.MailingZipCode, input.MailingZipCode, DbType.String, size: FamilyLimits.ZipMaxLength);
             parameters.Add(Params.Common.MailingCountryId, input.MailingCountryId, DbType.Int32);
-            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
         }
 
         /// <summary>
@@ -309,7 +358,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             {
                 var member = members[index];
                 table.Rows.Add(index + 1, Value(member.Code), Value(member.PrefixId), member.FirstName, Value(member.MiddleName), member.LastName, Value(member.DateOfBirth), Value(member.Gender), Value(member.IsHispanic),
-                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, member.BloodGroupId, Value(member.MaritalStatus), member.IsHead, member.HasPortalAccess, Value(member.LoginEmail), Value(member.Password));
+                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, Value(member.BloodGroupId), Value(member.MaritalStatus), member.IsHead, member.HasPortalAccess, Value(member.LoginEmail), Value(member.Password));
             }
 
             return table;
