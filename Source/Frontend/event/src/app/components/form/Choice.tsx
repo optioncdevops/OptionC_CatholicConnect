@@ -1,4 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { Info } from '@app/components/icons/fontAwesome'
+import { Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 import { displayFieldError } from '@app/utilities/formErrors'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -6,6 +8,7 @@ import type { Option } from './NativeSelect'
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'type'> {
   label: ReactNode
+  /** Shown as an "i" info icon after the label (a tooltip), not as text under it. */
   description?: string
   error?: string
   ref?: Ref<HTMLInputElement>
@@ -16,13 +19,19 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
   const fieldId = id ?? autoId
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-        <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-field-border accent-primary-600 dark:accent-primary-400" {...rest} />
-        <span className="text-sm text-fg">
-          {label}
-          {description && <span className="block text-xs text-fg-muted">{description}</span>}
-        </span>
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+          <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-field-border accent-primary-600 dark:accent-primary-400" {...rest} />
+          <span className="text-sm text-fg">{label}</span>
+        </label>
+        {description && (
+          <Tooltip text={description} side="top">
+            <button type="button" aria-label={`About ${typeof label === 'string' ? label : 'this option'}`} className="flex size-4 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+              <Info className="size-3.5" aria-hidden />
+            </button>
+          </Tooltip>
+        )}
+      </div>
       {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p>}
     </div>
   )

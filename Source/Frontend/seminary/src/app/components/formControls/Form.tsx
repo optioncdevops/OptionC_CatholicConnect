@@ -19,6 +19,8 @@ import { FormRequiredNote } from './FormRequiredNote'
 import { FormStateContext } from './FormStatus'
 
 export interface FormProps {
+  /** An extra information note for the form (a read-only or workflow note): drawn with the view-only note inside the first section, under its title, above the fields. */
+  note?: ReactNode
   /** Id of the form (`formUser`). */
   id?: string
   onSubmit: FormEventHandler<HTMLFormElement>
@@ -43,23 +45,26 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
  * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds (and is left out when it does not), and the required-field note (drawn in the title band) never ends
  * the group. The action bar (`FormActions`) right after the sections becomes the footer of that panel. Anything else (an alert, a section wrapped in another element) stays where it is and ends the group.
  */
-function groupSections(children: ReactNode, notice?: ReactNode): { parts: ReactNode[]; noticePlaced: boolean } {
+function groupSections(children: ReactNode, notice?: ReactNode, note?: ReactNode): { parts: ReactNode[]; noticePlaced: boolean; notePlaced: boolean } {
   const out: ReactNode[] = []
   let group: ReactElement<SectionElementProps>[] = []
   // The action bar that follows the sections becomes the footer of the panel (it sits inside the card, not under it).
   let footer: ReactNode = null
   // The notes of the form (view-only, refused save) go into the first panel, under its title band; they are drawn above the form only when the form has no panel.
   let noticePlaced = false
+  // The view-only note goes inside the first section of the first panel, under its title and rule, above its fields.
+  let notePlaced = false
   const flush = () => {
     if (group.length === 0) return
     out.push(
       <FormPanel key={`panel${String(out.length)}`} footer={footer} notice={noticePlaced ? undefined : notice}>
-        {group.map((section) => (
-          <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} progress={section.props.progress}>{section.props.children}</FormPanelSection>
+        {group.map((section, index) => (
+          <FormPanelSection note={index === 0 && !notePlaced ? note : undefined} key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} progress={section.props.progress}>{section.props.children}</FormPanelSection>
         ))}
       </FormPanel>,
     )
     if (notice) noticePlaced = true
+    if (note) notePlaced = true
     group = []
     footer = null
   }
@@ -97,11 +102,11 @@ function groupSections(children: ReactNode, notice?: ReactNode): { parts: ReactN
   }
   visit(children)
   flush()
-  return { parts: out, noticePlaced }
+  return { parts: out, noticePlaced, notePlaced }
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, note, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
   // The last save worked: the form finished submitting with no error, and nothing has been edited since.
@@ -112,13 +117,13 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
     else if (wasSubmitting.current && !error) setSaved(true)
     wasSubmitting.current = submitting ?? false
   }, [submitting, error])
-  const notice = readOnly || error ? (
+  const formNote = readOnly || note ? <>{readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}{note}</> : undefined
+  const notice = error ? (
     <div className="flex flex-col gap-3">
-      {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
       {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
     </div>
   ) : undefined
-  const { parts, noticePlaced } = groupSections(children, notice)
+  const { parts, noticePlaced, notePlaced } = groupSections(children, notice, formNote)
   const state = useMemo(() => ({ tracked: dirty !== undefined, dirty: dirty ?? false, saved, readOnly: readOnly ?? false }), [dirty, saved, readOnly])
 
   // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
@@ -130,6 +135,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <FormStateContext.Provider value={state}>
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
+        {!notePlaced && formNote}
         {!noticePlaced && notice}
         {parts}
       </form>

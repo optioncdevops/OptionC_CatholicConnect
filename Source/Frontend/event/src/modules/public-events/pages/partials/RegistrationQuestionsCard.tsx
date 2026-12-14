@@ -1,6 +1,6 @@
 import { NativeSelect, RadioGroup, TextField } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { PrimaryCard } from '@app/components/ui'
+import { Alert, PrimaryCard } from '@app/components/ui'
 import type { PublicRegistrationForm } from '../../types/PublicEvent.types'
 import { QUESTION_TYPE, questionOptionValues } from '../../utils/publicEventUtils'
 
@@ -59,7 +59,7 @@ export function RegistrationQuestionsCard({ form, answers, errors, onChange }: R
             )
           })}
         </Grid>
-        <Text id="txtRegistrationQuestionsNote" tone="muted" size="sm">Your answers go with your order and fill the first attendee at the checkout, where you can still change them.</Text>
+        <Alert id="txtRegistrationQuestionsNote" tone="info">Your answers go with your order and fill the first attendee at the checkout, where you can still change them.</Alert>
       </Stack>
     </PrimaryCard>
   )

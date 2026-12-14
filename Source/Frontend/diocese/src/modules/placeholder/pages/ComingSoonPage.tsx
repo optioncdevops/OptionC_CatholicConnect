@@ -1,7 +1,7 @@
 import { Hammer } from '@app/components/icons/fontAwesome'
 import { useLocation } from 'react-router-dom'
-import { PageHeader, Stack } from '@app/components/layout'
-import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
+import { EmptyState, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useSession } from '@app/stores/sessionStore'
 
@@ -11,10 +11,10 @@ export default function ComingSoonPage() {
   const title = useSession((state) => state.menu.find((entry) => entry.routePath === pathname)?.title) ?? appConfig.moduleTitle
   return (
     <Stack gap={6}>
-      <PageHeader title={title} />
-      <PrimaryCard>
+      <PageHeader id="txtPageTitle" title={title} />
+      <PagePanel>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Diocese portal." />
-      </PrimaryCard>
+      </PagePanel>
     </Stack>
   )
 }

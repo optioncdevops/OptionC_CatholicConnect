@@ -60,7 +60,7 @@ export default function ApplyPage() {
             <Fact id="txtApplyHiringName" label="Hiring For" value={data.hiringName} />
           </Grid>
           <ProgressBar value={data.completeness.percent} label="Profile Complete" tone={completenessTone(data.completeness.percent)} showValue />
-          <Text id="txtApplyCompletenessHint" tone="muted">{APPLY_HINTS.completeness}</Text>
+          <Alert id="txtApplyCompletenessHint" tone="info">{APPLY_HINTS.completeness}</Alert>
           <Show when={missing.length > 0}>
             <Row gap={2} wrap>
               {missing.map((label) => <Badge key={label} tone="warning">{label}</Badge>)}

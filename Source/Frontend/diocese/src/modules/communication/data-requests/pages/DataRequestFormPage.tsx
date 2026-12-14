@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -93,7 +93,7 @@ export default function DataRequestFormPage() {
           <Alert tone="danger" title={DATA_REQUEST_TITLE}>{errorMessage(options.error)}</Alert>
         </Show>
         <Show when={isEdit}>
-          <Text id="txtEditNote" tone="muted">You may modify a data request as long as no school has made a submission.</Text>
+          <Alert id="txtEditNote" tone="info">You may modify a data request as long as no school has made a submission.</Alert>
         </Show>
         <FormSection id="sectionDataRequestDetails" title="Data Request Details">
           <FormGrid cols={3}>

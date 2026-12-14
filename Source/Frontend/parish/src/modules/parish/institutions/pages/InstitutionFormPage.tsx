@@ -82,10 +82,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Show when={existing && !existing.canEdit}>
-        <Alert tone="info" title={pageTitle}>This institution belongs to another owner; the parish reads it here.</Alert>
-      </Show>
-      <Form id="formInstitution" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
+      <Form note={existing && !existing.canEdit ? <Alert tone="info" title={pageTitle}>This institution belongs to another owner; the parish reads it here.</Alert> : undefined} id="formInstitution" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionInstitution" title="Institution">
           <FormGrid cols={3}>

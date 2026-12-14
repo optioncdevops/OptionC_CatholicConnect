@@ -142,7 +142,7 @@ export default function ChecklistListPage() {
             />
           </Grid>
           <Show when={filter === 'pending' && canChange && pending.length > 1}>
-            <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>
+            <Alert id="txtChecklistReorderHint" tone="info">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Alert>
           </Show>
           <Show when={filter === 'pending' && canChange && order !== null}>
             <Row gap={3} wrap>
