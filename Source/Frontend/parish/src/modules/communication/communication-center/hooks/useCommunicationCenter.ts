@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { communicationCenterService, type PrayerList } from '../services/communicationCenterService'
-import type { CenterNotificationQuery, CommunicationQuery } from '../types/CommunicationCenter.types'
+import type { CenterNotificationQuery, CommunicationQuery, PastorPostQuery } from '../types/CommunicationCenter.types'
 
 /** Query keys of the Communication Center (every key starts with `all`, so one invalidation reloads the page). */
 export const communicationCenterKeys = {
@@ -35,6 +35,14 @@ export const useMessageRecipients = () =>
 export const useConversationMessages = (id: number | null, query: CommunicationQuery) =>
   useQuery({ queryKey: communicationCenterKeys.messages(id ?? 0, query), queryFn: () => communicationCenterService.messages({ ...query, id: id ?? 0 }), select: (result) => result.data, enabled: id !== null })
 
+/** One page of the pastor letters or the parish bulletins. */
+export const usePastorPosts = (query: PastorPostQuery) =>
+  useQuery({ queryKey: [...communicationCenterKeys.all, 'pastor-posts', query] as const, queryFn: () => communicationCenterService.pastorPosts(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The tile count of the Pastor And Bulletin tab and whether the user may publish. */
+export const usePastorPostSummary = () =>
+  useQuery({ queryKey: [...communicationCenterKeys.all, 'pastor-post-summary'] as const, queryFn: () => communicationCenterService.pastorPostSummary(), select: (result) => result.data })
+
 /** The newsletter publications with the subscriptions of the signed-in user. */
 export const useNewsletterSubscriptions = () =>
   useQuery({ queryKey: communicationCenterKeys.newsletters(), queryFn: () => communicationCenterService.newsletters(), select: (result) => result.data })
@@ -52,6 +60,7 @@ export function useCommunicationAction<TInput, TData>(action: (input: TInput) =>
   const client = useQueryClient()
   return useMutation({
     mutationFn: action,
-    onSuccess: () => client.invalidateQueries({ queryKey: communicationCenterKeys.all }),
+    // Also the bell of the top bar (`notificationKeys.all` of the notifications module): opening a conversation marks its notifications read.
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: communicationCenterKeys.all }), client.invalidateQueries({ queryKey: ['notifications'] })]),
   })
 }

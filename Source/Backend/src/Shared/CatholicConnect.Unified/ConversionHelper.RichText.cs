@@ -93,6 +93,21 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Turns plain text into rich text for a rich-text field: every non-blank line becomes one paragraph (&lt;p&gt;) with its characters HTML-encoded, so text typed or proposed as plain text can never carry markup.
+        /// </summary>
+        /// <param name="text">The plain text, with line breaks between paragraphs, or null.</param>
+        /// <returns>The HTML; an empty string when the text is null or blank.</returns>
+        public static string PlainTextToRichText(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return string.Empty;
+            }
+
+            return string.Concat(text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).Select(line => $"<p>{WebUtility.HtmlEncode(line)}</p>"));
+        }
+
+        /// <summary>
         /// Returns the visible text of rich text: the tags are replaced by a space, entities are decoded and runs of white space become one space. Used to compare two
         /// versions of a message by words.
         /// </summary>

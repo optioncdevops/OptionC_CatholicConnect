@@ -1,0 +1,5 @@
+export { aiCustomerRoutes } from './routes'
+export * from './types/AICustomer.types'
+export * from './services/aiCustomerService'
+export * from './utils/aiCustomerUtils'
+export * from './validators/AICustomer.validator'

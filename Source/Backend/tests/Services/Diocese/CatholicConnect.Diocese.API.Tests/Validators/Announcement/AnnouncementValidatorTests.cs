@@ -66,6 +66,27 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Announcement
             Assert.Equal([DioceseMessages.AnnouncementContentRequired], Messages(input));
         }
 
+        [Theory]
+        [InlineData("<script>alert(1)</script>")]
+        [InlineData("<p><br></p>")]
+        [InlineData("<img src=x onerror=alert(1)>")]
+        public void Content_OnlyMarkupWithNoText_FailsWithContentRequired(string content)
+        {
+            var input = Valid();
+            input.Content = content;
+
+            Assert.Equal([DioceseMessages.AnnouncementContentRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Content_ThatGrowsPastTheLimitWhenCleaned_FailsWithContentTooLong()
+        {
+            var input = Valid();
+            input.Content = string.Concat(Enumerable.Repeat("&", AnnouncementLimits.ContentMaxLength / 2));
+
+            Assert.Equal([DioceseMessages.AnnouncementContentTooLong], Messages(input));
+        }
+
         [Fact]
         public void Content_AtTheLimit_PassesAndOneOverFails()
         {

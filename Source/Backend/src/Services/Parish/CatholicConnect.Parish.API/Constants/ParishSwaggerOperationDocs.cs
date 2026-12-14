@@ -2085,7 +2085,43 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ReplyConversationSummary = "Reply in a conversation";
 
             /// <summary>Description of ReplyConversation.</summary>
-            public const string ReplyConversationDescription = "Adds a message to a conversation; a reply of the office notifies the member.";
+            public const string ReplyConversationDescription = "Adds a message to a conversation and answers the new message id; a reply of the office notifies the member.";
+
+            /// <summary>Summary of SaveConversationAttachment.</summary>
+            public const string SaveConversationAttachmentSummary = "Attach a file to a message";
+
+            /// <summary>Description of SaveConversationAttachment.</summary>
+            public const string SaveConversationAttachmentDescription = "Stores a PDF, JPG, PNG or WebP file (at most 10 MB, 5 per message) on the caller's own message, within 30 minutes of sending it.";
+
+            /// <summary>Summary of GetConversationAttachment.</summary>
+            public const string GetConversationAttachmentSummary = "Download a message attachment";
+
+            /// <summary>Description of GetConversationAttachment.</summary>
+            public const string GetConversationAttachmentDescription = "Answers one file attached to a message of a conversation the caller may see.";
+
+            /// <summary>Summary of GetPastorPosts.</summary>
+            public const string GetPastorPostsSummary = "Get pastor letters or bulletins";
+
+            /// <summary>Description of GetPastorPosts.</summary>
+            public const string GetPastorPostsDescription = "Answers one page of the pastor letters (PostType 1) or parish bulletins (PostType 2) of the caller's parish, newest first.";
+
+            /// <summary>Summary of GetPastorPostSummary.</summary>
+            public const string GetPastorPostSummarySummary = "Get the pastor post summary";
+
+            /// <summary>Description of GetPastorPostSummary.</summary>
+            public const string GetPastorPostSummaryDescription = "Answers the number of letters and bulletins published in the last 7 days and whether the caller may publish.";
+
+            /// <summary>Summary of SavePastorPost.</summary>
+            public const string SavePastorPostSummary = "Publish a pastor letter or bulletin";
+
+            /// <summary>Description of SavePastorPost.</summary>
+            public const string SavePastorPostDescription = "Publishes a pastor letter or parish bulletin for the caller's parish; refused to a member.";
+
+            /// <summary>Summary of DeletePastorPost.</summary>
+            public const string DeletePastorPostSummary = "Remove a pastor letter or bulletin";
+
+            /// <summary>Description of DeletePastorPost.</summary>
+            public const string DeletePastorPostDescription = "Removes a pastor letter or parish bulletin of the caller's parish; refused to a member.";
 
             /// <summary>Summary of MarkConversationRead.</summary>
             public const string MarkConversationReadSummary = "Mark a conversation read";
@@ -5328,6 +5364,809 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetInstitutionComplianceSummary.</summary>
             public const string GetInstitutionComplianceSummaryDescription = "Returns the totals of the Safe Environment Compliance report over the whole scope.";
+        }
+
+        /// <summary>
+        /// Swagger text of CommunityDirectoryController (the read-only Community Directory of the caller's parish, script 860).
+        /// </summary>
+        public static class CommunityDirectory
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Community Directory of the caller's parish: counts, parish card, families, staff, associations, councils, meetings, schools, communities, search and the caller's household listing.";
+
+            /// <summary>Summary of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummarySummary = "Community directory counts";
+
+            /// <summary>Description of GetCommunityDirectorySummary.</summary>
+            public const string GetCommunityDirectorySummaryDescription = "Returns the number of families, members, staff, associations, councils and communities of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesSummary = "Community directory families";
+
+            /// <summary>Description of GetCommunityDirectoryFamilies.</summary>
+            public const string GetCommunityDirectoryFamiliesDescription = "Returns one page of the families of the caller's parish (search anywhere in code, name, head, phone, e-mail and city).";
+
+            /// <summary>Summary of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffSummary = "Community directory staff";
+
+            /// <summary>Description of GetCommunityDirectoryStaff.</summary>
+            public const string GetCommunityDirectoryStaffDescription = "Returns one page of the staff of the caller's parish who are not archived.";
+
+            /// <summary>Summary of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesSummary = "Community directory ministries";
+
+            /// <summary>Description of GetCommunityDirectoryMinistries.</summary>
+            public const string GetCommunityDirectoryMinistriesDescription = "Returns one page of the associations (kind 1), councils (kind 2) or communities (kind 4) of the caller's parish with their leaders and member counts.";
+
+            /// <summary>Summary of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishSummary = "Community directory parish";
+
+            /// <summary>Description of GetCommunityDirectoryParish.</summary>
+            public const string GetCommunityDirectoryParishDescription = "Returns the parish card of the caller's parish: name, diocese, deanery, address, phones, e-mail, website, the clergy and the recurring Mass times.";
+
+            /// <summary>Summary of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsSummary = "Community directory councils";
+
+            /// <summary>Description of GetCommunityDirectoryCouncils.</summary>
+            public const string GetCommunityDirectoryCouncilsDescription = "Returns the active councils of the caller's parish with their active members, roles and terms.";
+
+            /// <summary>Summary of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsSummary = "Community directory meetings";
+
+            /// <summary>Description of GetCommunityDirectoryMeetings.</summary>
+            public const string GetCommunityDirectoryMeetingsDescription = "Returns at most six upcoming and six past meetings of the councils of the caller's parish.";
+
+            /// <summary>Summary of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsSummary = "Community directory schools";
+
+            /// <summary>Description of GetCommunityDirectorySchools.</summary>
+            public const string GetCommunityDirectorySchoolsDescription = "Returns the active elementary and high schools of the caller's parish with their active staff.";
+
+            /// <summary>Summary of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectorySummary = "Community directory search";
+
+            /// <summary>Description of SearchCommunityDirectory.</summary>
+            public const string SearchCommunityDirectoryDescription = "Returns one page of the families, staff, associations, councils and communities of the caller's parish whose name contains the search text.";
+
+            /// <summary>Summary of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersSummary = "Community directory letters";
+
+            /// <summary>Description of GetCommunityDirectoryLetters.</summary>
+            public const string GetCommunityDirectoryLettersDescription = "Returns the first letters A to Z of the family names of the caller's parish.";
+
+            /// <summary>Summary of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingSummary = "My household's directory listing";
+
+            /// <summary>Description of GetMyDirectoryListing.</summary>
+            public const string GetMyDirectoryListingDescription = "Returns whether the caller's household is listed in the member directory and which details it shares; no data when the caller belongs to no family.";
+
+            /// <summary>Summary of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingSummary = "Save my household's directory listing";
+
+            /// <summary>Description of SaveMyDirectoryListing.</summary>
+            public const string SaveMyDirectoryListingDescription = "Stores whether the caller's household is listed and which details it shares; any member of the family with a sign-in may change it.";
+
+            /// <summary>Summary of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsSummary = "List who to contact for each topic";
+
+            /// <summary>Description of GetDirectoryContacts.</summary>
+            public const string GetDirectoryContactsDescription = "Returns the parish's \"Who to contact for...\" topics by display order, with the message person and whether the caller may write to them.";
+
+            /// <summary>Summary of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdSummary = "Get a who-to-contact topic";
+
+            /// <summary>Description of GetDirectoryContactById.</summary>
+            public const string GetDirectoryContactByIdDescription = "Returns one \"Who to contact for...\" topic of the caller's parish for the edit form.";
+
+            /// <summary>Summary of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsSummary = "List who a topic may write to";
+
+            /// <summary>Description of GetDirectoryContactOptions.</summary>
+            public const string GetDirectoryContactOptionsDescription = "Returns the parish priest, the clergy and the staff of the caller's parish with an active sign-in.";
+
+            /// <summary>Summary of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactSummary = "Add a who-to-contact topic";
+
+            /// <summary>Description of SaveDirectoryContact.</summary>
+            public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
+
+            /// <summary>Summary of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
+
+            /// <summary>Description of UpdateDirectoryContact.</summary>
+            public const string UpdateDirectoryContactDescription = "Updates a topic of the caller's parish with the same rules as an add.";
+
+            /// <summary>Summary of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactSummary = "Delete a who-to-contact topic";
+
+            /// <summary>Description of DeleteDirectoryContact.</summary>
+            public const string DeleteDirectoryContactDescription = "Removes a topic of the caller's parish from the list.";
+        }
+
+        /// <summary>
+        /// Swagger text of PrayerWallController (the member prayer wall).
+        /// </summary>
+        public static class PrayerWall
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The member side of the parish prayer wall: read the wall, say \"I prayed\", send a prayer request and manage your own requests (menu Prayer Wall).";
+
+            /// <summary>Summary of GetPrayerWall.</summary>
+            public const string GetPrayerWallSummary = "Get the prayer wall";
+
+            /// <summary>Description of GetPrayerWall.</summary>
+            public const string GetPrayerWallDescription = "Returns one page of the active intentions the parish shares on the wall, newest first, optionally of one category, with whether the caller prayed and posted them.";
+
+            /// <summary>Summary of GetPrayerWallSummary.</summary>
+            public const string GetPrayerWallSummarySummary = "Get the prayer wall figures";
+
+            /// <summary>Description of GetPrayerWallSummary.</summary>
+            public const string GetPrayerWallSummaryDescription = "Returns the number of intentions on the wall, the prayers offered for them and the active prayer chain members.";
+
+            /// <summary>Summary of PrayForRequest.</summary>
+            public const string PrayForRequestSummary = "Say I prayed";
+
+            /// <summary>Description of PrayForRequest.</summary>
+            public const string PrayForRequestDescription = "Records that the caller prayed for an intention on the wall; a second press withdraws the prayer again.";
+
+            /// <summary>Summary of SavePrayerRequest.</summary>
+            public const string SavePrayerRequestSummary = "Send a prayer request";
+
+            /// <summary>Description of SavePrayerRequest.</summary>
+            public const string SavePrayerRequestDescription = "Saves a prayer request of the caller for the parish prayer wall, the prayer chain only or the clergy only.";
+
+            /// <summary>Summary of GetMyPrayerRequests.</summary>
+            public const string GetMyPrayerRequestsSummary = "Get my prayer requests";
+
+            /// <summary>Description of GetMyPrayerRequests.</summary>
+            public const string GetMyPrayerRequestsDescription = "Returns one page of the caller's own prayer requests with their audience, status and prayers.";
+
+            /// <summary>Summary of CloseMyPrayerRequest.</summary>
+            public const string CloseMyPrayerRequestSummary = "Close my prayer request";
+
+            /// <summary>Description of CloseMyPrayerRequest.</summary>
+            public const string CloseMyPrayerRequestDescription = "Closes an active prayer request of the caller so it leaves the wall.";
+
+            /// <summary>Summary of DeleteMyPrayerRequest.</summary>
+            public const string DeleteMyPrayerRequestSummary = "Delete my prayer request";
+
+            /// <summary>Description of DeleteMyPrayerRequest.</summary>
+            public const string DeleteMyPrayerRequestDescription = "Deletes a prayer request of the caller (soft delete), whatever its status.";
+        }
+
+        /// <summary>
+        /// Swagger text of RosaryController (the Rosary tab of the Prayer page).
+        /// </summary>
+        public static class Rosary
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Rosary guide of the member Prayer page: the mysteries of the four sets and the prayers of the beads (menu Prayer).";
+
+            /// <summary>Summary of GetRosary.</summary>
+            public const string GetRosarySummary = "Get the Rosary";
+
+            /// <summary>Description of GetRosary.</summary>
+            public const string GetRosaryDescription = "Returns the twenty mysteries with their fruits and the prayers needed to pray the Rosary bead by bead.";
+        }
+
+        /// <summary>
+        /// Swagger text of NovenaController (the Novenas tab of the Prayer page).
+        /// </summary>
+        public static class Novena
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The novenas of the member Prayer page: join a novena, check off each day, set a reminder and an intention, and leave it again (menu Prayer).";
+
+            /// <summary>Summary of GetNovenas.</summary>
+            public const string GetNovenasSummary = "Get the novenas";
+
+            /// <summary>Description of GetNovenas.</summary>
+            public const string GetNovenasDescription = "Returns one page of the novenas of the parish with their status today and the caller's reminder, intention and checked days; the in-progress ones come first.";
+
+            /// <summary>Summary of JoinNovena.</summary>
+            public const string JoinNovenaSummary = "Join a novena";
+
+            /// <summary>Description of JoinNovena.</summary>
+            public const string JoinNovenaDescription = "Joins a novena that has not ended yet with an optional reminder time and intention.";
+
+            /// <summary>Summary of UpdateNovenaJoin.</summary>
+            public const string UpdateNovenaJoinSummary = "Change a novena reminder";
+
+            /// <summary>Description of UpdateNovenaJoin.</summary>
+            public const string UpdateNovenaJoinDescription = "Changes the reminder time and the intention of a novena the caller joined.";
+
+            /// <summary>Summary of LeaveNovena.</summary>
+            public const string LeaveNovenaSummary = "Leave a novena";
+
+            /// <summary>Description of LeaveNovena.</summary>
+            public const string LeaveNovenaDescription = "Leaves a joined novena and removes the days the caller checked off.";
+
+            /// <summary>Summary of CheckNovenaDay.</summary>
+            public const string CheckNovenaDaySummary = "Check off a novena day";
+
+            /// <summary>Description of CheckNovenaDay.</summary>
+            public const string CheckNovenaDayDescription = "Checks a day of a joined novena off, or takes the check away again; a day that has not come yet is refused.";
+        }
+
+        /// <summary>
+        /// Swagger text of ReadingController (the Bible readings tab of the Prayer page).
+        /// </summary>
+        public static class Reading
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Mass readings of the member Prayer page: the readings of today and the Gospel text (menu Prayer).";
+
+            /// <summary>Summary of GetTodayReadings.</summary>
+            public const string GetTodayReadingsSummary = "Get the readings of today";
+
+            /// <summary>Description of GetTodayReadings.</summary>
+            public const string GetTodayReadingsDescription = "Returns the first reading, the psalm, the second reading, the Alleluia verse and the Gospel of today with the Gospel text, and the link to the USCCB page of the day; a reading the parish entered replaces the church-wide one.";
+
+            /// <summary>Summary of GetReadings.</summary>
+            public const string GetReadingsSummary = "Get the readings of a date";
+
+            /// <summary>Description of GetReadings.</summary>
+            public const string GetReadingsDescription = "Returns the liturgical day and every Mass reading of the given date (today when none is given) with the full text, one verse per line, and the link to the USCCB page of the day; a reading the parish entered replaces the church-wide one.";
+        }
+
+        /// <summary>
+        /// Swagger text of ReadingPlanController (the reading plan on the Bible readings tab).
+        /// </summary>
+        public static class ReadingPlan
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The reading plan of the member Prayer page: the plan that runs today and the passages the caller has read (menu Prayer).";
+
+            /// <summary>Summary of GetReadingPlan.</summary>
+            public const string GetReadingPlanSummary = "Get the reading plan";
+
+            /// <summary>Description of GetReadingPlan.</summary>
+            public const string GetReadingPlanDescription = "Returns the reading plan that runs today with its passages and which of them the caller has read; the plan has no passages when none runs.";
+
+            /// <summary>Summary of CheckPlanItem.</summary>
+            public const string CheckPlanItemSummary = "Mark a passage read";
+
+            /// <summary>Description of CheckPlanItem.</summary>
+            public const string CheckPlanItemDescription = "Marks a passage of the reading plan read, or takes the mark away again.";
+        }
+
+        /// <summary>
+        /// Swagger text of TodayController (the Today tab of the Prayer page).
+        /// </summary>
+        public static class Today
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Today tab of the member Prayer page: the liturgical day, the candles, the caller's novena and the prayer of the day (menu Prayer).";
+
+            /// <summary>Summary of GetToday.</summary>
+            public const string GetTodaySummary = "Get the Today tab";
+
+            /// <summary>Description of GetToday.</summary>
+            public const string GetTodayDescription = "Returns the liturgical day of today, the number of candles burning in the parish and the end of the caller's own candle, the novena the caller is praying today and the Angelus.";
+        }
+
+        /// <summary>
+        /// Swagger text of CandleController (the votive candle on the Today tab).
+        /// </summary>
+        public static class Candle
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The votive candle of the member Prayer page: light a candle with a private intention (menu Prayer).";
+
+            /// <summary>Summary of LightCandle.</summary>
+            public const string LightCandleSummary = "Light a candle";
+
+            /// <summary>Description of LightCandle.</summary>
+            public const string LightCandleDescription = "Lights a votive candle that burns for 24 hours with an optional private intention; a member can have one candle burning at a time.";
+        }
+
+        /// <summary>
+        /// Swagger text of JournalController (the prayer journal on the Today tab).
+        /// </summary>
+        public static class Journal
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The private prayer journal of the member Prayer page: read, add and delete the caller's own entries (menu Prayer).";
+
+            /// <summary>Summary of GetJournalEntries.</summary>
+            public const string GetJournalEntriesSummary = "Get my prayer journal";
+
+            /// <summary>Description of GetJournalEntries.</summary>
+            public const string GetJournalEntriesDescription = "Returns one page of the caller's own prayer journal entries, newest first.";
+
+            /// <summary>Summary of SaveJournalEntry.</summary>
+            public const string SaveJournalEntrySummary = "Save a journal entry";
+
+            /// <summary>Description of SaveJournalEntry.</summary>
+            public const string SaveJournalEntryDescription = "Saves a thought, grace or intention in the caller's prayer journal, dated today.";
+
+            /// <summary>Summary of DeleteJournalEntry.</summary>
+            public const string DeleteJournalEntrySummary = "Delete a journal entry";
+
+            /// <summary>Description of DeleteJournalEntry.</summary>
+            public const string DeleteJournalEntryDescription = "Deletes an entry of the caller's own prayer journal.";
+        }
+
+        /// <summary>
+        /// Swagger text of ResourceController (the Catholic resources tab of the Prayer page).
+        /// </summary>
+        public static class Resource
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Catholic resources of the member Prayer page: links every parish shows and the items of the caller's parish (menu Prayer).";
+
+            /// <summary>Summary of GetResources.</summary>
+            public const string GetResourcesSummary = "Get the Catholic resources";
+
+            /// <summary>Description of GetResources.</summary>
+            public const string GetResourcesDescription = "Returns the resource links of the Church and of the parish, and the items under From the Parish, each in its set order.";
+
+            /// <summary>Summary of GetResourceFile.</summary>
+            public const string GetResourceFileSummary = "Get the file of a resource";
+
+            /// <summary>Description of GetResourceFile.</summary>
+            public const string GetResourceFileDescription = "Returns the uploaded PDF, PNG or JPEG file of a resource of the parish, served inline; 404 when the resource has no file.";
+        }
+
+        /// <summary>
+        /// Swagger text of PrayerRequestController (the staff prayer requests page).
+        /// </summary>
+        public static class PrayerRequest
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff side of the prayer wall: every prayer request of the parish with its requester and audience, hide, close or delete a request, mark Mass intentions and keep the prayer chain members (menu Prayer Requests).";
+
+            /// <summary>Summary of GetPrayerRequests.</summary>
+            public const string GetPrayerRequestsSummary = "Get the prayer requests";
+
+            /// <summary>Description of GetPrayerRequests.</summary>
+            public const string GetPrayerRequestsDescription = "Returns one page of the prayer requests of the parish, filtered by audience, category and status, searched and sorted on the server.";
+
+            /// <summary>Summary of GetPrayerRequest.</summary>
+            public const string GetPrayerRequestSummary = "Get a prayer request";
+
+            /// <summary>Description of GetPrayerRequest.</summary>
+            public const string GetPrayerRequestDescription = "Returns one prayer request of the parish with the real requester.";
+
+            /// <summary>Summary of UpdatePrayerRequestStatus.</summary>
+            public const string UpdatePrayerRequestStatusSummary = "Set the prayer request status";
+
+            /// <summary>Description of UpdatePrayerRequestStatus.</summary>
+            public const string UpdatePrayerRequestStatusDescription = "Sets a prayer request to Active, Closed or Hidden; only Active requests with the wall audience are shown on the wall.";
+
+            /// <summary>Summary of SetPrayerRequestMassIntention.</summary>
+            public const string SetPrayerRequestMassIntentionSummary = "Set the Mass intention flag";
+
+            /// <summary>Description of SetPrayerRequestMassIntention.</summary>
+            public const string SetPrayerRequestMassIntentionDescription = "Sets whether a prayer request is included in the Mass intentions.";
+
+            /// <summary>Summary of DeletePrayerRequest.</summary>
+            public const string DeletePrayerRequestSummary = "Delete a prayer request";
+
+            /// <summary>Description of DeletePrayerRequest.</summary>
+            public const string DeletePrayerRequestDescription = "Deletes a prayer request of the parish (soft delete).";
+
+            /// <summary>Summary of GetPrayerChainMembers.</summary>
+            public const string GetPrayerChainMembersSummary = "Get the prayer chain members";
+
+            /// <summary>Description of GetPrayerChainMembers.</summary>
+            public const string GetPrayerChainMembersDescription = "Returns one page of the members of the parish prayer chain, searched by name.";
+
+            /// <summary>Summary of SavePrayerChainMember.</summary>
+            public const string SavePrayerChainMemberSummary = "Add a prayer chain member";
+
+            /// <summary>Description of SavePrayerChainMember.</summary>
+            public const string SavePrayerChainMemberDescription = "Adds a member of the parish to the prayer chain.";
+
+            /// <summary>Summary of DeletePrayerChainMember.</summary>
+            public const string DeletePrayerChainMemberSummary = "Remove a prayer chain member";
+
+            /// <summary>Description of DeletePrayerChainMember.</summary>
+            public const string DeletePrayerChainMemberDescription = "Removes a member from the parish prayer chain.";
+        }
+
+        /// <summary>
+        /// Swagger text of LivestreamController (the Livestream and videos tab of the Prayer page).
+        /// </summary>
+        public static class Livestream
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The parish livestream of the member Prayer page: the featured broadcast, the upcoming ones, the recorded homilies and the faith formation videos (menu Prayer).";
+
+            /// <summary>Summary of GetLivestream.</summary>
+            public const string GetLivestreamSummary = "Get the livestream and videos";
+
+            /// <summary>Description of GetLivestream.</summary>
+            public const string GetLivestreamDescription = "Returns the featured broadcast (live, next or just ended), the upcoming broadcasts, the latest recorded homilies and the formation videos with the caller's progress.";
+        }
+
+        /// <summary>
+        /// Swagger text of VideoController (the faith formation video progress).
+        /// </summary>
+        public static class Video
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The progress of a member on the faith formation videos of the Prayer page (menu Prayer).";
+
+            /// <summary>Summary of SaveVideoProgress.</summary>
+            public const string SaveVideoProgressSummary = "Save my video progress";
+
+            /// <summary>Description of SaveVideoProgress.</summary>
+            public const string SaveVideoProgressDescription = "Marks a video as watched (1) or as continue watching (2) for the caller. A watched video stays watched.";
+        }
+
+        /// <summary>
+        /// Swagger text of AdorationController (the Eucharistic adoration hours of the Prayer page).
+        /// </summary>
+        public static class Adoration
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The Eucharistic adoration hours of the member Prayer page: see a day with its adorers, sign up for an hour and cancel (menu Prayer).";
+
+            /// <summary>Summary of GetAdoration.</summary>
+            public const string GetAdorationSummary = "Get the adoration hours";
+
+            /// <summary>Description of GetAdoration.</summary>
+            public const string GetAdorationDescription = "Returns the day (the given date, or the next day with hours) with its hours, the adorers of each and whether the caller keeps it.";
+
+            /// <summary>Summary of SignUpAdoration.</summary>
+            public const string SignUpAdorationSummary = "Sign up for an adoration hour";
+
+            /// <summary>Description of SignUpAdoration.</summary>
+            public const string SignUpAdorationDescription = "Signs the caller up for an upcoming adoration hour of the parish; 409 when already signed up, 404 when the hour is gone.";
+
+            /// <summary>Summary of CancelAdoration.</summary>
+            public const string CancelAdorationSummary = "Cancel my adoration hour";
+
+            /// <summary>Description of CancelAdoration.</summary>
+            public const string CancelAdorationDescription = "Removes the caller's sign-up for an adoration hour; 404 when the caller was not signed up.";
+        }
+
+        /// <summary>
+        /// Swagger text of LivestreamEventController (the staff maintenance of the parish broadcasts).
+        /// </summary>
+        public static class LivestreamEvent
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish livestream events shown on the Livestream tab of the Prayer page: list, add or change, and delete (Prayer Content).";
+
+            /// <summary>Summary of GetLivestreamEvents.</summary>
+            public const string GetLivestreamEventsSummary = "List the livestream events";
+
+            /// <summary>Description of GetLivestreamEvents.</summary>
+            public const string GetLivestreamEventsDescription = "Returns one page of the parish's livestream events, searched on title and presider, newest first by default.";
+
+            /// <summary>Summary of SaveLivestreamEvent.</summary>
+            public const string SaveLivestreamEventSummary = "Save a livestream event";
+
+            /// <summary>Description of SaveLivestreamEvent.</summary>
+            public const string SaveLivestreamEventDescription = "Adds an event when the identifier is 0, else changes it; 404 when the event is not found.";
+
+            /// <summary>Summary of DeleteLivestreamEvent.</summary>
+            public const string DeleteLivestreamEventSummary = "Delete a livestream event";
+
+            /// <summary>Description of DeleteLivestreamEvent.</summary>
+            public const string DeleteLivestreamEventDescription = "Removes an event of the parish from the Livestream tab; 404 when it is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishVideoController (the staff maintenance of the parish videos).
+        /// </summary>
+        public static class ParishVideo
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the recorded homilies and faith formation videos of the Livestream tab: list, add or change, and delete (Prayer Content).";
+
+            /// <summary>Summary of GetParishVideos.</summary>
+            public const string GetParishVideosSummary = "List the videos";
+
+            /// <summary>Description of GetParishVideos.</summary>
+            public const string GetParishVideosDescription = "Returns one page of the parish's videos, searched on title, subtitle and category, newest first by default.";
+
+            /// <summary>Summary of SaveParishVideo.</summary>
+            public const string SaveParishVideoSummary = "Save a video";
+
+            /// <summary>Description of SaveParishVideo.</summary>
+            public const string SaveParishVideoDescription = "Adds a video when the identifier is 0, else changes it; 404 when the video is not found.";
+
+            /// <summary>Summary of DeleteParishVideo.</summary>
+            public const string DeleteParishVideoSummary = "Delete a video";
+
+            /// <summary>Description of DeleteParishVideo.</summary>
+            public const string DeleteParishVideoDescription = "Removes a video of the parish from the Livestream tab; 404 when it is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of AdorationHourController (the staff maintenance of the adoration hours).
+        /// </summary>
+        public static class AdorationHour
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the Eucharistic adoration hours members sign up for: list with the adorers of each, add a range of hours, change and delete (Prayer Content).";
+
+            /// <summary>Summary of GetAdorationHours.</summary>
+            public const string GetAdorationHoursSummary = "List the adoration hours";
+
+            /// <summary>Description of GetAdorationHours.</summary>
+            public const string GetAdorationHoursDescription = "Returns one page of the parish's adoration hours with the number of adorers, searched on location, latest day first by default.";
+
+            /// <summary>Summary of SaveAdorationHour.</summary>
+            public const string SaveAdorationHourSummary = "Save adoration hours";
+
+            /// <summary>Description of SaveAdorationHour.</summary>
+            public const string SaveAdorationHourDescription = "Adds every missing hour from the start hour to the end hour of a day when the identifier is 0, else moves or renames that hour; 409 when the slot is taken.";
+
+            /// <summary>Summary of DeleteAdorationHour.</summary>
+            public const string DeleteAdorationHourSummary = "Delete an adoration hour";
+
+            /// <summary>Description of DeleteAdorationHour.</summary>
+            public const string DeleteAdorationHourDescription = "Removes an adoration hour of the parish; 404 when it is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishDailyReadingController (the staff maintenance of daily readings).
+        /// </summary>
+        public static class ParishDailyReading
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's own Mass readings shown on the Bible Readings tab, over the church-wide ones (Prayer Content).";
+
+            /// <summary>Summary of GetParishDailyReadings.</summary>
+            public const string GetParishDailyReadingsSummary = "List the daily readings";
+
+            /// <summary>Description of GetParishDailyReadings.</summary>
+            public const string GetParishDailyReadingsDescription = "Returns one page of the parish's own daily readings, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveParishDailyReading.</summary>
+            public const string SaveParishDailyReadingSummary = "Save a reading";
+
+            /// <summary>Description of SaveParishDailyReading.</summary>
+            public const string SaveParishDailyReadingDescription = "Adds a reading when the identifier is 0, else changes it; 404 when it is not found. 409 when the parish already has that kind of reading on that date.";
+
+            /// <summary>Summary of DeleteParishDailyReading.</summary>
+            public const string DeleteParishDailyReadingSummary = "Delete a reading";
+
+            /// <summary>Description of DeleteParishDailyReading.</summary>
+            public const string DeleteParishDailyReadingDescription = "Removes a reading of the parish; 404 when it is not found.";
+
+        }
+
+        /// <summary>
+        /// Swagger text of ParishReadingPlanController (the staff maintenance of reading plans).
+        /// </summary>
+        public static class ParishReadingPlan
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's own reading plans with their passages (Prayer Content).";
+
+            /// <summary>Summary of GetParishReadingPlans.</summary>
+            public const string GetParishReadingPlansSummary = "List the reading plans";
+
+            /// <summary>Description of GetParishReadingPlans.</summary>
+            public const string GetParishReadingPlansDescription = "Returns one page of the parish's own reading plans, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveParishReadingPlan.</summary>
+            public const string SaveParishReadingPlanSummary = "Save a reading plan";
+
+            /// <summary>Description of SaveParishReadingPlan.</summary>
+            public const string SaveParishReadingPlanDescription = "Adds a reading plan when the identifier is 0, else changes it; 404 when it is not found.";
+
+            /// <summary>Summary of DeleteParishReadingPlan.</summary>
+            public const string DeleteParishReadingPlanSummary = "Delete a reading plan";
+
+            /// <summary>Description of DeleteParishReadingPlan.</summary>
+            public const string DeleteParishReadingPlanDescription = "Removes a reading plan of the parish; 404 when it is not found.";
+
+            /// <summary>Summary of GetParishReadingPlan.</summary>
+            public const string GetParishReadingPlanSummary = "Get a reading plan";
+
+            /// <summary>Description of GetParishReadingPlan.</summary>
+            public const string GetParishReadingPlanDescription = "Returns one reading plan of the parish with its passages in order; 404 when it is not found.";
+
+        }
+
+        /// <summary>
+        /// Swagger text of ParishNovenaController (the staff maintenance of novenas).
+        /// </summary>
+        public static class ParishNovena
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's own novenas (Prayer Content).";
+
+            /// <summary>Summary of GetParishNovenas.</summary>
+            public const string GetParishNovenasSummary = "List the novenas";
+
+            /// <summary>Description of GetParishNovenas.</summary>
+            public const string GetParishNovenasDescription = "Returns one page of the parish's own novenas, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveParishNovena.</summary>
+            public const string SaveParishNovenaSummary = "Save a novena";
+
+            /// <summary>Description of SaveParishNovena.</summary>
+            public const string SaveParishNovenaDescription = "Adds a novena when the identifier is 0, else changes it; 404 when it is not found.";
+
+            /// <summary>Summary of DeleteParishNovena.</summary>
+            public const string DeleteParishNovenaSummary = "Delete a novena";
+
+            /// <summary>Description of DeleteParishNovena.</summary>
+            public const string DeleteParishNovenaDescription = "Removes a novena of the parish; 404 when it is not found.";
+
+        }
+
+        /// <summary>
+        /// Swagger text of LiturgicalDayController (the staff maintenance of liturgical days).
+        /// </summary>
+        public static class LiturgicalDay
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's own liturgical days shown on the Today tab, over the church-wide ones (Prayer Content).";
+
+            /// <summary>Summary of GetLiturgicalDays.</summary>
+            public const string GetLiturgicalDaysSummary = "List the liturgical days";
+
+            /// <summary>Description of GetLiturgicalDays.</summary>
+            public const string GetLiturgicalDaysDescription = "Returns one page of the parish's own liturgical days, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveLiturgicalDay.</summary>
+            public const string SaveLiturgicalDaySummary = "Save a liturgical day";
+
+            /// <summary>Description of SaveLiturgicalDay.</summary>
+            public const string SaveLiturgicalDayDescription = "Adds a liturgical day when the identifier is 0, else changes it; 404 when it is not found. 409 when the parish already has a row for that date.";
+
+            /// <summary>Summary of DeleteLiturgicalDay.</summary>
+            public const string DeleteLiturgicalDaySummary = "Delete a liturgical day";
+
+            /// <summary>Description of DeleteLiturgicalDay.</summary>
+            public const string DeleteLiturgicalDayDescription = "Removes a liturgical day of the parish; 404 when it is not found.";
+
+        }
+
+        /// <summary>
+        /// Swagger text of CatholicResourceController (the staff maintenance of resources).
+        /// </summary>
+        public static class CatholicResource
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's own links and items of the Catholic Resources tab (Prayer Content).";
+
+            /// <summary>Summary of GetCatholicResources.</summary>
+            public const string GetCatholicResourcesSummary = "List the resources";
+
+            /// <summary>Description of GetCatholicResources.</summary>
+            public const string GetCatholicResourcesDescription = "Returns one page of the parish's own resources, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveCatholicResource.</summary>
+            public const string SaveCatholicResourceSummary = "Save a resource";
+
+            /// <summary>Description of SaveCatholicResource.</summary>
+            public const string SaveCatholicResourceDescription = "Adds a resource when the identifier is 0, else changes it; 404 when it is not found.";
+
+            /// <summary>Summary of DeleteCatholicResource.</summary>
+            public const string DeleteCatholicResourceSummary = "Delete a resource";
+
+            /// <summary>Description of DeleteCatholicResource.</summary>
+            public const string DeleteCatholicResourceDescription = "Removes a resource of the parish; 404 when it is not found.";
+
+            /// <summary>Summary of UploadCatholicResourceFile.</summary>
+            public const string UploadCatholicResourceFileSummary = "Upload the file of a resource";
+
+            /// <summary>Description of UploadCatholicResourceFile.</summary>
+            public const string UploadCatholicResourceFileDescription = "Stores a PDF, PNG or JPEG file of at most 10 MB on a resource of the parish, replacing the file it had; 422 when the content is none of the three.";
+
+            /// <summary>Summary of DeleteCatholicResourceFile.</summary>
+            public const string DeleteCatholicResourceFileSummary = "Remove the file of a resource";
+
+            /// <summary>Description of DeleteCatholicResourceFile.</summary>
+            public const string DeleteCatholicResourceFileDescription = "Removes the uploaded file of a resource of the parish; the resource and its link stay; 404 when the resource is not found.";
+
+        }
+
+        /// <summary>
+        /// Swagger text of ParishRosaryGatheringController.
+        /// </summary>
+        public static class ParishRosaryGathering
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff maintenance of the parish's rosary gatherings shown on the Rosary tab (Prayer Content).";
+
+            /// <summary>Summary of GetParishRosaryGatherings.</summary>
+            public const string GetParishRosaryGatheringsSummary = "List the rosary gatherings";
+
+            /// <summary>Description of GetParishRosaryGatherings.</summary>
+            public const string GetParishRosaryGatheringsDescription = "Returns one page of the parish's rosary gatherings, searched and sorted on the server.";
+
+            /// <summary>Summary of SaveParishRosaryGathering.</summary>
+            public const string SaveParishRosaryGatheringSummary = "Save a rosary gathering";
+
+            /// <summary>Description of SaveParishRosaryGathering.</summary>
+            public const string SaveParishRosaryGatheringDescription = "Adds a gathering when the identifier is 0, else changes it; 404 when it is not found.";
+
+            /// <summary>Summary of DeleteParishRosaryGathering.</summary>
+            public const string DeleteParishRosaryGatheringSummary = "Delete a rosary gathering";
+
+            /// <summary>Description of DeleteParishRosaryGathering.</summary>
+            public const string DeleteParishRosaryGatheringDescription = "Removes a gathering of the parish; 404 when it is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of RosaryGatheringController.
+        /// </summary>
+        public static class RosaryGathering
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The rosary gatherings of the caller's parish for the Rosary tab (Pray With The Parish).";
+
+            /// <summary>Summary of GetRosaryGatherings.</summary>
+            public const string GetRosaryGatheringsSummary = "Get the rosary gatherings";
+
+            /// <summary>Description of GetRosaryGatherings.</summary>
+            public const string GetRosaryGatheringsDescription = "Returns the gatherings of the caller's parish in their order.";
+        }
+
+        /// <summary>
+        /// Swagger text of LivestreamReminderController.
+        /// </summary>
+        public static class LivestreamReminder
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The caller's choice to be notified when a livestream goes live.";
+
+            /// <summary>Summary of GetLivestreamReminder.</summary>
+            public const string GetLivestreamReminderSummary = "Get the going-live notice";
+
+            /// <summary>Description of GetLivestreamReminder.</summary>
+            public const string GetLivestreamReminderDescription = "Returns whether the caller asked to be notified when the parish goes live.";
+
+            /// <summary>Summary of SaveLivestreamReminder.</summary>
+            public const string SaveLivestreamReminderSummary = "Save the going-live notice";
+
+            /// <summary>Description of SaveLivestreamReminder.</summary>
+            public const string SaveLivestreamReminderDescription = "Turns the going-live notice on or off for the caller.";
+        }
+
+        /// <summary>
+        /// Swagger text of LivestreamGoLiveController.
+        /// </summary>
+        public static class LivestreamGoLive
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff Go Live action: tells the members who asked for it that a livestream event is live (Prayer Content).";
+
+            /// <summary>Summary of GoLiveLivestream.</summary>
+            public const string GoLiveLivestreamSummary = "Announce a livestream";
+
+            /// <summary>Description of GoLiveLivestream.</summary>
+            public const string GoLiveLivestreamDescription = "Writes a bell notice for every member who asked for it, once per event; 404 when the event is not found and 409 when it was already announced.";
+        }
+
+        /// <summary>
+        /// Swagger text of NovenaMemberController.
+        /// </summary>
+        public static class NovenaMember
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff list of the members of a novena (Prayer Content).";
+
+            /// <summary>Summary of GetNovenaMembers.</summary>
+            public const string GetNovenaMembersSummary = "List the members of a novena";
+
+            /// <summary>Description of GetNovenaMembers.</summary>
+            public const string GetNovenaMembersDescription = "Returns one page of the members who joined a novena of the parish; their private intention is not returned.";
+        }
+
+        /// <summary>
+        /// Swagger text of AdorationAdorerController.
+        /// </summary>
+        public static class AdorationAdorer
+        {
+            /// <summary>Text shown under the controller name.</summary>
+            public const string ControllerDescription = "The staff list of the adorers of an adoration hour (Prayer Content).";
+
+            /// <summary>Summary of GetAdorationAdorers.</summary>
+            public const string GetAdorationAdorersSummary = "List the adorers of an hour";
+
+            /// <summary>Description of GetAdorationAdorers.</summary>
+            public const string GetAdorationAdorersDescription = "Returns one page of the members signed up for an adoration hour of the parish.";
         }
     }
 }

@@ -268,6 +268,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The Cluster Dashboard (menu "Cluster Dashboard", script 856; Admin and Pastor Read/Write by default): the figures of every parish of the cluster the own parish belongs to, shown only while it is in a live cluster. Read/Write on it also lets the user switch to another parish of the cluster (Read Only only opens the page).</summary>
         ClusterDashboard = 129,
 
+        /// <summary>The staff Prayer Requests page (menu "Prayer Requests", script 858; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): every request with its audience, the status, delete and Mass intention actions, and the prayer chain members.</summary>
+        PrayerRequests = 130,
+
+        /// <summary>The member Prayer Wall page (menu "Prayer Wall", script 858; every parish role Read/Write by default): the wall, "I prayed", the request form and "My prayer requests", always the caller's own.</summary>
+        PrayerWall = 131,
+
+        /// <summary>The staff Prayer Content tab (script 866; Admin, Pastor, Staff, Associate and Assistant Pastor Read/Write by default): the livestream events, the videos and the adoration hours of the parish.</summary>
+        PrayerContent = 132,
+
         /// <summary>The Member Portal folder "My Family" in the Parish section (script 848, phase 16 step B; 128 until script 854 moved the phase 16 menu rows to 300 to 305): a menu folder without a page; its pages carry their own features.</summary>
         MyFamily = 300,
 
@@ -293,7 +302,10 @@ namespace CatholicConnect.Parish.Application.Constants
         FamilyTransfers = 307,
 
         /// <summary>The Family Formations page (script 857, phase 16 step F; roles 1, 6, 7, 11 and 12 Read/Write by default; staff only, F23): the formation requests, approve, reject, cancel and the History tab.</summary>
-        FamilyFormations = 308
+        FamilyFormations = 308,
+
+        /// <summary>The Community Directory page (script 860; roles 1, 6, 7, 11 and 12 Read Only by default): read-only lists of the families, staff, associations, councils and communities of the parish.</summary>
+        CommunityDirectory = 311
     }
 
     /// <summary>

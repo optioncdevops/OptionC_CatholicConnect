@@ -24,11 +24,13 @@ export const STORE_MOVEMENT_TYPE_LABEL: Record<number, string> = {
   [STORE_MOVEMENT_TYPE.stockOut]: 'Stock Out',
   [STORE_MOVEMENT_TYPE.adjustment]: 'Adjustment',
   [STORE_MOVEMENT_TYPE.reversal]: 'Reversal',
+  [STORE_MOVEMENT_TYPE.sale]: 'Sale',
+  [STORE_MOVEMENT_TYPE.return]: 'Return',
 }
 
-/** The movement types the history can be filtered by. */
+/** The movement types the history can be filtered by (Stock Out is not used by the store, so it is not offered). */
 export const STORE_MOVEMENT_TYPE_OPTIONS: readonly { value: string; label: string }[] = Object.freeze(
-  Object.entries(STORE_MOVEMENT_TYPE_LABEL).map(([value, label]) => ({ value, label })),
+  Object.entries(STORE_MOVEMENT_TYPE_LABEL).filter(([value]) => value !== String(STORE_MOVEMENT_TYPE.stockOut)).map(([value, label]) => ({ value, label })),
 )
 
 /** The sources of a Stock In. */

@@ -20,6 +20,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the number of calls.</summary>
         public int Calls { get; private set; }
 
+        /// <summary>Gets the text of the last announcement the service handed to an add or an update.</summary>
+        public string? LastContent { get; private set; }
+
         /// <summary>Gets the last list query.</summary>
         public AnnouncementQueryDTO? LastQuery { get; private set; }
 
@@ -51,21 +54,25 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult<List<AnnouncementOptionResult>>([new AnnouncementOptionResult { Id = -1, Name = "All" }, new AnnouncementOptionResult { Id = 7, Name = "Staff" }]);
         }
 
-        /// <summary>Returns the configured add result.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <summary>Records the text and returns the configured add result.</summary>
+        /// <param name="input">The announcement; its text is recorded.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddAnnouncementAsync(AnnouncementDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             Calls++;
+            LastContent = input.Content;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
 
-        /// <summary>Returns the configured status.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <summary>Records the text and returns the configured status.</summary>
+        /// <param name="input">The announcement; its text is recorded.</param>
         /// <returns>The configured status.</returns>
         public Task<AnnouncementSaveStatus> UpdateAnnouncementAsync(AnnouncementUpdateDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             Calls++;
+            LastContent = input.Content;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
 

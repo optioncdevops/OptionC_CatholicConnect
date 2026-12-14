@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
@@ -11,6 +12,8 @@ const DEFAULT_MAX_DIRECT_ACTIONS = 4
 export interface RowActionItem extends MenuItemDef {
   /** Why the action cannot be used on this row ("A System Item Cannot Be Deleted."). Only meaningful with `disabled`. */
   disabledReason?: string
+  /** Keep this action inside the "..." menu rather than showing it as a standalone icon button. */
+  menuOnly?: boolean
 }
 
 /** The icon button tone of a row action: every icon, a destructive one included, takes the theme primary colour (owner request 2026-12-04); the "..." menu keeps the red item text. */
@@ -18,6 +21,57 @@ const ROW_ACTION_TONE: NonNullable<IconButtonProps['tone']> = 'primary'
 
 /** A row action shows the hand cursor on hover, as a link (owner request 2026-12-07); a disabled one gets none (`pointer-events-none`). */
 const ROW_ACTION_CURSOR = 'cursor-pointer'
+
+export interface RowActionsMenuProps {
+  /** Prefix for action button/menu ids (`tblPrayerRequestsRow12`). */
+  rowDomId?: string
+  /** Suffix appended to each item's `id` (`12`). */
+  suffix?: string
+  /** Human-readable name of the row for screen readers. */
+  rowLabel?: string
+  /** Action definitions in display order. */
+  items: RowActionItem[]
+  /** Maximum direct icon buttons before moving extras into the "..." menu. */
+  maxDirect?: number
+}
+
+/** Shared row-action bar used by both desktop `DataTable` rows and responsive mobile cards. */
+export function RowActionsMenu({ rowDomId, suffix = '', rowLabel, items, maxDirect = DEFAULT_MAX_DIRECT_ACTIONS }: RowActionsMenuProps) {
+  if (items.length === 0) return null
+  const who = rowLabel?.trim() ?? ''
+  const withIcon = items.filter((item) => item.icon !== undefined && !item.menuOnly)
+  const hasMenuOnly = items.some((item) => item.menuOnly)
+  const direct = !hasMenuOnly && withIcon.length === items.length && items.length <= maxDirect ? items : withIcon.slice(0, maxDirect)
+  const overflow = items.filter((item) => !direct.includes(item)).map((item): MenuItemDef => ({
+    key: item.key,
+    id: item.id ? `${item.id}${suffix}` : undefined,
+    label: item.label,
+    icon: item.icon,
+    tone: item.tone,
+    disabled: item.disabled,
+    onSelect: item.onSelect,
+  }))
+  return (
+    <div className="flex flex-nowrap items-center justify-start gap-0.5">
+      {direct.map((item) => {
+        const reason = item.disabled ? item.disabledReason : undefined
+        const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
+        return (
+          <Fragment key={item.key}>
+            <IconButton id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={reason ?? item.label} tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
+          </Fragment>
+        )
+      })}
+      {overflow.length > 0 && (
+        <MenuDropdown
+          id={rowDomId ? `${rowDomId}Menu` : undefined}
+          items={overflow}
+          render={(props) => <IconButton id={rowDomId ? `${rowDomId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} tip="More Actions" tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={<MoreHorizontal className="size-4" />} {...props} />}
+        />
+      )}
+    </div>
+  )
+}
 
 /**
  * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
@@ -39,27 +93,7 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
     cell: ({ row, table }) => {
       const rowId = table.options.meta?.tableId ? `${table.options.meta.tableId}Row${row.id}` : undefined
       const suffix = toPascalCase(row.id)
-      const who = rowLabel?.(row.original).trim() ?? ''
-      const all = items(row.original)
-      const withIcon = all.filter((item) => item.icon !== undefined)
-      const direct = withIcon.length === all.length && all.length <= maxDirect ? all : withIcon.slice(0, maxDirect - 1)
-      const overflow = all.filter((item) => !direct.includes(item)).map((item): MenuItemDef => ({ key: item.key, id: item.id ? `${item.id}${suffix}` : undefined, label: item.label, icon: item.icon, tone: item.tone, disabled: item.disabled, onSelect: item.onSelect }))
-      return (
-        <div className="flex flex-nowrap items-center justify-start gap-0.5">
-          {direct.map((item) => {
-            const reason = item.disabled ? item.disabledReason : undefined
-            const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
-            return <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tip={reason ?? item.label} tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
-          })}
-          {overflow.length > 0 && (
-            <MenuDropdown
-              id={rowId ? `${rowId}Menu` : undefined}
-              items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} tip="More Actions" tone={ROW_ACTION_TONE} size="sm" className={ROW_ACTION_CURSOR} icon={<MoreHorizontal className="size-4" />} {...props} />}
-            />
-          )}
-        </div>
-      )
+      return <RowActionsMenu rowDomId={rowId} suffix={suffix} rowLabel={rowLabel?.(row.original)} items={items(row.original)} maxDirect={maxDirect} />
     },
   }
 }

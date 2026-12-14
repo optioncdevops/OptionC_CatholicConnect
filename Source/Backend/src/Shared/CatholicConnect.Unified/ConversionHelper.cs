@@ -247,6 +247,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Formats a date as yyyy-MM-dd: the year, month and day order that cannot be read two ways (used where a date is written for a machine or a model, not shown to a person).
+        /// </summary>
+        /// <param name="value">The date; its time of day is ignored.</param>
+        /// <returns>The text, for example 2026-12-10.</returns>
+        public static string FormatIsoDate(DateTime value)
+        {
+            return value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
         /// Formats a time as hh:mm tt.
         /// </summary>
         /// <param name="value">The time.</param>
@@ -331,6 +341,17 @@ namespace CatholicConnect.Unified
         {
             ArgumentNullException.ThrowIfNull(values);
             return string.Join(',', values.Select(value => value.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        /// <summary>
+        /// Joins texts into a comma separated list for a stored procedure that splits it with STRING_SPLIT (for example the model codes typed on a key). The texts must not hold a comma: the caller validates them first.
+        /// </summary>
+        /// <param name="values">The texts, in the order given; each is written as it is.</param>
+        /// <returns>The list, for example "gpt-4o,gpt-4.1"; an empty string for no texts.</returns>
+        public static string ToCommaList(IEnumerable<string> values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            return string.Join(',', values);
         }
 
         /// <summary>

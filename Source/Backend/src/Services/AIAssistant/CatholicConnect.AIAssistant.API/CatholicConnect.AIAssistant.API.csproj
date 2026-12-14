@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <UserSecretsId>d4c7a1b2-6e53-4f08-9a1d-2b7c5e9f3a64</UserSecretsId>
     <RootNamespace>CatholicConnect.AIAssistant.API</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

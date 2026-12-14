@@ -5,6 +5,8 @@ namespace CatholicConnect.AIAssistant.Application.Constants
     /// </summary>
     public static class AIAssistantErrorCodes
     {
+        /// <summary>The model provider could not answer (a refused key, a busy or unreachable provider, no adapter): HTTP 503.</summary>
+        public const int ServiceUnavailable = 503;
     }
 
     /// <summary>
@@ -32,5 +34,8 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>The right check failed; the arguments are the user and the feature.</summary>
         public const string AccessCheckFailed = "AI Integration right check failed for user {UserId} on feature {FeatureId}.";
+
+        /// <summary>Reading the assistant status of a portal user failed; the argument is the user.</summary>
+        public const string StatusFailed = "Reading the AI assistant status failed for user {UserId}.";
     }
 }

@@ -125,6 +125,15 @@ export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
               </SecondaryCard>
             )
           })}
+          <Show when={lines.fields.length > 0}>
+            <Row gap={4} wrap justify="between">
+              <Text id="txtSaleTotalLabel" weight="semibold">Total</Text>
+              <Row gap={6} wrap>
+                <Text id="txtSaleTotalQuantity" weight="semibold">{`Quantity: ${String(watchedLines.reduce((sum, line) => sum + (toPositiveInt(line.quantity) ?? 0), 0))}`}</Text>
+                <Text id="txtSaleTotalAmount" weight="semibold">{`Amount: ${moneyText(lines.fields.reduce((sum, field, index) => sum + field.price * (toPositiveInt(watchedLines[index]?.quantity) ?? 0), 0), currency)}`}</Text>
+              </Row>
+            </Row>
+          </Show>
         </Stack>
       </FormSection>
 
@@ -134,7 +143,7 @@ export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
             <SecondaryCard key={field.id}>
               <FormGrid cols={3}>
                 <FormSelect control={control} id={`ddlSalePaymentMethod${index}`} name={`payments.${index}.method`} label="Payment Method" required placeholder="Select payment method" options={STORE_PAYMENT_METHOD_OPTIONS} clearable={false} />
-                <FormTextField control={control} id={`txtSalePaymentAmount${index}`} name={`payments.${index}.amount`} label="Amount Paid" required placeholder="Enter amount paid" inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.amountText} autoComplete="off" />
+                <FormTextField control={control} id={`txtSalePaymentAmount${index}`} name={`payments.${index}.amount`} label="Cash Tendered" required placeholder="Enter cash tendered" inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.amountText} autoComplete="off" />
                 <FormTextField control={control} id={`txtSalePaymentReference${index}`} name={`payments.${index}.reference`} label="Reference" placeholder="Enter check number or approval code" maxLength={STORE_SALES_FIELD_LIMITS.paymentReference} autoComplete="off" />
               </FormGrid>
             </SecondaryCard>

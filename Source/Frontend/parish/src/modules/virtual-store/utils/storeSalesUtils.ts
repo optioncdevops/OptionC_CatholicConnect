@@ -34,6 +34,12 @@ export const STORE_REPORTS_TABS: readonly { key: 'daily' | 'items' | 'payments';
 ])
 
 /** The words of the payment and refund methods. */
+/** The payment methods of a sale as one text for the receipt (each method once, in the order paid), or `-` when none was recorded. */
+export const paymentMethodText = (payments: readonly { method: number }[]): string => {
+  const labels = [...new Set(payments.map((payment) => STORE_PAYMENT_METHOD_LABEL[payment.method] ?? 'Other'))]
+  return labels.length === 0 ? '-' : labels.join(', ')
+}
+
 export const STORE_PAYMENT_METHOD_LABEL: Record<number, string> = {
   [STORE_PAYMENT_METHOD.cash]: 'Cash',
   [STORE_PAYMENT_METHOD.card]: 'Card',

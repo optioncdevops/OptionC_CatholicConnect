@@ -1,0 +1,647 @@
+{
+  "templates": {
+    "placeholder": {
+      "en": "This menu entry is not built yet: the page only shows Coming Soon. Tell the user it is not available yet.",
+      "es": "Esta opción del menú aún no está construida: la página solo muestra Coming Soon (Próximamente). Indique al usuario que todavía no está disponible."
+    },
+    "unavailable": {
+      "en": "This page is listed in the menu but is not available in the portal yet: it has no screen, form or action. Tell the user it is not available yet.",
+      "es": "Esta página figura en el menú pero todavía no está disponible en el portal: no tiene pantalla, formulario ni acción. Indique al usuario que aún no está disponible."
+    },
+    "add": {
+      "en": "The form to add a new {entity}. Open it with the add button on the {owner} page.",
+      "es": "El formulario para agregar un nuevo registro. Se abre con el botón de agregar de la página {owner}.",
+      "titleEs": "Agregar ({owner})"
+    },
+    "edit": {
+      "en": "The form to change an existing {entity}. Open it from a row of the {owner} page, where the record is chosen.",
+      "es": "El formulario para modificar un registro existente. Se abre desde una fila de la página {owner}, donde se elige el registro.",
+      "titleEs": "Editar ({owner})"
+    },
+    "details": {
+      "en": "The details of one {entity}. Open it from the {owner} page, where the record is chosen.",
+      "es": "El detalle de un registro. Se abre desde la página {owner}, donde se elige el registro.",
+      "titleEs": "Detalle ({owner})"
+    },
+    "print": {
+      "en": "A print-ready page opened from the {owner} page.",
+      "es": "Una página lista para imprimir que se abre desde la página {owner}.",
+      "titleEs": "Impresión ({owner})"
+    },
+    "import": {
+      "en": "The import page of {owner}: choose an Excel file to bring in many records at once.",
+      "es": "La página de importación de {owner}: elija un archivo de Excel para traer muchos registros a la vez.",
+      "titleEs": "Importar ({owner})"
+    }
+  },
+  "modules": {
+    "group-parish": { "titleEs": "Parroquia" },
+    "group-my-family": { "titleEs": "Mi Familia" },
+    "group-people": { "titleEs": "Personas" },
+    "group-sacramental-register": { "titleEs": "Registro Sacramental" },
+    "group-ministries": { "titleEs": "Ministerios" },
+    "group-worship-scheduling": { "titleEs": "Culto y Horarios" },
+    "group-administration": { "titleEs": "Administración" },
+    "group-communication": { "titleEs": "Comunicación" },
+    "group-church-health": { "titleEs": "Salud de la Iglesia" },
+    "group-reports": { "titleEs": "Informes" },
+    "group-general-reports": { "titleEs": "Informes Generales" },
+    "group-sacramental-reports": { "titleEs": "Informes Sacramentales" },
+    "group-custom-report": { "titleEs": "Informe Personalizado" }
+  },
+  "pages": {
+    "/parish-calendar": {
+      "titleEs": "Calendario Parroquial",
+      "purposeEn": "The Parish Calendar menu entry has no screen of its own in the portal yet. The liturgy readings are on the Liturgy Calendar page.",
+      "purposeEs": "La opción Parish Calendar del menú todavía no tiene una pantalla propia en el portal. Las lecturas litúrgicas están en la página Calendario Litúrgico.",
+      "related": ["/liturgy-calendar"]
+    },
+    "/family-profile": { "titleEs": "Perfil de la Familia" },
+    "/households": { "titleEs": "Hogares" },
+    "/sacramental-records": { "titleEs": "Registros Sacramentales" },
+    "/": {
+      "titleEs": "Panel Principal",
+      "purposeEn": "The home page of the Parish portal: the parish header, figures, banners, the latest announcements, the current connect cards and the councils, associations and institutions the role may read.",
+      "purposeEs": "La página de inicio del portal de la Parroquia: el encabezado de la parroquia, cifras, banners, los últimos anuncios, las tarjetas de conexión vigentes y los consejos, asociaciones e instituciones que el rol puede leer."
+    },
+    "/registrations": {
+      "titleEs": "Nuevas Inscripciones",
+      "purposeEn": "The online registrations of the parish and the sacramental requests: list, view, approve (the family or member is created) or reject, and link a registration to an existing family.",
+      "purposeEs": "Las inscripciones en línea de la parroquia y las solicitudes sacramentales: lista, ver, aprobar (se crea la familia o el miembro) o rechazar, y vincular una inscripción a una familia existente."
+    },
+    "/parish-360": {
+      "titleEs": "Vista Parroquia 360",
+      "purposeEn": "A read-only summary of the parish: its profile, clergy, cluster, counts, recent sacraments and upcoming activities.",
+      "purposeEs": "Un resumen de solo lectura de la parroquia: su perfil, clero, clúster, cifras, sacramentos recientes y próximas actividades."
+    },
+    "/diocese": {
+      "titleEs": "Diócesis",
+      "purposeEn": "The diocese and the vicariate the parish belongs to, read only.",
+      "purposeEs": "La diócesis y el vicariato a los que pertenece la parroquia, solo lectura."
+    },
+    "/vicariate": {
+      "titleEs": "Vicariato",
+      "purposeEn": "The vicariate the parish belongs to, with its diocese, read only.",
+      "purposeEs": "El vicariato al que pertenece la parroquia, con su diócesis, solo lectura."
+    },
+    "/parish": {
+      "titleEs": "Parroquia",
+      "purposeEn": "The profile of the parish: its details, address, logo, clergy and mission parishes. Roles with Read/Write access can edit the profile; the current pastors are listed.",
+      "purposeEs": "El perfil de la parroquia: sus datos, dirección, logotipo, clero y parroquias misioneras. Los roles con acceso de Lectura/Escritura pueden editar el perfil; se listan los párrocos actuales."
+    },
+    "/mission-parishes": {
+      "titleEs": "Clúster",
+      "purposeEn": "The mission parishes (cluster) of the parish: list, add, edit or delete a mission parish.",
+      "purposeEs": "Las parroquias misioneras (clúster) de la parroquia: lista, agregar, editar o eliminar una parroquia misionera."
+    },
+    "/our-pastors": {
+      "titleEs": "Nuestros Párrocos",
+      "purposeEn": "The pastors of the parish with their role and email, read only.",
+      "purposeEs": "Los párrocos de la parroquia con su rol y correo electrónico, solo lectura."
+    },
+    "/seminarians": {
+      "titleEs": "Seminaristas",
+      "purposeEn": "The seminarians linked to the parish with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Los seminaristas vinculados a la parroquia con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/institutes": {
+      "titleEs": "Instituto",
+      "purposeEn": "The Institute menu entry, which is not built yet: the page only shows Coming Soon.",
+      "purposeEs": "La opción Institute del menú, que aún no está construida: la página solo muestra Coming Soon (Próximamente)."
+    },
+    "/institutions": {
+      "titleEs": "Instituciones",
+      "purposeEn": "The institutions (schools, hospitals and similar bodies) of the parish with their members: list, add, edit or delete an institution.",
+      "purposeEs": "Las instituciones (escuelas, hospitales y obras similares) de la parroquia con sus miembros: lista, agregar, editar o eliminar una institución."
+    },
+    "/religious-congregations": {
+      "titleEs": "Congregaciones Religiosas",
+      "purposeEn": "The religious congregations related to the parish (a serves-in or entrusted link, a house or a work in the parish) and the religious serving there, read only.",
+      "purposeEs": "Las congregaciones religiosas relacionadas con la parroquia (un vínculo de servicio o encomienda, una casa o una obra en la parroquia) y los religiosos que sirven allí, solo lectura."
+    },
+    "/families": {
+      "titleEs": "Familias",
+      "purposeEn": "The families of the parish: search the list, add or edit a family with its members, see its transfer history, edit many families at once, or import families and members from an Excel file.",
+      "purposeEs": "Las familias de la parroquia: busque en la lista, agregue o edite una familia con sus miembros, vea su historial de traslados, edite varias familias a la vez o importe familias y miembros desde un archivo de Excel."
+    },
+    "/members": {
+      "titleEs": "Miembros",
+      "purposeEn": "The members of the parish: search the list, add or edit a member with photo, sign-in access and sacrament summary, delete a member, and archive or restore members.",
+      "purposeEs": "Los miembros de la parroquia: busque en la lista, agregue o edite un miembro con foto, acceso de inicio de sesión y resumen sacramental, elimine un miembro, y archive o restaure miembros."
+    },
+    "/religious-men": {
+      "titleEs": "Religiosos",
+      "purposeEn": "The religious men linked to the parish with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Los religiosos vinculados a la parroquia con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/religious-women": {
+      "titleEs": "Religiosas",
+      "purposeEn": "The religious women linked to the parish with their sacraments, education, formation, contact details, sign-in account and photo. Search, add, edit or delete a person.",
+      "purposeEs": "Las religiosas vinculadas a la parroquia con sus sacramentos, educación, formación, datos de contacto, cuenta de acceso y foto. Busque, agregue, edite o elimine una persona."
+    },
+    "/staff": {
+      "titleEs": "Personal",
+      "purposeEn": "The staff accounts of the parish with their roles, contact details and photo. Search, add, edit or delete a staff member and import many from an Excel file; the roles that may be given are decided on the server.",
+      "purposeEs": "Las cuentas del personal de la parroquia con sus roles, datos de contacto y foto. Busque, agregue, edite o elimine un miembro del personal e importe varios desde un archivo de Excel; el servidor decide qué roles se pueden asignar."
+    },
+    "/archived-members": {
+      "titleEs": "Usuarios Archivados",
+      "purposeEn": "The archived members of the parish, with the action to restore a member.",
+      "purposeEs": "Los miembros archivados de la parroquia, con la acción para restaurar un miembro."
+    },
+    "/baptism": {
+      "titleEs": "Bautismo",
+      "purposeEn": "The baptism register of the parish: search by date, add, edit or delete an entry, import entries from Excel, and print the baptism certificate of a row.",
+      "purposeEs": "El registro de bautismos de la parroquia: busque por fecha, agregue, edite o elimine una anotación, importe anotaciones desde Excel e imprima el certificado de bautismo de una fila."
+    },
+    "/eucharist": {
+      "titleEs": "Santa Eucaristía",
+      "purposeEn": "The holy eucharist register of the parish: search by date, add, edit or delete an entry, import entries from Excel, and print the certificate of a row.",
+      "purposeEs": "El registro de la Santa Eucaristía de la parroquia: busque por fecha, agregue, edite o elimine una anotación, importe anotaciones desde Excel e imprima el certificado de una fila."
+    },
+    "/confirmation": {
+      "titleEs": "Confirmación",
+      "purposeEn": "The confirmation register of the parish: search by date, add, edit or delete an entry, import entries from Excel, and print the certificate of a row.",
+      "purposeEs": "El registro de confirmaciones de la parroquia: busque por fecha, agregue, edite o elimine una anotación, importe anotaciones desde Excel e imprima el certificado de una fila."
+    },
+    "/matrimony": {
+      "titleEs": "Matrimonio",
+      "purposeEn": "The matrimony register of the parish: search by date, add, edit or delete an entry, import entries from Excel, and print the certificate of a row.",
+      "purposeEs": "El registro de matrimonios de la parroquia: busque por fecha, agregue, edite o elimine una anotación, importe anotaciones desde Excel e imprima el certificado de una fila."
+    },
+    "/anointing-sick": {
+      "titleEs": "Unción de los Enfermos",
+      "purposeEn": "The anointing of the sick register of the parish: search by date, add, edit or delete an entry.",
+      "purposeEs": "El registro de la Unción de los Enfermos de la parroquia: busque por fecha, agregue, edite o elimine una anotación."
+    },
+    "/funerals": {
+      "titleEs": "Duelo y Funerales",
+      "purposeEn": "The bereavement and funerals register of the parish: search by date, add, edit or delete an entry, and print the certificate of a row.",
+      "purposeEs": "El registro de duelo y funerales de la parroquia: busque por fecha, agregue, edite o elimine una anotación e imprima el certificado de una fila."
+    },
+    "/councils": {
+      "titleEs": "Consejos",
+      "purposeEn": "The councils of the parish with their members, activities and minutes of meeting: list, add, edit or delete a council.",
+      "purposeEs": "Los consejos de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar un consejo."
+    },
+    "/associations": {
+      "titleEs": "Asociaciones",
+      "purposeEn": "The associations of the parish with their members, activities and minutes of meeting: list, add, edit or delete an association.",
+      "purposeEs": "Las asociaciones de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una asociación."
+    },
+    "/communities": {
+      "titleEs": "Comunidades",
+      "purposeEn": "The communities of the parish with their members, activities and minutes of meeting: list, add, edit or delete a community.",
+      "purposeEs": "Las comunidades de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una comunidad."
+    },
+    "/ministry-groups": {
+      "titleEs": "Grupos",
+      "purposeEn": "The councils, associations and communities the signed-in user belongs to: members read them, active office bearers can edit them. Open one for its details and meetings.",
+      "purposeEs": "Los consejos, asociaciones y comunidades a los que pertenece el usuario: los miembros los leen y los directivos activos pueden editarlos. Abra uno para ver su detalle y reuniones."
+    },
+    "/base-communities": {
+      "titleEs": "Comunidad de Base",
+      "purposeEn": "The base communities of the parish with their families, members and president: list, add, edit or delete a base community and open its activities.",
+      "purposeEs": "Las comunidades de base de la parroquia con sus familias, miembros y presidente: lista, agregar, editar o eliminar una comunidad de base y abrir sus actividades."
+    },
+    "/programs": {
+      "titleEs": "Programas",
+      "purposeEn": "The programs of the parish with their activities: list, add, edit or delete a program.",
+      "purposeEs": "Los programas de la parroquia con sus actividades: lista, agregar, editar o eliminar un programa."
+    },
+    "/activities": {
+      "titleEs": "Actividades",
+      "purposeEn": "The church activities of the parish, as a calendar and as a list: add, edit or delete an activity.",
+      "purposeEs": "Las actividades de la parroquia, en calendario y en lista: agregar, editar o eliminar una actividad."
+    },
+    "/mass-schedule": {
+      "titleEs": "Horario de Misas",
+      "purposeEn": "The mass schedule of the parish and its mission parishes with the places: view a church, edit its schedule and add or change a schedule entry.",
+      "purposeEs": "El horario de misas de la parroquia y sus parroquias misioneras con los lugares: vea una iglesia, edite su horario y agregue o cambie una entrada del horario."
+    },
+    "/liturgy-calendar": {
+      "titleEs": "Calendario Litúrgico",
+      "purposeEn": "The liturgy readings of the Acutis portal for a date range, read only.",
+      "purposeEs": "Las lecturas litúrgicas del portal Acutis para un rango de fechas, solo lectura."
+    },
+    "/worship-services": {
+      "titleEs": "Servicios de Culto",
+      "purposeEn": "The worship services of the parish: add, edit, clone or delete a service with its teams, schedules and rehearsals, and keep a service as a template.",
+      "purposeEs": "Los servicios de culto de la parroquia: agregue, edite, clone o elimine un servicio con sus equipos, horarios y ensayos, y guarde un servicio como plantilla."
+    },
+    "/song-library": {
+      "titleEs": "Biblioteca de Canciones",
+      "purposeEn": "The song library of the parish: songs with a category, a link and lyrics. Add, edit or delete a song and filter by category.",
+      "purposeEs": "La biblioteca de canciones de la parroquia: canciones con categoría, enlace y letra. Agregue, edite o elimine una canción y filtre por categoría."
+    },
+    "/mass-requests": {
+      "titleEs": "Solicitudes de Misa",
+      "purposeEn": "The mass requests of the parish: staff register a request for a family, member or visitor and approve or reject it; a parishioner asks for a mass and sees only their own requests.",
+      "purposeEs": "Las solicitudes de misa de la parroquia: el personal registra una solicitud de una familia, miembro o visitante y la aprueba o rechaza; un feligrés solicita una misa y ve solo sus propias solicitudes."
+    },
+    "/daily-readings": {
+      "titleEs": "Lectura Diaria",
+      "purposeEn": "The daily readings of the parish: add, edit or delete a reading with its date, book, verse and reference.",
+      "purposeEs": "Las lecturas diarias de la parroquia: agregue, edite o elimine una lectura con su fecha, libro, versículo y referencia."
+    },
+    "/worship-templates": {
+      "titleEs": "Plantillas",
+      "purposeEn": "The worship services kept as templates: use a template to create a service, or remove it.",
+      "purposeEs": "Los servicios de culto guardados como plantillas: use una plantilla para crear un servicio o elimínela."
+    },
+    "/teams-roles": {
+      "titleEs": "Equipos y Roles",
+      "purposeEn": "The worship teams and the worship roles of the parish: list, add, edit or delete a team.",
+      "purposeEs": "Los equipos de culto y los roles de culto de la parroquia: lista, agregar, editar o eliminar un equipo."
+    },
+    "/worship-settings": {
+      "titleEs": "Configuración de Culto",
+      "purposeEn": "The default mass and rehearsal times of the parish that prefill a new service and rehearsal.",
+      "purposeEs": "Los horarios predeterminados de misa y ensayo de la parroquia que rellenan un nuevo servicio y ensayo."
+    },
+    "/user-rights": {
+      "titleEs": "Derechos de Usuario",
+      "purposeEn": "The menu rights of the roles of the parish: choose a role and set which pages it may open, read only or read and write, then save.",
+      "purposeEs": "Los derechos de menú de los roles de la parroquia: elija un rol y defina qué páginas puede abrir, solo lectura o lectura y escritura, y guarde."
+    },
+    "/data-acquisition": {
+      "titleEs": "Adquisición de Datos",
+      "purposeEn": "The support lists of the parish: song categories, parish roles, study levels, programs, occupations, blog and forum categories and tags. Add, rename or delete an item of the parish.",
+      "purposeEs": "Las listas de apoyo de la parroquia: categorías de canciones, roles parroquiales, niveles de estudio, programas, ocupaciones, categorías de blogs y foros y etiquetas. Agregue, renombre o elimine un elemento de la parroquia."
+    },
+    "/general-settings": {
+      "titleEs": "Configuración General",
+      "purposeEn": "The general settings of the parish: the id and register prefixes, the public registration switch and the banner images.",
+      "purposeEs": "La configuración general de la parroquia: los prefijos de identificadores y registros, el interruptor de inscripción pública y las imágenes de banner."
+    },
+    "/virtual-store": {
+      "titleEs": "Tienda Virtual",
+      "purposeEn": "The Virtual Store of the parish. Members browse the catalogue and shop; staff with Read/Write access get tabs for items, categories, inventory, orders, sales, returns, delivery, payments, settings and reports. Item forms and print pages open from here.",
+      "purposeEs": "La Tienda Virtual de la parroquia. Los miembros ven el catálogo y compran; el personal con acceso de Lectura/Escritura tiene pestañas de artículos, categorías, inventario, pedidos, ventas, devoluciones, entregas, pagos, configuración e informes. Los formularios de artículos y las páginas de impresión se abren desde aquí."
+    },
+    "/store-settings": {
+      "titleEs": "Configuración de la Tienda",
+      "purposeEn": "The Virtual Store settings: switch the store on or off, its name, contact, opening hours and notice, and whether members see prices and exact quantities.",
+      "purposeEs": "La configuración de la Tienda Virtual: activar o desactivar la tienda, su nombre, contacto, horario y aviso, y si los miembros ven los precios y las cantidades exactas."
+    },
+    "/report-settings": {
+      "titleEs": "Configuración de Informes",
+      "purposeEn": "The certificate templates of the parish: the built-in layouts and the parish's own designs each sacrament certificate can be printed with, and the one the parish uses.",
+      "purposeEs": "Las plantillas de certificados de la parroquia: los diseños incluidos y los diseños propios con los que se puede imprimir cada certificado sacramental, y el que usa la parroquia."
+    },
+    "/connect-cards": {
+      "titleEs": "Tarjetas de Conexión",
+      "purposeEn": "The connect cards of the parish (Page, Link, Quote and Gallery cards) with their days, the roles they are shown to and a background image: list, add, edit or delete a card.",
+      "purposeEs": "Las tarjetas de conexión de la parroquia (de Página, Enlace, Cita y Galería) con sus días, los roles a los que se muestran y una imagen de fondo: lista, agregar, editar o eliminar una tarjeta."
+    },
+    "/virtual-store/inventory": {
+      "titleEs": "Inventario de la Tienda",
+      "purposeEn": "The access right of the Inventory tab of the Virtual Store; the stock balance, history, movements and postings (Stock In, Stock Out, Adjustment) are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de la pestaña Inventario de la Tienda Virtual; el saldo, el historial, los movimientos y los registros (Entrada, Salida, Ajuste) se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/sales": {
+      "titleEs": "Ventas de la Tienda",
+      "purposeEn": "The access right of the Sales tab of the Virtual Store; physical sales and receipts are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de la pestaña Ventas de la Tienda Virtual; las ventas físicas y los recibos se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/returns": {
+      "titleEs": "Devoluciones y Reembolsos de la Tienda",
+      "purposeEn": "The access right of the Returns tab of the Virtual Store; returns and refunds are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de la pestaña Devoluciones de la Tienda Virtual; las devoluciones y reembolsos se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/reports": {
+      "titleEs": "Informes Financieros de la Tienda",
+      "purposeEn": "The access right of the financial reports of the Virtual Store (daily sales, item sales and payment summary); they are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de los informes financieros de la Tienda Virtual (ventas diarias, ventas por artículo y resumen de pagos); se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/orders": {
+      "titleEs": "Pedidos de la Tienda",
+      "purposeEn": "The access right of the Orders tab of the Virtual Store; the order queue and its steps are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de la pestaña Pedidos de la Tienda Virtual; la cola de pedidos y sus pasos se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/shop": {
+      "titleEs": "Compras en la Tienda",
+      "purposeEn": "The access right of member shopping in the Virtual Store (cart, orders, receipts and returns of the signed-in member); it is used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso a las compras de los miembros en la Tienda Virtual (carrito, pedidos, recibos y devoluciones del miembro); se usa en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/delivery": {
+      "titleEs": "Entrega de la Tienda",
+      "purposeEn": "The access right of the Delivery tab of the Virtual Store; delivery zones and the delivery queue are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de la pestaña Entrega de la Tienda Virtual; las zonas de entrega y la cola de entregas se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/virtual-store/payments": {
+      "titleEs": "Pago en Línea de la Tienda",
+      "purposeEn": "The access right of the online payments of the Virtual Store; payment settings, the payments queue and refunds are used on the Virtual Store page. This route has no page of its own.",
+      "purposeEs": "El derecho de acceso de los pagos en línea de la Tienda Virtual; la configuración de pagos, la cola de pagos y los reembolsos se usan en la página Tienda Virtual. Esta ruta no tiene página propia.",
+      "related": ["/virtual-store"]
+    },
+    "/alerts": {
+      "titleEs": "Alertas",
+      "purposeEn": "The Alerts menu entry, which is not built yet: the page only shows Coming Soon.",
+      "purposeEs": "La opción Alerts del menú, que aún no está construida: la página solo muestra Coming Soon (Próximamente)."
+    },
+    "/announcements": {
+      "titleEs": "Anuncios",
+      "purposeEn": "The announcements of the parish and those of the diocese addressed to it, shown to the audience they name: list, add, edit or delete a parish announcement.",
+      "purposeEs": "Los anuncios de la parroquia y los de la diócesis dirigidos a ella, mostrados a la audiencia que indican: lista, agregar, editar o eliminar un anuncio de la parroquia."
+    },
+    "/news": {
+      "titleEs": "Noticias",
+      "purposeEn": "The news of the parish with a banner, a gallery and attachments, and, read only, the diocese news aimed at the parish and the user's role.",
+      "purposeEs": "Las noticias de la parroquia con banner, galería y archivos adjuntos y, de solo lectura, las noticias de la diócesis dirigidas a la parroquia y al rol del usuario."
+    },
+    "/events": {
+      "titleEs": "Eventos",
+      "purposeEn": "The events of the parish and, read only, the diocese events aimed at it, as a list or a calendar. An event can be converted to news.",
+      "purposeEs": "Los eventos de la parroquia y, de solo lectura, los eventos de la diócesis dirigidos a ella, en lista o calendario. Un evento puede convertirse en noticia."
+    },
+    "/newsletters": {
+      "titleEs": "Boletines",
+      "purposeEn": "The newsletters of the parish (issues given as a file or an external link, with a cover, one current issue per publication) and, read only, the diocese newsletters aimed at the parish.",
+      "purposeEs": "Los boletines de la parroquia (números dados como archivo o enlace externo, con portada, un número vigente por publicación) y, de solo lectura, los boletines de la diócesis dirigidos a la parroquia."
+    },
+    "/pastor-message": {
+      "titleEs": "Mensaje del Párroco",
+      "purposeEn": "The message of the pastor to the parish: one plain-text message per parish; write it and save.",
+      "purposeEs": "El mensaje del párroco a la parroquia: un mensaje de texto simple por parroquia; escríbalo y guarde."
+    },
+    "/circulars": {
+      "titleEs": "Circulares",
+      "purposeEn": "The circulars of the parish and, read only, the diocese circulars aimed at it and at the user's role; a diocese circular that requires it is acknowledged once for the parish.",
+      "purposeEs": "Las circulares de la parroquia y, de solo lectura, las circulares de la diócesis dirigidas a ella y al rol del usuario; una circular de la diócesis que lo requiere se confirma una vez por la parroquia."
+    },
+    "/blogs": {
+      "titleEs": "Blogs",
+      "purposeEn": "The blogs of the parish: posts with a category, tags, a media link and an optional image. Add, edit or delete a post, open one to read its comments and filter by category or tag.",
+      "purposeEs": "Los blogs de la parroquia: entradas con categoría, etiquetas, enlace multimedia e imagen opcional. Agregue, edite o elimine una entrada, abra una para leer sus comentarios y filtre por categoría o etiqueta."
+    },
+    "/forums": {
+      "titleEs": "Foros",
+      "purposeEn": "The forums of the parish: posts with a category, tags and a media link, never an image. Add, edit or delete a post, open one to read its comments and filter by category or tag.",
+      "purposeEs": "Los foros de la parroquia: entradas con categoría, etiquetas y enlace multimedia, nunca imagen. Agregue, edite o elimine una entrada, abra una para leer sus comentarios y filtre por categoría o etiqueta."
+    },
+    "/notifications": {
+      "titleEs": "Notificaciones",
+      "purposeEn": "The in-app notifications of the signed-in user (the bell): list, open, mark as read or delete.",
+      "purposeEs": "Las notificaciones dentro de la aplicación del usuario (la campana): lista, abrir, marcar como leída o eliminar."
+    },
+    "/surveys": {
+      "titleEs": "Encuestas",
+      "purposeEn": "The surveys of the parish and their questions: add, edit or delete a survey and open its results.",
+      "purposeEs": "Las encuestas de la parroquia y sus preguntas: agregue, edite o elimine una encuesta y abra sus resultados."
+    },
+    "/audit-report": {
+      "titleEs": "Informe de Auditoría",
+      "purposeEn": "The audit report of the parish: the families registered, the baptisms, the confirmations and the matrimonies per year.",
+      "purposeEs": "El informe de auditoría de la parroquia: las familias registradas, los bautismos, las confirmaciones y los matrimonios por año."
+    },
+    "/survey-form": {
+      "titleEs": "Formulario de Encuesta",
+      "purposeEn": "The open surveys of the parish and the user's answers: open a survey to view it or answer it, once per survey.",
+      "purposeEs": "Las encuestas abiertas de la parroquia y las respuestas del usuario: abra una encuesta para verla o responderla, una vez por encuesta."
+    },
+    "/custom-reports": {
+      "titleEs": "Informes Personalizados",
+      "purposeEn": "Custom reports of the parish: pick the columns of a report type from a catalogue, save the report, preview it, run it, print it or export it to Excel.",
+      "purposeEs": "Informes personalizados de la parroquia: elija las columnas de un tipo de informe de un catálogo, guarde el informe, vea una vista previa, ejecútelo, imprímalo o expórtelo a Excel."
+    },
+    "/mailing-labels": {
+      "titleEs": "Etiquetas de Correo",
+      "purposeEn": "Mailing labels for the families, members, staff, clergy or religious people of the parish in one of five formats, printed by the browser on Avery 5160 sheets.",
+      "purposeEs": "Etiquetas de correo para las familias, miembros, personal, clero o religiosos de la parroquia en uno de cinco formatos, impresas por el navegador en hojas Avery 5160."
+    },
+    "/birthday-report": {
+      "titleEs": "Informes de Cumpleaños",
+      "purposeEn": "The birthday report of the parish members."
+    },
+    "/family-statistics": {
+      "titleEs": "Estadísticas de Familias",
+      "purposeEn": "Statistics of the families of the parish."
+    },
+    "/member-statistics": {
+      "titleEs": "Estadísticas de Miembros",
+      "purposeEn": "Statistics of the members of the parish."
+    },
+    "/mass-request-report": {
+      "titleEs": "Solicitudes de Misa",
+      "purposeEn": "The mass request report of the parish: list, print and export to Excel."
+    },
+    "/member-directory": {
+      "titleEs": "Directorios de Miembros",
+      "purposeEn": "The member directories of the parish with a drill-down to one family."
+    },
+    "/member-notes-report": {
+      "titleEs": "Notas de Miembros",
+      "purposeEn": "The dated notes on the members of the parish."
+    },
+    "/tags": {
+      "titleEs": "Etiquetas",
+      "purposeEn": "The ministry members report: the members of the parish ministries (menu Tags under the general reports)."
+    },
+    "/baptism-report": {
+      "titleEs": "Bautismo",
+      "purposeEn": "The baptism report of the parish: the list, with the baptism certificate of a row."
+    },
+    "/eucharist-report": {
+      "titleEs": "Santa Eucaristía",
+      "purposeEn": "The holy eucharist report of the parish: the list, with the certificate of a row."
+    },
+    "/confirmation-report": {
+      "titleEs": "Confirmación",
+      "purposeEn": "The confirmation report of the parish: the list, with the certificate of a row."
+    },
+    "/matrimony-report": {
+      "titleEs": "Matrimonio",
+      "purposeEn": "The matrimony report of the parish: the list, with the certificate of a row."
+    },
+    "/funeral-report": {
+      "titleEs": "Duelo y Funerales",
+      "purposeEn": "The bereavement and funeral report of the parish."
+    },
+    "/parish-member-report": {
+      "titleEs": "Miembro de la Parroquia",
+      "purposeEn": "The parish member report of the parish."
+    },
+    "/parish-ministry-report": {
+      "titleEs": "Ministerios de la Parroquia",
+      "purposeEn": "The parish ministries report of the parish."
+    },
+    "/answer-survey": {
+      "titleEs": "Responder Encuesta",
+      "purposeEn": "The form to answer one open survey. Open it from the Survey Form page, where the survey is chosen."
+    },
+    "/survey-results": {
+      "titleEs": "Resultados de la Encuesta",
+      "purposeEn": "The results of one survey. Open it from the Survey page, where the survey is chosen."
+    },
+    "/baptism-certificate": {
+      "titleEs": "Certificado de Bautismo",
+      "purposeEn": "The baptism certificate of one entry, ready to print. Open it from a row of the Baptism register."
+    },
+    "/eucharist-certificate": {
+      "titleEs": "Certificado de Eucaristía",
+      "purposeEn": "The holy eucharist certificate of one entry, ready to print. Open it from a row of the Holy Eucharist register."
+    },
+    "/confirmation-certificate": {
+      "titleEs": "Certificado de Confirmación",
+      "purposeEn": "The confirmation certificate of one entry, ready to print. Open it from a row of the Confirmation register."
+    },
+    "/matrimony-certificate": {
+      "titleEs": "Certificado de Matrimonio",
+      "purposeEn": "The matrimony certificate of one entry, ready to print. Open it from a row of the Matrimony register."
+    },
+    "/funeral-certificate": {
+      "titleEs": "Certificado de Funeral",
+      "purposeEn": "The funeral certificate of one entry, ready to print. Open it from a row of the Bereavement And Funerals register."
+    },
+    "/baptism-report-certificate": {
+      "titleEs": "Certificado de Bautismo",
+      "purposeEn": "The baptism certificate of a row of the Baptism report. Open it from that report."
+    },
+    "/holy-communion-report-certificate": {
+      "titleEs": "Certificado de Primera Comunión",
+      "owner": "/eucharist-report",
+      "purposeEn": "The holy communion certificate of a row of the Holy Eucharist report. Open it from that report."
+    },
+    "/confirmation-report-certificate": {
+      "titleEs": "Certificado de Confirmación",
+      "purposeEn": "The confirmation certificate of a row of the Confirmation report. Open it from that report."
+    },
+    "/matrimony-report-certificate": {
+      "titleEs": "Certificado de Matrimonio",
+      "purposeEn": "The matrimony certificate of a row of the Matrimony report. Open it from that report."
+    },
+    "/bulk-edit-families": {
+      "titleEs": "Edición Masiva de Familias",
+      "purposeEn": "Edits several families at once. Open it from the Families page."
+    },
+    "/family-history": {
+      "titleEs": "Historial de la Familia",
+      "purposeEn": "The transfers (history) of one family. Open it from the Families page, where the family is chosen."
+    },
+    "/directory-family": {
+      "titleEs": "Familia del Directorio",
+      "owner": "/member-directory",
+      "purposeEn": "One family opened from the Member Directories report."
+    },
+    "/connect-card": {
+      "titleEs": "Ver Tarjeta de Conexión",
+      "purposeEn": "One connect card in view. Open it from the Connect Cards page, where the card is chosen."
+    },
+    "/custom-report": {
+      "titleEs": "Ver Informe Personalizado",
+      "purposeEn": "The result of one custom report, shown on screen. Open it from the Custom Reports page."
+    },
+    "/custom-report-print": {
+      "titleEs": "Imprimir Informe Personalizado",
+      "purposeEn": "The print page of a custom report. Open it from the custom report viewer."
+    },
+    "/report-print": {
+      "titleEs": "Impresión de Etiquetas",
+      "purposeEn": "The print page of the mailing labels. Open it from the Mailing Labels page."
+    },
+    "/report-settings-designer": {
+      "titleEs": "Diseñador de Certificados",
+      "purposeEn": "The designer of one certificate template of the parish. Open it from the Report Settings page, where the template is chosen."
+    },
+    "/clone-worship-service": {
+      "titleEs": "Clonar Servicio de Culto",
+      "purposeEn": "The form to create a new worship service from a copy of an existing one. Open it from a row of the Worship Services page."
+    },
+    "/add-worship-team": {
+      "owner": "/teams-roles"
+    },
+    "/edit-worship-team": {
+      "owner": "/teams-roles"
+    },
+    "/add-meeting": { "owner": "/ministry-groups" },
+    "/edit-meeting": { "owner": "/ministry-groups" },
+    "/print-meeting": {
+      "owner": "/ministry-groups",
+      "titleEs": "Imprimir Acta de Reunión",
+      "purposeEn": "The print page of the minutes of one meeting of a ministry."
+    },
+    "/ministry-meetings": {
+      "owner": "/ministry-groups",
+      "titleEs": "Reuniones del Ministerio",
+      "purposeEn": "The meetings (minutes of meeting) of one council, association or community. Open it from the Minutes Of Meeting tab of a ministry."
+    },
+    "/ministry-group": {
+      "titleEs": "Detalle del Grupo",
+      "purposeEn": "The read-only details of one ministry the user belongs to, with its members, activities and meetings. Open it from the Groups page."
+    },
+    "/ministry-group-meeting": {
+      "titleEs": "Reunión del Grupo",
+      "purposeEn": "One meeting of a ministry the user belongs to, read only. Open it from the Groups page."
+    },
+    "/parent-activities": {
+      "titleEs": "Actividades del Ministerio",
+      "purposeEn": "The activities of one council, association, community, base community or program. Open it from the page of that body."
+    },
+    "/my-requests": {
+      "titleEs": "Mis Solicitudes",
+      "purposeEn": "The sacramental requests of the signed-in requester: list and view the user's own requests."
+    },
+    "/sacrament-request": {
+      "titleEs": "Solicitud Sacramental",
+      "purposeEn": "The form to request a sacramental record or certificate. Open it from a register list or from the Registrations page."
+    },
+    "/post": {
+      "titleEs": "Ver Entrada",
+      "owner": "/blogs",
+      "purposeEn": "One blog or forum post with its comments. Open it from the Blogs or Forums page, where the post is chosen."
+    },
+    "/profile": {
+      "titleEn": "My Profile",
+      "titleEs": "Mi Perfil",
+      "owner": "/",
+      "purposeEn": "The profile of the signed-in user: account, contact details, photo and signature, and the change password form. Open it from the account menu in the header.",
+      "purposeEs": "El perfil del usuario con sesión: cuenta, datos de contacto, foto y firma, y el formulario para cambiar la contraseña. Se abre desde el menú de la cuenta en el encabezado."
+    },
+    "/store-item": {
+      "titleEs": "Detalle del Artículo",
+      "purposeEn": "One Virtual Store item as a member sees it. Open it from the catalogue on the Virtual Store page."
+    },
+    "/store-item-details": {
+      "titleEs": "Detalle del Artículo (Personal)",
+      "purposeEn": "One Virtual Store item as the staff see it. Open it from the Items tab of the Virtual Store page."
+    },
+    "/store-item-print": {
+      "titleEs": "Imprimir Artículos",
+      "purposeEn": "The print page of the Items list of the Virtual Store."
+    },
+    "/store-inventory-print": {
+      "titleEs": "Imprimir Inventario",
+      "purposeEn": "The print page of the stock lists of the Virtual Store."
+    },
+    "/store-packing-slip-print": {
+      "titleEs": "Imprimir Hoja de Empaque",
+      "purposeEn": "The print page of the packing slip of one Virtual Store order."
+    },
+    "/store-receipt-print": {
+      "titleEs": "Imprimir Recibo",
+      "purposeEn": "The print page of the receipt of one Virtual Store sale or order."
+    },
+    "/virtual-store/payment-return": {
+      "titleEs": "Retorno de Pago",
+      "purposeEn": "The page the hosted payment page sends the member back to after paying for a Virtual Store order. It shows the result of the payment."
+    },
+    "/view-circular": { "titleEs": "Ver Circular", "purposeEn": "One circular in read-only view. Open it from the Circulars page, where the circular is chosen." },
+    "/view-event": { "titleEs": "Ver Evento", "purposeEn": "One event in read-only view. Open it from the Events page, where the event is chosen." },
+    "/view-news": { "titleEs": "Ver Noticia", "purposeEn": "One news item in read-only view. Open it from the News page, where the item is chosen." },
+    "/view-newsletter": { "titleEs": "Ver Boletín", "purposeEn": "One newsletter issue in read-only view. Open it from the Newsletters page, where the issue is chosen." },
+    "/view-mass-schedule": { "titleEs": "Ver Horario de Misas", "purposeEn": "The read-only mass schedule of one church. Open it from the Mass Schedule page, where the church is chosen." },
+    "/edit-mass-schedule": { "titleEs": "Editar Horario de Misas", "purposeEn": "The management page of the mass schedule of one church with its places. Open it from the Mass Schedule page, where the church is chosen." },
+    "/edit-my-ministry": {
+      "titleEs": "Editar Mi Ministerio",
+      "purposeEn": "The form an office bearer opens from the Groups page to edit a ministry they lead."
+    }
+  }
+}

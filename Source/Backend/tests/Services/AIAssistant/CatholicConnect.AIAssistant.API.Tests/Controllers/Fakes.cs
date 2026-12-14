@@ -58,6 +58,36 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers
         }
 
         /// <summary>
+        /// Records a key list call.
+        /// </summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAIAccountKeyListAsync(AIAccountKeyQueryDTO query)
+        {
+            return Record(nameof(GetAIAccountKeyListAsync), query);
+        }
+
+        /// <summary>
+        /// Records a platform key link call.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddAIAccountPlatformKeyAsync(AIAccountPlatformKeyDTO input)
+        {
+            return Record(nameof(AddAIAccountPlatformKeyAsync), input);
+        }
+
+        /// <summary>
+        /// Records a platform key switch call.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateAIAccountPlatformKeyAsync(AIAccountPlatformKeyUpdateDTO input)
+        {
+            return Record(nameof(UpdateAIAccountPlatformKeyAsync), input);
+        }
+
+        /// <summary>
         /// Records an update call.
         /// </summary>
         /// <param name="input">The input.</param>
@@ -65,6 +95,16 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers
         public Task<ResultArgs> UpdateAICustomerAsync(AICustomerUpdateDTO input)
         {
             return Record(nameof(UpdateAICustomerAsync), input);
+        }
+
+        /// <summary>
+        /// Records a model option list call.
+        /// </summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAIAccountModelOptionListAsync(AIAccountModelOptionQueryDTO query)
+        {
+            return Record(nameof(GetAIAccountModelOptionListAsync), query);
         }
     }
 

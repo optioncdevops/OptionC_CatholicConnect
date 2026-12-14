@@ -14,6 +14,7 @@ Work in this order and stop to ask when a business rule is not written down:
 5. **Tests in the same change**, in the mirrored folders (`API.Tests/Controllers`, `API.Tests/Validators`, `Application.Tests/Services`). Include the refusal cases.
 6. **Prove it:** `dotnet build CatholicConnect.slnx --no-incremental` (0 errors, 0 warnings) and `dotnet test CatholicConnect.slnx` from `Source/Backend`.
 7. **Review:** run the `standards-reviewer` agent on the diff, and the `security-reviewer` agent if the action reads or writes user data. Fix what they find.
-8. **Notes:** run the `doc-sync` agent (service note, Platform note, `Doc/`).
+8. **Knowledge catalog** (Diocese and Parish only): run `scripts/ai-knowledge/Test-AIKnowledgeDrift.ps1`; it must report your endpoint. Re-extract, review and publish the Draft, then run it with `-Update` (`Doc/Backend/AIKnowledgeExtractor.md`).
+9. **Notes:** run the `doc-sync` agent (service note, Platform note, `Doc/`).
 
 Do not commit. Report the files changed, the test counts before and after, and anything you could not settle.

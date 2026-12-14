@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -12,7 +13,7 @@ import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveStoreSetting, useStoreSetting } from '../../hooks/useVirtualStore'
 import type { StoreSettingFormValues } from '../../types/VirtualStore.types'
-import { STORE_WEEKDAYS, emptyStoreSetting, toStoreSettingFormValues, toStoreSettingInput } from '../../utils/virtualStoreUtils'
+import { STORE_PATHS, STORE_WEEKDAYS, emptyStoreSetting, toStoreSettingFormValues, toStoreSettingInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeSettingSchema } from '../../validators/VirtualStore.validator'
 import { InfoTip } from './InfoTip'
 import { OnlinePaymentSwitch } from './OnlinePaymentSwitch'
@@ -38,6 +39,7 @@ const DAY_ROWS: (0 | 1 | 2 | 3 | 4 | 5 | 6)[] = [0, 1, 2, 3, 4, 5, 6]
  */
 export function StoreSettingsTab({ pageTitle, canWrite, canReadPayments, canWritePayments }: StoreSettingsTabProps) {
   //#region Hooks
+  const navigate = useNavigate()
   const setting = useStoreSetting(true)
   const save = useSaveStoreSetting()
   //#endregion
@@ -48,7 +50,7 @@ export function StoreSettingsTab({ pageTitle, canWrite, canReadPayments, canWrit
 
   //#region Form
   const values = useMemo(() => (setting.data ? toStoreSettingFormValues(setting.data) : undefined), [setting.data])
-  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<StoreSettingFormValues>({ resolver: zodResolver(storeSettingSchema), defaultValues: emptyStoreSetting(), values })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<StoreSettingFormValues>({ resolver: zodResolver(storeSettingSchema), defaultValues: emptyStoreSetting(), values })
   //#endregion
 
   //#region Handlers
@@ -63,7 +65,8 @@ export function StoreSettingsTab({ pageTitle, canWrite, canReadPayments, canWrit
 
   const onInvalid = (errors: FieldErrors<StoreSettingFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
-  const cancel = () => { setFormError(undefined); reset(values) }
+  /** Cancel leaves the page for the store dashboard; unsaved changes are asked about by the form's guard. */
+  const cancel = () => { void navigate(STORE_PATHS.list) }
   //#endregion
 
   //#region Columns
