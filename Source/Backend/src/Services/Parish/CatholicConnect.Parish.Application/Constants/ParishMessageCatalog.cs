@@ -3394,6 +3394,165 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The date of a readings request is not a valid yyyy-MM-dd date.</summary>
         public const string ReadingDateInvalid = "Enter A Valid Date As Year-Month-Day.";
+
+        /// <summary>Only the parish Admin and the Pastor may change the Document Library (decision D1).</summary>
+        public const string DocumentLibraryRoleForbidden = "Only The Parish Admin Or The Pastor Can Change The Document Library.";
+
+        /// <summary>The category name is empty.</summary>
+        public const string DocumentCategoryNameRequired = "Category Name Is Required.";
+
+        /// <summary>The category name is longer than DocumentLimits.CategoryNameMaxLength.</summary>
+        public const string DocumentCategoryNameTooLong = "Category Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The category description is longer than DocumentLimits.CategoryDescriptionMaxLength.</summary>
+        public const string DocumentCategoryDescriptionTooLong = "Description Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The display order is outside 0 to DocumentLimits.CategorySortOrderMax.</summary>
+        public const string DocumentCategorySortOrderInvalid = "Display Order Must Be Between 0 And 999.";
+
+        /// <summary>The category is not a live, active category of the parish (procedure Result -2, or a non-positive id).</summary>
+        public const string DocumentCategoryInvalid = "The Selected Category Is Not Valid.";
+
+        /// <summary>The parish has a live category with the name (procedure Result -99).</summary>
+        public const string DocumentCategoryNameExists = "Category Name Already Exists.";
+
+        /// <summary>The category still holds documents (procedure Result -4).</summary>
+        public const string DocumentCategoryInUse = "This Category Has Documents. Deactivate It Instead Of Deleting It.";
+
+        /// <summary>The document title is empty.</summary>
+        public const string DocumentTitleRequired = "Title Is Required.";
+
+        /// <summary>The document title is longer than DocumentLimits.TitleMaxLength.</summary>
+        public const string DocumentTitleTooLong = "Title Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The document description is longer than DocumentLimits.DescriptionMaxLength.</summary>
+        public const string DocumentDescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The access mode is not 1 View Only, 2 View And Download or 3 Link.</summary>
+        public const string DocumentAccessModeInvalid = "Choose An Access Mode.";
+
+        /// <summary>A Link document has no link.</summary>
+        public const string DocumentLinkRequired = "Link Is Required.";
+
+        /// <summary>The link is longer than DocumentLimits.LinkUrlMaxLength.</summary>
+        public const string DocumentLinkTooLong = "Link Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The link starts neither with / (a portal page) nor with https://.</summary>
+        public const string DocumentLinkInvalid = "The Link Must Start With / For A Portal Page Or With https:// For Another Site.";
+
+        /// <summary>A document that is not a Link document has a link.</summary>
+        public const string DocumentLinkNotAllowed = "A Link Is Only Allowed For A Link Document.";
+
+        /// <summary>The keywords are longer than DocumentLimits.KeywordsMaxLength.</summary>
+        public const string DocumentKeywordsTooLong = "Keywords Must Be 300 Characters Or Fewer.";
+
+        /// <summary>The tag is longer than DocumentLimits.TagTextMaxLength.</summary>
+        public const string DocumentTagTooLong = "Tag Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A tag date was given without a tag.</summary>
+        public const string DocumentTagDateWithoutTag = "Enter A Tag Before Its Show Until Date.";
+
+        /// <summary>The expiry day is before the publish day.</summary>
+        public const string DocumentExpireBeforePublish = "Expire On Must Be On Or After Publish From.";
+
+        /// <summary>The status is not 1 Draft or 2 Published.</summary>
+        public const string DocumentStatusInvalid = "Choose A Valid Status.";
+
+        /// <summary>The document identifier is not positive.</summary>
+        public const string DocumentInvalid = "The Selected Document Is Not Valid.";
+
+        /// <summary>A View Only or View And Download document is added without a file.</summary>
+        public const string DocumentFileRequired = "File Is Required.";
+
+        /// <summary>A Link document is sent with a file.</summary>
+        public const string DocumentFileNotAllowedForLink = "A Link Document Cannot Have A File.";
+
+        /// <summary>The file is larger than DocumentLimits.MaxFileBytes.</summary>
+        public const string DocumentFileTooLarge = "The File Must Be 10 MB Or Smaller.";
+
+        /// <summary>The file name is longer than DocumentLimits.OriginalFileNameMaxLength.</summary>
+        public const string DocumentFileNameTooLong = "The File Name Must Be 260 Characters Or Fewer.";
+
+        /// <summary>The extension is not one a View And Download document accepts.</summary>
+        public const string DocumentFileTypeNotAllowed = "Choose A PDF, DOCX, XLSX, DOC, XLS, JPG Or PNG File.";
+
+        /// <summary>A View Only document is sent a file that is not a PDF, JPG or PNG file.</summary>
+        public const string DocumentViewOnlyFileTypeNotAllowed = "A View Only Document Accepts Only PDF, JPG Or PNG Files.";
+
+        /// <summary>The first bytes of the file are not those of a PDF, Word, Excel, JPEG or PNG file.</summary>
+        public const string DocumentFileInvalid = "The File Is Not A Valid PDF, Word, Excel, JPG Or PNG File.";
+
+        /// <summary>The content of the file does not agree with its extension.</summary>
+        public const string DocumentFileTypeMismatch = "The File Content Does Not Match Its Extension.";
+
+        /// <summary>A file is sent without its language.</summary>
+        public const string DocumentLanguageRequired = "Language Is Required.";
+
+        /// <summary>The language is not an active language (procedure Result -3, or a non-positive id).</summary>
+        public const string DocumentLanguageInvalid = "The Selected Language Is Not Valid.";
+
+        /// <summary>The parish has a live document with the title (procedure Result -99).</summary>
+        public const string DocumentTitleExists = "A Document With This Title Already Exists.";
+
+        /// <summary>The parish already has DocumentLimits.MaxFeatured featured published documents (procedure Result -5).</summary>
+        public const string DocumentFeaturedLimit = "At Most 4 Published Documents Can Be Featured.";
+
+        /// <summary>The files do not fit the access mode: a file sent with a Link document, no file left for a file document, or a file a View Only document does not accept (procedure Result -6).</summary>
+        public const string DocumentFilesDoNotFitMode = "The Files Do Not Fit The Access Mode Of The Document.";
+
+        /// <summary>The only current file of a View Only or View And Download document cannot be removed (procedure Result -7).</summary>
+        public const string DocumentLastFile = "A Document Must Keep At Least One File.";
+
+        /// <summary>The file type filter of the Documents Center is not pdf, word, excel or image.</summary>
+        public const string DocumentFileTypeFilterInvalid = "Choose A Valid File Type.";
+
+        /// <summary>A View Only document is asked for as a download (procedure Result -7 of the file lookup).</summary>
+        public const string DocumentDownloadNotAllowed = "This Document Can Only Be Viewed.";
+
+        /// <summary>A Link document is asked for as a preview or a download (procedure Result -6 of the file lookup).</summary>
+        public const string DocumentLinkHasNoFile = "A Link Document Has No File To Open.";
+
+        /// <summary>A link that starts with / is not one of the portal pages every parishioner can open (procedure Result -8).</summary>
+        public const string DocumentLinkPageInvalid = "Choose A Portal Page From The List Or Enter An https:// Address.";
+
+        /// <summary>The due-date reminder is asked for without a tag and its date (the due date).</summary>
+        public const string DocumentRemindDueNeedsTagDate = "Enter A Tag And Its Show Until Date Before Turning On The Due Date Reminder.";
+
+        /// <summary>A document was added published and the parishioners were notified: {0} the number of parishioners notified. Extends the shared "Saved successfully.".</summary>
+        public static readonly System.Text.CompositeFormat DocumentSavedNotified = System.Text.CompositeFormat.Parse("Saved successfully. Parishioners notified: {0}.");
+
+        /// <summary>A document was published and the parishioners were notified: {0} the number of parishioners notified. Extends the shared "Updated successfully.".</summary>
+        public static readonly System.Text.CompositeFormat DocumentPublishedNotified = System.Text.CompositeFormat.Parse("Updated successfully. Parishioners notified: {0}.");
+
+        /// <summary>The activity type filter of the who-viewed list is not 1 (Preview) or 2 (Download).</summary>
+        public const string DocumentActivityTypeInvalid = "Choose A Valid Activity Type.";
+
+        /// <summary>The start date of the activity report is missing.</summary>
+        public const string DocumentReportStartRequired = "Start Date Is Required.";
+
+        /// <summary>The end date of the activity report is missing.</summary>
+        public const string DocumentReportEndRequired = "End Date Is Required.";
+
+        /// <summary>The end date of the activity report is before its start date.</summary>
+        public const string DocumentReportEndBeforeStart = "End Date Must Be On Or After Start Date.";
+
+        /// <summary>The period of the activity report is longer than DocumentLimits.ReportMaxDays.</summary>
+        public const string DocumentReportRangeTooLong = "The Period Must Be 366 Days Or Shorter.";
+
+        /// <summary>A document was added to the user's saved list (the star).</summary>
+        public const string DocumentSavedToList = "Document Added To Saved.";
+
+        /// <summary>A document was removed from the user's saved list.</summary>
+        public const string DocumentRemovedFromSaved = "Document Removed From Saved.";
+
+        /// <summary>The Documents Center list is empty and the parish has no office phone.</summary>
+        public const string DocumentCenterNoMatch = "No Documents Match Your Search. Try Another Word Or Contact The Parish Office.";
+
+        /// <summary>The Documents Center list is empty: {0} the office phone of the parish.</summary>
+        public static readonly System.Text.CompositeFormat DocumentCenterNoMatchWithPhone = System.Text.CompositeFormat.Parse("No Documents Match Your Search. Try Another Word Or Contact The Parish Office At {0}.");
+
+        /// <summary>The Saved filter of the Documents Center is on and the user has saved no live document.</summary>
+        public const string DocumentCenterNoSaved = "You Have No Saved Documents.";
     }
 
     /// <summary>
@@ -4656,6 +4815,45 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
         public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the document categories or the form options of the Document Library could not be read.</summary>
+        public const string GetDocumentCategoriesFailed = "Error while reading the document categories of parish {ParishId}";
+
+        /// <summary>Log text: a document category could not be added, updated or deleted.</summary>
+        public const string SaveDocumentCategoryFailed = "Error while changing a document category of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the documents of the Document Library could not be read.</summary>
+        public const string GetLibraryDocumentsFailed = "Error while reading the Document Library of parish {ParishId}";
+
+        /// <summary>Log text: a document could not be added, updated, published, unpublished or deleted, or a file removed.</summary>
+        public const string SaveDocumentFailed = "Error while changing a document of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a file of a document could not be read (staff preview, parishioner preview or download).</summary>
+        public const string GetDocumentFileFailed = "Error while reading a file of document {Id} for user {UserId}";
+
+        /// <summary>Log text: the row of a document file names a file that is not in the file folder.</summary>
+        public const string DocumentFileMissing = "A file of document {Id} is missing from the file folder";
+
+        /// <summary>Log text: a stored document file could not be removed after a refused or failed save.</summary>
+        public const string DocumentFileCleanupFailed = "The document file {FileName} could not be removed";
+
+        /// <summary>Log text: the summary or the list of the Documents Center could not be read.</summary>
+        public const string GetDocumentCenterFailed = "Error while reading the Documents Center of parish {ParishId}";
+
+        /// <summary>Log text: a document could not be added to or removed from the saved list of a user.</summary>
+        public const string SaveCenterDocumentFailed = "Error while changing the saved document {Id} of user {UserId}";
+
+        /// <summary>Log text: the downloads of a user could not be read.</summary>
+        public const string GetMyDownloadsFailed = "Error while reading the document downloads of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the who-viewed list or a report of the Document Library could not be read.</summary>
+        public const string GetDocumentReportFailed = "Error while reading the document activity of parish {ParishId}";
+
+        /// <summary>Log text: a round of the document due-date reminder job finished.</summary>
+        public const string DocumentRemindersSent = "Document due-date reminders: {Documents} documents, {Notifications} notifications";
+
+        /// <summary>Log text: a round of the document due-date reminder job failed.</summary>
+        public const string DocumentRemindersFailed = "Error while sending the document due-date reminders";
     }
 
     /// <summary>
@@ -4720,5 +4918,11 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The text of the notification of a delivered order: {0} the order number.</summary>
         public static readonly System.Text.CompositeFormat StoreOrderDeliveredText = System.Text.CompositeFormat.Parse("Your Order {0} Has Been Delivered. Thank You For Shopping At The Parish Store.");
+
+        /// <summary>The title of the notification of a newly published document (the content is the document title; the link opens the Documents Center).</summary>
+        public const string DocumentPublishedTitle = "New Document Published";
+
+        /// <summary>The title of the due-date reminder of a document (the content is the document title and its tag).</summary>
+        public const string DocumentDueTitle = "Document Due Soon";
     }
 }

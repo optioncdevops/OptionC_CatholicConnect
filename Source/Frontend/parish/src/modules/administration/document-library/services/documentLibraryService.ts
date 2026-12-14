@@ -1,0 +1,90 @@
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { apiPath } from '@app/config/apiRoutes'
+import { httpClient } from '@app/config/httpClient'
+import { toFormData } from '@app/utilities/multipart'
+import type {
+  DocumentCategoryInput, DocumentCategoryQuery, DocumentCategoryRow, DocumentInput, DocumentLibraryOptions, DocumentStatusInput, LibraryDocument, LibraryDocumentQuery, LibraryDocumentRow,
+} from '../types/DocumentLibrary.types'
+
+const route = (action: string) => apiPath('parish', 'DocumentLibrary', action)
+
+/** The multipart fields of a document save; an empty optional field is left out, the flags are sent as `true` / `false`. */
+const fields = (input: DocumentInput) => ({
+  id: input.id,
+  categoryId: input.categoryId,
+  title: input.title,
+  description: input.description,
+  accessMode: input.accessMode,
+  linkUrl: input.linkUrl,
+  keywords: input.keywords,
+  tagText: input.tagText,
+  tagDate: input.tagDate,
+  isFeatured: input.isFeatured,
+  publishFrom: input.publishFrom,
+  expireOn: input.expireOn,
+  showDescription: input.showDescription,
+  showFileType: input.showFileType,
+  showFileSize: input.showFileSize,
+  showUpdatedDate: input.showUpdatedDate,
+  showLanguage: input.showLanguage,
+  showUploadedBy: input.showUploadedBy,
+  showTag: input.showTag,
+  languageId: input.languageId,
+  file: input.file,
+  status: input.status,
+})
+
+/**
+ * The Document Library (Parish API, `DocumentLibraryController`, menu feature 320): the parish's document categories and documents, paged on the server. Only the
+ * Parish Admin and the Pastor change it (the API answers 403 with its message for any other role). A document save is multipart (the fields and an optional file of
+ * one language); a stored file is read back through the API with the token.
+ */
+export const documentLibraryService = {
+  categories: async (query: DocumentCategoryQuery): Promise<ApiResult<PagedResult<DocumentCategoryRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DocumentCategoryRow>>>(route('GetDocumentCategories'), { params: query })),
+
+  category: async (id: number): Promise<ApiResult<DocumentCategoryRow>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DocumentCategoryRow>>(route('GetDocumentCategory'), { params: { id } })),
+
+  /** The active categories, the languages, the access modes and the statuses. */
+  options: async (): Promise<ApiResult<DocumentLibraryOptions>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DocumentLibraryOptions>>(route('GetDocumentCategoryOptions'))),
+
+  documents: async (query: LibraryDocumentQuery): Promise<ApiResult<PagedResult<LibraryDocumentRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<LibraryDocumentRow>>>(route('GetLibraryDocuments'), { params: query })),
+
+  document: async (id: number): Promise<ApiResult<LibraryDocument>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<LibraryDocument>>(route('GetLibraryDocument'), { params: { id } })),
+
+  /** One stored file of a document as a file (shown inline). */
+  file: async (documentId: number, fileId: number): Promise<Blob> =>
+    await httpClient.get<Blob>(route('GetLibraryDocumentFile'), { params: { documentId, fileId }, responseType: 'blob' }),
+
+  createCategory: async (input: DocumentCategoryInput): Promise<ApiResult<number | null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('SaveDocumentCategory'), input)),
+
+  updateCategory: async (input: DocumentCategoryInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDocumentCategory'), input)),
+
+  removeCategory: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDocumentCategory'), { params: { id } })),
+
+  /** Adds a document with its first file (none for a Link document); the answer's data is the new id. */
+  create: async (input: DocumentInput): Promise<ApiResult<number | null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('SaveDocument'), toFormData(fields(input)))),
+
+  /** Updates a document; a file with its language adds that language's file or replaces it. */
+  update: async (input: DocumentInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDocument'), toFormData(fields(input)))),
+
+  /** Removes one language's file (the API refuses the last file with 422). */
+  removeFile: async (documentId: number, fileId: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('RemoveDocumentFile'), { params: { documentId, fileId } })),
+
+  /** Publishes (2) or returns to draft (1). */
+  setStatus: async (input: DocumentStatusInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetDocumentStatus'), input)),
+
+  remove: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDocument'), { params: { id } })),
+}

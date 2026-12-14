@@ -39,6 +39,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The folder of the Communication Center message attachments (PDF, PNG, JPEG or WebP) under the service file root; one subfolder per parish.</summary>
         public const string ConversationAttachmentFolder = "Conversations/Attachments";
 
+        /// <summary>The folder of the Document Library files (PDF, DOCX, XLSX, DOC, XLS, JPG or PNG) under the service file root; one subfolder per parish.</summary>
+        public const string DocumentFolder = "Parishes/Documents";
+
         /// <summary>The media type a PDF file is served with.</summary>
         public const string PdfContentType = "application/pdf";
 

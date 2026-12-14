@@ -195,6 +195,15 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The kind of person: 6 pastor, 8 religious man, 9 religious woman, 10 member (PersonSearchType; Parish.usp_Person_Search and the ministry members).</summary>
             public const string PersonType = "@PersonType";
+
+            /// <summary>A language (dbo.Language.Id): the language of a document file, or the Documents Center filter; two controllers use it.</summary>
+            public const string LanguageId = "@LanguageId";
+
+            /// <summary>A document file (Parish.DocumentFile.Id): the file removed or read, or the file of a recorded activity; two controllers use it.</summary>
+            public const string FileId = "@FileId";
+
+            /// <summary>A document activity (tinyint): 1 preview, 2 download; the activity recorded, the purpose of a file lookup, or the who-viewed filter; two controllers use it.</summary>
+            public const string ActivityType = "@ActivityType";
         }
 
         /// <summary>
@@ -2624,6 +2633,109 @@ namespace CatholicConnect.Parish.Infrastructure
         {
             /// <summary>Whether the caller wants the going-live notice (bit).</summary>
             public const string IsOn = "@IsOn";
+        }
+
+        /// <summary>
+        /// Parameters of the DocumentLibraryController procedures (Parish.usp_DocumentCategory_Manage and Parish.usp_Document_Manage) that no other controller uses;
+        /// the parish, the identifier, the name, the title, the description, the order, the status, the category, the active flag, the language, the file and the
+        /// paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class DocumentLibrary
+        {
+            /// <summary>The access mode (tinyint): 1 View Only, 2 View And Download, 3 Link.</summary>
+            public const string AccessMode = "@AccessMode";
+
+            /// <summary>The link of a Link document (nvarchar(500)), or NULL.</summary>
+            public const string LinkUrl = "@LinkUrl";
+
+            /// <summary>The search keywords (nvarchar(300)), or NULL.</summary>
+            public const string Keywords = "@Keywords";
+
+            /// <summary>The tag text (nvarchar(50)), or NULL.</summary>
+            public const string TagText = "@TagText";
+
+            /// <summary>The last day the tag is shown (date), or NULL.</summary>
+            public const string TagDate = "@TagDate";
+
+            /// <summary>1 when the document is featured (bit), or the list filter.</summary>
+            public const string IsFeatured = "@IsFeatured";
+
+            /// <summary>The first day the document is shown (date), or NULL.</summary>
+            public const string PublishFrom = "@PublishFrom";
+
+            /// <summary>The last day the document is shown (date), or NULL.</summary>
+            public const string ExpireOn = "@ExpireOn";
+
+            /// <summary>1 when the description is shown to parishioners (bit).</summary>
+            public const string ShowDescription = "@ShowDescription";
+
+            /// <summary>1 when the file type is shown to parishioners (bit).</summary>
+            public const string ShowFileType = "@ShowFileType";
+
+            /// <summary>1 when the file size is shown to parishioners (bit).</summary>
+            public const string ShowFileSize = "@ShowFileSize";
+
+            /// <summary>1 when the updated date is shown to parishioners (bit).</summary>
+            public const string ShowUpdatedDate = "@ShowUpdatedDate";
+
+            /// <summary>1 when the languages are shown to parishioners (bit).</summary>
+            public const string ShowLanguage = "@ShowLanguage";
+
+            /// <summary>1 when the uploader's name is shown to parishioners (bit).</summary>
+            public const string ShowUploadedBy = "@ShowUploadedBy";
+
+            /// <summary>1 when the tag is shown to parishioners (bit).</summary>
+            public const string ShowTag = "@ShowTag";
+
+            /// <summary>The client's file name of a new file (nvarchar(260)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The file name the server chose for a new file (nvarchar(100)), or NULL when no file is sent.</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The extension of a new file, with its dot (varchar(10)).</summary>
+            public const string FileExtension = "@FileExtension";
+
+            /// <summary>The media type of a new file (varchar(100)).</summary>
+            public const string ContentType = "@ContentType";
+
+            /// <summary>The size of a new file in bytes (int).</summary>
+            public const string SizeBytes = "@SizeBytes";
+
+            /// <summary>1 when the parishioners are reminded before the due date, the tag date (bit; phase DC2).</summary>
+            public const string RemindDue = "@RemindDue";
+
+            /// <summary>1 when the parishioners are notified of a publish (bit; phase DC2).</summary>
+            public const string NotifyParishioners = "@NotifyParishioners";
+
+            /// <summary>The title of the publish notification (nvarchar(200)), from the API's catalog.</summary>
+            public const string NotifyTitle = "@NotifyTitle";
+        }
+
+        /// <summary>
+        /// Parameters of the DocumentCenterController procedure (Parish.usp_DocumentCenter_Manage) that no other controller uses; the parish, the identifier, the
+        /// category, the language, the file and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class DocumentCenter
+        {
+            /// <summary>The file type filter (varchar(10)): pdf, word, excel or image, or NULL for every type.</summary>
+            public const string FileType = "@FileType";
+
+            /// <summary>1 to list only the documents the signed-in user saved (bit; phase DC2).</summary>
+            public const string SavedOnly = "@SavedOnly";
+        }
+
+        /// <summary>
+        /// Parameters of the due-date reminder job (Parish.usp_DocumentReminder_Send, phase DC2). It belongs to the hosted DocumentReminderWorker, not to an
+        /// API controller (the Params.AlertRun precedent of the Job Portal); the notification title is <see cref="Common.Title"/>.
+        /// </summary>
+        public static class DocumentReminder
+        {
+            /// <summary>The days before the due date the reminder is sent (int).</summary>
+            public const string DaysBefore = "@DaysBefore";
+
+            /// <summary>The most documents one call reminds (int).</summary>
+            public const string BatchSize = "@BatchSize";
         }
     }
 }

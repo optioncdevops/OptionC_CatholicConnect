@@ -28,6 +28,7 @@ import { familyImportRoutes } from '@modules/people/family-import'
 import { familyProfileRoutes } from '@modules/my-family/family-profile'
 import { sacramentalRecordRoutes } from '@modules/my-family/sacramental-records'
 import { certificateRequestRoutes } from '@modules/my-family/certificate-requests'
+import { documentsCenterRoutes } from '@modules/my-family/documents-center'
 import { certificateApprovalRoutes } from '@modules/certificate-approvals'
 import { myFamilyTransferRoutes } from '@modules/my-family/family-transfer'
 import { familyTransferRoutes } from '@modules/family-transfers'
@@ -35,6 +36,7 @@ import { familyFormationRoutes } from '@modules/family-formations'
 import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
 import { reportSettingRoutes } from '@modules/administration/report-settings'
+import { documentLibraryRoutes } from '@modules/administration/document-library'
 import { institutionRoutes } from '@modules/parish/institutions'
 import { parishCalendarRoutes } from '@modules/worship-and-scheduling/parish-calendar'
 import { massRequestRoutes } from '@modules/worship-and-scheduling/mass-requests'
@@ -99,6 +101,7 @@ export const router = createBrowserRouter([
           ...dataAcquisitionRoutes,
           ...generalSettingRoutes,
           ...reportSettingRoutes,
+          ...documentLibraryRoutes,
           ...profileRoutes,
           ...churchProfileRoutes,
           ...parishProfileRoutes,
@@ -107,6 +110,7 @@ export const router = createBrowserRouter([
           ...familyProfileRoutes,
           ...sacramentalRecordRoutes,
           ...certificateRequestRoutes,
+          ...documentsCenterRoutes,
           ...certificateApprovalRoutes,
           ...myFamilyTransferRoutes,
           ...familyTransferRoutes,

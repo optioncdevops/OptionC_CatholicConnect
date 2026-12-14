@@ -1012,5 +1012,46 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @ParishId, @UserId, @Id, @Topic, @ContactName, @Phone, @Email, @MessageUserId, @SortOrder.
         /// </summary>
         public const string DirectoryContactManage = "Parish.usp_DirectoryContact_Manage";
+
+        /// <summary>
+        /// The document categories of the Document Library (script 910), selected by @ActionId (1 insert: the new id, 0 the parish is gone, -99 the name exists;
+        /// 2 update: 1, 0 not found, -99; 3 delete (soft): 1, 0, -4 the category holds documents; 4 get by id; 5 one page of the categories with their document
+        /// counts, then the count; the six default categories are added first when the parish has none). Parameters: @ActionId, @ParishId, @UserId, @Id, @Name,
+        /// @Description, @SortOrder, @IsActive, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string DocumentCategoryManage = "Parish.usp_DocumentCategory_Manage";
+
+        /// <summary>
+        /// The documents of the Document Library (script 911), selected by @ActionId (1 insert: the new id or a refusal; 2 update: 1 or a refusal; 3 delete
+        /// (soft); 4 get by id: the document, then its current files; 5 one page of the documents, then the count; 6 options: the active categories, the active
+        /// languages, the access modes, the statuses; 7 remove the current file of a language; 8 set the status; 9 the stored file of one file row, for the staff
+        /// preview; DC2, script 915: 10 who previewed or downloaded one document, then the count; 11 the portal pages a Link document may open; 12 the activity
+        /// report of a period, then the count; 13 the published documents expiring in the next 30 days, then the count). Actions 1 and 8 answer Result and
+        /// NotifiedCount (the publish notification of section 9). Refusals: 0 not found, -2 category, -3 language, -5 featured limit, -6 files and access mode,
+        /// -7 last file, -8 a portal link that is not a parishioner's page, -99 title exists. Parameters: @ActionId, @ParishId, @UserId, @Id, @CategoryId, @Title,
+        /// @Description, @AccessMode, @LinkUrl, @Keywords, @TagText, @TagDate, @IsFeatured, @PublishFrom, @ExpireOn, @Status, @ShowDescription, @ShowFileType,
+        /// @ShowFileSize, @ShowUpdatedDate, @ShowLanguage, @ShowUploadedBy, @ShowTag, @RemindDue, @NotifyParishioners, @NotifyTitle, @FileId, @LanguageId,
+        /// @OriginalFileName, @StoredFileName, @FileExtension, @ContentType, @SizeBytes, @ActivityType, @StartDate, @EndDate, @PageNumber, @PageSize, @Search,
+        /// @SortBy, @SortDescending.
+        /// </summary>
+        public const string DocumentManage = "Parish.usp_Document_Manage";
+
+        /// <summary>
+        /// The Documents Center of the parishioners (script 912), selected by @ActionId (1 summary: the active categories with their live document counts, the
+        /// featured live documents, their languages; 2 one page of the live documents, their languages, then the count; 3 the file of a live document for a
+        /// preview or a download: Result 1, 0 not found, -6 a Link document, -7 a View Only document asked for as a download; 4 record a preview or download;
+        /// DC2, script 916: 1 also the IsSaved flag and the saved and download counts; 2 also the Saved filter and the office phone of an empty page; 5 save a
+        /// live document: 1 or 0; 6 unsave: 1; 7 the user's downloads of the last 90 days, then the count). Every hidden detail is answered NULL. Parameters:
+        /// @ActionId, @ParishId, @UserId, @Id, @CategoryId, @LanguageId, @FileType, @ActivityType, @SavedOnly, @FileId, @PageNumber, @PageSize, @Search, @SortBy,
+        /// @SortDescending.
+        /// </summary>
+        public const string DocumentCenterManage = "Parish.usp_DocumentCenter_Manage";
+
+        /// <summary>
+        /// The due-date reminder of the documents (script 917, phase DC2; no ActionId, called only by DocumentReminderWorker): at most @BatchSize live documents
+        /// with the reminder ticked whose tag date is within @DaysBefore days get one portal notification per parishioner, once per tag date. One row: Documents,
+        /// Notifications. Parameters: @DaysBefore, @BatchSize, @Title.
+        /// </summary>
+        public const string DocumentReminderSend = "Parish.usp_DocumentReminder_Send";
     }
 }

@@ -105,6 +105,8 @@
             services.AddScoped<IPastorMessageRepository, PastorMessageRepository>();
             services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
             services.AddScoped<IConnectCardRepository, ConnectCardRepository>();
+            services.AddScoped<IDocumentLibraryRepository, DocumentLibraryRepository>();
+            services.AddScoped<IDocumentCenterRepository, DocumentCenterRepository>();
             services.AddScoped<IPostRepository, PostRepository>();
             services.AddScoped<IPostInteractionRepository, PostInteractionRepository>();
             services.AddScoped<ISurveyRepository, SurveyRepository>();
@@ -224,6 +226,8 @@
             services.AddScoped<IPastorMessageService, PastorMessageService>();
             services.AddScoped<IAnnouncementService, AnnouncementService>();
             services.AddScoped<IConnectCardService, ConnectCardService>();
+            services.AddScoped<IDocumentLibraryService, DocumentLibraryService>();
+            services.AddScoped<IDocumentCenterService, DocumentCenterService>();
             services.AddScoped<IPostService, PostService>();
             services.AddScoped<IPostInteractionService, PostInteractionService>();
             services.AddScoped<ISurveyService, SurveyService>();
@@ -269,6 +273,10 @@
             // The expiry job of the Virtual Store orders: closes the orders whose hold has ended and releases their reserved stock (StoreOrderExpiry)
             services.Configure<StoreOrderExpirySetting>(configuration.GetSection(StoreOrderExpirySetting.SectionName));
             services.AddHostedService<StoreReservationExpiryWorker>();
+
+            // The due-date reminder of the Documents Center: notifies the parishioners of a document whose due date is near (DocumentReminder)
+            services.Configure<DocumentReminderSetting>(configuration.GetSection(DocumentReminderSetting.SectionName));
+            services.AddHostedService<DocumentReminderWorker>();
 
             // The payment job (Phase D): expires the abandoned online payment attempts and sends the refunds that are due again (StorePaymentJob)
             services.Configure<StorePaymentJobSetting>(configuration.GetSection(StorePaymentJobSetting.SectionName));

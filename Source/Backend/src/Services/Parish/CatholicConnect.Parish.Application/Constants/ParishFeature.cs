@@ -305,7 +305,13 @@ namespace CatholicConnect.Parish.Application.Constants
         FamilyFormations = 308,
 
         /// <summary>The Community Directory page (script 860; roles 1, 6, 7, 11 and 12 Read Only by default): read-only lists of the families, staff, associations, councils and communities of the parish.</summary>
-        CommunityDirectory = 311
+        CommunityDirectory = 311,
+
+        /// <summary>The Document Library page (menu "Document Library" under Administration, script 913; roles 1 Admin and 6 Pastor Read/Write by default): the document categories and the documents of the parish, their files per language, publish and delete. The service also allows a change only to the Admin and the Pastor (decision D1).</summary>
+        DocumentLibrary = 320,
+
+        /// <summary>The Documents Center page (menu "My Family" > "Documents Center", script 913; every role with default rights Read Only): the published, live documents of the own parish, preview and download (decision D2).</summary>
+        DocumentsCenter = 321
     }
 
     /// <summary>

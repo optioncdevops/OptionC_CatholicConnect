@@ -4500,6 +4500,81 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a "Who to contact for..." topic (CommunityDirectoryController).</summary>
             public const string DeleteDirectoryContact = nameof(DeleteDirectoryContact);
+
+            /// <summary>Lists the document categories of the parish (DocumentLibraryController).</summary>
+            public const string GetDocumentCategories = nameof(GetDocumentCategories);
+
+            /// <summary>Reads one document category of the parish (DocumentLibraryController).</summary>
+            public const string GetDocumentCategory = nameof(GetDocumentCategory);
+
+            /// <summary>Returns the active categories, the languages, the access modes and the statuses of the document form (DocumentLibraryController).</summary>
+            public const string GetDocumentCategoryOptions = nameof(GetDocumentCategoryOptions);
+
+            /// <summary>Adds a document category (DocumentLibraryController).</summary>
+            public const string SaveDocumentCategory = nameof(SaveDocumentCategory);
+
+            /// <summary>Updates a document category (DocumentLibraryController).</summary>
+            public const string UpdateDocumentCategory = nameof(UpdateDocumentCategory);
+
+            /// <summary>Deletes a document category without documents (DocumentLibraryController).</summary>
+            public const string DeleteDocumentCategory = nameof(DeleteDocumentCategory);
+
+            /// <summary>Lists the documents of the parish's Document Library (DocumentLibraryController).</summary>
+            public const string GetLibraryDocuments = nameof(GetLibraryDocuments);
+
+            /// <summary>Reads one document of the library with its current files and counts (DocumentLibraryController).</summary>
+            public const string GetLibraryDocument = nameof(GetLibraryDocument);
+
+            /// <summary>Returns one file of a library document inline, for the staff preview (DocumentLibraryController).</summary>
+            public const string GetLibraryDocumentFile = nameof(GetLibraryDocumentFile);
+
+            /// <summary>Adds a document with its first file (DocumentLibraryController).</summary>
+            public const string SaveDocument = nameof(SaveDocument);
+
+            /// <summary>Updates a document, and adds or replaces the file of one language (DocumentLibraryController).</summary>
+            public const string UpdateDocument = nameof(UpdateDocument);
+
+            /// <summary>Publishes or unpublishes a document (DocumentLibraryController).</summary>
+            public const string SetDocumentStatus = nameof(SetDocumentStatus);
+
+            /// <summary>Removes the current file of one language of a document (DocumentLibraryController).</summary>
+            public const string RemoveDocumentFile = nameof(RemoveDocumentFile);
+
+            /// <summary>Deletes a document (DocumentLibraryController).</summary>
+            public const string DeleteDocument = nameof(DeleteDocument);
+
+            /// <summary>Returns the categories with their document counts and the featured documents of the Documents Center (DocumentCenterController).</summary>
+            public const string GetDocumentCenterSummary = nameof(GetDocumentCenterSummary);
+
+            /// <summary>Lists the live documents of the parish for the Documents Center (DocumentCenterController).</summary>
+            public const string GetCenterDocuments = nameof(GetCenterDocuments);
+
+            /// <summary>Returns a live document's file inline for the preview (DocumentCenterController).</summary>
+            public const string PreviewDocument = nameof(PreviewDocument);
+
+            /// <summary>Returns a live View And Download document's file as a download (DocumentCenterController).</summary>
+            public const string DownloadDocument = nameof(DownloadDocument);
+
+            /// <summary>Lists the signed-in user's document downloads of the last 90 days (DocumentCenterController).</summary>
+            public const string GetMyDownloads = nameof(GetMyDownloads);
+
+            /// <summary>Adds a live document to the signed-in user's saved list (DocumentCenterController).</summary>
+            public const string SaveCenterDocument = nameof(SaveCenterDocument);
+
+            /// <summary>Removes a document from the signed-in user's saved list (DocumentCenterController).</summary>
+            public const string UnsaveCenterDocument = nameof(UnsaveCenterDocument);
+
+            /// <summary>Lists who previewed or downloaded a library document (DocumentLibraryController).</summary>
+            public const string GetDocumentActivity = nameof(GetDocumentActivity);
+
+            /// <summary>Returns the portal pages a Link document may open (DocumentLibraryController).</summary>
+            public const string GetDocumentPortalPages = nameof(GetDocumentPortalPages);
+
+            /// <summary>Returns the document activity report of a period (DocumentLibraryController).</summary>
+            public const string GetDocumentActivityReport = nameof(GetDocumentActivityReport);
+
+            /// <summary>Lists the published documents that expire in the next 30 days (DocumentLibraryController).</summary>
+            public const string GetExpiringDocuments = nameof(GetExpiringDocuments);
         }
 
         /// <summary>

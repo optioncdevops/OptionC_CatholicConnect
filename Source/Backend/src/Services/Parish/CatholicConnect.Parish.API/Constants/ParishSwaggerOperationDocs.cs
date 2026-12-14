@@ -6168,5 +6168,173 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetAdorationAdorers.</summary>
             public const string GetAdorationAdorersDescription = "Returns one page of the members signed up for an adoration hour of the parish.";
         }
+
+        /// <summary>
+        /// Swagger text of DocumentLibraryController.
+        /// </summary>
+        public static class DocumentLibrary
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The document library of the parish (menu Document Library): the categories and the documents (View Only, View And Download or Link) with their files per language, publish and expiry days and the details shown to parishioners. Only the Parish Admin and the Pastor change it.";
+
+            /// <summary>Summary of GetDocumentCategories.</summary>
+            public const string GetDocumentCategoriesSummary = "Get the document categories";
+
+            /// <summary>Description of GetDocumentCategories.</summary>
+            public const string GetDocumentCategoriesDescription = "Returns one page of the document categories of the parish with the number of documents in each (search by a part of the name; sort sortOrder, name, documents, status; an optional active filter). The six default categories are added the first time a parish has none.";
+
+            /// <summary>Summary of GetDocumentCategory.</summary>
+            public const string GetDocumentCategorySummary = "Get one document category";
+
+            /// <summary>Description of GetDocumentCategory.</summary>
+            public const string GetDocumentCategoryDescription = "Returns one document category of the parish for the edit form.";
+
+            /// <summary>Summary of GetDocumentCategoryOptions.</summary>
+            public const string GetDocumentCategoryOptionsSummary = "Get the document library lists";
+
+            /// <summary>Description of GetDocumentCategoryOptions.</summary>
+            public const string GetDocumentCategoryOptionsDescription = "Returns the active categories, the active languages, the access modes and the statuses for the document form and the grid filters.";
+
+            /// <summary>Summary of GetLibraryDocuments.</summary>
+            public const string GetLibraryDocumentsSummary = "Get the library documents";
+
+            /// <summary>Description of GetLibraryDocuments.</summary>
+            public const string GetLibraryDocumentsDescription = "Returns one page of the documents of the parish, drafts included (search by a part of the title or the keywords; sort updatedAt, title, category, accessMode, status, publishFrom; optional category, status, access mode and featured filters) with their languages, file count, views and downloads.";
+
+            /// <summary>Summary of GetLibraryDocument.</summary>
+            public const string GetLibraryDocumentSummary = "Get one library document";
+
+            /// <summary>Description of GetLibraryDocument.</summary>
+            public const string GetLibraryDocumentDescription = "Returns one document of the parish with every field of the form and its current files per language.";
+
+            /// <summary>Summary of GetLibraryDocumentFile.</summary>
+            public const string GetLibraryDocumentFileSummary = "Open a library document file";
+
+            /// <summary>Description of GetLibraryDocumentFile.</summary>
+            public const string GetLibraryDocumentFileDescription = "Returns one file of a document of the parish inline, for the staff to check it; never cached.";
+
+            /// <summary>Summary of SaveDocumentCategory.</summary>
+            public const string SaveDocumentCategorySummary = "Add a document category";
+
+            /// <summary>Description of SaveDocumentCategory.</summary>
+            public const string SaveDocumentCategoryDescription = "Adds a document category; the name must be free in the parish. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of SaveDocument.</summary>
+            public const string SaveDocumentSummary = "Add a document";
+
+            /// <summary>Description of SaveDocument.</summary>
+            public const string SaveDocumentDescription = "Adds a document (multipart form): a link for a Link document, otherwise its first file of at most 10 MB with its language (View Only: PDF, JPG, PNG; View And Download: also DOCX, XLSX, DOC, XLS), checked by its signature and stored under a server-chosen name. The title must be free; at most 4 published documents are featured. A link that starts with / must be one of the portal pages of GetDocumentPortalPages (422 otherwise). RemindDue asks for the due-date reminder (needs the tag and its date); NotifyParishioners notifies every parishioner when the document is added published and live. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of UpdateDocumentCategory.</summary>
+            public const string UpdateDocumentCategorySummary = "Update a document category";
+
+            /// <summary>Description of UpdateDocumentCategory.</summary>
+            public const string UpdateDocumentCategoryDescription = "Updates a document category of the parish; an inactive category hides its documents from the Documents Center. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of UpdateDocument.</summary>
+            public const string UpdateDocumentSummary = "Update a document";
+
+            /// <summary>Description of UpdateDocument.</summary>
+            public const string UpdateDocumentDescription = "Updates a document of the parish (multipart form); a given file adds the file of its language or replaces the current one. A link that starts with / must be one of the portal pages of GetDocumentPortalPages (422 otherwise). Parish Admin or Pastor only.";
+
+            /// <summary>Summary of SetDocumentStatus.</summary>
+            public const string SetDocumentStatusSummary = "Publish or unpublish a document";
+
+            /// <summary>Description of SetDocumentStatus.</summary>
+            public const string SetDocumentStatusDescription = "Sets the status of a document (1 Draft, 2 Published); at most 4 published documents are featured. With NotifyParishioners, a draft that becomes published and is live today notifies every parishioner once. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of DeleteDocumentCategory.</summary>
+            public const string DeleteDocumentCategorySummary = "Delete a document category";
+
+            /// <summary>Description of DeleteDocumentCategory.</summary>
+            public const string DeleteDocumentCategoryDescription = "Deletes a document category that holds no document. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of DeleteDocument.</summary>
+            public const string DeleteDocumentSummary = "Delete a document";
+
+            /// <summary>Description of DeleteDocument.</summary>
+            public const string DeleteDocumentDescription = "Deletes a document of the parish; its files and activity are kept for the record. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of RemoveDocumentFile.</summary>
+            public const string RemoveDocumentFileSummary = "Remove a document file";
+
+            /// <summary>Description of RemoveDocumentFile.</summary>
+            public const string RemoveDocumentFileDescription = "Removes one current file of a document; a document with a file keeps at least one. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of GetDocumentActivity.</summary>
+            public const string GetDocumentActivitySummary = "Get who viewed or downloaded a document";
+
+            /// <summary>Description of GetDocumentActivity.</summary>
+            public const string GetDocumentActivityDescription = "Returns one page of the previews and downloads of a document of the parish: the user, the kind (1 Preview, 2 Download), the language of the file and the time (UTC). Optional activityType; search the user's name; sort createdAt (default, newest first), userName, activityType.";
+
+            /// <summary>Summary of GetDocumentPortalPages.</summary>
+            public const string GetDocumentPortalPagesSummary = "Get the portal pages a link may open";
+
+            /// <summary>Description of GetDocumentPortalPages.</summary>
+            public const string GetDocumentPortalPagesDescription = "Returns the portal pages (id, title, route) every parishioner of the parish can open; a Link document that starts with / must open one of them.";
+
+            /// <summary>Summary of GetDocumentActivityReport.</summary>
+            public const string GetDocumentActivityReportSummary = "Get the document activity report";
+
+            /// <summary>Description of GetDocumentActivityReport.</summary>
+            public const string GetDocumentActivityReportDescription = "Returns one page of the documents of the parish with their previews, downloads and distinct users between startDate and endDate (both required, both included, at most 366 days). Optional category; search the title; sort previews (default), downloads, users, title, category, lastActivity.";
+
+            /// <summary>Summary of GetExpiringDocuments.</summary>
+            public const string GetExpiringDocumentsSummary = "Get the documents that expire soon";
+
+            /// <summary>Description of GetExpiringDocuments.</summary>
+            public const string GetExpiringDocumentsDescription = "Returns one page of the published documents of the parish that expire in the next 30 days, with the days left. Optional category; search the title; sort expireOn (default, soonest first), title.";
+        }
+
+        /// <summary>
+        /// Swagger text of DocumentCenterController.
+        /// </summary>
+        public static class DocumentCenter
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Documents Center of the parish (menu Documents Center under My Family): the published, live documents of the signed-in user's parish, their preview and their download, the user's saved documents and the user's downloads of the last 90 days.";
+
+            /// <summary>Summary of GetDocumentCenterSummary.</summary>
+            public const string GetDocumentCenterSummarySummary = "Get the Documents Center overview";
+
+            /// <summary>Description of GetDocumentCenterSummary.</summary>
+            public const string GetDocumentCenterSummaryDescription = "Returns the active categories with the number of live documents in each and up to 4 featured documents, with only the details each document shows.";
+
+            /// <summary>Summary of GetCenterDocuments.</summary>
+            public const string GetCenterDocumentsSummary = "Get the Documents Center documents";
+
+            /// <summary>Description of GetCenterDocuments.</summary>
+            public const string GetCenterDocumentsDescription = "Returns one page of the live documents of the parish (search the title, a shown description and the keywords; sort relevant, newest, title; optional category, language, file type pdf, word, excel, image and savedOnly); hidden details are null; each row says whether the user saved it. An empty page is a success whose message is the empty state (with the parish office phone when the parish has one).";
+
+            /// <summary>Summary of PreviewDocument.</summary>
+            public const string PreviewDocumentSummary = "Preview a document";
+
+            /// <summary>Description of PreviewDocument.</summary>
+            public const string PreviewDocumentDescription = "Returns the file of a live document inline, without its file name, in the given language or the default one, and records the preview; never cached. A Link document has no file (422).";
+
+            /// <summary>Summary of DownloadDocument.</summary>
+            public const string DownloadDocumentSummary = "Download a document";
+
+            /// <summary>Description of DownloadDocument.</summary>
+            public const string DownloadDocumentDescription = "Returns the file of a live View And Download document as an attachment under its original name and records the download; never cached. A View Only document is refused (403), a Link document has no file (422).";
+
+            /// <summary>Summary of GetMyDownloads.</summary>
+            public const string GetMyDownloadsSummary = "Get my downloads";
+
+            /// <summary>Description of GetMyDownloads.</summary>
+            public const string GetMyDownloadsDescription = "Returns one page of the signed-in user's document downloads of the last 90 days in the parish, each saying whether the document can still be downloaded. Search the title; sort newest (default), title.";
+
+            /// <summary>Summary of SaveCenterDocument.</summary>
+            public const string SaveCenterDocumentSummary = "Save a document";
+
+            /// <summary>Description of SaveCenterDocument.</summary>
+            public const string SaveCenterDocumentDescription = "Adds a live document of the parish to the signed-in user's saved list (the star); saving it again is not an error. Read Only on the feature is enough.";
+
+            /// <summary>Summary of UnsaveCenterDocument.</summary>
+            public const string UnsaveCenterDocumentSummary = "Remove a saved document";
+
+            /// <summary>Description of UnsaveCenterDocument.</summary>
+            public const string UnsaveCenterDocumentDescription = "Removes a document from the signed-in user's saved list; removing one that is not saved is not an error. Read Only on the feature is enough.";
+        }
     }
 }
