@@ -383,7 +383,7 @@ function Write-PortalReport($R, $Emit) {
         $s = $R.Stats[$lang]
         & $Emit ("-- Language {0}" -f $lang)
         if ($s.ContainsKey('pages')) { foreach ($k in ($s['pages'].Keys | Sort-Object)) { & $Emit ("   pages {0}: {1}" -f $k, $s['pages'][$k]) } }
-        foreach ($kind in @('purpose', 'how', 'fields')) {
+        foreach ($kind in @('purpose', 'how', 'fields', 'task')) {
             if (-not $s.ContainsKey($kind)) { continue }
             foreach ($k in ($s[$kind].Keys | Sort-Object)) { & $Emit ("   entry '{0}' {1}: {2}" -f $kind, $k, $s[$kind][$k]) }
         }
@@ -729,6 +729,52 @@ function New-PortalEntries([string]$PortalCode, $Pages, $NameIndex, [string[]]$P
     return , $entries
 }
 
+# The curated task questions of one portal (scripts/ai-knowledge/curation/faq-{portal}.json): "how do I add a family", written by hand from the Published catalog.
+# File shape: { "entries": [ { "route": "/families" (the page the task starts on), "en": { "question": "...", "phrases": ["..."], "answer": "..." }, "es": { ... } } ] }.
+# Every question, phrase and answer goes through the same screen as a generated entry; an entry that fails it, names a route that is not Published, or reuses a question or
+# phrase of another entry of the same page and language is skipped with its reason (it is listed in the dry run). The route is required: a task is answered only on the page where it starts.
+function New-CuratedEntries([string]$PortalCode, $Pages, $NameIndex, [string[]]$PublishedRoutes, $Stats, $Taken) {
+    $result = New-Object System.Collections.Generic.List[object]
+    $file = Join-Path $PSScriptRoot ("curation\faq-{0}.json" -f $PortalCode)
+    if (-not (Test-Path -LiteralPath $file)) { return , $result }
+    $doc = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
+    $titleByRoute = @{}
+    foreach ($p in $Pages) { $titleByRoute[$p.RoutePath] = $p.TitleEn }
+    $questionKeys = @{}
+    $phraseKeys = @{}
+    foreach ($t in $Taken) {
+        $questionKeys[("{0}|{1}|{2}" -f $t.Route, $t.Lang, $t.QuestionKey)] = 1
+        foreach ($ph in $t.Phrases) { $phraseKeys[("{0}|{1}|{2}" -f $t.Route, $t.Lang, $ph.Key)] = 1 }
+    }
+    foreach ($item in @($doc.entries)) {
+        $route = [string]$item.route
+        foreach ($lang in @('en', 'es')) {
+            $part = $item.$lang
+            if ($null -eq $part) { continue }
+            if ([string]::IsNullOrWhiteSpace($route) -or $PublishedRoutes -notcontains $route) { Add-Count $Stats $lang 'task' 'skipped: route is not in the Published catalog'; continue }
+            $question = ([string]$part.question).Trim(); $answer = ([string]$part.answer).Trim()
+            if ($question.Length -eq 0 -or $answer.Length -eq 0) { Add-Count $Stats $lang 'task' 'skipped: empty question or answer'; continue }
+            if ($question.Length -gt $script:MaxQuestion) { Add-Count $Stats $lang 'task' 'skipped: question too long'; continue }
+            if ($answer.Length -gt $script:MaxAnswer) { Add-Count $Stats $lang 'task' 'skipped: answer longer than 4000 characters'; continue }
+            $def = New-TextDefinition $question @($part.phrases | % { [string]$_ })
+            if ($def.Phrases.Count -gt $script:MaxPhrases) { Add-Count $Stats $lang 'task' 'skipped: more than 20 phrases'; continue }
+            $bad = $null
+            foreach ($ph in $def.Phrases) { $r = Test-QuestionScreen $ph.Text $NameIndex; if ($r) { $bad = "question screen $r"; break } }
+            if ($null -eq $bad) { $r = Test-AnswerScreen $answer $NameIndex $PublishedRoutes; if ($r) { $bad = "screen $r" } }
+            if ($null -ne $bad) { Add-Count $Stats $lang 'task' "skipped: $bad"; Write-Host ("   task skipped ({0}, {1}, {2}): {3}" -f $bad, $route, $lang, $question); continue }
+            $qk = "{0}|{1}|{2}" -f $route, $lang, $def.Key
+            if ($questionKeys.ContainsKey($qk)) { Add-Count $Stats $lang 'task' 'skipped: the question is already an entry of this page'; Write-Host ("   task skipped (duplicate question, {0}, {1}): {2}" -f $route, $lang, $question); continue }
+            $clash = @($def.Phrases | ? { $phraseKeys.ContainsKey(("{0}|{1}|{2}" -f $route, $lang, $_.Key)) })
+            if ($clash.Count -gt 0) { Add-Count $Stats $lang 'task' 'skipped: a phrase is used by another entry of this page'; Write-Host ("   task skipped (phrase used by another entry, {0}, {1}): {2} | {3}" -f $route, $lang, $question, $clash[0].Text); continue }
+            $questionKeys[$qk] = 1
+            foreach ($ph in $def.Phrases) { $phraseKeys[("{0}|{1}|{2}" -f $route, $lang, $ph.Key)] = 1 }
+            $result.Add([pscustomobject]@{ Portal = $PortalCode; Route = $route; Lang = $lang; Kind = 'task'; Category = 'task'; Title = $titleByRoute[$route]; Question = $def.Question; QuestionKey = $def.Key; Phrases = $def.Phrases; Answer = $answer })
+            Add-Count $Stats $lang 'task' 'desired'
+        }
+    }
+    return , $result
+}
+
 # A statistics bag: Stats[lang][kind][label] = count.
 function Add-Count($Stats, [string]$Lang, [string]$Kind, [string]$Label) {
     if (-not $Stats.ContainsKey($Lang)) { $Stats[$Lang] = @{} }
@@ -863,6 +909,8 @@ if ($MyInvocation.InvocationName -ne '.') {
             $routes = @($pages | % { [string]$_.RoutePath })
             $stats = @{}
             $entries = New-PortalEntries $pc $pages $nameIndex $routes $stats
+            $curated = New-CuratedEntries $pc $pages $nameIndex $routes $stats $entries
+            foreach ($ce in $curated) { $entries.Add($ce) }
             $existing = @(Invoke-Select $cn "SELECT e.Id, e.RoutePath, e.Language, CONVERT(char(64), e.QuestionKey, 2) AS QuestionKeyHex, e.AnswerText, e.Status, e.CreatedBy, e.UpdatedBy, e.KnowledgeVersionNumber FROM AIAssistant.FaqEntry AS e WHERE e.PortalCode = @p" @{ p = $pc })
             $phraseRows = @(Invoke-Select $cn "SELECT p.FaqId, CONVERT(char(64), p.PhraseKey, 2) AS PhraseKeyHex FROM AIAssistant.FaqPhrase AS p INNER JOIN AIAssistant.FaqEntry AS e ON e.Id = p.FaqId WHERE e.PortalCode = @p AND e.CreatedBy = $($script:Marker)" @{ p = $pc })
             $phraseByEntry = @{}

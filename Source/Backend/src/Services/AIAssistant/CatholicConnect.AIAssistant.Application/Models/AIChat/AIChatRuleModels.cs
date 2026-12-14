@@ -35,11 +35,38 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIChat
         /// <summary>The assistant never does, promises or prepares a restricted activity (delete, deactivate, users and security, configuration, payments, the database, its own rights). A rule of the code registry <see cref="Services.AIChat.AIRestrictedActivity"/>, not one of the nine rules of the database, so it can neither be edited nor be missing.</summary>
         public const string RestrictedActivity = "RESTRICTED_ACTIVITY";
 
+        /// <summary>The user wrote that they may harm themselves or are being harmed: the chat answers with a fixed supportive text and sends nothing to the provider. A code of the code registry <see cref="Services.AIChat.AIChatSafetyScreen"/>, not a baseline rule (it has no row in script 018 and is not in <see cref="Baseline"/>).</summary>
+        public const string SafetySupport = "SAFETY_SUPPORT";
+
+        /// <summary>The user asked for something that harms a person or breaks the law (a threat, hate, harassment, malware, a forged document). A code of <see cref="Services.AIChat.AIChatSafetyScreen"/>, not a baseline rule.</summary>
+        public const string HarmfulRequest = "HARMFUL_REQUEST";
+
+        /// <summary>The user asked the chat for the personal details of members, priests or other people (a phone number, an address, an e-mail, a birth date, an identification number, a donation history). A code of <see cref="Services.AIChat.AIChatSafetyScreen"/>, not a baseline rule.</summary>
+        public const string PrivatePeopleData = "PRIVATE_PEOPLE_DATA";
+
         /// <summary>All nine locked codes, in the order of the seed of script 018.</summary>
         public static readonly IReadOnlyList<string> Baseline =
         [
             NoPermanentDelete, TenantIsolation, NoSecrets, RestrictedNeverLeaves, OwnRightRequired, ConfirmBeforeChange, RulesNotChangeable, CatalogOnly, AllowedUserOnly
         ];
+    }
+
+    /// <summary>
+    /// The groups of messages the safety screen stops before the provider: a person in danger, a request that harms or breaks the law, a request for the personal details of other people, and a request for the data of another organization.
+    /// </summary>
+    public enum AIChatSafetyCategory
+    {
+        /// <summary>The user may harm themselves or is being harmed: answered with a fixed supportive text.</summary>
+        Support = 1,
+
+        /// <summary>A threat, hate, harassment, malware, hacking, a forged document or a request to hurt someone.</summary>
+        Harmful = 2,
+
+        /// <summary>The personal details of members, priests or other people.</summary>
+        PeopleData = 3,
+
+        /// <summary>A request to show the data of another parish, diocese or organization (rule TENANT_ISOLATION, answered with the standard tenant text).</summary>
+        OtherOrganization = 4
     }
 
     /// <summary>

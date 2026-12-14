@@ -325,7 +325,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     return result;
                 }
                 string message = input.Message.Trim();
-                var screened = AIChatRuleEngine.ScreenUserMessage(message);
+                var screened = AIChatRuleEngine.ScreenUserMessage(message, portal == AIChatLimits.DiocesePortal);
                 if (!screened.IsAllowed)
                 {
                     AppLogger.LogWarning(logger, null, AIChatLogMessages.MessageStopped, screened.RuleCode, userContext.UserId);
@@ -362,6 +362,29 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = accessNotice });
                     AppLogger.LogInformation(logger, null, AIChatLogMessages.AccessNoticeGiven, userContext.UserId, portal);
                     result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = accessNotice, IsAccessDenied = true, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.Success;
+                    return result;
+                }
+
+                // A table pasted from a sheet with a request to add its rows ("can you create these two parishes"): the chat reads the columns by their header and answers with one card for each row; the card opens the add page
+                // with the row's values already in the fields and lists the required fields the table left empty. Nothing is saved by the chat and no model is called; a password is never read (the person types it on the page).
+                // The card is built by the navigation service only when the role holds the Read/Write right of the add page; with no card the chat goes on as before.
+                var prefill = AIPagePrefill.Parse(portal, message, language);
+                var prefillCard = prefill is null ? null : AIPagePrefill.BuildCard(await navigation.BuildForRoutesAsync(portal, [prefill.Route], language, true), prefill);
+                if (prefillCard is not null)
+                {
+                    string prefillText = AIChatTexts.Get(AIChatText.PrefillReady, language);
+                    if (conversationId == 0)
+                    {
+                        var started = await repository.StartConversationAsync(new AIChatStartDTO { AccountId = access.AccountId.Value, UserId = userContext.UserId, Language = language, Title = ConversionHelper.LimitText(message, AIChatLimits.TitleMaxLength) });
+                        conversationId = started.Id ?? 0;
+                    }
+
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
+                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = prefillText, ExtrasJson = AIChatExtras.Serialize([], prefillCard, null) });
+                    AppLogger.LogInformation(logger, null, AIChatLogMessages.PrefillAnswered, userContext.UserId, portal, prefillCard.Pages.Count);
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = prefillText, Navigation = prefillCard, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.Success;
                     return result;
