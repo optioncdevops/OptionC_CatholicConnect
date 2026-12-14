@@ -51,8 +51,8 @@ export const PRAYER_CONTENT_RANGE_LIMITS = Object.freeze({
 /** The texts of the form rules (the same as the API validators). */
 export const PRAYER_CONTENT_MESSAGES = Object.freeze({
   titleRequired: 'Title Is Required.',
-  startsAtRequired: 'Starts At Is Required.',
-  endsAtRequired: 'Ends At Is Required.',
+  startsAtRequired: 'Starts At Date And Time Are Required.',
+  endsAtRequired: 'Ends At Date And Time Are Required.',
   endsAtBeforeStart: 'Ends At Cannot Be Before Starts At.',
   kindRequired: 'Kind Is Required.',
   publishedOnRequired: 'Published On Is Required.',
