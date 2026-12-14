@@ -10,7 +10,7 @@ SET XACT_ABORT ON;
 DECLARE @T nvarchar(150), @R int, @Cat int, @Cat2 int, @DocView int, @DocDown int, @DocLink int, @DocFeat int, @FileId int, @Count int, @I int;
 DECLARE @Out TABLE (Result int, NotifiedCount int NULL);
 DECLARE @Check TABLE (Name nvarchar(200), Ok bit);
-DECLARE @File TABLE (Result int, DocumentId int, FileId int, StoredFileName nvarchar(100), OriginalFileName nvarchar(260), ContentType varchar(100));
+DECLARE @File TABLE (Result int, DocumentId int, FileId int, StoredFileName nvarchar(100), OriginalFileName nvarchar(260), ContentType varchar(100), IsPersonalised bit NULL);  -- IsPersonalised: script 920 (DC3) adds it to center action 3
 DECLARE @CatRow TABLE (Id int, Name nvarchar(100), Description nvarchar(250), SortOrder int, IsActive bit, DocumentCount int);
 DECLARE @Total TABLE (TotalCount int);
 

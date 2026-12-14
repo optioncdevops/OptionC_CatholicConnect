@@ -2726,6 +2726,18 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The title of the publish notification (nvarchar(200)), from the API's catalog.</summary>
             public const string NotifyTitle = "@NotifyTitle";
+
+            /// <summary>Who sees the document (tinyint; phase DC3): 1 All Parishioners, 2 Selected Families.</summary>
+            public const string Audience = "@Audience";
+
+            /// <summary>The families of a Selected Families document (table type StoredProcedure.IdType; phase DC3).</summary>
+            public const string AudienceFamilyIds = "@AudienceFamilyIds";
+
+            /// <summary>1 when the PDF files are pre-filled with the reader's data (bit; phase DC3).</summary>
+            public const string IsPersonalised = "@IsPersonalised";
+
+            /// <summary>The field map of one file (table type StoredProcedure.DocumentFieldMapType; phase DC3).</summary>
+            public const string FieldMap = "@FieldMap";
         }
 
         /// <summary>
@@ -2739,6 +2751,19 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>1 to list only the documents the signed-in user saved (bit; phase DC2).</summary>
             public const string SavedOnly = "@SavedOnly";
+
+            /// <summary>The answers of a form submission (table type StoredProcedure.DocumentFormAnswerType; phase DC3).</summary>
+            public const string Answers = "@Answers";
+        }
+
+        /// <summary>
+        /// Parameters of the DocumentFormController procedure (Parish.usp_DocumentForm_Manage, phase DC3) that no other controller uses; the parish, the
+        /// identifier, the status and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class DocumentForm
+        {
+            /// <summary>The whole form of a save (table type StoredProcedure.DocumentFormFieldType).</summary>
+            public const string Fields = "@Fields";
         }
 
         /// <summary>

@@ -36,11 +36,17 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary
         /// <summary>Gets or sets the active languages (dbo.Language).</summary>
         public List<LookupResult> Languages { get; set; } = [];
 
-        /// <summary>Gets or sets the access modes: 1 View Only, 2 View And Download, 3 Link.</summary>
+        /// <summary>Gets or sets the access modes: 1 View Only, 2 View And Download, 3 Link, 4 Online Form (phase DC3).</summary>
         public List<LookupResult> AccessModes { get; set; } = [];
 
         /// <summary>Gets or sets the statuses: 1 Draft, 2 Published.</summary>
         public List<LookupResult> Statuses { get; set; } = [];
+
+        /// <summary>Gets or sets the audiences (phase DC3): 1 All Parishioners, 2 Selected Families.</summary>
+        public List<LookupResult> Audiences { get; set; } = [];
+
+        /// <summary>Gets or sets the online form field types (phase DC3): 1 Text, 2 Long Text, 3 Number, 4 Date, 5 Email, 6 Phone, 7 Single Choice, 8 Multiple Choice, 9 Yes/No.</summary>
+        public List<LookupResult> FormFieldTypes { get; set; } = [];
     }
 
     /// <summary>
@@ -60,7 +66,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary
         /// <summary>Gets or sets the name of the category.</summary>
         public string CategoryName { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the access mode: 1 View Only, 2 View And Download, 3 Link.</summary>
+        /// <summary>Gets or sets the access mode: 1 View Only, 2 View And Download, 3 Link, 4 Online Form (phase DC3).</summary>
         public byte AccessMode { get; set; }
 
         /// <summary>Gets or sets the status: 1 Draft, 2 Published.</summary>
@@ -83,6 +89,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary
 
         /// <summary>Gets or sets the last change (UTC): the update, else the creation.</summary>
         public DateTime UpdatedAt { get; set; }
+
+        /// <summary>Gets or sets who sees the document (phase DC3): 1 All Parishioners, 2 Selected Families.</summary>
+        public byte Audience { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the PDF files are pre-filled with the reader's own data (phase DC3).</summary>
+        public bool IsPersonalised { get; set; }
+
+        /// <summary>Gets or sets the number of submissions of an online form (phase DC3; 0 for any other document).</summary>
+        public int SubmissionCount { get; set; }
     }
 
     /// <summary>
@@ -146,6 +161,81 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary
 
         /// <summary>Gets or sets the current files, one per language.</summary>
         public List<DocumentFileResult> Files { get; set; } = [];
+
+        /// <summary>Gets or sets the families of a Selected Families document, by name (phase DC3; empty for All Parishioners).</summary>
+        public List<DocumentFamilyResult> Families { get; set; } = [];
+
+        /// <summary>Gets or sets the field maps of the current files of a personalised document (phase DC3).</summary>
+        public List<DocumentFieldMapResult> FieldMaps { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One family of the audience of a Selected Families document (Parish.usp_Document_Manage ActionId 4, third result set; phase DC3).
+    /// </summary>
+    public class DocumentFamilyResult
+    {
+        /// <summary>Gets or sets the family (Parish.Family.Id).</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the family code.</summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the family name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// One family of the audience picker (Parish.usp_Document_Manage ActionId 14; phase DC3).
+    /// </summary>
+    public class DocumentFamilyPickResult: DocumentFamilyResult
+    {
+        /// <summary>Gets or sets the head of the family ("Last, First"), or null.</summary>
+        public string? HeadName { get; set; }
+
+        /// <summary>Gets or sets the number of live, not archived members.</summary>
+        public int MemberCount { get; set; }
+    }
+
+    /// <summary>
+    /// One row of the field map of a current file (Parish.usp_Document_Manage ActionId 4, fourth result set; phase DC3).
+    /// </summary>
+    public class DocumentFieldMapResult
+    {
+        /// <summary>Gets or sets the file (Parish.DocumentFile.Id).</summary>
+        public int DocumentFileId { get; set; }
+
+        /// <summary>Gets or sets the full name of the AcroForm field.</summary>
+        public string FieldName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the data key (DocumentPersonalisationKeys) the field is filled with.</summary>
+        public string DataKey { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// One AcroForm field of a PDF file, read by IPdfFormFiller (phase DC3).
+    /// </summary>
+    public class PdfFormFieldResult
+    {
+        /// <summary>Gets or sets the full name of the field (the names of its parents and its own, joined with dots).</summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the field type: Text, CheckBox, RadioButton, ComboBox, ListBox, Signature, PushButton or Other (DocumentLimits.PdfField*).</summary>
+        public string FieldType { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets a value indicating whether a personalised PDF can fill the field (a text field that is not read-only).</summary>
+        public bool IsFillable { get; set; }
+    }
+
+    /// <summary>
+    /// One data key of the personalisation catalog (DocumentPersonalisationKeys; phase DC3).
+    /// </summary>
+    public class DocumentPersonalisationKeyResult
+    {
+        /// <summary>Gets or sets the key stored in the field map.</summary>
+        public string Key { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the label shown in the field map editor.</summary>
+        public string Label { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -321,6 +411,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary
     {
         /// <summary>The parish has a live category with the name, or a live document with the title.</summary>
         Exists = -99,
+
+        /// <summary>An online form is published, or stays published, without an active field (phase DC3).</summary>
+        OnlineFormNoField = -11,
+
+        /// <summary>A personalised document has a file that is not a PDF, or a field map names a document that is not personalised or a file that is not a PDF (phase DC3).</summary>
+        PersonalisedInvalid = -10,
+
+        /// <summary>A Selected Families document has no family, or a family that is not a live family of the parish (phase DC3).</summary>
+        AudienceInvalid = -9,
 
         /// <summary>A link to a portal page (starting with /) that is not a page every parishioner can open (Parish.fn_DocumentPortalPage, phase DC2).</summary>
         LinkPageInvalid = -8,

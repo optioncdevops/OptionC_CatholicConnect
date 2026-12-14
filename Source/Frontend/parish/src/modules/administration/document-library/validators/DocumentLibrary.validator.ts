@@ -16,10 +16,34 @@ export const DOCUMENT_FIELD_LIMITS = Object.freeze({
   tagText: 50,
   fileName: 260,
   maxFeatured: 4,
+  maxAudienceFamilies: 500,
+  maxMappedFields: 200,
 } as const)
 
-/** The access modes of a document (`DocumentLimits.AccessMode*`): View Only, View And Download, Link. */
-export const DOCUMENT_ACCESS_MODE = Object.freeze({ viewOnly: '1', viewAndDownload: '2', link: '3' } as const)
+/** The access modes of a document (`DocumentLimits.AccessMode*`): View Only, View And Download, Link, Online Form. */
+export const DOCUMENT_ACCESS_MODE = Object.freeze({ viewOnly: '1', viewAndDownload: '2', link: '3', onlineForm: '4' } as const)
+
+/** Who sees a document (`DocumentLimits.Audience*`): every parishioner or only the chosen families. */
+export const DOCUMENT_AUDIENCE = Object.freeze({ allParishioners: '1', selectedFamilies: '2' } as const)
+
+/** The field types of an online form (`DocumentFormLimits.Field*`). */
+export const DOCUMENT_FORM_FIELD_TYPE = Object.freeze({
+  text: 1, longText: 2, number: 3, date: 4, email: 5, phone: 6, singleChoice: 7, multipleChoice: 8, yesNo: 9,
+} as const)
+
+/** The limits of an online form (`DocumentFormLimits`); the API validator is authoritative. */
+export const DOCUMENT_FORM_LIMITS = Object.freeze({
+  maxActiveFields: 40,
+  maxFieldRows: 80,
+  label: 150,
+  helpText: 300,
+  optionsMin: 2,
+  optionsMax: 20,
+  option: 100,
+} as const)
+
+/** The statuses of a form submission (`DocumentFormLimits.Status*`). */
+export const DOCUMENT_SUBMISSION_STATUS = Object.freeze({ new: 1, reviewed: 2 } as const)
 
 /** The statuses of a document (`DocumentLimits.Status*`). */
 export const DOCUMENT_STATUS = Object.freeze({ draft: 1, published: 2 } as const)
@@ -74,18 +98,47 @@ export const DOCUMENT_MESSAGES = Object.freeze({
   reportEndRequired: 'End Date Is Required.',
   reportEndBeforeStart: 'End Date Must Be On Or After Start Date.',
   reportRangeTooLong: 'The Period Must Be 366 Days Or Shorter.',
+  audienceRequired: 'Choose Who Can See The Document.',
+  familiesRequired: 'Choose At Least One Family.',
+  familiesTooMany: 'Choose At Most 500 Families.',
+  personalizedNeedsPdf: 'A Personalized Document Accepts Only PDF Files.',
+  fieldMapTooMany: 'A Field Map Can Fill At Most 200 Fields.',
+  formLabelRequired: 'Field Label Is Required.',
+  formLabelTooLong: 'Field Label Must Be 150 Characters Or Fewer.',
+  formFieldTypeRequired: 'Field Type Is Required.',
+  formOptionsRequired: 'A Choice Field Needs 2 To 20 Options.',
+  formOptionInvalid: 'Each Option Must Be 1 To 100 Characters.',
+  formOptionsDuplicate: 'The Options Of A Field Must Be Different.',
+  formHelpTextTooLong: 'Help Text Must Be 300 Characters Or Fewer.',
+  formFieldRowsTooMany: 'A Form Can Send At Most 80 Fields.',
+  formFieldsTooMany: 'A Form Can Have At Most 40 Active Fields.',
 } as const)
 
 /** Whole numbers only (the display order). */
 const WHOLE_NUMBER = /^\d+$/
 
-/** The extensions an access mode accepts (none for a Link document). */
-export const documentFileExtensions = (accessMode: string): readonly string[] =>
-  accessMode === DOCUMENT_ACCESS_MODE.viewOnly ? DOCUMENT_FILE_LIMITS.viewOnlyExtensions : accessMode === DOCUMENT_ACCESS_MODE.viewAndDownload ? DOCUMENT_FILE_LIMITS.viewAndDownloadExtensions : []
+/** The extension of a personalised document's file: only a PDF can be pre-filled. */
+const PDF_EXTENSION = 'pdf'
+
+/** The extensions an access mode accepts (none for a Link or an Online Form document; only PDF for a personalised one). */
+export const documentFileExtensions = (accessMode: string, isPersonalised = false): readonly string[] =>
+  accessMode !== DOCUMENT_ACCESS_MODE.viewOnly && accessMode !== DOCUMENT_ACCESS_MODE.viewAndDownload ? []
+    : isPersonalised ? [PDF_EXTENSION]
+      : accessMode === DOCUMENT_ACCESS_MODE.viewOnly ? DOCUMENT_FILE_LIMITS.viewOnlyExtensions : DOCUMENT_FILE_LIMITS.viewAndDownloadExtensions
+
+/** The lower-case extension of a file name or a stored extension (`.pdf`, `pdf`, `form.PDF`), `''` when it has none. */
+const extensionOf = (name: string): string => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : name.toLowerCase())
+
+/** True for a PDF file (the stored extension of a document file): only a PDF of a personalised document has fields to map. */
+export const isPdfExtension = (extension: string): boolean => extensionOf(extension) === PDF_EXTENSION
+
+/** True for a choice field type (Single Choice, Multiple Choice): only those carry options. */
+export const isChoiceFormFieldType = (fieldType: string): boolean =>
+  fieldType === String(DOCUMENT_FORM_FIELD_TYPE.singleChoice) || fieldType === String(DOCUMENT_FORM_FIELD_TYPE.multipleChoice)
 
 /** The size, name and type rules of a chosen file for an access mode; the message of the first broken rule, or undefined. */
 export const validateDocumentFile = (file: File, accessMode: string): string | undefined => {
-  const extension = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase() : ''
+  const extension = file.name.includes('.') ? extensionOf(file.name) : ''
   if (file.size > megabytesToBytes(DOCUMENT_FILE_LIMITS.maxSizeMb)) return DOCUMENT_MESSAGES.fileTooLarge
   if (file.name.length > DOCUMENT_FIELD_LIMITS.fileName) return DOCUMENT_MESSAGES.fileNameTooLong
   if (!(DOCUMENT_FILE_LIMITS.viewAndDownloadExtensions as readonly string[]).includes(extension)) return DOCUMENT_MESSAGES.fileTypeNotAllowed
@@ -154,6 +207,9 @@ export const documentSchema = (isNew: boolean, hasFiles: boolean) =>
       file: z.array(z.instanceof(File)),
       status: z.string(),
       notifyParishioners: z.boolean(),
+      audience: z.string().min(1, DOCUMENT_MESSAGES.audienceRequired),
+      families: z.array(z.object({ id: z.number(), code: z.string(), name: z.string() })),
+      isPersonalised: z.boolean(),
     })
     .superRefine((v, ctx) => {
       const isLink = v.accessMode === DOCUMENT_ACCESS_MODE.link
@@ -171,6 +227,9 @@ export const documentSchema = (isNew: boolean, hasFiles: boolean) =>
       const fileError = file ? validateDocumentFile(file, v.accessMode) : undefined
       if (fileError) ctx.addIssue({ code: 'custom', path: ['file'], message: fileError })
       if (file && v.languageId === '') ctx.addIssue({ code: 'custom', path: ['languageId'], message: DOCUMENT_MESSAGES.languageRequired })
+      if (file && !fileError && v.isPersonalised && extensionOf(file.name) !== PDF_EXTENSION) ctx.addIssue({ code: 'custom', path: ['file'], message: DOCUMENT_MESSAGES.personalizedNeedsPdf })
+      if (v.audience === DOCUMENT_AUDIENCE.selectedFamilies && v.families.length === 0) ctx.addIssue({ code: 'custom', path: ['families'], message: DOCUMENT_MESSAGES.familiesRequired })
+      if (v.audience === DOCUMENT_AUDIENCE.selectedFamilies && v.families.length > DOCUMENT_FIELD_LIMITS.maxAudienceFamilies) ctx.addIssue({ code: 'custom', path: ['families'], message: DOCUMENT_MESSAGES.familiesTooMany })
       if (isNew && v.status === '') ctx.addIssue({ code: 'custom', path: ['status'], message: DOCUMENT_MESSAGES.statusRequired })
     })
 
@@ -188,4 +247,55 @@ export const documentReportSchema = z
     if (v.startDate === '' || v.endDate === '') return
     if (v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: DOCUMENT_MESSAGES.reportEndBeforeStart })
     else if (v.endDate >= shiftIsoDate(v.startDate, 0, DOCUMENT_REPORT_LIMITS.maxDays)) ctx.addIssue({ code: 'custom', path: ['endDate'], message: DOCUMENT_MESSAGES.reportRangeTooLong })
+  })
+
+/** The schema of Map Fields (`DocumentFieldMapDTOValidator`): at most 200 mapped fields; each PDF field appears once, so a field is never mapped twice. */
+export const documentFieldMapSchema = z
+  .object({ rows: z.array(z.object({ fieldName: z.string(), dataKey: z.string() })) })
+  .superRefine((v, ctx) => {
+    if (v.rows.filter((row) => row.dataKey !== '').length > DOCUMENT_FIELD_LIMITS.maxMappedFields) ctx.addIssue({ code: 'custom', path: ['rows'], message: DOCUMENT_MESSAGES.fieldMapTooMany })
+  })
+
+/**
+ * The schema of the field dialog of the form editor (`DocumentFormFieldDTOValidator`): the label, the type, the help text and, for a choice field, 2 to 20
+ * different options of 1 to 100 characters (letter case ignored when comparing). The options of any other type are not sent.
+ */
+export const documentFormFieldSchema = z
+  .object({
+    label: z.string().trim().min(1, DOCUMENT_MESSAGES.formLabelRequired).max(DOCUMENT_FORM_LIMITS.label, DOCUMENT_MESSAGES.formLabelTooLong),
+    fieldType: z.string().min(1, DOCUMENT_MESSAGES.formFieldTypeRequired),
+    isRequired: z.boolean(),
+    isActive: z.boolean(),
+    helpText: z.string().trim().max(DOCUMENT_FORM_LIMITS.helpText, DOCUMENT_MESSAGES.formHelpTextTooLong),
+    options: z.array(z.object({ text: z.string() })),
+  })
+  .superRefine((v, ctx) => {
+    if (!isChoiceFormFieldType(v.fieldType)) return
+    if (v.options.length < DOCUMENT_FORM_LIMITS.optionsMin || v.options.length > DOCUMENT_FORM_LIMITS.optionsMax) ctx.addIssue({ code: 'custom', path: ['options'], message: DOCUMENT_MESSAGES.formOptionsRequired })
+    const seen = new Set<string>()
+    v.options.forEach((option, index) => {
+      const text = option.text.trim()
+      if (text === '' || text.length > DOCUMENT_FORM_LIMITS.option) ctx.addIssue({ code: 'custom', path: ['options', index, 'text'], message: DOCUMENT_MESSAGES.formOptionInvalid })
+      else if (seen.has(text.toLowerCase())) ctx.addIssue({ code: 'custom', path: ['options', index, 'text'], message: DOCUMENT_MESSAGES.formOptionsDuplicate })
+      seen.add(text.toLowerCase())
+    })
+  })
+
+/** The schema of the form editor (`DocumentFormDTOValidator`): at most 80 field rows and at most 40 active fields; each field was checked by its dialog. */
+export const documentFormBuilderSchema = z
+  .object({
+    fields: z.array(z.object({
+      fieldId: z.number().optional(),
+      hasAnswers: z.boolean(),
+      label: z.string(),
+      fieldType: z.string(),
+      isRequired: z.boolean(),
+      isActive: z.boolean(),
+      helpText: z.string(),
+      options: z.array(z.object({ text: z.string() })),
+    })),
+  })
+  .superRefine((v, ctx) => {
+    if (v.fields.length > DOCUMENT_FORM_LIMITS.maxFieldRows) ctx.addIssue({ code: 'custom', path: ['fields'], message: DOCUMENT_MESSAGES.formFieldRowsTooMany })
+    else if (v.fields.filter((field) => field.isActive).length > DOCUMENT_FORM_LIMITS.maxActiveFields) ctx.addIssue({ code: 'custom', path: ['fields'], message: DOCUMENT_MESSAGES.formFieldsTooMany })
   })

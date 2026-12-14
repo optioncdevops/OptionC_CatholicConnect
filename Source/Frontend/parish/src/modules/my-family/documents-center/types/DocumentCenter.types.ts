@@ -42,6 +42,8 @@ export interface CenterDocument {
   languages: CenterLanguage[] | null
   /** True when the signed-in person saved the document. */
   isSaved: boolean
+  /** True when the PDF is pre-filled with the signed-in person's own details when it is opened. */
+  isPersonalised: boolean
 }
 
 /**
@@ -114,4 +116,52 @@ export interface CenterDocumentFilters {
 export interface CenterFileRequest {
   documentId: number
   languageId?: number
+}
+
+/** One field of an online form as a parishioner fills it (`DocumentFormFieldBaseResult`); `fieldType` 1 Text ... 9 Yes/No (`DocumentFormLimits.Field*`). */
+export interface CenterFormField {
+  id: number
+  label: string
+  fieldType: number
+  isRequired: boolean
+  options: string[]
+  helpText: string | null
+}
+
+/** An online form to fill (`CenterFormResult`): its active fields in order. */
+export interface CenterForm {
+  id: number
+  title: string
+  description: string | null
+  fields: CenterFormField[]
+}
+
+/** The values of the fill dialog: one entry per field (`f{id}`), a list for a Multiple Choice field, a text for any other. */
+export type CenterFormValues = Record<string, string | string[]>
+
+/** One answer of `SubmitCenterForm`: `values` for a Multiple Choice field, `value` for any other (a date `yyyy-MM-dd`, Yes/No `Yes` or `No`). */
+export interface CenterFormAnswer {
+  fieldId: number
+  value?: string
+  values: string[]
+}
+
+/** The JSON body of `SubmitCenterForm`. */
+export interface CenterFormSubmitInput {
+  documentId: number
+  answers: CenterFormAnswer[]
+}
+
+/** One of the person's own form submissions (`MyFormSubmissionResult`); `submittedAt` is UTC; `status` 1 New, 2 Reviewed. */
+export interface MyFormSubmissionRow {
+  id: number
+  documentId: number
+  title: string
+  submittedAt: string
+  status: number
+}
+
+/** A page of My Forms with the API's message (the text shown when the page is empty). */
+export interface MyFormSubmissionList extends PagedResult<MyFormSubmissionRow> {
+  statusMessage: string
 }

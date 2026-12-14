@@ -55,7 +55,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentLibrary
         /// <returns>The service.</returns>
         private DocumentLibraryService Service(UserContextData? user = null)
         {
-            return new DocumentLibraryService(_repository, _files, user ?? TestUsers.SignedIn(), _logger);
+            return new DocumentLibraryService(_repository, _files, new FakePdfFormFiller(), user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>A signed-in user of parish 12 with the given role.</summary>

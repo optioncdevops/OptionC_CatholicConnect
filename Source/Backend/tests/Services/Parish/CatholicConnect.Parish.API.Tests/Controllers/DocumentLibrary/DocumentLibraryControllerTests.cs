@@ -20,7 +20,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentLibrary
             nameof(DocumentLibraryController.SetDocumentStatus), nameof(DocumentLibraryController.DeleteDocumentCategory),
             nameof(DocumentLibraryController.DeleteDocument), nameof(DocumentLibraryController.RemoveDocumentFile),
             nameof(DocumentLibraryController.GetDocumentActivity), nameof(DocumentLibraryController.GetDocumentPortalPages),
-            nameof(DocumentLibraryController.GetDocumentActivityReport), nameof(DocumentLibraryController.GetExpiringDocuments)
+            nameof(DocumentLibraryController.GetDocumentActivityReport), nameof(DocumentLibraryController.GetExpiringDocuments),
+            nameof(DocumentLibraryController.GetDocumentFamilies), nameof(DocumentLibraryController.GetDocumentFormFields),
+            nameof(DocumentLibraryController.GetPersonalisationKeys), nameof(DocumentLibraryController.SaveDocumentFieldMap)
         ];
 
         /// <summary>The first bytes of a PDF file.</summary>
@@ -104,7 +106,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentLibrary
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DocumentLibraryController), nameof(DocumentLibraryController.DeleteDocumentCategory)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DocumentLibraryController), nameof(DocumentLibraryController.DeleteDocument)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DocumentLibraryController), nameof(DocumentLibraryController.RemoveDocumentFile)));
-            Assert.Equal(10, _actions.Count(name => name.StartsWith("Get", StringComparison.Ordinal)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(DocumentLibraryController), nameof(DocumentLibraryController.SaveDocumentFieldMap)));
+            Assert.Equal(13, _actions.Count(name => name.StartsWith("Get", StringComparison.Ordinal)));
         }
 
         /// <summary>The document saves read a multipart form.</summary>
@@ -220,7 +223,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentLibrary
             [
                 typeof(DocumentCategoryDTO), typeof(DocumentCategoryUpdateDTO), typeof(DocumentCategoryQueryDTO), typeof(DocumentBaseDTO), typeof(DocumentDTO),
                 typeof(DocumentUpdateDTO), typeof(DocumentStatusDTO), typeof(DocumentQueryDTO), typeof(DocumentActivityQueryDTO), typeof(DocumentActivityReportQueryDTO),
-                typeof(ExpiringDocumentQueryDTO)
+                typeof(ExpiringDocumentQueryDTO), typeof(DocumentFamilyQueryDTO), typeof(DocumentFieldMapDTO), typeof(DocumentFieldMapRowDTO)
             ];
             string[] names = [.. requests.SelectMany(type => type.GetProperties()).Select(property => property.Name)];
 

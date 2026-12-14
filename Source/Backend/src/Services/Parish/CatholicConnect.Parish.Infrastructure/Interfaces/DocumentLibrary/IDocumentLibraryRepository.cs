@@ -77,6 +77,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.DocumentLibrary
         /// <returns>The page and the total count.</returns>
         Task<PagedResult<ExpiringDocumentResult>> GetExpiringAsync(ExpiringDocumentQueryDTO query);
 
+        /// <summary>
+        /// Reads one page of the live, active families of the parish for the audience picker (phase DC3).
+        /// </summary>
+        /// <param name="query">The paging and search values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<DocumentFamilyPickResult>> GetFamiliesAsync(DocumentFamilyQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -132,6 +139,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.DocumentLibrary
         /// <param name="notifyTitle">The title of the publish notification (sent only when asked for and a draft becomes published and live).</param>
         /// <returns>The outcome: 1, or a DocumentSaveStatus, and the number of parishioners notified.</returns>
         Task<DocumentPublishOutcomeResult> SetStatusAsync(DocumentStatusDTO input, string notifyTitle);
+
+        /// <summary>
+        /// Replaces the field map of one current PDF file of a personalised document of the parish (phase DC3).
+        /// </summary>
+        /// <param name="input">The document, the file and the rows.</param>
+        /// <returns>The outcome: 1, 0 or -10.</returns>
+        Task<DocumentOutcomeResult> SaveFieldMapAsync(DocumentFieldMapDTO input);
 
         #endregion PUT Methods
 

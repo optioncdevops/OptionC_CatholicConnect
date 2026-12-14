@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Trash2 } from '@app/components/icons/fontAwesome'
+import { ArrowRightLeft, Eye, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -9,11 +9,17 @@ import { formatUtcDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { useLibraryDocumentFile, useRemoveDocumentFile } from '../../hooks/useDocumentLibrary'
-import type { LibraryDocumentFile } from '../../types/DocumentLibrary.types'
+import type { DocumentFieldMap, LibraryDocumentFile } from '../../types/DocumentLibrary.types'
+import { isPdfExtension } from '../../validators/DocumentLibrary.validator'
+import { DocumentFieldMapModal } from './DocumentFieldMapModal'
 
 export interface DocumentFilesTableProps {
   documentId: number
   files: LibraryDocumentFile[]
+  /** The document is saved as personalised: each PDF offers Map Fields. */
+  isPersonalised: boolean
+  /** The stored field maps of the document. */
+  fieldMaps: readonly DocumentFieldMap[]
   canWrite: boolean
   /** The form is saving: a file cannot be removed meanwhile. */
   busy: boolean
@@ -23,8 +29,9 @@ export interface DocumentFilesTableProps {
 /**
  * The stored files of an edited document, one per language: Preview reads the file through the API with the token and shows a PDF or a picture in a dialog (a Word or
  * Excel file offers its download there, under its original name); Remove deletes one language's file at once after a confirmation (the API refuses the last file).
+ * Map Fields (a PDF of a saved personalised document) chooses the parishioner detail each fillable field of that PDF is filled with.
  */
-export function DocumentFilesTable({ documentId, files, canWrite, busy, pageTitle }: DocumentFilesTableProps) {
+export function DocumentFilesTable({ documentId, files, isPersonalised, fieldMaps, canWrite, busy, pageTitle }: DocumentFilesTableProps) {
   //#region Hooks
   const remove = useRemoveDocumentFile()
   //#endregion
@@ -32,6 +39,7 @@ export function DocumentFilesTable({ documentId, files, canWrite, busy, pageTitl
   //#region States
   const [viewing, setViewing] = useState<LibraryDocumentFile>()
   const [toRemove, setToRemove] = useState<LibraryDocumentFile | null>(null)
+  const [mapping, setMapping] = useState<LibraryDocumentFile | null>(null)
   const file = useLibraryDocumentFile(viewing ? documentId : undefined, viewing?.id)
   //#endregion
 
@@ -53,11 +61,14 @@ export function DocumentFilesTable({ documentId, files, canWrite, busy, pageTitl
     { id: 'uploadedOn', header: 'Uploaded On', accessorFn: (row) => formatUtcDate(row.createdAt), enableSorting: false },
     actionsColumn<LibraryDocumentFile>((row) => [
       { key: 'preview', id: 'menuItemPreviewDocumentFile', label: 'Preview', icon: <Icon as={Eye} />, onSelect: () => { setViewing(row) } },
+      ...(canWrite && isPersonalised && isPdfExtension(row.fileExtension)
+        ? [{ key: 'mapFields', id: 'menuItemMapFields', label: 'Map Fields', icon: <Icon as={ArrowRightLeft} />, disabled: busy, onSelect: () => { setMapping(row) } }]
+        : []),
       ...(canWrite
         ? [{ key: 'remove', id: 'menuItemRemoveDocumentFile', label: 'Remove', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: busy, onSelect: () => { setToRemove(row) } }]
         : []),
     ]),
-  ], [canWrite, busy])
+  ], [canWrite, busy, isPersonalised])
   //#endregion
 
   //#region Render
@@ -96,6 +107,7 @@ export function DocumentFilesTable({ documentId, files, canWrite, busy, pageTitl
         onConfirm={confirmRemove}
         onCancel={() => { setToRemove(null) }}
       />
+      {mapping && <DocumentFieldMapModal documentId={documentId} file={mapping} fieldMaps={fieldMaps} pageTitle={pageTitle} onClose={() => { setMapping(null) }} />}
     </>
   )
   //#endregion

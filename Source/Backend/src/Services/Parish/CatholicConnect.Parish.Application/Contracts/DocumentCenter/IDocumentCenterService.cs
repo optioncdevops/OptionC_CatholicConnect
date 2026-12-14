@@ -44,6 +44,20 @@ namespace CatholicConnect.Parish.Application.Contracts.DocumentCenter
         /// <returns>ResultArgs containing a FileDownloadResult with the original file name.</returns>
         Task<ResultArgs> DownloadDocumentAsync(int documentId, int? languageId);
 
+        /// <summary>
+        /// Returns an online form visible to the signed-in user with its active fields (phase DC3).
+        /// </summary>
+        /// <param name="documentId">The document.</param>
+        /// <returns>ResultArgs containing the CenterFormResult.</returns>
+        Task<ResultArgs> GetFormAsync(int documentId);
+
+        /// <summary>
+        /// Returns one page of the signed-in user's own form submissions (phase DC3).
+        /// </summary>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>ResultArgs containing a PagedResult of MyFormSubmissionResult.</returns>
+        Task<ResultArgs> GetMyFormSubmissionsAsync(MyFormSubmissionQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -54,6 +68,13 @@ namespace CatholicConnect.Parish.Application.Contracts.DocumentCenter
         /// <param name="input">The document.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SaveDocumentAsync(CenterDocumentSaveDTO input);
+
+        /// <summary>
+        /// Submits an online form for the signed-in user (phase DC3).
+        /// </summary>
+        /// <param name="input">The form and the answers.</param>
+        /// <returns>ResultArgs containing the new submission identifier.</returns>
+        Task<ResultArgs> SubmitFormAsync(CenterFormSubmitDTO input);
 
         #endregion POST Methods
 

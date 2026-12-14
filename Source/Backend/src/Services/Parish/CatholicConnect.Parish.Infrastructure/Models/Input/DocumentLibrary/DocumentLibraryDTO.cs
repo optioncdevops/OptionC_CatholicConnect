@@ -54,7 +54,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentLibrary
         /// <summary>Gets or sets the description (at most 500 characters), or null.</summary>
         public string? Description { get; set; }
 
-        /// <summary>Gets or sets the access mode: 1 View Only, 2 View And Download, 3 Link (DocumentLimits).</summary>
+        /// <summary>Gets or sets the access mode: 1 View Only, 2 View And Download, 3 Link, 4 Online Form (phase DC3; no file and no link) (DocumentLimits).</summary>
         public byte AccessMode { get; set; }
 
         /// <summary>Gets or sets the link of a Link document (required there, null otherwise): a portal page starting with / or an address starting with https://, at most 500 characters.</summary>
@@ -101,6 +101,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentLibrary
 
         /// <summary>Gets or sets a value indicating whether the parishioners get a portal notification a few days before the due date (the tag date, which is then required; phase DC2).</summary>
         public bool RemindDue { get; set; }
+
+        /// <summary>Gets or sets who sees the document (phase DC3): 1 All Parishioners (the default) or 2 Selected Families.</summary>
+        public byte Audience { get; set; } = DocumentLimits.AudienceAllParishioners;
+
+        /// <summary>Gets or sets the families of a Selected Families document (at least one, at most DocumentLimits.MaxAudienceFamilies, live families of the parish); ignored for All Parishioners.</summary>
+        public List<int> FamilyIds { get; set; } = [];
+
+        /// <summary>Gets or sets a value indicating whether the PDF files are pre-filled with the reader's own data (phase DC3; View Only or View And Download, PDF files with form fields only).</summary>
+        public bool IsPersonalised { get; set; }
 
         /// <summary>Gets or sets the language of the file (dbo.Language.Id, an active language; required with a file).</summary>
         public int? LanguageId { get; set; }
@@ -159,7 +168,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentLibrary
         /// <summary>Gets or sets the status filter (1 Draft, 2 Published), or null for both.</summary>
         public byte? Status { get; set; }
 
-        /// <summary>Gets or sets the access mode filter (1 View Only, 2 View And Download, 3 Link), or null for every mode.</summary>
+        /// <summary>Gets or sets the access mode filter (1 View Only, 2 View And Download, 3 Link, 4 Online Form), or null for every mode.</summary>
         public byte? AccessMode { get; set; }
 
         /// <summary>Gets or sets the featured filter, or null for both.</summary>
@@ -230,5 +239,41 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentLibrary
 
         /// <summary>Gets or sets the size in bytes.</summary>
         public int SizeBytes { get; set; }
+    }
+
+    /// <summary>
+    /// Query of the families of the parish for the audience picker of a Selected Families document (phase DC3): the shared paging and search (the family code
+    /// or name contains the text); the list is always by family name. Bound from the query string of DocumentLibraryController.GetDocumentFamilies.
+    /// </summary>
+    public class DocumentFamilyQueryDTO: PagedQueryDTO
+    {
+    }
+
+    /// <summary>
+    /// One row of a field map: the AcroForm field of the PDF and the data key (DocumentPersonalisationKeys) it is filled with.
+    /// </summary>
+    public class DocumentFieldMapRowDTO
+    {
+        /// <summary>Gets or sets the full name of a text field of the PDF (at most DocumentLimits.FieldNameMaxLength characters).</summary>
+        public string FieldName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the data key, one of DocumentPersonalisationKeys.</summary>
+        public string DataKey { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Input DTO to save the field map of one current PDF file of a personalised document (phase DC3): the whole map of the file (an empty list clears it).
+    /// Bound from the JSON body of DocumentLibraryController.SaveDocumentFieldMap.
+    /// </summary>
+    public class DocumentFieldMapDTO
+    {
+        /// <summary>Gets or sets the document.</summary>
+        public int DocumentId { get; set; }
+
+        /// <summary>Gets or sets the current file of the document (Parish.DocumentFile.Id).</summary>
+        public int FileId { get; set; }
+
+        /// <summary>Gets or sets the rows (at most DocumentLimits.MaxMappedFields, one per field name).</summary>
+        public List<DocumentFieldMapRowDTO> Fields { get; set; } = [];
     }
 }

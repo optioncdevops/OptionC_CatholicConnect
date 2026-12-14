@@ -138,6 +138,15 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>The table type of a list of identifiers (Id int): the @Ids parameter of <see cref="FamilyBulkUpdate"/>.</summary>
         public const string IdType = "Parish.IdType";
 
+        /// <summary>The table type of the @FieldMap parameter of <see cref="DocumentManage"/> (script 918): FieldName, DataKey.</summary>
+        public const string DocumentFieldMapType = "Parish.DocumentFieldMapType";
+
+        /// <summary>The table type of the @Fields parameter of <see cref="DocumentFormManage"/> (script 918): RowNo, Id, Label, FieldType, IsRequired, Options, HelpText, SortOrder, IsActive.</summary>
+        public const string DocumentFormFieldType = "Parish.DocumentFormFieldType";
+
+        /// <summary>The table type of the @Answers parameter of <see cref="DocumentCenterManage"/> (script 918): FieldId, Value.</summary>
+        public const string DocumentFormAnswerType = "Parish.DocumentFormAnswerType";
+
         /// <summary>
         /// Changes the filled fields of several families of the signed-in user's parish. Parameters: @ParishId, @Ids (table type <see cref="IdType"/>), @HomePhone,
         /// @MissionParishId, @IsActive, @MailingCity, @MailingStateId, @MailingZipCode, @MailingCountryId, @CopyPhysicalToMailing, @UpdatedBy. Returns Result = the count changed.
@@ -1076,7 +1085,11 @@ namespace CatholicConnect.Parish.Infrastructure
         /// @Description, @AccessMode, @LinkUrl, @Keywords, @TagText, @TagDate, @IsFeatured, @PublishFrom, @ExpireOn, @Status, @ShowDescription, @ShowFileType,
         /// @ShowFileSize, @ShowUpdatedDate, @ShowLanguage, @ShowUploadedBy, @ShowTag, @RemindDue, @NotifyParishioners, @NotifyTitle, @FileId, @LanguageId,
         /// @OriginalFileName, @StoredFileName, @FileExtension, @ContentType, @SizeBytes, @ActivityType, @StartDate, @EndDate, @PageNumber, @PageSize, @Search,
-        /// @SortBy, @SortDescending.
+        /// @SortBy, @SortDescending. DC3, script 919: mode 4 Online Form; @Audience, @AudienceFamilyIds (table type <see cref="IdType"/>), @IsPersonalised,
+        /// @FieldMap (table type <see cref="DocumentFieldMapType"/>); 4 also the audience families and the field maps; 5 also Audience, IsPersonalised,
+        /// SubmissionCount; 6 also the audiences and the form field types; 14 one page of the families of the parish for the audience picker, then the count;
+        /// 15 replace the field map of one current PDF file of a personalised document. Refusals -9 audience, -10 personalisation, -11 an online form
+        /// without an active field.
         /// </summary>
         public const string DocumentManage = "Parish.usp_Document_Manage";
 
@@ -1087,9 +1100,21 @@ namespace CatholicConnect.Parish.Infrastructure
         /// DC2, script 916: 1 also the IsSaved flag and the saved and download counts; 2 also the Saved filter and the office phone of an empty page; 5 save a
         /// live document: 1 or 0; 6 unsave: 1; 7 the user's downloads of the last 90 days, then the count). Every hidden detail is answered NULL. Parameters:
         /// @ActionId, @ParishId, @UserId, @Id, @CategoryId, @LanguageId, @FileType, @ActivityType, @SavedOnly, @FileId, @PageNumber, @PageSize, @Search, @SortBy,
-        /// @SortDescending.
+        /// @SortDescending. DC3, script 920: every action sees only the documents visible to the user (All Parishioners, or a Selected Families document of
+        /// the user's family); 1 and 2 also IsPersonalised; 3 also IsPersonalised and -8 an Online Form; 8 an online form with its active fields; 9 submit a
+        /// form (@Answers, table type <see cref="DocumentFormAnswerType"/>, @NotifyTitle): Result, SubmissionId, NotifiedCount; 10 the user's form
+        /// submissions, then the count; 11 the field map of a file and the user's own data for a personalised PDF.
         /// </summary>
         public const string DocumentCenterManage = "Parish.usp_DocumentCenter_Manage";
+
+        /// <summary>
+        /// The online forms of the Document Library (script 921, phase DC3), selected by @ActionId (1 save the whole form from @Fields, table type
+        /// <see cref="DocumentFormFieldType"/>: 1, 0 not an online form, -2 a field of another form, -3 the type of an answered field, -4 more than 40 active
+        /// fields, -11 a published form without an active field; 2 mark a submission reviewed: 1 or 0; 3 the form and every field with HasAnswers; 4 one
+        /// submission and its answers; 5 one page of the submissions of a form, then the count; 6 the export rows: the form, the columns, the rows, the count,
+        /// the answers). Parameters: @ActionId, @ParishId, @UserId, @Id, @Status, @Fields, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string DocumentFormManage = "Parish.usp_DocumentForm_Manage";
 
         /// <summary>
         /// The due-date reminder of the documents (script 917, phase DC2; no ActionId, called only by DocumentReminderWorker): at most @BatchSize live documents

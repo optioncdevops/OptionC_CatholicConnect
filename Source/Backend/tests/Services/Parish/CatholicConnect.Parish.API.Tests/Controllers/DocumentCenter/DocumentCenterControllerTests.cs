@@ -12,11 +12,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentCenter
         private static readonly string[] _reads =
         [
             nameof(DocumentCenterController.GetDocumentCenterSummary), nameof(DocumentCenterController.GetCenterDocuments),
-            nameof(DocumentCenterController.PreviewDocument), nameof(DocumentCenterController.DownloadDocument), nameof(DocumentCenterController.GetMyDownloads)
+            nameof(DocumentCenterController.PreviewDocument), nameof(DocumentCenterController.DownloadDocument), nameof(DocumentCenterController.GetMyDownloads),
+            nameof(DocumentCenterController.GetCenterForm), nameof(DocumentCenterController.GetMyFormSubmissions)
         ];
 
         /// <summary>Every action of the controller.</summary>
-        private static readonly string[] _actions = [.. _reads, nameof(DocumentCenterController.SaveCenterDocument), nameof(DocumentCenterController.UnsaveCenterDocument)];
+        private static readonly string[] _actions =
+            [.. _reads, nameof(DocumentCenterController.SaveCenterDocument), nameof(DocumentCenterController.UnsaveCenterDocument), nameof(DocumentCenterController.SubmitCenterForm)];
 
         /// <summary>The first bytes of a PDF file.</summary>
         private static readonly byte[] _pdf = [0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37];
@@ -59,7 +61,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentCenter
             Assert.All(typeof(DocumentCenterController).GetMethod(action)!.GetParameters(), parameter => Assert.NotNull(parameter.GetCustomAttribute<FromQueryAttribute>()));
         }
 
-        /// <summary>The controller declares only the five reads, the save and the unsave.</summary>
+        /// <summary>The controller declares only the seven reads, the save, the unsave and the form submission.</summary>
         [Fact]
         public void Class_DeclaresOnlyTheKnownActions()
         {
@@ -135,7 +137,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentCenter
         [Fact]
         public void Requests_DoNotCarryAParishOrAUser()
         {
-            string[] names = [.. new[] { typeof(CenterDocumentQueryDTO), typeof(CenterDocumentSaveDTO), typeof(MyDownloadQueryDTO) }.SelectMany(type => type.GetProperties()).Select(property => property.Name)];
+            string[] names = [.. new[] { typeof(CenterDocumentQueryDTO), typeof(CenterDocumentSaveDTO), typeof(MyDownloadQueryDTO), typeof(CenterFormSubmitDTO), typeof(CenterFormAnswerDTO), typeof(MyFormSubmissionQueryDTO) }.SelectMany(type => type.GetProperties()).Select(property => property.Name)];
 
             Assert.DoesNotContain("ParishId", names);
             Assert.DoesNotContain("UserId", names);
@@ -228,6 +230,49 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.DocumentCenter
             Assert.Equal("baptism.pdf", file.FileDownloadName);
             Assert.Equal(DocumentLimits.PdfContentType, file.ContentType);
             Assert.Equal("nosniff", controller.Response.Headers.XContentTypeOptions.ToString());
+        }
+
+        /// <summary>The form submission is a POST with a body on the class feature with ReadIsEnough (phase DC3).</summary>
+        [Fact]
+        public void SubmitCenterForm_RunsWithReadOnly()
+        {
+            string action = nameof(DocumentCenterController.SubmitCenterForm);
+
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(DocumentCenterController), action));
+            Assert.Equal(action, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(DocumentCenterController), action)).Name);
+            Assert.NotNull(Assert.Single(typeof(DocumentCenterController).GetMethod(action)!.GetParameters()).GetCustomAttribute<FromBodyAttribute>());
+            var access = Assert.Single(ActionResults.AttributesOf<FeatureAccessAttribute>(typeof(DocumentCenterController), action));
+            Assert.Equal(ParishFeature.DocumentsCenter, access.Feature);
+            Assert.True(access.ReadIsEnough);
+        }
+
+        /// <summary>The Online Form actions call their service methods once with the request values and map the status (phase DC3).</summary>
+        /// <param name="code">The service status.</param>
+        /// <param name="http">The expected HTTP status.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.Created, StatusCodes.Status201Created)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task FormActions_PassTheValuesAndMapTheStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+            var controller = Create();
+            var query = new MyFormSubmissionQueryDTO { Search = "form" };
+            var input = new CenterFormSubmitDTO { DocumentId = 4, Answers = [new CenterFormAnswerDTO { FieldId = 2, Value = "Anna" }] };
+
+            var form = await controller.GetCenterForm(4);
+            Assert.Equal(4, _service.LastArgument);
+            var mine = await controller.GetMyFormSubmissions(query);
+            Assert.Same(query, _service.LastArgument);
+            var submitted = await controller.SubmitCenterForm(input);
+            Assert.Same(input, _service.LastArgument);
+
+            Assert.Equal([nameof(IDocumentCenterService.GetFormAsync), nameof(IDocumentCenterService.GetMyFormSubmissionsAsync), nameof(IDocumentCenterService.SubmitFormAsync)], _service.Calls);
+            Assert.All([form, mine, submitted], result => Assert.Equal(http, ActionResults.StatusOf(result)));
+            Assert.All([form, mine, submitted], result => Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value));
         }
     }
 }

@@ -7,6 +7,8 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentLibrary
     /// Parish Admin and the Pastor change the library (403 for any other role).
     /// Service Responsibility:
     /// - IDocumentLibraryService applies the business rules, checks and stores the files and returns ResultArgs; the parish, the user and the role are the token's.
+    /// - Phase DC3 adds the family picker of the Selected Families audience, the form fields of a PDF file, the personalisation data keys and the field map of
+    ///   a personalised document.
     /// </summary>
     [Authorize]
     [FeatureAccess(ParishFeature.DocumentLibrary)]
@@ -265,6 +267,80 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentLibrary
             return ApiResultArgs(await service.GetExpiringDocumentsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns one page of the active families of the parish for the audience picker (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Selected Families audience of the document form.
+        /// Request Flow: Client API GET -> DocumentLibraryController.GetDocumentFamilies() -> IDocumentLibraryService.GetFamiliesAsync() -> Database.
+        /// Validation Details: DocumentFamilyQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; the service lets only the Parish Admin and the Pastor read the list.
+        /// Service Interaction: Calls IDocumentLibraryService.GetFamiliesAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of DocumentFamilyPickResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The paging and search values.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the feature, or not the Parish Admin or the Pastor.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDocumentFamilies)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentLibrary.GetDocumentFamiliesSummary, Description = ParishSwaggerOperationDocs.DocumentLibrary.GetDocumentFamiliesDescription)]
+        public async Task<IActionResult> GetDocumentFamilies([FromQuery] DocumentFamilyQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetFamiliesAsync(query), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the AcroForm fields of one PDF file of a document of the parish (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The field list of the field map editor of a personalised document.
+        /// Request Flow: Client API GET -> DocumentLibraryController.GetDocumentFormFields() -> IDocumentLibraryService.GetFormFieldsAsync() -> Database, file store and IPdfFormFiller.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; the service reads the file in memory and lets only the Parish Admin and the Pastor read it.
+        /// Service Interaction: Calls IDocumentLibraryService.GetFormFieldsAsync().
+        /// Response Details: Standard ResultArgs holding a list of PdfFormFieldResult with status 200, or 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="documentId">The document identifier.</param>
+        /// <param name="fileId">The file identifier.</param>
+        /// <returns>The fields.</returns>
+        /// <response code="200">The fields.</response>
+        /// <response code="403">No right on the feature, or not the Parish Admin or the Pastor.</response>
+        /// <response code="404">No such file in the parish.</response>
+        /// <response code="422">The file is not a PDF or cannot be read.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetDocumentFormFields)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentLibrary.GetDocumentFormFieldsSummary, Description = ParishSwaggerOperationDocs.DocumentLibrary.GetDocumentFormFieldsDescription)]
+        public async Task<IActionResult> GetDocumentFormFields([FromQuery] int documentId, [FromQuery] int fileId)
+        {
+            return ApiResultArgs(await service.GetFormFieldsAsync(documentId, fileId), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns the data keys a field of a personalised PDF can be filled from (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data key select of the field map editor.
+        /// Request Flow: Client API GET -> DocumentLibraryController.GetPersonalisationKeys() -> IDocumentLibraryService.GetPersonalisationKeys().
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; the list is fixed in code.
+        /// Service Interaction: Calls IDocumentLibraryService.GetPersonalisationKeys().
+        /// Response Details: Standard ResultArgs holding a list of DocumentPersonalisationKeyResult with status 200, or 401, 403.
+        /// </remarks>
+        /// <returns>The keys and their labels.</returns>
+        /// <response code="200">The keys.</response>
+        /// <response code="403">No right on the feature.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetPersonalisationKeys)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentLibrary.GetPersonalisationKeysSummary, Description = ParishSwaggerOperationDocs.DocumentLibrary.GetPersonalisationKeysDescription)]
+        public IActionResult GetPersonalisationKeys()
+        {
+            return ApiResultArgs(service.GetPersonalisationKeys(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -406,6 +482,33 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentLibrary
         public async Task<IActionResult> SetDocumentStatus([FromBody] DocumentStatusDTO input)
         {
             return ApiResultArgs(await service.SetDocumentStatusAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Saves the field map of one current PDF file of a personalised document (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the field map editor.
+        /// Request Flow: Client API PUT -> DocumentLibraryController.SaveDocumentFieldMap() -> IDocumentLibraryService.SaveFieldMapAsync() -> Database, file store and IPdfFormFiller.
+        /// Validation Details: DocumentFieldMapDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the service checks every field name against the PDF and lets only the Parish Admin and the Pastor change.
+        /// Service Interaction: Calls IDocumentLibraryService.SaveFieldMapAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The document, the file and the rows (PDF field name, data key).</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The map was saved.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No Read/Write right, or not the Parish Admin or the Pastor.</response>
+        /// <response code="404">No such current file in the parish.</response>
+        /// <response code="422">A field is not a text field of the PDF, the file is not a PDF, or the document is not personalised.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.SaveDocumentFieldMap)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentLibrary.SaveDocumentFieldMapSummary, Description = ParishSwaggerOperationDocs.DocumentLibrary.SaveDocumentFieldMapDescription)]
+        public async Task<IActionResult> SaveDocumentFieldMap([FromBody] DocumentFieldMapDTO input)
+        {
+            return ApiResultArgs(await service.SaveFieldMapAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

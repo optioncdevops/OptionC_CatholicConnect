@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Activity, ChartColumn, EyeOff, Pencil, Plus, Send, Tags, Trash2 } from '@app/components/icons/fontAwesome'
+import { Activity, ChartColumn, ClipboardList, EyeOff, ListChecks, Pencil, Plus, Send, Tags, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -14,7 +14,8 @@ import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteDocument, useDocumentLibraryOptions, useLibraryDocuments, useSetDocumentStatus } from '../hooks/useDocumentLibrary'
 import type { LibraryDocumentFilters, LibraryDocumentRow } from '../types/DocumentLibrary.types'
 import {
-  INITIAL_DOCUMENT_FILTERS, YES_NO_OPTIONS, isPublishedDocument, lookupName, lookupOptions, nextDocumentStatus, toLibraryDocumentQuery,
+  INITIAL_DOCUMENT_FILTERS, YES_NO_OPTIONS, isOnlineFormDocument, isPublishedDocument, isSelectedFamiliesDocument, lookupName, lookupOptions, nextDocumentStatus,
+  toLibraryDocumentQuery,
 } from '../utils/documentLibraryUtils'
 import { DocumentActivityModal } from './partials/DocumentActivityModal'
 
@@ -24,7 +25,8 @@ const PAGE_TITLE = 'Document Library'
  * Document Library (menu feature 320, Administration): the parish's documents, paged, sorted and searched on the server, with the filters Category, Status, Access
  * Mode and Featured. Add Document and Edit open the form page; Publish asks first (with Notify Parishioners), Unpublish acts at once, Delete asks first; each shows
  * the API's message. View Activity lists who previewed or downloaded a document; Document Reports opens the activity and expiry reports. Only the Parish Admin and
- * the Pastor change the library (the menu gives them Read/Write and the API refuses any other role).
+ * the Pastor change the library (the menu gives them Read/Write and the API refuses any other role). Phase DC3: the Audience column (Selected Families as a badge),
+ * a Personalized badge, the submission count of an Online Form, and its actions Edit Form Fields and View Submissions.
  */
 export default function DocumentLibraryListPage() {
   //#region Hooks
@@ -83,6 +85,7 @@ export default function DocumentLibraryListPage() {
   //#region Columns
   const accessModes = options.data?.accessModes
   const statuses = options.data?.statuses
+  const audiences = options.data?.audiences
   const columns = useMemo<ColumnDef<LibraryDocumentRow>[]>(() => [
     { id: 'title', header: 'Title', accessorKey: 'title' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
@@ -95,8 +98,18 @@ export default function DocumentLibraryListPage() {
         <Row gap={2} wrap>
           <Badge tone={isPublishedDocument(row.original.status) ? 'success' : 'neutral'}>{lookupName(statuses, row.original.status)}</Badge>
           <Show when={row.original.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+          <Show when={row.original.isPersonalised}><Badge tone="info">Personalized</Badge></Show>
         </Row>
       ),
+    },
+    {
+      id: 'audience',
+      header: 'Audience',
+      enableSorting: false,
+      accessorFn: (row) => lookupName(audiences, row.audience),
+      cell: ({ row }) => (isSelectedFamiliesDocument(row.original.audience)
+        ? <Badge tone="primary">{lookupName(audiences, row.original.audience)}</Badge>
+        : <Text as="span">{lookupName(audiences, row.original.audience)}</Text>),
     },
     { id: 'languages', header: 'Languages', accessorFn: (row) => row.languages ?? '-', enableSorting: false },
     { id: 'files', header: 'Files', accessorFn: (row) => intToText(row.fileCount), enableSorting: false, meta: { align: 'right' } },
@@ -104,9 +117,22 @@ export default function DocumentLibraryListPage() {
     { id: 'expireOn', header: 'Expire On', accessorFn: (row) => formatDate(row.expireOn), enableSorting: false },
     { id: 'views', header: 'Views', accessorFn: (row) => intToText(row.viewCount), enableSorting: false, meta: { align: 'right' } },
     { id: 'downloads', header: 'Downloads', accessorFn: (row) => intToText(row.downloadCount), enableSorting: false, meta: { align: 'right' } },
+    { id: 'submissions', header: 'Submissions', accessorFn: (row) => (isOnlineFormDocument(row.accessMode) ? intToText(row.submissionCount) : '-'), enableSorting: false, meta: { align: 'right' } },
     { id: 'updatedAt', header: 'Updated On', accessorFn: (row) => formatUtcDate(row.updatedAt) },
     actionsColumn<LibraryDocumentRow>((row) => [
       { key: 'activity', id: 'menuItemViewDocumentActivity', label: 'View Activity', icon: <Icon as={Activity} />, onSelect: () => { setActivityOf(row) } },
+      ...(access.canWrite && isOnlineFormDocument(row.accessMode)
+        ? [
+            { key: 'formFields', id: 'menuItemEditFormFields', label: 'Edit Form Fields', icon: <Icon as={ListChecks} />, onSelect: () => { void navigate('/document-form-builder', { state: { id: row.id } }) } },
+            {
+              key: 'submissions',
+              id: 'menuItemViewSubmissions',
+              label: `View Submissions (${intToText(row.submissionCount)})`,
+              icon: <Icon as={ClipboardList} />,
+              onSelect: () => { void navigate('/document-form-submissions', { state: { id: row.id } }) },
+            },
+          ]
+        : []),
       ...(access.canWrite
         ? [
             { key: 'edit', id: 'menuItemEditDocument', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-library-document', { state: { id: row.id } }) } },
@@ -117,7 +143,7 @@ export default function DocumentLibraryListPage() {
           ]
         : []),
     ]),
-  ], [navigate, access.canWrite, accessModes, statuses, toggleStatus, askPublish])
+  ], [navigate, access.canWrite, accessModes, statuses, audiences, toggleStatus, askPublish])
   //#endregion
 
   //#region Render

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { BookMarked, Download, ExternalLink, Eye } from '@app/components/icons/fontAwesome'
+import { BookMarked, Download, ExternalLink, Eye, FilePen } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -14,10 +14,12 @@ import { idToText, intToText } from '@app/utilities/valueConvert'
 import { useCenterDocumentDownload, useCenterDocumentPreview, useCenterDocuments, useDocumentCenterSummary, useToggleSavedDocument } from '../hooks/useDocumentCenter'
 import type { CenterDocument, CenterDocumentFilters, CenterFileRequest, MyDownloadRow } from '../types/DocumentCenter.types'
 import {
-  ALL_CATEGORIES_KEY, FILE_TYPE_OPTIONS, INITIAL_CENTER_FILTERS, MY_DOWNLOADS_TAB_KEY, SAVED_TAB_KEY, SORT_OPTIONS, documentActions, documentDetails, downloadAgainFileName,
+  ALL_CATEGORIES_KEY, FILE_TYPE_OPTIONS, INITIAL_CENTER_FILTERS, MY_DOWNLOADS_TAB_KEY, MY_FORMS_TAB_KEY, SAVED_TAB_KEY, SORT_OPTIONS, documentActions, documentDetails, downloadAgainFileName,
   downloadFileName, isPortalLink, languageOptions, saveToggleLabel, toCenterDocumentQuery, toDownloadAgainRequest, toFileRequest,
 } from '../utils/documentCenterUtils'
+import { FillFormModal } from './partials/FillFormModal'
 import { MyDownloadsTable } from './partials/MyDownloadsTable'
+import { MyFormSubmissionsTable } from './partials/MyFormSubmissionsTable'
 import { QuickAccessCard } from './partials/QuickAccessCard'
 
 const PAGE_TITLE = 'Documents Center'
@@ -34,7 +36,8 @@ interface Previewing {
  * the server; an empty list shows the API's message. Every row and tile has a Save toggle (the API's message as a toast). My Downloads (with the count of the last 90
  * days) lists the person's own downloads, with Download Again while the document can still be downloaded. A row shows the title, the tag and only the details the parish chose to show. Preview (View Only, View And Download) reads the file through the API and
  * shows a PDF or a picture in a dialog, with Download only for a View And Download document; Download saves the file; Open follows a Link document (a portal page
- * inside the app, an https address in a new tab).
+ * inside the app, an https address in a new tab). Phase DC3: Fill Form opens an Online Form document (no preview or download) in a dialog and sends its answers;
+ * My Forms lists the person's own submissions; a personalised PDF shows a Personalized badge (the API serves it pre-filled).
  */
 export default function DocumentsCenterPage() {
   //#region Hooks
@@ -50,8 +53,11 @@ export default function DocumentsCenterPage() {
   const [previewing, setPreviewing] = useState<Previewing>()
   const [downloadingId, setDownloadingId] = useState<number>()
   const [savingId, setSavingId] = useState<number>()
+  const [fillingId, setFillingId] = useState<number>()
   const showDownloads = filters.tab === MY_DOWNLOADS_TAB_KEY
-  const { data, isLoading, isFetching, error } = useCenterDocuments(toCenterDocumentQuery(filters, state), !showDownloads)
+  const showForms = filters.tab === MY_FORMS_TAB_KEY
+  const showDocuments = !showDownloads && !showForms
+  const { data, isLoading, isFetching, error } = useCenterDocuments(toCenterDocumentQuery(filters, state), showDocuments)
   const preview = useCenterDocumentPreview(previewing?.request)
   //#endregion
 
@@ -64,6 +70,7 @@ export default function DocumentsCenterPage() {
     ...categories.map((category) => ({ key: idToText(category.id), id: `tabDocumentCategory${idToText(category.id)}`, label: category.name, badge: intToText(category.documentCount) })),
     { key: SAVED_TAB_KEY, id: 'tabSavedDocuments', label: 'Saved', badge: intToText(summary.data?.savedCount ?? 0) },
     { key: MY_DOWNLOADS_TAB_KEY, id: 'tabMyDownloads', label: 'My Downloads', badge: intToText(summary.data?.downloadCount ?? 0) },
+    { key: MY_FORMS_TAB_KEY, id: 'tabMyForms', label: 'My Forms' },
   ], [categories, summary.data])
   //#endregion
 
@@ -106,6 +113,8 @@ export default function DocumentsCenterPage() {
     })
   }, [toggleSave])
 
+  const fillForm = useCallback((document: CenterDocument) => { setFillingId(document.id) }, [])
+
   const openLink = useCallback((document: CenterDocument) => {
     const link = document.linkUrl ?? ''
     if (isPortalLink(link)) void navigate(link)
@@ -127,6 +136,7 @@ export default function DocumentsCenterPage() {
             <Row gap={2} wrap>
               <Text weight="semibold" as="span">{row.original.title}</Text>
               <Show when={row.original.tagText}><Badge tone="gold">{row.original.tagText}</Badge></Show>
+              <Show when={row.original.isPersonalised}><Badge tone="info">Personalized</Badge></Show>
             </Row>
             <Show when={row.original.description}><Text tone="muted">{row.original.description}</Text></Show>
             <Show when={details.length > 0}><Text size="xs" tone="subtle">{details.join(' · ')}</Text></Show>
@@ -159,9 +169,10 @@ export default function DocumentsCenterPage() {
         ...(can.preview ? [{ key: 'preview', id: 'menuItemPreviewDocument', label: 'Preview', icon: <Icon as={Eye} />, onSelect: () => { showPreview(row) } }] : []),
         ...(can.download ? [{ key: 'download', id: 'menuItemDownloadDocument', label: 'Download', icon: <Icon as={Download} />, disabled: downloadingId === row.id, onSelect: () => { saveDocument(row) } }] : []),
         ...(can.open ? [{ key: 'open', id: 'menuItemOpenDocument', label: 'Open', icon: <Icon as={ExternalLink} />, onSelect: () => { openLink(row) } }] : []),
+        ...(can.fill ? [{ key: 'fill', id: 'menuItemFillForm', label: 'Fill Form', icon: <Icon as={FilePen} />, onSelect: () => { fillForm(row) } }] : []),
       ]
     }),
-  ], [showPreview, saveDocument, openLink, downloadingId, savingId, toggleSaved])
+  ], [showPreview, saveDocument, openLink, fillForm, downloadingId, savingId, toggleSaved])
   //#endregion
 
   //#region Render
@@ -175,12 +186,15 @@ export default function DocumentsCenterPage() {
       <Show when={summary.isLoading}>
         <Skeleton height="lg" />
       </Show>
-      <QuickAccessCard documents={featured} downloadingId={downloadingId} savingId={savingId} onPreview={showPreview} onDownload={saveDocument} onOpen={openLink} onToggleSave={toggleSaved} />
+      <QuickAccessCard documents={featured} downloadingId={downloadingId} savingId={savingId} onPreview={showPreview} onDownload={saveDocument} onOpen={openLink} onFill={fillForm} onToggleSave={toggleSaved} />
       <Tabs id="tabsDocumentCategories" variant="pill" wrap items={categoryTabs} value={filters.tab} onChange={(key) => { setFilter('tab', key) }} />
       <Show when={showDownloads}>
         <MyDownloadsTable pageTitle={PAGE_TITLE} downloadingId={downloadingId} onDownloadAgain={downloadAgain} />
       </Show>
-      <Show when={!showDownloads}>
+      <Show when={showForms}>
+        <MyFormSubmissionsTable pageTitle={PAGE_TITLE} />
+      </Show>
+      <Show when={showDocuments}>
         <FilterBar>
           <Select id="filterDocumentLanguage" label="Language" placeholder="All" value={filters.languageId} onChange={changeLanguage} options={languages} />
           <Select id="filterDocumentFileType" label="File Type" placeholder="All" value={filters.fileType} onChange={(value) => { setFilter('fileType', value ?? '') }} options={FILE_TYPE_OPTIONS} searchable={false} />
@@ -209,6 +223,7 @@ export default function DocumentsCenterPage() {
         onClose={() => { setPreviewing(undefined) }}
         onDownload={previewDocument && documentActions(previewDocument).download ? () => { saveDocument(previewDocument) } : undefined}
       />
+      {fillingId !== undefined && <FillFormModal documentId={fillingId} pageTitle={PAGE_TITLE} onClose={() => { setFillingId(undefined) }} />}
     </Stack>
   )
   //#endregion

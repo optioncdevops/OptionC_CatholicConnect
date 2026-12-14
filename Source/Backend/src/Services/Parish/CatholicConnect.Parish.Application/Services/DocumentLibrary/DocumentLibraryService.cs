@@ -9,8 +9,10 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
     ///   a server-chosen name (a GUID and the extension) in the parish's document folder and removes it again when the save is refused or fails; serves a file
     ///   inline for the staff preview; maps the typed procedure outcomes to catalog messages and explicit status codes, and logs failures. The parish and the
     ///   user are the token's.
+    /// - Phase DC3: the audience of a document (All Parishioners or Selected Families) and its family picker; a personalised document's file must be a PDF
+    ///   with at least one form field (read through IPdfFormFiller, in memory); the PDF fields and the field map of a file; the Online Form access mode.
     /// </summary>
-    public class DocumentLibraryService(IDocumentLibraryRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<DocumentLibraryService> logger): IDocumentLibraryService
+    public class DocumentLibraryService(IDocumentLibraryRepository repository, IFileHandlerService fileHandler, IPdfFormFiller pdfFormFiller, UserContextData userContext, ILogger<DocumentLibraryService> logger): IDocumentLibraryService
     {
         #region GET Methods
 
@@ -452,6 +454,153 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
             return result;
         }
 
+        /// <summary>
+        /// Returns one page of the live, active families of the parish for the audience picker (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The family picker of a Selected Families document.
+        /// Request Flow: DocumentLibraryController.GetDocumentFamilies() -> DocumentLibraryService.GetFamiliesAsync() -> IDocumentLibraryRepository.GetFamiliesAsync().
+        /// Validation Details: DocumentFamilyQueryDTOValidator ran before the action; the request must carry a user whose role is the Admin or the Pastor (D1).
+        /// Business Logic: The parish is the token's; the search matches the family code or name; always by family name.
+        /// Repository Interaction: Calls IDocumentLibraryRepository.GetFamiliesAsync().
+        /// Response Details: Success with the page; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging and search values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetFamiliesAsync(DocumentFamilyQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentFormRoleForbidden;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetFamiliesAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.DocumentPersonalisationFailed, 0, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the AcroForm fields of one PDF file of a document of the parish (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The field list of the field map editor of a personalised document.
+        /// Request Flow: DocumentLibraryController.GetDocumentFormFields() -> DocumentLibraryService.GetFormFieldsAsync() -> IDocumentLibraryRepository.GetDocumentFileAsync(),
+        /// IFileHandlerService.GetFileAsync() and IPdfFormFiller.ReadFields().
+        /// Validation Details: Non-positive ids are not found without a database call; the request must carry a user whose role is the Admin or the Pastor (D1).
+        /// Business Logic: Reads the file under the parish's document folder only, in memory; a file that is not a PDF or a PDF that cannot be read is refused
+        /// (422); a missing file (logged) is not found.
+        /// Repository Interaction: Calls IDocumentLibraryRepository.GetDocumentFileAsync().
+        /// Response Details: Success with the fields (name, type, fillable); UnAuthorized; Forbidden; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <param name="fileId">The file.</param>
+        /// <returns>ResultArgs containing the fields.</returns>
+        public async Task<ResultArgs> GetFormFieldsAsync(int documentId, int fileId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentFormRoleForbidden;
+                }
+                else
+                {
+                    var file = documentId > 0 && fileId > 0 ? await repository.GetDocumentFileAsync(documentId, fileId) : null;
+                    bool isPdf = file is not null && string.Equals(file.ContentType, DocumentLimits.PdfContentType, StringComparison.OrdinalIgnoreCase);
+                    byte[]? content = isPdf ? await fileHandler.GetFileAsync(Path.Combine(ParishFilePaths.DocumentFolder, userContext.ParishId.ToString(CultureInfo.InvariantCulture)), file!.StoredFileName) : null;
+                    if (isPdf && content is null)
+                    {
+                        AppLogger.LogWarning(logger, null, ParishLogMessages.DocumentFileMissing, documentId);
+                    }
+
+                    IReadOnlyList<PdfFormFieldResult>? fields = null;
+                    if (content is not null)
+                    {
+                        try
+                        {
+                            fields = pdfFormFiller.ReadFields(content);
+                        }
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
+                        {
+                            AppLogger.LogWarning(logger, ex, ParishLogMessages.DocumentPdfUnreadable, documentId);
+                        }
+                    }
+
+                    (result.StatusCode, result.StatusMessage) = file is null || (isPdf && content is null) ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound)
+                        : !isPdf ? (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentFileNotPdf)
+                        : fields is null ? (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentPdfUnreadable)
+                        : (ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully);
+                    result.ResultData = fields;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.DocumentPersonalisationFailed, documentId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the fixed catalog of the personalisation data keys (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The data key select of the field map editor.
+        /// Request Flow: DocumentLibraryController.GetPersonalisationKeys() -> DocumentLibraryService.GetPersonalisationKeys().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: The catalog is DocumentPersonalisationKeys, in code; no database call.
+        /// Repository Interaction: None.
+        /// Response Details: Success with the keys and labels; UnAuthorized.
+        /// </remarks>
+        /// <returns>ResultArgs containing the keys.</returns>
+        public ResultArgs GetPersonalisationKeys()
+        {
+            var result = new ResultArgs();
+            if (userContext.UserId <= 0)
+            {
+                result.StatusCode = ErrorCodes.UnAuthorized;
+                result.StatusMessage = ErrorMessages.UnAuthorized;
+            }
+            else
+            {
+                result.ResultData = DocumentPersonalisationKeys.All.Select(key => new DocumentPersonalisationKeyResult { Key = key.Key, Label = key.Value }).ToList();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -548,6 +697,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                     if (input.File is { Length: > 0 })
                     {
                         (string extension, string contentType, refusal) = ResolveFileType(await FileSignature.ReadHeaderAsync(input.File, DocumentLimits.SignatureLength), input.File.FileName, input.AccessMode);
+                        refusal ??= input.IsPersonalised ? await CheckPersonalisedFileAsync(input.File, extension) : null;
                         if (refusal is null)
                         {
                             storedName = await fileHandler.SaveFileAsAsync(input.File, folder, $"{Guid.NewGuid():N}{extension}");
@@ -723,6 +873,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                     if (input.File is { Length: > 0 })
                     {
                         (string extension, string contentType, refusal) = ResolveFileType(await FileSignature.ReadHeaderAsync(input.File, DocumentLimits.SignatureLength), input.File.FileName, input.AccessMode);
+                        refusal ??= input.IsPersonalised ? await CheckPersonalisedFileAsync(input.File, extension) : null;
                         if (refusal is null)
                         {
                             storedName = await fileHandler.SaveFileAsAsync(input.File, folder, $"{Guid.NewGuid():N}{extension}");
@@ -808,6 +959,87 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ParishLogMessages.SaveDocumentFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Saves the field map of one current PDF file of a personalised document of the parish (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the field map editor.
+        /// Request Flow: DocumentLibraryController.SaveDocumentFieldMap() -> DocumentLibraryService.SaveFieldMapAsync() -> IDocumentLibraryRepository.GetDocumentFileAsync(),
+        /// IFileHandlerService.GetFileAsync(), IPdfFormFiller.ReadFields() and IDocumentLibraryRepository.SaveFieldMapAsync().
+        /// Validation Details: DocumentFieldMapDTOValidator ran before the action (names, catalog keys, count, duplicates); the request must carry a user whose
+        /// role is the Admin or the Pastor (D1).
+        /// Business Logic: Every field name must be a text field of the PDF (422 naming the field); the procedure replaces the map of the current file of a
+        /// personalised document (a document that is not personalised: 422; not a current file of the parish: 404).
+        /// Repository Interaction: Calls IDocumentLibraryRepository.GetDocumentFileAsync() and SaveFieldMapAsync().
+        /// Response Details: Success with "Updated Successfully."; UnAuthorized; Forbidden; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The document, the file and the rows.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveFieldMapAsync(DocumentFieldMapDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId is not (ParishRoleIds.Admin or ParishRoleIds.Pastor))
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.DocumentLibraryRoleForbidden;
+                }
+                else
+                {
+                    var file = await repository.GetDocumentFileAsync(input.DocumentId, input.FileId);
+                    bool isPdf = file is not null && string.Equals(file.ContentType, DocumentLimits.PdfContentType, StringComparison.OrdinalIgnoreCase);
+                    byte[]? content = isPdf ? await fileHandler.GetFileAsync(Path.Combine(ParishFilePaths.DocumentFolder, userContext.ParishId.ToString(CultureInfo.InvariantCulture)), file!.StoredFileName) : null;
+                    IReadOnlyList<PdfFormFieldResult>? fields = null;
+                    if (content is not null)
+                    {
+                        try
+                        {
+                            fields = pdfFormFiller.ReadFields(content);
+                        }
+                        catch (Exception ex) when (ex is not OutOfMemoryException)
+                        {
+                            AppLogger.LogWarning(logger, ex, ParishLogMessages.DocumentPdfUnreadable, input.DocumentId);
+                        }
+                    }
+
+                    var textFields = fields?.Where(field => field.FieldType == DocumentLimits.PdfFieldText).Select(field => field.Name).ToHashSet(StringComparer.Ordinal);
+                    string? unknown = textFields is null ? null : input.Fields.Select(row => row.FieldName).FirstOrDefault(name => !textFields.Contains(name));
+                    if (file is null || (isPdf && content is null))
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else if (!isPdf || textFields is null || unknown is not null)
+                    {
+                        result.StatusCode = ErrorCodes.UnprocessableEntity;
+                        result.StatusMessage = !isPdf ? ParishMessages.DocumentPersonalisedNeedsPdf
+                            : textFields is null ? ParishMessages.DocumentPdfUnreadable
+                            : string.Format(CultureInfo.InvariantCulture, ParishMessages.DocumentFieldMapFieldUnknown, unknown);
+                    }
+                    else
+                    {
+                        var status = (DocumentSaveStatus)(await repository.SaveFieldMapAsync(input)).Result;
+                        (result.StatusCode, result.StatusMessage) = status == DocumentSaveStatus.Done ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : MapRefusal(status, ParishMessages.DocumentTitleExists);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.DocumentPersonalisationFailed, input.DocumentId, userContext.ParishId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -975,6 +1207,9 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 DocumentSaveStatus.FilesDoNotFitMode => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentFilesDoNotFitMode),
                 DocumentSaveStatus.LastFile => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentLastFile),
                 DocumentSaveStatus.LinkPageInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentLinkPageInvalid),
+                DocumentSaveStatus.AudienceInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentAudienceFamilyInvalid),
+                DocumentSaveStatus.PersonalisedInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentPersonalisedNeedsPdf),
+                DocumentSaveStatus.OnlineFormNoField => (ErrorCodes.UnprocessableEntity, ParishMessages.DocumentOnlineFormNoField),
                 DocumentSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
@@ -986,7 +1221,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
         /// </summary>
         /// <param name="header">The first bytes of the file (DocumentLimits.SignatureLength, or fewer for a short file).</param>
         /// <param name="fileName">The client's file name, whose extension is checked.</param>
-        /// <param name="accessMode">The access mode of the document (View Only accepts PDF, JPG and PNG; View And Download every accepted type; Link none).</param>
+        /// <param name="accessMode">The access mode of the document (View Only accepts PDF, JPG and PNG; View And Download every accepted type; Link and Online Form none).</param>
         /// <returns>The stored extension (.jpeg becomes .jpg) and the media type, or empty texts and the catalog message of the refusal (answered 422).</returns>
         public static (string Extension, string ContentType, string? Refusal) ResolveFileType(byte[] header, string fileName, byte accessMode)
         {
@@ -1010,6 +1245,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 _ => false
             };
             string? refusal = accessMode == DocumentLimits.AccessModeLink ? ParishMessages.DocumentFileNotAllowedForLink
+                : accessMode == DocumentLimits.AccessModeOnlineForm ? ParishMessages.DocumentFileNotAllowedForOnlineForm
                 : !isPdf && !isPng && !isJpeg && !isZip && !isOle ? ParishMessages.DocumentFileInvalid
                 : known is null ? ParishMessages.DocumentFileTypeNotAllowed
                 : !agrees ? ParishMessages.DocumentFileTypeMismatch
@@ -1027,6 +1263,34 @@ namespace CatholicConnect.Parish.Application.Services.DocumentLibrary
                 _ => string.Empty
             };
             return refusal is null ? (known!, contentType, null) : (string.Empty, string.Empty, refusal);
+        }
+
+        /// <summary>
+        /// Checks the uploaded file of a personalised document (phase DC3): it must be a PDF whose form has at least one field. The file is read in memory
+        /// only; a PDF that cannot be read is refused like one without fields.
+        /// </summary>
+        /// <param name="file">The uploaded file (its signature and extension were already checked).</param>
+        /// <param name="extension">The stored extension chosen by ResolveFileType.</param>
+        /// <returns>Null when the file fits, else the catalog message of the refusal (answered 422).</returns>
+        public async Task<string?> CheckPersonalisedFileAsync(IFormFile file, string extension)
+        {
+            ArgumentNullException.ThrowIfNull(file);
+            if (!string.Equals(extension, DocumentLimits.PdfExtension, StringComparison.OrdinalIgnoreCase))
+            {
+                return ParishMessages.DocumentPersonalisedNeedsPdf;
+            }
+
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer);
+            try
+            {
+                return pdfFormFiller.ReadFields(buffer.ToArray()).Count > 0 ? null : ParishMessages.DocumentPersonalisedNoFields;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                AppLogger.LogWarning(logger, ex, ParishLogMessages.DocumentPdfUnreadable, 0);
+                return ParishMessages.DocumentPdfUnreadable;
+            }
         }
 
         #endregion Helpers

@@ -24,7 +24,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentLibrary
         /// <returns>The service.</returns>
         private DocumentLibraryService Service(UserContextData? user = null)
         {
-            return new DocumentLibraryService(_repository, _files, user ?? TestUsers.SignedIn(), _logger);
+            return new DocumentLibraryService(_repository, _files, new FakePdfFormFiller(), user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>The templates logged at a level.</summary>

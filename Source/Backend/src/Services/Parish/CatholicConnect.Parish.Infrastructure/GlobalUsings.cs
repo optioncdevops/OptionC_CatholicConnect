@@ -6,6 +6,9 @@ global using Dapper;
 
 global using Microsoft.AspNetCore.Http;
 
+global using PdfSharp.Pdf;
+global using PdfSharp.Pdf.IO;
+
 global using CatholicConnect.Parish.Infrastructure.Constants;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Activity;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Announcement;
@@ -21,6 +24,7 @@ global using CatholicConnect.Parish.Infrastructure.Interfaces.ClusterDashboard;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Confirmation;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.ConnectCard;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.DocumentCenter;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.DocumentForm;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.DocumentLibrary;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.DailyReading;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Dashboard;
@@ -101,6 +105,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Input.ClusterDashboard
 global using CatholicConnect.Parish.Infrastructure.Models.Input.Confirmation;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.ConnectCard;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.DocumentCenter;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.DocumentForm;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.DocumentLibrary;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.DailyReading;
 global using CatholicConnect.Parish.Infrastructure.Models.Input.Eucharist;
@@ -179,6 +184,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Output.ClusterDashboar
 global using CatholicConnect.Parish.Infrastructure.Models.Output.Confirmation;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.ConnectCard;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.DocumentForm;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.DocumentLibrary;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.DailyReading;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.Dashboard;

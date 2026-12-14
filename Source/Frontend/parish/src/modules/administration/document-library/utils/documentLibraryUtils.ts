@@ -1,13 +1,17 @@
 import type { FieldOption } from '@app/components/formControls'
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+import { formatDate, isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  DocumentActivityQuery, DocumentActivityReportQuery, DocumentCategoryFormValues, DocumentCategoryInput, DocumentCategoryQuery, DocumentCategoryRow, DocumentFormValues,
-  DocumentInput, DocumentLookup, DocumentPortalPage, DocumentReportFormValues, ExpiringDocumentQuery, LibraryDocument, LibraryDocumentFilters, LibraryDocumentQuery,
+  DocumentActivityQuery, DocumentActivityReportQuery, DocumentCategoryFormValues, DocumentCategoryInput, DocumentCategoryQuery, DocumentCategoryRow, DocumentFieldMap,
+  DocumentFieldMapInput, DocumentFormValues, DocumentInput, DocumentLookup, DocumentPortalPage, DocumentReportFormValues, ExpiringDocumentQuery, FieldMapFormValues,
+  FormBuilderValues, FormFieldDialogValues, FormFieldRow, FormSubmissionAnswer, FormSubmissionQuery, LibraryDocument, LibraryDocumentFilters, LibraryDocumentQuery,
+  OnlineForm, OnlineFormInput, PdfFormField, PersonalisationKey,
 } from '../types/DocumentLibrary.types'
 import {
-  DOCUMENT_ACCESS_MODE, DOCUMENT_ACTIVITY_TYPE, DOCUMENT_LINK_TYPE, DOCUMENT_REPORT_LIMITS, DOCUMENT_STATUS, isPortalDocumentLink,
+  DOCUMENT_ACCESS_MODE, DOCUMENT_ACTIVITY_TYPE, DOCUMENT_AUDIENCE, DOCUMENT_FORM_FIELD_TYPE, DOCUMENT_LINK_TYPE, DOCUMENT_REPORT_LIMITS, DOCUMENT_STATUS,
+  DOCUMENT_SUBMISSION_STATUS, isChoiceFormFieldType, isPortalDocumentLink,
 } from '../validators/DocumentLibrary.validator'
 
 /** The Yes / No choices of a two-way filter (Featured, category status): `true` / `false`, `''` for all. */
@@ -140,11 +144,18 @@ export const toDocumentCategoryInput = (id: number | undefined, v: DocumentCateg
   isActive: v.isActive,
 })
 
-/** Which fields an access mode uses: a file (with its language) or a link. */
+/** Which fields an access mode uses: a file (with its language, and Pre-Fill), a link, or the fields of an online form (edited on their own page). */
 export const fieldsOfAccessMode = (accessMode: string) => ({
   file: accessMode === DOCUMENT_ACCESS_MODE.viewOnly || accessMode === DOCUMENT_ACCESS_MODE.viewAndDownload,
   link: accessMode === DOCUMENT_ACCESS_MODE.link,
+  form: accessMode === DOCUMENT_ACCESS_MODE.onlineForm,
 })
+
+/** True for an Online Form document (a row of the grid). */
+export const isOnlineFormDocument = (accessMode: number): boolean => idToText(accessMode) === DOCUMENT_ACCESS_MODE.onlineForm
+
+/** True for a Selected Families document (a row of the grid). */
+export const isSelectedFamiliesDocument = (audience: number): boolean => idToText(audience) === DOCUMENT_AUDIENCE.selectedFamilies
 
 /** A new document form: every detail visible except Uploaded By (the API defaults), status Draft, a link to a portal page. */
 export const emptyDocument = (): DocumentFormValues => ({
@@ -173,6 +184,9 @@ export const emptyDocument = (): DocumentFormValues => ({
   file: [],
   status: idToText(DOCUMENT_STATUS.draft),
   notifyParishioners: false,
+  audience: DOCUMENT_AUDIENCE.allParishioners,
+  families: [],
+  isPersonalised: false,
 })
 
 /** Fills the edit form from the API document; no file is chosen. A link starting with `/` preselects Portal Page, any other one Web Address. */
@@ -205,6 +219,9 @@ export const toDocumentFormValues = (document: LibraryDocument): DocumentFormVal
     file: [],
     status: idToText(document.status),
     notifyParishioners: false,
+    audience: idToText(document.audience) || DOCUMENT_AUDIENCE.allParishioners,
+    families: document.families.map((family) => ({ id: family.id, code: family.code, name: family.name })),
+    isPersonalised: document.isPersonalised,
   }
 }
 
@@ -213,7 +230,8 @@ export const isPublishedStatusText = (status: string): boolean => status === idT
 
 /**
  * The multipart fields of a save: the link only for a Link document (the portal page's route or the web address), the file and its language only for a file
- * document, the status and Notify Parishioners only on an add (the notification only for a published document).
+ * document, the status and Notify Parishioners only on an add (the notification only for a published document), the families only for Selected Families and
+ * Pre-Fill only for a file document.
  */
 export const toDocumentInput = (id: number | undefined, v: DocumentFormValues): DocumentInput => {
   const used = fieldsOfAccessMode(v.accessMode)
@@ -244,5 +262,155 @@ export const toDocumentInput = (id: number | undefined, v: DocumentFormValues): 
     file,
     status: id === undefined ? toPositiveInt(v.status) : undefined,
     notifyParishioners: id === undefined && isPublishedStatusText(v.status) ? v.notifyParishioners : undefined,
+    audience: toPositiveInt(v.audience),
+    familyIds: v.audience === DOCUMENT_AUDIENCE.selectedFamilies ? v.families.map((family) => family.id) : undefined,
+    isPersonalised: used.file && v.isPersonalised,
   }
 }
+
+/** The text of a family in the picker and the chosen list: its name and code. */
+export const familyLabel = (family: { code: string; name: string }): string => `${family.name} (${family.code})`
+
+/** The query of the family picker: the page and the search (always by family name, so no sort is sent). */
+export const toFamilyPickQuery = (state: TableState): PageQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+})
+
+/** The first 100 Online Form documents whose title matches the search, by title: the choices of the form picker of Form Submissions. */
+export const toOnlineFormDocumentQuery = (search: string): LibraryDocumentQuery => ({
+  accessMode: toPositiveInt(DOCUMENT_ACCESS_MODE.onlineForm),
+  pageNumber: 1,
+  pageSize: 100,
+  search: emptyToUndefined(search),
+  sortBy: 'title',
+})
+
+/** The id a page received in `location.state` (`{ id }`) as text for a select, `''` when there is none. */
+export const documentIdText = (state: unknown): string => idToText(documentIdFromState(state))
+
+/** The status filter of Form Submissions (`DocumentFormLimits.Status*`). */
+export const SUBMISSION_STATUS_OPTIONS: FieldOption[] = [
+  { value: idToText(DOCUMENT_SUBMISSION_STATUS.new), label: 'New' },
+  { value: idToText(DOCUMENT_SUBMISSION_STATUS.reviewed), label: 'Reviewed' },
+]
+
+/** The name of a submission status. */
+export const submissionStatusName = (status: number): string => (status === DOCUMENT_SUBMISSION_STATUS.reviewed ? 'Reviewed' : 'New')
+
+/** True for a submission nobody has reviewed yet (Mark As Reviewed is offered). */
+export const isNewSubmission = (status: number): boolean => status === DOCUMENT_SUBMISSION_STATUS.new
+
+/** The query of the submissions grid (and of the export): the form, the status filter (`''` for both) and the table state. */
+export const toFormSubmissionQuery = (documentId: number, status: string, state: TableState): FormSubmissionQuery => ({
+  documentId,
+  status: toPositiveInt(status),
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+})
+
+/** The name the export of a form's submissions is saved under (the API sends none). */
+export const submissionsFileName = (title: string): string => `${title.trim() === '' ? 'Form' : title.trim()} Submissions.xlsx`
+
+/** The family of a submission: its name and code, or `-` for a user without a family. */
+export const submissionFamilyText = (familyName: string | null, familyCode: string | null): string =>
+  familyName ? (familyCode ? `${familyName} (${familyCode})` : familyName) : '-'
+
+/** The chosen options of a stored Multiple Choice answer (JSON text of a list); a value that is not such a list is one option. */
+const choicesOf = (value: string): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [value]
+  } catch {
+    return [value]
+  }
+}
+
+/** The text of one answer of a submission: a Multiple Choice answer lists its options, a date is shown as a US date, an empty answer is `-`. */
+export const answerText = (answer: FormSubmissionAnswer): string => {
+  const value = answer.value ?? ''
+  if (value.trim() === '') return '-'
+  if (answer.fieldType === DOCUMENT_FORM_FIELD_TYPE.multipleChoice) return choicesOf(value).join(', ')
+  if (answer.fieldType === DOCUMENT_FORM_FIELD_TYPE.date) return formatDate(value)
+  return value
+}
+
+/** The name of a field type, from the lookup of the API. */
+export const fieldTypeName = (types: readonly DocumentLookup[] | undefined, fieldType: string): string => lookupName(types, toPositiveInt(fieldType) ?? 0)
+
+/** A new field of the form editor: a required Text field. */
+export const emptyFormField = (): FormFieldDialogValues => ({ label: '', fieldType: idToText(DOCUMENT_FORM_FIELD_TYPE.text), isRequired: true, isActive: true, helpText: '', options: [] })
+
+/** The values of the form editor from the API form, the fields in their stored order. */
+export const toFormBuilderValues = (form: OnlineForm): FormBuilderValues => ({
+  fields: [...form.fields].sort((a, b) => a.sortOrder - b.sortOrder).map((field): FormFieldRow => ({
+    fieldId: field.id,
+    hasAnswers: field.hasAnswers,
+    label: field.label,
+    fieldType: idToText(field.fieldType),
+    isRequired: field.isRequired,
+    isActive: field.isActive,
+    helpText: field.helpText ?? '',
+    options: field.options.map((text) => ({ text })),
+  })),
+})
+
+/** The dialog values of a field row. */
+export const toFormFieldDialogValues = (row: FormFieldRow): FormFieldDialogValues => ({
+  label: row.label, fieldType: row.fieldType, isRequired: row.isRequired, isActive: row.isActive, helpText: row.helpText, options: row.options,
+})
+
+/** A field row from the dialog values, keeping the stored id and whether it has answers; a choice field starts with two empty options. */
+export const toFormFieldRow = (values: FormFieldDialogValues, existing: FormFieldRow | undefined): FormFieldRow => ({
+  ...values,
+  label: values.label.trim(),
+  helpText: values.helpText.trim(),
+  options: isChoiceFormFieldType(values.fieldType) ? values.options.map((option) => ({ text: option.text.trim() })) : [],
+  fieldId: existing?.fieldId,
+  hasAnswers: existing?.hasAnswers ?? false,
+})
+
+/** The two empty options a field gets when its type becomes a choice. */
+export const startingOptions = (): FormFieldDialogValues['options'] => [{ text: '' }, { text: '' }]
+
+/** The JSON body of a form save: the fields in their order (display order 1, 2, 3 ...), options only for a choice field. */
+export const toOnlineFormInput = (documentId: number, values: FormBuilderValues): OnlineFormInput => ({
+  documentId,
+  fields: values.fields.map((field, index) => ({
+    id: field.fieldId,
+    label: field.label.trim(),
+    fieldType: toPositiveInt(field.fieldType) ?? DOCUMENT_FORM_FIELD_TYPE.text,
+    isRequired: field.isRequired,
+    options: isChoiceFormFieldType(field.fieldType) ? field.options.map((option) => option.text.trim()) : [],
+    helpText: emptyToUndefined(field.helpText),
+    sortOrder: index + 1,
+    isActive: field.isActive,
+  })),
+})
+
+/** The rows of Map Fields: one per fillable field of the PDF, with the data key it is mapped to (`''` when none). */
+export const toFieldMapFormValues = (fields: readonly PdfFormField[], maps: readonly DocumentFieldMap[], fileId: number): FieldMapFormValues => ({
+  rows: fields.filter((field) => field.isFillable).map((field) => ({
+    fieldName: field.name,
+    dataKey: maps.find((map) => map.documentFileId === fileId && map.fieldName === field.name)?.dataKey ?? '',
+  })),
+})
+
+/** The JSON body of a field map save: only the mapped rows. */
+export const toFieldMapInput = (documentId: number, fileId: number, values: FieldMapFormValues): DocumentFieldMapInput => ({
+  documentId,
+  fileId,
+  fields: values.rows.filter((row) => row.dataKey !== ''),
+})
+
+/** The data key choices of Map Fields. */
+export const personalisationKeyOptions = (keys: readonly PersonalisationKey[]): FieldOption[] => keys.map((key) => ({ value: key.key, label: key.label }))
+
+/** A field row with Active set (Deactivate / Activate of the form editor); only the row's own values are kept. */
+export const withFieldActive = (row: FormFieldRow, isActive: boolean): FormFieldRow => ({
+  fieldId: row.fieldId, hasAnswers: row.hasAnswers, label: row.label, fieldType: row.fieldType, isRequired: row.isRequired, isActive, helpText: row.helpText, options: row.options,
+})

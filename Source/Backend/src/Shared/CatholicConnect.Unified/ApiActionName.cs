@@ -4635,6 +4635,45 @@ namespace CatholicConnect.Unified
 
             /// <summary>Lists the published documents that expire in the next 30 days (DocumentLibraryController).</summary>
             public const string GetExpiringDocuments = nameof(GetExpiringDocuments);
+
+            /// <summary>Lists the families of the parish for the audience picker of a document (DocumentLibraryController).</summary>
+            public const string GetDocumentFamilies = nameof(GetDocumentFamilies);
+
+            /// <summary>Returns the form fields of a PDF file of a document (DocumentLibraryController).</summary>
+            public const string GetDocumentFormFields = nameof(GetDocumentFormFields);
+
+            /// <summary>Returns the data keys a personalised PDF field can be mapped to (DocumentLibraryController).</summary>
+            public const string GetPersonalisationKeys = nameof(GetPersonalisationKeys);
+
+            /// <summary>Saves the field map of a PDF file of a personalised document (DocumentLibraryController).</summary>
+            public const string SaveDocumentFieldMap = nameof(SaveDocumentFieldMap);
+
+            /// <summary>Reads the fields of an Online Form document for the field editor (DocumentFormController).</summary>
+            public const string GetDocumentForm = nameof(GetDocumentForm);
+
+            /// <summary>Saves the fields of an Online Form document (DocumentFormController).</summary>
+            public const string SaveDocumentForm = nameof(SaveDocumentForm);
+
+            /// <summary>Lists the submissions of an Online Form document (DocumentFormController).</summary>
+            public const string GetFormSubmissions = nameof(GetFormSubmissions);
+
+            /// <summary>Reads one submission of an Online Form with its answers (DocumentFormController).</summary>
+            public const string GetFormSubmission = nameof(GetFormSubmission);
+
+            /// <summary>Marks a form submission as reviewed (DocumentFormController).</summary>
+            public const string ReviewFormSubmission = nameof(ReviewFormSubmission);
+
+            /// <summary>Exports the submissions of an Online Form as an Excel workbook (DocumentFormController).</summary>
+            public const string ExportFormSubmissions = nameof(ExportFormSubmissions);
+
+            /// <summary>Reads a live Online Form for the signed-in user to fill in (DocumentCenterController).</summary>
+            public const string GetCenterForm = nameof(GetCenterForm);
+
+            /// <summary>Submits the signed-in user's answers to a live Online Form (DocumentCenterController).</summary>
+            public const string SubmitCenterForm = nameof(SubmitCenterForm);
+
+            /// <summary>Lists the signed-in user's form submissions (DocumentCenterController).</summary>
+            public const string GetMyFormSubmissions = nameof(GetMyFormSubmissions);
         }
 
         /// <summary>

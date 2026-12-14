@@ -11,11 +11,12 @@ namespace CatholicConnect.Parish.API.Tests.Security
         private static readonly string[] _reads =
         [
             nameof(DocumentCenterController.GetDocumentCenterSummary), nameof(DocumentCenterController.GetCenterDocuments),
-            nameof(DocumentCenterController.PreviewDocument), nameof(DocumentCenterController.DownloadDocument), nameof(DocumentCenterController.GetMyDownloads)
+            nameof(DocumentCenterController.PreviewDocument), nameof(DocumentCenterController.DownloadDocument), nameof(DocumentCenterController.GetMyDownloads),
+            nameof(DocumentCenterController.GetCenterForm), nameof(DocumentCenterController.GetMyFormSubmissions)
         ];
 
-        /// <summary>The actions that change only the user's own saved list.</summary>
-        private static readonly string[] _ownList = [nameof(DocumentCenterController.SaveCenterDocument), nameof(DocumentCenterController.UnsaveCenterDocument)];
+        /// <summary>The actions that change only the user's own saved list or submit the user's own answers (phase DC3).</summary>
+        private static readonly string[] _ownList = [nameof(DocumentCenterController.SaveCenterDocument), nameof(DocumentCenterController.UnsaveCenterDocument), nameof(DocumentCenterController.SubmitCenterForm)];
 
         /// <summary>Every action.</summary>
         private static readonly string[] _actions = [.. _reads, .. _ownList];
@@ -120,6 +121,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
             Assert.All(_reads, action => Assert.NotNull(typeof(DocumentCenterController).GetMethod(action)!.GetCustomAttribute<HttpGetAttribute>()));
             Assert.NotNull(typeof(DocumentCenterController).GetMethod(nameof(DocumentCenterController.SaveCenterDocument))!.GetCustomAttribute<HttpPostAttribute>());
             Assert.NotNull(typeof(DocumentCenterController).GetMethod(nameof(DocumentCenterController.UnsaveCenterDocument))!.GetCustomAttribute<HttpDeleteAttribute>());
+            Assert.NotNull(typeof(DocumentCenterController).GetMethod(nameof(DocumentCenterController.SubmitCenterForm))!.GetCustomAttribute<HttpPostAttribute>());
             Assert.All(_ownList, action =>
             {
                 var access = typeof(DocumentCenterController).GetMethod(action)!.GetCustomAttribute<FeatureAccessAttribute>()!;

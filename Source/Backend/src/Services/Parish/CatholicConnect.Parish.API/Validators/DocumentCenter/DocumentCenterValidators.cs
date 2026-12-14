@@ -52,4 +52,41 @@ namespace CatholicConnect.Parish.API.Validators.DocumentCenter
                 .WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for CenterFormSubmitDTO (phase DC3): a positive document, at most 80 answers, each for a positive field and each field once.
+    /// Each answer is checked against its field by the service (422 naming the field label).
+    /// </summary>
+    public class CenterFormSubmitDTOValidator: AbstractValidator<CenterFormSubmitDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the form submission.
+        /// </summary>
+        public CenterFormSubmitDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.DocumentId).GreaterThan(0).WithMessage(ParishMessages.DocumentInvalid);
+            RuleFor(input => input.Answers).NotNull().WithMessage(ParishMessages.DocumentFormAnswerFieldRequired)
+                .Must(answers => answers.Count <= DocumentFormLimits.MaxAnswers).WithMessage(ParishMessages.DocumentFormAnswersTooMany)
+                .Must(answers => answers.TrueForAll(answer => answer is not null && answer.FieldId > 0)).WithMessage(ParishMessages.DocumentFormAnswerFieldRequired)
+                .Must(answers => answers.Select(answer => answer.FieldId).Distinct().Count() == answers.Count).WithMessage(ParishMessages.DocumentFormAnswerDuplicate);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for MyFormSubmissionQueryDTO (phase DC3): the shared paging, search and sort rules and the sort whitelist (newest, title).
+    /// </summary>
+    public class MyFormSubmissionQueryDTOValidator: AbstractValidator<MyFormSubmissionQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the My Submissions query.
+        /// </summary>
+        public MyFormSubmissionQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.SortBy).Must(sortBy => sortBy is DocumentFormLimits.MySortByNewest or DocumentFormLimits.MySortByTitle)
+                .WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrEmpty(input.SortBy));
+        }
+    }
 }

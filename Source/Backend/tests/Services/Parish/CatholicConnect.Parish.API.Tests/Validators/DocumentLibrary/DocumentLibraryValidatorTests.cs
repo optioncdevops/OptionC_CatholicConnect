@@ -131,11 +131,11 @@ namespace CatholicConnect.Parish.API.Tests.Validators.DocumentLibrary
             Assert.Equal([ParishMessages.DocumentTagTooLong], Messages(input));
         }
 
-        /// <summary>The category is positive and the access mode is 1, 2 or 3.</summary>
+        /// <summary>The category is positive and the access mode is 1, 2, 3 or 4 (Online Form, phase DC3).</summary>
         /// <param name="mode">An access mode that does not exist.</param>
         [Theory]
         [InlineData((byte)0)]
-        [InlineData((byte)4)]
+        [InlineData((byte)5)]
         public void Document_InvalidAccessMode_Fails(byte mode)
         {
             var input = ViewOnly();

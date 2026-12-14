@@ -152,6 +152,105 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentCenter
             return file;
         }
 
+        /// <summary>
+        /// Reads an online form visible to the signed-in user with its active fields (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The form a parishioner fills in, and the field rules of a submission.
+        /// Request Flow: IDocumentCenterService.GetFormAsync() and SubmitFormAsync() -> IDocumentCenterRepository.GetFormAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: A form that is not live, not visible to the user (audience) or not an Online Form has no result set.
+        /// Repository Interaction: Runs StoredProcedure.DocumentCenterManage with ActionId DefaultNumber.Eight through IDapperHandler.QueryMultipleAsync (the
+        /// form, then its active fields).
+        /// Response Details: The form, or null.
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <returns>The form, or null.</returns>
+        public async Task<CenterFormResult?> GetFormAsync(int documentId)
+        {
+            var parameters = NewParameters(DefaultNumber.Eight);
+            parameters.Add(Params.Common.Id, documentId, DbType.Int32);
+            var form = await dapperHandler.QueryMultipleAsync(StoredProcedure.DocumentCenterManage, parameters, async grid =>
+            {
+                if (grid.IsConsumed)
+                {
+                    return null;
+                }
+
+                var row = await grid.ReadFirstOrDefaultAsync<CenterFormResult>();
+                row?.Fields = [.. await grid.ReadAsync<DocumentFormFieldBaseResult>()];
+                return row;
+            }, CommandType.StoredProcedure);
+            return form;
+        }
+
+        /// <summary>
+        /// Reads one page of the signed-in user's own form submissions of the parish (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The My Form Submissions list of the Documents Center.
+        /// Request Flow: IDocumentCenterService.GetMyFormSubmissionsAsync() -> IDocumentCenterRepository.GetMyFormSubmissionsAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Only the token's user and parish; the search and the sort are passed as given.
+        /// Repository Interaction: Runs StoredProcedure.DocumentCenterManage with ActionId DefaultNumber.Ten through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MyFormSubmissionResult.
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<MyFormSubmissionResult>> GetMyFormSubmissionsAsync(MyFormSubmissionQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = NewParameters(DefaultNumber.Ten);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DocumentCenterManage, parameters, async grid => new PagedResult<MyFormSubmissionResult>
+            {
+                Items = [.. await grid.ReadAsync<MyFormSubmissionResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
+        /// <summary>
+        /// Reads the field map of one current file of a visible personalised document and the signed-in user's own data (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The values a personalised preview or download is filled with.
+        /// Request Flow: IDocumentCenterService.PreviewDocumentAsync() and DownloadDocumentAsync() -> IDocumentCenterRepository.GetPersonalisationAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The user is the token's only; a document that is not visible or not personalised has no result set; a user without a member in
+        /// the parish has no data row.
+        /// Repository Interaction: Runs StoredProcedure.DocumentCenterManage with ActionId DefaultNumber.Eleven through IDapperHandler.QueryMultipleAsync (the
+        /// field map, then the data row).
+        /// Response Details: The map and the data, or null.
+        /// </remarks>
+        /// <param name="documentId">The document.</param>
+        /// <param name="fileId">The current file.</param>
+        /// <returns>The map and the data, or null.</returns>
+        public async Task<DocumentPersonalisationResult?> GetPersonalisationAsync(int documentId, int fileId)
+        {
+            var parameters = NewParameters(DefaultNumber.Eleven);
+            parameters.Add(Params.Common.Id, documentId, DbType.Int32);
+            parameters.Add(Params.Common.FileId, fileId, DbType.Int32);
+            var personalisation = await dapperHandler.QueryMultipleAsync(StoredProcedure.DocumentCenterManage, parameters, async grid =>
+            {
+                if (grid.IsConsumed)
+                {
+                    return null;
+                }
+
+                var map = await grid.ReadAsync<DocumentFieldMapResult>();
+                var data = await grid.ReadFirstOrDefaultAsync<DocumentPersonalDataResult>();
+                return new DocumentPersonalisationResult { FieldMap = [.. map], Data = data };
+            }, CommandType.StoredProcedure);
+            return personalisation;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -204,6 +303,33 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentCenter
             return outcome;
         }
 
+        /// <summary>
+        /// Stores one submission of a visible online form for the signed-in user and notifies the parish staff in the same transaction (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Submit button of an online form.
+        /// Request Flow: IDocumentCenterService.SubmitFormAsync() -> IDocumentCenterRepository.SubmitFormAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the service checked every answer against its field.
+        /// Business Logic: Passes the parish and UserContextData.UserId (the submitter; the procedure adds the user's family) and the answers as a
+        /// table-valued parameter; the procedure checks the fields again and notifies every Admin and Pastor of the parish but the submitter.
+        /// Repository Interaction: Runs StoredProcedure.DocumentCenterManage with ActionId DefaultNumber.Nine through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: Result, SubmissionId, NotifiedCount.
+        /// </remarks>
+        /// <param name="documentId">The form.</param>
+        /// <param name="answers">The checked answers.</param>
+        /// <param name="notifyTitle">The title of the staff notification.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<CenterFormSubmitResult> SubmitFormAsync(int documentId, IReadOnlyList<DocumentFormAnswerRowDTO> answers, string notifyTitle)
+        {
+            ArgumentNullException.ThrowIfNull(answers);
+            var parameters = NewParameters(DefaultNumber.Nine);
+            parameters.Add(Params.Common.Id, documentId, DbType.Int32);
+            parameters.Add(Params.DocumentCenter.Answers, ToAnswerTable(answers).AsTableValuedParameter(StoredProcedure.DocumentFormAnswerType));
+            parameters.Add(Params.DocumentLibrary.NotifyTitle, notifyTitle, DbType.String, size: DocumentLimits.NotificationTitleMaxLength);
+            var outcome = await dapperHandler.QuerySingleAsync<CenterFormSubmitResult>(StoredProcedure.DocumentCenterManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion POST Methods
 
         #region DELETE Methods
@@ -245,6 +371,25 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentCenter
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             return parameters;
+        }
+
+        /// <summary>
+        /// Builds the answer table of a submission (each field once; the last answer of a field wins).
+        /// </summary>
+        /// <param name="answers">The checked answers.</param>
+        /// <returns>The table to pass as StoredProcedure.DocumentFormAnswerType.</returns>
+        public static DataTable ToAnswerTable(IEnumerable<DocumentFormAnswerRowDTO> answers)
+        {
+            ArgumentNullException.ThrowIfNull(answers);
+            var table = new DataTable();
+            table.Columns.Add(nameof(DocumentFormAnswerRowDTO.FieldId), typeof(int));
+            table.Columns.Add(nameof(DocumentFormAnswerRowDTO.Value), typeof(string));
+            foreach (var answer in answers.GroupBy(answer => answer.FieldId).Select(group => group.Last()))
+            {
+                table.Rows.Add(answer.FieldId, answer.Value);
+            }
+
+            return table;
         }
 
         #endregion Helpers

@@ -1,4 +1,4 @@
-import { BookMarked, Download, ExternalLink, Eye } from '@app/components/icons/fontAwesome'
+import { BookMarked, Download, ExternalLink, Eye, FilePen } from '@app/components/icons/fontAwesome'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, IconButton, PrimaryCard, TertiaryCard } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
@@ -15,6 +15,8 @@ export interface QuickAccessCardProps {
   onPreview: (document: CenterDocument) => void
   onDownload: (document: CenterDocument) => void
   onOpen: (document: CenterDocument) => void
+  /** Opens an Online Form document to fill. */
+  onFill: (document: CenterDocument) => void
   /** Saves the document, or unsaves a saved one. */
   onToggleSave: (document: CenterDocument) => void
 }
@@ -23,7 +25,7 @@ export interface QuickAccessCardProps {
  * Quick Access: the parish's featured documents as tiles (title, category, tag) with the actions their access mode allows and the Save toggle. Not drawn when there
  * is none.
  */
-export function QuickAccessCard({ documents, downloadingId, savingId, onPreview, onDownload, onOpen, onToggleSave }: QuickAccessCardProps) {
+export function QuickAccessCard({ documents, downloadingId, savingId, onPreview, onDownload, onOpen, onFill, onToggleSave }: QuickAccessCardProps) {
   //#region Render
   if (documents.length === 0) return null
   return (
@@ -46,8 +48,11 @@ export function QuickAccessCard({ documents, downloadingId, savingId, onPreview,
               />
             }>
               <Stack gap={3}>
-                <Show when={document.tagText}>
-                  <Row gap={2}><Badge tone="gold">{document.tagText}</Badge></Row>
+                <Show when={document.tagText || document.isPersonalised}>
+                  <Row gap={2}>
+                    <Show when={document.tagText}><Badge tone="gold">{document.tagText}</Badge></Show>
+                    <Show when={document.isPersonalised}><Badge tone="info">Personalized</Badge></Show>
+                  </Row>
                 </Show>
                 <Show when={document.description}>
                   <Text tone="muted">{document.description}</Text>
@@ -61,6 +66,9 @@ export function QuickAccessCard({ documents, downloadingId, savingId, onPreview,
                   </Show>
                   <Show when={can.open}>
                     <Button id={`btnOpenFeatured${key}`} size="sm" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { onOpen(document) }}>Open</Button>
+                  </Show>
+                  <Show when={can.fill}>
+                    <Button id={`btnFillForm${key}`} size="sm" variant="outline" startIcon={<Icon as={FilePen} />} onClick={() => { onFill(document) }}>Fill Form</Button>
                   </Show>
                 </Row>
               </Stack>

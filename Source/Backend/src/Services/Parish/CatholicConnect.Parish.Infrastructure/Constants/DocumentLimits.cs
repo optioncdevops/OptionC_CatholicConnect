@@ -231,5 +231,50 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>Gets the extensions a View And Download document accepts (a JPEG may also come as .jpeg).</summary>
         public static IReadOnlyList<string> ViewAndDownloadExtensions { get; } = [PdfExtension, DocxExtension, XlsxExtension, DocExtension, XlsExtension, JpgExtension, JpegExtension, PngExtension];
+
+        /// <summary>The access mode Online Form (phase DC3): no file and no link; the parishioners fill in the form's fields in the Documents Center.</summary>
+        public const byte AccessModeOnlineForm = 4;
+
+        /// <summary>The audience All Parishioners (phase DC3, the default): every parishioner of the parish sees the document.</summary>
+        public const byte AudienceAllParishioners = 1;
+
+        /// <summary>The audience Selected Families (phase DC3): only the users whose family (their member row in the parish) is one of the chosen families.</summary>
+        public const byte AudienceSelectedFamilies = 2;
+
+        /// <summary>The most families one Selected Families document may name.</summary>
+        public const int MaxAudienceFamilies = 500;
+
+        /// <summary>The longest AcroForm field name kept in a field map (Parish.DocumentFieldMap.FieldName, nvarchar(200)).</summary>
+        public const int FieldNameMaxLength = 200;
+
+        /// <summary>The longest personalisation data key (Parish.DocumentFieldMap.DataKey, varchar(40)).</summary>
+        public const int DataKeyMaxLength = 40;
+
+        /// <summary>The most fields one field map may fill.</summary>
+        public const int MaxMappedFields = 200;
+
+        /// <summary>The PDF field type of a text field (the only type a personalised PDF fills).</summary>
+        public const string PdfFieldText = "Text";
+
+        /// <summary>The PDF field type of a check box.</summary>
+        public const string PdfFieldCheckBox = "CheckBox";
+
+        /// <summary>The PDF field type of a group of radio buttons.</summary>
+        public const string PdfFieldRadioButton = "RadioButton";
+
+        /// <summary>The PDF field type of a combo box.</summary>
+        public const string PdfFieldComboBox = "ComboBox";
+
+        /// <summary>The PDF field type of a list box.</summary>
+        public const string PdfFieldListBox = "ListBox";
+
+        /// <summary>The PDF field type of a signature field.</summary>
+        public const string PdfFieldSignature = "Signature";
+
+        /// <summary>The PDF field type of a push button.</summary>
+        public const string PdfFieldPushButton = "PushButton";
+
+        /// <summary>The PDF field type of any other field.</summary>
+        public const string PdfFieldOther = "Other";
     }
 }

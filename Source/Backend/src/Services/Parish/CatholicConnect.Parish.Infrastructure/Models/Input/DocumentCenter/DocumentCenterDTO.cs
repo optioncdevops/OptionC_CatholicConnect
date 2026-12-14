@@ -36,4 +36,41 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentCenter
     public class MyDownloadQueryDTO: PagedQueryDTO
     {
     }
+
+    /// <summary>
+    /// One answer of an online form submission (phase DC3): the field and its value. A Multiple Choice field sends its chosen options in Values; every other
+    /// field sends Value (Yes/No: "Yes" or "No"; Date: yyyy-MM-dd; Number: digits with a point as the separator).
+    /// </summary>
+    public class CenterFormAnswerDTO
+    {
+        /// <summary>Gets or sets the field (an active field of the form).</summary>
+        public int FieldId { get; set; }
+
+        /// <summary>Gets or sets the answer of any field but a Multiple Choice field, or null or empty for no answer.</summary>
+        public string? Value { get; set; }
+
+        /// <summary>Gets or sets the chosen options of a Multiple Choice field (empty for no answer).</summary>
+        public List<string> Values { get; set; } = [];
+    }
+
+    /// <summary>
+    /// Input DTO to submit an online form of the Documents Center (phase DC3). Bound from the JSON body of DocumentCenterController.SubmitCenterForm. The
+    /// user, the family and the parish are the token's; a user may submit the same form more than once.
+    /// </summary>
+    public class CenterFormSubmitDTO
+    {
+        /// <summary>Gets or sets the online form (a visible Online Form document).</summary>
+        public int DocumentId { get; set; }
+
+        /// <summary>Gets or sets the answers (at most DocumentFormLimits.MaxAnswers, one per field).</summary>
+        public List<CenterFormAnswerDTO> Answers { get; set; } = [];
+    }
+
+    /// <summary>
+    /// Query of My Form Submissions (phase DC3): the shared paging, search (the form title contains the text) and sort (newest, the default, or title).
+    /// Only the signed-in user's own submissions. Bound from the query string of DocumentCenterController.GetMyFormSubmissions.
+    /// </summary>
+    public class MyFormSubmissionQueryDTO: PagedQueryDTO
+    {
+    }
 }

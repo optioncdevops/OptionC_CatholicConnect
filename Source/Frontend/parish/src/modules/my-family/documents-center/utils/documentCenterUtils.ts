@@ -4,10 +4,19 @@ import { formatUtcDate } from '@app/utilities/dateFormat'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { PageQuery } from '@app/api/unwrapEnvelope'
-import type { CenterDocument, CenterDocumentFilters, CenterDocumentQuery, CenterFileRequest, CenterLookup, MyDownloadRow } from '../types/DocumentCenter.types'
+import type {
+  CenterDocument, CenterDocumentFilters, CenterDocumentQuery, CenterFileRequest, CenterFormField, CenterFormSubmitInput, CenterFormValues, CenterLookup, MyDownloadRow,
+} from '../types/DocumentCenter.types'
+import { CENTER_FORM_FIELD_TYPE, CENTER_YES_NO, centerFieldName } from '../validators/DocumentCenter.validator'
 
-/** The access modes of a document (`DocumentLimits.AccessMode*`): View Only (preview), View And Download (preview and download), Link (open). */
-export const CENTER_ACCESS_MODE = Object.freeze({ viewOnly: 1, viewAndDownload: 2, link: 3 } as const)
+/**
+ * The access modes of a document (`DocumentLimits.AccessMode*`): View Only (preview), View And Download (preview and download), Link (open), Online Form (fill;
+ * no file, so no preview or download).
+ */
+export const CENTER_ACCESS_MODE = Object.freeze({ viewOnly: 1, viewAndDownload: 2, link: 3, onlineForm: 4 } as const)
+
+/** The statuses of a form submission (`DocumentFormLimits.Status*`). */
+const SUBMISSION_STATUS = Object.freeze({ new: 1, reviewed: 2 } as const)
 
 /** The tab key of All Documents (every category). */
 export const ALL_CATEGORIES_KEY = 'all'
@@ -17,6 +26,9 @@ export const SAVED_TAB_KEY = 'saved'
 
 /** The tab key of My Downloads (the person's own downloads). */
 export const MY_DOWNLOADS_TAB_KEY = 'downloads'
+
+/** The tab key of My Forms (the person's own form submissions). */
+export const MY_FORMS_TAB_KEY = 'forms'
 
 /** The file type filter (`DocumentLimits.FileType*`, the API keys). */
 export const FILE_TYPE_OPTIONS: FieldOption[] = [
@@ -62,11 +74,15 @@ export const toCenterDocumentQuery = (filters: CenterDocumentFilters, state: Tab
   sortBy: emptyToUndefined(filters.sortBy),
 })
 
-/** What a person may do with a document: Preview (View Only, View And Download), Download (View And Download), Open (a Link document with its link). */
+/**
+ * What a person may do with a document: Preview (View Only, View And Download), Download (View And Download), Open (a Link document with its link), Fill Form
+ * (an Online Form).
+ */
 export const documentActions = (document: CenterDocument) => ({
   preview: document.accessMode === CENTER_ACCESS_MODE.viewOnly || document.accessMode === CENTER_ACCESS_MODE.viewAndDownload,
   download: document.accessMode === CENTER_ACCESS_MODE.viewAndDownload,
   open: document.accessMode === CENTER_ACCESS_MODE.link && (document.linkUrl ?? '') !== '',
+  fill: document.accessMode === CENTER_ACCESS_MODE.onlineForm,
 })
 
 /** True for a link to a page of this portal (`/...`, never `//...`): it opens inside the app; any other link is an https address opened in a new tab. */
@@ -120,3 +136,42 @@ export const languageOptions = (languages: readonly CenterLookup[]): FieldOption
 
 /** The name of the Save toggle of a document: Save Document, or Remove From Saved for a saved one. */
 export const saveToggleLabel = (document: CenterDocument): string => (document.isSaved ? 'Remove From Saved' : 'Save Document')
+
+/** The query of My Forms: the table state; Submitted At sorts `newest`, Title `title`. */
+export const toMyFormSubmissionQuery = (state: TableState): PageQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+})
+
+/** The name of a submission status. */
+export const submissionStatusName = (status: number): string => (status === SUBMISSION_STATUS.reviewed ? 'Reviewed' : 'New')
+
+/** True for a submission the parish has reviewed. */
+export const isReviewedSubmission = (status: number): boolean => status === SUBMISSION_STATUS.reviewed
+
+/** The Yes / No choices of a Yes/No field (the API's values). */
+export const YES_NO_ANSWER_OPTIONS: FieldOption[] = [{ value: CENTER_YES_NO.yes, label: 'Yes' }, { value: CENTER_YES_NO.no, label: 'No' }]
+
+/** The choices of a Single Choice or Multiple Choice field: each option is its own value. */
+export const fieldChoiceOptions = (field: CenterFormField): FieldOption[] => field.options.map((option) => ({ value: option, label: option }))
+
+/** True for a Multiple Choice field (its answer is a list). */
+export const isMultipleChoiceField = (field: CenterFormField): boolean => field.fieldType === CENTER_FORM_FIELD_TYPE.multipleChoice
+
+/** An empty fill dialog: an empty list for a Multiple Choice field, an empty text for any other. */
+export const emptyCenterFormValues = (fields: readonly CenterFormField[]): CenterFormValues =>
+  Object.fromEntries(fields.map((field) => [centerFieldName(field.id), isMultipleChoiceField(field) ? [] : '']))
+
+/** The JSON body of a submit: every answered field (a trimmed text, or the chosen options of a Multiple Choice field); an empty one is left out. */
+export const toCenterFormSubmitInput = (documentId: number, fields: readonly CenterFormField[], values: CenterFormValues): CenterFormSubmitInput => ({
+  documentId,
+  answers: fields.flatMap((field) => {
+    const value = values[centerFieldName(field.id)]
+    if (Array.isArray(value)) return value.length > 0 ? [{ fieldId: field.id, values: value }] : []
+    const text = emptyToUndefined(value)
+    return text === undefined ? [] : [{ fieldId: field.id, value: text, values: [] }]
+  }),
+})

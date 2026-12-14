@@ -3650,6 +3650,159 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>My Downloads of the Documents Center is empty: the user downloaded no document in the last 90 days.</summary>
         public const string DocumentCenterNoDownloads = "You Have No Downloads In The Last 90 Days.";
+
+        /// <summary>The audience is not 1 All Parishioners or 2 Selected Families (phase DC3).</summary>
+        public const string DocumentAudienceInvalid = "Choose Who Can See The Document.";
+
+        /// <summary>A Selected Families document names no family.</summary>
+        public const string DocumentAudienceFamiliesRequired = "Choose At Least One Family.";
+
+        /// <summary>A Selected Families document names more than DocumentLimits.MaxAudienceFamilies families.</summary>
+        public const string DocumentAudienceFamiliesTooMany = "Choose At Most 500 Families.";
+
+        /// <summary>A family of the audience is not a live family of the parish (procedure Result -9).</summary>
+        public const string DocumentAudienceFamilyInvalid = "The Selected Families Are Not Valid.";
+
+        /// <summary>Only a View Only or View And Download document can be personalised.</summary>
+        public const string DocumentPersonalisedModeInvalid = "Only A View Only Or View And Download Document Can Be Personalised.";
+
+        /// <summary>A personalised document has a file that is not a PDF, or the field map names a document that is not personalised (procedure Result -10).</summary>
+        public const string DocumentPersonalisedNeedsPdf = "A Personalised Document Accepts Only PDF Files.";
+
+        /// <summary>The PDF of a personalised document has no form field to fill.</summary>
+        public const string DocumentPersonalisedNoFields = "The PDF Has No Form Fields To Fill.";
+
+        /// <summary>The PDF file could not be read.</summary>
+        public const string DocumentPdfUnreadable = "The PDF File Could Not Be Read.";
+
+        /// <summary>The file asked for the form fields is not a PDF.</summary>
+        public const string DocumentFileNotPdf = "This File Is Not A PDF.";
+
+        /// <summary>An Online Form document was sent a file.</summary>
+        public const string DocumentFileNotAllowedForOnlineForm = "An Online Form Cannot Have A File.";
+
+        /// <summary>An online form is published, or stays published, without an active field (procedure Result -11).</summary>
+        public const string DocumentOnlineFormNoField = "Add At Least One Active Field Before Publishing The Online Form.";
+
+        /// <summary>A file of an Online Form document was asked for in the Documents Center (procedure Result -8).</summary>
+        public const string DocumentOnlineFormHasNoFile = "An Online Form Has No File. Open It To Fill It In.";
+
+        /// <summary>A field map row has no field name.</summary>
+        public const string DocumentFieldNameRequired = "Field Name Is Required.";
+
+        /// <summary>A field name is longer than DocumentLimits.FieldNameMaxLength.</summary>
+        public const string DocumentFieldNameTooLong = "Field Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>A data key is not one of DocumentPersonalisationKeys.</summary>
+        public const string DocumentDataKeyInvalid = "Choose A Valid Data Key.";
+
+        /// <summary>A field map has more than DocumentLimits.MaxMappedFields rows.</summary>
+        public const string DocumentFieldMapTooMany = "A Field Map Can Fill At Most 200 Fields.";
+
+        /// <summary>A field name appears twice in a field map.</summary>
+        public const string DocumentFieldMapDuplicate = "Each Field Can Be Mapped Only Once.";
+
+        /// <summary>A form sends more than DocumentFormLimits.MaxFieldRows fields.</summary>
+        public const string DocumentFormFieldRowsTooMany = "A Form Can Send At Most 80 Fields.";
+
+        /// <summary>A form has more than DocumentFormLimits.MaxFields active fields (also procedure Result -4).</summary>
+        public const string DocumentFormFieldsTooMany = "A Form Can Have At Most 40 Active Fields.";
+
+        /// <summary>A form field has no label.</summary>
+        public const string DocumentFormLabelRequired = "Field Label Is Required.";
+
+        /// <summary>A form field label is longer than DocumentFormLimits.LabelMaxLength.</summary>
+        public const string DocumentFormLabelTooLong = "Field Label Must Be 150 Characters Or Fewer.";
+
+        /// <summary>A form field type is not 1 to 9.</summary>
+        public const string DocumentFormFieldTypeInvalid = "Choose A Valid Field Type.";
+
+        /// <summary>A choice field has fewer than DocumentFormLimits.MinOptions or more than DocumentFormLimits.MaxOptions options.</summary>
+        public const string DocumentFormOptionsRequired = "A Choice Field Needs 2 To 20 Options.";
+
+        /// <summary>An option is empty or longer than DocumentFormLimits.OptionMaxLength.</summary>
+        public const string DocumentFormOptionInvalid = "Each Option Must Be 1 To 100 Characters.";
+
+        /// <summary>Two options of a choice field are the same.</summary>
+        public const string DocumentFormOptionsDuplicate = "The Options Of A Field Must Be Different.";
+
+        /// <summary>A field that is not a choice field has options.</summary>
+        public const string DocumentFormOptionsNotAllowed = "Only A Choice Field Can Have Options.";
+
+        /// <summary>A help text is longer than DocumentFormLimits.HelpTextMaxLength.</summary>
+        public const string DocumentFormHelpTextTooLong = "Help Text Must Be 300 Characters Or Fewer.";
+
+        /// <summary>A field display order is outside 0 to DocumentFormLimits.SortOrderMax.</summary>
+        public const string DocumentFormSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
+
+        /// <summary>A field identifier is sent twice, or is not positive.</summary>
+        public const string DocumentFormFieldDuplicate = "Each Field Can Be Sent Only Once.";
+
+        /// <summary>A field of the save is not a field of this form (procedure Result -2).</summary>
+        public const string DocumentFormFieldInvalid = "A Field Is Not A Field Of This Form. Reload The Form And Try Again.";
+
+        /// <summary>The type of a field with answers was changed (procedure Result -3).</summary>
+        public const string DocumentFormTypeLocked = "The Type Of A Field That Has Answers Cannot Change.";
+
+        /// <summary>A submission sends more than DocumentFormLimits.MaxAnswers answers.</summary>
+        public const string DocumentFormAnswersTooMany = "A Submission Can Have At Most 80 Answers.";
+
+        /// <summary>A submission answers the same field twice.</summary>
+        public const string DocumentFormAnswerDuplicate = "Each Field Can Be Answered Only Once.";
+
+        /// <summary>An answer names no valid field.</summary>
+        public const string DocumentFormAnswerFieldRequired = "Choose A Valid Field.";
+
+        /// <summary>An answer names a field that is not an active field of the form, or a required field lost its answer (procedure Result -2 or -5).</summary>
+        public const string DocumentFormChanged = "The Form Has Changed. Reload It And Try Again.";
+
+        /// <summary>An online form was submitted.</summary>
+        public const string DocumentFormSubmitted = "Form Submitted Successfully.";
+
+        /// <summary>A submission was marked reviewed.</summary>
+        public const string DocumentFormReviewed = "Submission Marked As Reviewed.";
+
+        /// <summary>My Form Submissions is empty.</summary>
+        public const string DocumentCenterNoFormSubmissions = "You Have Not Submitted Any Forms.";
+
+        /// <summary>Only the parish Admin and the Pastor may see the online forms and their submissions, the audience families and the PDF fields (decision D1, phase DC3).</summary>
+        public const string DocumentFormRoleForbidden = "Only The Parish Admin Or The Pastor Can Manage Online Forms And Their Submissions.";
+
+        /// <summary>A file identifier that is not positive (phase DC3).</summary>
+        public const string DocumentFileChoiceInvalid = "The Selected File Is Not Valid.";
+
+        /// <summary>A submission identifier that is not positive (phase DC3).</summary>
+        public const string DocumentFormSubmissionInvalid = "The Selected Submission Is Not Valid.";
+
+        /// <summary>A submission status filter other than 1 New or 2 Reviewed (phase DC3).</summary>
+        public const string DocumentFormStatusInvalid = "Choose A Valid Submission Status.";
+
+        /// <summary>The PDF has no text field of the field map: {0} the field name.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFieldMapFieldUnknown = System.Text.CompositeFormat.Parse("The PDF Has No Text Field Named {0}.");
+
+        /// <summary>A required field has no answer: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerRequired = System.Text.CompositeFormat.Parse("{0} Is Required.");
+
+        /// <summary>An answer is too long: {0} the field label, {1} the most characters.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerTooLong = System.Text.CompositeFormat.Parse("{0} Must Be {1} Characters Or Fewer.");
+
+        /// <summary>A Number answer is not a number: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerNumber = System.Text.CompositeFormat.Parse("{0} Must Be A Number.");
+
+        /// <summary>A Date answer is not a yyyy-MM-dd date: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerDate = System.Text.CompositeFormat.Parse("{0} Must Be A Valid Date.");
+
+        /// <summary>An Email answer is not an e-mail address: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerEmail = System.Text.CompositeFormat.Parse("{0} Must Be A Valid Email Address.");
+
+        /// <summary>A Phone answer is not a phone number: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerPhone = System.Text.CompositeFormat.Parse("{0} Must Be A Valid Phone Number.");
+
+        /// <summary>A choice answer is not one of the options: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerChoice = System.Text.CompositeFormat.Parse("{0} Must Be One Of The Listed Options.");
+
+        /// <summary>A Yes/No answer is not Yes or No: {0} the field label.</summary>
+        public static readonly System.Text.CompositeFormat DocumentFormAnswerYesNo = System.Text.CompositeFormat.Parse("{0} Must Be Yes Or No.");
     }
 
     /// <summary>
@@ -5008,6 +5161,24 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a round of the document due-date reminder job failed.</summary>
         public const string DocumentRemindersFailed = "Error while sending the document due-date reminders";
+
+        /// <summary>Log text: an online form or its submissions could not be read.</summary>
+        public const string GetDocumentFormFailed = "Error while reading the online form {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the fields of an online form or a submission could not be changed.</summary>
+        public const string SaveDocumentFormFailed = "Error while changing the online form {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an online form could not be submitted.</summary>
+        public const string SubmitDocumentFormFailed = "Error while submitting the online form {Id} by user {UserId}";
+
+        /// <summary>Log text: the form submissions of a user could not be read.</summary>
+        public const string GetMyFormSubmissionsFailed = "Error while reading the form submissions of user {UserId} in parish {ParishId}";
+
+        /// <summary>Log text: the families of the audience picker, the PDF fields or the field map of a document could not be read or saved.</summary>
+        public const string DocumentPersonalisationFailed = "Error while reading or saving the audience or the personalisation of document {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a PDF could not be read or filled; the file is served or refused without the personal data.</summary>
+        public const string DocumentPdfUnreadable = "The PDF of document {Id} could not be read or filled";
     }
 
     /// <summary>
@@ -5078,5 +5249,8 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The title of the due-date reminder of a document (the content is the document title and its tag).</summary>
         public const string DocumentDueTitle = "Document Due Soon";
+
+        /// <summary>The title of the notification of a new online form submission sent to the parish Admins and Pastor (the content is the form title; the link opens /document-form-submissions; phase DC3).</summary>
+        public const string DocumentFormSubmittedTitle = "New Form Submission";
     }
 }

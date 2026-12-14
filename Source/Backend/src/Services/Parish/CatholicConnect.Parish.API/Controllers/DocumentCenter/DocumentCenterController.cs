@@ -4,7 +4,8 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentCenter
     /// API controller for the Documents Center of the Parish microservice (menu "Documents Center" under My Family, feature 321, phase DC1): the published,
     /// live documents of the signed-in user's parish, their preview (inline, without the file name) and their download (View And Download documents only);
     /// phase DC2 adds the user's saved list (the star) and the user's downloads of the last 90 days. Every action needs a signed-in user with at least Read
-    /// Only on the feature (the save and unsave actions change only the user's own list, so Read is enough for them too).
+    /// Only on the feature (the save and unsave actions change only the user's own list, so Read is enough for them too). Phase DC3 adds the Online Forms:
+    /// read a live form, submit it (Read is enough: the user submits only the user's own answers) and the user's submissions.
     /// Service Responsibility:
     /// - IDocumentCenterService applies the business rules, reads the files, records the previews and downloads and returns ResultArgs; the parish is the token's.
     /// </summary>
@@ -146,6 +147,56 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentCenter
             return ApiResultArgs(await service.GetMyDownloadsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns a live Online Form of the parish with its active fields (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The fill-in page of an Online Form.
+        /// Request Flow: Client API GET -> DocumentCenterController.GetCenterForm() -> IDocumentCenterService.GetFormAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDocumentCenterService.GetFormAsync().
+        /// Response Details: Standard ResultArgs holding CenterFormResult with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="documentId">The document identifier.</param>
+        /// <returns>The form.</returns>
+        /// <response code="200">The form.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">No such live form the user may see.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetCenterForm)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentCenter.GetCenterFormSummary, Description = ParishSwaggerOperationDocs.DocumentCenter.GetCenterFormDescription)]
+        public async Task<IActionResult> GetCenterForm([FromQuery] int documentId)
+        {
+            return ApiResultArgs(await service.GetFormAsync(documentId), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns one page of the signed-in user's form submissions (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The My Submissions view of the Documents Center.
+        /// Request Flow: Client API GET -> DocumentCenterController.GetMyFormSubmissions() -> IDocumentCenterService.GetMyFormSubmissionsAsync() -> Database.
+        /// Validation Details: MyFormSubmissionQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDocumentCenterService.GetMyFormSubmissionsAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of MyFormSubmissionResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetMyFormSubmissions)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentCenter.GetMyFormSubmissionsSummary, Description = ParishSwaggerOperationDocs.DocumentCenter.GetMyFormSubmissionsDescription)]
+        public async Task<IActionResult> GetMyFormSubmissions([FromQuery] MyFormSubmissionQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetMyFormSubmissionsAsync(query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -176,6 +227,34 @@ namespace CatholicConnect.Parish.API.Controllers.DocumentCenter
         public async Task<IActionResult> SaveCenterDocument([FromBody] CenterDocumentSaveDTO input)
         {
             return ApiResultArgs(await service.SaveDocumentAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Submits the signed-in user's answers to a live Online Form (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Submit button of an Online Form.
+        /// Request Flow: Client API POST -> DocumentCenterController.SubmitCenterForm() -> IDocumentCenterService.SubmitFormAsync() -> Database.
+        /// Validation Details: CenterFormSubmitDTOValidator runs before the action; FeatureAccessFilter accepts Read Only (ReadIsEnough): the user submits only the user's own answers.
+        /// Business Logic: None at the controller level; the service checks every answer against its field.
+        /// Service Interaction: Calls IDocumentCenterService.SubmitFormAsync().
+        /// Response Details: Standard ResultArgs holding the new submission id with status 201, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The document and the answers.</param>
+        /// <returns>The new submission identifier.</returns>
+        /// <response code="201">The form was submitted.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">No such live form the user may see.</response>
+        /// <response code="422">An answer does not fit its field, or the form changed.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [FeatureAccess(ParishFeature.DocumentsCenter, ReadIsEnough = true)]
+        [ActionName(ApiActionName.Parish.SubmitCenterForm)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.DocumentCenter.SubmitCenterFormSummary, Description = ParishSwaggerOperationDocs.DocumentCenter.SubmitCenterFormDescription)]
+        public async Task<IActionResult> SubmitCenterForm([FromBody] CenterFormSubmitDTO input)
+        {
+            return ApiResultArgs(await service.SubmitFormAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

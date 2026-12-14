@@ -908,5 +908,35 @@ namespace CatholicConnect.Parish.Application.Constants
                 _ => null
             };
         }
+
+        /// <summary>The column header of the time a form was submitted (the form submissions export, phase DC3).</summary>
+        public const string SubmittedAtHeader = "Submitted At";
+
+        /// <summary>The column header of the user who submitted a form.</summary>
+        public const string SubmittedByHeader = "Submitted By";
+
+        /// <summary>The column header of a family code.</summary>
+        public const string FamilyCodeHeader = "Family Code";
+
+        /// <summary>The sheet name of the form submissions export.</summary>
+        public const string FormSubmissionsSheet = "Submissions";
+
+        /// <summary>The title of the form submissions export: {0} the form title.</summary>
+        public static readonly System.Text.CompositeFormat FormSubmissionsTitle = System.Text.CompositeFormat.Parse("{0} - Submissions");
+
+        /// <summary>
+        /// The word of a form submission status value (1 New, 2 Reviewed).
+        /// </summary>
+        /// <param name="status">The status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? FormSubmissionStatusText(byte status)
+        {
+            return status switch
+            {
+                DocumentFormLimits.StatusNew => "New",
+                DocumentFormLimits.StatusReviewed => "Reviewed",
+                _ => null
+            };
+        }
     }
 }

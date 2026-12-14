@@ -14,7 +14,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
             nameof(DocumentLibraryController.GetDocumentCategoryOptions), nameof(DocumentLibraryController.GetLibraryDocuments),
             nameof(DocumentLibraryController.GetLibraryDocument), nameof(DocumentLibraryController.GetLibraryDocumentFile),
             nameof(DocumentLibraryController.GetDocumentActivity), nameof(DocumentLibraryController.GetDocumentPortalPages),
-            nameof(DocumentLibraryController.GetDocumentActivityReport), nameof(DocumentLibraryController.GetExpiringDocuments)
+            nameof(DocumentLibraryController.GetDocumentActivityReport), nameof(DocumentLibraryController.GetExpiringDocuments),
+            nameof(DocumentLibraryController.GetDocumentFamilies), nameof(DocumentLibraryController.GetDocumentFormFields),
+            nameof(DocumentLibraryController.GetPersonalisationKeys)
         ];
 
         /// <summary>The changes.</summary>
@@ -23,7 +25,8 @@ namespace CatholicConnect.Parish.API.Tests.Security
             nameof(DocumentLibraryController.SaveDocumentCategory), nameof(DocumentLibraryController.SaveDocument),
             nameof(DocumentLibraryController.UpdateDocumentCategory), nameof(DocumentLibraryController.UpdateDocument),
             nameof(DocumentLibraryController.SetDocumentStatus), nameof(DocumentLibraryController.DeleteDocumentCategory),
-            nameof(DocumentLibraryController.DeleteDocument), nameof(DocumentLibraryController.RemoveDocumentFile)
+            nameof(DocumentLibraryController.DeleteDocument), nameof(DocumentLibraryController.RemoveDocumentFile),
+            nameof(DocumentLibraryController.SaveDocumentFieldMap)
         ];
 
         /// <summary>Gets the reads.</summary>

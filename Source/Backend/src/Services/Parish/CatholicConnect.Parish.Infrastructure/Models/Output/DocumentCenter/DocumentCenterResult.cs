@@ -36,7 +36,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter
         /// <summary>Gets or sets the name of the category.</summary>
         public string CategoryName { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the access mode: 1 View Only (preview only), 2 View And Download, 3 Link.</summary>
+        /// <summary>Gets or sets the access mode: 1 View Only (preview only), 2 View And Download, 3 Link, 4 Online Form (phase DC3: open it with GetCenterForm).</summary>
         public byte AccessMode { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the document is featured.</summary>
@@ -71,6 +71,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter
 
         /// <summary>Gets or sets a value indicating whether the signed-in user saved (starred) the document (phase DC2).</summary>
         public bool IsSaved { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the PDF is pre-filled with the signed-in user's own data when opened (phase DC3).</summary>
+        public bool IsPersonalised { get; set; }
     }
 
     /// <summary>
@@ -169,6 +172,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter
 
         /// <summary>Gets or sets the file row (Parish.DocumentFile.Id) recorded with the activity.</summary>
         public int FileId { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the document is personalised: a PDF file is pre-filled with the user's own data (phase DC3).</summary>
+        public bool IsPersonalised { get; set; }
     }
 
     /// <summary>
@@ -176,6 +182,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter
     /// </summary>
     public enum DocumentFileAccess
     {
+        /// <summary>An Online Form document has no file (answered 422; phase DC3).</summary>
+        OnlineForm = -8,
+
         /// <summary>A View Only document was asked for as a download (answered 403).</summary>
         ViewOnly = -7,
 

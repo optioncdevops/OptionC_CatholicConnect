@@ -111,6 +111,8 @@
             services.AddScoped<IConnectCardRepository, ConnectCardRepository>();
             services.AddScoped<IDocumentLibraryRepository, DocumentLibraryRepository>();
             services.AddScoped<IDocumentCenterRepository, DocumentCenterRepository>();
+            services.AddScoped<IDocumentFormRepository, DocumentFormRepository>();
+            services.AddSingleton<IPdfFormFiller, PdfFormFiller>();
             services.AddScoped<IPostRepository, PostRepository>();
             services.AddScoped<IPostInteractionRepository, PostInteractionRepository>();
             services.AddScoped<ISurveyRepository, SurveyRepository>();
@@ -236,6 +238,7 @@
             services.AddScoped<IConnectCardService, ConnectCardService>();
             services.AddScoped<IDocumentLibraryService, DocumentLibraryService>();
             services.AddScoped<IDocumentCenterService, DocumentCenterService>();
+            services.AddScoped<IDocumentFormService, DocumentFormService>();
             services.AddScoped<IPostService, PostService>();
             services.AddScoped<IPostInteractionService, PostInteractionService>();
             services.AddScoped<ISurveyService, SurveyService>();

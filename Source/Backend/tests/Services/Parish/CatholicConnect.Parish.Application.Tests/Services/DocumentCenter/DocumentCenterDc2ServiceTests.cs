@@ -21,7 +21,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentCenter
         /// <returns>The service.</returns>
         private DocumentCenterService Service(UserContextData? user = null)
         {
-            return new DocumentCenterService(_repository, _files, user ?? new UserContextData { UserId = 7, ParishId = 12, RoleId = 10 }, _logger);
+            return new DocumentCenterService(_repository, _files, new FakePdfFormFiller(), user ?? new UserContextData { UserId = 7, ParishId = 12, RoleId = 10 }, _logger);
         }
 
         /// <summary>The templates logged at error level.</summary>

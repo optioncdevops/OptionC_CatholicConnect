@@ -38,12 +38,17 @@ export interface DocumentCategoryInput {
   isActive: boolean
 }
 
-/** The lists of the library (`DocumentLibraryOptionsResult`): the active categories, the languages, the access modes and the statuses. */
+/**
+ * The lists of the library (`DocumentLibraryOptionsResult`): the active categories, the languages, the access modes, the statuses, the audiences (All Parishioners,
+ * Selected Families) and the field types of an online form.
+ */
 export interface DocumentLibraryOptions {
   categories: DocumentLookup[]
   languages: DocumentLookup[]
   accessModes: DocumentLookup[]
   statuses: DocumentLookup[]
+  audiences: DocumentLookup[]
+  formFieldTypes: DocumentLookup[]
 }
 
 /** The columns every document answer has (`DocumentBaseResult`). */
@@ -60,6 +65,12 @@ export interface DocumentBase {
   viewCount: number
   downloadCount: number
   updatedAt: string
+  /** 1 All Parishioners, 2 Selected Families. */
+  audience: number
+  /** True when a PDF file is pre-filled with the parishioner's own details. */
+  isPersonalised: boolean
+  /** The submissions of an Online Form document (0 for any other). */
+  submissionCount: number
 }
 
 /** One row of the documents grid (`DocumentListResult`): the language names as one comma text. */
@@ -97,6 +108,61 @@ export interface LibraryDocument extends DocumentBase {
   remindDue: boolean
   createdByName: string | null
   files: LibraryDocumentFile[]
+  /** The families of a Selected Families document. */
+  families: DocumentFamily[]
+  /** The field maps of the current PDF files of a personalised document. */
+  fieldMaps: DocumentFieldMap[]
+}
+
+/** A family of the audience of a Selected Families document (`DocumentFamilyResult`). */
+export interface DocumentFamily {
+  id: number
+  code: string
+  name: string
+}
+
+/** One family of the audience picker (`DocumentFamilyPickResult`). */
+export interface DocumentFamilyPick extends DocumentFamily {
+  headName: string | null
+  memberCount: number
+}
+
+/** One AcroForm field of a stored PDF file (`PdfFormFieldResult`); only a fillable field can be mapped. */
+export interface PdfFormField {
+  name: string
+  fieldType: string
+  isFillable: boolean
+}
+
+/** One data key a PDF field may be filled with (`DocumentPersonalisationKeyResult`). */
+export interface PersonalisationKey {
+  key: string
+  label: string
+}
+
+/** One mapped field of a current file (`DocumentFieldMapResult`). */
+export interface DocumentFieldMap {
+  documentFileId: number
+  fieldName: string
+  dataKey: string
+}
+
+/** One row of the Map Fields dialog: a fillable PDF field and its data key (`''` when it is not filled). */
+export interface FieldMapRow {
+  fieldName: string
+  dataKey: string
+}
+
+/** The values of the Map Fields dialog. */
+export interface FieldMapFormValues {
+  rows: FieldMapRow[]
+}
+
+/** The JSON body of `SaveDocumentFieldMap`: the whole map of one file (an empty list clears it). */
+export interface DocumentFieldMapInput {
+  documentId: number
+  fileId: number
+  fields: FieldMapRow[]
 }
 
 /** The query of the documents grid: the page and the filters (each left out for all). */
@@ -145,6 +211,12 @@ export interface DocumentFormValues {
   file: File[]
   status: string
   notifyParishioners: boolean
+  /** `'1'` All Parishioners, `'2'` Selected Families. */
+  audience: string
+  /** The chosen families of a Selected Families document. */
+  families: DocumentFamily[]
+  /** Pre-fill the PDF with the parishioner's details (View Only and View And Download). */
+  isPersonalised: boolean
 }
 
 /** The multipart fields of `SaveDocument` (no id, with the status and Notify Parishioners) and `UpdateDocument` (with the id, neither). */
@@ -173,6 +245,10 @@ export interface DocumentInput {
   file?: File
   status?: number
   notifyParishioners?: boolean
+  audience?: number
+  /** Sent only for Selected Families, one part per family. */
+  familyIds?: number[]
+  isPersonalised: boolean
 }
 
 /** The JSON body of `SetDocumentStatus`; `notifyParishioners` sends a notification when the document is published. */
@@ -246,4 +322,108 @@ export interface DocumentReportFormValues {
   startDate: string
   endDate: string
   categoryId: string
+}
+
+/** One field of an online form as the editor reads it (`DocumentFormFieldResult`); `hasAnswers` locks its type. */
+export interface OnlineFormField {
+  id: number
+  label: string
+  fieldType: number
+  isRequired: boolean
+  options: string[]
+  helpText: string | null
+  sortOrder: number
+  isActive: boolean
+  hasAnswers: boolean
+}
+
+/** An Online Form document with every field (`DocumentFormResult`). */
+export interface OnlineForm {
+  id: number
+  title: string
+  status: number
+  fields: OnlineFormField[]
+}
+
+/** One option of a choice field as the field dialog holds it. */
+export interface FormFieldOptionValue {
+  text: string
+}
+
+/** The values of the field dialog (add or edit one field). */
+export interface FormFieldDialogValues {
+  label: string
+  fieldType: string
+  isRequired: boolean
+  isActive: boolean
+  helpText: string
+  options: FormFieldOptionValue[]
+}
+
+/** One field row of the form editor: the dialog values plus the stored id (none for a new field) and whether it has answers. */
+export interface FormFieldRow extends FormFieldDialogValues {
+  fieldId?: number
+  hasAnswers: boolean
+}
+
+/** The values of the form editor: the fields in their order. */
+export interface FormBuilderValues {
+  fields: FormFieldRow[]
+}
+
+/** One field of the JSON body of `SaveDocumentForm`; a field without an id is added. */
+export interface OnlineFormFieldInput {
+  id?: number
+  label: string
+  fieldType: number
+  isRequired: boolean
+  options: string[]
+  helpText?: string
+  sortOrder: number
+  isActive: boolean
+}
+
+/** The JSON body of `SaveDocumentForm`: the whole form (a left-out field is deleted, or deactivated when it has answers). */
+export interface OnlineFormInput {
+  documentId: number
+  fields: OnlineFormFieldInput[]
+}
+
+/** One row of the submissions grid (`DocumentFormSubmissionListResult`); `submittedAt` is UTC; `status` 1 New, 2 Reviewed. */
+export interface FormSubmissionRow {
+  id: number
+  userId: number
+  userName: string
+  familyName: string | null
+  familyCode: string | null
+  submittedAt: string
+  status: number
+}
+
+/** One answer of a submission (`DocumentFormAnswerResult`): a Multiple Choice value is the list of the chosen options as JSON text. */
+export interface FormSubmissionAnswer {
+  fieldId: number
+  label: string
+  fieldType: number
+  value: string | null
+}
+
+/** One submission with its answers (`DocumentFormSubmissionResult`); `reviewedAt` is UTC. */
+export interface FormSubmission extends FormSubmissionRow {
+  documentId: number
+  documentTitle: string
+  reviewedByName: string | null
+  reviewedAt: string | null
+  answers: FormSubmissionAnswer[]
+}
+
+/** The query of the submissions grid (and of the export): the form, an optional status and the page. */
+export interface FormSubmissionQuery extends PageQuery {
+  documentId: number
+  status?: number
+}
+
+/** The JSON body of `ReviewFormSubmission`. */
+export interface FormSubmissionReviewInput {
+  id: number
 }

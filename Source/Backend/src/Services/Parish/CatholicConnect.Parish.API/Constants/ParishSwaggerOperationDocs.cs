@@ -6449,6 +6449,75 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetExpiringDocuments.</summary>
             public const string GetExpiringDocumentsDescription = "Returns one page of the published documents of the parish that expire in the next 30 days, with the days left. Optional category; search the title; sort expireOn (default, soonest first), title.";
+
+            /// <summary>Summary of GetDocumentFamilies.</summary>
+            public const string GetDocumentFamiliesSummary = "Get the families for a document audience";
+
+            /// <summary>Description of GetDocumentFamilies.</summary>
+            public const string GetDocumentFamiliesDescription = "Returns one page of the active families of the parish (id, code, name, head of family, member count) for the Selected Families audience of a document. Search the code or the name; always by name. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of GetDocumentFormFields.</summary>
+            public const string GetDocumentFormFieldsSummary = "Get the form fields of a PDF file";
+
+            /// <summary>Description of GetDocumentFormFields.</summary>
+            public const string GetDocumentFormFieldsDescription = "Reads the AcroForm fields of one PDF file of a document (name, type, fillable) for the field map of a personalised document; 422 when the file is not a PDF or cannot be read. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of GetPersonalisationKeys.</summary>
+            public const string GetPersonalisationKeysSummary = "Get the personalisation data keys";
+
+            /// <summary>Description of GetPersonalisationKeys.</summary>
+            public const string GetPersonalisationKeysDescription = "Returns the fixed list of the data keys (member, family, address, parish, today's date) a PDF field of a personalised document can be filled from.";
+
+            /// <summary>Summary of SaveDocumentFieldMap.</summary>
+            public const string SaveDocumentFieldMapSummary = "Save the field map of a PDF file";
+
+            /// <summary>Description of SaveDocumentFieldMap.</summary>
+            public const string SaveDocumentFieldMapDescription = "Replaces the field map of one current PDF file of a personalised document: each row maps a text field of the PDF to a data key. An empty list clears the map. Parish Admin or Pastor only.";
+        }
+
+        /// <summary>
+        /// Swagger text of DocumentFormController.
+        /// </summary>
+        public static class DocumentForm
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Online Forms of the Document Library (access mode Online Form, feature 320): the fields of a form, its submissions, one submission with its answers, the review and the Excel export. Parish Admin or Pastor only.";
+
+            /// <summary>Summary of GetDocumentForm.</summary>
+            public const string GetDocumentFormSummary = "Get the fields of an online form";
+
+            /// <summary>Description of GetDocumentForm.</summary>
+            public const string GetDocumentFormDescription = "Returns an Online Form document of the parish with all its fields (active or not, with whether a field has answers: its type is then locked).";
+
+            /// <summary>Summary of SaveDocumentForm.</summary>
+            public const string SaveDocumentFormSummary = "Save the fields of an online form";
+
+            /// <summary>Description of SaveDocumentForm.</summary>
+            public const string SaveDocumentFormDescription = "Saves the full field list of an Online Form: rows with an id are updated, rows without one are added, left-out fields are deleted (or deactivated when answered). At most 40 active fields; the type of an answered field cannot change; a published form keeps at least one active field.";
+
+            /// <summary>Summary of GetFormSubmissions.</summary>
+            public const string GetFormSubmissionsSummary = "Get the submissions of an online form";
+
+            /// <summary>Description of GetFormSubmissions.</summary>
+            public const string GetFormSubmissionsDescription = "Returns one page of the submissions of an Online Form. Optional status (1 New, 2 Reviewed); search the submitter or the family; sort submittedAt (default, newest first), userName, familyName, status.";
+
+            /// <summary>Summary of GetFormSubmission.</summary>
+            public const string GetFormSubmissionSummary = "Get one form submission";
+
+            /// <summary>Description of GetFormSubmission.</summary>
+            public const string GetFormSubmissionDescription = "Returns one submission of an Online Form of the parish with the submitter, the family, the review and the answers.";
+
+            /// <summary>Summary of ReviewFormSubmission.</summary>
+            public const string ReviewFormSubmissionSummary = "Mark a form submission as reviewed";
+
+            /// <summary>Description of ReviewFormSubmission.</summary>
+            public const string ReviewFormSubmissionDescription = "Marks a submission as reviewed by the signed-in user; a reviewed submission stays as it is.";
+
+            /// <summary>Summary of ExportFormSubmissions.</summary>
+            public const string ExportFormSubmissionsSummary = "Export the submissions of an online form";
+
+            /// <summary>Description of ExportFormSubmissions.</summary>
+            public const string ExportFormSubmissionsDescription = "Returns the submissions of an Online Form, with the same filters and sort as the list, as an Excel workbook: one row per submission, one column per field. 422 when there are too many rows.";
         }
 
         /// <summary>
@@ -6500,6 +6569,24 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of UnsaveCenterDocument.</summary>
             public const string UnsaveCenterDocumentDescription = "Removes a document from the signed-in user's saved list; removing one that is not saved is not an error. Read Only on the feature is enough.";
+
+            /// <summary>Summary of GetCenterForm.</summary>
+            public const string GetCenterFormSummary = "Get an online form to fill in";
+
+            /// <summary>Description of GetCenterForm.</summary>
+            public const string GetCenterFormDescription = "Returns a live Online Form of the parish that the signed-in user may see, with its active fields (label, type, required, options, help text).";
+
+            /// <summary>Summary of SubmitCenterForm.</summary>
+            public const string SubmitCenterFormSummary = "Submit an online form";
+
+            /// <summary>Description of SubmitCenterForm.</summary>
+            public const string SubmitCenterFormDescription = "Submits the signed-in user's answers to a live Online Form; every answer is checked against its field on the server (the message names the field). The Parish Admin and Pastor users are notified. Read Only on the feature is enough.";
+
+            /// <summary>Summary of GetMyFormSubmissions.</summary>
+            public const string GetMyFormSubmissionsSummary = "Get my form submissions";
+
+            /// <summary>Description of GetMyFormSubmissions.</summary>
+            public const string GetMyFormSubmissionsDescription = "Returns one page of the signed-in user's form submissions in the parish. Search the form title; sort newest (default), title.";
         }
     }
 }

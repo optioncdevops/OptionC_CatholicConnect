@@ -41,6 +41,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the expiring page answered by GetExpiringAsync.</summary>
         public PagedResult<ExpiringDocumentResult> ExpiringPage { get; set; } = new() { Items = [new ExpiringDocumentResult { Id = 4, Title = "Baptism Form", DaysLeft = 5 }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
 
+        /// <summary>Gets or sets the family page answered by GetFamiliesAsync (phase DC3).</summary>
+        public PagedResult<DocumentFamilyPickResult> Families { get; set; } = new() { Items = [new DocumentFamilyPickResult { Id = 5, Code = "F005", Name = "Smith", HeadName = "John Smith", MemberCount = 4 }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+
         /// <summary>Gets or sets the counts answered by SendDueRemindersAsync.</summary>
         public DocumentReminderResult Reminders { get; set; } = new() { Documents = 2, Notifications = 30 };
 
@@ -253,6 +256,24 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             Record(nameof(RemoveFileAsync), fileId);
             return Task.FromResult(Outcome);
         }
+
+        /// <summary>Answers the family page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The page.</returns>
+        public Task<PagedResult<DocumentFamilyPickResult>> GetFamiliesAsync(DocumentFamilyQueryDTO query)
+        {
+            Record(nameof(GetFamiliesAsync), query);
+            return Task.FromResult(Families);
+        }
+
+        /// <summary>Answers the outcome.</summary>
+        /// <param name="input">The field map.</param>
+        /// <returns>The outcome.</returns>
+        public Task<DocumentOutcomeResult> SaveFieldMapAsync(DocumentFieldMapDTO input)
+        {
+            Record(nameof(SaveFieldMapAsync), input);
+            return Task.FromResult(Outcome);
+        }
     }
 
     /// <summary>
@@ -277,6 +298,33 @@ namespace CatholicConnect.Parish.Application.Tests.Services
 
         /// <summary>Gets or sets the file answered by GetFileAsync.</summary>
         public CenterDocumentFileResult? File { get; set; } = new() { Result = (int)DocumentFileAccess.Allowed, DocumentId = 4, FileId = 9, StoredFileName = "stored.pdf", OriginalFileName = "baptism.pdf", ContentType = DocumentLimits.PdfContentType };
+
+        /// <summary>Gets or sets the form answered by GetFormAsync (phase DC3).</summary>
+        public CenterFormResult? Form { get; set; } = new()
+        {
+            Id = 6,
+            Title = "Volunteer Sign-Up",
+            Fields =
+            [
+                new DocumentFormFieldBaseResult { Id = 1, Label = "Full Name", FieldType = DocumentFormLimits.FieldText, IsRequired = true },
+                new DocumentFormFieldBaseResult { Id = 2, Label = "Ministries", FieldType = DocumentFormLimits.FieldMultipleChoice, OptionsJson = "[\"Choir\",\"Ushers\"]" }
+            ]
+        };
+
+        /// <summary>Gets or sets the page answered by GetMyFormSubmissionsAsync (phase DC3).</summary>
+        public PagedResult<MyFormSubmissionResult> MySubmissions { get; set; } = new() { Items = [new MyFormSubmissionResult { Id = 3, DocumentId = 6, Title = "Volunteer Sign-Up", Status = DocumentFormLimits.StatusNew }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+
+        /// <summary>Gets or sets the personalisation answered by GetPersonalisationAsync (phase DC3).</summary>
+        public DocumentPersonalisationResult? Personalisation { get; set; }
+
+        /// <summary>Gets or sets the outcome answered by SubmitFormAsync (phase DC3).</summary>
+        public CenterFormSubmitResult SubmitOutcome { get; set; } = new() { Result = 1, SubmissionId = 31, NotifiedCount = 2 };
+
+        /// <summary>Gets the answers received by the last submission.</summary>
+        public List<DocumentFormAnswerRowDTO> ReceivedAnswers { get; } = [];
+
+        /// <summary>Gets the notification title received by the last submission.</summary>
+        public string? ReceivedTitle { get; private set; }
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
@@ -369,6 +417,206 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             ActivityTypes.Add(activityType);
             Record(nameof(RecordActivityAsync));
             return Task.FromResult(new DocumentOutcomeResult { Result = 1 });
+        }
+
+        /// <summary>Answers the form.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <returns>The form.</returns>
+        public Task<CenterFormResult?> GetFormAsync(int documentId)
+        {
+            ReceivedDocumentId = documentId;
+            Record(nameof(GetFormAsync));
+            return Task.FromResult(Form);
+        }
+
+        /// <summary>Answers the submissions page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The page.</returns>
+        public Task<PagedResult<MyFormSubmissionResult>> GetMyFormSubmissionsAsync(MyFormSubmissionQueryDTO query)
+        {
+            Record(nameof(GetMyFormSubmissionsAsync));
+            return Task.FromResult(MySubmissions);
+        }
+
+        /// <summary>Answers the personalisation.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <param name="fileId">The file.</param>
+        /// <returns>The field map and the data.</returns>
+        public Task<DocumentPersonalisationResult?> GetPersonalisationAsync(int documentId, int fileId)
+        {
+            Record(nameof(GetPersonalisationAsync));
+            return Task.FromResult(Personalisation);
+        }
+
+        /// <summary>Answers the submission outcome and keeps the answers and the title.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <param name="answers">The answers.</param>
+        /// <param name="notifyTitle">The notification title.</param>
+        /// <returns>The outcome.</returns>
+        public Task<CenterFormSubmitResult> SubmitFormAsync(int documentId, IReadOnlyList<DocumentFormAnswerRowDTO> answers, string notifyTitle)
+        {
+            ReceivedDocumentId = documentId;
+            ReceivedAnswers.Clear();
+            ReceivedAnswers.AddRange(answers);
+            ReceivedTitle = notifyTitle;
+            Record(nameof(SubmitFormAsync));
+            return Task.FromResult(SubmitOutcome);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IDocumentFormRepository (phase DC3): it answers configured values, records the methods called and the last argument, and can throw.
+    /// </summary>
+    public sealed class FakeDocumentFormRepository: IDocumentFormRepository
+    {
+        /// <summary>Gets or sets the form answered by GetFormAsync.</summary>
+        public DocumentFormResult? Form { get; set; } = new()
+        {
+            Id = 6,
+            Title = "Volunteer Sign-Up",
+            Status = DocumentLimits.StatusDraft,
+            Fields = [new DocumentFormFieldResult { Id = 1, Label = "Ministries", FieldType = DocumentFormLimits.FieldSingleChoice, OptionsJson = "[\"Choir\",\"Ushers\"]", IsActive = true }]
+        };
+
+        /// <summary>Gets or sets the page answered by GetSubmissionListAsync (null: not a form of the parish).</summary>
+        public PagedResult<DocumentFormSubmissionListResult>? Page { get; set; } = new() { Items = [new DocumentFormSubmissionListResult { Id = 3, UserId = 5, UserName = "Anna Smith", Status = DocumentFormLimits.StatusNew }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+
+        /// <summary>Gets or sets the submission answered by GetSubmissionAsync.</summary>
+        public DocumentFormSubmissionResult? Submission { get; set; } = new() { Id = 3, DocumentId = 6, DocumentTitle = "Volunteer Sign-Up", UserName = "Anna Smith", Status = DocumentFormLimits.StatusNew };
+
+        /// <summary>Gets or sets the export answered by GetExportAsync.</summary>
+        public DocumentFormExportResult? Export { get; set; } = new()
+        {
+            Id = 6,
+            Title = "Volunteer Sign-Up",
+            Columns = [new DocumentFormColumnResult { Id = 1, Label = "Full Name", FieldType = DocumentFormLimits.FieldText }, new DocumentFormColumnResult { Id = 2, Label = "Ministries", FieldType = DocumentFormLimits.FieldMultipleChoice }],
+            Rows = [new DocumentFormSubmissionListResult { Id = 3, UserName = "Anna Smith", FamilyName = "Smith", FamilyCode = "F005", SubmittedAt = new DateTime(2026, 12, 1), Status = DocumentFormLimits.StatusNew }],
+            TotalCount = 1,
+            Answers = [new DocumentFormAnswerCellResult { SubmissionId = 3, FieldId = 1, Value = "Anna Smith" }, new DocumentFormAnswerCellResult { SubmissionId = 3, FieldId = 2, Value = "[\"Choir\",\"Ushers\"]" }]
+        };
+
+        /// <summary>Gets or sets the outcome of every change.</summary>
+        public DocumentOutcomeResult Outcome { get; set; } = new() { Result = (int)DocumentFormStatus.Done };
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? ReceivedArgument { get; private set; }
+
+        /// <summary>Records a call and throws when asked.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="argument">The argument received.</param>
+        public void Record(string name, object? argument)
+        {
+            Calls.Add(name);
+            ReceivedArgument = argument;
+            if (Throws)
+            {
+                throw new InvalidOperationException("test");
+            }
+        }
+
+        /// <summary>Answers the form.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <returns>The form.</returns>
+        public Task<DocumentFormResult?> GetFormAsync(int documentId)
+        {
+            Record(nameof(GetFormAsync), documentId);
+            return Task.FromResult(Form);
+        }
+
+        /// <summary>Answers the page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The page, or null.</returns>
+        public Task<PagedResult<DocumentFormSubmissionListResult>?> GetSubmissionListAsync(DocumentFormSubmissionQueryDTO query)
+        {
+            Record(nameof(GetSubmissionListAsync), query);
+            return Task.FromResult(Page);
+        }
+
+        /// <summary>Answers the submission.</summary>
+        /// <param name="id">The submission.</param>
+        /// <returns>The submission.</returns>
+        public Task<DocumentFormSubmissionResult?> GetSubmissionAsync(int id)
+        {
+            Record(nameof(GetSubmissionAsync), id);
+            return Task.FromResult(Submission);
+        }
+
+        /// <summary>Answers the export.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The export.</returns>
+        public Task<DocumentFormExportResult?> GetExportAsync(DocumentFormSubmissionQueryDTO query)
+        {
+            Record(nameof(GetExportAsync), query);
+            return Task.FromResult(Export);
+        }
+
+        /// <summary>Answers the outcome.</summary>
+        /// <param name="input">The fields.</param>
+        /// <returns>The outcome.</returns>
+        public Task<DocumentOutcomeResult> SaveFieldsAsync(DocumentFormDTO input)
+        {
+            Record(nameof(SaveFieldsAsync), input);
+            return Task.FromResult(Outcome);
+        }
+
+        /// <summary>Answers the outcome.</summary>
+        /// <param name="id">The submission.</param>
+        /// <returns>The outcome.</returns>
+        public Task<DocumentOutcomeResult> ReviewAsync(int id)
+        {
+            Record(nameof(ReviewAsync), id);
+            return Task.FromResult(Outcome);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IPdfFormFiller (phase DC3): it answers the configured fields, returns marked bytes from Fill with the values it received, and can
+    /// throw on either call.
+    /// </summary>
+    public sealed class FakePdfFormFiller: IPdfFormFiller
+    {
+        /// <summary>Gets the bytes Fill answers.</summary>
+        public static byte[] Filled { get; } = [0x25, 0x50, 0x44, 0x46, 0x2D, 0x46];
+
+        /// <summary>Gets or sets the fields ReadFields answers.</summary>
+        public List<PdfFormFieldResult> Fields { get; set; } =
+        [
+            new PdfFormFieldResult { Name = "first_name", FieldType = DocumentLimits.PdfFieldText, IsFillable = true },
+            new PdfFormFieldResult { Name = "agree", FieldType = DocumentLimits.PdfFieldCheckBox }
+        ];
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the number of ReadFields calls.</summary>
+        public int ReadCalls { get; private set; }
+
+        /// <summary>Gets the values received by the last Fill, or null when Fill was not called.</summary>
+        public IReadOnlyDictionary<string, string>? ReceivedValues { get; private set; }
+
+        /// <summary>Answers the configured fields.</summary>
+        /// <param name="pdf">The PDF bytes.</param>
+        /// <returns>The fields.</returns>
+        public IReadOnlyList<PdfFormFieldResult> ReadFields(byte[] pdf)
+        {
+            ReadCalls++;
+            return Throws ? throw new InvalidOperationException("test") : Fields;
+        }
+
+        /// <summary>Keeps the values and answers the marked bytes.</summary>
+        /// <param name="pdf">The PDF bytes.</param>
+        /// <param name="values">The values.</param>
+        /// <returns>The marked bytes.</returns>
+        public byte[] Fill(byte[] pdf, IReadOnlyDictionary<string, string> values)
+        {
+            ReceivedValues = values;
+            return Throws ? throw new InvalidOperationException("test") : Filled;
         }
     }
 }

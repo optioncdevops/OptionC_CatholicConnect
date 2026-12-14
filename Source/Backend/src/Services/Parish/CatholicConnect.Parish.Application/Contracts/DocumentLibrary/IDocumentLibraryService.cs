@@ -77,6 +77,27 @@ namespace CatholicConnect.Parish.Application.Contracts.DocumentLibrary
         /// <returns>ResultArgs containing a PagedResult of ExpiringDocumentResult.</returns>
         Task<ResultArgs> GetExpiringDocumentsAsync(ExpiringDocumentQueryDTO query);
 
+        /// <summary>
+        /// Returns one page of the live, active families of the parish for the audience picker of a Selected Families document (phase DC3).
+        /// </summary>
+        /// <param name="query">The paging and search values.</param>
+        /// <returns>ResultArgs containing a PagedResult of DocumentFamilyPickResult.</returns>
+        Task<ResultArgs> GetFamiliesAsync(DocumentFamilyQueryDTO query);
+
+        /// <summary>
+        /// Returns the AcroForm fields of one current PDF file of a document of the parish (phase DC3).
+        /// </summary>
+        /// <param name="documentId">The document.</param>
+        /// <param name="fileId">The file.</param>
+        /// <returns>ResultArgs containing a list of PdfFormFieldResult.</returns>
+        Task<ResultArgs> GetFormFieldsAsync(int documentId, int fileId);
+
+        /// <summary>
+        /// Returns the fixed catalog of the personalisation data keys (phase DC3).
+        /// </summary>
+        /// <returns>ResultArgs containing a list of DocumentPersonalisationKeyResult.</returns>
+        ResultArgs GetPersonalisationKeys();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -126,6 +147,13 @@ namespace CatholicConnect.Parish.Application.Contracts.DocumentLibrary
         /// <param name="input">The document and the new status.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SetDocumentStatusAsync(DocumentStatusDTO input);
+
+        /// <summary>
+        /// Saves the field map of one current PDF file of a personalised document of the parish (phase DC3).
+        /// </summary>
+        /// <param name="input">The document, the file and the rows.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SaveFieldMapAsync(DocumentFieldMapDTO input);
 
         #endregion PUT Methods
 

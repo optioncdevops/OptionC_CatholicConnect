@@ -182,6 +182,41 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(RemoveDocumentFileAsync), fileId, documentId);
         }
+
+        /// <summary>Records GetFamiliesAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetFamiliesAsync(DocumentFamilyQueryDTO query)
+        {
+            return Record(nameof(GetFamiliesAsync), query);
+        }
+
+        /// <summary>Records GetFormFieldsAsync.</summary>
+        /// <param name="documentId">The document.</param>
+        /// <param name="fileId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetFormFieldsAsync(int documentId, int fileId)
+        {
+            return Record(nameof(GetFormFieldsAsync), fileId, documentId);
+        }
+
+        /// <summary>Records GetPersonalisationKeys.</summary>
+        /// <returns>The configured answer.</returns>
+        public ResultArgs GetPersonalisationKeys()
+        {
+            Calls.Add(nameof(GetPersonalisationKeys));
+            LastArgument = null;
+            LastDocumentId = null;
+            return Answer;
+        }
+
+        /// <summary>Records SaveFieldMapAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveFieldMapAsync(DocumentFieldMapDTO input)
+        {
+            return Record(nameof(SaveFieldMapAsync), input);
+        }
     }
 
     /// <summary>
@@ -270,6 +305,104 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         public Task<ResultArgs> UnsaveDocumentAsync(int documentId)
         {
             return Record(nameof(UnsaveDocumentAsync), documentId);
+        }
+
+        /// <summary>Records GetFormAsync.</summary>
+        /// <param name="documentId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetFormAsync(int documentId)
+        {
+            return Record(nameof(GetFormAsync), documentId);
+        }
+
+        /// <summary>Records GetMyFormSubmissionsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyFormSubmissionsAsync(MyFormSubmissionQueryDTO query)
+        {
+            return Record(nameof(GetMyFormSubmissionsAsync), query);
+        }
+
+        /// <summary>Records SubmitFormAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SubmitFormAsync(CenterFormSubmitDTO input)
+        {
+            return Record(nameof(SubmitFormAsync), input);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IDocumentFormService: every method answers with the same configured ResultArgs and records its name and its argument.
+    /// </summary>
+    public sealed class FakeDocumentFormService: IDocumentFormService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? LastArgument { get; private set; }
+
+        /// <summary>Records a call and returns the configured answer.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> Record(string name, object? argument)
+        {
+            Calls.Add(name);
+            LastArgument = argument;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetFormAsync.</summary>
+        /// <param name="documentId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetFormAsync(int documentId)
+        {
+            return Record(nameof(GetFormAsync), documentId);
+        }
+
+        /// <summary>Records GetSubmissionsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSubmissionsAsync(DocumentFormSubmissionQueryDTO query)
+        {
+            return Record(nameof(GetSubmissionsAsync), query);
+        }
+
+        /// <summary>Records GetSubmissionAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSubmissionAsync(int id)
+        {
+            return Record(nameof(GetSubmissionAsync), id);
+        }
+
+        /// <summary>Records ExportSubmissionsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ExportSubmissionsAsync(DocumentFormSubmissionQueryDTO query)
+        {
+            return Record(nameof(ExportSubmissionsAsync), query);
+        }
+
+        /// <summary>Records SaveFormAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveFormAsync(DocumentFormDTO input)
+        {
+            return Record(nameof(SaveFormAsync), input);
+        }
+
+        /// <summary>Records ReviewSubmissionAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ReviewSubmissionAsync(DocumentFormReviewDTO input)
+        {
+            return Record(nameof(ReviewSubmissionAsync), input);
         }
     }
 }

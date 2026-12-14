@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  CenterDocumentPage, CenterDocumentQuery, CenterDocumentSaveInput, CenterFileRequest, DocumentCenterSummary, MyDownloadRow,
+  CenterDocumentPage, CenterDocumentQuery, CenterDocumentSaveInput, CenterFileRequest, CenterForm, CenterFormSubmitInput, DocumentCenterSummary, MyDownloadRow, MyFormSubmissionRow,
 } from '../types/DocumentCenter.types'
 
 const route = (action: string) => apiPath('parish', 'DocumentCenter', action)
@@ -39,4 +39,16 @@ export const documentCenterService = {
   /** The file to save (counted as a download). */
   download: async (request: CenterFileRequest): Promise<Blob> =>
     await httpClient.get<Blob>(route('DownloadDocument'), { params: request, responseType: 'blob' }),
+
+  /** An online form to fill: its active fields in order (404 for a document that is not a live Online Form the person may see). */
+  form: async (documentId: number): Promise<ApiResult<CenterForm>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CenterForm>>(route('GetCenterForm'), { params: { documentId } })),
+
+  /** Sends the answers of a form (201 with the new submission's id; 422 with a message naming the field). */
+  submitForm: async (input: CenterFormSubmitInput): Promise<ApiResult<number | null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('SubmitCenterForm'), input)),
+
+  /** The person's own form submissions, newest first; an empty page carries the text of the empty list as its message. */
+  myFormSubmissions: async (query: PageQuery): Promise<ApiResult<PagedResult<MyFormSubmissionRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<MyFormSubmissionRow>>>(route('GetMyFormSubmissions'), { params: query })),
 }

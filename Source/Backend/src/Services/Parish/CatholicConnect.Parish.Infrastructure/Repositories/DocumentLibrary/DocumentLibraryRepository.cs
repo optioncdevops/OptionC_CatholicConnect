@@ -69,9 +69,10 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
         /// Purpose: Fill the Category, Language, Access Mode and Status selects of the form and the filters of the grid.
         /// Request Flow: IDocumentLibraryService.GetOptionsAsync() -> IDocumentLibraryRepository.GetOptionsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Four short lists, unpaged; the procedure adds the six default categories when the parish has none.
+        /// Business Logic: Six short lists, unpaged (DC3 adds the audiences and the form field types); the procedure adds the six default categories when the
+        /// parish has none.
         /// Repository Interaction: Runs StoredProcedure.DocumentManage with ActionId DefaultNumber.Six (options) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: The four lists.
+        /// Response Details: The six lists.
         /// </remarks>
         /// <returns>The lists.</returns>
         public async Task<DocumentLibraryOptionsResult> GetOptionsAsync()
@@ -81,7 +82,9 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
                 Categories = [.. await grid.ReadAsync<LookupResult>()],
                 Languages = [.. await grid.ReadAsync<LookupResult>()],
                 AccessModes = [.. await grid.ReadAsync<LookupResult>()],
-                Statuses = [.. await grid.ReadAsync<LookupResult>()]
+                Statuses = [.. await grid.ReadAsync<LookupResult>()],
+                Audiences = [.. await grid.ReadAsync<LookupResult>()],
+                FormFieldTypes = [.. await grid.ReadAsync<LookupResult>()]
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -128,8 +131,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
         /// Validation Details: None.
         /// Business Logic: A document of another parish or a deleted one has no result set.
         /// Repository Interaction: Runs StoredProcedure.DocumentManage with ActionId DefaultNumber.Four (get by id) through IDapperHandler.QueryMultipleAsync (the
-        /// document, then its current files).
-        /// Response Details: The document with its files, or null.
+        /// document, its current files, the audience families and the field maps of the current files, phase DC3).
+        /// Response Details: The document with its files, families and field maps, or null.
         /// </remarks>
         /// <param name="id">The document identifier.</param>
         /// <returns>The document, or null.</returns>
@@ -146,6 +149,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
 
                 var row = await grid.ReadFirstOrDefaultAsync<DocumentResult>();
                 row?.Files = [.. await grid.ReadAsync<DocumentFileResult>()];
+                row?.Families = [.. await grid.ReadAsync<DocumentFamilyResult>()];
+                row?.FieldMaps = [.. await grid.ReadAsync<DocumentFieldMapResult>()];
                 return row;
             }, CommandType.StoredProcedure);
             return document;
@@ -286,6 +291,35 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DocumentManage, parameters, async grid => new PagedResult<ExpiringDocumentResult>
             {
                 Items = [.. await grid.ReadAsync<ExpiringDocumentResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
+        /// <summary>
+        /// Reads one page of the live, active families of the parish for the audience picker (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The family picker of a Selected Families document.
+        /// Request Flow: IDocumentLibraryService.GetFamiliesAsync() -> IDocumentLibraryRepository.GetFamiliesAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The search (the family code or name contains it) and the paging are passed as given; always by family name; the page and the total
+        /// count come in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.DocumentManage with ActionId DefaultNumber.Fourteen through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of DocumentFamilyPickResult.
+        /// </remarks>
+        /// <param name="query">The paging and search values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<DocumentFamilyPickResult>> GetFamiliesAsync(DocumentFamilyQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = NewParameters(DefaultNumber.Fourteen);
+            AddPaging(parameters, query);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DocumentManage, parameters, async grid => new PagedResult<DocumentFamilyPickResult>
+            {
+                Items = [.. await grid.ReadAsync<DocumentFamilyPickResult>()],
                 TotalCount = await grid.ReadSingleAsync<int>(),
                 PageNumber = query.PageNumber,
                 PageSize = query.PageSize
@@ -456,6 +490,31 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
             return outcome;
         }
 
+        /// <summary>
+        /// Replaces the field map of one current PDF file of a personalised document of the parish (phase DC3).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save button of the field map editor.
+        /// Request Flow: IDocumentLibraryService.SaveFieldMapAsync() -> IDocumentLibraryRepository.SaveFieldMapAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only; the service checked the field names against the PDF.
+        /// Business Logic: Passes the parish and UserContextData.UserId (CreatedBy of the rows, UpdatedBy of the document) and the rows as a table-valued
+        /// parameter; the procedure replaces the whole map of the file in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.DocumentManage with ActionId DefaultNumber.Fifteen through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, 0 or -10.
+        /// </remarks>
+        /// <param name="input">The document, the file and the rows.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<DocumentOutcomeResult> SaveFieldMapAsync(DocumentFieldMapDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = NewParameters(DefaultNumber.Fifteen);
+            parameters.Add(Params.Common.Id, input.DocumentId, DbType.Int32);
+            parameters.Add(Params.Common.FileId, input.FileId, DbType.Int32);
+            parameters.Add(Params.DocumentLibrary.FieldMap, ToFieldMapTable(input.Fields).AsTableValuedParameter(StoredProcedure.DocumentFieldMapType));
+            var outcome = await dapperHandler.QuerySingleAsync<DocumentOutcomeResult>(StoredProcedure.DocumentManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion PUT Methods
 
         #region DELETE Methods
@@ -576,7 +635,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
         }
 
         /// <summary>
-        /// Adds the columns a document add and update share, and the stored file when one was sent.
+        /// Adds the columns a document add and update share (DC3: the audience with its families and the personalised flag), and the stored file when one was sent.
         /// </summary>
         /// <param name="parameters">The parameter set of the call.</param>
         /// <param name="input">The document form.</param>
@@ -604,6 +663,9 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
             parameters.Add(Params.DocumentLibrary.ShowUploadedBy, input.ShowUploadedBy, DbType.Boolean);
             parameters.Add(Params.DocumentLibrary.ShowTag, input.ShowTag, DbType.Boolean);
             parameters.Add(Params.DocumentLibrary.RemindDue, input.RemindDue, DbType.Boolean);
+            parameters.Add(Params.DocumentLibrary.Audience, input.Audience, DbType.Byte);
+            parameters.Add(Params.DocumentLibrary.AudienceFamilyIds, ToIdTable(input.Audience == DocumentLimits.AudienceSelectedFamilies ? input.FamilyIds : []).AsTableValuedParameter(StoredProcedure.IdType));
+            parameters.Add(Params.DocumentLibrary.IsPersonalised, input.IsPersonalised, DbType.Boolean);
             if (file is not null)
             {
                 parameters.Add(Params.Common.LanguageId, file.LanguageId, DbType.Int32);
@@ -613,6 +675,43 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.DocumentLibrary
                 parameters.Add(Params.DocumentLibrary.ContentType, file.ContentType, DbType.AnsiString, size: DocumentLimits.ContentTypeMaxLength);
                 parameters.Add(Params.DocumentLibrary.SizeBytes, file.SizeBytes, DbType.Int32);
             }
+        }
+
+        /// <summary>
+        /// Builds the identifier table of the audience families (each family once).
+        /// </summary>
+        /// <param name="ids">The family identifiers.</param>
+        /// <returns>The table to pass as StoredProcedure.IdType.</returns>
+        public static DataTable ToIdTable(IEnumerable<int> ids)
+        {
+            ArgumentNullException.ThrowIfNull(ids);
+            var table = new DataTable();
+            table.Columns.Add(nameof(LookupResult.Id), typeof(int));
+            foreach (int id in ids.Distinct())
+            {
+                table.Rows.Add(id);
+            }
+
+            return table;
+        }
+
+        /// <summary>
+        /// Builds the field map table of a save (each field name once; the last row of a name wins).
+        /// </summary>
+        /// <param name="rows">The field map rows.</param>
+        /// <returns>The table to pass as StoredProcedure.DocumentFieldMapType.</returns>
+        public static DataTable ToFieldMapTable(IEnumerable<DocumentFieldMapRowDTO> rows)
+        {
+            ArgumentNullException.ThrowIfNull(rows);
+            var table = new DataTable();
+            table.Columns.Add(nameof(DocumentFieldMapRowDTO.FieldName), typeof(string));
+            table.Columns.Add(nameof(DocumentFieldMapRowDTO.DataKey), typeof(string));
+            foreach (var row in rows.GroupBy(row => row.FieldName, StringComparer.Ordinal).Select(group => group.Last()))
+            {
+                table.Rows.Add(row.FieldName, row.DataKey);
+            }
+
+            return table;
         }
 
         #endregion Helpers

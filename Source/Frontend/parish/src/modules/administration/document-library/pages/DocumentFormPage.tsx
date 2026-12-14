@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { ListChecks, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea,
 } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -18,8 +18,9 @@ import {
   LINK_TYPE_OPTIONS, documentIdFromState, emptyDocument, fieldsOfAccessMode, isPublishedStatusText, lookupOptions, portalPageOptions, toDocumentFormValues, toDocumentInput,
 } from '../utils/documentLibraryUtils'
 import {
-  DOCUMENT_ACCESS_MODE, DOCUMENT_FIELD_LIMITS, DOCUMENT_FILE_LIMITS, DOCUMENT_LINK_TYPE, documentFileExtensions, documentSchema,
+  DOCUMENT_ACCESS_MODE, DOCUMENT_AUDIENCE, DOCUMENT_FIELD_LIMITS, DOCUMENT_FILE_LIMITS, DOCUMENT_LINK_TYPE, documentFileExtensions, documentSchema,
 } from '../validators/DocumentLibrary.validator'
+import { DocumentAudienceFamilies } from './partials/DocumentAudienceFamilies'
 import { DocumentFilesTable } from './partials/DocumentFilesTable'
 
 const PAGE_TITLE = 'Document Details'
@@ -29,7 +30,9 @@ const PAGE_TITLE = 'Document Details'
  * and access mode; then a file with its language (View Only: PDF, JPG or PNG; View And Download: also Word and Excel) or a link (Link: a portal page chosen from the
  * list or an https web address); keywords, tag (with the due date reminder), featured, publish and expiry days, the details parishioners see, and the status on an
  * add (with Notify Parishioners when it is Published). On an edit the stored files are listed per language (Preview, Remove), and a file
- * chosen with a language adds that language's file or replaces it when the form is saved.
+ * chosen with a language adds that language's file or replaces it when the form is saved. Phase DC3: the audience (All Parishioners, or Selected Families chosen
+ * in a picker), Pre-Fill With The Parishioner's Details for a PDF of a View Only or View And Download document (Map Fields on each stored PDF once it is saved),
+ * and the Online Form access mode (no file or link: its fields are built on Form Fields, `/document-form-builder`, which a new form opens after its first save).
  */
 export default function DocumentFormPage() {
   const { pathname, state } = useLocation()
@@ -67,6 +70,8 @@ function DocumentForm({ id }: { id: number | undefined }) {
   const accessMode = useWatch({ control, name: 'accessMode' })
   const linkType = useWatch({ control, name: 'linkType' })
   const status = useWatch({ control, name: 'status' })
+  const audience = useWatch({ control, name: 'audience' })
+  const isPersonalised = useWatch({ control, name: 'isPersonalised' })
   const used = fieldsOfAccessMode(accessMode)
   const portalPages = useDocumentPortalPages(used.link)
   const portalPageChoices = useMemo(() => portalPageOptions(portalPages.data ?? []), [portalPages.data])
@@ -74,11 +79,13 @@ function DocumentForm({ id }: { id: number | undefined }) {
   const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
   const accessModes = useMemo(() => lookupOptions(options.data?.accessModes ?? []), [options.data])
   const statuses = useMemo(() => lookupOptions(options.data?.statuses ?? []), [options.data])
+  const audiences = useMemo(() => lookupOptions(options.data?.audiences ?? []), [options.data])
   const canWrite = access.canWrite
   //#endregion
 
   //#region Functions
   const goToList = () => { void navigate('/document-library') }
+  const goToFormFields = (documentId: number) => { void navigate('/document-form-builder', { state: { id: documentId } }) }
   //#endregion
 
   //#region Handlers
@@ -87,7 +94,8 @@ function DocumentForm({ id }: { id: number | undefined }) {
     try {
       const result = await save.mutateAsync(toDocumentInput(id, v))
       notify.result(PAGE_TITLE, result)
-      goToList()
+      if (isNew && used.form && typeof result.data === 'number' && result.data > 0) goToFormFields(result.data)
+      else goToList()
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -107,6 +115,7 @@ function DocumentForm({ id }: { id: number | undefined }) {
   const fileHint = accessMode === DOCUMENT_ACCESS_MODE.viewOnly
     ? 'A PDF, JPG or PNG file of at most 10 MB.'
     : 'A PDF, Word, Excel, JPG or PNG file of at most 10 MB.'
+  const savedPersonalised = existing.data?.isPersonalised ?? false
 
   return (
     <Stack gap={6}>
@@ -154,7 +163,7 @@ function DocumentForm({ id }: { id: number | undefined }) {
           <FormSection id="sectionDocumentFile" title="File" description={hasFiles ? 'One file per language. Choose a language and a file to add that language, or to replace its current file, when you save.' : undefined}>
             <Stack gap={4}>
               <Show when={id !== undefined && hasFiles}>
-                <DocumentFilesTable documentId={id ?? 0} files={files} canWrite={canWrite} busy={isSubmitting} pageTitle={PAGE_TITLE} />
+                <DocumentFilesTable documentId={id ?? 0} files={files} isPersonalised={savedPersonalised} fieldMaps={existing.data?.fieldMaps ?? []} canWrite={canWrite} busy={isSubmitting} pageTitle={PAGE_TITLE} />
               </Show>
               <Show when={canWrite}>
                 <FormGrid cols={3}>
@@ -166,17 +175,42 @@ function DocumentForm({ id }: { id: number | undefined }) {
                       name="file"
                       label={hasFiles ? 'Add Or Replace File' : 'File'}
                       required={!hasFiles}
-                      hint={fileHint}
-                      extensions={documentFileExtensions(accessMode)}
+                      hint={isPersonalised ? 'A PDF file with form fields, of at most 10 MB.' : fileHint}
+                      extensions={documentFileExtensions(accessMode, isPersonalised)}
                       maxSizeMb={DOCUMENT_FILE_LIMITS.maxSizeMb}
                       onReject={(message) => { notify.warning(PAGE_TITLE, message) }}
                     />
                   </FormSpan>
                 </FormGrid>
               </Show>
+              <FormCheckbox
+                control={control}
+                id="chkIsPersonalised"
+                name="isPersonalised"
+                label="Pre-Fill With The Parishioner's Details"
+                hint="Only for a PDF with form fields: each parishioner opens it filled with their own details. Map the fields of each PDF after saving."
+                disabled={!canWrite}
+              />
             </Stack>
           </FormSection>
         </Show>
+        <Show when={used.form}>
+          <FormSection id="sectionDocumentFormFields" title="Form Fields" description="Parishioners fill this form in the Documents Center; it has no file.">
+            <Show when={id !== undefined} fallback={<Text tone="muted">Save the document to add its fields.</Text>}>
+              <Row>
+                <Button id="btnEditFormFields" variant="outline" startIcon={<Icon as={ListChecks} />} onClick={() => { goToFormFields(id ?? 0) }}>Edit Form Fields</Button>
+              </Row>
+            </Show>
+          </FormSection>
+        </Show>
+        <FormSection id="sectionDocumentAudience" title="Audience">
+          <Stack gap={4}>
+            <FormRadioGroup control={control} id="rdoAudience" name="audience" legend="Who Can See It" required inline options={audiences} disabled={!canWrite} />
+            <Show when={audience === DOCUMENT_AUDIENCE.selectedFamilies}>
+              <DocumentAudienceFamilies control={control} canWrite={canWrite} pageTitle={PAGE_TITLE} />
+            </Show>
+          </Stack>
+        </FormSection>
         <FormSection id="sectionDocumentPublishing" title="Publishing">
           <FormGrid cols={4}>
             <Show when={isNew}>
