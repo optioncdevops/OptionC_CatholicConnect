@@ -46,14 +46,14 @@ export default function LoginPage() {
   })
 
   return (
-    <AuthShell title={PAGE_TITLE} subtitle="Sign in to the Diocese portal of Catholic Manager">
+    <AuthShell title={PAGE_TITLE} subtitle="Sign in to the Diocese portal of Diocese System">
       <Stack gap={5}>
         <Form onSubmit={(e) => { void submit(e) }}>
           <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
           <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} action={<TextLink id="lnkForgotPassword" to="/forgot-password">Forgot Password?</TextLink>} required />
           <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
         </Form>
-        <Text tone="muted" size="sm">Secure access for authorized Catholic Manager users.</Text>
+        <Text tone="muted" size="sm">Secure access for authorized Diocese System users.</Text>
       </Stack>
     </AuthShell>
   )

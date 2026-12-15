@@ -866,7 +866,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         <div
           className={cn(
             "relative",
-            actionButton && "flex min-w-0 items-center gap-1.5",
+            actionButton && "flex min-w-0 items-stretch [&>[role=combobox]]:rounded-r-none",
           )}
         >
           <div

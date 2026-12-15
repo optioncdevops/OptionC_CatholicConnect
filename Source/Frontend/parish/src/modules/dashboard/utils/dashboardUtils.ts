@@ -2,6 +2,7 @@ import { Bell, BookOpenText, CalendarClock, CalendarDays, Church, ClipboardCheck
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { MenuEntry } from '@app/types/session'
 import { formatDate } from '@app/utilities/dateFormat'
+import { isRichText, richTextToParagraphs } from '@app/utilities/richText'
 import { joinFilled, shortenText } from '@app/utilities/valueConvert'
 import type { DashboardInstitutionFigure, DashboardInstitutions, DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
 
@@ -88,9 +89,9 @@ export const welcomeLine = (fullName: string | null | undefined): string => {
   return first === '' ? 'Welcome. Peace be with you.' : `Welcome, ${first}. Peace be with you.`
 }
 
-/** The short preview of the pastor message and whether there is more to read. */
-export const pastorPreview = (message: string, maxLength: number): { preview: string; hasMore: boolean } => {
-  const preview = shortenText(message, maxLength)
+/** The short preview of the pastor message paragraphs, joined with a space so no two words run together, and whether there is more to read. */
+export const pastorPreview = (paragraphs: readonly string[], maxLength: number): { preview: string; hasMore: boolean } => {
+  const preview = shortenText(paragraphs.join(' '), maxLength)
   return { preview, hasMore: preview.endsWith('…') }
 }
 
@@ -114,3 +115,34 @@ export const toInstitutionFigures = (data: DashboardInstitutions): DashboardInst
 /** The type figures of the Institutions card: the top types of the API, then "Other". */
 export const toInstitutionTypeFigures = (data: DashboardInstitutions): DashboardInstitutionFigure[] =>
   data.types.map((type) => ({ key: type.institutionTypeId === null ? 'other' : `type${String(type.institutionTypeId)}`, label: type.institutionTypeName, value: type.institutionCount }))
+
+/** The first name of the signed-in user (`Nelson A` gives `Nelson`); `''` when the name is not known. */
+export const firstNameOf = (fullName: string | null | undefined): string => (fullName ?? '').trim().split(/\s+/)[0] ?? ''
+
+
+/** The block-level tags of a rich-text message; each one ends a line so the words either side of it never run together. */
+const BLOCK_TAGS = 'p, div, h1, h2, h3, h4, h5, h6, li, blockquote, br'
+
+/** The lines of a saved message: plain text as its non-blank lines; rich text with a line break at every block element and `<br>`, so text written outside any block (`Hello<h2>Title</h2>`) is kept and no two words run together. */
+const messageLines = (message: string): string[] => {
+  if (!isRichText(message)) return richTextToParagraphs(message)
+  const body = new DOMParser().parseFromString(message, 'text/html').body
+  body.querySelectorAll(BLOCK_TAGS).forEach((element) => {
+    element.before('\n')
+    element.after('\n')
+  })
+  return (body.textContent ?? '').split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line !== '')
+}
+
+/**
+ * The parts of a saved pastor message: the title (the first heading of the rich text, else the given fallback) and the paragraphs of the rest. Every line of the message is kept: a message that is only a heading keeps it as its text
+ * (and the fallback title), so a saved message is never reported as empty.
+ */
+export const pastorMessageParts = (message: string, fallbackTitle: string): { title: string; paragraphs: string[] } => {
+  const lines = messageLines(message)
+  const headingText = isRichText(message) ? ((new DOMParser().parseFromString(message, 'text/html').body.querySelector('h1, h2, h3')?.textContent ?? '').replace(/\s+/g, ' ').trim()) : ''
+  const at = headingText === '' ? -1 : lines.indexOf(headingText)
+  const rest = at < 0 ? lines : lines.filter((_, index) => index !== at)
+  if (at >= 0 && rest.length === 0) return { title: fallbackTitle, paragraphs: lines }
+  return { title: at >= 0 ? headingText : fallbackTitle, paragraphs: rest }
+}

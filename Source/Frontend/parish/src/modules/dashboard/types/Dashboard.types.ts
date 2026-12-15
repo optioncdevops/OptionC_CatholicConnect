@@ -198,6 +198,8 @@ export interface DashboardAnnouncementRow {
   id: number
   title: string
   dateFrom: string
+  /** True when the diocese sent the announcement to the parish (the list procedure returns it as `isDiocese`). */
+  isDiocese?: boolean
 }
 
 /** One announcement (`Announcement/GetAnnouncement`) as the dashboard shows it: the title and the plain-text content. */

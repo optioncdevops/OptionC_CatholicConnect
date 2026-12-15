@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Avatar, Button, Modal, Skeleton } from '@app/components/ui'
+import { Avatar, Button, Icon, Modal, RichTextView, Skeleton } from '@app/components/ui'
+import { InlineEmpty, PortalCard, TextAction } from '@app/components/portal'
+import { MessageSquareText } from '@app/components/icons/fontAwesome'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { SubSection } from '@app/components/workspace'
 import { toUsDate } from '@app/utilities/dateFormat'
-import { richTextToParagraphs } from '@app/utilities/richText'
 import { useDashboardPastorMessage } from '../../hooks/useDashboardContent'
-import { pastorPreview } from '../../utils/dashboardUtils'
+import { pastorMessageParts, pastorPreview } from '../../utils/dashboardUtils'
 import { DASHBOARD_CONTENT_PATHS, DASHBOARD_LIMITS } from '../../validators/Dashboard.validator'
 
-const TITLE = 'Message from the Pastor'
+const CARD_TITLE = 'Message from the Pastor'
+const FALLBACK_TITLE = 'A Word from Your Pastor'
 
 interface DashboardPastorMessageProps {
   /** The pastor's name from the parish header; blank while that is not loaded. */
@@ -18,9 +19,10 @@ interface DashboardPastorMessageProps {
 }
 
 /**
- * The pastor's message in the spiritual panel, set like an editorial note: the pastor's initials, name and the date it was last saved, then a short preview and Read More for the full text in a dialog.
- * Only the saved message is shown: the page keeps one plain-text message with no title, status or photograph, so nothing else is invented (an initials avatar stands in for the photograph, which the
- * parish record does not carry). A role without the Pastor Message page does not call the API; a role with it and no saved message sees one muted line, not an empty box. The block is read-only on the Member dashboard: it has no write, edit or publish control (the Pastor Message page is where staff write).
+ * The pastor's message as one compact card with the shared header: the pastor's avatar (initials stand in for a photograph, which the parish record does not carry), name and designation with the date the message was last saved at the right,
+ * then the message title, a short preview and Read Message for the full text in a dialog. The saved message is rich text: the title is the heading it opens with (else a neutral one), the preview joins every line of it with a space so no two
+ * words run together, and the dialog renders the whole message through the shared `RichTextView` (the API sanitised it before it was stored), so no raw tag is shown. A role without the Pastor Message page does not call the API; a role with
+ * it and no saved message sees one friendly line. The card is read-only: the Pastor Message page is where staff write.
  */
 export function DashboardPastorMessage({ pastorName }: DashboardPastorMessageProps) {
   //#region Hooks
@@ -34,42 +36,39 @@ export function DashboardPastorMessage({ pastorName }: DashboardPastorMessagePro
 
   //#region Render
   if (!access.canRead) return null
-  if (message.isLoading) return <SubSection id="blockDashboardPastor" title={TITLE}><Skeleton height="md" /><Skeleton height="lg" /></SubSection>
-  if (message.error) return <SubSection id="blockDashboardPastor" title={TITLE}><Text tone="danger">{errorMessage(message.error)}</Text></SubSection>
+  const icon = <Icon as={MessageSquareText} size="md" />
+  if (message.isLoading) return <PortalCard id="blockDashboardPastor" title={CARD_TITLE} icon={icon}><Stack gap={2}><Skeleton height="md" /><Skeleton height="md" /></Stack></PortalCard>
+  if (message.error) return <PortalCard id="blockDashboardPastor" title={CARD_TITLE} icon={icon}><Text tone="danger">{errorMessage(message.error)}</Text></PortalCard>
   const text = message.data?.message ?? ''
-  if (text.trim() === '') {
-    return (
-      <SubSection id="blockDashboardPastor" title={TITLE}>
-        <Text id="txtDashboardPastorEmpty" tone="muted">No message from the pastor has been saved yet.</Text>
-      </SubSection>
-    )
-  }
-  const { preview, hasMore } = pastorPreview(text, DASHBOARD_LIMITS.pastorPreview)
+  const { title, paragraphs } = pastorMessageParts(text, FALLBACK_TITLE)
+  if (paragraphs.length === 0) return <PortalCard id="blockDashboardPastor" title={CARD_TITLE} icon={icon}><InlineEmpty id="txtDashboardPastorEmpty" icon={icon}>No message from the pastor has been shared yet.</InlineEmpty></PortalCard>
+  const { preview, hasMore } = pastorPreview(paragraphs, DASHBOARD_LIMITS.pastorPreview)
   const changed = toUsDate(message.data?.changedAt)
 
   return (
-    <SubSection id="blockDashboardPastor" title={TITLE}>
-      <Row gap={3} align="start">
-        <Avatar name={pastorName ?? 'Parish Priest'} size="md" />
-        <Stack gap={1}>
-          <Text id="txtDashboardPastorMessageName" weight="semibold">{pastorName ? `${pastorName}, Parish Priest` : 'Parish Priest'}</Text>
-          <Text id="txtDashboardPastorMessagePreview" tone="muted">{preview}</Text>
-          <Row gap={3} wrap>
-            <Show when={hasMore}>
-              <Button id="btnDashboardPastorReadMore" variant="secondary" size="xs" onClick={() => { setOpen(true) }}>Read More</Button>
-            </Show>
-            <Show when={changed !== ''}>
-              <Text id="txtDashboardPastorMessageDate" tone="subtle" size="xs">{`Updated ${changed}`}</Text>
-            </Show>
-          </Row>
-        </Stack>
-      </Row>
-      <Modal id="dlgDashboardPastorMessage" open={open} onClose={() => { setOpen(false) }} title={TITLE} size="lg" footer={<Button id="btnDashboardPastorClose" variant="outline" onClick={() => { setOpen(false) }}>Close</Button>}>
+    <>
+      <PortalCard id="blockDashboardPastor" title={CARD_TITLE} icon={icon} actions={changed !== '' ? <Text id="txtDashboardPastorMessageDate" tone="muted" size="sm">{`Updated ${changed}`}</Text> : undefined}>
         <Stack gap={3}>
-          {richTextToParagraphs(text).map((paragraph, index) => <Text key={`${String(index)}${paragraph}`}>{paragraph}</Text>)}
+          <Row gap={3}>
+            <Avatar name={pastorName ?? 'Parish Priest'} size="md" />
+            <Stack gap={0}>
+              <Text id="txtDashboardPastorMessageName" weight="semibold" size="md">{pastorName ?? 'Parish Priest'}</Text>
+              <Text tone="muted" size="sm">Parish Priest</Text>
+            </Stack>
+          </Row>
+          <Stack gap={1}>
+            <Text id="txtDashboardPastorMessageTitle" size="lg" weight="semibold">{title}</Text>
+            <Text id="txtDashboardPastorMessagePreview" size="md">{preview}</Text>
+          </Stack>
+          <Show when={hasMore}>
+            <TextAction id="btnDashboardPastorReadMore" onClick={() => { setOpen(true) }}>Read More</TextAction>
+          </Show>
         </Stack>
+      </PortalCard>
+      <Modal id="dlgDashboardPastorMessage" open={open} onClose={() => { setOpen(false) }} title={title} description={CARD_TITLE} size="lg" footer={<Button id="btnDashboardPastorClose" variant="outline" onClick={() => { setOpen(false) }}>Close</Button>}>
+        <RichTextView id="txtDashboardPastorMessageFull" value={text} />
       </Modal>
-    </SubSection>
+    </>
   )
   //#endregion
 }
