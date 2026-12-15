@@ -133,8 +133,8 @@ export default function InstitutionProfilePage() {
             <Show when={hasStates}>
               <FormSelect control={control} id="ddlState" name="stateId" label="State" required placeholder="Select state" options={stateOptions} />
             </Show>
-            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.zip} />
-            <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" placeholder="Enter phone" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" inputFormat="zip" placeholder="Enter zip code" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.zip} />
+            <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.phone} />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField control={control} id="txtWebsite" name="website" label="Website" type="url" placeholder="Enter website" maxLength={INSTITUTION_PROFILE_FIELD_LIMITS.website} />
           </FormGrid>

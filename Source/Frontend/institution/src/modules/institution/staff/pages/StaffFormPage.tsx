@@ -96,7 +96,7 @@ function StaffForm({ row }: StaffFormProps) {
               <FormTextField id="txtStaffFirstName" control={control} name="firstName" label="First Name" required autoFocus={!row || entered} placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} disabled={!entered} hint="Needed when the person may sign in." />
-              <FormTextField id="txtStaffPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" maxLength={STAFF_FIELD_LIMITS.phone} disabled={!entered} />
+              <FormTextField id="txtStaffPhone" control={control} name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" maxLength={STAFF_FIELD_LIMITS.phone} disabled={!entered} />
             </FormGrid>
           </Show>
           <Show when={entered}>
