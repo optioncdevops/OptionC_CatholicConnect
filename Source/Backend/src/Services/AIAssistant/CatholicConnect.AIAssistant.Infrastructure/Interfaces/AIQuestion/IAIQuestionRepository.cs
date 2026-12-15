@@ -41,6 +41,14 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIQuestion
         Task<AIQuestionRecordResult> RecordAIQuestionAsync(AIQuestionRecordDTO input);
 
         /// <summary>
+        /// Records the rating of one answer (usp_QuestionStat_Manage ActionId 7): moves the thumbs counters of the question statistic and of the FAQ entry the answer came from, and flags that entry
+        /// for review on a thumbs down. The statistic row is never created here, and the call holds no user, account or organization.
+        /// </summary>
+        /// <param name="input">The question key, the FAQ entry and the previous and new rating.</param>
+        /// <returns>How many statistic rows and FAQ entries were changed, and whether the entry was flagged.</returns>
+        Task<AIQuestionFeedbackResult> RecordAIQuestionFeedbackAsync(AIQuestionFeedbackDTO input);
+
+        /// <summary>
         /// Makes a Draft FAQ entry from an asked question and links it (usp_QuestionStat_Manage ActionId 6; CreatedBy is the signed-in staff user).
         /// </summary>
         /// <param name="input">The statistic identifier.</param>

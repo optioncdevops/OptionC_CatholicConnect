@@ -95,6 +95,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The single-ask statistics step finished; the arguments are the number of rows deleted and the period in days.</summary>
         public const string QuestionSingletonsDeleted = "AI retention deleted {RowsDeleted} question statistics that were asked once, held no sample and were older than {RetentionDays} days.";
 
+        /// <summary>The security event step finished; the arguments are the number of events deleted and the period in days.</summary>
+        public const string SecurityEventsDeleted = "AI retention deleted {RowsDeleted} security events older than {RetentionDays} days.";
+
         /// <summary>A step failed; the argument is the step name. The run goes on with the next day.</summary>
         public const string StepFailed = "The AI retention step {Step} failed; it runs again at the next scheduled time.";
     }

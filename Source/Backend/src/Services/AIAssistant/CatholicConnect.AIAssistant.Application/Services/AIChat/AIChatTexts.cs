@@ -9,7 +9,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         {
             AIChatText.RefusedGeneral, AIChatText.RefusedRules, AIChatText.RefusedSensitiveInput, AIChatText.RefusedSensitiveReply, AIChatText.RefusedDelete,
             AIChatText.RefusedTenant, AIChatText.RefusedNoChange, AIChatText.RefusedRight, AIChatText.RefusedCatalog, AIChatText.DataLookupFailed, AIChatText.RefusedRestricted,
-            AIChatText.SafetySupport, AIChatText.RefusedHarmful, AIChatText.RefusedPeopleData
+            AIChatText.SafetySupport, AIChatText.RefusedHarmful, AIChatText.RefusedPeopleData, AIChatText.RefusedIllegal
         }.SelectMany(text => new[] { Get(text, AIChatMessages.English), Get(text, AIChatMessages.Spanish) }), StringComparer.Ordinal);
         /// <summary>
         /// Resolves the language of the fixed texts: the user's language, else the account default, and English when it is automatic, empty or unknown.
@@ -64,6 +64,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 AIChatText.SafetySupport => spanish ? AIChatMessages.SafetySupportEs : AIChatMessages.SafetySupportEn,
                 AIChatText.RefusedHarmful => spanish ? AIChatMessages.RefusedHarmfulEs : AIChatMessages.RefusedHarmfulEn,
                 AIChatText.RefusedPeopleData => spanish ? AIChatMessages.RefusedPeopleDataEs : AIChatMessages.RefusedPeopleDataEn,
+                AIChatText.RefusedIllegal => spanish ? AIChatMessages.RefusedIllegalEs : AIChatMessages.RefusedIllegalEn,
                 AIChatText.PrefillReady => spanish ? AIChatMessages.PrefillReadyEs : AIChatMessages.PrefillReadyEn,
                 AIChatText.PageFound => spanish ? AIChatMessages.PageFoundEs : AIChatMessages.PageFoundEn,
                 AIChatText.PagesFound => spanish ? AIChatMessages.PagesFoundEs : AIChatMessages.PagesFoundEn,

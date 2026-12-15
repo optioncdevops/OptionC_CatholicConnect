@@ -43,6 +43,13 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIRetention
         /// <returns>The counts of the step.</returns>
         Task<AIQuestionSingletonRetentionResult> PurgeAIQuestionSingletonsAsync(AIRetentionBatchDTO input);
 
+        /// <summary>
+        /// Deletes the security events older than the security event retention days, in batches (usp_Retention_Manage ActionId 7).
+        /// </summary>
+        /// <param name="input">The batch size and the most batches of the step.</param>
+        /// <returns>The counts of the step.</returns>
+        Task<AISecurityEventRetentionResult> PurgeAISecurityEventsAsync(AIRetentionBatchDTO input);
+
         #endregion POST Methods
     }
 }

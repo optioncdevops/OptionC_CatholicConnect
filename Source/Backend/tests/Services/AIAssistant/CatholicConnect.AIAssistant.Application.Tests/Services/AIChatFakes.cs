@@ -348,6 +348,29 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <summary>Gets or sets how many rows the changes of the history and feedback reach: 1, or 0 for a conversation or answer that is not the user's.</summary>
         public int ChangeAffected { get; set; } = 1;
 
+        /// <summary>Gets or sets the rating the user had before a save of feedback (0 none, 1 up, 2 down).</summary>
+        public int PreviousRating { get; set; }
+
+        /// <summary>Gets or sets the question behind a rated answer the read returns; null means the answer is not the user's or no user message comes before it.</summary>
+        public AIChatRatedQuestionResult? RatedQuestion { get; set; }
+
+        /// <summary>Gets the rated answers the service asked the question of (message, user, account).</summary>
+        public List<(long MessageId, int UserId, int AccountId)> RatedQuestionReads { get; } = [];
+
+        /// <summary>
+        /// Records the read and answers with <see cref="RatedQuestion"/>.
+        /// </summary>
+        /// <param name="messageId">The rated answer.</param>
+        /// <param name="userId">The user.</param>
+        /// <param name="accountId">The account.</param>
+        /// <returns>The configured question, or null.</returns>
+        public Task<AIChatRatedQuestionResult?> GetRatedQuestionAsync(long messageId, int userId, int accountId)
+        {
+            Check();
+            RatedQuestionReads.Add((messageId, userId, accountId));
+            return Task.FromResult(RatedQuestion);
+        }
+
         /// <summary>
         /// Records the rename and answers with <see cref="ChangeAffected"/>.
         /// </summary>
@@ -402,7 +425,24 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         {
             Check();
             Feedback.Add((input, userId, accountId));
-            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected });
+            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected, PreviousRating = PreviousRating });
+        }
+
+        /// <summary>Gets the security events the chat recorded.</summary>
+        public List<AISecurityEventAddDTO> SecurityEvents { get; } = [];
+
+        /// <summary>Gets or sets a value indicating whether recording a security event throws.</summary>
+        public bool SecurityEventThrows { get; set; }
+
+        /// <summary>
+        /// Remembers the security event, or throws when <see cref="SecurityEventThrows"/> is set.
+        /// </summary>
+        /// <param name="input">The event.</param>
+        /// <returns>A new event identifier.</returns>
+        public Task<AISecurityEventAddResult> AddSecurityEventAsync(AISecurityEventAddDTO input)
+        {
+            SecurityEvents.Add(input);
+            return SecurityEventThrows ? throw new InvalidOperationException("fake failure") : Task.FromResult(new AISecurityEventAddResult { Id = SecurityEvents.Count });
         }
 
         /// <summary>Gets or sets the page packs by (portal, route): when set, only a page of the asked portal is found (as the database does); when null every request gets <see cref="Page"/>.</summary>

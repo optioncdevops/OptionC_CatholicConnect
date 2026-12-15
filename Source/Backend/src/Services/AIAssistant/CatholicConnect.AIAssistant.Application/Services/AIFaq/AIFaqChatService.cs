@@ -267,6 +267,78 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
             }
         }
 
+        /// <summary>
+        /// Records the rating the user gave an answer in the question statistics.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the thumbs teach the FAQ: a question whose answers are rated up becomes a candidate of the automatic FAQ job, a question rated down is never learned by it, and a FAQ answer rated down is
+        /// flagged for staff review.
+        /// Request Flow: AIChatService.SaveAIChatFeedbackAsync() -> AIFaqChatService.RecordFeedbackAsync() -> IAIChatRepository.GetRatedQuestionAsync() and IAIQuestionRepository.RecordAIQuestionFeedbackAsync().
+        /// Validation Details: None; the rating was validated and saved by the caller.
+        /// Business Logic: Nothing is done when the rating did not change. The question behind the answer is read from the user's own conversation (the user message before the answer, never a value of the request),
+        /// and the same question key the chat counted it under is built (AIFaqMatcher.Key). The key is used ONLY when the chat counted the question (AIChat:QuestionStatEnabled, the answer was stored as tracked,
+        /// the question was the first message of its conversation) and the question passes the same checks as at the count: it has a word and does not look like personal data, hold the name of the signed-in
+        /// user or of any organization; a question that is skipped there has no statistic row and keeps none (the procedure never creates a row). When the answer came from a FAQ entry, the entry's thumbs
+        /// counters move too, whatever the key says, and a thumbs down moves an Active entry to Needs Review. The counters move by the difference between the previous and the new rating, so one user counts once
+        /// per answer, a changed rating moves the count and a removed rating takes it back. The question text is used once for the key and is never stored or logged.
+        /// Repository Interaction: usp_Chat_Manage ActionId 13 and usp_QuestionStat_Manage ActionId 7 (one transaction in the procedure).
+        /// Response Details: Nothing; a failure (or a missing question) is logged as a warning and the rating stays saved.
+        /// </remarks>
+        /// <param name="request">The rated answer, the account and the rating before and after.</param>
+        /// <returns>A task that ends when the counters are written or have failed.</returns>
+        public async Task RecordFeedbackAsync(AIFaqFeedbackRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            if (request.PreviousRating == request.Rating)
+            {
+                return;
+            }
+
+            try
+            {
+                var rated = await chatRepository.GetRatedQuestionAsync(request.MessageId, userContext.UserId, request.AccountId);
+                if (rated is null)
+                {
+                    AppLogger.LogWarning(logger, null, AIFeedbackLogMessages.QuestionNotFound, request.MessageId, userContext.UserId);
+                    return;
+                }
+
+                string? keyHex = null;
+                if (options.Value.QuestionStatEnabled && rated.QuestionTracked && rated.IsFirstTurn && AIFaqMatcher.Normalize(rated.QuestionText).Length > 0 && !AIFaqMatcher.LooksPersonal(rated.QuestionText)
+                    && !AIFaqMatcher.ContainsPersonName(rated.QuestionText, userContext.UserDetails.Take(1).SelectMany(user => new[] { user.FirstName, user.LastName })))
+                {
+                    try
+                    {
+                        keyHex = await tenantNames.ContainsTenantNameAsync(rated.QuestionText) ? null : AIFaqMatcher.Key(rated.QuestionText);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLogger.LogWarning(logger, ex, AIQuestionLogMessages.SampleCheckFailed, userContext.UserId);
+                    }
+                }
+
+                if (keyHex is null && rated.FaqEntryId is null)
+                {
+                    return;
+                }
+
+                await questionRepository.RecordAIQuestionFeedbackAsync(new AIQuestionFeedbackDTO
+                {
+                    PortalCode = keyHex is null ? null : request.PortalCode,
+                    RoutePath = rated.RoutePath,
+                    Language = keyHex is null ? null : rated.Language,
+                    QuestionKeyHex = keyHex,
+                    FeedbackFaqId = rated.FaqEntryId,
+                    PreviousRating = request.PreviousRating,
+                    Rating = request.Rating
+                });
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogWarning(logger, ex, AIFeedbackLogMessages.RecordLearningFailed, request.MessageId, userContext.UserId);
+            }
+        }
+
         #endregion POST Methods
     }
 }

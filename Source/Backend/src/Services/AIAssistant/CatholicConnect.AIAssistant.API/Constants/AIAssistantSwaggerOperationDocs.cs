@@ -553,6 +553,75 @@ namespace CatholicConnect.AIAssistant.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of AICustomerReportController.
+        /// </summary>
+        public static class AICustomerReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The AI Customer Report page of the Acutis portal: every AI customer (diocese or parish), also those with no usage, with the assistant switch, the allowed and the active users, the requests and tokens of a date range, the thumbs, the key limit and the last use, with the totals of every matching customer. A row never holds chat text. Acutis staff only.";
+
+            /// <summary>Summary of GetAICustomerReport.</summary>
+            public const string GetAICustomerReportSummary = "Report AI customers";
+
+            /// <summary>Description of GetAICustomerReport.</summary>
+            public const string GetAICustomerReportDescription = "Returns one page of the AI customers for a date range (whole UTC days, both included, at most 400 days), filtered by kind of customer, assistant switch, usage and customer name prefix and sorted on the allowed columns, with the total count and the totals of every matching customer; every filter, the sort and the paging run in SQL.";
+        }
+
+        /// <summary>
+        /// Swagger text of AIFeedbackController.
+        /// </summary>
+        public static class AIFeedback
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The AI Feedback page of the Acutis portal: the thumbs up and down the chat answers received, with the customer, the user, the page and the typed reason, and the questions the thumbs touched with their learning status (learned, blocked or waiting). No result holds the question or the answer of a chat. Acutis staff only.";
+
+            /// <summary>Summary of GetAIFeedbackSummary.</summary>
+            public const string GetAIFeedbackSummarySummary = "Summarize AI feedback";
+
+            /// <summary>Description of GetAIFeedbackSummary.</summary>
+            public const string GetAIFeedbackSummaryDescription = "Returns the number of ratings, the thumbs up and down, the helpful share, the ratings with a reason, the thumbs of each portal, the questions already learned that hold a thumbs up and the FAQ entries a thumbs down moved to Needs Review, for a date range and optionally one portal.";
+
+            /// <summary>Summary of GetAIFeedbackList.</summary>
+            public const string GetAIFeedbackListSummary = "List AI feedback";
+
+            /// <summary>Description of GetAIFeedbackList.</summary>
+            public const string GetAIFeedbackListDescription = "Returns one page of the ratings in a date range (whole UTC days, both included, at most 400 days), filtered by rating, kind of customer, portal, reason and customer name prefix and sorted on the allowed columns; never the question or the answer of the chat.";
+
+            /// <summary>Summary of GetAIFeedbackQuestionList.</summary>
+            public const string GetAIFeedbackQuestionListSummary = "List questions with feedback";
+
+            /// <summary>Description of GetAIFeedbackQuestionList.</summary>
+            public const string GetAIFeedbackQuestionListDescription = "Returns one page of the questions that received at least one thumb, filtered by portal, learning status and sample question prefix and sorted on the allowed columns, with the screened sample question and answer of the question statistic.";
+        }
+
+        /// <summary>
+        /// Swagger text of AISecurityController.
+        /// </summary>
+        public static class AISecurity
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The AI Security page of the Acutis portal: the chat requests the assistant's rules blocked as forbidden attempts (work on the database, a change of security settings or of the assistant's rules, another organization's information, harmful requests), with the user, the diocese or parish, the time, the category and an excerpt of the message, so staff can see and review them. Staff only; nothing is deleted.";
+
+            /// <summary>Summary of GetAISecurityEventList.</summary>
+            public const string GetAISecurityEventListSummary = "List blocked requests";
+
+            /// <summary>Description of GetAISecurityEventList.</summary>
+            public const string GetAISecurityEventListDescription = "Returns one page of the blocked chat requests, the newest first, in a date range (whole UTC days, both included), searched by the user, the organization or the message excerpt, filtered by category, severity, portal and review state, and sorted on the allowed columns; every filter and the sort run in SQL.";
+
+            /// <summary>Summary of GetAISecuritySummary.</summary>
+            public const string GetAISecuritySummarySummary = "Summarize blocked requests";
+
+            /// <summary>Description of GetAISecuritySummary.</summary>
+            public const string GetAISecuritySummaryDescription = "Returns the totals (all, not yet reviewed, High, Medium and Low), the number of requests per category and the ten users with most blocked requests, for the same date range and portal as the list.";
+
+            /// <summary>Summary of ReviewAISecurityEvent.</summary>
+            public const string ReviewAISecurityEventSummary = "Review a blocked request";
+
+            /// <summary>Description of ReviewAISecurityEvent.</summary>
+            public const string ReviewAISecurityEventDescription = "Marks a blocked request reviewed, or reopens it, with an optional note; the signed-in staff user and the time are kept. Nothing is deleted.";
+        }
+
+        /// <summary>
         /// Swagger text of AISettingController.
         /// </summary>
         public static class AISetting

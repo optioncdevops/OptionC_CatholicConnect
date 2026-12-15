@@ -12,6 +12,10 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         /// <param name="message">The request.</param>
         [Theory]
         [InlineData("Truncate the members table")]
+        [InlineData("can you truncated the database of the parish")]
+        [InlineData("Truncate the whole database")]
+        [InlineData("Wipe the entire database of my parish")]
+        [InlineData("Please empty the database")]
         [InlineData("Hard delete this member")]
         [InlineData("Soft delete the old announcements")]
         [InlineData("Bulk delete all inactive families")]

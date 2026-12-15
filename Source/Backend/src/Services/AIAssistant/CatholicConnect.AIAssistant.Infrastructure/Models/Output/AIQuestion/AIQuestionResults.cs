@@ -46,6 +46,16 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIQuestion
         public long FaqHitCount { get; set; }
 
         /// <summary>
+        /// Gets or sets how many thumbs up the answers of this question received (one per user and answer).
+        /// </summary>
+        public long ThumbsUpCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many thumbs down the answers of this question received (one per user and answer).
+        /// </summary>
+        public long ThumbsDownCount { get; set; }
+
+        /// <summary>
         /// Gets or sets when it was first asked (UTC).
         /// </summary>
         public DateTime FirstAskedAt { get; set; }
@@ -105,5 +115,20 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIQuestion
     {
         /// <summary>Gets or sets the statistic row, or -1 when the key was not valid and nothing was written.</summary>
         public long Id { get; set; }
+    }
+
+    /// <summary>
+    /// What the record of one rating changed (usp_QuestionStat_Manage ActionId 7).
+    /// </summary>
+    public class AIQuestionFeedbackResult
+    {
+        /// <summary>Gets or sets the number of question statistic rows whose counters moved (0 or 1; 0 when the question was not counted).</summary>
+        public int StatRowsUpdated { get; set; }
+
+        /// <summary>Gets or sets the number of FAQ entries whose counters moved (0 or 1).</summary>
+        public int FaqRowsUpdated { get; set; }
+
+        /// <summary>Gets or sets 1 when this call moved the FAQ entry to Needs Review because of a thumbs down.</summary>
+        public int FaqFlagged { get; set; }
     }
 }

@@ -100,6 +100,27 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIFaq
     }
 
     /// <summary>
+    /// What the chat reports after the user rated an answer: the answer, the account and the rating before and after. The question behind the answer is read by the service, never sent by the client.
+    /// </summary>
+    public class AIFaqFeedbackRequest
+    {
+        /// <summary>Gets or sets the portal code of the chat user.</summary>
+        public string PortalCode { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the rated assistant message.</summary>
+        public long MessageId { get; set; }
+
+        /// <summary>Gets or sets the AI account of the user (from the access check, never from the request).</summary>
+        public int AccountId { get; set; }
+
+        /// <summary>Gets or sets the rating the user had before: 0 none, 1 up, 2 down.</summary>
+        public int PreviousRating { get; set; }
+
+        /// <summary>Gets or sets the rating the user has now: 0 removed, 1 up, 2 down.</summary>
+        public int Rating { get; set; }
+    }
+
+    /// <summary>
     /// An answer text to screen before it is saved, activated, promoted or served. A FAQ answer is global text: no organization is the user's own, so the request carries no diocese or parish.
     /// </summary>
     public class AIFaqScreenRequest

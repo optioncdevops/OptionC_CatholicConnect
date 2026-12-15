@@ -34,6 +34,14 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AIFaq
         /// <returns>A task that ends when the statistic is written or has failed (the failure is logged).</returns>
         Task RecordModelAnswerAsync(AIModelAnsweredRequest request);
 
+        /// <summary>
+        /// Records the rating the user gave an answer in the question statistics: the thumbs counters of the question the answer belongs to and of the FAQ entry it came from; a thumbs down on a FAQ
+        /// answer flags the entry for review. It never changes the rating itself, which the caller already saved.
+        /// </summary>
+        /// <param name="request">The rated answer, the account and the rating before and after.</param>
+        /// <returns>A task that ends when the counters are written or have failed (the failure is logged).</returns>
+        Task RecordFeedbackAsync(AIFaqFeedbackRequest request);
+
         #endregion POST Methods
     }
 }
