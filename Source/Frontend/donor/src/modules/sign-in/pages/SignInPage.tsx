@@ -40,8 +40,7 @@ export default function SignInPage() {
   //#endregion
 
   //#region States
-  const [notice] = useState(takeSessionNotice)
-  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   const [pending, setPending] = useState<PendingChoice | null>(null)
   //#endregion
 

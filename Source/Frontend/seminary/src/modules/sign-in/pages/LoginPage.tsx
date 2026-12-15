@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { Form, FormTextField } from '@app/components/formControls'
 import { AuthShell } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { takeSessionNotice } from '@app/utilities/sessionNotice'
 import { useSignIn } from '../hooks/useSignIn'
 import type { SignInValues } from '../types/SignIn.types'
 import { SIGN_IN_FIELD_LIMITS, signInSchema } from '../validators/SignIn.validator'
@@ -26,7 +28,8 @@ export default function LoginPage() {
   const signIn = useSignIn()
   //#endregion
 
-  //#region States
+  //#region Effects
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   //#endregion
 
   //#region Form

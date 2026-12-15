@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { CircleAlert, Info } from '@app/components/icons/fontAwesome'
-import { Tooltip } from '@app/components/ui/Tooltip'
+import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 import { displayFieldError } from '@app/utilities/formErrors'
 
@@ -47,7 +47,7 @@ export function FieldShell({ id, label, required, hint, info, error, hideLabel, 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {label && (
-        <div className={cn('flex items-center gap-1.5', hideLabel && 'sr-only')}>
+        <div className={cn('flex items-center gap-1', large ? 'text-base' : 'text-sm', hideLabel && 'sr-only')}>
           <label htmlFor={id} className={cn(large ? 'text-base' : 'text-sm', 'font-medium text-fg')}>
             {label}
             {required && (
@@ -58,9 +58,9 @@ export function FieldShell({ id, label, required, hint, info, error, hideLabel, 
             )}
           </label>
           {info && (
-            <Tooltip text={info}>
-              <span tabIndex={0} role="img" aria-label={info} className="inline-flex cursor-help rounded-full text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400">
-                <Info className="size-3.5" aria-hidden />
+            <Tooltip text={info} bubbleClassName={INFO_TIP_CLASS}>
+              <span tabIndex={0} role="img" aria-label={info} className="inline-flex size-4 cursor-help items-center justify-center rounded-full text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400">
+                <Info className="info-icon" aria-hidden />
               </span>
             </Tooltip>
           )}

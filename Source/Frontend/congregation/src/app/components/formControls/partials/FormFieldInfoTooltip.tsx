@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Tooltip } from "@app/components/tooltips/Tooltip";
+import { INFO_TIP_CLASS, Tooltip } from "@app/components/tooltips/Tooltip";
 import { cn } from "@app/utilities/cn";
 
 function FilledInfoIcon({ className }: { className?: string }) {
@@ -35,7 +35,7 @@ export function FormFieldInfoTooltip({
     <Tooltip
       content={content}
       side="top"
-      className="max-w-[16rem] whitespace-normal font-normal"
+      className={INFO_TIP_CLASS}
     >
       <button
         type="button"
@@ -43,14 +43,14 @@ export function FormFieldInfoTooltip({
         aria-label={ariaLabel}
         className={cn(
           "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
-          "text-slate-400 transition-colors",
-          "hover:text-primary-600 dark:hover:text-primary-400",
+          "text-primary-600 transition-colors dark:text-primary-400",
+          "hover:text-primary-700 dark:hover:text-primary-300",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-1",
           className,
         )}
         onClick={(e) => { e.preventDefault(); }}
       >
-        <FilledInfoIcon className="h-[13px] w-[13px]" />
+        <FilledInfoIcon className="info-icon" />
       </button>
     </Tooltip>
   );
