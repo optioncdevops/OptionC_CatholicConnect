@@ -2406,6 +2406,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The display order of the topic (0 to 999).</summary>
             public const string SortOrder = "@SortOrder";
+
+            /// <summary>The ministry or group an "I'm Interested" is for (Parish.usp_MinistryInterest_Manage, script 880).</summary>
+            public const string MinistryId = "@MinistryId";
+
+            /// <summary>The optional note of an "I'm Interested" (nvarchar(1000)).</summary>
+            public const string Note = "@Note";
         }
 
         /// <summary>

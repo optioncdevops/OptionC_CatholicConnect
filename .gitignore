@@ -22,3 +22,6 @@ serilogs/
 
 # archives
 *.rar
+
+# Local idea draft, not shared
+Doc/Migration/MattMoneyIntegration/IDEA-DRAFT.md

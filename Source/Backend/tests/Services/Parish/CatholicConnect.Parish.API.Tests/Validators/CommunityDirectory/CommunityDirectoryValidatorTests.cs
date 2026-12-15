@@ -115,5 +115,39 @@ namespace CatholicConnect.Parish.API.Tests.Validators.CommunityDirectory
             Assert.Equal(valid, new DirectoryContactKeyDTOValidator().Validate(new DirectoryContactKeyDTO { Id = id }).IsValid);
             Assert.Equal(valid, new DirectoryContactUpdateDTOValidator().Validate(new DirectoryContactUpdateDTO { Id = id, Topic = "Baptism", ContactName = "Office" }).IsValid);
         }
+
+        [Theory]
+        [InlineData(MinistryKind.Association, null)]
+        [InlineData(MinistryKind.Community, "I'm free on weekday mornings")]
+        public void Interest_MinistryOrGroup_IsValid(MinistryKind kind, string? note)
+        {
+            Assert.True(new MinistryInterestDTOValidator().Validate(new MinistryInterestDTO { Kind = kind, MinistryId = 4, Note = note }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(MinistryKind.Council, 4, ParishMessages.MinistryInterestKindInvalid)]
+        [InlineData((MinistryKind)9, 4, ParishMessages.MinistryInterestKindInvalid)]
+        [InlineData(MinistryKind.Association, 0, ParishMessages.MinistryInterestMinistryInvalid)]
+        [InlineData(MinistryKind.Community, -2, ParishMessages.MinistryInterestMinistryInvalid)]
+        public void Interest_InvalidValue_ReturnsItsMessage(MinistryKind kind, int ministryId, string message)
+        {
+            var result = new MinistryInterestDTOValidator().Validate(new MinistryInterestDTO { Kind = kind, MinistryId = ministryId });
+
+            Assert.Equal(message, Assert.Single(result.Errors).ErrorMessage);
+        }
+
+        [Theory]
+        [InlineData(1000, true)]
+        [InlineData(1001, false)]
+        public void Interest_NoteLength_Boundary(int length, bool valid)
+        {
+            var result = new MinistryInterestDTOValidator().Validate(new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 4, Note = new string('a', length) });
+
+            Assert.Equal(valid, result.IsValid);
+            if (!valid)
+            {
+                Assert.Equal(ParishMessages.MinistryInterestNoteTooLong, Assert.Single(result.Errors).ErrorMessage);
+            }
+        }
     }
 }
