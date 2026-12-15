@@ -298,6 +298,12 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of CreateLoginTransfer (DioceseController).</summary>
             public const string CreateLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Diocese portal as the administrator of the diocese; refused for a closed diocese or an administrator who cannot sign in. Read/Write only.";
 
+            /// <summary>Summary of CreateUserLoginTransfer (DioceseController).</summary>
+            public const string CreateUserLoginTransferSummary = "Sign in as diocese user";
+
+            /// <summary>Description of CreateUserLoginTransfer (DioceseController).</summary>
+            public const string CreateUserLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Diocese portal as one user of the diocese (a row of the Diocese Users page); refused for a closed diocese, a user of another diocese or a user who cannot sign in. Read/Write only.";
+
             /// <summary>Description of DeleteDiocese.</summary>
             public const string DeleteDioceseDescription = "Deletes a diocese and its administrator account, refused while the diocese has parishes, vicariates, mission parishes or other users.";
 
@@ -360,6 +366,12 @@ namespace CatholicConnect.ParishAcutis.API.Constants
 
             /// <summary>Description of CreateLoginTransfer (ParishController).</summary>
             public const string CreateLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Parish portal as the administrator of the parish; refused for an administrator who cannot sign in. Read/Write only.";
+
+            /// <summary>Summary of CreateUserLoginTransfer (ParishController).</summary>
+            public const string CreateUserLoginTransferSummary = "Sign in as parish user";
+
+            /// <summary>Description of CreateUserLoginTransfer (ParishController).</summary>
+            public const string CreateUserLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Parish portal as one user of the parish (a row of the Parish Users page); refused for a user of another parish or a user who cannot sign in. Read/Write only.";
 
             /// <summary>Description of DeleteParish.</summary>
             public const string DeleteParishDescription = "Deletes a parish and its administrator account, refused while the parish has mission parishes, a pastor or clergy, families or members, or other users, or owns or houses an institution of the register.";

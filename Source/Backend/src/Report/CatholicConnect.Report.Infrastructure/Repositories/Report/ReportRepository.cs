@@ -38,6 +38,31 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
         }
 
         /// <summary>
+        /// Reads the right of the signed-in user's role on a feature of the Diocese menu, in the user's diocese (a diocese token).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The access check of the certificate designer for a diocese template (diocese Report Settings, feature 76).
+        /// Request Flow: IReportService -> IReportRepository.GetDioceseAccessRightAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the signed-in user's diocese, user and role (UserContextData, never the request) and the feature; the procedure answers 0 for a
+        /// user who is inactive, locked, of another diocese or without the role.
+        /// Repository Interaction: Runs StoredProcedure.DioceseModuleRightGetAccess (Diocese.usp_ModuleRight_GetAccess, no ActionId) through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 0 none, 1 Read/Write, 2 Read Only.
+        /// </remarks>
+        /// <param name="featureId">The feature (a DioceseFeature constant).</param>
+        /// <returns>0 none, 1 Read/Write, 2 Read Only.</returns>
+        public async Task<int> GetDioceseAccessRightAsync(int featureId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Report.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Report.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Report.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Report.FeatureId, featureId, DbType.Int32);
+            int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.DioceseModuleRightGetAccess, parameters, CommandType.StoredProcedure);
+            return accessRight;
+        }
+
+        /// <summary>
         /// Reads one baptism entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
         /// <remarks>
@@ -244,6 +269,33 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             return template;
         }
 
+        /// <summary>
+        /// Reads the stored state of an active certificate template of the signed-in user's diocese: its saved layout, or where an unsaved template starts from.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The layout of a diocese certificate template, for the designer of the diocese Report Settings page.
+        /// Request Flow: IReportService.GetCertificateTemplateLayoutAsync() -> IReportRepository.GetDioceseCertificateTemplateLayoutAsync() -> SQL Server.
+        /// Validation Details: None; LayoutFactory built the query from the report URL.
+        /// Business Logic: Passes the diocese from UserContextData (never the request), so a template of another diocese, of a parish, a built-in template or a
+        /// deleted one is not found.
+        /// Repository Interaction: Runs StoredProcedure.DioceseCertificateTemplateManage (Diocese.usp_CertificateTemplate_Manage) with ActionId DefaultNumber.Three
+        /// (layout) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The template, or null.
+        /// </remarks>
+        /// <param name="query">The sacrament and the template code.</param>
+        /// <returns>The template, or null.</returns>
+        public async Task<CertificateTemplateLayoutResult?> GetDioceseCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Report.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Report.SacramentType, query.SacramentType, DbType.Byte);
+            parameters.Add(Params.Report.Code, query.Code, DbType.AnsiString, size: CertificateLayoutLimits.CodeMaxLength);
+            var template = await dapperHandler.QueryFirstOrDefaultAsync<CertificateTemplateLayoutResult>(StoredProcedure.DioceseCertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return template;
+        }
+
         #endregion GET Methods
 
         #region PUT Methods
@@ -273,6 +325,34 @@ namespace CatholicConnect.Report.Infrastructure.Repositories.Report
             parameters.Add(Params.Report.Layout, input.Layout, DbType.Binary, size: -1);
             parameters.Add(Params.Report.UpdatedBy, userContext.UserId, DbType.Int32);
             int saved = await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CertificateTemplateManage, parameters, CommandType.StoredProcedure);
+            return saved;
+        }
+
+        /// <summary>
+        /// Saves the layout of an active certificate template of the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save of the certificate designer for a diocese template.
+        /// Request Flow: IReportService.SaveCertificateTemplateLayoutAsync() -> IReportRepository.SaveDioceseCertificateTemplateLayoutAsync() -> SQL Server.
+        /// Validation Details: None here; CertificateLayoutDraftValidator accepted the design in the report storage before the service was called.
+        /// Business Logic: Passes the diocese and the updater from UserContextData (never the request); only an active template of the diocese is changed.
+        /// Repository Interaction: Runs StoredProcedure.DioceseCertificateTemplateManage (Diocese.usp_CertificateTemplate_Manage) with ActionId DefaultNumber.Four
+        /// (save layout) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: 1 saved, 0 no such template.
+        /// </remarks>
+        /// <param name="input">The sacrament, the template code and the layout.</param>
+        /// <returns>1 saved, 0 not found.</returns>
+        public async Task<int> SaveDioceseCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
+            parameters.Add(Params.Report.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Report.SacramentType, input.SacramentType, DbType.Byte);
+            parameters.Add(Params.Report.Code, input.Code, DbType.AnsiString, size: CertificateLayoutLimits.CodeMaxLength);
+            parameters.Add(Params.Report.Layout, input.Layout, DbType.Binary, size: -1);
+            parameters.Add(Params.Report.UpdatedBy, userContext.UserId, DbType.Int32);
+            int saved = await dapperHandler.QuerySingleAsync<int>(StoredProcedure.DioceseCertificateTemplateManage, parameters, CommandType.StoredProcedure);
             return saved;
         }
 

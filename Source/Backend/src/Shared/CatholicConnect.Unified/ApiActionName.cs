@@ -39,6 +39,9 @@ namespace CatholicConnect.Unified
             /// <summary>Creates the one-time transfer that signs an Acutis administrator in as the administrator of a diocese or a parish (DioceseController, ParishController).</summary>
             public const string CreateLoginTransfer = nameof(CreateLoginTransfer);
 
+            /// <summary>Creates the one-time transfer that signs an Acutis administrator in as one chosen user of a diocese or a parish (DioceseController, ParishController).</summary>
+            public const string CreateUserLoginTransfer = nameof(CreateUserLoginTransfer);
+
             /// <summary>Returns a page of Acutis users (UserController); a page of the portal accounts of a congregation (CongregationUserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 
@@ -431,6 +434,18 @@ namespace CatholicConnect.Unified
             /// <summary>Action name of GetAIChatConversationById (portal chat).</summary>
             public const string GetAIChatConversationById = nameof(GetAIChatConversationById);
 
+            /// <summary>Action name of RenameAIChatConversation (portal chat).</summary>
+            public const string RenameAIChatConversation = nameof(RenameAIChatConversation);
+
+            /// <summary>Action name of ArchiveAIChatConversation (portal chat).</summary>
+            public const string ArchiveAIChatConversation = nameof(ArchiveAIChatConversation);
+
+            /// <summary>Action name of SetAIChatConversationFavorite (portal chat).</summary>
+            public const string SetAIChatConversationFavorite = nameof(SetAIChatConversationFavorite);
+
+            /// <summary>Action name of SaveAIChatFeedback (portal chat).</summary>
+            public const string SaveAIChatFeedback = nameof(SaveAIChatFeedback);
+
             /// <summary>Action name of GetAIKnowledgeVersionList (AI Knowledge page).</summary>
             public const string GetAIKnowledgeVersionList = nameof(GetAIKnowledgeVersionList);
 
@@ -652,6 +667,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Sets the status, note and expiry of one checklist row (ApplicationController).</summary>
             public const string UpdateChecklistItem = nameof(UpdateChecklistItem);
+
+            /// <summary>Changes the details of an open application (Edit Application, ApplicationController).</summary>
+            public const string UpdateApplication = nameof(UpdateApplication);
 
             /// <summary>Accepts a Ready application (ApplicationController).</summary>
             public const string AcceptApplication = nameof(AcceptApplication);
@@ -1088,6 +1106,27 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Diocese
         {
+            /// <summary>Lists the certificate templates of the diocese with the ones set for all its parishes (CertificateTemplateController, Report Settings).</summary>
+            public const string GetCertificateTemplates = nameof(GetCertificateTemplates);
+
+            /// <summary>Returns the banner image of a diocese certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string GetCertificateTemplateBanner = nameof(GetCertificateTemplateBanner);
+
+            /// <summary>Creates a diocese certificate template, blank or as a copy, with an optional banner (CertificateTemplateController, Report Settings).</summary>
+            public const string CreateCertificateTemplate = nameof(CreateCertificateTemplate);
+
+            /// <summary>Changes the name, description and banner of a diocese certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string UpdateCertificateTemplate = nameof(UpdateCertificateTemplate);
+
+            /// <summary>Deletes a diocese certificate template (CertificateTemplateController, Report Settings).</summary>
+            public const string DeleteCertificateTemplate = nameof(DeleteCertificateTemplate);
+
+            /// <summary>Sets a certificate template for all the parishes of the diocese (CertificateTemplateController, Report Settings).</summary>
+            public const string SetCertificateTemplateForAllParishes = nameof(SetCertificateTemplateForAllParishes);
+
+            /// <summary>Stops setting a certificate template for all the parishes of the diocese (CertificateTemplateController, Report Settings).</summary>
+            public const string ClearCertificateTemplateForAllParishes = nameof(ClearCertificateTemplateForAllParishes);
+
             /// <summary>Lists the seminaries of the signed-in owner (SeminaryController).</summary>
             public const string GetSeminaries = nameof(GetSeminaries);
 
@@ -2177,12 +2216,6 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
             public const string GetCertificateTemplateBanner = nameof(GetCertificateTemplateBanner);
 
-            /// <summary>Uploads the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
-            public const string UploadCertificateTemplateBanner = nameof(UploadCertificateTemplateBanner);
-
-            /// <summary>Removes the banner image of a parish certificate template (CertificateTemplateController, Report Settings).</summary>
-            public const string RemoveCertificateTemplateBanner = nameof(RemoveCertificateTemplateBanner);
-
             /// <summary>Returns one banner image of the parish (ParishSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
 
@@ -2207,8 +2240,11 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
-            /// <summary>Changes the sign-in e-mail of the signed-in user, with the current password (ProfileController).</summary>
+            /// <summary>Changes the sign-in e-mail of the signed-in user, with the code mailed to the new address (ProfileController).</summary>
             public const string ChangeEmail = nameof(ChangeEmail);
+
+            /// <summary>Mails a one-time code to the new sign-in e-mail of the signed-in user (ProfileController).</summary>
+            public const string SendEmailChangeCode = nameof(SendEmailChangeCode);
 
             /// <summary>Saves only the mobile number of the signed-in user (ProfileController).</summary>
             public const string UpdateMobile = nameof(UpdateMobile);

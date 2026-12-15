@@ -1,6 +1,6 @@
-# AI Settings (script 073): behaviour checks of AIAssistant.SettingOverride, AIAssistant.usp_SettingOverride_Manage (ActionIds 1 to 4, the unknown action) and the AI Settings menu row (ParishAcutis.ModuleFeature id 27 and its
+# AI Settings (script 073, now 020 and 025): behaviour checks of AIAssistant.SettingOverride, AIAssistant.usp_SettingOverride_Manage (ActionIds 1 to 4, the unknown action) and the AI Settings menu row (ParishAcutis.ModuleFeature id 27 and its
 # Read/Write right for role 1), against a SCRATCH database.
-# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, apply Source/Database/AIAssistant/001 and 013 (and the other scripts you need) and then 073 with
+# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, apply Source/Database/AIAssistant/001, 020 and 025 (and the other scripts you need) with
 #                sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>   (run every script twice; this harness proves the second run changed nothing).
 # Run:           powershell -NoProfile -File db-test-settings.ps1 [-Server .\SQLEXPRESS] [-Database aiassistant_scratch]
 # SAFETY: it refuses any database whose name does not end in "_scratch"; it empties AIAssistant.SettingOverride and its ConfigAuditLog rows before and after, and for the menu guard it sets the route of row 27 to another value, runs script 073
@@ -117,9 +117,9 @@ Test-Check '073: the rows of 013, 027 and 030 are untouched (ids 20 to 26 still 
 
 # ---- the guard: a different menu already on id 27 stops the script and changes nothing ---------------------------------------------------------------------
 [void](Invoke-Sql "UPDATE ParishAcutis.ModuleFeature SET RoutePath = N'/other-page' WHERE Id = 27")
-$scriptPath = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\073_AIAssistant_SettingOverride.sql'
+$scriptPath = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\025_AIAssistant_Menu.sql'
 $output = & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $scriptPath 2>&1 | Out-String
-Test-Check '073 guard: a run over another route on id 27 fails (exit code 1) with the message' ($LASTEXITCODE -ne 0 -and $output -like '*already holds another menu*') $true
+Test-Check '073 guard: a run over another route on id 27 fails (exit code 1) with the message' ($LASTEXITCODE -ne 0 -and $output -like '*already hold another menu*') $true
 Test-Check '073 guard: the other route is left as it was' (Invoke-Sql "SELECT RoutePath FROM ParishAcutis.ModuleFeature WHERE Id = 27") '/other-page'
 [void](Invoke-Sql "UPDATE ParishAcutis.ModuleFeature SET RoutePath = N'/ai-settings' WHERE Id = 27")
 Test-Check 'restored: the AI Settings route is back' (Invoke-Sql "SELECT RoutePath FROM ParishAcutis.ModuleFeature WHERE Id = 27") '/ai-settings'

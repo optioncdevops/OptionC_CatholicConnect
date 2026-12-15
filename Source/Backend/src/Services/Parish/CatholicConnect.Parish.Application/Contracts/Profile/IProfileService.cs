@@ -71,6 +71,22 @@ namespace CatholicConnect.Parish.Application.Contracts.Profile
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UploadPhotoAsync(ProfilePhotoDTO input);
 
+        /// <summary>
+        /// Mails a one-time code to the new sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send OTP button of the Change Email dialog.
+        /// Request Flow: ProfileController.SendEmailChangeCode() -> IProfileService.SendEmailChangeCodeAsync() -> IProfileRepository.SaveEmailChangeCodeAsync() and ISmtpMailService.
+        /// Validation Details: SendEmailChangeCodeDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Six random digits are stored as a hash (valid ProfileLimits.EmailCodeMinutes) and mailed to the new e-mail; the code is never returned.
+        /// Repository Interaction: Calls IProfileRepository.GetProfileAsync() and SaveEmailChangeCodeAsync().
+        /// Response Details: Success; CustomMessage when the mail was not sent; UnAuthorized; NotFound; Conflict (e-mail in use); UnprocessableEntity (same e-mail,
+        /// resend too soon); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The new e-mail.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SendEmailChangeCodeAsync(SendEmailChangeCodeDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -97,11 +113,11 @@ namespace CatholicConnect.Parish.Application.Contracts.Profile
         /// Purpose: The Save button of the Change Email dialog.
         /// Request Flow: ProfileController.ChangeEmail() -> IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync().
         /// Validation Details: ChangeEmailDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The procedure checks the current password and that no other account uses the e-mail; the CFR user worker pushes the new e-mail.
+        /// Business Logic: The procedure checks the code mailed to this e-mail and that no other account uses the e-mail; the CFR user worker pushes the new e-mail.
         /// Repository Interaction: Calls IProfileRepository.ChangeEmailAsync().
-        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity (wrong password); Conflict (e-mail in use); InternalServerError (logged).
+        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity (code expired, wrong or too many tries); Conflict (e-mail in use); InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The new e-mail and the current password.</param>
+        /// <param name="input">The new e-mail and the code.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> ChangeEmailAsync(ChangeEmailDTO input);
 

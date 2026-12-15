@@ -197,6 +197,20 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
             parameters.Add(Params.Application.GuardianName, input.GuardianName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
             parameters.Add(Params.Application.GuardianEmail, input.GuardianEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Application.GuardianPhone, input.GuardianPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.ParishCity, input.ParishCity?.Trim(), DbType.String, size: AdmissionLimits.CityMaxLength);
+            parameters.Add(Params.Application.ParishPastor, input.ParishPastor?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.ParishPhone, input.ParishPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.FatherName, input.FatherName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.FatherOccupation, input.FatherOccupation?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
+            parameters.Add(Params.Application.FatherPhone, input.FatherPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.FatherEmail, input.FatherEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Application.MotherName, input.MotherName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.MotherOccupation, input.MotherOccupation?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
+            parameters.Add(Params.Application.MotherPhone, input.MotherPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.MotherEmail, input.MotherEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Application.IsUsCitizen, input.IsUsCitizen, DbType.Boolean);
+            parameters.Add(Params.Application.OriginCountryId, input.OriginCountryId, DbType.Int32);
+            parameters.Add(Params.Application.Ethnicity, input.Ethnicity?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
             return await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ApplicationManage, parameters, CommandType.StoredProcedure);
         }
 
@@ -232,6 +246,68 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
         #endregion POST Methods
 
         #region PUT Methods
+
+        /// <summary>
+        /// Changes the details of an open application of the entered seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Application.
+        /// Request Flow: ApplicationService.UpdateAsync() -> ApplicationRepository.UpdateAsync() -> SQL Server.
+        /// Validation Details: ApplicationUpdateDTOValidator ran before the action.
+        /// Business Logic: The seminary and UpdatedBy come from the token; the texts are trimmed; the education rows travel as JSON (CommonMethods.SerializeObject); the checklist, status and number are not changed.
+        /// Repository Interaction: Runs StoredProcedure.ApplicationManage with ActionId DefaultNumber.Eleven through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: 1, or a negative result code (-6 not found, -10 closed, -12 state not of the country).
+        /// </remarks>
+        /// <param name="input">The application and its new details.</param>
+        /// <returns>1, or a negative result code.</returns>
+        public async Task<int> UpdateAsync(ApplicationUpdateDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.SeminaryId, userContext.SeminaryId, DbType.Int32);
+            parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
+            parameters.Add(Params.Common.MiddleName, input.MiddleName?.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.String, size: AdmissionLimits.NameMaxLength);
+            parameters.Add(Params.Common.DateOfBirth, input.DateOfBirth, DbType.Date);
+            parameters.Add(Params.Common.Email, input.Email?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.Mobile, input.Mobile?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.AddressLine, input.AddressLine?.Trim(), DbType.String, size: AdmissionLimits.AddressMaxLength);
+            parameters.Add(Params.Common.City, input.City?.Trim(), DbType.String, size: AdmissionLimits.CityMaxLength);
+            parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
+            parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
+            parameters.Add(Params.Common.ZipCode, input.ZipCode.Trim(), DbType.String, size: AdmissionLimits.ZipCodeMaxLength);
+            parameters.Add(Params.Application.HomeParish, input.HomeParish?.Trim(), DbType.String, size: AdmissionLimits.AddressMaxLength);
+            parameters.Add(Params.Application.SponsorType, input.SponsorType, DbType.Byte);
+            parameters.Add(Params.Application.SponsorId, input.SponsorId, DbType.Int32);
+            parameters.Add(Params.Application.SponsorContact, input.SponsorContact?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.Path, input.Path, DbType.Byte);
+            parameters.Add(Params.Application.StartYear, input.StartYear.Trim(), DbType.String, size: AdmissionLimits.StartYearMaxLength);
+            parameters.Add(Params.Common.StageId, input.StageId, DbType.Byte);
+            parameters.Add(Params.Application.StartStageReason, input.StartStageReason?.Trim(), DbType.String, size: AdmissionLimits.ReasonMaxLength);
+            parameters.Add(Params.Application.PriorFormation, input.PriorFormation?.Trim(), DbType.String, size: AdmissionLimits.LongTextMaxLength);
+            parameters.Add(Params.Application.EducationJson, input.Education.Count == 0 ? null : CommonMethods.SerializeObject(input.Education), DbType.String);
+            parameters.Add(Params.Application.GuardianName, input.GuardianName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.GuardianEmail, input.GuardianEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Application.GuardianPhone, input.GuardianPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.ParishCity, input.ParishCity?.Trim(), DbType.String, size: AdmissionLimits.CityMaxLength);
+            parameters.Add(Params.Application.ParishPastor, input.ParishPastor?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.ParishPhone, input.ParishPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.FatherName, input.FatherName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.FatherOccupation, input.FatherOccupation?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
+            parameters.Add(Params.Application.FatherPhone, input.FatherPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.FatherEmail, input.FatherEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Application.MotherName, input.MotherName?.Trim(), DbType.String, size: AdmissionLimits.ContactMaxLength);
+            parameters.Add(Params.Application.MotherOccupation, input.MotherOccupation?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
+            parameters.Add(Params.Application.MotherPhone, input.MotherPhone?.Trim(), DbType.String, size: SetupLimits.PhoneMaxLength);
+            parameters.Add(Params.Application.MotherEmail, input.MotherEmail?.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Application.IsUsCitizen, input.IsUsCitizen, DbType.Boolean);
+            parameters.Add(Params.Application.OriginCountryId, input.OriginCountryId, DbType.Int32);
+            parameters.Add(Params.Application.Ethnicity, input.Ethnicity?.Trim(), DbType.String, size: AdmissionLimits.OccupationMaxLength);
+            return await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ApplicationManage, parameters, CommandType.StoredProcedure);
+        }
 
         /// <summary>
         /// Sets the status, note and expiry of one checklist row.

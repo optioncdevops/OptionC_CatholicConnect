@@ -141,13 +141,13 @@ namespace CatholicConnect.Parish.API.Constants
         public static class CertificateTemplate
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the built-in layouts and the parish's own designs each sacrament certificate can be printed with, and the one the parish uses.";
+            public const string ControllerDescription = "The certificate templates of the signed-in user's parish: the built-in layouts, the designs of its diocese and the parish's own each sacrament certificate can be printed with, and the one the parish uses (its own choice, else the one its diocese set for all parishes).";
 
             /// <summary>Summary of GetCertificateTemplates.</summary>
             public const string GetCertificateTemplatesSummary = "Get the certificate templates";
 
             /// <summary>Description of GetCertificateTemplates.</summary>
-            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments the parish can use, built-in and its own, with the one the parish prints marked as selected.";
+            public const string GetCertificateTemplatesDescription = "Returns every certificate template of the four sacraments the parish can use, built-in, of its diocese and its own, with the one the parish prints marked as selected and the one its diocese set for all parishes marked.";
 
             /// <summary>Summary of GetCertificateTemplateOptions.</summary>
             public const string GetCertificateTemplateOptionsSummary = "Get the template choices";
@@ -159,19 +159,19 @@ namespace CatholicConnect.Parish.API.Constants
             public const string CreateCertificateTemplateSummary = "Create a certificate template";
 
             /// <summary>Description of CreateCertificateTemplate.</summary>
-            public const string CreateCertificateTemplateDescription = "Creates a template of the parish for one sacrament, blank or as an independent copy of a template it can use, to be designed in the report designer.";
+            public const string CreateCertificateTemplateDescription = "Creates a template of the parish for one sacrament (multipart form), blank or as an independent copy of a template it can use with a copy of its banner, or with a new PNG or JPEG banner of at most 1 MB, to be designed in the report designer.";
 
             /// <summary>Summary of SaveCertificateTemplate.</summary>
             public const string SaveCertificateTemplateSummary = "Save a certificate template";
 
             /// <summary>Description of SaveCertificateTemplate.</summary>
-            public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with.";
+            public const string SaveCertificateTemplateDescription = "Sets the template the parish prints one sacrament certificate with; choosing the template its diocese set for all parishes follows the diocese again.";
 
             /// <summary>Summary of UpdateCertificateTemplate.</summary>
-            public const string UpdateCertificateTemplateSummary = "Rename a certificate template";
+            public const string UpdateCertificateTemplateSummary = "Edit a certificate template";
 
             /// <summary>Description of UpdateCertificateTemplate.</summary>
-            public const string UpdateCertificateTemplateDescription = "Changes the name and description of one of the parish's own certificate templates.";
+            public const string UpdateCertificateTemplateDescription = "Changes the name, the description and the banner (a new PNG or JPEG of at most 1 MB, or removed) of one of the parish's own certificate templates (multipart form).";
 
             /// <summary>Summary of DeleteCertificateTemplate.</summary>
             public const string DeleteCertificateTemplateSummary = "Delete a certificate template";
@@ -183,19 +183,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetCertificateTemplateBannerSummary = "Get a template banner";
 
             /// <summary>Description of GetCertificateTemplateBanner.</summary>
-            public const string GetCertificateTemplateBannerDescription = "Returns the banner image of one of the parish's own certificate templates, the picture its tile shows on the Report Settings page.";
-
-            /// <summary>Summary of UploadCertificateTemplateBanner.</summary>
-            public const string UploadCertificateTemplateBannerSummary = "Upload a template banner";
-
-            /// <summary>Description of UploadCertificateTemplateBanner.</summary>
-            public const string UploadCertificateTemplateBannerDescription = "Stores a PNG or JPEG image of at most 1 MB as the banner of one of the parish's own certificate templates, replacing the previous one.";
-
-            /// <summary>Summary of RemoveCertificateTemplateBanner.</summary>
-            public const string RemoveCertificateTemplateBannerSummary = "Remove a template banner";
-
-            /// <summary>Description of RemoveCertificateTemplateBanner.</summary>
-            public const string RemoveCertificateTemplateBannerDescription = "Removes the banner image of one of the parish's own certificate templates; its tile shows the placeholder again.";
+            public const string GetCertificateTemplateBannerDescription = "Returns the banner image of one of the parish's own certificate templates or of its diocese, the picture its tile shows on the Report Settings page.";
         }
 
         /// <summary>
@@ -285,7 +273,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ChangeEmailSummary = "Change my sign-in email";
 
             /// <summary>Description of ChangeEmail.</summary>
-            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user after checking the current password; an e-mail used by another account is refused (409). The CFR user worker pushes the new e-mail on its next round.";
+            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user when the code mailed to that new address is right; a wrong, expired or exhausted code is refused (422) and an e-mail used by another account (409). The CFR user worker pushes the new e-mail on its next round.";
+
+            /// <summary>Summary of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeSummary = "Send a code to my new email";
+
+            /// <summary>Description of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeDescription = "Mails a six-digit code, valid for 10 minutes, to the new sign-in e-mail of the signed-in user; an e-mail used by another account is refused (409) and a second request within a minute (422).";
 
             /// <summary>Summary of RemovePhoto.</summary>
             public const string RemovePhotoSummary = "Remove my photo";

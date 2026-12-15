@@ -38,6 +38,8 @@ interface BaseInputFieldProps
   startIcon?: React.ReactNode;
   /** Optional icon shown inside the input on the right side (for non-password fields) */
   endIcon?: React.ReactNode;
+  /** Optional button joined to the right edge of the input as one control (an input group), for example Copy: pass a `FieldActionButton`. */
+  actionButton?: React.ReactNode;
   /** Optional helper / hint text shown below the input */
   helperText?: string;
   /** Optional classes for the helper line (e.g. hide on small screens). */
@@ -103,6 +105,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
   className,
   startIcon,
   endIcon,
+  actionButton,
   helperText,
   helperTextClassName,
   wrapperClassName,
@@ -252,10 +255,12 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
           labelAddon={labelAddon}
           className={labelClassName}
         />
+        <div className={cn(actionButton && "flex min-w-0 items-stretch")}>
         <div
           className={cn(
             (hasStartIcon || hasEndIcon || isPassword) &&
               "relative overflow-visible",
+            actionButton && "min-w-0 flex-1 [&_input]:rounded-r-none",
           )}
         >
           {hasStartIcon && (
@@ -387,6 +392,8 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
               </span>
             )
           )}
+        </div>
+        {actionButton}
         </div>
         {showInlineFeedback ? (
           <FormFieldFeedback

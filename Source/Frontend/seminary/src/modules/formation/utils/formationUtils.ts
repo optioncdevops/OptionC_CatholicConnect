@@ -31,11 +31,11 @@ export const RECOMMENDATION_TONE = (recommendation: number | null): BadgeTone =>
 
 /** The Stage Guide: the stages of the Program of Priestly Formation and the Minor Seminary pathway (URD Section 5). */
 export const STAGE_GUIDE: readonly StageGuideEntry[] = [
+  { stageId: 5, stage: 'Minor Seminary Pathway', purpose: 'High school formation; a pathway, not a PPF stage.', length: 'Grades 9 to 12', milestones: 'None.', toMoveOn: 'A Minor Seminary Transition into College or Pre-Theology (Change Status).' },
   { stageId: 1, stage: 'Propaedeutic', purpose: 'A year of prayer, community life and human formation before studies; discernment of the call.', length: '1 year', milestones: 'None.', toMoveOn: 'A released evaluation recommending Advance; Admin approval.' },
   { stageId: 2, stage: 'Discipleship', purpose: 'Formation as a disciple of Christ; philosophy and undergraduate studies (College or Pre-Theology).', length: '2 to 4 years', milestones: 'Candidacy (usually at the end).', toMoveOn: 'Released evaluation recommending Advance; philosophy 30 and undergraduate theology 12 credit hours.' },
   { stageId: 3, stage: 'Configuration', purpose: 'Configuration to Christ the Shepherd; theology studies and pastoral work.', length: '3 to 4 years', milestones: 'Lector, Acolyte, Diaconate.', toMoveOn: 'Released evaluation recommending Advance; diaconate ordination recorded.' },
   { stageId: 4, stage: 'Vocational Synthesis', purpose: 'Living as a deacon in pastoral ministry while preparing for priesthood.', length: '6 months to 1 year', milestones: 'Priesthood.', toMoveOn: 'Priestly ordination recorded (closes the formation record).' },
-  { stageId: 5, stage: 'Minor Seminary Pathway', purpose: 'High school formation; a pathway, not a PPF stage.', length: 'Grades 9 to 12', milestones: 'None.', toMoveOn: 'A Minor Seminary Transition into College or Pre-Theology (Change Status).' },
 ]
 
 export const PENDING_OPTIONS: FieldOption[] = [{ value: 'yes', label: 'Has Pending Proposal' }]
@@ -44,9 +44,20 @@ const toOptions = (items: readonly { id: number; name: string }[]): FieldOption[
 
 export const stageOptions = (lookups: FormationLookups | undefined): FieldOption[] => toOptions(lookups?.stages ?? [])
 
-/** The PPF stages (1 to 4) an out-of-order change may go to, without the current one. */
-export const ppfOptions = (lookups: FormationLookups | undefined, currentStageId: number | null | undefined): FieldOption[] =>
-  toOptions((lookups?.stages ?? []).filter((stage) => stage.id >= STAGE_ID.firstPpf && stage.id <= STAGE_ID.lastPpf && stage.id !== currentStageId))
+/** The order of formation: the Minor Seminary pathway, then the PPF stages 1 to 4. */
+const STAGE_ORDER: readonly number[] = [STAGE_ID.minorPathway, 1, 2, 3, STAGE_ID.lastPpf]
+
+/** The position of a stage in the order of formation (-1 when unknown or none). */
+const stagePosition = (stageId: number | null | undefined): number => (stageId ? STAGE_ORDER.indexOf(stageId) : -1)
+
+/**
+ * The PPF stages (1 to 4) an out-of-order change may go to: only stages after the current one (never back), and not the very next one, which is the
+ * normal Propose Next Stage. A seminarian with no stage yet may start in any PPF stage. Preview only; the API decides.
+ */
+export const ppfOptions = (lookups: FormationLookups | undefined, currentStageId: number | null | undefined): FieldOption[] => {
+  const current = stagePosition(currentStageId)
+  return toOptions((lookups?.stages ?? []).filter((stage) => stage.id >= STAGE_ID.firstPpf && stage.id <= STAGE_ID.lastPpf && (current < 0 || stagePosition(stage.id) > current + 1)))
+}
 
 export const formatorOptions = (lookups: FormationLookups | undefined): FieldOption[] => toOptions(lookups?.formators ?? [])
 

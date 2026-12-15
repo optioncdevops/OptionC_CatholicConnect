@@ -27,11 +27,8 @@ export function LivestreamSection({ pageTitle, canWrite }: LivestreamSectionProp
   const data = livestream.data
   const hasBroadcasts = Boolean(data?.featured)
   const hasHomilies = (data?.homilies.length ?? 0) > 0
-  // The Videos card lists every video of the parish: the faith formation videos and the recorded homilies (a homily is a video the admin added with a link).
-  const allVideos: LivestreamVideo[] = [
-    ...(data?.videos ?? []),
-    ...(data?.homilies ?? []).map((item): LivestreamVideo => ({ id: item.id, title: item.title, category: 'Recorded Homily', durationSeconds: item.durationSeconds, videoUrl: item.videoUrl, progress: 0 })),
-  ]
+  // The Videos card lists the other videos of the parish; a recorded homily shows only in the Recorded Homilies card.
+  const allVideos: LivestreamVideo[] = data?.videos ?? []
   const hasVideos = allVideos.length > 0
   const empty = !livestream.isLoading && !livestream.error && !hasBroadcasts && !hasHomilies && !hasVideos
 

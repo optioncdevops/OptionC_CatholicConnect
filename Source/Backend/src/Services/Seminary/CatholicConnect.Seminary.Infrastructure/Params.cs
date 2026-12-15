@@ -364,6 +364,48 @@ namespace CatholicConnect.Seminary.Infrastructure
             /// <summary>The phone of the parent or guardian.</summary>
             public const string GuardianPhone = "@GuardianPhone";
 
+            /// <summary>The city of the home parish (script 866).</summary>
+            public const string ParishCity = "@ParishCity";
+
+            /// <summary>The pastor of the home parish (script 866).</summary>
+            public const string ParishPastor = "@ParishPastor";
+
+            /// <summary>The phone of the home parish (script 866).</summary>
+            public const string ParishPhone = "@ParishPhone";
+
+            /// <summary>The father's name (script 866).</summary>
+            public const string FatherName = "@FatherName";
+
+            /// <summary>The father's occupation (script 866).</summary>
+            public const string FatherOccupation = "@FatherOccupation";
+
+            /// <summary>The father's phone (script 866).</summary>
+            public const string FatherPhone = "@FatherPhone";
+
+            /// <summary>The father's e-mail (script 866).</summary>
+            public const string FatherEmail = "@FatherEmail";
+
+            /// <summary>The mother's name (script 866).</summary>
+            public const string MotherName = "@MotherName";
+
+            /// <summary>The mother's occupation (script 866).</summary>
+            public const string MotherOccupation = "@MotherOccupation";
+
+            /// <summary>The mother's phone (script 866).</summary>
+            public const string MotherPhone = "@MotherPhone";
+
+            /// <summary>The mother's e-mail (script 866).</summary>
+            public const string MotherEmail = "@MotherEmail";
+
+            /// <summary>Whether the applicant is a United States citizen (script 866).</summary>
+            public const string IsUsCitizen = "@IsUsCitizen";
+
+            /// <summary>The country of origin of an applicant who is not a United States citizen (dbo.Country, script 866).</summary>
+            public const string OriginCountryId = "@OriginCountryId";
+
+            /// <summary>The ethnicity (script 866).</summary>
+            public const string Ethnicity = "@Ethnicity";
+
             /// <summary>The expiry date of a paper.</summary>
             public const string ExpiresOn = "@ExpiresOn";
 

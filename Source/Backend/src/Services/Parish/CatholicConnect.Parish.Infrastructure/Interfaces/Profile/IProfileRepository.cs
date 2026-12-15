@@ -53,6 +53,26 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Profile
 
         #endregion GET Methods
 
+        #region POST Methods
+
+        /// <summary>
+        /// Stores a new e-mail change code of the signed-in user for the new e-mail.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send OTP button of the Change Email dialog.
+        /// Request Flow: IProfileService.SendEmailChangeCodeAsync() -> IProfileRepository.SaveEmailChangeCodeAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user; only a hash of the code is stored; an e-mail another account uses and a resend within the wait are refused.
+        /// Repository Interaction: Runs StoredProcedure.ProfileEmailChangeManage with ActionId DefaultNumber.One (send code) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileEmailStatus.
+        /// </remarks>
+        /// <param name="input">The new e-mail.</param>
+        /// <param name="code">The code the service mails.</param>
+        /// <returns>The outcome of the save.</returns>
+        Task<ProfileSaveResult> SaveEmailChangeCodeAsync(SendEmailChangeCodeDTO input, string code);
+
+        #endregion POST Methods
+
         #region PUT Methods
 
         /// <summary>
@@ -71,17 +91,17 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Profile
         Task<ProfileSaveResult> UpdateContactAsync(ContactDTO input);
 
         /// <summary>
-        /// Changes the sign-in e-mail of the signed-in user.
+        /// Changes the sign-in e-mail of the signed-in user when the code mailed to it is right.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the Change Email dialog.
         /// Request Flow: IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the current password and that no other account uses the e-mail.
-        /// Repository Interaction: Runs StoredProcedure.ProfileChangeEmail through IDapperHandler.QuerySingleAsync.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the code for this e-mail (expiry, tries) and that no other account uses the e-mail.
+        /// Repository Interaction: Runs StoredProcedure.ProfileEmailChangeManage with ActionId DefaultNumber.Two (verify and change) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ProfileEmailStatus.
         /// </remarks>
-        /// <param name="input">The new e-mail and the current password.</param>
+        /// <param name="input">The new e-mail and the code.</param>
         /// <returns>The outcome of the change.</returns>
         Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input);
 

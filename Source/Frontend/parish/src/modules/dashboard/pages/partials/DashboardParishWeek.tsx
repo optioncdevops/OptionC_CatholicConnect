@@ -1,11 +1,13 @@
-import { Badge } from '@app/components/ui'
+import { Badge, Icon } from '@app/components/ui'
+import { CalendarClock, Users } from '@app/components/icons/fontAwesome'
+import { DateTile, IconTile } from '@app/components/portal'
 import type { RowListItem } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useDashboardMinistries, useDashboardNextMassRequest } from '../../hooks/useDashboardContent'
 import type { DashboardCalendarEntry } from '../../types/Dashboard.types'
-import { isHolyDayOfObligation, nextMass, whenText } from '../../utils/dashboardContentUtils'
+import { dateTileParts, isHolyDayOfObligation, nextMass, whenText } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS } from '../../validators/Dashboard.validator'
 import { DashboardBlock } from './DashboardBlock'
 
@@ -39,6 +41,7 @@ export function DashboardParishWeek({ entries, isLoading, error }: DashboardPari
   if (mass) {
     items.push({
       id: 'nextMass',
+      leading: <DateTile month={dateTileParts(mass.startDate).month} day={dateTileParts(mass.startDate).day} />,
       primary: 'Your Next Mass',
       secondary: joinFilled([whenText(mass.startDate, mass.startTime, today), mass.groupName], ' · '),
       badge: isHolyDayOfObligation(mass.startDate) ? <Badge tone="gold">Holy Day Of Obligation</Badge> : undefined,
@@ -50,6 +53,7 @@ export function DashboardParishWeek({ entries, isLoading, error }: DashboardPari
     const dedicated = (intention.dedicatedTo ?? '').trim()
     items.push({
       id: 'massIntention',
+      leading: <DateTile month={dateTileParts(intention.firstChoiceDate).month} day={dateTileParts(intention.firstChoiceDate).day} />,
       primary: 'Mass Intention',
       secondary: joinFilled([whenText(intention.firstChoiceDate, null, today), dedicated === '' ? intention.intention : `† ${dedicated}`, `requested by ${intention.requesterName}`], ' · '),
     })
@@ -59,12 +63,13 @@ export function DashboardParishWeek({ entries, isLoading, error }: DashboardPari
   if (myMinistries.length > 0) {
     items.push({
       id: 'ministry',
+      leading: <IconTile><Icon as={Users} size="md" /></IconTile>,
       primary: 'Your Ministry',
       secondary: myMinistries.map((ministry) => joinFilled([ministry.name, ministry.myRoles], ' · ')).join(', '),
     })
   }
 
   const loading = isLoading || request.isLoading || ministries.isLoading
-  return <DashboardBlock id="blockDashboardParishWeek" title="Your Parish This Week" isLoading={loading} error={error} items={items} emptyText="Nothing scheduled for you this week." />
+  return <DashboardBlock id="blockDashboardParishWeek" title="Your Parish This Week" isLoading={loading} error={error} items={items} emptyText="No parish activities scheduled this week." icon={<Icon as={CalendarClock} size="sm" />} />
   //#endregion
 }

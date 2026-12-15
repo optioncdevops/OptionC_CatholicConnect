@@ -11,7 +11,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteReadingPlan, useReadingPlans } from '../../hooks/usePrayerContent'
 import type { ReadingPlanRow } from '../../types/PrayerContent.types'
-import { toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { ReadingPlanModal } from './ReadingPlanModal'
 import { ReadingPlanViewModal } from './ReadingPlanViewModal'
 
@@ -85,41 +85,43 @@ export function ReadingPlansSection({ pageTitle, canWrite }: ReadingPlansSection
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardReadingPlans"
-        title="Reading Plans"
-        description="Create the reading plans members follow on the Bible Readings tab: one passage for each day."
-        icon={<Icon as={ListChecks} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddReadingPlan" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblReadingPlans"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          onRowClick={(row) => { setViewing(row) }}
-          loading={isLoading || isFetching}
-          exportFileName="reading-plans"
-          emptyTitle="No Reading Plans"
-          emptyDescription="Add a plan with one passage for each day."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Text weight="semibold">{row.title}</Text>
-                <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge>
-              </Row>
-              <Row justify="between" align="center" gap={2}>
-                <Text size="xs" tone="muted">{`${formatDate(row.startDate)} - ${formatDate(row.endDate)} · ${intToText(row.itemCount)} passages · ${intToText(row.readerCount)} reading`}</Text>
-                  <RowActionsMenu rowDomId={`tblReadingPlansRow${intToText(row.id)}`} suffix={intToText(row.id)} rowLabel={row.title} items={rowActions(row)} />
-
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardReadingPlans"
+          title="Reading Plans"
+          description="Create the reading plans members follow on the Bible Readings tab: one passage for each day."
+          icon={<Icon as={ListChecks} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddReadingPlan" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblReadingPlans"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            onRowClick={(row) => { setViewing(row) }}
+            loading={isLoading || isFetching}
+            exportFileName="reading-plans"
+            emptyTitle="No Reading Plans"
+            emptyDescription="Add a plan with one passage for each day."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Text weight="semibold">{row.title}</Text>
+                  <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge>
+                </Row>
+                <Row justify="between" align="center" gap={2}>
+                  <Text size="xs" tone="muted">{`${formatDate(row.startDate)} - ${formatDate(row.endDate)} · ${intToText(row.itemCount)} passages · ${intToText(row.readerCount)} reading`}</Text>
+                    <RowActionsMenu rowDomId={`tblReadingPlansRow${intToText(row.id)}`} suffix={intToText(row.id)} rowLabel={row.title} items={rowActions(row)} />
+  
+                </Row>
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {viewing ? <ReadingPlanViewModal pageTitle={pageTitle} row={viewing} onClose={() => { setViewing(null) }} /> : null}
       {adding ? <ReadingPlanModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <ReadingPlanModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}

@@ -2888,6 +2888,384 @@
         ],
         "answer": "Haga clic en **Open** en esta página para abrir el número del boletín. Use **Back** para volver a la lista de boletines."
       }
+    },
+    {
+      "route": "/import-institutions",
+      "en": {
+        "question": "How do I import institutions from an Excel file?",
+        "phrases": [
+          "Import institutions",
+          "Upload the institutions workbook",
+          "Download the institutions template",
+          "Bring in many institutions at once",
+          "Steps to import institutions",
+          "How do I use the institutions import page"
+        ],
+        "answer": "The page has four steps: Download Template, Upload Workbook, Check The Rows and Confirm Or Discard. Click **Download Template**, fill it in with Excel, upload the workbook (xlsx, up to 2 MB), check the rows in the table and click **Confirm** when they are right. **Back** returns to Institutions."
+      },
+      "es": {
+        "question": "¿Cómo importo instituciones desde un archivo de Excel?",
+        "phrases": [
+          "Importar instituciones",
+          "Subir el libro de instituciones",
+          "Descargar la plantilla de instituciones",
+          "Traer muchas instituciones a la vez",
+          "Pasos para importar instituciones",
+          "¿Cómo uso la página de importación de instituciones?"
+        ],
+        "answer": "La página tiene cuatro pasos: Download Template, Upload Workbook, Check The Rows y Confirm Or Discard. Haga clic en **Download Template**, complétela con Excel, suba el libro (xlsx, hasta 2 MB), revise las filas de la tabla y haga clic en **Confirm** cuando estén correctas. **Back** vuelve a Institutions."
+      }
+    },
+    {
+      "route": "/import-institutions",
+      "en": {
+        "question": "How do I read the check results of the institutions file?",
+        "phrases": [
+          "Errors in the institutions import",
+          "What do Check and Message mean",
+          "Why is an institution row refused",
+          "Correct my institutions workbook",
+          "Upload the institutions file again",
+          "Fix the rows of the import"
+        ],
+        "answer": "After the upload, the table lists each **Row** with its **Name**, **Type** and **Owned By**. The **Check**, **Column**, **Kind** and **Message** columns tell you what to correct in your Excel file before you click **Confirm**."
+      },
+      "es": {
+        "question": "¿Cómo leo los resultados de la revisión del archivo de instituciones?",
+        "phrases": [
+          "Errores en la importación de instituciones",
+          "¿Qué significan Check y Message?",
+          "¿Por qué se rechaza una fila de institución?",
+          "Corregir mi libro de instituciones",
+          "Subir otra vez el archivo de instituciones",
+          "Arreglar las filas de la importación"
+        ],
+        "answer": "Después de la carga, la tabla muestra cada **Row** con su **Name**, **Type** y **Owned By**. Las columnas **Check**, **Column**, **Kind** y **Message** indican qué debe corregir en su archivo de Excel antes de hacer clic en **Confirm**."
+      }
+    },
+    {
+      "route": "/import-parish",
+      "en": {
+        "question": "How do I import parishes from an Excel file?",
+        "phrases": [
+          "Import parishes",
+          "Upload the parishes file",
+          "Download the parishes template",
+          "Bring in many parishes at once",
+          "Steps to import parishes",
+          "How do I use the parish import page"
+        ],
+        "answer": "The page has four steps: Download Template, Upload Data, Validate Data and Save Data. Click **Download Template**, fill it in with Excel and upload the file (xlsx, up to 2 MB). Check the table, then click **Save** when the rows are right. **Back** returns to Parish."
+      },
+      "es": {
+        "question": "¿Cómo importo parroquias desde un archivo de Excel?",
+        "phrases": [
+          "Importar parroquias",
+          "Subir el archivo de parroquias",
+          "Descargar la plantilla de parroquias",
+          "Traer muchas parroquias a la vez",
+          "Pasos para importar parroquias",
+          "¿Cómo uso la página de importación de parroquias?"
+        ],
+        "answer": "La página tiene cuatro pasos: Download Template, Upload Data, Validate Data y Save Data. Haga clic en **Download Template**, complétela con Excel y suba el archivo (xlsx, hasta 2 MB). Revise la tabla y luego haga clic en **Save** cuando las filas estén correctas. **Back** vuelve a Parish."
+      }
+    },
+    {
+      "route": "/import-vicariate",
+      "en": {
+        "question": "How do I import deaneries from an Excel file?",
+        "phrases": [
+          "Import deaneries",
+          "Import vicariates",
+          "Upload the deaneries file",
+          "Download the deanery template",
+          "Bring in many deaneries at once",
+          "Steps to import deaneries"
+        ],
+        "answer": "The page has four steps: Download Template, Upload Data, Validate Data and Save Data. Click **Download Template**, fill it in with Excel and upload the file (xlsx, up to 2 MB). The table shows each **Row** with its **Deanery Id**, **Deanery Name**, **Status**, **Column** and **Message**; click **Save** when the rows are right."
+      },
+      "es": {
+        "question": "¿Cómo importo decanatos desde un archivo de Excel?",
+        "phrases": [
+          "Importar decanatos",
+          "Importar vicariatos",
+          "Subir el archivo de decanatos",
+          "Descargar la plantilla de decanatos",
+          "Traer muchos decanatos a la vez",
+          "Pasos para importar decanatos"
+        ],
+        "answer": "La página tiene cuatro pasos: Download Template, Upload Data, Validate Data y Save Data. Haga clic en **Download Template**, complétela con Excel y suba el archivo (xlsx, hasta 2 MB). La tabla muestra cada **Row** con su **Deanery Id**, **Deanery Name**, **Status**, **Column** y **Message**; haga clic en **Save** cuando las filas estén correctas."
+      }
+    },
+    {
+      "route": "/reports/directory",
+      "en": {
+        "question": "How do I print or export the parish details report?",
+        "phrases": [
+          "Print the parish details report",
+          "Export the parish directory report",
+          "Parishes associations and communities report",
+          "Search the parish details",
+          "Export parish details to Excel",
+          "Print the diocese directory report"
+        ],
+        "answer": "The report has three tabs, for the parishes, the associations and the communities. Use the search of the table to narrow it down, then click **Print**, or export the table to Excel or Word."
+      },
+      "es": {
+        "question": "¿Cómo imprimo o exporto el informe de detalles de parroquias?",
+        "phrases": [
+          "Imprimir el informe de detalles de parroquias",
+          "Exportar el informe del directorio de parroquias",
+          "Informe de parroquias, asociaciones y comunidades",
+          "Buscar en los detalles de parroquias",
+          "Exportar los detalles de parroquias a Excel",
+          "Imprimir el informe del directorio de la diócesis"
+        ],
+        "answer": "El informe tiene tres pestañas, para las parroquias, las asociaciones y las comunidades. Use la búsqueda de la tabla para reducir la lista y luego haga clic en **Print**, o exporte la tabla a Excel o Word."
+      }
+    },
+    {
+      "route": "/reports/institution-compliance",
+      "en": {
+        "question": "How do I see which institutions are compliant?",
+        "phrases": [
+          "Safe environment compliance report",
+          "Which institutions are compliant",
+          "Institutions with expired clearance",
+          "Filter institutions by compliance",
+          "Compliance totals of the institutions",
+          "Print the compliance report"
+        ],
+        "answer": "Use the **Owner**, **Type** and **Compliance** filters. The totals show the staff compliant, due soon, expired or not cleared, and the table lists each institution with **Current Staff**, **Compliant**, **Due Soon**, **Expired**, **Not Cleared** and **Compliant %**. You can print or export the table; **Back To Institution Report** returns."
+      },
+      "es": {
+        "question": "¿Cómo veo qué instituciones cumplen?",
+        "phrases": [
+          "Informe de cumplimiento de ambiente seguro",
+          "¿Qué instituciones cumplen?",
+          "Instituciones con autorización vencida",
+          "Filtrar instituciones por cumplimiento",
+          "Totales de cumplimiento de las instituciones",
+          "Imprimir el informe de cumplimiento"
+        ],
+        "answer": "Use los filtros **Owner**, **Type** y **Compliance**. Los totales muestran el personal que cumple, por vencer, vencido o sin autorización, y la tabla enumera cada institución con **Current Staff**, **Compliant**, **Due Soon**, **Expired**, **Not Cleared** y **Compliant %**. Puede imprimir o exportar la tabla; **Back To Institution Report** vuelve."
+      }
+    },
+    {
+      "route": "/school-reports",
+      "en": {
+        "question": "How do I find and open a school report?",
+        "phrases": [
+          "Find a school report",
+          "Open a school report",
+          "List of school reports",
+          "Filter the school reports by category",
+          "Search the report catalogue",
+          "Where are the school reports"
+        ],
+        "answer": "Use the **Category** filter and the search of the table to find the report in the catalogue; it lists the **Report Number**, **Name**, **Category**, **Type** and **Description**. The report opens on its own page, where you click **Run Report**."
+      },
+      "es": {
+        "question": "¿Cómo encuentro y abro un informe escolar?",
+        "phrases": [
+          "Encontrar un informe escolar",
+          "Abrir un informe escolar",
+          "Lista de informes escolares",
+          "Filtrar los informes escolares por categoría",
+          "Buscar en el catálogo de informes",
+          "¿Dónde están los informes escolares?"
+        ],
+        "answer": "Use el filtro **Category** y la búsqueda de la tabla para encontrar el informe en el catálogo; muestra **Report Number**, **Name**, **Category**, **Type** y **Description**. El informe se abre en su propia página, donde hace clic en **Run Report**."
+      }
+    },
+    {
+      "route": "/school-reports",
+      "en": {
+        "question": "Where are the School Days and the ad hoc reports?",
+        "phrases": [
+          "Open School Days",
+          "Where is the School Days approval",
+          "Open the ad hoc reports",
+          "Where are the ad hoc reports",
+          "Go to School Days",
+          "Custom school reports"
+        ],
+        "answer": "Click **School Days** to open the School Days approval, or **Ad Hoc Reports** to open the ad hoc reports."
+      },
+      "es": {
+        "question": "¿Dónde están School Days y los informes ad hoc?",
+        "phrases": [
+          "Abrir School Days",
+          "¿Dónde está la aprobación de School Days?",
+          "Abrir los informes ad hoc",
+          "¿Dónde están los informes ad hoc?",
+          "Ir a School Days",
+          "Informes escolares personalizados"
+        ],
+        "answer": "Haga clic en **School Days** para abrir la aprobación de School Days, o en **Ad Hoc Reports** para abrir los informes ad hoc."
+      }
+    },
+    {
+      "route": "/school-report",
+      "en": {
+        "question": "How do I run a school report and download it?",
+        "phrases": [
+          "Run the school report",
+          "Download the school report to Excel",
+          "Show the school report results",
+          "Print the school report",
+          "Export the school report",
+          "Get the report in Excel"
+        ],
+        "answer": "Click **Run Report** to see the result in the table, then **Download Excel** to save it. You can also search, print or export the table to Excel or Word. **Back** returns to School Reports."
+      },
+      "es": {
+        "question": "¿Cómo ejecuto un informe escolar y lo descargo?",
+        "phrases": [
+          "Ejecutar el informe escolar",
+          "Descargar el informe escolar a Excel",
+          "Mostrar los resultados del informe escolar",
+          "Imprimir el informe escolar",
+          "Exportar el informe escolar",
+          "Obtener el informe en Excel"
+        ],
+        "answer": "Haga clic en **Run Report** para ver el resultado en la tabla y luego en **Download Excel** para guardarlo. También puede buscar, imprimir o exportar la tabla a Excel o Word. **Back** vuelve a School Reports."
+      }
+    },
+    {
+      "route": "/catholic-school-details",
+      "en": {
+        "question": "What does the Catholic school details page show?",
+        "phrases": [
+          "Details of a Catholic school",
+          "See the school address and contact",
+          "School enrollment by grade",
+          "What information does a school have",
+          "Open the details of a school",
+          "Is the school information editable"
+        ],
+        "answer": "It shows one school in the sections General Information, Address Information, Contact Information and Enrollment Information, with the students of each grade. It is read only. **Back** returns to Catholic Schools."
+      },
+      "es": {
+        "question": "¿Qué muestra la página de detalles de la escuela católica?",
+        "phrases": [
+          "Detalles de una escuela católica",
+          "Ver la dirección y el contacto de la escuela",
+          "Matrícula de la escuela por grado",
+          "¿Qué información tiene una escuela?",
+          "Abrir los detalles de una escuela",
+          "¿Se puede editar la información de la escuela?"
+        ],
+        "answer": "Muestra una escuela en las secciones General Information, Address Information, Contact Information y Enrollment Information, con los estudiantes de cada grado. Es de solo lectura. **Back** vuelve a Catholic Schools."
+      }
+    },
+    {
+      "route": "/parish-profile",
+      "en": {
+        "question": "How do I edit the profile of a parish?",
+        "phrases": [
+          "Edit a parish profile",
+          "Change the parish details",
+          "Update a parish",
+          "Where is Edit on the parish profile",
+          "Modify the profile of a parish",
+          "How can I change a parish"
+        ],
+        "answer": "Click **Edit** (it needs the write right) to open the form that changes the parish. **Back** returns to the Parish list."
+      },
+      "es": {
+        "question": "¿Cómo edito el perfil de una parroquia?",
+        "phrases": [
+          "Editar el perfil de una parroquia",
+          "Cambiar los detalles de la parroquia",
+          "Actualizar una parroquia",
+          "¿Dónde está Edit en el perfil de la parroquia?",
+          "Modificar el perfil de una parroquia",
+          "¿Cómo puedo cambiar una parroquia?"
+        ],
+        "answer": "Haga clic en **Edit** (requiere el derecho de escritura) para abrir el formulario que modifica la parroquia. **Back** vuelve a la lista de Parish."
+      }
+    },
+    {
+      "route": "/diocese-directory",
+      "en": {
+        "question": "How do I see more dioceses in the directory?",
+        "phrases": [
+          "Show more dioceses",
+          "Load more of the diocese directory",
+          "Open the website of a diocese",
+          "Is the diocese directory editable",
+          "Where does the diocese directory come from",
+          "Browse the U.S. diocese directory"
+        ],
+        "answer": "Click **Show More** to load more dioceses and **Website** to open the website of one. The directory is read only and is read from the legacy school system."
+      },
+      "es": {
+        "question": "¿Cómo veo más diócesis en el directorio?",
+        "phrases": [
+          "Mostrar más diócesis",
+          "Cargar más del directorio de diócesis",
+          "Abrir el sitio web de una diócesis",
+          "¿Se puede editar el directorio de diócesis?",
+          "¿De dónde viene el directorio de diócesis?",
+          "Explorar el directorio de diócesis de EE. UU."
+        ],
+        "answer": "Haga clic en **Show More** para cargar más diócesis y en **Website** para abrir el sitio web de una. El directorio es de solo lectura y se lee del sistema escolar anterior."
+      }
+    },
+    {
+      "route": "/training-attendance",
+      "en": {
+        "question": "How do I mark who attended a training?",
+        "phrases": [
+          "Mark attendance for a training",
+          "Take attendance of a training event",
+          "Mark everyone as attended",
+          "Clear the attendance marks",
+          "Record who came to the training",
+          "Where do I mark attended"
+        ],
+        "answer": "Mark each person in the **Attended** column, or click **Mark All Attended** (it needs the write right) to mark everyone. **Clear All** removes the marks. The table shows **First Name**, **Last Name**, **Email**, **Phone** and **School**, and you can search it."
+      },
+      "es": {
+        "question": "¿Cómo marco quién asistió a una capacitación?",
+        "phrases": [
+          "Marcar la asistencia de una capacitación",
+          "Tomar la asistencia de un evento de capacitación",
+          "Marcar a todos como asistentes",
+          "Borrar las marcas de asistencia",
+          "Registrar quién vino a la capacitación",
+          "¿Dónde marco Attended?"
+        ],
+        "answer": "Marque a cada persona en la columna **Attended**, o haga clic en **Mark All Attended** (requiere el derecho de escritura) para marcar a todos. **Clear All** quita las marcas. La tabla muestra **First Name**, **Last Name**, **Email**, **Phone** y **School**, y puede buscar en ella."
+      }
+    },
+    {
+      "route": "/request-religious-men-congregation",
+      "en": {
+        "question": "How do I request a new religious men congregation?",
+        "phrases": [
+          "Request a new congregation",
+          "Ask to add a religious men congregation",
+          "Add a congregation that is not in the list",
+          "Fill in the request for a new congregation",
+          "Where do I request a congregation",
+          "Submit a congregation request"
+        ],
+        "answer": "Fill in the required fields **Name**, **Canonical Right**, **Form** and **Clerical Or Lay**. **Abbreviation**, **Province Name**, **Website** and **Notes** are optional. Then click **Save** (it needs the write right)."
+      },
+      "es": {
+        "question": "¿Cómo solicito una nueva congregación religiosa masculina?",
+        "phrases": [
+          "Solicitar una nueva congregación",
+          "Pedir que se agregue una congregación religiosa masculina",
+          "Agregar una congregación que no está en la lista",
+          "Llenar la solicitud de una nueva congregación",
+          "¿Dónde solicito una congregación?",
+          "Enviar una solicitud de congregación"
+        ],
+        "answer": "Complete los campos obligatorios **Name**, **Canonical Right**, **Form** y **Clerical Or Lay**. **Abbreviation**, **Province Name**, **Website** y **Notes** son opcionales. Luego haga clic en **Save** (requiere el derecho de escritura)."
+      }
     }
   ]
 }

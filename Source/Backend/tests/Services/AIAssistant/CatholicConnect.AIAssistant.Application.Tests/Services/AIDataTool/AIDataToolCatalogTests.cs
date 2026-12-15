@@ -14,13 +14,13 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal(["GetBishopMessage", "GetDioceseOverview", "GetRecentAnnouncements", "GetBirthdays", "FindParish", "GetUpcomingEvents"], codes);
         }
 
-        /// <summary>The Parish portal has exactly the seven curated tools.</summary>
+        /// <summary>The Parish portal has exactly the nine curated tools.</summary>
         [Fact]
-        public void ForPortal_Parish_ListsTheSevenTools()
+        public void ForPortal_Parish_ListsTheNineTools()
         {
             var codes = AIDataToolCatalog.ForPortal(AIChatLimits.ParishPortal).Select(tool => tool.Code);
 
-            Assert.Equal(["GetPastorMessage", "GetParishOverview", "GetMemberBirthdays", "GetRecentAnnouncements", "GetUpcomingEvents", "GetMassSchedule", "GetStaffList"], codes);
+            Assert.Equal(["GetPastorMessage", "GetParishOverview", "GetMemberBirthdays", "GetRecentAnnouncements", "GetUpcomingEvents", "GetMassSchedule", "GetStaffList", "GetFamilyStatistics", "GetMemberStatistics"], codes);
         }
 
         /// <summary>A parish tool is never in the Diocese list and a diocese tool is never in the Parish list (portal isolation).</summary>
@@ -96,7 +96,16 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
         public void FeatureIdsFor_IsTheSortedDistinctUnion()
         {
             Assert.Equal([1, 5, 6, 10, 14, 15, 16, 17, 43, 60], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.DiocesePortal));
-            Assert.Equal([1, 7, 21, 57, 72, 91, 115], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
+            Assert.Equal([1, 7, 21, 57, 72, 73, 74, 91, 115], AIDataToolCatalog.FeatureIdsFor(AIChatLimits.ParishPortal));
+        }
+
+        /// <summary>The two statistics tools follow the right of their own page: Family Statistics (73) and Member Statistics (74), each alone.</summary>
+        [Fact]
+        public void Offered_StatisticsFeatures_OfferOnlyTheirOwnTool()
+        {
+            Assert.Equal(["GetFamilyStatistics"], AIDataToolCatalog.Offered(AIChatLimits.ParishPortal, [73]).Select(tool => tool.Code));
+            Assert.Equal(["GetMemberStatistics"], AIDataToolCatalog.Offered(AIChatLimits.ParishPortal, [74]).Select(tool => tool.Code));
+            Assert.Empty(AIDataToolCatalog.Offered(AIChatLimits.DiocesePortal, [73, 74]));
         }
 
         /// <summary>A role with no readable feature gets no tool.</summary>

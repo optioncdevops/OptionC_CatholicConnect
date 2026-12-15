@@ -30,6 +30,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
         [InlineData(nameof(ApplicationController.SaveApplication), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.SaveApplicationDocument), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.UpdateChecklistItem), PermissionGroup.None)]
+        [InlineData(nameof(ApplicationController.UpdateApplication), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.GetApplication), PermissionGroup.None)]
         [InlineData(nameof(ApplicationController.GetApplicationCounts), PermissionGroup.None)]
         public void Action_NeedsItsGroup(string action, PermissionGroup group)
@@ -46,6 +47,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
             var application = new ApplicationDTO();
             var document = new ApplicationDocumentDTO();
             var item = new ChecklistItemDTO();
+            var edit = new ApplicationUpdateDTO();
             var accept = new AcceptApplicationDTO();
             var back = new ReturnApplicationDTO();
 
@@ -58,6 +60,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
             await controller.SaveApplication(application);
             await controller.SaveApplicationDocument(document);
             await controller.UpdateChecklistItem(item);
+            await controller.UpdateApplication(edit);
             await controller.AcceptApplication(accept);
             await controller.ReturnApplication(back);
 
@@ -72,6 +75,7 @@ namespace CatholicConnect.Seminary.API.Tests.Controllers.Application
                 (nameof(IApplicationService.AddAsync), application),
                 (nameof(IApplicationService.AttachDocumentAsync), document),
                 (nameof(IApplicationService.UpdateItemAsync), item),
+                (nameof(IApplicationService.UpdateAsync), edit),
                 (nameof(IApplicationService.AcceptAsync), accept),
                 (nameof(IApplicationService.ReturnAsync), back),
             ], _service.Calls);

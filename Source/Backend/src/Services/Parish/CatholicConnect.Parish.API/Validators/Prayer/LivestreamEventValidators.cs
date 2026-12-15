@@ -31,11 +31,11 @@ namespace CatholicConnect.Parish.API.Validators.Prayer
             RuleFor(input => input.Presider).MaximumLength(PrayerContentLimits.PresiderMaxLength).WithMessage(ParishMessages.ContentPresiderTooLong);
             RuleFor(input => input.WhenText).MaximumLength(PrayerContentLimits.WhenTextMaxLength).WithMessage(ParishMessages.ContentWhenTextTooLong);
             RuleFor(input => input.Tag).MaximumLength(PrayerContentLimits.TagMaxLength).WithMessage(ParishMessages.ContentTagTooLong);
-            RuleFor(input => input.StreamUrl).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong);
-            RuleFor(input => input.ReplayUrl).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong);
+            RuleFor(input => input.StreamUrl).Cascade(CascadeMode.Stop).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong).Must(PrayerContentUrlRule.IsEmptyOrWebAddress).WithMessage(ParishMessages.StreamLinkInvalid);
+            RuleFor(input => input.ReplayUrl).Cascade(CascadeMode.Stop).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong).Must(PrayerContentUrlRule.IsEmptyOrWebAddress).WithMessage(ParishMessages.ReplayLinkInvalid);
             RuleFor(input => input.StartsAt).NotNull().WithMessage(ParishMessages.LivestreamStartRequired);
             RuleFor(input => input.EndsAt).NotNull().WithMessage(ParishMessages.LivestreamEndRequired);
-            RuleFor(input => input.EndsAt).GreaterThanOrEqualTo(input => input.StartsAt).WithMessage(ParishMessages.LivestreamEndBeforeStart).When(input => input.StartsAt is not null && input.EndsAt is not null);
+            RuleFor(input => input.EndsAt).GreaterThan(input => input.StartsAt).WithMessage(ParishMessages.LivestreamEndNotAfterStart).When(input => input.StartsAt is not null && input.EndsAt is not null);
         }
     }
 

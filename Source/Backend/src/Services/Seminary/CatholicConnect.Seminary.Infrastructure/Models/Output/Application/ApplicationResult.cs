@@ -162,6 +162,51 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
         /// <summary>Gets or sets the seminarian created by Accept, or null.</summary>
         public int? SeminarianId { get; set; }
 
+        /// <summary>Gets or sets the city of the home parish, or null (script 866).</summary>
+        public string? ParishCity { get; set; }
+
+        /// <summary>Gets or sets the pastor of the home parish, or null.</summary>
+        public string? ParishPastor { get; set; }
+
+        /// <summary>Gets or sets the phone of the home parish, or null.</summary>
+        public string? ParishPhone { get; set; }
+
+        /// <summary>Gets or sets the father's name, or null.</summary>
+        public string? FatherName { get; set; }
+
+        /// <summary>Gets or sets the father's occupation, or null.</summary>
+        public string? FatherOccupation { get; set; }
+
+        /// <summary>Gets or sets the father's phone, or null.</summary>
+        public string? FatherPhone { get; set; }
+
+        /// <summary>Gets or sets the father's e-mail, or null.</summary>
+        public string? FatherEmail { get; set; }
+
+        /// <summary>Gets or sets the mother's name, or null.</summary>
+        public string? MotherName { get; set; }
+
+        /// <summary>Gets or sets the mother's occupation, or null.</summary>
+        public string? MotherOccupation { get; set; }
+
+        /// <summary>Gets or sets the mother's phone, or null.</summary>
+        public string? MotherPhone { get; set; }
+
+        /// <summary>Gets or sets the mother's e-mail, or null.</summary>
+        public string? MotherEmail { get; set; }
+
+        /// <summary>Gets or sets whether the applicant is a United States citizen, or null when not answered.</summary>
+        public bool? IsUsCitizen { get; set; }
+
+        /// <summary>Gets or sets the country of origin, or null.</summary>
+        public int? OriginCountryId { get; set; }
+
+        /// <summary>Gets or sets the name of the country of origin, or null.</summary>
+        public string? OriginCountryName { get; set; }
+
+        /// <summary>Gets or sets the ethnicity, or null.</summary>
+        public string? Ethnicity { get; set; }
+
         /// <summary>Gets or sets the age today.</summary>
         public int Age { get; set; }
 

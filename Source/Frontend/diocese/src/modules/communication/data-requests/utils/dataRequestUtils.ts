@@ -141,6 +141,13 @@ export const toSchoolStatuses = (data: LegacySchoolListPage | null | undefined):
 /** A legacy option as a select option. */
 const toOption = (option: LegacySelectOption): DataRequestOption => ({ value: option.Value, label: option.Display ?? option.Value })
 
+/**
+ * The option of a category the person just added: the legacy `InsertCategory` answers no id, so the new category is found by its name in the refreshed options
+ * (trimmed, letter case ignored). `undefined` when it is not there.
+ */
+export const categoryOptionByName = (categories: readonly DataRequestOption[], name: string): DataRequestOption | undefined =>
+  categories.find((option) => option.label.trim().localeCompare(name.trim(), undefined, { sensitivity: 'base' }) === 0)
+
 /** The options of the request form; the school types only All Catholic Schools (the owner dropped Religious Ed). */
 export const toFormOptions = (data: LegacyNewDataRequestPage | null | undefined): DataRequestFormOptions => ({
   categories: toArray(data?.DataRequestCategories?.SelectOption).map(toOption),

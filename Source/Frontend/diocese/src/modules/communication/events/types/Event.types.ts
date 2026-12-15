@@ -221,6 +221,12 @@ export interface EventNewsOptions {
   categories: EventLookup[]
 }
 
+/** The JSON body of `SupportData/SaveSupportData` (Data Acquisition): a new row of one support list of the diocese, by name (the quick add of a category). */
+export interface EventSupportDataInput {
+  supportDataId: number
+  name: string
+}
+
 /** The JSON body of `News/ConvertEventToNews` (`NewsConvertEventDTO`): the finished, published event and the news category of the new draft item. */
 export interface EventConvertToNewsInput {
   eventId: number

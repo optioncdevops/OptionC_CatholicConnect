@@ -6,21 +6,23 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea,
+  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import {
-  useCreateNewsletter, useNewsletterItem, useNewsletterOptions, useUpdateNewsletter, useUploadNewsletterCover, useUploadNewsletterIssueFile,
+  useCreateNewsletter, useCreateNewsletterPublication, useNewsletterItem, useNewsletterOptions, useUpdateNewsletter, useUploadNewsletterCover, useUploadNewsletterIssueFile,
 } from '../hooks/useNewsletter'
 import type { NewsletterFormValues } from '../types/Newsletter.types'
 import {
-  NEWSLETTERS_PATH, asDraftNewsletter, emptyNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
+  DATA_ACQUISITION_PATH, NEWSLETTERS_PATH, asDraftNewsletter, emptyNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
 } from '../utils/newsletterUtils'
 import {
-  NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS, NEWSLETTER_STATUS_OPTIONS, isFileRequiredToPublish, newsletterSchema,
+  NEWSLETTER_FIELD_LIMITS, NEWSLETTER_PUBLICATION_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS, NEWSLETTER_STATUS_OPTIONS, NEWSLETTER_SUPPORT_LIST,
+  isFileRequiredToPublish, newsletterPublicationSchema, newsletterSchema,
 } from '../validators/Newsletter.validator'
 import { NewsletterCoverCard } from './partials/NewsletterCoverCard'
 import { NewsletterIssueFileCard } from './partials/NewsletterIssueFileCard'
@@ -50,16 +52,19 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(NEWSLETTERS_PATH)
+  const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
   const options = useNewsletterOptions()
   const existing = useNewsletterItem(id)
   const create = useCreateNewsletter()
   const update = useUpdateNewsletter()
   const uploadCover = useUploadNewsletterCover()
   const uploadIssueFile = useUploadNewsletterIssueFile()
+  const createPublication = useCreateNewsletterPublication()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [publicationAddOpen, setPublicationAddOpen] = useState(false)
   //#endregion
 
   //#region Form
@@ -76,6 +81,8 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
+  // The + of Publication: a person who may write this issue and the Data Acquisition lists.
+  const canAddPublication = canWrite && supportAccess.canWrite
   //#endregion
 
   //#region Functions
@@ -141,6 +148,12 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   const handleInvalid = (errors: FieldErrors<NewsletterFormValues>) => {
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
+
+  // The quick-added publication is in the refreshed options already: select it and close the dialog.
+  const publicationAdded = (publicationId: number) => {
+    setValue('publicationId', idToText(publicationId), { shouldValidate: true, shouldDirty: true })
+    setPublicationAddOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -162,7 +175,8 @@ function NewsletterForm({ id }: { id: number | undefined }) {
           </Show>
           <FormGrid cols={4}>
             <FormTextField control={control} id="txtNewsletterTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWSLETTER_FIELD_LIMITS.title} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Publication" required placeholder="Select publication" options={publications} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Publication" required placeholder="Select publication" options={publications} disabled={!canWrite}
+              actionButton={canAddPublication ? <QuickAddButton id="ibtnAddNewsletterPublication" label="Add Publication" onClick={() => { setPublicationAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormTextField control={control} id="txtNewsletterIssuePeriod" name="issuePeriod" label="Issue Period" placeholder="Enter issue period" hint="For example: Summer/Fall 2026 or Week of Nov 23." maxLength={NEWSLETTER_FIELD_LIMITS.issuePeriod} disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
             <FormRadioGroup control={control} id="rdoNewsletterSourceType" name="sourceType" legend="Source Type" options={NEWSLETTER_SOURCE_TYPE_OPTIONS} inline required disabled={!canWrite} />
@@ -225,6 +239,11 @@ function NewsletterForm({ id }: { id: number | undefined }) {
           <Button startIcon={<Icon as={X} />} id="btnCancelNewsletter" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={publicationAddOpen}>
+        <QuickAddModal open={publicationAddOpen} id="dlgAddNewsletterPublication" title="Add Publication" pageTitle={PAGE_TITLE} label="Publication" placeholder="Enter publication"
+          maxLength={NEWSLETTER_PUBLICATION_FIELD_LIMITS.name} resolver={zodResolver(newsletterPublicationSchema)} onSave={(name) => createPublication.mutateAsync({ supportDataId: NEWSLETTER_SUPPORT_LIST.publication, name })}
+          onSaved={publicationAdded} onClose={() => { setPublicationAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

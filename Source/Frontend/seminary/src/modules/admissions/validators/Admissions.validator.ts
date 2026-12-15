@@ -4,7 +4,7 @@ import { shiftIsoDate } from '@app/utilities/dateFormat'
 /** Field sizes of an application (`AdmissionLimits`, `AuthenticationLimits.EmailMaxLength`); the API validator is authoritative. */
 export const ADMISSIONS_FIELD_LIMITS = Object.freeze({
   name: 100, email: 255, address: 200, city: 100, zip: 20, parish: 200, contact: 150, school: 150, program: 150, years: 150, priorFormation: 1000, reason: 500, returnReason: 1000,
-  note: 500, educationRows: 10,
+  note: 500, educationRows: 10, occupation: 100, ethnicity: 100,
 } as const)
 
 /** An uploaded paper (`FileSignature.DetectDocumentOrWebp`, `AdmissionLimits.FileMaxBytes`): PDF, PNG, JPEG or WebP up to 10 MB. */
@@ -26,6 +26,9 @@ export const APPLICATION_STATUS = Object.freeze({ new: 1, missingItems: 2, ready
 
 /** Checklist row status (`AdmissionLimits.Item*`): 1 Missing, 2 Received, 3 Waived. */
 export const ITEM_STATUS = Object.freeze({ missing: 1, received: 2, waived: 3 } as const)
+
+/** Answer of "Are You A United States Citizen?": the value that asks for the country of origin. */
+export const US_CITIZEN_NO = 'no'
 
 /** Age at which a person no longer needs a parent or guardian on the file. */
 const ADULT_AGE_MONTHS = 18 * 12
@@ -71,6 +74,7 @@ export const ADMISSIONS_MESSAGES = Object.freeze({
   reasonRequired: 'Reason Is Required.',
   noteRequired: 'Note Is Required.',
   fileRequired: 'File Is Required.',
+  originCountryRequired: 'Country Of Origin Is Required.',
 } as const)
 
 /** True when a person born on `dateOfBirth` is under 18 on `today` (both `yyyy-MM-dd`). */
@@ -101,6 +105,20 @@ export const applicationSchema = (today: string) => z.object({
   guardianName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
   guardianEmail: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.email).refine((value) => value === '' || z.email().safeParse(value).success, ADMISSIONS_MESSAGES.emailInvalid),
   guardianPhone: optionalPhone,
+  parishCity: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.city),
+  parishPastor: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
+  parishPhone: optionalPhone,
+  fatherName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
+  fatherOccupation: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.occupation),
+  fatherPhone: optionalPhone,
+  fatherEmail: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.email).refine((value) => value === '' || z.email().safeParse(value).success, ADMISSIONS_MESSAGES.emailInvalid),
+  motherName: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
+  motherOccupation: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.occupation),
+  motherPhone: optionalPhone,
+  motherEmail: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.email).refine((value) => value === '' || z.email().safeParse(value).success, ADMISSIONS_MESSAGES.emailInvalid),
+  usCitizen: z.string(),
+  originCountryId: z.string(),
+  ethnicity: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.ethnicity),
   sponsorId: z.string().min(1, ADMISSIONS_MESSAGES.sponsorRequired),
   sponsorContact: z.string().trim().max(ADMISSIONS_FIELD_LIMITS.contact),
   path: z.string().min(1, ADMISSIONS_MESSAGES.pathRequired),
@@ -113,6 +131,9 @@ export const applicationSchema = (today: string) => z.object({
 }).superRefine((values, context) => {
   if (values.countryId === UNITED_STATES_COUNTRY_ID && values.zipCode !== '' && !US_ZIP_PATTERN.test(values.zipCode)) {
     context.addIssue({ code: 'custom', path: ['zipCode'], message: ADMISSIONS_MESSAGES.zipInvalidUnitedStates })
+  }
+  if (values.usCitizen === US_CITIZEN_NO && values.originCountryId === '') {
+    context.addIssue({ code: 'custom', path: ['originCountryId'], message: ADMISSIONS_MESSAGES.originCountryRequired })
   }
   if (isUnder18(values.dateOfBirth, today)) {
     if (values.guardianName === '') context.addIssue({ code: 'custom', path: ['guardianName'], message: ADMISSIONS_MESSAGES.guardianNameRequired })

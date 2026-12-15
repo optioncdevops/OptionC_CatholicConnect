@@ -24,4 +24,4 @@ export const DASHBOARD_LIMITS = Object.freeze({
 export const DASHBOARD_FILTERS = Object.freeze({ published: 2, upcoming: 1, sourceAll: 0, eventSort: 'startDate', newsSort: 'newsDate' } as const)
 
 /** The menu routes the content blocks read, so a block is shown only when the role's menu holds the page (the API checks the right again). */
-export const DASHBOARD_CONTENT_PATHS = Object.freeze({ events: '/events', news: '/news', pastorMessage: '/pastor-message', liturgy: '/liturgy-calendar', parishCalendar: '/parish-calendar', announcements: '/announcements', massRequests: '/mass-requests', ministries: '/ministry-groups', dailyReadings: '/daily-readings' } as const)
+export const DASHBOARD_CONTENT_PATHS = Object.freeze({ events: '/events', news: '/news', pastorMessage: '/pastor-message', liturgy: '/liturgy-calendar', parishCalendar: '/parish-calendar', announcements: '/announcements', massRequests: '/mass-requests', massSchedule: '/mass-schedule', ministries: '/ministry-groups', dailyReadings: '/daily-readings' } as const)

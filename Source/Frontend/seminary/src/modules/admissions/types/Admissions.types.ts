@@ -71,6 +71,21 @@ export interface Application extends ApplicationBase {
   applicationDate: string
   returnReason: string | null
   seminarianId: number | null
+  parishCity: string | null
+  parishPastor: string | null
+  parishPhone: string | null
+  fatherName: string | null
+  fatherOccupation: string | null
+  fatherPhone: string | null
+  fatherEmail: string | null
+  motherName: string | null
+  motherOccupation: string | null
+  motherPhone: string | null
+  motherEmail: string | null
+  isUsCitizen: boolean | null
+  originCountryId: number | null
+  originCountryName: string | null
+  ethnicity: string | null
   age: number
   canDecide: boolean
   canSeeRestricted: boolean
@@ -170,6 +185,25 @@ export interface ApplicationInput extends DuplicateQuery {
   guardianName?: string
   guardianEmail?: string
   guardianPhone?: string
+  parishCity?: string
+  parishPastor?: string
+  parishPhone?: string
+  fatherName?: string
+  fatherOccupation?: string
+  fatherPhone?: string
+  fatherEmail?: string
+  motherName?: string
+  motherOccupation?: string
+  motherPhone?: string
+  motherEmail?: string
+  isUsCitizen?: boolean
+  originCountryId?: number
+  ethnicity?: string
+}
+
+/** The body of `UpdateApplication` (`ApplicationUpdateDTO`): Edit Application. */
+export interface ApplicationUpdateInput extends ApplicationInput {
+  id: number
 }
 
 /** The body of `UpdateChecklistItem`. */
@@ -218,6 +252,22 @@ export interface ApplicationFormValues {
   stateId: string
   zipCode: string
   parish: string
+  parishCity: string
+  parishPastor: string
+  parishPhone: string
+  fatherName: string
+  fatherOccupation: string
+  fatherPhone: string
+  fatherEmail: string
+  motherName: string
+  motherOccupation: string
+  motherPhone: string
+  motherEmail: string
+  /** 'yes', 'no' or '' (not answered). */
+  usCitizen: string
+  /** The country of origin id as text, asked when not a United States citizen. */
+  originCountryId: string
+  ethnicity: string
   guardianName: string
   guardianEmail: string
   guardianPhone: string

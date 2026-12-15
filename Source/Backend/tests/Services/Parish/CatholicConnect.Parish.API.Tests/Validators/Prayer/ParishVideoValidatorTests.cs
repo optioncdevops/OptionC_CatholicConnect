@@ -106,6 +106,20 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
             Assert.True(validator.Validate(zero).IsValid);
         }
 
+        /// <summary>The video address must be an http or https web address.</summary>
+        [Fact]
+        public void VideoAddress_AcceptsWebAddressesOnly()
+        {
+            var validator = new ParishVideoDTOValidator();
+            var script = Valid();
+            script.VideoUrl = "javascript:alert(1)";
+            var web = Valid();
+            web.VideoUrl = "https://youtu.be/abc";
+
+            Assert.Equal([ParishMessages.VideoLinkInvalid], validator.Validate(script).Errors.Select(error => error.ErrorMessage));
+            Assert.True(validator.Validate(web).IsValid);
+        }
+
         /// <summary>The list sorts by the whitelist or by nothing.</summary>
         [Fact]
         public void Query_SortsByTheWhitelistOnly()

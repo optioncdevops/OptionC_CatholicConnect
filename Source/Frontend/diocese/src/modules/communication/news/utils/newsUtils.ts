@@ -4,6 +4,9 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type { NewsDetail, NewsFile, NewsFilters, NewsFormValues, NewsInput, NewsLookup, NewsQuery, NewsUpdateInput } from '../types/News.types'
 import { NEWS_STATUS, NEWS_STATUS_OPTIONS, NEWS_TYPE, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
 
+/** The Data Acquisition page: its write right lets the person add a category through the + of a select. */
+export const DATA_ACQUISITION_PATH = '/data-acquisition'
+
 /** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */
 export const newsIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined

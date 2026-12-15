@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { FileText, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FormSelect } from '@app/components/formControls'
+import { FormSelect, QuickAddButton, QuickAddModal } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, Modal } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useConvertEventToNews, useEventNewsOptions } from '../hooks/useEvents'
+import { idToText } from '@app/utilities/valueConvert'
+import { useConvertEventToNews, useCreateEventNewsCategory, useEventNewsOptions } from '../hooks/useEvents'
 import type { EventConvertToNewsFormValues } from '../types/Event.types'
-import { convertedNewsIdFromError, lookupOptions, toConvertToNewsInput } from '../utils/eventUtils'
-import { eventConvertToNewsSchema } from '../validators/Event.validator'
+import { DATA_ACQUISITION_PATH, convertedNewsIdFromError, lookupOptions, toConvertToNewsInput } from '../utils/eventUtils'
+import { EVENT_CATEGORY_FIELD_LIMITS, EVENT_SUPPORT_LIST, eventConvertToNewsSchema, eventNewsCategorySchema } from '../validators/Event.validator'
 
 /** The event Convert To News is asked for. */
 export interface ConvertToNewsTarget {
@@ -37,10 +39,16 @@ export function ConvertToNewsModal({ target, pageTitle, onClose }: ConvertToNews
   const navigate = useNavigate()
   const options = useEventNewsOptions(target !== null)
   const convert = useConvertEventToNews()
+  const createCategory = useCreateEventNewsCategory()
+  const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
+  //#endregion
+
+  //#region States
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset } = useForm<EventConvertToNewsFormValues>({ resolver: zodResolver(eventConvertToNewsSchema), defaultValues: { categoryId: '' } })
+  const { control, handleSubmit, reset, setValue } = useForm<EventConvertToNewsFormValues>({ resolver: zodResolver(eventConvertToNewsSchema), defaultValues: { categoryId: '' } })
   //#endregion
 
   //#region Functions
@@ -75,6 +83,12 @@ export function ConvertToNewsModal({ target, pageTitle, onClose }: ConvertToNews
   }
 
   const submit = handleSubmit(onValid, onInvalid)
+
+  // The quick-added news category is in the refreshed list already: select it and close the small dialog.
+  const categoryAdded = (categoryId: number) => {
+    setValue('categoryId', idToText(categoryId), { shouldValidate: true, shouldDirty: true })
+    setCategoryAddOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -97,8 +111,14 @@ export function ConvertToNewsModal({ target, pageTitle, onClose }: ConvertToNews
           <Alert tone="danger" title={pageTitle}>{errorMessage(options.error)}</Alert>
         </Show>
         <Text id="txtConvertEventTitle" weight="semibold">{target?.title}</Text>
-        <FormSelect id="ddlConvertNewsCategory" control={control} name="categoryId" label="News Category" required options={categories} placeholder="Select news category" />
+        <FormSelect id="ddlConvertNewsCategory" control={control} name="categoryId" label="News Category" required options={categories} placeholder="Select news category"
+          actionButton={supportAccess.canWrite ? <QuickAddButton id="ibtnAddConvertNewsCategory" label="Add News Category" onClick={() => { setCategoryAddOpen(true) }} disabled={convert.isPending} /> : undefined} />
       </Stack>
+      <Show when={categoryAddOpen}>
+        <QuickAddModal open={categoryAddOpen} id="dlgAddConvertNewsCategory" title="Add News Category" pageTitle={pageTitle} label="News Category" placeholder="Enter news category"
+          maxLength={EVENT_CATEGORY_FIELD_LIMITS.newsCategoryName} resolver={zodResolver(eventNewsCategorySchema)} onSave={(name) => createCategory.mutateAsync({ supportDataId: EVENT_SUPPORT_LIST.newsCategory, name })}
+          onSaved={categoryAdded} onClose={() => { setCategoryAddOpen(false) }} />
+      </Show>
     </Modal>
   )
   //#endregion

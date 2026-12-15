@@ -1,10 +1,11 @@
 namespace CatholicConnect.Report.API.Controllers.CertificateDesigner
 {
     /// <summary>
-    /// The endpoint of the DevExpress Web Report Designer (route "DXXRD", from the DevExpress base class) for a parish's own certificate templates: the Report
-    /// Settings page of the parish app opens one template at a time in the designer, which reads and saves its layout through ViewerLayoutStore. Signed-in users
-    /// only, and every request of the designer protocol (the model, opening, the Field List, saving, the Preview hand-off) first needs Read/Write on Report Settings
-    /// (OnActionExecutionAsync, read fresh from the database); GetDesignerModel also needs an active template of the token's parish, the save checks the right
+    /// The endpoint of the DevExpress Web Report Designer (route "DXXRD", from the DevExpress base class) for the own certificate templates of a parish or a diocese: the
+    /// Report Settings page of the parish or diocese app opens one template at a time in the designer, which reads and saves its layout through ViewerLayoutStore.
+    /// Signed-in users only, and every request of the designer protocol (the model, opening, the Field List, saving, the Preview hand-off) first needs Read/Write on
+    /// Report Settings (OnActionExecutionAsync, read fresh from the database: the Parish feature for a token with a parish, else the Diocese feature 76 for a token
+    /// with a diocese); GetDesignerModel also needs an active template of the token's parish or diocese, the save checks the right
     /// again, and a previewed design is checked like a saved one (CertificatePreviewCustomizationService). Hidden from Swagger: the actions belong to the DevExpress
     /// designer protocol.
     /// Deviation from rule 0.3 (one return line per action), like the Diocese legacy forwarder (open owner item, Report backend note): GetDesignerModel answers the
@@ -12,7 +13,7 @@ namespace CatholicConnect.Report.API.Controllers.CertificateDesigner
     /// ResultArgs and only then builds the model.
     /// </summary>
     /// <param name="controllerService">The DevExpress service that runs the designer requests.</param>
-    /// <param name="reportService">The report service: the designer right and the parish template.</param>
+    /// <param name="reportService">The report service: the designer right and the parish or diocese template.</param>
     [Authorize]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Report, IgnoreApi = true)]
     [SwaggerTag(ReportSwaggerOperationDocs.CertificateDesignerControllerDescription)]

@@ -19,6 +19,12 @@ export interface LoginTransfer {
   portalUrl: string
 }
 
+/** What `Parish/CreateUserLoginTransfer` is asked for: the parish and one of its users (a row of the Parish Users page). */
+export interface UserLoginTransferRequest {
+  id: number
+  userId: number
+}
+
 export interface ParishSummary {
   id: number
   dioceseId: number

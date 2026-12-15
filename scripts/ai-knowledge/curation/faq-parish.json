@@ -3374,6 +3374,573 @@
         ],
         "answer": "Abra el menú de fila de la plantilla y elija **Use For Worship** (requiere el derecho de escritura). Se abre la página Clone Worship Service, donde prepara el nuevo servicio."
       }
+    },
+    {
+      "route": "/members",
+      "en": {
+        "question": "How do I add a member?",
+        "phrases": [
+          "Add a new member",
+          "Register a parish member",
+          "Create a member",
+          "Where do I add a member",
+          "New member",
+          "How can I add a person to the parish"
+        ],
+        "answer": "Click **Add Member** (it needs the write right) to open the member form. It has the sections Basic Information, Contact Details, Education And Work, Photo, Portal Access and the sacraments. Fill in the required fields such as **Family**, **First Name**, **Last Name**, **Date Of Birth**, **Gender**, **Ethnicity**, **Relationship**, **Mobile Number** and **Blood Group**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un miembro?",
+        "phrases": [
+          "Agregar un miembro nuevo",
+          "Registrar un miembro de la parroquia",
+          "Crear un miembro",
+          "¿Dónde agrego un miembro?",
+          "Nuevo miembro",
+          "¿Cómo añado una persona a la parroquia?"
+        ],
+        "answer": "Haga clic en **Add Member** (requiere el derecho de escritura) para abrir el formulario del miembro. Tiene las secciones Basic Information, Contact Details, Education And Work, Photo, Portal Access y los sacramentos. Complete los campos obligatorios como **Family**, **First Name**, **Last Name**, **Date Of Birth**, **Gender**, **Ethnicity**, **Relationship**, **Mobile Number** y **Blood Group**, y luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/members",
+      "en": {
+        "question": "How do I search the members, print the list or export it?",
+        "phrases": [
+          "Search for a member",
+          "Find a member in the list",
+          "Print the members list",
+          "Export members to Excel",
+          "Export the member list to Word",
+          "Look up a member by name"
+        ],
+        "answer": "Use the search of the table to find a member, and its print and export options to print the list or export it to Excel or Word. The table shows **Id**, **Name**, **Family Id**, **Family Name**, **Mobile Number**, **Registered On** and **Status**. Click a row to open the member."
+      },
+      "es": {
+        "question": "¿Cómo busco miembros, imprimo la lista o la exporto?",
+        "phrases": [
+          "Buscar un miembro",
+          "Encontrar un miembro en la lista",
+          "Imprimir la lista de miembros",
+          "Exportar los miembros a Excel",
+          "Exportar la lista de miembros a Word",
+          "Buscar un miembro por nombre"
+        ],
+        "answer": "Use la búsqueda de la tabla para encontrar un miembro, y sus opciones de impresión y exportación para imprimir la lista o exportarla a Excel o Word. La tabla muestra **Id**, **Name**, **Family Id**, **Family Name**, **Mobile Number**, **Registered On** y **Status**. Haga clic en una fila para abrir el miembro."
+      }
+    },
+    {
+      "route": "/member-statistics",
+      "en": {
+        "question": "How do I see the member statistics?",
+        "phrases": [
+          "Member statistics report",
+          "Show the member statistics",
+          "Print the member statistics",
+          "Export the member statistics to Excel",
+          "Members registered between two dates",
+          "Statistics of the parish members"
+        ],
+        "answer": "Choose **Date From** and **Date To** (both are required) and click **Show Report**. The table lists the members with **Member Name**, **Family Name**, **Email**, **Mobile Number**, **Date Of Birth**, **Registered Date**, **City** and **Status**. Then use **Print** or **Export To Excel**."
+      },
+      "es": {
+        "question": "¿Cómo veo las estadísticas de miembros?",
+        "phrases": [
+          "Informe de estadísticas de miembros",
+          "Mostrar las estadísticas de miembros",
+          "Imprimir las estadísticas de miembros",
+          "Exportar las estadísticas de miembros a Excel",
+          "Miembros registrados entre dos fechas",
+          "Estadísticas de los miembros de la parroquia"
+        ],
+        "answer": "Elija **Date From** y **Date To** (ambas son obligatorias) y haga clic en **Show Report**. La tabla muestra los miembros con **Member Name**, **Family Name**, **Email**, **Mobile Number**, **Date Of Birth**, **Registered Date**, **City** y **Status**. Luego use **Print** o **Export To Excel**."
+      }
+    },
+    {
+      "route": "/archived-members",
+      "en": {
+        "question": "How do I restore a disabled member?",
+        "phrases": [
+          "Restore a member",
+          "Bring back a disabled member",
+          "Undo disabling a member",
+          "Restore a staff member",
+          "Where are the disabled members",
+          "Find an archived member"
+        ],
+        "answer": "Open the **Members** tab (or the **Staff** tab for staff), find the person with the table search and open the row menu, then choose **Restore** (it needs the write right). The **Disabled At** column shows when each person was disabled."
+      },
+      "es": {
+        "question": "¿Cómo restauro un miembro deshabilitado?",
+        "phrases": [
+          "Restaurar un miembro",
+          "Recuperar un miembro deshabilitado",
+          "Deshacer la deshabilitación de un miembro",
+          "Restaurar un miembro del personal",
+          "¿Dónde están los miembros deshabilitados?",
+          "Encontrar un miembro archivado"
+        ],
+        "answer": "Abra la pestaña **Members** (o la pestaña **Staff** para el personal), busque a la persona con la búsqueda de la tabla, abra el menú de la fila y elija **Restore** (requiere el derecho de escritura). La columna **Disabled At** muestra cuándo se deshabilitó a cada persona."
+      }
+    },
+    {
+      "route": "/communities",
+      "en": {
+        "question": "How do I add a community?",
+        "phrases": [
+          "Add a community",
+          "Create a new community",
+          "Register a parish community",
+          "Where do I add a community",
+          "New community",
+          "How can I set up a community"
+        ],
+        "answer": "Click **Add Community** (it needs the write right). Fill in **Community Name** and **Establishment Date** (both required); **Active**, **Vision**, **Mission** and **Description** are optional. Use **Add Member** to add people with their **Member Type**, **Member**, **Role**, **Date Of Joining** and **Status**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una comunidad?",
+        "phrases": [
+          "Agregar una comunidad",
+          "Crear una comunidad nueva",
+          "Registrar una comunidad de la parroquia",
+          "¿Dónde agrego una comunidad?",
+          "Nueva comunidad",
+          "¿Cómo creo una comunidad?"
+        ],
+        "answer": "Haga clic en **Add Community** (requiere el derecho de escritura). Complete **Community Name** y **Establishment Date** (ambos obligatorios); **Active**, **Vision**, **Mission** y **Description** son opcionales. Use **Add Member** para agregar personas con su **Member Type**, **Member**, **Role**, **Date Of Joining** y **Status**, y luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/communities",
+      "en": {
+        "question": "How do I see the activities or meetings of a community?",
+        "phrases": [
+          "Activities of a community",
+          "Meetings of a community",
+          "Open the meetings of a community",
+          "Where are the community activities",
+          "See the minutes of a community meeting",
+          "Community meetings and activities"
+        ],
+        "answer": "Open the row menu of the community and choose **Activities** or **Meetings** (both need the write right). Click a row to open the community itself. The table shows **Establishment Date**, **Director**, **Active Members** and **Status**."
+      },
+      "es": {
+        "question": "¿Cómo veo las actividades o reuniones de una comunidad?",
+        "phrases": [
+          "Actividades de una comunidad",
+          "Reuniones de una comunidad",
+          "Abrir las reuniones de una comunidad",
+          "¿Dónde están las actividades de la comunidad?",
+          "Ver el acta de una reunión de la comunidad",
+          "Reuniones y actividades de la comunidad"
+        ],
+        "answer": "Abra el menú de la fila de la comunidad y elija **Activities** o **Meetings** (ambas requieren el derecho de escritura). Haga clic en una fila para abrir la comunidad. La tabla muestra **Establishment Date**, **Director**, **Active Members** y **Status**."
+      }
+    },
+    {
+      "route": "/councils",
+      "en": {
+        "question": "How do I add a council?",
+        "phrases": [
+          "Add a council",
+          "Create a new council",
+          "Register a parish council",
+          "Where do I add a council",
+          "New council",
+          "How can I set up a council"
+        ],
+        "answer": "Click **Add Council** (it needs the write right). Fill in **Council Name** and **Establishment Date** (both required); **Active**, **Vision**, **Mission** and **Description** are optional. Use **Add Member** to add people with their **Member Type**, **Member**, **Role**, **Date Of Joining** and **Status**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un consejo?",
+        "phrases": [
+          "Agregar un consejo",
+          "Crear un consejo nuevo",
+          "Registrar un consejo parroquial",
+          "¿Dónde agrego un consejo?",
+          "Nuevo consejo",
+          "¿Cómo creo un consejo?"
+        ],
+        "answer": "Haga clic en **Add Council** (requiere el derecho de escritura). Complete **Council Name** y **Establishment Date** (ambos obligatorios); **Active**, **Vision**, **Mission** y **Description** son opcionales. Use **Add Member** para agregar personas con su **Member Type**, **Member**, **Role**, **Date Of Joining** y **Status**, y luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/councils",
+      "en": {
+        "question": "How do I see the activities or meetings of a council?",
+        "phrases": [
+          "Activities of a council",
+          "Meetings of a council",
+          "Open the meetings of a council",
+          "Where are the council activities",
+          "See the minutes of a council meeting",
+          "Council meetings and activities"
+        ],
+        "answer": "Open the row menu of the council and choose **Activities** or **Meetings** (both need the write right). Click a row to open the council itself. The table shows **Establishment Date**, **Director**, **Active Members** and **Status**."
+      },
+      "es": {
+        "question": "¿Cómo veo las actividades o reuniones de un consejo?",
+        "phrases": [
+          "Actividades de un consejo",
+          "Reuniones de un consejo",
+          "Abrir las reuniones de un consejo",
+          "¿Dónde están las actividades del consejo?",
+          "Ver el acta de una reunión del consejo",
+          "Reuniones y actividades del consejo"
+        ],
+        "answer": "Abra el menú de la fila del consejo y elija **Activities** o **Meetings** (ambas requieren el derecho de escritura). Haga clic en una fila para abrir el consejo. La tabla muestra **Establishment Date**, **Director**, **Active Members** y **Status**."
+      }
+    },
+    {
+      "route": "/news",
+      "en": {
+        "question": "How do I add a news item?",
+        "phrases": [
+          "Add news",
+          "Create a news item",
+          "Publish news for the parish",
+          "Where do I add news",
+          "New news item",
+          "How can I post a parish news story"
+        ],
+        "answer": "Click **Add News** (it needs the write right). Fill in the required fields: **Title**, **Category**, **Type** (Vatican or Parish), **News Date**, **Short Description** and **Status** (Draft, Published or Archived). You can also add a banner, a gallery and attachments. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una noticia?",
+        "phrases": [
+          "Agregar una noticia",
+          "Crear una noticia",
+          "Publicar una noticia de la parroquia",
+          "¿Dónde agrego noticias?",
+          "Nueva noticia",
+          "¿Cómo publico una noticia de la parroquia?"
+        ],
+        "answer": "Haga clic en **Add News** (requiere el derecho de escritura). Complete los campos obligatorios: **Title**, **Category**, **Type** (Vatican o Parish), **News Date**, **Short Description** y **Status** (Draft, Published o Archived). También puede agregar un banner, una galería y archivos adjuntos. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/news",
+      "en": {
+        "question": "How do I see the diocese news?",
+        "phrases": [
+          "Diocese news",
+          "Where is the news from the diocese",
+          "Filter news by source",
+          "Show only parish news",
+          "Read the news of the diocese",
+          "Why can I not edit some news"
+        ],
+        "answer": "The list also shows, read only, the diocese news aimed at your parish and your role. Use the **Source** filter to show only Parish or Diocese items; **Category** and **Status** narrow the list too. Click a row to read the item; a diocese item cannot be edited here."
+      },
+      "es": {
+        "question": "¿Cómo veo las noticias de la diócesis?",
+        "phrases": [
+          "Noticias de la diócesis",
+          "¿Dónde están las noticias de la diócesis?",
+          "Filtrar las noticias por origen",
+          "Mostrar solo las noticias de la parroquia",
+          "Leer las noticias de la diócesis",
+          "¿Por qué no puedo editar algunas noticias?"
+        ],
+        "answer": "La lista también muestra, solo para lectura, las noticias de la diócesis dirigidas a su parroquia y a su rol. Use el filtro **Source** para ver solo los elementos de Parish o de Diocese; **Category** y **Status** también reducen la lista. Haga clic en una fila para leer la noticia; una noticia de la diócesis no se puede editar aquí."
+      }
+    },
+    {
+      "route": "/newsletters",
+      "en": {
+        "question": "How do I add a newsletter?",
+        "phrases": [
+          "Add a newsletter",
+          "Create a newsletter",
+          "Publish a parish newsletter",
+          "Where do I add a newsletter",
+          "New newsletter issue",
+          "Upload a newsletter file"
+        ],
+        "answer": "Click **Add Newsletter** (it needs the write right). Fill in the required fields: **Title**, **Category**, **Issue Date**, **Source Type** (File or External Link) and **Status** (Draft, Published or Archived). An issue given as a link also needs the **External Link**. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un boletín?",
+        "phrases": [
+          "Agregar un boletín",
+          "Crear un boletín",
+          "Publicar un boletín de la parroquia",
+          "¿Dónde agrego un boletín?",
+          "Nuevo número del boletín",
+          "Subir el archivo de un boletín"
+        ],
+        "answer": "Haga clic en **Add Newsletter** (requiere el derecho de escritura). Complete los campos obligatorios: **Title**, **Category**, **Issue Date**, **Source Type** (File o External Link) y **Status** (Draft, Published o Archived). Un número dado como enlace también necesita el **External Link**. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/newsletters",
+      "en": {
+        "question": "How do I read a newsletter?",
+        "phrases": [
+          "Open a newsletter",
+          "Read the newsletter",
+          "View a newsletter issue",
+          "Find the current newsletter",
+          "Newsletters of the diocese",
+          "Where are the newsletters"
+        ],
+        "answer": "Click a row, or open its row menu and choose **View**. On the view page click **Open** to see the issue. The **Source** filter shows the parish or the diocese newsletters, and the **Current** column shows which issue is the current one."
+      },
+      "es": {
+        "question": "¿Cómo leo un boletín?",
+        "phrases": [
+          "Abrir un boletín",
+          "Leer el boletín",
+          "Ver un número del boletín",
+          "Encontrar el boletín actual",
+          "Boletines de la diócesis",
+          "¿Dónde están los boletines?"
+        ],
+        "answer": "Haga clic en una fila, o abra el menú de la fila y elija **View**. En la página de vista haga clic en **Open** para ver el número. El filtro **Source** muestra los boletines de la parroquia o de la diócesis, y la columna **Current** indica cuál es el número actual."
+      }
+    },
+    {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "Where do I see the groups I belong to?",
+        "phrases": [
+          "My groups",
+          "Which councils do I belong to",
+          "See my ministries",
+          "Groups I am a member of",
+          "Open one of my groups",
+          "Where are my associations and communities"
+        ],
+        "answer": "This page shows the councils, associations and communities you belong to. Click **View** to open the details and the meetings of one. **Edit** (it needs the write right) is for an active office bearer who leads that group."
+      },
+      "es": {
+        "question": "¿Dónde veo los grupos a los que pertenezco?",
+        "phrases": [
+          "Mis grupos",
+          "¿A qué consejos pertenezco?",
+          "Ver mis ministerios",
+          "Grupos de los que soy miembro",
+          "Abrir uno de mis grupos",
+          "¿Dónde están mis asociaciones y comunidades?"
+        ],
+        "answer": "Esta página muestra los consejos, asociaciones y comunidades a los que pertenece. Haga clic en **View** para abrir los detalles y las reuniones de uno. **Edit** (requiere el derecho de escritura) es para un directivo activo que dirige ese grupo."
+      }
+    },
+    {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "How do I add a member to my group?",
+        "phrases": [
+          "Add a member to my group",
+          "Add someone to the group I lead",
+          "Change the members of my ministry",
+          "Edit my group",
+          "Where is Add Member for my group",
+          "Register a new member in my council"
+        ],
+        "answer": "Click **Edit** on the group (it needs the write right and an active group that you lead). In the form click **Add Member** and choose the **Member Type**, **Member**, **Role**, **Date Of Joining** and **Status**, then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego un miembro a mi grupo?",
+        "phrases": [
+          "Agregar un miembro a mi grupo",
+          "Agregar a alguien al grupo que dirijo",
+          "Cambiar los miembros de mi ministerio",
+          "Editar mi grupo",
+          "¿Dónde está Add Member para mi grupo?",
+          "Registrar un miembro nuevo en mi consejo"
+        ],
+        "answer": "Haga clic en **Edit** en el grupo (requiere el derecho de escritura y un grupo activo que usted dirija). En el formulario haga clic en **Add Member** y elija **Member Type**, **Member**, **Role**, **Date Of Joining** y **Status**, y luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/import-families",
+      "en": {
+        "question": "How do I import families from this page?",
+        "phrases": [
+          "Import families from Excel",
+          "Upload the families file",
+          "Download the families template",
+          "Bring in many families at once",
+          "Steps to import families",
+          "How do I use the import page"
+        ],
+        "answer": "Click **Download Template**, fill it in with Excel and click **Upload** to choose the file (xlsx, up to 5 MB; it needs the write right). Check the tables, where the **Errors** column shows any problem, then click **Confirm Import** to save the rows without an error. **Discard** drops the pending upload, and **Families** returns to the list."
+      },
+      "es": {
+        "question": "¿Cómo importo familias desde esta página?",
+        "phrases": [
+          "Importar familias desde Excel",
+          "Subir el archivo de familias",
+          "Descargar la plantilla de familias",
+          "Traer muchas familias a la vez",
+          "Pasos para importar familias",
+          "¿Cómo uso la página de importación?"
+        ],
+        "answer": "Haga clic en **Download Template**, complétela con Excel y haga clic en **Upload** para elegir el archivo (xlsx, hasta 5 MB; requiere el derecho de escritura). Revise las tablas, donde la columna **Errors** muestra cualquier problema, y haga clic en **Confirm Import** para guardar las filas sin error. **Discard** descarta la carga pendiente y **Families** vuelve a la lista."
+      }
+    },
+    {
+      "route": "/import-families",
+      "en": {
+        "question": "How do I fix the errors of a families file?",
+        "phrases": [
+          "Errors in the families import",
+          "What does the Errors column mean",
+          "Why can a family row not be imported",
+          "Correct my families file",
+          "Upload the file again after errors",
+          "Fix the rows with errors"
+        ],
+        "answer": "The **Errors** column tells you why a row cannot be imported; only the rows without an error are saved when you click **Confirm Import**. To fix a row, correct your Excel file and click **Upload** again."
+      },
+      "es": {
+        "question": "¿Cómo corrijo los errores de un archivo de familias?",
+        "phrases": [
+          "Errores en la importación de familias",
+          "¿Qué significa la columna Errors?",
+          "¿Por qué no se puede importar una fila de familia?",
+          "Corregir mi archivo de familias",
+          "Subir el archivo otra vez después de los errores",
+          "Arreglar las filas con errores"
+        ],
+        "answer": "La columna **Errors** indica por qué una fila no se puede importar; solo se guardan las filas sin error cuando hace clic en **Confirm Import**. Para corregir una fila, arregle su archivo de Excel y haga clic en **Upload** otra vez."
+      }
+    },
+    {
+      "route": "/blogs",
+      "en": {
+        "question": "How do I add a blog post?",
+        "phrases": [
+          "Add a blog post",
+          "Write a new post",
+          "Create a blog entry",
+          "Where do I add a blog",
+          "New blog post",
+          "How can I publish a post"
+        ],
+        "answer": "Click **Add Blog** (it needs the write right). Fill in the required fields: **Title**, **Date**, **Category**, **Content** and **Status**; **Tags**, **Media Link** and an image are optional. Then click **Save**."
+      },
+      "es": {
+        "question": "¿Cómo agrego una entrada de blog?",
+        "phrases": [
+          "Agregar una entrada de blog",
+          "Escribir una entrada nueva",
+          "Crear una entrada del blog",
+          "¿Dónde agrego un blog?",
+          "Nueva entrada de blog",
+          "¿Cómo publico una entrada?"
+        ],
+        "answer": "Haga clic en **Add Blog** (requiere el derecho de escritura). Complete los campos obligatorios: **Title**, **Date**, **Category**, **Content** y **Status**; **Tags**, **Media Link** y una imagen son opcionales. Luego haga clic en **Save**."
+      }
+    },
+    {
+      "route": "/blogs",
+      "en": {
+        "question": "How do I find a post by category or tag?",
+        "phrases": [
+          "Filter blog posts by category",
+          "Find posts with a tag",
+          "Search the blog",
+          "Open a post to read the comments",
+          "Show only one category of posts",
+          "Look for a blog post"
+        ],
+        "answer": "Use the **Category** and **Tag** filters and the search of the table to find a post. Click a row, or choose **View** in its row menu, to read the post and its comments."
+      },
+      "es": {
+        "question": "¿Cómo encuentro una entrada por categoría o etiqueta?",
+        "phrases": [
+          "Filtrar las entradas del blog por categoría",
+          "Encontrar entradas con una etiqueta",
+          "Buscar en el blog",
+          "Abrir una entrada para leer los comentarios",
+          "Mostrar solo una categoría de entradas",
+          "Buscar una entrada del blog"
+        ],
+        "answer": "Use los filtros **Category** y **Tag** y la búsqueda de la tabla para encontrar una entrada. Haga clic en una fila, o elija **View** en su menú, para leer la entrada y sus comentarios."
+      }
+    },
+    {
+      "route": "/our-pastors",
+      "en": {
+        "question": "Where can I see the pastors of the parish?",
+        "phrases": [
+          "Who are the pastors",
+          "List of the parish pastors",
+          "Pastors of the parish",
+          "See the role of a pastor",
+          "Find the email of a pastor",
+          "Where are the pastors listed"
+        ],
+        "answer": "This page lists the pastors of the parish with their **Name**, **Role** and **Email**. It is read only; use the search of the table to find one."
+      },
+      "es": {
+        "question": "¿Dónde veo los párrocos de la parroquia?",
+        "phrases": [
+          "¿Quiénes son los párrocos?",
+          "Lista de los párrocos de la parroquia",
+          "Párrocos de la parroquia",
+          "Ver el cargo de un párroco",
+          "Encontrar el correo de un párroco",
+          "¿Dónde aparecen los párrocos?"
+        ],
+        "answer": "Esta página enumera los párrocos de la parroquia con su **Name**, **Role** y **Email**. Es de solo lectura; use la búsqueda de la tabla para encontrar uno."
+      }
+    },
+    {
+      "route": "/bible-readings",
+      "en": {
+        "question": "How do I read the Mass readings of another day?",
+        "phrases": [
+          "Readings of another day",
+          "Move to the next day readings",
+          "Go back to today's readings",
+          "See yesterday's Mass readings",
+          "Change the date of the readings",
+          "Daily Mass readings for a different day"
+        ],
+        "answer": "Use the buttons to move to the previous or next day, or click **Today** to come back. Each reading is shown in full with its reference, and the psalm with its response. **View On USCCB** opens the readings of that day on the USCCB site."
+      },
+      "es": {
+        "question": "¿Cómo leo las lecturas de la Misa de otro día?",
+        "phrases": [
+          "Lecturas de otro día",
+          "Pasar a las lecturas del día siguiente",
+          "Volver a las lecturas de hoy",
+          "Ver las lecturas de la Misa de ayer",
+          "Cambiar la fecha de las lecturas",
+          "Lecturas diarias de la Misa de un día diferente"
+        ],
+        "answer": "Use los botones para pasar al día anterior o al siguiente, o haga clic en **Today** para volver. Cada lectura se muestra completa con su referencia, y el salmo con su respuesta. **View On USCCB** abre las lecturas de ese día en el sitio de USCCB."
+      }
+    },
+    {
+      "route": "/bible-readings",
+      "en": {
+        "question": "How do I change the text size or print the readings?",
+        "phrases": [
+          "Make the readings text bigger",
+          "Change the text size",
+          "Print the daily readings",
+          "Copy the readings",
+          "Smaller text for the readings",
+          "How do I print the Mass readings"
+        ],
+        "answer": "Use **A-**, **A** and **A+** to change the text size. **Copy** copies the readings and **Print** prints them. **Back** returns to the Prayer page."
+      },
+      "es": {
+        "question": "¿Cómo cambio el tamaño del texto o imprimo las lecturas?",
+        "phrases": [
+          "Hacer más grande el texto de las lecturas",
+          "Cambiar el tamaño del texto",
+          "Imprimir las lecturas diarias",
+          "Copiar las lecturas",
+          "Texto más pequeño para las lecturas",
+          "¿Cómo imprimo las lecturas de la Misa?"
+        ],
+        "answer": "Use **A-**, **A** y **A+** para cambiar el tamaño del texto. **Copy** copia las lecturas y **Print** las imprime. **Back** vuelve a la página Prayer."
+      }
     }
   ]
 }

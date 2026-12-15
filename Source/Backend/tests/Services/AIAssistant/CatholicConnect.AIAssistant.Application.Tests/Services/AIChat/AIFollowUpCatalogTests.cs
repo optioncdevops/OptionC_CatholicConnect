@@ -45,9 +45,9 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         [Fact]
         public void Get_Spanish_GivesSpanishText()
         {
-            var result = Get(AIChatLimits.ParishPortal, "es", ["GetParishOverview"], ["GetParishOverview", "GetUpcomingEvents", "GetRecentAnnouncements", "GetMassSchedule"]);
+            var result = Get(AIChatLimits.ParishPortal, "es", ["GetParishOverview"], ["GetParishOverview", "GetFamilyStatistics", "GetMemberStatistics", "GetUpcomingEvents", "GetRecentAnnouncements", "GetMassSchedule"]);
 
-            Assert.Equal(["Muestra los próximos eventos", "Muestra los anuncios recientes", "Muestra el horario de misas"], result);
+            Assert.Equal(["Muestra las estadísticas de familias", "Muestra las estadísticas de miembros", "Muestra los próximos eventos"], result);
         }
 
         /// <summary>A how-to answer, a page-finder answer, an unknown tool and an unknown portal suggest nothing.</summary>

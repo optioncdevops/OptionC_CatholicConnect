@@ -379,6 +379,18 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
     onCreate?.(text);
   };
 
+  /** The letters typed on a dropdown without a search box, and when the last one was typed (type-ahead). */
+  const typeAheadRef = useRef({ text: "", at: 0 });
+
+  /** Type-ahead of a dropdown without a search box: adds the key to the letters typed within the last second and returns the index of the first option whose label starts with them (-1 when none does). */
+  const findTypeAheadIndex = (key: string) => {
+    const now = Date.now();
+    const previous = typeAheadRef.current;
+    const text = (now - previous.at < 1000 ? previous.text : "") + key.toLowerCase();
+    typeAheadRef.current = { text, at: now };
+    return selectableOptions.findIndex((option) => option.label.trim().toLowerCase().startsWith(text));
+  };
+
   const openMenu = (preferredIndex?: number) => {
     if (disabled) {
       return;
@@ -698,6 +710,21 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         return;
       }
 
+      // Without a search box, typed letters highlight the first option whose label starts with them (letters typed within a second add up); Enter picks it.
+      if (!searchable && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        const index = findTypeAheadIndex(event.key);
+        if (index < 0) {
+          return;
+        }
+        if (isOpen) {
+          setActiveIndex(index);
+        } else {
+          openMenu(index);
+        }
+        return;
+      }
+
       // Typing on the closed field opens it with the typed character in the search box.
       if (searchable && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
@@ -839,7 +866,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
         <div
           className={cn(
             "relative",
-            actionButton && "flex min-w-0 items-center gap-1.5",
+            actionButton && "flex min-w-0 items-stretch [&>[role=combobox]]:rounded-r-none",
           )}
         >
           <div

@@ -80,3 +80,4 @@ export * from "./FormReadOnly";
 export * from "./FormRequiredNote";
 export * from "./FormStatus";
 export * from "./TagInput";
+export { FieldActionButton, type FieldActionButtonProps } from "./FieldActionButton";

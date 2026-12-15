@@ -41,7 +41,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             var reply = Reply(result);
-            Assert.Equal("To add a family open /families and choose Add.", reply.Reply);
+            Assert.Equal("To add a family open and choose Add.", reply.Reply);
             Assert.Equal(500, reply.ConversationId);
             Assert.False(reply.IsBlocked);
             Assert.False(reply.IsRefused);
@@ -55,7 +55,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Equal([AIChatLimits.UserRole], call.Turns.Select(turn => turn.Role));
             Assert.Equal("How do I add a family?", call.Turns[0].Text);
             Assert.Equal([AIChatLimits.UserRole, AIChatLimits.AssistantRole], _repository.Stored.Select(stored => stored.Role));
-            Assert.Equal("To add a family open /families and choose Add.", _repository.Stored[1].Content);
+            Assert.Equal("To add a family open and choose Add.", _repository.Stored[1].Content);
             Assert.All(_repository.Stored, stored => Assert.Equal(31, stored.UserId));
             var usage = Assert.Single(_calls.Usage);
             Assert.Equal((5, 31, 500L), (usage.AccountId, usage.UserId, usage.ConversationId));

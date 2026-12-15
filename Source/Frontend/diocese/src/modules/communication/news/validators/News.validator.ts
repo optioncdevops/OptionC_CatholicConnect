@@ -67,6 +67,23 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const webAddress = (invalid: string) =>
   z.string().trim().refine((value) => value === '' || (value.length <= NEWS_FIELD_LIMITS.url && WEB_ADDRESS.test(value)), invalid)
 
+/** The support list a category is quick-added to (`SupportData/SaveSupportData` `supportDataId`): 6 News Category. */
+export const NEWS_SUPPORT_LIST = Object.freeze({ newsCategory: 6 } as const)
+
+/** The column size of a quick-added category (`dbo.NewsCategory.Name`, the Diocese Data Acquisition limit); the API is authoritative. */
+export const NEWS_CATEGORY_FIELD_LIMITS = Object.freeze({ name: 100 } as const)
+
+/** The texts of the quick add of a category. */
+export const NEWS_CATEGORY_MESSAGES = Object.freeze({
+  nameRequired: 'News Category Is Required.',
+  nameTooLong: 'News Category Must Be 100 Characters Or Fewer.',
+} as const)
+
+/** Add News Category (the + beside Category): the name only; the server also refuses a name the diocese already has. */
+export const newsCategorySchema = z.object({
+  name: z.string().trim().min(1, NEWS_CATEGORY_MESSAGES.nameRequired).max(NEWS_CATEGORY_FIELD_LIMITS.name, NEWS_CATEGORY_MESSAGES.nameTooLong),
+})
+
 /**
  * The schema of the form: a preview of the API validators with the same texts; the parishes are required when All Parishes is off (the Diocese controller's rule).
  * The server also checks the category, the type, the roles and the parishes it offers.

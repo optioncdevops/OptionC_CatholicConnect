@@ -333,6 +333,78 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             return Task.FromResult(new AIChatIdResult { Id = Stored.Count });
         }
 
+        /// <summary>Gets the renames the fake was asked for.</summary>
+        public List<(AIChatRenameDTO Input, int UserId, int AccountId)> Renames { get; } = [];
+
+        /// <summary>Gets the removals from the history the fake was asked for.</summary>
+        public List<(long Id, int UserId, int AccountId)> Archives { get; } = [];
+
+        /// <summary>Gets the favorite changes the service asked for.</summary>
+        public List<(AIChatFavoriteDTO Input, int UserId, int AccountId)> Favorites { get; } = [];
+
+        /// <summary>Gets the ratings the fake was asked to save.</summary>
+        public List<(AIChatFeedbackDTO Input, int UserId, int AccountId)> Feedback { get; } = [];
+
+        /// <summary>Gets or sets how many rows the changes of the history and feedback reach: 1, or 0 for a conversation or answer that is not the user's.</summary>
+        public int ChangeAffected { get; set; } = 1;
+
+        /// <summary>
+        /// Records the rename and answers with <see cref="ChangeAffected"/>.
+        /// </summary>
+        /// <param name="input">The conversation and its new title.</param>
+        /// <param name="userId">The user.</param>
+        /// <param name="accountId">The account.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIChatAffectedResult> RenameConversationAsync(AIChatRenameDTO input, int userId, int accountId)
+        {
+            Check();
+            Renames.Add((input, userId, accountId));
+            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected });
+        }
+
+        /// <summary>
+        /// Records the favorite change and answers with <see cref="ChangeAffected"/>.
+        /// </summary>
+        /// <param name="input">The conversation and the new state.</param>
+        /// <param name="userId">The user.</param>
+        /// <param name="accountId">The account.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIChatAffectedResult> SetConversationFavoriteAsync(AIChatFavoriteDTO input, int userId, int accountId)
+        {
+            Check();
+            Favorites.Add((input, userId, accountId));
+            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected });
+        }
+
+        /// <summary>
+        /// Records the removal and answers with <see cref="ChangeAffected"/>.
+        /// </summary>
+        /// <param name="key">The conversation.</param>
+        /// <param name="userId">The user.</param>
+        /// <param name="accountId">The account.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIChatAffectedResult> ArchiveConversationAsync(AIChatConversationKeyDTO key, int userId, int accountId)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            Check();
+            Archives.Add((key.Id, userId, accountId));
+            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected });
+        }
+
+        /// <summary>
+        /// Records the rating and answers with <see cref="ChangeAffected"/>.
+        /// </summary>
+        /// <param name="input">The answer, the rating and the reason.</param>
+        /// <param name="userId">The user.</param>
+        /// <param name="accountId">The account.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<AIChatAffectedResult> SaveMessageFeedbackAsync(AIChatFeedbackDTO input, int userId, int accountId)
+        {
+            Check();
+            Feedback.Add((input, userId, accountId));
+            return Task.FromResult(new AIChatAffectedResult { Affected = ChangeAffected });
+        }
+
         /// <summary>Gets or sets the page packs by (portal, route): when set, only a page of the asked portal is found (as the database does); when null every request gets <see cref="Page"/>.</summary>
         public Dictionary<(string Portal, string Route), AIChatKnowledgeResult>? PortalPages { get; set; }
 

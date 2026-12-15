@@ -102,6 +102,54 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers
         }
 
         /// <summary>
+        /// Records a rename call.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RenameAIChatConversationAsync(AIChatRenameDTO input)
+        {
+            Calls.Add(nameof(RenameAIChatConversationAsync));
+            LastArgument = input;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
+        /// Records a favorite change.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SetAIChatConversationFavoriteAsync(AIChatFavoriteDTO input)
+        {
+            Calls.Add(nameof(SetAIChatConversationFavoriteAsync));
+            LastArgument = input;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
+        /// Records a removal from the history.
+        /// </summary>
+        /// <param name="key">The key.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ArchiveAIChatConversationAsync(AIChatConversationKeyDTO key)
+        {
+            Calls.Add(nameof(ArchiveAIChatConversationAsync));
+            LastArgument = key;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
+        /// Records a rating call.
+        /// </summary>
+        /// <param name="input">The input.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveAIChatFeedbackAsync(AIChatFeedbackDTO input)
+        {
+            Calls.Add(nameof(SaveAIChatFeedbackAsync));
+            LastArgument = input;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>
         /// Records a model list call.
         /// </summary>
         /// <returns>The configured answer.</returns>

@@ -237,7 +237,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Single(_modelCall.Requests);
             Assert.Single(_calls.Usage);
             var model = Assert.Single(_faqChat.ModelAnswers);
-            Assert.Equal(("parish", "/families", "en", "How do I add a family?", "To add a family open /families and choose Add.", false), (model.PortalCode, model.RoutePath, model.Language, model.Message, model.Reply, model.IsRefused));
+            Assert.Equal(("parish", "/families", "en", "How do I add a family?", "To add a family open and choose Add.", false), (model.PortalCode, model.RoutePath, model.Language, model.Message, model.Reply, model.IsRefused));
             Assert.Empty(_faqChat.FaqAnswers);
         }
 
@@ -365,7 +365,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
             Assert.False(reply.IsFromFaq);
             var stat = Assert.Single(_questions.Recorded);
-            Assert.Equal(("parish", "/families", "en", "How do I add a family?", "To add a family open /families and choose Add.", AIQuestionAnswerSource.Model), (stat.PortalCode, stat.RoutePath, stat.Language, stat.SampleQuestion, stat.SampleAnswer, stat.AnswerSource));
+            Assert.Equal(("parish", "/families", "en", "How do I add a family?", "To add a family open and choose Add.", AIQuestionAnswerSource.Model), (stat.PortalCode, stat.RoutePath, stat.Language, stat.SampleQuestion, stat.SampleAnswer, stat.AnswerSource));
             Assert.Equal(AIFaqMatcher.Key("How do I add a family?"), stat.QuestionKeyHex);
         }
 

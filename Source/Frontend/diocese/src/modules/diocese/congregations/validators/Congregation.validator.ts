@@ -189,6 +189,12 @@ export const congregationHouseSchema = z
   })
   .refine((values) => inOrder(values.establishedOn, values.closedOn), { path: ['closedOn'], message: CONGREGATION_DETAIL_MESSAGES.closedBeforeEstablished })
 
+/** Add House (the + beside House on Upload Document and Add Assignment): the name and the type, with the rules of the house dialog. */
+export const congregationHouseQuickAddSchema = z.object({
+  name: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.houseNameRequired).max(CONGREGATION_DETAIL_LIMITS.houseName, CONGREGATION_DETAIL_MESSAGES.houseNameTooLong),
+  houseTypeId: z.string().min(1, CONGREGATION_DETAIL_MESSAGES.houseTypeRequired),
+})
+
 /** The parish link dialog. */
 export const congregationParishSchema = z
   .object({
