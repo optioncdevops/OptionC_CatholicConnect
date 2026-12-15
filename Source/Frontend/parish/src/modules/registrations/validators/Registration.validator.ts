@@ -31,6 +31,9 @@ export const sacramentDecisionSchema = (reject: boolean) =>
   })
 
 /** The column size of the reason of a rejected registration (`RegistrationLimits.ReasonMaxLength`); the API validator is authoritative. */
+/** How long the Copy Link button shows its check icon after a copy, in milliseconds (no text is shown). */
+export const REGISTRATION_LINK_DISPLAY = Object.freeze({ copiedMs: 2000 } as const)
+
 export const REGISTRATION_DECISION_LIMITS = Object.freeze({ reason: 500 } as const)
 
 /** The texts of the registration decision rules (the same as the API, `ParishMessages`). */

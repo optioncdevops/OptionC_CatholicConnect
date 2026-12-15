@@ -20,6 +20,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the target id of the last call.</summary>
         public int? LastTargetId { get; private set; }
 
+        /// <summary>Gets the user id of the last CreateForUserAsync call.</summary>
+        public int? LastUserId { get; private set; }
+
         /// <summary>Records a call.</summary>
         /// <param name="portal">The portal.</param>
         /// <param name="targetId">The id of the diocese or parish.</param>
@@ -29,6 +32,20 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             Calls++;
             LastPortal = portal;
             LastTargetId = targetId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Transfer);
+        }
+
+        /// <summary>Records a call for a chosen user.</summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="targetId">The id of the diocese or parish.</param>
+        /// <param name="userId">The id of the user to sign in as.</param>
+        /// <returns>The configured transfer result.</returns>
+        public Task<LoginTransferResult?> CreateForUserAsync(LoginTransferPortal portal, int targetId, int userId)
+        {
+            Calls++;
+            LastPortal = portal;
+            LastTargetId = targetId;
+            LastUserId = userId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Transfer);
         }
     }

@@ -9,6 +9,9 @@ import { NEWSLETTER_FILE_KIND, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_STATUS, NEWSLE
 /** The Newsletter list (menu feature Newsletters): the route path the access rights are read for. */
 export const NEWSLETTERS_PATH = '/newsletters'
 
+/** The Data Acquisition page: its write right lets the person add a publication through the + of a select. */
+export const DATA_ACQUISITION_PATH = '/data-acquisition'
+
 /** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */
 export const newsletterIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined

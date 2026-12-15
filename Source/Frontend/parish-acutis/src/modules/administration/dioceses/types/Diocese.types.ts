@@ -37,6 +37,12 @@ export interface LoginTransfer {
   portalUrl: string
 }
 
+/** What `Diocese/CreateUserLoginTransfer` is asked for: the diocese and one of its users (a row of the Diocese Users page). */
+export interface UserLoginTransferRequest {
+  id: number
+  userId: number
+}
+
 export interface Diocese {
   id: number
   code: string

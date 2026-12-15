@@ -5,7 +5,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useSaveWorshipRole } from '../../hooks/useWorshipPlanner'
+import { useCreateWorshipRole, useSaveWorshipRole } from '../../hooks/useWorshipPlanner'
 import type { WorshipRole, WorshipRoleFormValues } from '../../types/WorshipPlanner.types'
 import { WORSHIP_FIELD_LIMITS, worshipRoleSchema } from '../../validators/WorshipPlanner.validator'
 
@@ -13,13 +13,16 @@ export interface WorshipRoleDialogProps {
   /** The role to rename; undefined for an add. */
   role?: WorshipRole
   pageTitle: string
+  /** Called with the id of a new role once the role lists are fetched again (the + of the Add Member dialog selects it); given, the dialog only adds and leaves the team being edited as it is. */
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 /** "Add Role" / "Edit Role" (legacy `AddRoles`): the name, unique in the parish (T-1 fixed), saved at once. */
-export function WorshipRoleDialog({ role, pageTitle, onClose }: WorshipRoleDialogProps) {
+export function WorshipRoleDialog({ role, pageTitle, onSaved, onClose }: WorshipRoleDialogProps) {
   //#region Hooks
   const save = useSaveWorshipRole()
+  const create = useCreateWorshipRole()
   //#endregion
 
   //#region Form
@@ -29,7 +32,10 @@ export function WorshipRoleDialog({ role, pageTitle, onClose }: WorshipRoleDialo
   //#region Handlers
   const onValid = async (values: WorshipRoleFormValues) => {
     try {
-      notify.result(pageTitle, await save.mutateAsync({ id: role?.id ?? 0, name: values.name.trim() }))
+      const name = values.name.trim()
+      const result = onSaved === undefined ? await save.mutateAsync({ id: role?.id ?? 0, name }) : await create.mutateAsync(name)
+      notify.result(pageTitle, result)
+      if (result.data !== null) onSaved?.(result.data)
       onClose()
     } catch (e) {
       notify.failure(pageTitle, e)

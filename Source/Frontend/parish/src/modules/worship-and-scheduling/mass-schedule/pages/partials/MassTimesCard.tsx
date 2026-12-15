@@ -75,7 +75,7 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
         />
       </SecondaryCard>
       <Show when={dialogOpen}>
-        <MassTimeDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} places={places} languages={languages} pageTitle={pageTitle} onSave={save} onClose={close} />
+        <MassTimeDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} places={places} languages={languages} pageTitle={pageTitle} canAddPlace={canWrite} onSave={save} onClose={close} />
       </Show>
     </Stack>
   )

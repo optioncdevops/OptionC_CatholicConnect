@@ -6,18 +6,21 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTagInput, FormTextField, FormTextarea,
+  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTagInput, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { NewsAttachmentsCard } from '../components/NewsAttachmentsCard'
 import { NewsGalleryCard } from '../components/NewsGalleryCard'
-import { useCreateNews, useNewsItem, useNewsOptions, useUpdateNews, useUploadNewsBanner, useUploadNewsFile } from '../hooks/useNews'
+import { useCreateNews, useCreateNewsCategory, useNewsItem, useNewsOptions, useUpdateNews, useUploadNewsBanner, useUploadNewsFile } from '../hooks/useNews'
 import type { NewsFormValues } from '../types/News.types'
-import { emptyNews, filesOfKind, lookupOptions, newsIdFromState, toNewsFormValues, toNewsInput, toNewsUpdateInput } from '../utils/newsUtils'
-import { NEWS_FIELD_LIMITS, NEWS_FILE_KIND, NEWS_FORM_TYPE_OPTIONS, NEWS_STATUS, NEWS_STATUS_OPTIONS, newsSchema } from '../validators/News.validator'
+import { DATA_ACQUISITION_PATH, emptyNews, filesOfKind, lookupOptions, newsIdFromState, toNewsFormValues, toNewsInput, toNewsUpdateInput } from '../utils/newsUtils'
+import {
+  NEWS_CATEGORY_FIELD_LIMITS, NEWS_FIELD_LIMITS, NEWS_FILE_KIND, NEWS_FORM_TYPE_OPTIONS, NEWS_STATUS, NEWS_STATUS_OPTIONS, NEWS_SUPPORT_LIST, newsCategorySchema, newsSchema,
+} from '../validators/News.validator'
 import { NewsBannerCard } from './partials/NewsBannerCard'
 
 const PAGE_TITLE = 'News'
@@ -43,12 +46,14 @@ function NewsForm({ id }: { id: number | undefined }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess('/news')
+  const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
   const options = useNewsOptions()
   const existing = useNewsItem(id)
   const create = useCreateNews()
   const update = useUpdateNews()
   const uploadBanner = useUploadNewsBanner()
   const uploadFile = useUploadNewsFile()
+  const createCategory = useCreateNewsCategory()
   //#endregion
 
   //#region States
@@ -56,18 +61,21 @@ function NewsForm({ id }: { id: number | undefined }) {
   const [bannerQueue, setBannerQueue] = useState<File[]>([])
   const [galleryQueue, setGalleryQueue] = useState<File[]>([])
   const [attachmentQueue, setAttachmentQueue] = useState<File[]>([])
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
   //#endregion
 
   //#region Form
   const values = useMemo(() => (existing.data ? toNewsFormValues(existing.data) : undefined), [existing.data])
   // A removal of the banner, an image or an attachment refetches the item; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const status = useWatch({ control, name: 'status' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
+  // The + of Category: a person who may write this item and the Data Acquisition lists.
+  const canAddCategory = canWrite && supportAccess.canWrite
   //#endregion
 
   //#region Functions
@@ -127,6 +135,12 @@ function NewsForm({ id }: { id: number | undefined }) {
   const handleInvalid = (errors: FieldErrors<NewsFormValues>) => {
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
+
+  // The quick-added category is in the refreshed options already: select it and close the dialog.
+  const categoryAdded = (categoryId: number) => {
+    setValue('categoryId', idToText(categoryId), { shouldValidate: true, shouldDirty: true })
+    setCategoryAddOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -149,7 +163,8 @@ function NewsForm({ id }: { id: number | undefined }) {
           {/* Title two thirds of the row (8 of 12), Category one third (4 of 12). */}
           <Grid cols="2-1">
             <FormTextField control={control} id="txtNewsTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWS_FIELD_LIMITS.title} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlNewsCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite}
+              actionButton={canAddCategory ? <QuickAddButton id="ibtnAddNewsCategory" label="Add News Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
           </Grid>
           <FormGrid cols={4}>
             <FormRadioGroup control={control} id="rdoNewsType" name="newsType" legend="Type" required inline options={NEWS_FORM_TYPE_OPTIONS} disabled={!canWrite} />
@@ -212,6 +227,11 @@ function NewsForm({ id }: { id: number | undefined }) {
           <Button startIcon={<Icon as={X} />} id="btnCancelNews" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={categoryAddOpen}>
+        <QuickAddModal open={categoryAddOpen} id="dlgAddNewsCategory" title="Add News Category" pageTitle={PAGE_TITLE} label="News Category" placeholder="Enter news category"
+          maxLength={NEWS_CATEGORY_FIELD_LIMITS.name} resolver={zodResolver(newsCategorySchema)} onSave={(name) => createCategory.mutateAsync({ supportDataId: NEWS_SUPPORT_LIST.newsCategory, name })}
+          onSaved={categoryAdded} onClose={() => { setCategoryAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

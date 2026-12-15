@@ -244,6 +244,12 @@ export interface CongregationHouseFormValues {
   isActive: boolean
 }
 
+/** The values of Add House, the quick add of the House select on Upload Document and Add Assignment: the name and the type (the rest is filled in on the Houses tab). */
+export interface CongregationHouseQuickAddValues {
+  name: string
+  houseTypeId: string
+}
+
 /** The query of the Houses tab. */
 export interface CongregationHouseQuery extends PageQuery {
   presenceId: number

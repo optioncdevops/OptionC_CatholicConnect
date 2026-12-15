@@ -385,6 +385,42 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: the file is not a PNG or JPEG image.</summary>
         public const string ImageInvalidType = "An Image Must Be A PNG Or JPEG Image.";
 
+        /// <summary>Report Settings validation: the sacrament is not one of the four.</summary>
+        public const string CertificateSacramentInvalid = "Sacrament Is Not Valid.";
+
+        /// <summary>Report Settings validation: no template was chosen.</summary>
+        public const string CertificateTemplateRequired = "Template Is Required.";
+
+        /// <summary>Report Settings business rule: the template is not a built-in one or one of the diocese's own active templates.</summary>
+        public const string CertificateTemplateInvalid = "This Template Is Not Available For The Sacrament.";
+
+        /// <summary>Report Settings validation: the template name is missing.</summary>
+        public const string CertificateTemplateNameRequired = "Template Name Is Required.";
+
+        /// <summary>Report Settings validation: the template name is longer than CertificateTemplateLimits.NameMaxLength.</summary>
+        public const string CertificateTemplateNameTooLong = "Template Name Must Be At Most 100 Characters.";
+
+        /// <summary>Report Settings validation: the description is longer than CertificateTemplateLimits.DescriptionMaxLength.</summary>
+        public const string CertificateTemplateDescriptionTooLong = "Description Must Be At Most 300 Characters.";
+
+        /// <summary>Report Settings validation: the template to copy is not a positive identifier.</summary>
+        public const string CertificateTemplateSourceRequired = "Template To Copy Is Not Valid.";
+
+        /// <summary>Report Settings business rule: the template to copy is not available to the diocese for the sacrament.</summary>
+        public const string CertificateTemplateSourceInvalid = "The Template To Copy Is Not Available For The Sacrament.";
+
+        /// <summary>Report Settings business rule: the name is used by another active template of the diocese for the sacrament.</summary>
+        public const string CertificateTemplateNameExists = "A Template With This Name Already Exists For The Sacrament.";
+
+        /// <summary>Report Settings validation: the banner image is empty.</summary>
+        public const string CertificateBannerRequired = "A Banner Image Is Required.";
+
+        /// <summary>Report Settings validation: the banner image is larger than CertificateTemplateLimits.BannerMaxBytes.</summary>
+        public const string CertificateBannerTooLarge = "Banner Image Must Be 1 MB Or Smaller.";
+
+        /// <summary>Report Settings validation: the banner is not a PNG or JPEG image by its signature and extension.</summary>
+        public const string CertificateBannerInvalidType = "Banner Image Must Be A PNG Or JPEG Image.";
+
         /// <summary>Business rule: the diocese already has the most banners allowed.</summary>
         public const string BannerLimitReached = "The Diocese Already Has The Maximum Of 10 Banner Images.";
 
@@ -2012,5 +2048,32 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Cancelling a parish notification failed with an exception.</summary>
         public const string CancelParishNotificationFailed = "Error while cancelling parish notification {NotificationId}";
+
+        /// <summary>Reading the certificate templates of the diocese failed with an exception (Report Settings).</summary>
+        public const string GetCertificateTemplatesFailed = "Error while reading the certificate templates of diocese {DioceseId}";
+
+        /// <summary>Reading the banner of a diocese certificate template failed with an exception.</summary>
+        public const string GetCertificateBannerFailed = "Error while reading the banner of certificate template {TemplateId} of diocese {DioceseId}";
+
+        /// <summary>Creating a diocese certificate template failed with an exception.</summary>
+        public const string CreateCertificateTemplateFailed = "Error while creating a certificate template of sacrament {SacramentType} of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Updating a diocese certificate template failed with an exception.</summary>
+        public const string UpdateCertificateTemplateFailed = "Error while updating certificate template {TemplateId} of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Deleting a diocese certificate template failed with an exception.</summary>
+        public const string DeleteCertificateTemplateFailed = "Error while deleting certificate template {TemplateId} of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Setting a certificate template for all parishes failed with an exception.</summary>
+        public const string SetCertificateTemplateForAllParishesFailed = "Error while setting certificate template {TemplateId} for all parishes of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Clearing the certificate template set for all parishes failed with an exception.</summary>
+        public const string ClearCertificateTemplateForAllParishesFailed = "Error while clearing certificate template {TemplateId} for all parishes of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>A banner file a template names is missing from the file folder (read or copy).</summary>
+        public const string CertificateBannerFileMissing = "The banner file of certificate template {TemplateId} is missing from the file folder";
+
+        /// <summary>A replaced or orphaned certificate template banner file could not be removed.</summary>
+        public const string CertificateBannerCleanupFailed = "The certificate template banner file {FileName} could not be removed";
     }
 }

@@ -1,10 +1,11 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.CertificateTemplate
 {
     /// <summary>
-    /// Tests for <see cref="CertificateTemplateBannerDTOValidator"/>: a PNG or JPEG banner of a template is valid; no template, no image, an image over 1 MB
-    /// and an image whose signature or extension is not PNG or JPEG are refused with their messages.
+    /// Tests of the banner rule of <see cref="CertificateTemplateDetailsBaseDTOValidator"/>, through <see cref="CertificateTemplateUpdateDTOValidator"/> and
+    /// <see cref="CertificateTemplateCreateDTOValidator"/> (the banner is chosen in the New, Copy and Edit forms): no banner and a PNG or JPEG banner are valid;
+    /// an empty file, an image over 1 MB and an image whose signature or extension is not PNG or JPEG are refused with their messages.
     /// </summary>
-    public class CertificateTemplateBannerDTOValidatorTests
+    public class CertificateTemplateBannerValidatorTests
     {
         private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
         private static readonly byte[] _jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
@@ -16,7 +17,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.CertificateTemplate
 
         private static string[] Messages(int id, IFormFile? banner)
         {
-            return [.. new CertificateTemplateBannerDTOValidator().Validate(new CertificateTemplateBannerDTO { Id = id, Banner = banner }).Errors.Select(error => error.ErrorMessage)];
+            return [.. new CertificateTemplateUpdateDTOValidator().Validate(new CertificateTemplateUpdateDTO { Id = id, Name = "Parish Layout", Banner = banner }).Errors.Select(error => error.ErrorMessage)];
         }
 
         [Theory]
@@ -42,10 +43,23 @@ namespace CatholicConnect.Parish.API.Tests.Validators.CertificateTemplate
         }
 
         [Fact]
-        public void Validate_NoImage_IsRefusedWithBannerRequired()
+        public void Validate_NoBanner_IsValid()
         {
-            Assert.Equal([ParishMessages.CertificateBannerRequired], Messages(100001, null));
+            Assert.Empty(Messages(100001, null));
+        }
+
+        [Fact]
+        public void Validate_EmptyFile_IsRefusedWithBannerRequired()
+        {
             Assert.Equal([ParishMessages.CertificateBannerRequired], Messages(100001, File([], "banner.png")));
+        }
+
+        [Fact]
+        public void Validate_CreateWithAnInvalidBanner_IsRefusedWithBannerInvalidType()
+        {
+            var input = new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Layout", Banner = File(_png, "banner.gif") };
+
+            Assert.Equal([ParishMessages.CertificateBannerInvalidType], [.. new CertificateTemplateCreateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)]);
         }
 
         [Fact]

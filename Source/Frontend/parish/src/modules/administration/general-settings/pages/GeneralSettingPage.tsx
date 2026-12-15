@@ -78,7 +78,7 @@ export default function GeneralSettingPage() {
             <Alert tone="info" title="Id Format">
               Enter the letters each id starts with, for example PAR for ids like PAR1, PAR2 and so on: the number is added when a profile or a register entry is created. Leave a field empty for ids that are numbers only. Choose Enter Manually to type every id yourself.
             </Alert>
-            <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
+            <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline autoFocus options={[...CODE_FORMAT_OPTIONS]} />
             <Show when={automatic}>
               <FormGrid cols={3}>
                 <FormTextField id="txtFamilyPrefix" control={control} name="familyCodePrefix" label="Family Id Starts With" placeholder="Enter what family ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />

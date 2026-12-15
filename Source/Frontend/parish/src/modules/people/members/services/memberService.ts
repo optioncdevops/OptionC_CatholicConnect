@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { MemberDetail, MemberInput, MemberOptions, MemberQuery, MemberRow, MemberUpdateInput } from '../types/Member.types'
+import type { MemberDetail, MemberInput, MemberOptions, MemberQuery, MemberRow, MemberSupportDataInput, MemberUpdateInput } from '../types/Member.types'
 
 const route = (action: string) => apiPath('parish', 'Member', action)
 
@@ -21,6 +21,10 @@ export const memberService = {
 
   options: async (): Promise<ApiResult<MemberOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MemberOptions>>(route('GetMemberOptions'))),
+
+  /** Adds a study level, program or occupation from a + of the form (`SupportData/SaveSupportData`, Data Acquisition write right); answers the new id. */
+  createSupportData: async (input: MemberSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(apiPath('parish', 'SupportData', 'SaveSupportData'), input)),
 
   /** The photo as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a member without a photo is a 404. */
   photo: async (id: number): Promise<Blob> =>

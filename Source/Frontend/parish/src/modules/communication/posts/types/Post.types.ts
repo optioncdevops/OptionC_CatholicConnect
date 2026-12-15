@@ -56,6 +56,15 @@ export interface Post {
   comments: PostComment[]
 }
 
+/** The lists of the post form a + adds to (Blogs & Forums Category and Tag of Data Acquisition, shared by blogs and forums). */
+export type PostQuickAddList = 'category' | 'tag'
+
+/** The body of a quick add (Parish API `SupportData/SaveSupportData`): the Data Acquisition list and the name. */
+export interface PostSupportDataInput {
+  supportDataId: number
+  name: string
+}
+
 /** The lists of the form and the filters: the categories and the tags with their post counts. */
 export interface PostOptions {
   categories: PostLookup[]

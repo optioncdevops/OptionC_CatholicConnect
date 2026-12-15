@@ -4,11 +4,12 @@ import { Upload, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { FileDropzone, Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
+import { FileDropzone, Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, QuickAddButton } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { useRecordWriteAccess } from '../hooks/useCongregationApprovals'
 import { useCongregationDocumentTypes, useCongregationHouseOptions, useUploadCongregationDocument } from '../hooks/useCongregationDetails'
 import type { CongregationDocumentFormValues } from '../types/Congregation.types'
@@ -24,6 +25,7 @@ import {
   type CongregationRecordState,
 } from '../utils/congregationUtils'
 import { CONGREGATION_DETAIL_LIMITS, CONGREGATION_DOCUMENT_FILE_LIMITS, congregationDocumentSchema, validateCongregationDocument } from '../validators/Congregation.validator'
+import { HouseQuickAddModal } from './partials/HouseQuickAddModal'
 
 const PAGE_TITLE = 'Upload Document'
 
@@ -35,6 +37,7 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
   //#region Hooks
   const navigate = useNavigate()
   const canWrite = useRecordWriteAccess(kind, target.presenceId, isPortalManagedForm('document'))
+  const canWriteHouses = useRecordWriteAccess(kind, target.presenceId, isPortalManagedForm('house'))
   const upload = useUploadCongregationDocument(kind)
   const types = useCongregationDocumentTypes(kind)
   const houses = useCongregationHouseOptions(kind, target.presenceId)
@@ -43,10 +46,11 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
   //#region States
   const [formError, setFormError] = useState<string>()
   const [file, setFile] = useState<File>()
+  const [houseAddOpen, setHouseAddOpen] = useState(false)
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
   //#endregion
 
   //#region Functions
@@ -80,6 +84,12 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
     setFile(chosen)
   }
 
+  // The quick-added house is in the refreshed options already: select it and close the dialog.
+  const houseAdded = (houseId: number) => {
+    setValue('houseId', idToText(houseId), { shouldValidate: true, shouldDirty: true })
+    setHouseAddOpen(false)
+  }
+
   const submit = handleSubmit(handleValid, handleInvalid)
   //#endregion
 
@@ -101,7 +111,8 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
           <FormGrid cols={3}>
             <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" searchable={false} options={toLookupOptions(types.data ?? [])} loading={types.isFetching} />
             <FormTextField id="txtDocumentTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={CONGREGATION_DETAIL_LIMITS.documentTitle} />
-            <FormSelect id="ddlDocumentHouse" control={control} name="houseId" label="House" placeholder="Select house" clearable options={toLookupOptions(houses.data?.houses ?? [])} loading={houses.isFetching} />
+            <FormSelect id="ddlDocumentHouse" control={control} name="houseId" label="House" placeholder="Select house" clearable options={toLookupOptions(houses.data?.houses ?? [])} loading={houses.isFetching}
+              actionButton={canWrite && canWriteHouses ? <QuickAddButton id="ibtnAddDocumentHouse" label="Add House" onClick={() => { setHouseAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormTextField id="dtpDocumentDate" control={control} name="documentDate" label="Document Date" type="date" placeholder="Select document date" />
             <FormTextField id="dtpDocumentValidTo" control={control} name="validTo" label="Valid To" type="date" placeholder="Select valid to" />
           </FormGrid>
@@ -124,6 +135,9 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
           <Button id={`btnCancel${kind.label}Document`} variant="outline" startIcon={<Icon as={X} />} onClick={goBack}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={houseAddOpen}>
+        <HouseQuickAddModal kind={kind} presenceId={target.presenceId} pageTitle={PAGE_TITLE} onSaved={houseAdded} onClose={() => { setHouseAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

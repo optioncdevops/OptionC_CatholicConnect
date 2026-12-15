@@ -128,6 +128,10 @@ Off by default: without `allowCreate` the menu is exactly the standard one. When
 
 The action appears only when `allowCreate`, `canCreate` and `onCreate` are all set and the field is enabled and editable.
 
+## Quick add beside a select
+
+**Status (2026-12-15): in use** on 12 selects of `parish` and 8 of `diocese` (lists in `.claude/architecture/Parish/pages.md` and `.claude/architecture/Diocese/pages.md`). A `+` icon button (`QuickAddButton`, primary, large) sits directly right of the select, passed as `actionButton` to `FormSelect` / `FormMultiSelect` (also `Dropdown` / `MultiSelect`); it is hidden while the form is read only and when the person may not add to that list. It opens a small dialog (`QuickAddModal`: one Name field with autofocus, the required note, Save then Cancel); on Save the API's message is shown, the option list is read again, the dialog closes and the new option is selected (added to the chosen ones in a multi-select). A refused save keeps the dialog open with the message. A list that needs more than a name has a dialog of its own in its module (a congregation house: House Name and House Type). In the seven apps of the shared-code set, not in `seminary`.
+
 ```tsx
 // Standard usage (today)
 <FormSelect name="vicarGeneralId" options={options} placeholder="Select vicar general" />

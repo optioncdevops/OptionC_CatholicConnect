@@ -2,9 +2,10 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { NewsDetail, NewsInput, NewsOptions, NewsQuery, NewsRow, NewsUpdateInput } from '../types/News.types'
+import type { NewsDetail, NewsInput, NewsOptions, NewsQuery, NewsRow, NewsSupportDataInput, NewsUpdateInput } from '../types/News.types'
 
 const route = (action: string) => apiPath('diocese', 'News', action)
+const supportDataRoute = (action: string) => apiPath('diocese', 'SupportData', action)
 
 /**
  * News (Diocese API, `NewsController`, the shared DPCommon service; menu feature News 59, a top-level item): the diocese items of the signed-in user's
@@ -53,4 +54,8 @@ export const newsService = {
 
   removeFile: async (newsId: number, fileId: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteFile'), { params: { newsId, fileId } })),
+
+  /** Adds a news category to the diocese's list (`SupportData/SaveSupportData`, the Data Acquisition right); the answer's data is the new id. */
+  createSupportData: async (input: NewsSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(supportDataRoute('SaveSupportData'), input)),
 }

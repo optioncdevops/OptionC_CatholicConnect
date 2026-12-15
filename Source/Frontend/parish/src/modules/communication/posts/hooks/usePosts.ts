@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { postService } from '../services/postService'
-import type { PostInput, PostKind, PostQuery } from '../types/Post.types'
+import type { PostInput, PostKind, PostQuery, PostSupportDataInput } from '../types/Post.types'
 
 /** Query keys of the Posts module; the list key holds the kind and the whole query. */
 export const postKeys = {
@@ -30,6 +30,15 @@ export const usePostOptions = (kind: PostKind) =>
 /** The image of a blog as a `Blob` (only when it has one). */
 export const usePostImage = (kind: PostKind, id: number, enabled: boolean) =>
   useQuery({ queryKey: postKeys.image(kind, id), queryFn: () => postService.image(kind, id), enabled })
+
+/** A quick add of a category or tag: blogs and forums share the lists, so both option lists are fetched again before it answers and the page can select the new row. */
+export function useCreatePostSupportData() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: PostSupportDataInput): Promise<ApiResult<number>> => postService.createSupportData(input),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: postKeys.options('blog') }), client.invalidateQueries({ queryKey: postKeys.options('forum') })]),
+  })
+}
 
 export function useSavePost(kind: PostKind) {
   const refresh = useRefresh()

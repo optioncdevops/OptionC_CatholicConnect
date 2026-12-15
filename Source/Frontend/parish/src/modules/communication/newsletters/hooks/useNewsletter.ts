@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { newsletterService } from '../services/newsletterService'
-import type { NewsletterCurrentInput, NewsletterInput, NewsletterQuery, NewsletterUpdateInput } from '../types/Newsletter.types'
+import type { NewsletterCategoryInput, NewsletterCurrentInput, NewsletterInput, NewsletterQuery, NewsletterUpdateInput } from '../types/Newsletter.types'
 import { CURRENT_ISSUES_QUERY } from '../utils/newsletterUtils'
 
 /** Query keys of the Newsletter module; the list key holds the whole query. */
@@ -33,6 +33,15 @@ export const useNewsletterItem = (id: number | undefined) =>
 /** The publications, the roles and (in the Diocese portal) the parishes of the form and the filters. */
 export const useNewsletterOptions = () =>
   useQuery({ queryKey: newsletterKeys.options, queryFn: () => newsletterService.options(), select: (result) => result.data })
+
+/** The quick add of a category: it answers once the form options are fetched again, so the page can select the new category at once. */
+export function useCreateNewsletterCategory() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NewsletterCategoryInput): Promise<ApiResult<number>> => newsletterService.createCategory(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: newsletterKeys.options }),
+  })
+}
 
 /** The cover of a newsletter as a `Blob` (only when it has one). */
 export const useNewsletterCover = (id: number, enabled: boolean) =>

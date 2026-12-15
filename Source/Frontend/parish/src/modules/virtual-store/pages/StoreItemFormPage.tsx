@@ -5,17 +5,20 @@ import { Controller, useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, QuickAddButton } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { useAddStoreItemImage, useCatalogBanner, useSaveStoreItem, useStoreItem, useStoreItemAnnouncement, useStoreItemOptions, useUpdateStoreItemStatus } from '../hooks/useVirtualStore'
 import type { StoreItemFormValues } from '../types/VirtualStore.types'
 import { STORE_PATHS, announcementState, emptyStoreItem, lookupOptions, storeIdFromState, toStoreItemFormValues, toStoreItemInput } from '../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, STORE_FILE_LIMITS, STORE_OPERATION, STORE_PUBLISH_STATUS, storeItemSchema } from '../validators/VirtualStore.validator'
+import { StoreCategoryModal } from './partials/StoreCategoryModal'
 import { StoreItemPhotosCard } from './partials/StoreItemPhotosCard'
 import { StoreItemPhotoPicker } from './partials/StoreItemPhotoPicker'
+import { StoreUnitModal } from './partials/StoreUnitModal'
 
 const PAGE_TITLE = 'Item Details'
 
@@ -49,6 +52,8 @@ function StoreItemForm({ id }: { id: number | undefined }) {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  /** The list whose add dialog the + opened. */
+  const [quickAdd, setQuickAdd] = useState<'categoryId' | 'unitId'>()
   /** True from the first Save press until the save has failed: a second press (or Save And Publish) while the first is running does nothing, so no item or toast is doubled. */
   const saving = useRef(false)
   //#endregion
@@ -57,7 +62,7 @@ function StoreItemForm({ id }: { id: number | undefined }) {
   const isEdit = id !== undefined
   const schema = useMemo(() => storeItemSchema(isEdit ? 0 : STORE_FILE_LIMITS.maxImages, isEdit), [isEdit])
   const values = useMemo(() => (existing.data ? toStoreItemFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<StoreItemFormValues>({ resolver: zodResolver(schema), defaultValues: emptyStoreItem(), values })
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<StoreItemFormValues>({ resolver: zodResolver(schema), defaultValues: emptyStoreItem(), values })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const units = useMemo(() => lookupOptions(options.data?.units ?? []), [options.data])
   const currency = banner.data?.currency ?? undefined
@@ -80,6 +85,12 @@ function StoreItemForm({ id }: { id: number | undefined }) {
   //#endregion
 
   //#region Handlers
+  /** The new category or unit is in the refetched options: select it and close the dialog. */
+  const quickAddSaved = (newId: number) => {
+    if (quickAdd !== undefined) setValue(quickAdd, idToText(newId), { shouldDirty: true, shouldValidate: true })
+    setQuickAdd(undefined)
+  }
+
   const saveItem = async (v: StoreItemFormValues, publish: boolean) => {
     if (saving.current) return
     saving.current = true
@@ -139,10 +150,12 @@ function StoreItemForm({ id }: { id: number | undefined }) {
         <FormRequiredNote id="txtStoreItemRequiredNote" />
         <FormSection id="sectionStoreItem" title="Item">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlStoreItemCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} />
+            <FormSelect control={control} id="ddlStoreItemCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories}
+              actionButton={canWrite ? <QuickAddButton id="ibtnAddStoreCategory" label="Add Category" disabled={isSubmitting} onClick={() => { setQuickAdd('categoryId') }} /> : undefined} />
             <FormTextField control={control} id="txtStoreItemName" name="name" label="Item Name" required placeholder="Enter item name" maxLength={STORE_FIELD_LIMITS.itemName} autoComplete="off" />
             <FormTextField control={control} id="txtStoreItemCode" name="code" label="Item Code" placeholder="Enter item code" maxLength={STORE_FIELD_LIMITS.itemCode} autoComplete="off" />
-            <FormSelect control={control} id="ddlStoreItemUnit" name="unitId" label="Unit" placeholder="Select unit" options={units} />
+            <FormSelect control={control} id="ddlStoreItemUnit" name="unitId" label="Unit" placeholder="Select unit" options={units}
+              actionButton={canWrite ? <QuickAddButton id="ibtnAddStoreUnit" label="Add Unit" disabled={isSubmitting} onClick={() => { setQuickAdd('unitId') }} /> : undefined} />
             <FormTextField control={control} id="txtStoreItemQuantity" name="quantity" label={isEdit ? 'Quantity Available' : 'Opening Stock'} required={!isEdit} disabled={isEdit} placeholder="Enter opening stock" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint={isEdit ? 'Changed only by Stock In, Stock Out and Adjustments.' : 'The stock the store starts with. Later changes are made on the Inventory tab.'} autoComplete="off" />
             <FormTextField control={control} id="txtStoreItemLowStockLevel" name="lowStockLevel" label="Low Stock Level" placeholder="Enter low stock level" inputFormat="digits" maxLength={STORE_FIELD_LIMITS.quantityDigits} hint="At or below this number the status is Low Stock. Leave it empty and the item never shows Low Stock." autoComplete="off" />
             <FormTextField control={control} id="txtStoreItemPrice" name="price" label="Price" required placeholder="Enter price" startSymbol={currency} hint="An amount with two decimals at most, for example 12.50." autoComplete="off" />
@@ -174,6 +187,8 @@ function StoreItemForm({ id }: { id: number | undefined }) {
         </Show>
         <Button startIcon={<Icon as={X} />} id="btnCancelStoreItem" variant="outline" onClick={goBack} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <StoreCategoryModal open={quickAdd === 'categoryId'} pageTitle={PAGE_TITLE} onSaved={quickAddSaved} onClose={() => { setQuickAdd(undefined) }} />
+      <StoreUnitModal open={quickAdd === 'unitId'} pageTitle={PAGE_TITLE} onSaved={quickAddSaved} onClose={() => { setQuickAdd(undefined) }} />
     </Stack>
   )
   //#endregion

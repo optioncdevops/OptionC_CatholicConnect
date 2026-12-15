@@ -4,10 +4,11 @@ import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
   CircularAcknowledgmentQuery, CircularAcknowledgmentReport, CircularDetail, CircularInput, CircularOptions, CircularQuery, CircularRow, CircularStatusInput,
-  CircularSupersedeOption, CircularSupersedeQuery, CircularUpdateInput,
+  CircularSupersedeOption, CircularSupersedeQuery, CircularSupportDataInput, CircularUpdateInput,
 } from '../types/Circular.types'
 
 const route = (action: string) => apiPath('diocese', 'Circular', action)
+const supportDataRoute = (action: string) => apiPath('diocese', 'SupportData', action)
 
 /**
  * Circulars (Diocese API, `CircularController`, the shared DPCommon service; menu feature Circulars under Communication): the diocese circulars of the signed-in user's
@@ -68,4 +69,8 @@ export const circularService = {
   /** The acknowledgment report of one circular (Diocese portal, manager only): the summary counts and one page of target parishes. */
   acknowledgmentReport: async (query: CircularAcknowledgmentQuery): Promise<ApiResult<CircularAcknowledgmentReport>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<CircularAcknowledgmentReport>>(route('GetAcknowledgmentReport'), { params: query })),
+
+  /** Adds a circular issuer or category to the diocese's lists (`SupportData/SaveSupportData`, the Data Acquisition right); the answer's data is the new id. */
+  createSupportData: async (input: CircularSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(supportDataRoute('SaveSupportData'), input)),
 }

@@ -197,6 +197,34 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Parish
             return ApiResultArgs(await loginTransferService.CreateTransferAsync(LoginTransferPortal.Parish, id), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Creates the one-time transfer that signs the Acutis administrator in as one chosen user of a parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Sign In action of the Parish Users page.
+        /// Request Flow: Client API POST -> ParishController.CreateUserLoginTransfer() -> ILoginTransferService.CreateUserTransferAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the feature (a Read Only role is refused).
+        /// Business Logic: None at the controller level; delegates to the service layer. The creator is the signed-in user, never a value of the request; the procedure checks that the user is one of the parish's users.
+        /// Service Interaction: Calls ILoginTransferService.CreateUserTransferAsync().
+        /// Response Details: Standard ResultArgs holding a LoginTransferCreatedResult (transferId, portalUrl) with status 200, or 400, 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <param name="userId">The identifier of the user of the parish to sign in as.</param>
+        /// <returns>The transfer.</returns>
+        /// <response code="200">The transfer was created; open portalUrl with ?transferId= and transferId within two minutes.</response>
+        /// <response code="400">An identifier below 1.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such parish, or the user is not one of its users.</response>
+        /// <response code="409">The user cannot sign in (inactive, locked, or without Parish portal access).</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.ParishAcutis.CreateUserLoginTransfer)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Parish.CreateUserLoginTransferSummary, Description = ParishAcutisSwaggerOperationDocs.Parish.CreateUserLoginTransferDescription)]
+        public async Task<IActionResult> CreateUserLoginTransfer([FromQuery] int id, [FromQuery] int userId)
+        {
+            return ApiResultArgs(await loginTransferService.CreateUserTransferAsync(LoginTransferPortal.Parish, id, userId), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

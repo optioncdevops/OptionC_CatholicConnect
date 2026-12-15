@@ -177,16 +177,27 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             throw new NotSupportedException();
         }
 
-        /// <summary>Not used by the Parish services.</summary>
+        /// <summary>Stores the content of the stream under the folder and a unique name, as the real service does, and answers a full path under a fake root.</summary>
         /// <param name="stream">The stream.</param>
         /// <param name="directoryPath">The folder.</param>
-        /// <param name="fileName">The name.</param>
+        /// <param name="fileName">The name prefix, or null for a GUID.</param>
         /// <param name="fileExtension">The extension.</param>
         /// <param name="cancellationToken">The token.</param>
-        /// <returns>Nothing: this fake does not support the call.</returns>
-        public Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
+        /// <returns>The full path of the stored file.</returns>
+        public async Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
         {
-            throw new NotSupportedException();
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(fileExtension);
+            if (SaveThrows)
+            {
+                throw new IOException("test");
+            }
+
+            using var copy = new MemoryStream();
+            await stream.CopyToAsync(copy, cancellationToken);
+            string name = $"{fileName ?? Guid.NewGuid().ToString("N")}_unique{(fileExtension.StartsWith('.') ? fileExtension : $".{fileExtension}")}";
+            Files[$"{directoryPath}/{name}"] = copy.ToArray();
+            return $"C:/root/{directoryPath}/{name}";
         }
 
         /// <summary>Not used by the Parish services.</summary>
