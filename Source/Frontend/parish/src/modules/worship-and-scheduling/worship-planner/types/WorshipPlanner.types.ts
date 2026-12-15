@@ -23,8 +23,16 @@ export interface WorshipService extends WorshipServiceRow {
   scheduleMemo: string | null
 }
 
-/** The twelve default times of the parish (`WorshipSettingResult`), each `HH:mm:ss` or null. */
-export interface WorshipSetting {
+/** One office period of the parish (`OfficeTimingResult`, script 887): the week day (1 Monday to 7 Sunday) with its name, the times as `HH:mm:ss`. */
+export interface OfficeTiming {
+  dayId: number
+  dayName: string
+  opensAt: string
+  closesAt: string
+}
+
+/** The twelve default times of the parish, each `HH:mm:ss` or null. */
+export interface WorshipDefaultTimes {
   weekdayMassStartsAt: string | null
   weekdayMassEndsAt: string | null
   weekdayRehearsalStartsAt: string | null
@@ -37,6 +45,11 @@ export interface WorshipSetting {
   specialMassEndsAt: string | null
   specialRehearsalStartsAt: string | null
   specialRehearsalEndsAt: string | null
+}
+
+/** The worship settings of the parish (`WorshipSettingResult`): the twelve default times and the office periods by day and time. */
+export interface WorshipSetting extends WorshipDefaultTimes {
+  officeTimings: OfficeTiming[]
 }
 
 /** The query of the services and templates grids. */
@@ -84,11 +97,26 @@ export interface WorshipServiceCloneInput extends WorshipServiceInput {
   sourceId: number
 }
 
-/** The values of the settings form: the twelve times as `HH:mm` or `''`. */
-export type WorshipSettingFormValues = { [K in keyof WorshipSetting]: string }
+/** One office period of the settings form: the day id as text, the times as `HH:mm`, the day name for the grid. */
+export interface OfficeTimingFormRow {
+  dayId: string
+  dayName: string
+  opensAt: string
+  closesAt: string
+}
 
-/** The JSON body of `SaveWorshipSetting`: the twelve times as `HH:mm:00` or null. */
-export type WorshipSettingInput = { [K in keyof WorshipSetting]: string | null }
+/** The values of the settings form: the twelve times as `HH:mm` or `''`, and the office periods. */
+export type WorshipSettingFormValues = { [K in keyof WorshipDefaultTimes]: string } & { officeTimings: OfficeTimingFormRow[] }
+
+/** One office period of `SaveWorshipSetting` (`OfficeTimingDTO`): the day, the times as `HH:mm:00`. */
+export interface OfficeTimingInput {
+  dayId: number
+  opensAt: string
+  closesAt: string
+}
+
+/** The JSON body of `SaveWorshipSetting`: the twelve times as `HH:mm:00` or null, and the office periods (replaced by the save). */
+export type WorshipSettingInput = { [K in keyof WorshipDefaultTimes]: string | null } & { officeTimings: OfficeTimingInput[] }
 
 /** One schedule item of a service (`WorshipServiceItemListResult`). */
 export interface WorshipItemRow {

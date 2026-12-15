@@ -282,7 +282,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string Mobile = "Mobile Number *";
 
         /// <summary>Header of the blood group.</summary>
-        public const string BloodGroup = "Blood Group *";
+        public const string BloodGroup = "Blood Group";
 
         /// <summary>Header of the marital status.</summary>
         public const string MaritalStatus = "Marital Status";

@@ -31,7 +31,11 @@ export interface RegistrationFormEditorProps {
   handleRef: Ref<RegistrationSectionHandle>
   /** The registration settings fields (enable, most registrations, period), drawn at the top of the Registration section, above the form title. */
   leading?: ReactNode
-  /** The last part of the last panel: the Save and Cancel bar of the page (rule F-21). */
+  /** The sections that follow Questions in the same panel (tickets, discounts), each with its own section title. */
+  sections?: readonly { id: string; title: string; body: ReactNode }[]
+  /** An information note drawn inside the first section, above the fields (the lock notice). */
+  note?: ReactNode
+  /** The last part of the panel: the Save and Cancel bar of the page (rule F-21). */
   footer?: ReactNode
 }
 
@@ -53,7 +57,7 @@ const deleteMessage = (pending: PendingDelete): string => {
  * question deletes it at once after a confirmation, a new row (not saved yet) is only taken out of the form, also after a confirmation. A saved question keeps its database id (`questionId`, 0 for a new row); the order of the
  * form is the order of the rows, which the API turns into the sort order.
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, footer }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading, sections, note, footer }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -160,7 +164,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
 
   //#region Render
   return (
-    <Form id="formRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} note={note}>
       <Show when={active}>
         <FormRequiredNote id="txtRegistrationRequiredNote" />
       </Show>
@@ -172,7 +176,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions" footer={footer}>
+      <FormSection id="sectionRegistrationQuestions" title="Questions">
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>
@@ -199,6 +203,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
           </Stack>
         </SecondaryCard>
       </FormSection>
+
+      {sections?.map((section) => <FormSection key={section.id} id={section.id} title={section.title}>{section.body}</FormSection>)}
+      {footer}
 
       <Show when={editing !== null}>
         <QuestionModal

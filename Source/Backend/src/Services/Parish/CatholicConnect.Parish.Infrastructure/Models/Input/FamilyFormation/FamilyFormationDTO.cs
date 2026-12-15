@@ -34,33 +34,33 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.FamilyFormation
     }
 
     /// <summary>
-    /// The request form of the Family Formations page: the two members, their relationships in the new family, its head, its parish and its contact details.
-    /// The requesting parish and the user come from the token.
+    /// A member of the new family on the request form: the member and the relationship in the new family.
+    /// </summary>
+    public class FamilyFormationMemberDTO
+    {
+        /// <summary>Gets or sets the member (of the signed-in user's parish or of the partner parish).</summary>
+        public int MemberId { get; set; }
+
+        /// <summary>Gets or sets the member's relationship in the new family.</summary>
+        public int RelationshipTypeId { get; set; }
+    }
+
+    /// <summary>
+    /// The request form of the Family Formations page: the members (one or more, of the signed-in user's parish and at most one other parish), their
+    /// relationships in the new family, its head, its parish and its contact details. The requesting parish and the user come from the token.
     /// </summary>
     public class FamilyFormationDTO: IPhysicalAddressDTO
     {
-        /// <summary>Gets or sets the first member (a member of the signed-in user's parish).</summary>
-        public int FirstMemberId { get; set; }
+        /// <summary>Gets or sets the members of the new family (1 to FamilyFormationLimits.MaxMembers, each once).</summary>
+        public List<FamilyFormationMemberDTO> Members { get; set; } = [];
 
-        /// <summary>Gets or sets the second member (of the same parish, or of another parish found by the partner lookup).</summary>
-        public int SecondMemberId { get; set; }
+        /// <summary>Gets or sets the other parish when a member is of it (a live main parish other than the signed-in user's), or null.</summary>
+        public int? PartnerParishId { get; set; }
 
-        /// <summary>Gets or sets the second member's reference when that member is of another parish (it must match the member).</summary>
-        public string? SecondMemberCode { get; set; }
-
-        /// <summary>Gets or sets the second member's date of birth when that member is of another parish (it must match the member).</summary>
-        public DateTime? SecondMemberDateOfBirth { get; set; }
-
-        /// <summary>Gets or sets the first member's relationship in the new family.</summary>
-        public int FirstRelationshipTypeId { get; set; }
-
-        /// <summary>Gets or sets the second member's relationship in the new family.</summary>
-        public int SecondRelationshipTypeId { get; set; }
-
-        /// <summary>Gets or sets the Head of Family of the new family (one of the two members).</summary>
+        /// <summary>Gets or sets the Head of Family of the new family (one of the members, an adult).</summary>
         public int HeadMemberId { get; set; }
 
-        /// <summary>Gets or sets the parish the new family belongs to (the parish of one of the two members, F24).</summary>
+        /// <summary>Gets or sets the parish the new family belongs to (the signed-in user's parish or the partner parish, F24).</summary>
         public int DestinationParishId { get; set; }
 
         /// <summary>Gets or sets the new family's name.</summary>
@@ -117,18 +117,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.FamilyFormation
     }
 
     /// <summary>
-    /// The partner lookup: a member of another parish is found only by the parish, the Member Reference and the date of birth together.
+    /// The query of the member picker of the other parish on the request form: the parish and the paging, search and sort.
     /// </summary>
-    public class FamilyFormationPartnerQueryDTO
+    public class FamilyFormationPartnerCandidateQueryDTO: PagedQueryDTO
     {
-        /// <summary>Gets or sets the partner's parish.</summary>
+        /// <summary>Gets or sets the other parish (a live main parish other than the signed-in user's).</summary>
         public int ParishId { get; set; }
-
-        /// <summary>Gets or sets the partner's Member Reference.</summary>
-        public string MemberCode { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the partner's date of birth.</summary>
-        public DateTime DateOfBirth { get; set; }
     }
 
     /// <summary>

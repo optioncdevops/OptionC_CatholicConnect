@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** The custom report types of a parish (`CustomReportType`): 1 Member, 2 Staff, 3 Family, 6 Religious Men, 7 Religious Women. */
+/** The custom report types of a parish (`CustomReportType`): 1 Member, 2 Staff, 3 Family, 6 Religious Orders Men, 7 Religious Orders Women. */
 export type CustomReportType = 1 | 2 | 3 | 6 | 7
 
 /** The kind of a column's values (`CustomReportColumn.ValueKind`): 0 text, 1 date, 2 number. */

@@ -45,6 +45,15 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest description of a rehearsal or a team (nvarchar(500)).</summary>
         public const int DescriptionMaxLength = 500;
 
+        /// <summary>The most office periods a parish may have (three per week day, Parish.ParishOfficeTiming, script 887).</summary>
+        public const int OfficeTimingsMax = 21;
+
+        /// <summary>The first week day of an office period (Parish.MassDay 1, Monday).</summary>
+        public const byte FirstWeekDay = 1;
+
+        /// <summary>The last week day of an office period (Parish.MassDay 7, Sunday).</summary>
+        public const byte LastWeekDay = 7;
+
         /// <summary>The longest team name (Parish.WorshipTeam.Name, nvarchar(100)).</summary>
         public const int TeamNameMaxLength = 100;
 

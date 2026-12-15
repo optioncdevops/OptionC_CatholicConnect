@@ -4,8 +4,8 @@ import { isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   RehearsalFormValues, RehearsalInput, RehearsalRow, WorshipItem, WorshipItemFormValues, WorshipItemInput, WorshipLookup, WorshipMemberFormRow,
-  WorshipService, WorshipServiceFormValues, WorshipServiceInput, WorshipServiceQuery, WorshipServiceRouteState, WorshipServiceTab, WorshipSetting,
-  WorshipSettingFormValues, WorshipSettingInput, WorshipTeam, WorshipTeamBaseInput, WorshipTeamFormValues, WorshipTeamRouteState,
+  OfficeTimingFormRow, WorshipDefaultTimes, WorshipService, WorshipServiceFormValues, WorshipServiceInput, WorshipServiceQuery, WorshipServiceRouteState, WorshipServiceTab,
+  WorshipSetting, WorshipSettingFormValues, WorshipSettingInput, WorshipTeam, WorshipTeamBaseInput, WorshipTeamFormValues, WorshipTeamRouteState,
 } from '../types/WorshipPlanner.types'
 import { REHEARSAL_STATUS_OPTIONS, WORSHIP_ITEM_STATUS_OPTIONS } from '../validators/WorshipPlanner.validator'
 
@@ -75,7 +75,7 @@ export const defaultTimes = (setting: WorshipSetting | undefined, isoDate: strin
 }
 
 /** True when the settings hold at least one time. */
-export const hasDefaults = (setting: WorshipSetting | undefined): boolean => setting !== undefined && Object.values(setting).some((value) => value !== null)
+export const hasDefaults = (setting: WorshipSetting | undefined): boolean => setting !== undefined && SETTING_KEYS.some((key) => setting[key] !== null)
 
 //#region Services
 /** A new service form. */
@@ -104,19 +104,30 @@ export const toWorshipServiceInput = (v: WorshipServiceFormValues): WorshipServi
 //#endregion
 
 //#region Settings
-const SETTING_KEYS: (keyof WorshipSetting)[] = [
+const SETTING_KEYS: (keyof WorshipDefaultTimes)[] = [
   'weekdayMassStartsAt', 'weekdayMassEndsAt', 'weekdayRehearsalStartsAt', 'weekdayRehearsalEndsAt',
   'sundayMassStartsAt', 'sundayMassEndsAt', 'sundayRehearsalStartsAt', 'sundayRehearsalEndsAt',
   'specialMassStartsAt', 'specialMassEndsAt', 'specialRehearsalStartsAt', 'specialRehearsalEndsAt',
 ]
 
-/** Fills the settings form (`HH:mm` or `''`). */
-export const toWorshipSettingFormValues = (setting: WorshipSetting | undefined): WorshipSettingFormValues =>
-  Object.fromEntries(SETTING_KEYS.map((key) => [key, toInputTime(setting?.[key])])) as WorshipSettingFormValues
+/** Fills the settings form: the times as `HH:mm` or `''`, the office periods as form rows. */
+export const toWorshipSettingFormValues = (setting: WorshipSetting | undefined): WorshipSettingFormValues => ({
+  ...(Object.fromEntries(SETTING_KEYS.map((key) => [key, toInputTime(setting?.[key])])) as { [K in keyof WorshipDefaultTimes]: string }),
+  officeTimings: (setting?.officeTimings ?? []).map((row) => ({ dayId: idToText(row.dayId), dayName: row.dayName, opensAt: toInputTime(row.opensAt), closesAt: toInputTime(row.closesAt) })),
+})
 
-/** The JSON body of the settings save (`HH:mm:00` or null). */
-export const toWorshipSettingInput = (v: WorshipSettingFormValues): WorshipSettingInput =>
-  Object.fromEntries(SETTING_KEYS.map((key) => [key, toApiTime(v[key]) || null])) as WorshipSettingInput
+/** The JSON body of the settings save: the times as `HH:mm:00` or null, the office periods by day and opening time. */
+export const toWorshipSettingInput = (v: WorshipSettingFormValues): WorshipSettingInput => ({
+  ...(Object.fromEntries(SETTING_KEYS.map((key) => [key, toApiTime(v[key]) || null])) as { [K in keyof WorshipDefaultTimes]: string | null }),
+  officeTimings: sortOfficeTimingRows(v.officeTimings).map((row) => ({ dayId: Number(row.dayId), opensAt: toApiTime(row.opensAt), closesAt: toApiTime(row.closesAt) })),
+})
+
+/** The office periods by day, then by opening time (the order the API answers them). */
+export const sortOfficeTimingRows = <T extends OfficeTimingFormRow>(rows: readonly T[]): T[] =>
+  [...rows].sort((a, b) => Number(a.dayId) - Number(b.dayId) || a.opensAt.localeCompare(b.opensAt))
+
+/** A new office period dialog. */
+export const emptyOfficeTimingRow = (): OfficeTimingFormRow => ({ dayId: '', dayName: '', opensAt: '', closesAt: '' })
 //#endregion
 
 //#region Items and rehearsals

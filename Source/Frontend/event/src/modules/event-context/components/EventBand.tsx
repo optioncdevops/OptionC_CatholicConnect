@@ -3,9 +3,11 @@ import { CalendarDays, ClipboardCheck, ClipboardList, FileText, Images, Megaphon
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'
+import { FormPanel } from '@app/components/form'
 import { Badge, ButtonNavbar, Icon, PrimaryCard, Tooltip, type ButtonNavbarItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { EventSummaryNote } from './EventSummaryNote'
 import { useEventBand, useEventTabSwitches } from '../hooks/useEventBand'
 import { useLastEvent } from '../hooks/useLastEvent'
 import { BASIC_INFO_TAB, eventEditLink, eventTabLink, MERGED_TAB_ALIASES, toEventTabGroups } from '../utils/eventTabs'
@@ -31,6 +33,8 @@ export interface EventBandProps {
   name: string | undefined
   /** What sits inside the tab box, under the tabs (the form of the edit page); the other event pages leave it out. */
   children?: ReactNode
+  /** Draw the children as a panel of their own under the tab card (with its own title band at the top, as the add page), not inside the tab card. */
+  separateChildren?: boolean
 }
 
 /**
@@ -38,7 +42,7 @@ export interface EventBandProps {
  * status; the header comes first and the tab rows of the event follow it, so the tabs read as belonging to the event (the per-event menu of the legacy EMS: Event Basic Info and the pages its settings allow, in two short rows: the group - Setup, Registration, Promotion, Money - and the pages of the group the shown page belongs to; the group and the page are both shown selected).
  * The dates come from `Event/GetEventById`; until they arrive, or if that call fails, only the name shows, so the page never waits for them.
  */
-export function EventBand({ id, eventId, name, children }: EventBandProps) {
+export function EventBand({ id, eventId, name, children, separateChildren }: EventBandProps) {
   //#region Hooks
   const band = useEventBand(eventId ?? 0)
   const switches = useEventTabSwitches(eventId ?? 0)
@@ -81,6 +85,8 @@ export function EventBand({ id, eventId, name, children }: EventBandProps) {
   //#region Render
   return (
     <Stack gap={3}>
+      {/* A page whose content sits in a panel carries the summary inside it, as a note; a page with no panel here keeps the summary card above the tabs. */}
+      {!children && (
       <PrimaryCard id={`${id}Card`}>
         <Row gap={4}>
           <Icon as={CalendarDays} size="xl" />
@@ -96,16 +102,11 @@ export function EventBand({ id, eventId, name, children }: EventBandProps) {
           </Stack>
         </Row>
       </PrimaryCard>
-      {(tabs.length > 0 || children) && (
-        <PrimaryCard id={`${id}TabCard`}>
-          <Stack gap={3}>
-            {tabs.length > 0 && <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} />}
-            {children ? <EventHeaderSlot /> : null}
-            {children}
-          </Stack>
-        </PrimaryCard>
       )}
-      {children ? null : <EventHeaderSlot />}
+      {/* The tab menu is the segmented strip on its own, with no outer card: all tabs fit one row on a wide screen and wrap on a narrow one. */}
+      {tabs.length > 0 && <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} dense />}
+      {/* The content of the tab is one page panel with the page title band at its top; the edit page's form brings its own panel (`separateChildren`); a page with no content here takes the title band under the tabs. */}
+      {children ? (separateChildren ? children : <FormPanel note={eventId !== undefined ? <EventSummaryNote id={id} eventId={eventId} name={name} /> : undefined}>{children}</FormPanel>) : <EventHeaderSlot />}
     </Stack>
   )
   //#endregion

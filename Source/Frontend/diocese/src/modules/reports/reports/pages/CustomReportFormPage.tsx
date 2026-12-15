@@ -29,7 +29,7 @@ import { CUSTOM_REPORT_FIELD_LIMITS, customReportSchema, validateCustomReportPre
 import { CustomReportColumnPicker } from './partials/CustomReportColumnPicker'
 
 /**
- * Add and edit one custom report (legacy custom report builder). An add starts with the type chooser (Pastor, Staff, Religious Men or Religious Women); the columns the person can pick
+ * Add and edit one custom report (legacy custom report builder). An add starts with the type chooser (Pastor, Staff, Religious Orders Men or Religious Orders Women); the columns the person can pick
  * are the server's catalogue of that type, grouped by category, and changing the type clears the selection. An edit keeps the type (it never changes). Preview runs the report
  * for the chosen columns without saving it (a page of the result below the form); Save stores the name, the description and the columns in the order they were chosen.
  */

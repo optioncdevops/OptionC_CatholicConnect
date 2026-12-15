@@ -111,6 +111,13 @@ export interface FamilyOptions {
   relationshipTypes: LookupOption[]
 }
 
+/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885). */
+export interface FamilyHousehold {
+  id: number
+  code: string
+  name: string
+}
+
 /** The query of the grid: the shared paging, search (prefix of the code or name) and sort (`code`, `name`, `headName`, `registeredOn`, `status`). */
 export type FamilyQuery = PageQuery
 
@@ -149,7 +156,8 @@ export interface FamilyMemberInput {
   relationshipTypeId: number
   email?: string
   mobile: string
-  bloodGroupId: number
+  /** Optional since script 894. */
+  bloodGroupId?: number
   maritalStatus?: number
   isHead: boolean
   hasPortalAccess: boolean
@@ -157,10 +165,15 @@ export interface FamilyMemberInput {
   password?: string
 }
 
-/** The body of `Family/SaveFamily`: the family fields, the code when the parish types its ids, and at least one member. */
+/**
+ * The body of `Family/SaveFamily`: the family fields, the code when the parish types its ids, at least one member, and the household (script 885):
+ * `createAsHousehold` makes the new family a household of its own, otherwise `householdId` names the active household it joins.
+ */
 export interface FamilyInput extends FamilyBaseInput {
   code?: string
   members: FamilyMemberInput[]
+  createAsHousehold: boolean
+  householdId?: number
 }
 
 /** The body of `Family/UpdateFamily`: the family fields plus the id (the code never changes; the head is changed in the Change Head Of Family dialog). */
@@ -180,7 +193,7 @@ export interface FamilyBulkUpdateInput {
   copyPhysicalToMailing: boolean
 }
 
-/** The values of the add and edit family form: every text as text, the selects as id text (empty when none), the switches as booleans. */
+/** The values of the add and edit family form: every text as text, the selects as id text (empty when none), the switches as booleans; the household fields are used on an add only. */
 export interface FamilyFormValues {
   code: string
   name: string
@@ -200,6 +213,8 @@ export interface FamilyFormValues {
   mailingStateId: string
   mailingZipCode: string
   isActive: boolean
+  createAsHousehold: boolean
+  householdId: string
 }
 
 /** The values of the Add Member dialog of a new family: the selects as id text, gender `'0'` male / `'1'` female, Hispanic `''` not stated / `'1'` / `'0'`. */
@@ -272,19 +287,16 @@ export interface FamilyTransferHistory {
 
 /**
  * One family formation a family was a previous family or the new family of (`FamilyFormationHistory/GetFamilyFormationHistory`, phase 16 step F), latest
- * first: the reference, both members with their previous families and parishes, the new family and its parish, the dates, the approvals and the status.
+ * first: the reference, the members' names in the order of the request ("; " between) and their count, the new family and its parish, the dates, the approvals
+ * and the status.
  */
 export interface FamilyFormationRecord {
   id: number
   code: string
   familyName: string
   newFamilyCode: string | null
-  firstMemberName: string
-  firstPreviousFamilyName: string
-  firstPreviousParishName: string
-  secondMemberName: string
-  secondPreviousFamilyName: string
-  secondPreviousParishName: string
+  memberNames: string
+  memberCount: number
   destinationParishName: string
   destinationDioceseName: string
   statusName: string

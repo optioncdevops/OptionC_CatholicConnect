@@ -34,10 +34,10 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The institute screens (menu "Institutes").</summary>
         Institutes = 12,
 
-        /// <summary>The religious men screens (menu "Members" > "Religious Men").</summary>
+        /// <summary>The religious men screens (menu "Members" > "Religious Orders Men", script 898).</summary>
         ReligiousMen = 15,
 
-        /// <summary>The religious women screens (menu "Members" > "Religious Women").</summary>
+        /// <summary>The religious women screens (menu "Members" > "Religious Orders Women", script 898).</summary>
         ReligiousWomen = 16,
 
         /// <summary>The pastor screens (menu "Members" > "Pastors Details").</summary>

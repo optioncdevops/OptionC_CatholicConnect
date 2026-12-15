@@ -4,6 +4,7 @@ import { familyHeadService } from '../services/familyHeadService'
 import { familyService } from '../services/familyService'
 import { familyFormationHistoryService } from '../services/familyFormationHistoryService'
 import { familyTransferService } from '../services/familyTransferService'
+import { familyTransferKeys } from './useFamilyTransfers'
 import type { FamilyBulkUpdateInput, FamilyHeadChangeInput, FamilyHeadIssueQuery, FamilyInput, FamilyQuery, FamilyTransferInput, FamilyUpdateInput } from '../types/Family.types'
 
 /** Query keys of the Families module: one place, so a mutation invalidates the lists, the rows and the histories. The list key holds the whole query. */
@@ -12,6 +13,7 @@ export const familyKeys = {
   list: (query: FamilyQuery) => ['families', 'list', query] as const,
   detail: (id: number) => ['families', 'detail', id] as const,
   options: ['families', 'options'] as const,
+  households: (query: PageQuery) => ['families', 'households', query] as const,
   transferDestinations: (query: PageQuery) => ['families', 'transfer-destinations', query] as const,
   history: (familyId: number) => ['families', 'history', familyId] as const,
   formationHistory: (familyId: number) => ['families', 'formation-history', familyId] as const,
@@ -57,6 +59,10 @@ export const useFamily = (id: number | undefined) =>
 /** The lists of the family form and the Add Member dialog: read when a form opens and kept. */
 export const useFamilyOptions = () =>
   useQuery({ queryKey: familyKeys.options, queryFn: () => familyService.options(), select: (result) => result.data, staleTime: FIVE_MINUTES_MS })
+
+/** One page of the household picker of the Add Family form (active households of the parish, searched on the server); read only while the picker is shown. */
+export const useFamilyHouseholds = (query: PageQuery, enabled: boolean) =>
+  useQuery({ queryKey: familyKeys.households(query), queryFn: () => familyService.households(query), select: (result) => result.data, enabled, placeholderData: keepPreviousData })
 
 /** One page of the destination search of the Request Transfer dialog (live main parishes of any diocese, searched on the server). */
 export const useTransferDestinations = (query: PageQuery) =>
@@ -123,7 +129,7 @@ export function useRequestFamilyTransfer() {
     mutationFn: (input: FamilyTransferInput): Promise<ApiResult<number | null>> => familyTransferService.request(input),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['families', 'history'] })
-      void client.invalidateQueries({ queryKey: ['family-transfers'] })
+      void client.invalidateQueries({ queryKey: familyTransferKeys.all })
     },
   })
 }

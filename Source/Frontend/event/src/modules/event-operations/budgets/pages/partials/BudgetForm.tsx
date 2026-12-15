@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea, FormSelect } from '@app/components/form'
 import { Fact, Grid, Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -85,9 +85,9 @@ export function BudgetForm({ eventId, budget, categories, canChange, pageTitle }
     <Form id="formBudget" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtBudgetRequiredNote" />
       <FormSection id="sectionBudget" title="Budget">
-        <FormGrid cols={2}>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtBudgetName" name="name" label="Budget Name" required autoFocus placeholder="Enter budget name" maxLength={BUDGET_FIELD_LIMITS.name} disabled={!canChange} />
-          <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
+          <FormSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} clearable={false} />
           <FormTextField
             control={control}
             id="txtBudgetEstimated"

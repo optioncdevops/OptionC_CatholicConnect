@@ -72,7 +72,7 @@ export function ParishVideoModal({ pageTitle, row, onClose }: ParishVideoModalPr
           </FormSpan>
           <FormTextField control={control} id="txtParishVideoSortOrder" name="sortOrder" label="Sort Order" placeholder="Enter sort order" />
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveParishVideo" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelParishVideo" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

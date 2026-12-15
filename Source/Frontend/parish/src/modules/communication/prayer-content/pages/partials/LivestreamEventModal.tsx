@@ -75,7 +75,7 @@ export function LivestreamEventModal({ pageTitle, row, onClose }: LivestreamEven
             <FormTextField control={control} id="txtLivestreamEventReplayUrl" name="replayUrl" label="Replay Link" placeholder="Enter replay link" maxLength={PRAYER_CONTENT_FIELD_LIMITS.url} />
           </FormSpan>
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveLivestreamEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelLivestreamEvent" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

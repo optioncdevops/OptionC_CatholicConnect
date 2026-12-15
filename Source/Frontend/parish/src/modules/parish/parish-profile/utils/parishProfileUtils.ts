@@ -1,9 +1,66 @@
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
-import { isoDatePart } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { ParishClergyMember, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput, PastorHistoryQuery } from '../types/ParishProfile.types'
+import { formatDate, isoDatePart, toInputTime } from '@app/utilities/dateFormat'
+import { richTextToPlain } from '@app/utilities/richText'
+import { emptyToUndefined, idToText, joinFilled, shortenText, toPositiveInt } from '@app/utilities/valueConvert'
+import type {
+  ParishClergyMember, ParishMassTime, ParishMinistryKind, ParishOfficeDay, ParishOfficeTiming, ParishProfile, ParishProfileFormValues, ParishProfileUpdateInput,
+  PastorHistoryQuery,
+} from '../types/ParishProfile.types'
+
+/**
+ * The start of the pastor message for its card as plain text (the message is rich text: cutting its HTML would break the tags), and whether the text goes
+ * on; a message that fits is shown whole as rich text, a longer one shows this start and Read More opens the whole message.
+ */
+export const pastorMessagePreview = (message: string, maxLength: number): { preview: string; hasMore: boolean } => {
+  const preview = shortenText(richTextToPlain(message), maxLength)
+  return { preview, hasMore: preview.endsWith('\u2026') }
+}
+
+/** The line under the parish name in the page's banner: the diocese, the deanery and the town, the filled ones only. */
+export const parishBannerLine = (parish: ParishProfile): string =>
+  joinFilled([parish.dioceseName, parish.vicariateName, parish.stateName ? `${parish.city}, ${parish.stateName}` : parish.city], ' \u00b7 ')
+
+/** The year the parish was established ("1952"), or an empty text when the date is missing. */
+export const establishedYear = (parish: ParishProfile): string => isoDatePart(parish.establishedOn).slice(0, 4)
+
+/** The languages of the mass schedule in the banner ("English & Spanish Masses"), or an empty text when there are no mass times. */
+export const massLanguagesLabel = (schedule: readonly ParishMassTime[]): string => {
+  const languages = [...new Set(schedule.map((mass) => mass.languageName.trim()).filter((name) => name !== ''))]
+  return languages.length === 0 ? '' : `${languages.join(' & ')} Masses`
+}
+
+/** When a mass is said: the days of a recurring schedule, or the date of a dated one. */
+export const massWhen = (mass: Pick<ParishMassTime, 'days' | 'scheduleDate'>): string => (mass.scheduleDate ? formatDate(mass.scheduleDate) : mass.days ?? '-')
+
+/** The names of the ministry kinds (`Parish.vw_Ministry`). */
+const MINISTRY_KINDS: readonly { value: ParishMinistryKind; label: string }[] = Object.freeze([
+  { value: 1, label: 'Association' },
+  { value: 2, label: 'Council' },
+  { value: 4, label: 'Community' },
+])
+
+/** The name of a ministry kind. */
+export const ministryKindName = (kind: ParishMinistryKind): string => MINISTRY_KINDS.find((item) => item.value === kind)?.label ?? '-'
+
+/** The week days of the office timings (`Parish.MassDay` 1 to 7, the ids of the API). */
+const WEEK_DAYS: readonly { id: number; name: string }[] = Object.freeze([
+  { id: 1, name: 'Monday' }, { id: 2, name: 'Tuesday' }, { id: 3, name: 'Wednesday' }, { id: 4, name: 'Thursday' },
+  { id: 5, name: 'Friday' }, { id: 6, name: 'Saturday' }, { id: 7, name: 'Sunday' },
+])
+
+/**
+ * The Office Timings of the Parish page: every week day, Monday first, with its periods on one line ("09:00 - 12:30, 15:00 - 18:00") or "Closed"; no days
+ * when the parish has entered no office timings at all, or the API sent none (the section then shows its empty state).
+ */
+export const officeHoursByDay = (timings: readonly ParishOfficeTiming[] | undefined): ParishOfficeDay[] =>
+  timings === undefined || timings.length === 0
+    ? []
+    : WEEK_DAYS.map((day) => {
+        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${toInputTime(timing.opensAt)} - ${toInputTime(timing.closesAt)}`)
+        return { dayId: day.id, dayName: day.name, hours: periods.length > 0 ? periods.join(', ') : 'Closed' }
+      })
 
 /** The role ids of the clergy as `dbo.Role` seeds them: 6 Pastor, 11 Associate Pastor, 12 Assistant Pastor (the parish priest is a role-6 person flagged `isParishPriest`). */
 export const PASTOR_ROLE_ID = 6

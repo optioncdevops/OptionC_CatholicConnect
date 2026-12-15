@@ -3,7 +3,7 @@ import type { BadgeTone } from '@app/components/ui'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   FamilyFormationApprovalInput, FamilyFormationBox, FamilyFormationDecisionFormValues, FamilyFormationFormValues, FamilyFormationInput, FamilyFormationOptions,
-  FamilyFormationCandidate, FamilyFormationPartner, FamilyFormationQuery, FamilyFormationStatus,
+  FamilyFormationCandidate, FamilyFormationQuery, FamilyFormationStatus,
 } from '../types/FamilyFormation.types'
 
 /** The list filter of the Requests tab. */
@@ -19,12 +19,6 @@ export const FAMILY_FORMATION_STATUS_FILTERS: readonly { value: string; label: s
   { value: '3', label: 'Rejected' },
   { value: '4', label: 'Canceled' },
   { value: '5', label: 'Completed' },
-])
-
-/** The choice of where the second member is. */
-export const FAMILY_FORMATION_PARTNER_PLACES: readonly { value: string; label: string }[] = Object.freeze([
-  { value: 'same', label: 'This Parish' },
-  { value: 'other', label: 'Another Parish' },
 ])
 
 /** The tabs of the page. */
@@ -56,23 +50,18 @@ export const familyFormationStatusTone = (status: FamilyFormationStatus): BadgeT
 export const familyFormationActionLabel = (action: number): string =>
   ['', 'Requested', 'Approved By Partner Parish', 'Rejected', 'Canceled', 'Completed'][action] ?? '-'
 
-/** The label of a member of the parish in a picker. */
-export const familyFormationPersonLabel = (person: FamilyFormationCandidate): string => `${person.fullName} (${person.code}) · ${person.familyName}${person.isHead ? ' · Head Of Family' : ''}`
+/** The label of a member in a picker and in the members grid. */
+export const familyFormationPersonLabel = (person: FamilyFormationCandidate): string =>
+  `${person.fullName} (${person.code}) · ${person.familyName}${person.isHead ? ' · Head Of Family' : ''}${person.isAdult ? '' : ' · Under 18'}`
 
-/** The confirmation of the member the lookup found. */
-export const familyFormationPartnerLabel = (partner: FamilyFormationPartner): string => `${partner.fullName} · ${partner.familyName} · ${partner.parishName} (${partner.dioceseName})`
-
-/** A new request: nothing chosen; the address defaults to the parish's country and state. */
+/** A new request: no member added; the address defaults to the parish's country and state. */
 export const emptyFamilyFormation = (options?: FamilyFormationOptions): FamilyFormationFormValues => ({
-  firstMemberId: '',
-  partnerPlace: 'same',
-  secondMemberId: '',
   partnerParishId: '',
-  partnerCode: '',
-  partnerDateOfBirth: '',
-  firstRelationshipTypeId: '',
-  secondRelationshipTypeId: '',
-  head: 'first',
+  pickPlace: 'mine',
+  pickMemberId: '',
+  pickRelationshipTypeId: '',
+  members: [],
+  headMemberId: '',
   destination: 'mine',
   familyName: '',
   homePhone: '',
@@ -87,23 +76,20 @@ export const emptyFamilyFormation = (options?: FamilyFormationOptions): FamilyFo
   remarks: '',
 })
 
+/** Whether a member of the other parish was added: then the request names that parish and the new family may belong to it. */
+export const hasFamilyFormationPartner = (v: Pick<FamilyFormationFormValues, 'members'>): boolean => v.members.some((member) => member.place === 'partner')
+
 /**
- * The body of a new request: the second member is the one picked in the parish, or the one the lookup found (sent with the reference and date of birth so
- * the API can match it again). The destination is the caller's parish, or the partner's when chosen.
+ * The body of a new request: the members in the order they were added with their relationships, the other parish when one of them is of it, the head and
+ * the destination (the caller's parish, or the other parish when chosen). The add-member row is not sent.
  */
-export const toFamilyFormationInput = (v: FamilyFormationFormValues, myParishId: number, partner: FamilyFormationPartner | undefined): FamilyFormationInput => {
-  const first = toPositiveInt(v.firstMemberId) ?? 0
-  const other = v.partnerPlace === 'other'
-  const second = other ? partner?.id ?? 0 : toPositiveInt(v.secondMemberId) ?? 0
+export const toFamilyFormationInput = (v: FamilyFormationFormValues, myParishId: number): FamilyFormationInput => {
+  const partnerParishId = hasFamilyFormationPartner(v) ? toPositiveInt(v.partnerParishId) : undefined
   return {
-    firstMemberId: first,
-    secondMemberId: second,
-    secondMemberCode: other ? emptyToUndefined(v.partnerCode.trim()) : undefined,
-    secondMemberDateOfBirth: other ? emptyToUndefined(v.partnerDateOfBirth) : undefined,
-    firstRelationshipTypeId: toPositiveInt(v.firstRelationshipTypeId) ?? 0,
-    secondRelationshipTypeId: toPositiveInt(v.secondRelationshipTypeId) ?? 0,
-    headMemberId: v.head === 'first' ? first : second,
-    destinationParishId: other && v.destination === 'partner' ? partner?.parishId ?? 0 : myParishId,
+    members: v.members.map((member) => ({ memberId: toPositiveInt(member.memberId) ?? 0, relationshipTypeId: toPositiveInt(member.relationshipTypeId) ?? 0 })),
+    partnerParishId,
+    headMemberId: toPositiveInt(v.headMemberId) ?? 0,
+    destinationParishId: partnerParishId !== undefined && v.destination === 'partner' ? partnerParishId : myParishId,
     familyName: v.familyName.trim(),
     homePhone: v.homePhone.trim(),
     email: v.email.trim(),

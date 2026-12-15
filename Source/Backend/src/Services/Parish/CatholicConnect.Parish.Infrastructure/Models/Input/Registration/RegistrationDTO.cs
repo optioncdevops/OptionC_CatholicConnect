@@ -130,4 +130,14 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Registration
         /// <summary>Gets or sets the reason of the rejection.</summary>
         public string Reason { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// Input DTO of the Enable Registration Link switch of New Registrations (owner request 2026-12-11: saved on every toggle, no Save button). Bound from the
+    /// JSON body of RegistrationController.SetRegistrationLink.
+    /// </summary>
+    public class RegistrationLinkDTO
+    {
+        /// <summary>Gets or sets a value indicating whether the parish accepts online registrations (required: a body without it is refused, never read as off).</summary>
+        public bool? IsOpen { get; set; }
+    }
 }

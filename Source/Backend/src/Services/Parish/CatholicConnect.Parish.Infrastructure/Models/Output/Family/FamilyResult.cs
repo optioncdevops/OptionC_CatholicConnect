@@ -255,6 +255,21 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
     }
 
     /// <summary>
+    /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 885).
+    /// </summary>
+    public class FamilyHouseholdResult
+    {
+        /// <summary>Gets or sets the household identifier.</summary>
+        public int Id { get; set; }
+
+        /// <summary>Gets or sets the household reference.</summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the household name.</summary>
+        public string Name { get; set; } = string.Empty;
+    }
+
+    /// <summary>
     /// The result codes of Parish.usp_Family_Manage (an add returns the new id when positive) and Parish.usp_Family_BulkUpdate.
     /// </summary>
     public enum FamilySaveStatus
@@ -267,6 +282,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
 
         /// <summary>The e-mail address is used by another family.</summary>
         EmailExists = -97,
+
+        /// <summary>The chosen household is not an active household of the parish, or both Create As Household and a household were given (script 885).</summary>
+        HouseholdInvalid = -14,
 
         /// <summary>A member code is used by another member of the parish, or twice in the request.</summary>
         MemberCodeExists = -13,

@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { useCountryOptions, useStateList } from '../hooks/useSupportData'
 import type { StateRow } from '../types/SupportData.types'
@@ -49,20 +49,20 @@ export default function StateListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select
-          id="filterCountry"
-          label="Filter By Country"
-          placeholder="All countries"
-          value={countryFilter}
-          loading={countries.isLoading}
-          options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
-          onChange={selectCountryFilter}
-        />
-      </FilterBar>
       <DataTable
         id="tblStates"
         exportFileName="states"
+        filters={(
+          <Select
+            id="filterCountry"
+            label="Filter By Country"
+            placeholder="All countries"
+            value={countryFilter}
+            loading={countries.isLoading}
+            options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
+            onChange={selectCountryFilter}
+          />
+        )}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
