@@ -13,7 +13,7 @@ SET XACT_ABORT ON;
 DECLARE @R int, @N int, @Cat int, @DocPrivate int, @DocPdf int, @DocForm int, @DocPlain int, @FileId int, @FieldName int, @FieldChoice int, @Sub int, @I int;
 DECLARE @Out2 TABLE (Result int, NotifiedCount int);
 DECLARE @Out TABLE (Result int);
-DECLARE @File TABLE (Result int, DocumentId int, FileId int, StoredFileName nvarchar(100), OriginalFileName nvarchar(260), ContentType varchar(100), IsPersonalised bit);
+DECLARE @File TABLE (Result int, DocumentId int, FileId int, StoredFileName nvarchar(100), OriginalFileName nvarchar(260), ContentType varchar(100), IsPersonalised bit, AccessMode tinyint NULL);  -- AccessMode: script 923 (DC4)
 DECLARE @Submit TABLE (Result int, SubmissionId int, NotifiedCount int);
 DECLARE @Reminder TABLE (Documents int, Notifications int);
 DECLARE @Check TABLE (Name nvarchar(200), Ok bit);
@@ -25,6 +25,7 @@ FROM Parish.Member AS m
      INNER JOIN Parish.Family AS f ON f.Id = m.FamilyId AND f.IsDeleted = 0 AND f.IsActive = 1
      INNER JOIN dbo.UserDetails AS u ON u.Id = m.UserId AND u.IsDeleted = 0
 WHERE m.UserId IS NOT NULL AND m.IsDeleted = 0 AND m.IsArchived = 0
+  AND EXISTS (SELECT 1 FROM Parish.Family AS o WHERE o.ParishId = m.ParishId AND o.IsDeleted = 0 AND o.IsActive = 1 AND o.Id <> m.FamilyId)
 ORDER BY m.Id;
 
 DECLARE @OtherFamily int = (SELECT TOP (1) Id FROM Parish.Family WHERE ParishId = @Parish AND IsDeleted = 0 AND IsActive = 1 AND Id <> @UserFamily ORDER BY Id);

@@ -6460,19 +6460,19 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetDocumentFormFieldsSummary = "Get the form fields of a PDF file";
 
             /// <summary>Description of GetDocumentFormFields.</summary>
-            public const string GetDocumentFormFieldsDescription = "Reads the AcroForm fields of one PDF file of a document (name, type, fillable) for the field map of a personalised document; 422 when the file is not a PDF or cannot be read. Parish Admin or Pastor only.";
+            public const string GetDocumentFormFieldsDescription = "Reads the AcroForm fields of one PDF file of a document (name, type, fillable) for the field map of a personalized document; 422 when the file is not a PDF or cannot be read. Parish Admin or Pastor only.";
 
             /// <summary>Summary of GetPersonalisationKeys.</summary>
-            public const string GetPersonalisationKeysSummary = "Get the personalisation data keys";
+            public const string GetPersonalisationKeysSummary = "Get the personalization data keys";
 
             /// <summary>Description of GetPersonalisationKeys.</summary>
-            public const string GetPersonalisationKeysDescription = "Returns the fixed list of the data keys (member, family, address, parish, today's date) a PDF field of a personalised document can be filled from.";
+            public const string GetPersonalisationKeysDescription = "Returns the fixed list of the data keys (member, family, address, parish, today's date) a PDF field of a personalized document can be filled from.";
 
             /// <summary>Summary of SaveDocumentFieldMap.</summary>
             public const string SaveDocumentFieldMapSummary = "Save the field map of a PDF file";
 
             /// <summary>Description of SaveDocumentFieldMap.</summary>
-            public const string SaveDocumentFieldMapDescription = "Replaces the field map of one current PDF file of a personalised document: each row maps a text field of the PDF to a data key. An empty list clears the map. Parish Admin or Pastor only.";
+            public const string SaveDocumentFieldMapDescription = "Replaces the field map of one current PDF file of a personalized document: each row maps a text field of the PDF to a data key. An empty list clears the map. Parish Admin or Pastor only.";
         }
 
         /// <summary>

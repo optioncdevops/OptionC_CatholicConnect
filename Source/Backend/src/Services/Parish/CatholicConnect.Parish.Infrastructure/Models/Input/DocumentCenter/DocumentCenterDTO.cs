@@ -73,4 +73,20 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.DocumentCenter
     public class MyFormSubmissionQueryDTO: PagedQueryDTO
     {
     }
+
+    /// <summary>
+    /// What IPdfWatermarker draws on a View Only preview (phase DC4): the text (the viewer's name and the time of the view, built by the service from the
+    /// token's user and the server clock), its opacity (already clamped by DocumentWatermarkSetting) and whether a footer line is added.
+    /// </summary>
+    public class DocumentWatermarkDTO
+    {
+        /// <summary>Gets or sets the watermark text, for example "Viewed by Mary Thomas · 15/12/2026 10:42 AM UTC".</summary>
+        public string Text { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the opacity of the text (0 to 1).</summary>
+        public double Opacity { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the text is also written in a small line at the foot of every page.</summary>
+        public bool IncludeFooter { get; set; }
+    }
 }

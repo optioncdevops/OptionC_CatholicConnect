@@ -160,6 +160,25 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentForm
             Assert.Equal((ErrorCodes.NotFound, ErrorMessages.NoRecordFound), (noForm.StatusCode, noForm.StatusMessage));
         }
 
+        /// <summary>One submission sends a Multiple Choice answer as the joined text of its options (the export's join) and any other answer as stored.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetSubmissionAsync_MultipleChoice_SendsTheJoinedText()
+        {
+            _repository.Submission!.Answers =
+            [
+                new DocumentFormAnswerResult { FieldId = 1, Label = "Ministries", FieldType = DocumentFormLimits.FieldMultipleChoice, Value = "[\"Choir\",\"Ushers\"]" },
+                new DocumentFormAnswerResult { FieldId = 2, Label = "Full Name", FieldType = DocumentFormLimits.FieldText, Value = "[\"Anna\"]" },
+                new DocumentFormAnswerResult { FieldId = 3, Label = "Notes", FieldType = DocumentFormLimits.FieldMultipleChoice, Value = null }
+            ];
+
+            var result = await Service().GetSubmissionAsync(3);
+
+            var answers = Assert.IsType<DocumentFormSubmissionResult>(result.ResultData).Answers;
+            Assert.Equal((ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully), (result.StatusCode, result.StatusMessage));
+            Assert.Equal(["Choir; Ushers", "[\"Anna\"]", null], answers.Select(answer => answer.Value));
+        }
+
         /// <summary>A Multiple Choice answer is listed with the separator; any other answer is shown as stored.</summary>
         [Fact]
         public void AnswerText_ListsTheChoices()

@@ -297,7 +297,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public int ReceivedDocumentId { get; private set; }
 
         /// <summary>Gets or sets the file answered by GetFileAsync.</summary>
-        public CenterDocumentFileResult? File { get; set; } = new() { Result = (int)DocumentFileAccess.Allowed, DocumentId = 4, FileId = 9, StoredFileName = "stored.pdf", OriginalFileName = "baptism.pdf", ContentType = DocumentLimits.PdfContentType };
+        public CenterDocumentFileResult? File { get; set; } = new() { Result = (int)DocumentFileAccess.Allowed, DocumentId = 4, FileId = 9, StoredFileName = "stored.pdf", OriginalFileName = "baptism.pdf", ContentType = DocumentLimits.PdfContentType, AccessMode = DocumentLimits.AccessModeViewAndDownload };
 
         /// <summary>Gets or sets the form answered by GetFormAsync (phase DC3).</summary>
         public CenterFormResult? Form { get; set; } = new()
@@ -617,6 +617,42 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             ReceivedValues = values;
             return Throws ? throw new InvalidOperationException("test") : Filled;
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IPdfWatermarker (phase DC4): it keeps what it received and answers marked bytes, or throws.
+    /// </summary>
+    public sealed class FakePdfWatermarker: IPdfWatermarker
+    {
+        /// <summary>Gets the bytes Watermark answers.</summary>
+        public static byte[] Watermarked { get; } = [0x25, 0x50, 0x44, 0x46, 0x2D, 0x57];
+
+        /// <summary>Gets or sets a value indicating whether Watermark throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the number of Watermark calls.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Gets the content received by the last call, or null.</summary>
+        public byte[]? ReceivedContent { get; private set; }
+
+        /// <summary>Gets the media type received by the last call, or null.</summary>
+        public string? ReceivedContentType { get; private set; }
+
+        /// <summary>Gets the watermark received by the last call, or null.</summary>
+        public DocumentWatermarkDTO? ReceivedWatermark { get; private set; }
+
+        /// <summary>Keeps the arguments and answers the marked bytes, or throws.</summary>
+        /// <param name="content">The file.</param>
+        /// <param name="contentType">The media type.</param>
+        /// <param name="watermark">The watermark.</param>
+        /// <returns>The marked bytes.</returns>
+        public byte[] Watermark(byte[] content, string contentType, DocumentWatermarkDTO watermark)
+        {
+            Calls++;
+            (ReceivedContent, ReceivedContentType, ReceivedWatermark) = (content, contentType, watermark);
+            return Throws ? throw new InvalidOperationException("test") : Watermarked;
         }
     }
 }

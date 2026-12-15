@@ -10,8 +10,10 @@ namespace CatholicConnect.Parish.Application.Services.DocumentCenter
     /// - Phase DC3: the audience rule is applied by the procedure (Selected Families documents reach only their families); a personalised PDF is filled in
     ///   memory with the token user's member and family data through IPdfFormFiller (the filled fields read-only; a blank form when the user has no member);
     ///   an Online Form is read and submitted here, each answer validated against its field on the server, with the staff notified in the same transaction.
+    /// - Phase DC4: the preview of a View Only document is watermarked in memory through IPdfWatermarker with the token user's name and the server time
+    ///   (DocumentWatermarkSetting); an image becomes a one-page PDF; a watermark failure answers 500 and never serves the file unmarked.
     /// </summary>
-    public class DocumentCenterService(IDocumentCenterRepository repository, IFileHandlerService fileHandler, IPdfFormFiller pdfFormFiller, UserContextData userContext, ILogger<DocumentCenterService> logger): IDocumentCenterService
+    public class DocumentCenterService(IDocumentCenterRepository repository, IFileHandlerService fileHandler, IPdfFormFiller pdfFormFiller, IPdfWatermarker pdfWatermarker, IOptions<DocumentWatermarkSetting> watermarkOptions, UserContextData userContext, ILogger<DocumentCenterService> logger): IDocumentCenterService
     {
         #region GET Methods
 
@@ -111,10 +113,14 @@ namespace CatholicConnect.Parish.Application.Services.DocumentCenter
         /// Validation Details: A non-positive document or language is not found without a database call; the request must carry a user.
         /// Business Logic: The procedure applies the live rule and picks the file of the language (or the default file); a Link document is refused; the file is
         /// read under the parish's document folder only and served without a file name (no attachment disposition: the browser shows it inline) with the
-        /// media type stored at upload; only a served file is recorded as a preview; a missing file is logged and not found.
+        /// media type stored at upload; only a served file is recorded as a preview; a missing file is logged and not found. Phase DC4: when
+        /// DocumentWatermarkSetting.Enabled is set and the document is not View And Download (View Only; AccessMode 0 before script 923 counts as View Only),
+        /// the file (a personalised PDF after it is filled) is watermarked by IPdfWatermarker with "Viewed by {name} · {date time} UTC" (the name from the
+        /// token's user: first and last name, else the user name, else the user id; the time from the server clock) and served as application/pdf; a
+        /// watermark failure is logged and answered 500 without the file and without recording the preview.
         /// Repository Interaction: Calls IDocumentCenterRepository.GetFileAsync() and RecordActivityAsync().
-        /// Response Details: Success with a FileDownloadResult without a file name (a personalised PDF filled for the user); UnAuthorized; NotFound; UnprocessableEntity (a Link document or an Online Form);
-        /// InternalServerError (logged).
+        /// Response Details: Success with a FileDownloadResult without a file name (a personalised PDF filled for the user; a watermarked PDF for View Only);
+        /// UnAuthorized; NotFound; UnprocessableEntity (a Link document or an Online Form); InternalServerError (logged; also a failed watermark).
         /// </remarks>
         /// <param name="documentId">The document.</param>
         /// <param name="languageId">The language of the file, or null for the default file.</param>
@@ -139,13 +145,40 @@ namespace CatholicConnect.Parish.Application.Services.DocumentCenter
                         AppLogger.LogWarning(logger, null, ParishLogMessages.DocumentFileMissing, documentId);
                     }
 
+                    var watermark = watermarkOptions.Value;
+                    bool isWatermarked = watermark.Enabled && file is not null && file.AccessMode != DocumentLimits.AccessModeViewAndDownload;
+                    bool watermarkFailed = false;
                     if (file is not null && content is not null)
                     {
                         content = await PersonaliseAsync(file, content);
+                        if (isWatermarked)
+                        {
+                            var user = userContext.UserDetails.FirstOrDefault();
+                            string viewer = ConversionHelper.JoinText(user?.FirstName, user?.LastName, " ") ?? ConversionHelper.TrimToNull(user?.UserName) ?? userContext.UserId.ToString(CultureInfo.InvariantCulture);
+                            try
+                            {
+                                content = pdfWatermarker.Watermark(content, file.ContentType, new DocumentWatermarkDTO { Text = string.Format(CultureInfo.InvariantCulture, ParishMessages.DocumentWatermarkText, viewer, ConversionHelper.FormatDateTime(DateTime.UtcNow)), Opacity = watermark.Opacity, IncludeFooter = watermark.IncludeFooter });
+                            }
+                            catch (Exception ex) when (ex is not OutOfMemoryException)
+                            {
+                                AppLogger.LogError(logger, ex, ParishLogMessages.DocumentWatermarkFailed, documentId, userContext.UserId);
+                                content = null;
+                                watermarkFailed = true;
+                            }
+                        }
+                    }
+
+                    if (file is not null && content is not null)
+                    {
                         await repository.RecordActivityAsync(file, DocumentLimits.ActivityPreview);
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
-                        result.ResultData = new FileDownloadResult { Content = content, ContentType = file.ContentType };
+                        result.ResultData = new FileDownloadResult { Content = content, ContentType = isWatermarked ? DocumentLimits.PdfContentType : file.ContentType };
+                    }
+                    else if (watermarkFailed)
+                    {
+                        result.StatusCode = ErrorCodes.InternalServerError;
+                        result.StatusMessage = ErrorMessages.InternalServerError;
                     }
                     else
                     {

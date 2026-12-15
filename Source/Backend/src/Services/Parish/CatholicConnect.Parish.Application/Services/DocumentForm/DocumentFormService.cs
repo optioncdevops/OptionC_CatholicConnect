@@ -115,7 +115,8 @@ namespace CatholicConnect.Parish.Application.Services.DocumentForm
         /// Purpose: The submission detail of the Form Submissions page.
         /// Request Flow: DocumentFormController.GetFormSubmission() -> DocumentFormService.GetSubmissionAsync() -> IDocumentFormRepository.GetSubmissionAsync().
         /// Validation Details: A non-positive id is not found without a database call; the request must carry a user whose role is the Admin or the Pastor.
-        /// Business Logic: A submission of another parish is not found; a Multiple Choice answer is the stored JSON array of the options.
+        /// Business Logic: A submission of another parish is not found; a Multiple Choice answer is sent as the joined text of its options (AnswerText, the
+        /// join the Excel export uses), so the page shows the value unchanged (phase DC4).
         /// Repository Interaction: Calls IDocumentFormRepository.GetSubmissionAsync().
         /// Response Details: Success with the submission; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -139,6 +140,11 @@ namespace CatholicConnect.Parish.Application.Services.DocumentForm
                 else
                 {
                     var submission = id > 0 ? await repository.GetSubmissionAsync(id) : null;
+                    foreach (var answer in submission?.Answers ?? [])
+                    {
+                        answer.Value = AnswerText(answer.FieldType, answer.Value);
+                    }
+
                     result.ResultData = submission;
                     (result.StatusCode, result.StatusMessage) = submission is null ? (ErrorCodes.NotFound, ErrorMessages.NoRecordFound) : (ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully);
                 }
@@ -368,7 +374,7 @@ namespace CatholicConnect.Parish.Application.Services.DocumentForm
         }
 
         /// <summary>
-        /// The text of one stored answer in the export: a Multiple Choice answer lists its options separated by DocumentFormLimits.ExportOptionSeparator; any
+        /// The text of one stored answer in the export and the submission detail: a Multiple Choice answer lists its options separated by DocumentFormLimits.ExportOptionSeparator; any
         /// other answer is shown as stored.
         /// </summary>
         /// <param name="fieldType">The field type.</param>

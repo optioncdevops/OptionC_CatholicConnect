@@ -25,7 +25,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentCenter
         /// <returns>The service.</returns>
         private DocumentCenterService Service(UserContextData? user = null)
         {
-            return new DocumentCenterService(_repository, _files, new FakePdfFormFiller(), user ?? TestUsers.SignedIn(), _logger);
+            return new DocumentCenterService(_repository, _files, new FakePdfFormFiller(), new FakePdfWatermarker(), Options.Create(new DocumentWatermarkSetting()), user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>Stores the PDF of the fake file row.</summary>

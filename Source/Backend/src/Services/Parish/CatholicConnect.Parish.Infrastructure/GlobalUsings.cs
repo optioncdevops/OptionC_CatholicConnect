@@ -6,8 +6,11 @@ global using Dapper;
 
 global using Microsoft.AspNetCore.Http;
 
+global using PdfSharp.Drawing;
+global using PdfSharp.Fonts;
 global using PdfSharp.Pdf;
 global using PdfSharp.Pdf.IO;
+global using PdfSharp.WPFonts;
 
 global using CatholicConnect.Parish.Infrastructure.Constants;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Activity;

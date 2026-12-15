@@ -113,6 +113,8 @@
             services.AddScoped<IDocumentCenterRepository, DocumentCenterRepository>();
             services.AddScoped<IDocumentFormRepository, DocumentFormRepository>();
             services.AddSingleton<IPdfFormFiller, PdfFormFiller>();
+            services.AddSingleton<IPdfWatermarker, PdfWatermarker>();
+            PdfWatermarker.ConfigureFonts();
             services.AddScoped<IPostRepository, PostRepository>();
             services.AddScoped<IPostInteractionRepository, PostInteractionRepository>();
             services.AddScoped<ISurveyRepository, SurveyRepository>();
@@ -288,6 +290,9 @@
             // The due-date reminder of the Documents Center: notifies the parishioners of a document whose due date is near (DocumentReminder)
             services.Configure<DocumentReminderSetting>(configuration.GetSection(DocumentReminderSetting.SectionName));
             services.AddHostedService<DocumentReminderWorker>();
+
+            // The watermark of a View Only preview of the Documents Center: the viewer's name and the time of the view on every page (DocumentWatermark)
+            services.Configure<DocumentWatermarkSetting>(configuration.GetSection(DocumentWatermarkSetting.SectionName));
 
             // The payment job (Phase D): expires the abandoned online payment attempts and sends the refunds that are due again (StorePaymentJob)
             services.Configure<StorePaymentJobSetting>(configuration.GetSection(StorePaymentJobSetting.SectionName));

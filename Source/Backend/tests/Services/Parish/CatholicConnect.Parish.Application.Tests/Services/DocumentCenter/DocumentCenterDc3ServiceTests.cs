@@ -50,7 +50,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentCenter
         /// <returns>The service.</returns>
         private DocumentCenterService Service(UserContextData? user = null)
         {
-            return new DocumentCenterService(_repository, _files, _pdfFiller, user ?? new UserContextData { UserId = 7, ParishId = 12, RoleId = 10 }, _logger);
+            return new DocumentCenterService(_repository, _files, _pdfFiller, new FakePdfWatermarker(), Options.Create(new DocumentWatermarkSetting()), user ?? new UserContextData { UserId = 7, ParishId = 12, RoleId = 10 }, _logger);
         }
 
         /// <summary>Stores the PDF of the fake repository's file under the parish folder.</summary>

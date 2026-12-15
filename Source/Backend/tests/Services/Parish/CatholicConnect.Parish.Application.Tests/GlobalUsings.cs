@@ -10,6 +10,7 @@ global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Logging.Abstractions;
 global using BSoft.XlsxForge.WorkbookObjectModel;
 global using Dapper;
+global using PdfSharp.Pdf;
 global using PdfSharp.Pdf.IO;
 global using CatholicConnect.Parish.Application.Constants;
 global using CatholicConnect.Parish.Application.Contracts.Authentication;

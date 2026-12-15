@@ -320,21 +320,10 @@ export const submissionsFileName = (title: string): string => `${title.trim() ==
 export const submissionFamilyText = (familyName: string | null, familyCode: string | null): string =>
   familyName ? (familyCode ? `${familyName} (${familyCode})` : familyName) : '-'
 
-/** The chosen options of a stored Multiple Choice answer (JSON text of a list); a value that is not such a list is one option. */
-const choicesOf = (value: string): string[] => {
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [value]
-  } catch {
-    return [value]
-  }
-}
-
-/** The text of one answer of a submission: a Multiple Choice answer lists its options, a date is shown as a US date, an empty answer is `-`. */
+/** The text of one answer of a submission: the API already sends a Multiple Choice answer as the joined text of its options, a date is shown as a US date, an empty answer is `-`. */
 export const answerText = (answer: FormSubmissionAnswer): string => {
   const value = answer.value ?? ''
   if (value.trim() === '') return '-'
-  if (answer.fieldType === DOCUMENT_FORM_FIELD_TYPE.multipleChoice) return choicesOf(value).join(', ')
   if (answer.fieldType === DOCUMENT_FORM_FIELD_TYPE.date) return formatDate(value)
   return value
 }

@@ -3664,16 +3664,19 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string DocumentAudienceFamilyInvalid = "The Selected Families Are Not Valid.";
 
         /// <summary>Only a View Only or View And Download document can be personalised.</summary>
-        public const string DocumentPersonalisedModeInvalid = "Only A View Only Or View And Download Document Can Be Personalised.";
+        public const string DocumentPersonalisedModeInvalid = "Only A View Only Or View And Download Document Can Be Personalized.";
 
         /// <summary>A personalised document has a file that is not a PDF, or the field map names a document that is not personalised (procedure Result -10).</summary>
-        public const string DocumentPersonalisedNeedsPdf = "A Personalised Document Accepts Only PDF Files.";
+        public const string DocumentPersonalisedNeedsPdf = "A Personalized Document Accepts Only PDF Files.";
 
         /// <summary>The PDF of a personalised document has no form field to fill.</summary>
         public const string DocumentPersonalisedNoFields = "The PDF Has No Form Fields To Fill.";
 
         /// <summary>The PDF file could not be read.</summary>
         public const string DocumentPdfUnreadable = "The PDF File Could Not Be Read.";
+
+        /// <summary>The watermark of a View Only preview (phase DC4): {0} the viewer's name, {1} the date and time of the view (server UTC, ConversionHelper.FormatDateTime).</summary>
+        public static readonly System.Text.CompositeFormat DocumentWatermarkText = System.Text.CompositeFormat.Parse("Viewed by {0} \u00B7 {1} UTC");
 
         /// <summary>The file asked for the form fields is not a PDF.</summary>
         public const string DocumentFileNotPdf = "This File Is Not A PDF.";
@@ -5179,6 +5182,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a PDF could not be read or filled; the file is served or refused without the personal data.</summary>
         public const string DocumentPdfUnreadable = "The PDF of document {Id} could not be read or filled";
+
+        /// <summary>The watermark of a View Only preview could not be drawn (phase DC4; the preview is answered 500, the file is not served).</summary>
+        public const string DocumentWatermarkFailed = "The watermark of the preview of document {Id} for user {UserId} could not be drawn";
     }
 
     /// <summary>

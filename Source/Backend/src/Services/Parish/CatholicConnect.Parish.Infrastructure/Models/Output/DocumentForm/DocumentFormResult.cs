@@ -177,7 +177,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentForm
         /// <summary>Gets or sets the field type.</summary>
         public byte FieldType { get; set; }
 
-        /// <summary>Gets or sets the answer as stored (a Multiple Choice answer is a JSON array of the options), or null when not answered.</summary>
+        /// <summary>Gets or sets the answer as stored (a Multiple Choice answer is read as a JSON array of the options and sent as the joined text of the
+        /// options, DocumentFormLimits.ExportOptionSeparator), or null when not answered.</summary>
         public string? Value { get; set; }
     }
 

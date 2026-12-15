@@ -175,6 +175,10 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.DocumentCenter
 
         /// <summary>Gets or sets a value indicating whether the document is personalised: a PDF file is pre-filled with the user's own data (phase DC3).</summary>
         public bool IsPersonalised { get; set; }
+
+        /// <summary>Gets or sets the access mode of the document (DocumentLimits.AccessModeViewOnly, AccessModeViewAndDownload, ...; script 923, phase DC4): a
+        /// View Only preview is watermarked. 0 before script 923 is applied, which the service treats as View Only (the preview is watermarked).</summary>
+        public byte AccessMode { get; set; }
     }
 
     /// <summary>

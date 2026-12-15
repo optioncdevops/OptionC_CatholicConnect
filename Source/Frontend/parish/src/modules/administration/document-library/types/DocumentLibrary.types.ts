@@ -400,7 +400,7 @@ export interface FormSubmissionRow {
   status: number
 }
 
-/** One answer of a submission (`DocumentFormAnswerResult`): a Multiple Choice value is the list of the chosen options as JSON text. */
+/** One answer of a submission (`DocumentFormAnswerResult`): a Multiple Choice value is the joined text of the chosen options, sent by the API. */
 export interface FormSubmissionAnswer {
   fieldId: number
   label: string
