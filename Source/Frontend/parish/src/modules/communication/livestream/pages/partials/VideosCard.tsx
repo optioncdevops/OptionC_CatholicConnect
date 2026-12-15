@@ -50,7 +50,7 @@ export function VideosCard({ pageTitle, videos }: VideosCardProps) {
       title="Faith Formation Videos"
       icon={<Icon as={Video} />}
       header="band"
-      actions={categories.length > 2 ? (
+      actions={categories.length > 1 ? (
         <PillGroup>
           {categories.map((item) => (
             <PillButton key={item} id={`btnVideoCategory${videoCategoryKey(item)}`} pressed={item === active} onClick={() => { setCategory(item) }}>{item}</PillButton>

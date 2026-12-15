@@ -8,9 +8,9 @@ namespace CatholicConnect.Parish.Application.Contracts.Prayer
         #region GET Methods
 
         /// <summary>
-        /// Returns the reading plan that runs today with the caller's progress.
+        /// Returns every reading plan that runs today with the caller's progress.
         /// </summary>
-        /// <returns>A ResultArgs holding a ReadingPlanResult.</returns>
+        /// <returns>A ResultArgs holding a list of ReadingPlanResult.</returns>
         Task<ResultArgs> GetPlanAsync();
 
         #endregion GET Methods

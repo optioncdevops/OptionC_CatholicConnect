@@ -305,3 +305,9 @@ Catholic resource files (2026-12-11, owner request; features 132 and 131 as befo
 
 
 - 2026-12-11 (owner request): Reading Plans has a View (row click or menu): `ReadingPlanViewModal` shows the dates, status, how many members read the plan and each passage with the number of members who read it. `usp_ParishReadingPlan_Manage` ActionId 1 returns ReaderCount and ActionId 4 returns ReadCount for each passage (script 877, not yet applied; `ParishReadingPlanListResult.ReaderCount`, `ParishReadingPlanItemResult.ReadCount`).
+
+- 2026-12-14 (owner request): `ReadingPlanController.GetReadingPlan` (route unchanged) answers a **list** of `ReadingPlanResult` (every plan that runs today, empty when none) instead of one plan; `IReadingPlanRepository.GetPlanAsync` returns `List<ReadingPlanResult>` and groups the passages by the new `ReadingPlanItemResult.PlanId` (not serialized). Needs script 881. Tests: `ReadingPlanServiceTests.GetPlan_ReturnsEveryRunningPlan`.
+
+### Gift sharing (2026-12-14)
+
+`PlaceOrder` takes an optional `Gift` (`RecipientName`, `RecipientEmail`, `Message`), checked by `StoreOrderGiftDTOValidator`; `GetMyOrder` and `GetOrder` return `IsGift`, `GiftRecipientName`, `GiftRecipientEmail`, `GiftMessage`. No e-mail is sent to the recipient.

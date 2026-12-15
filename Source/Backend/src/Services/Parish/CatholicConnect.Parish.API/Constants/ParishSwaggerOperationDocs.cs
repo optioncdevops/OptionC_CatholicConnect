@@ -5789,10 +5789,10 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ControllerDescription = "The reading plan of the member Prayer page: the plan that runs today and the passages the caller has read (menu Prayer).";
 
             /// <summary>Summary of GetReadingPlan.</summary>
-            public const string GetReadingPlanSummary = "Get the reading plan";
+            public const string GetReadingPlanSummary = "Get the reading plans";
 
             /// <summary>Description of GetReadingPlan.</summary>
-            public const string GetReadingPlanDescription = "Returns the reading plan that runs today with its passages and which of them the caller has read; the plan has no passages when none runs.";
+            public const string GetReadingPlanDescription = "Returns every reading plan that runs today with its passages and which of them the caller has read (the parish's plans first, oldest first); the list is empty when none runs.";
 
             /// <summary>Summary of CheckPlanItem.</summary>
             public const string CheckPlanItemSummary = "Mark a passage read";

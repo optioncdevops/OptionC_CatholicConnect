@@ -89,7 +89,7 @@ export function OrderQueueTab({ pageTitle, canWrite, canOpenDelivery = false, ca
         <StatCard label="Expiring Within A Day" value={String(cards?.expiringSoonCount ?? 0)} tone="danger" muted={(cards?.expiringSoonCount ?? 0) === 0} />
       </Grid>
       <FilterBar wide tight>
-        <DateRangeField id="filterOrderDate" label="Placed On" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
+        <DateRangeField id="filterOrderDate" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
         <Select id="filterOrderStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_STAFF_ORDER_STATUS_OPTIONS} />
         <FilterAction>
           <Button id="btnClearOrderFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreOrderFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>

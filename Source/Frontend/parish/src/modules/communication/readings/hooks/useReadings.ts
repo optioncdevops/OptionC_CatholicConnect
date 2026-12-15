@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { readingService } from '../services/readingService'
 import type { ReadingPlanItemInput } from '../types/Reading.types'
+import { toPlanList } from '../utils/readingUtils'
 
 /** Query keys of the Bible Readings module. */
 export const readingKeys = {
@@ -18,9 +19,9 @@ export const useTodayReadings = () =>
 export const useReadingsByDate = (date: string) =>
   useQuery({ queryKey: [...readingKeys.today, 'day', date], queryFn: () => readingService.getByDate(date), select: (result) => result.data })
 
-/** The active reading plan with the member's progress. */
+/** Every reading plan that runs today with the member's progress. */
 export const useReadingPlan = () =>
-  useQuery({ queryKey: readingKeys.plan, queryFn: () => readingService.getPlan(), select: (result) => result.data })
+  useQuery({ queryKey: readingKeys.plan, queryFn: () => readingService.getPlan(), select: (result) => toPlanList(result.data) })
 
 export function useCheckPlanItem() {
   const client = useQueryClient()
