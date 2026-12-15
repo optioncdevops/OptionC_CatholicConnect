@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 927_Institution_JobRole_Manage_HeadRole.sql (re-creates Institution.usp_JobRole_Manage of 825; as 825 plus -8 in action 2)
+-- Script      : 929_Institution_JobRole_Manage_HeadRole.sql (re-creates Institution.usp_JobRole_Manage of 825; as 825 plus -8 in action 2)
 -- Database    : optionccom_parish
 -- Schema      : Institution
 -- Purpose     : Institutions, phase IN3 (Doc/Migration/Institution/README.md decision IN32, item IN3-2): Institution.usp_JobRole_Manage, the Job Roles page of the
@@ -13,7 +13,7 @@
 --   1 = insert (One)        Name, RoleCategoryId, DisplayOrder, IsActive; CreatedBy = @UserId. Result: the new Id, -2 name exists, -3 category unknown or inactive,
 --                           0 institution not found.
 --   2 = update (Two)        Name, RoleCategoryId, DisplayOrder, IsActive of @Id; UpdatedBy = @UserId. Result: 1 done, 0 not found, -2 name exists, -3 category,
---                           -8 the category is 1 Head while more than one person currently holds the role (one current holder per Head role, script 924).
+--                           -8 the category is 1 Head while more than one person currently holds the role (one current holder per Head role, script 926).
 --   3 = delete (Three)      soft delete (IsDeleted = 1) of @Id; UpdatedBy = @UserId. Result: 1 done, 0 not found, -7 held by a current staff row or an open
 --                           congregation assignment (deactivate it instead).
 --   4 = get by id (Four)    one row: Id, Name, RoleCategoryId, CategoryName, SystemCode, DisplayOrder, IsActive, CurrentStaffCount; none when not found.
@@ -30,9 +30,9 @@
 --               799 (dbo.CongregationAssignment.InstitutionJobRoleId).
 -- Re-runnable : yes (CREATE OR ALTER). Run with sqlcmd -C -I -b.
 -- Status      : 825 written 2026-12-02 and applied; this script written 2026-12-15, NOT applied.
--- Changes in 927 (owner decision 2026-12-15, one current holder per Head role, script 924): action 2 refuses the category 1 Head for a role that more than one
+-- Changes in 929 (owner decision 2026-12-15, one current holder per Head role, script 926): action 2 refuses the category 1 Head for a role that more than one
 --   current staff row holds, read WITH (UPDLOCK, HOLDLOCK) inside the transaction (-8: end all but one first); a unique violation of UX_StaffHeadRole that
---   still occurs answers -8 too. Depends also on 924 (Institution.vw_StaffHeadRole).
+--   still occurs answers -8 too. Depends also on 926 (Institution.vw_StaffHeadRole).
 -- =============================================================================================================
 
 SET NOCOUNT ON;
@@ -122,7 +122,7 @@ BEGIN
                 RETURN;
             END
 
-            -- A Head role has one current holder per institution (924): the category Head is refused while more than one current row holds the role (-8).
+            -- A Head role has one current holder per institution (926): the category Head is refused while more than one current row holds the role (-8).
             IF @RoleCategoryId = 1
                AND (SELECT COUNT(1) FROM dbo.InstitutionStaff WITH (UPDLOCK, HOLDLOCK)
                     WHERE InstitutionId = @InstitutionId AND JobRoleId = @Id AND DateTo IS NULL AND IsDeleted = 0) > 1

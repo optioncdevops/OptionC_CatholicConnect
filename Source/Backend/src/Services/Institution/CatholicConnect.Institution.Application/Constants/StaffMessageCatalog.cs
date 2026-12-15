@@ -21,7 +21,7 @@ namespace CatholicConnect.Institution.Application.Constants
         /// <summary>A second current row for a person assigned here by the congregation (IN25).</summary>
         public const string AssignedByCongregation = "This Person Is Already Assigned Here By The Congregation.";
 
-        /// <summary>Another person currently holds the Head role; {0} is the holder's name (script 925).</summary>
+        /// <summary>Another person currently holds the Head role; {0} is the holder's name (script 927).</summary>
         public static readonly CompositeFormat HeadRoleTaken = CompositeFormat.Parse("This Role Is Already Held By {0}. End Their Role First.");
 
         /// <summary>Another person currently holds the Head role and the name is not known (a race caught by the database).</summary>

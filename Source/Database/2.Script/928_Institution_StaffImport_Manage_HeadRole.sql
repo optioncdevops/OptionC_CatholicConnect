@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 926_Institution_StaffImport_Manage_HeadRole.sql (re-creates Institution.usp_StaffImport_Manage of 829; as 829 plus the Head role finding -22)
+-- Script      : 928_Institution_StaffImport_Manage_HeadRole.sql (re-creates Institution.usp_StaffImport_Manage of 829; as 829 plus the Head role finding -22)
 -- Database    : optionccom_parish
 -- Schema      : Institution
 -- Purpose     : Institutions, phase IN3 item IN3-5 (Doc/Migration/Institution/README.md decision IN28): Institution.usp_StaffImport_Manage, the Import Staff button of the
@@ -18,7 +18,7 @@
 --                      StaffImportLimits.MaxSignInRows, so the invitations of one request stay bounded).
 -- ResultCode   : -4 the Role is not an active job role of the institution (matched by name, IN32); -7 the person (the e-mail, else the names) already holds that role here,
 --                or another row of the file has the same person and role; -10 Can Sign In without an e-mail; -1 Can Sign In asked by a caller who is not the Admin;
---                -22 the Role is a Head role (category 1, script 924) that another person currently holds here, or that an earlier row of the file gives to another
+--                -22 the Role is a Head role (category 1, script 926) that another person currently holds here, or that an earlier row of the file gives to another
 --                person (one current holder per Head role; the first row of the file keeps it).
 -- Unknown ActionId: THROW 50001. @Rows not a JSON array: THROW 50003.
 -- Indexes     : UX_JobRole_InstitutionId_Name (role by name), UX_InstitutionStaff_Current (duplicates), UX_InstitutionUser_UserId_InstitutionId. At most 1,000 rows per call
@@ -26,7 +26,7 @@
 -- Depends on  : 621, 622, 814.
 -- Re-runnable : yes (CREATE OR ALTER). Run with sqlcmd -C -I -b.
 -- Status      : 829 written 2026-12-02 and applied; this script written 2026-12-15.
--- Changes in 926 (owner decision 2026-12-15, one current holder per Head role, script 924):
+-- Changes in 928 (owner decision 2026-12-15, one current holder per Head role, script 926):
 --   - New finding -22 in both actions; action 2 reads the current holders again WITH (UPDLOCK, HOLDLOCK) inside its transaction, so a holder saved by another
 --     session since the check becomes a -22 finding (the row is skipped) instead of a unique violation of UX_StaffHeadRole.
 -- Changes to this unapplied script (review, IN3):

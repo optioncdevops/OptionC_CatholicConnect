@@ -1,7 +1,7 @@
 namespace CatholicConnect.Institution.Infrastructure.Models.Output.Staff
 {
     /// <summary>
-    /// The answer of the Add and Edit writes of Institution.usp_Staff_Manage (ActionIds 1 and 2, script 925): the result and, for a Head role held by someone else, the holder's name.
+    /// The answer of the Add and Edit writes of Institution.usp_Staff_Manage (ActionIds 1 and 2, script 927): the result and, for a Head role held by someone else, the holder's name.
     /// </summary>
     public class StaffSaveResult
     {

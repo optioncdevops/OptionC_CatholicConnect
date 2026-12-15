@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 924_Institution_StaffHeadRole.sql
+-- Script      : 926_Institution_StaffHeadRole.sql
 -- Database    : optionccom_parish
 -- Schema      : Institution
 -- Purpose     : Institutions, one current holder per Head role (owner decision 2026-12-15, QC: "able to select two or more principal role"). A job role of the
@@ -7,9 +7,9 @@
 --               have at most ONE current staff row per institution (dbo.InstitutionStaff with DateTo NULL and IsDeleted 0). Two different Head roles may be held at
 --               the same time (a President and a Principal, common in US Catholic high schools); the rule is per role, not per category.
 --               The guard is an indexed view, so every path that writes a staff row or changes a role's category is held to it, also under concurrency: Add Staff,
---               Edit Staff (role change), Import Staff (827, 829 and their replacements 925, 926), the first Admin of a new institution (823, 625), a new Admin
---               (822), a congregation assignment (800 through 801, 802, 803) and a category change on the Job Roles page (825, replaced by 927). A second current
---               holder raises error 2601 on UX_StaffHeadRole; scripts 925 to 927 check first and answer a code the API turns into a message (the callers that
+--               Edit Staff (role change), Import Staff (827, 829 and their replacements 927, 928), the first Admin of a new institution (823, 625), a new Admin
+--               (822), a congregation assignment (800 through 801, 802, 803) and a category change on the Job Roles page (825, replaced by 929). A second current
+--               holder raises error 2601 on UX_StaffHeadRole; scripts 927 to 929 check first and answer a code the API turns into a message (the callers that
 --               only map 2601, 801 / 802 / 803 and 822, answer their own "already holds" code).
 -- Objects     : view Institution.vw_StaffHeadRole (WITH SCHEMABINDING): one row per current staff row whose job role is in category 1 (Id, InstitutionId, JobRoleId).
 --               UNIQUE CLUSTERED INDEX UX_StaffHeadRole (InstitutionId, JobRoleId).

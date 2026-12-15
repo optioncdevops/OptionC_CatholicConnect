@@ -101,7 +101,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.Staff
         /// Purpose: The Save button of Add Staff.
         /// Request Flow: StaffService.AddStaffAsync() -> StaffRepository.AddStaffAsync() -> SQL Server.
         /// Validation Details: StaffDTOValidator ran before the action.
-        /// Business Logic: The procedure checks the job role, the picked person (in the diocese), the congregation rule (IN25), duplicates and the one current holder of a Head role (script 925); CreatedBy is UserContextData.UserId.
+        /// Business Logic: The procedure checks the job role, the picked person (in the diocese), the congregation rule (IN25), duplicates and the one current holder of a Head role (script 927); CreatedBy is UserContextData.UserId.
         /// Repository Interaction: Runs StoredProcedure.StaffManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new staff id or a StaffOutcome, with the holder's name for StaffOutcome.HeadRoleTaken.
         /// </remarks>
@@ -143,7 +143,7 @@ namespace CatholicConnect.Institution.Infrastructure.Repositories.Staff
         /// Purpose: The Save button of Edit Staff.
         /// Request Flow: StaffService.UpdateStaffAsync() -> StaffRepository.UpdateStaffAsync() -> SQL Server.
         /// Validation Details: StaffUpdateDTOValidator ran before the action.
-        /// Business Logic: The person's own fields change only for an entered person; a congregation row is refused; a new Head role must have no other current holder (script 925); UpdatedBy is UserContextData.UserId.
+        /// Business Logic: The person's own fields change only for an entered person; a congregation row is refused; a new Head role must have no other current holder (script 927); UpdatedBy is UserContextData.UserId.
         /// Repository Interaction: Runs StoredProcedure.StaffManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
         /// Response Details: The id of the current row or a StaffOutcome, with the holder's name for StaffOutcome.HeadRoleTaken.
         /// </remarks>

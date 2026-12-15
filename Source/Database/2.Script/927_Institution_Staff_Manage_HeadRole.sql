@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 925_Institution_Staff_Manage_HeadRole.sql (re-creates Institution.usp_Staff_Manage of 827; every action as 827 except the Head role rule below)
+-- Script      : 927_Institution_Staff_Manage_HeadRole.sql (re-creates Institution.usp_Staff_Manage of 827; every action as 827 except the Head role rule below)
 -- Database    : optionccom_parish
 -- Schema      : Institution
 -- Purpose     : Institutions, phase IN3 item IN3-4 (Doc/Migration/Institution/README.md decisions IN10, IN15, IN25, IN29, IN32, section 5.2): Institution.usp_Staff_Manage,
@@ -32,7 +32,7 @@
 --   1 = insert (One)       @PersonSource 1 (entered: @FirstName, @LastName, @Email, @Phone, address) or 3 / 4 / 5 with @PersonId; @JobRoleId, @DateFrom, @Notes.
 --                          Result: the new staff id; -4 not an active job role here; -5 the person is not in the diocese; -6 assigned here by the congregation (checked
 --                          inside the transaction under UPDLOCK, HOLDLOCK); -7 the person already holds that job role here (UX_InstitutionStaff_Current); -22 the job role
---                          is a Head role (category 1) another person currently holds here (924): the result row also carries HolderName.
+--                          is a Head role (category 1) another person currently holds here (926): the result row also carries HolderName.
 --   2 = update (Two)       @Id (a current row), @JobRoleId, @DateFrom, @Notes and, for an entered person, the names, e-mail, phone and address. A different @JobRoleId is a
 --                          role change (see the rules; @DateFrom must be after the current Date From, else -8, and not in the future, else -19). Result: the id of the current
 --                          row (the new one after a role change); 0 not found; -1; -2; -4; -7; -8; -9 the row has ended; -11; -19; -20 the e-mail is read only; -21 another
@@ -70,10 +70,10 @@
 --               816 (Institution.InstitutionUser, PasswordReset), 813.
 -- Re-runnable : yes (CREATE OR ALTER). Run with sqlcmd -C -I -b.
 -- Status      : 827 written 2026-12-02 and applied; this script written 2026-12-15.
--- Changes in 925 (owner decision 2026-12-15, one current holder per Head role, script 924):
+-- Changes in 927 (owner decision 2026-12-15, one current holder per Head role, script 926):
 --   - Actions 1 and 2 (role change): inside the transaction, a current row of ANOTHER person (PersonKey differs) in the same job role of category 1 Head, read
 --     WITH (UPDLOCK, HOLDLOCK), refuses the save with -22 and the holder's name (HolderName: the names on the row, else those of the picked religious, pastor or
---     member, as a congregation row carries none). The same person in the same role stays -7. A unique violation of UX_StaffHeadRole (924) that still occurs
+--     member, as a congregation row carries none). The same person in the same role stays -7. A unique violation of UX_StaffHeadRole (926) that still occurs
 --     (a writer that does not take these locks) answers -22 without a name.
 -- Changes to this unapplied script (review, IN3):
 --   - The ActionId branches run in order 1 to 10 (a shared row prelude for 2, 3, 4, 6 to 9 and one shared transaction for the writes of 3, 6, 8 and 9 at the end).
@@ -194,7 +194,7 @@ BEGIN
                 RETURN;
             END
 
-            -- One current holder per Head role (924): another person's current row in this role refuses the save, with the holder's name (-22).
+            -- One current holder per Head role (926): another person's current row in this role refuses the save, with the holder's name (-22).
             SELECT TOP (1) @HolderName = LTRIM(RTRIM(CONCAT(COALESCE(h.FirstName, rp.FirstName, pu.FirstName, pm.FirstName), N' ',
                                                             COALESCE(h.LastName, rp.LastName, pu.LastName, pm.LastName))))
             FROM dbo.InstitutionStaff AS h WITH (UPDLOCK, HOLDLOCK)
@@ -339,7 +339,7 @@ BEGIN
 
             IF @JobRoleId <> @RowJobRoleId
             BEGIN
-                -- One current holder per Head role (924): another person's current row in this role refuses the save, with the holder's name (-22).
+                -- One current holder per Head role (926): another person's current row in this role refuses the save, with the holder's name (-22).
                 SELECT TOP (1) @HolderName = LTRIM(RTRIM(CONCAT(COALESCE(h.FirstName, rp.FirstName, pu.FirstName, pm.FirstName), N' ',
                                                                 COALESCE(h.LastName, rp.LastName, pu.LastName, pm.LastName))))
                 FROM dbo.InstitutionStaff AS h WITH (UPDLOCK, HOLDLOCK)
