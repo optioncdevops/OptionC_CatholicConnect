@@ -344,6 +344,15 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The zip code of the physical address.</summary>
             public const string PhysicalZipCode = "@PhysicalZipCode";
+
+            /// <summary>The minutes an e-mail change code stays valid (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string CodeMinutes = "@CodeMinutes";
+
+            /// <summary>The wrong e-mail change codes allowed in one hour (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string MaxAttempts = "@MaxAttempts";
+
+            /// <summary>The seconds before another e-mail change code may be sent (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string ResendSeconds = "@ResendSeconds";
         }
 
         /// <summary>
@@ -2406,6 +2415,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The display order of the topic (0 to 999).</summary>
             public const string SortOrder = "@SortOrder";
+
+            /// <summary>The ministry or group an "I'm Interested" is for (Parish.usp_MinistryInterest_Manage, script 880).</summary>
+            public const string MinistryId = "@MinistryId";
+
+            /// <summary>The optional note of an "I'm Interested" (nvarchar(1000)).</summary>
+            public const string Note = "@Note";
         }
 
         /// <summary>

@@ -17,7 +17,7 @@ export interface ModalProps {
   /** An icon on a soft tile before the title (what the dialog is about). */
   icon?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
-  /** Buttons at the bottom, centred on the footer band: Save (or the other actions) first in the order the page writes them, Cancel last (`inActionOrder`, owner order 2026-12-08). */
+  /** Buttons at the bottom, right-aligned on the footer band (seminary defect 2026-12-12): Save (or the other actions) first in the order the page writes them, Cancel last (`inActionOrder`, owner order 2026-12-08). */
   footer?: ReactNode
   /** Where the panel sits: a centred dialog or a side drawer. */
   placement?: 'center' | 'right'
@@ -34,7 +34,7 @@ const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
  *
  * The look (the EventGive / Donor dialogs, 2026-12-04): a soft blurred backdrop, a slim header on a light tinted band with an optional icon tile, the title, one description line
- * and a bordered Close button; a body with room to breathe; and a slim footer on a quiet grey band with the buttons centred.
+ * and a bordered Close button; a body with room to breathe; and a slim footer on a quiet grey band with the buttons right-aligned.
  */
 export function Modal({ id, open, onClose, title, description, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
@@ -92,7 +92,7 @@ export function Modal({ id, open, onClose, title, description, icon, size = 'md'
         </header>
         {/* Only the body is "inside a modal" for the form layout: a `FormActions` passed as `footer` is already on the footer band and stays plain. */}
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line-strong px-6 py-5"><div ref={setNoteSlot} className="-mt-2 mb-2 flex justify-end empty:hidden" /><ModalLayoutContext.Provider value><ModalNoteSlotContext.Provider value={noteSlot}>{children}</ModalNoteSlotContext.Provider></ModalLayoutContext.Provider></div>
-        {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface [&_[data-variant=outline]]:border-line [&_[data-variant=outline]]:hover:border-primary-200 [&_[data-variant=outline]]:hover:bg-primary-50 dark:[&_[data-variant=outline]]:hover:border-primary-800 dark:[&_[data-variant=outline]]:hover:bg-primary-950">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
       </div>
     </div>,
     document.body,

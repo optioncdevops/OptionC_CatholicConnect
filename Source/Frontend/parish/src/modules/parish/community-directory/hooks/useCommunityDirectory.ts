@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PagedResult } from '@app/api/unwrapEnvelope'
 import { communityDirectoryService } from '../services/communityDirectoryService'
-import type { CommunityDirectoryMinistryKind, DirectoryContactInput, DirectoryContactUpdateInput } from '../types/CommunityDirectory.types'
+import type { CommunityDirectoryMinistryKind, DirectoryContactInput, DirectoryContactUpdateInput, MinistryInterestInput } from '../types/CommunityDirectory.types'
 import { COMMUNITY_DIRECTORY_PAGE_SIZE, nextPageOf } from '../utils/communityDirectoryUtils'
 
 /** Query keys of the Community Directory; a list key holds everything its query sends. */
@@ -129,5 +129,14 @@ export function useDeleteDirectoryContact() {
   return useMutation({
     mutationFn: (id: number): Promise<ApiResult<null>> => communityDirectoryService.removeContact(id),
     onSuccess: () => client.invalidateQueries({ queryKey: communityDirectoryKeys.contacts }),
+  })
+}
+
+/** An "I'm Interested" answers with the `ApiResult` for the page's toast; the cards of that kind refetch (the button becomes "Interest Sent"). */
+export function useExpressMinistryInterest() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: MinistryInterestInput): Promise<ApiResult<number>> => communityDirectoryService.expressInterest(input),
+    onSuccess: (_result, input) => client.invalidateQueries({ queryKey: communityDirectoryKeys.ministries(input.kind) }),
   })
 }

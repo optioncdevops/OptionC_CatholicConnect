@@ -21,8 +21,8 @@ export function StageGuideCard({ showMinor }: { showMinor: boolean }) {
     >
       <Show when={open}>
         <Grid cols={showMinor ? 'cards-3' : 4}>
-          {STAGE_GUIDE.filter((entry) => showMinor || entry.stageId !== STAGE_ID.minorPathway).map((entry) => (
-            <SecondaryCard key={entry.stage} id={`cardGuide${toPascalCase(entry.stage)}`} title={entry.stage} actions={<Badge tone={stageTone(entry.stageId)}>{entry.length}</Badge>}>
+          {STAGE_GUIDE.filter((entry) => showMinor || entry.stageId !== STAGE_ID.minorPathway).map((entry, index) => (
+            <SecondaryCard key={entry.stage} id={`cardGuide${toPascalCase(entry.stage)}`} title={`${String(index + 1)}. ${entry.stage}`} actions={<Badge tone={stageTone(entry.stageId)}>{entry.length}</Badge>}>
               <Stack gap={2}>
                 <Fact label="Purpose" value={entry.purpose} />
                 <Fact label="Milestones In This Stage" value={entry.milestones} />

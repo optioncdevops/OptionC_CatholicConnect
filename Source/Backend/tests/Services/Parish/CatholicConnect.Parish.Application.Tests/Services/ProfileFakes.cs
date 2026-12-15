@@ -73,12 +73,30 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public ChangeEmailDTO? ReceivedEmail { get; private set; }
 
         /// <summary>Records the email change and returns the configured outcome (a ProfileEmailStatus value).</summary>
-        /// <param name="input">The new email and the current password.</param>
+        /// <param name="input">The new email and the code.</param>
         /// <returns>The configured outcome.</returns>
         public Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input)
         {
             Calls++;
             ReceivedEmail = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Gets the new email received by the last SaveEmailChangeCodeAsync call.</summary>
+        public SendEmailChangeCodeDTO? ReceivedCodeEmail { get; private set; }
+
+        /// <summary>Gets the code received by the last SaveEmailChangeCodeAsync call.</summary>
+        public string? ReceivedCode { get; private set; }
+
+        /// <summary>Records the new email and the code and returns the configured outcome (a ProfileEmailStatus value).</summary>
+        /// <param name="input">The new email.</param>
+        /// <param name="code">The code.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ProfileSaveResult> SaveEmailChangeCodeAsync(SendEmailChangeCodeDTO input, string code)
+        {
+            Calls++;
+            ReceivedCodeEmail = input;
+            ReceivedCode = code;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 

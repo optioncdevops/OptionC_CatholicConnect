@@ -56,7 +56,7 @@ export default function CommunityDirectoryListPage() {
       <SearchBanner
         id="bannerCommunityDirectory"
         title="Find People, Ministries And Groups"
-        description="Search the households, staff, ministries, councils and groups of the parish."
+        description="Visible only to registered parishioners who are signed in. Contact people through private portal messages."
         stats={stats}
         searchId="txtSearchDirectory"
         searchLabel="Search Directory"

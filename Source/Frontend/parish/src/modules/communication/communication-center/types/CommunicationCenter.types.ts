@@ -46,7 +46,7 @@ export interface PrayerRequestRow {
 }
 
 /** Who may see a prayer request (the form value; the API takes its number, 1 to 4). */
-export type PrayerVisibility = 'all' | 'wall' | 'chain' | 'clergy'
+export type PrayerVisibility = 'wall' | 'clergy'
 
 /** The body of `CommunicationCenter/SavePrayerRequest`. */
 export interface PrayerRequestInput {
@@ -104,7 +104,7 @@ export interface ConversationStartInput {
   recipientUserId: number | null
 }
 
-/** A priest of the parish a new message can go to (`GetMessageRecipients`). */
+/** A user of the parish a new message can go to: a priest, admin or staff user (`GetMessageRecipients`). */
 export interface MessageRecipientRow {
   userId: number
   name: string
@@ -114,8 +114,11 @@ export interface MessageRecipientRow {
 
 /** A person to write to, chosen on another page (the Community Directory); the API decides whether the person may receive it. */
 export interface MessageRecipientPreset {
-  userId: number
+  /** The person's sign-in account, or null for the parish office (an association whose head does not sign in). */
+  userId: number | null
   name: string
+  /** A subject to start with ("About Music Ministry"), or none. */
+  subject?: string
 }
 
 /** The route state of `/communication-center`: `messageTo` opens New Message addressed to that person. */

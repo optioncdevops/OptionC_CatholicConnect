@@ -90,7 +90,7 @@ export default function DirectoryContactListPage() {
         id="dlgDeleteDirectoryContact"
         open={toDelete !== null}
         title="Delete Topic"
-        message="Are you sure to delete this Topic? This cannot be undone."
+        message="Are you sure you want to delete this topic? This cannot be undone."
         recordName={toDelete?.topic}
         confirmLabel="Delete"
         tone="danger"

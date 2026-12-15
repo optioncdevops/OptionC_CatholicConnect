@@ -87,6 +87,24 @@ namespace CatholicConnect.Parish.API.Validators.CommunityDirectory
     }
 
     /// <summary>
+    /// FluentValidation validator for MinistryInterestDTO ("I'm Interested", script 880): a ministry (1) or group (4), a positive ministry id and a note of at
+    /// most 1000 characters.
+    /// </summary>
+    public class MinistryInterestDTOValidator: AbstractValidator<MinistryInterestDTO>
+    {
+        /// <summary>
+        /// Declares the rules of an "I'm Interested".
+        /// </summary>
+        public MinistryInterestDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Kind).Must(kind => kind is MinistryKind.Association or MinistryKind.Community).WithMessage(ParishMessages.MinistryInterestKindInvalid);
+            RuleFor(input => input.MinistryId).GreaterThan(0).WithMessage(ParishMessages.MinistryInterestMinistryInvalid);
+            RuleFor(input => input.Note).MaximumLength(CommunityDirectoryLimits.InterestNoteMaxLength).WithMessage(ParishMessages.MinistryInterestNoteTooLong);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for DirectoryContactUpdateDTO: a positive id and the rules of an add.
     /// </summary>
     public class DirectoryContactUpdateDTOValidator: AbstractValidator<DirectoryContactUpdateDTO>

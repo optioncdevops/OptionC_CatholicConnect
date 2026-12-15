@@ -122,6 +122,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunityDirectory
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.CommunityDirectory.Kind, (byte)query.Kind, DbType.Byte);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -379,6 +380,31 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.CommunityDirectory
             ArgumentNullException.ThrowIfNull(input);
             var parameters = ContactParameters(DefaultNumber.One, input);
             var outcome = await dapperHandler.QuerySingleAsync<DirectoryContactSaveResult>(StoredProcedure.DirectoryContactManage, parameters, CommandType.StoredProcedure);
+            return outcome.Result;
+        }
+
+        /// <summary>
+        /// Tells a ministry or group of the signed-in user's parish that the user is interested ("I'm Interested", script 880).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send the interest of the Ministries and Groups tabs of the Community Directory.
+        /// Request Flow: ICommunityDirectoryService.ExpressInterestAsync() -> ICommunityDirectoryRepository.ExpressInterestAsync() -> SQL Server.
+        /// Validation Details: None; the DTO was validated before the action ran.
+        /// Business Logic: The parish and the person are the token's (Scope); the procedure checks the ministry, a member of it and a second send, then writes the
+        /// interest and the portal message to the leader (or the parish office) in one transaction. A blank note is sent as null.
+        /// Repository Interaction: Runs StoredProcedure.MinistryInterestManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The new id, or 0 (no such ministry), -1 (already told), -2 (already serving).
+        /// </remarks>
+        /// <param name="input">The ministry and the optional note.</param>
+        /// <returns>The procedure's result code.</returns>
+        public async Task<int> ExpressInterestAsync(MinistryInterestDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = Scope(DefaultNumber.One);
+            parameters.Add(Params.CommunityDirectory.Kind, (byte)input.Kind, DbType.Byte);
+            parameters.Add(Params.CommunityDirectory.MinistryId, input.MinistryId, DbType.Int32);
+            parameters.Add(Params.CommunityDirectory.Note, ConversionHelper.LimitText(input.Note, CommunityDirectoryLimits.InterestNoteMaxLength), DbType.String, size: CommunityDirectoryLimits.InterestNoteMaxLength);
+            var outcome = await dapperHandler.QuerySingleAsync<MinistryInterestSaveResult>(StoredProcedure.MinistryInterestManage, parameters, CommandType.StoredProcedure);
             return outcome.Result;
         }
 

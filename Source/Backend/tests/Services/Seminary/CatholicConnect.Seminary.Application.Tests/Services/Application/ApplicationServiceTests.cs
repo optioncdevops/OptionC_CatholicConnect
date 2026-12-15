@@ -141,6 +141,43 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         }
 
         [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
+        [InlineData(-6, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-10, ErrorCodes.UnprocessableEntity, SeminaryMessages.ApplicationClosed)]
+        [InlineData(-12, ErrorCodes.UnprocessableEntity, SeminaryMessages.StateNotInCountry)]
+        public async Task UpdateAsync_Outcome_AnswersItsMessage(int outcome, int status, string message)
+        {
+            _repository.Outcome = outcome;
+
+            var result = await Service().UpdateAsync(new ApplicationUpdateDTO { Id = 8 });
+
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(outcome > 0 ? 8 : null, result.ResultData);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_NoSeminary_AnswersUnauthorizedWithoutCallingTheRepository()
+        {
+            var result = await Service(new UserContextData { UserId = 41 }).UpdateAsync(new ApplicationUpdateDTO { Id = 8 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.DoesNotContain(nameof(IApplicationRepository.UpdateAsync), _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_RepositoryThrows_Answers500()
+        {
+            _repository.Throw = true;
+
+            var result = await Service().UpdateAsync(new ApplicationUpdateDTO { Id = 8 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Theory]
         [InlineData(3, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
         [InlineData(-6, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-9, ErrorCodes.Forbidden, SeminaryMessages.ConfidentialRightRequired)]

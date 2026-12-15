@@ -1,13 +1,19 @@
 import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
-import { todayIsoDate } from '@app/utilities/dateFormat'
+import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { AcceptInput, AcceptValues, AdmissionLookups, AdmissionsTab, Application, ApplicationCounts, ApplicationFormValues, ApplicationInput, ApplicationQuery } from '../types/Admissions.types'
-import { PATHS, PATH_MINOR, STAGES, STAGE_MINOR_PATHWAY, STAGE_PROPAEDEUTIC, UNITED_STATES_COUNTRY_ID } from '../validators/Admissions.validator'
+import { PATHS, PATH_MINOR, STAGES, STAGE_MINOR_PATHWAY, STAGE_PROPAEDEUTIC, UNITED_STATES_COUNTRY_ID, US_CITIZEN_NO } from '../validators/Admissions.validator'
 
-export const ADMISSIONS_PATHS = { list: '/admissions', add: '/add-application', review: '/review-application' } as const
+export const ADMISSIONS_PATHS = { list: '/admissions', add: '/add-application', edit: '/edit-application', review: '/review-application' } as const
+
+/** The answers of "Are You A United States Citizen?". */
+export const US_CITIZEN_OPTIONS: FieldOption[] = [{ value: 'yes', label: 'Yes' }, { value: US_CITIZEN_NO, label: 'No' }]
+
+/** The text of a yes / no answer that may be missing. */
+export const yesNoLabel = (value: boolean | null): string => (value === null ? '-' : value ? 'Yes' : 'No')
 
 /** Application status (backend byte): 1 New, 2 Missing Items, 3 Ready, 4 Accepted, 5 Returned. */
 const STATUS_LABEL: Record<number, string> = { 1: 'New', 2: 'Missing Items', 3: 'Ready', 4: 'Accepted', 5: 'Returned' }
@@ -107,7 +113,8 @@ export const toAcceptInput = (id: number, values: AcceptValues): AcceptInput => 
 })
 
 export const EMPTY_APPLICATION_VALUES: ApplicationFormValues = {
-  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', countryId: UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '', parish: '', guardianName: '', guardianEmail: '', guardianPhone: '',
+  firstName: '', lastName: '', dateOfBirth: '', email: '', phone: '', address: '', city: '', countryId: UNITED_STATES_COUNTRY_ID, stateId: '', zipCode: '', parish: '', parishCity: '', parishPastor: '', parishPhone: '',
+  fatherName: '', fatherOccupation: '', fatherPhone: '', fatherEmail: '', motherName: '', motherOccupation: '', motherPhone: '', motherEmail: '', usCitizen: '', originCountryId: '', ethnicity: '', guardianName: '', guardianEmail: '', guardianPhone: '',
   sponsorId: '', sponsorContact: '', path: '', startYear: '', education: [{ school: '', program: '', years: '' }], priorFormation: '', startingStageOther: false, startingStage: '',
   startingStageReason: '',
 }
@@ -125,11 +132,37 @@ export function toApplicationInput(values: ApplicationFormValues, minor: boolean
     education: values.education.map((row) => ({ school: row.school.trim(), program: row.program.trim(), years: row.years.trim() })),
     guardianName: minor ? values.guardianName.trim() : undefined, guardianEmail: minor ? emptyToUndefined(values.guardianEmail.trim()) : undefined,
     guardianPhone: minor ? emptyToUndefined(values.guardianPhone.trim()) : undefined,
+    parishCity: emptyToUndefined(values.parishCity.trim()), parishPastor: emptyToUndefined(values.parishPastor.trim()), parishPhone: emptyToUndefined(values.parishPhone.trim()),
+    fatherName: emptyToUndefined(values.fatherName.trim()), fatherOccupation: emptyToUndefined(values.fatherOccupation.trim()), fatherPhone: emptyToUndefined(values.fatherPhone.trim()),
+    fatherEmail: emptyToUndefined(values.fatherEmail.trim()), motherName: emptyToUndefined(values.motherName.trim()), motherOccupation: emptyToUndefined(values.motherOccupation.trim()),
+    motherPhone: emptyToUndefined(values.motherPhone.trim()), motherEmail: emptyToUndefined(values.motherEmail.trim()),
+    isUsCitizen: values.usCitizen === '' ? undefined : values.usCitizen !== US_CITIZEN_NO,
+    originCountryId: values.usCitizen === US_CITIZEN_NO ? toPositiveInt(values.originCountryId) : undefined, ethnicity: emptyToUndefined(values.ethnicity.trim()),
+  }
+}
+
+/** The form values of Edit Application from the saved application; the sponsor option value holds its type and id (`1:12`). */
+export function toApplicationFormValues(application: Application): ApplicationFormValues {
+  const otherStage = asksOtherStage(application)
+  return {
+    firstName: application.firstName, lastName: application.lastName, dateOfBirth: isoDatePart(application.dateOfBirth), email: application.email ?? '', phone: application.mobile ?? '',
+    address: application.addressLine ?? '', city: application.city ?? '', countryId: application.countryId ? String(application.countryId) : UNITED_STATES_COUNTRY_ID,
+    stateId: application.stateId ? String(application.stateId) : '', zipCode: application.zipCode ?? '', parish: application.homeParish ?? '',
+    parishCity: application.parishCity ?? '', parishPastor: application.parishPastor ?? '', parishPhone: application.parishPhone ?? '',
+    fatherName: application.fatherName ?? '', fatherOccupation: application.fatherOccupation ?? '', fatherPhone: application.fatherPhone ?? '', fatherEmail: application.fatherEmail ?? '',
+    motherName: application.motherName ?? '', motherOccupation: application.motherOccupation ?? '', motherPhone: application.motherPhone ?? '', motherEmail: application.motherEmail ?? '',
+    usCitizen: application.isUsCitizen === null ? '' : application.isUsCitizen ? 'yes' : US_CITIZEN_NO,
+    originCountryId: application.originCountryId ? String(application.originCountryId) : '', ethnicity: application.ethnicity ?? '',
+    guardianName: application.guardianName ?? '', guardianEmail: application.guardianEmail ?? '', guardianPhone: application.guardianPhone ?? '',
+    sponsorId: `:`, sponsorContact: application.sponsorContact ?? '', path: String(application.path), startYear: application.startYear,
+    education: application.education.length > 0 ? application.education.map((row) => ({ school: row.school, program: row.program ?? '', years: row.years ?? '' })) : [{ school: '', program: '', years: '' }],
+    priorFormation: application.priorFormation ?? '', startingStageOther: otherStage, startingStage: otherStage ? String(application.intendedStageId) : '',
+    startingStageReason: application.startStageReason ?? '',
   }
 }
 
 /** The list's sortable columns and the API's sort names. */
-const SORT_BY: Record<string, string> = { applicant: 'Applicant', receivedOn: 'ReceivedOn', status: 'Status' }
+const SORT_BY: Record<string, string> = { applicant: 'Applicant', sponsor: 'Sponsor', sponsorType: 'SponsorType', path: 'Path', startYear: 'StartYear', source: 'Source', receivedOn: 'ReceivedOn', missingCount: 'MissingCount', status: 'Status' }
 
 /** The list query from the table state and the status tab. */
 export const toApplicationQuery = (state: TableState, tab: AdmissionsTab): ApplicationQuery => ({

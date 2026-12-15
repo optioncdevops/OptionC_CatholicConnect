@@ -1,4 +1,4 @@
-// Form Controls Barrel Export
+﻿// Form Controls Barrel Export
 export type { FormFieldInfoTooltipProp, SelectClearableProp } from "./formControlFieldProps";
 export {
   DEFAULT_SELECT_CLEARABLE,
@@ -80,3 +80,4 @@ export * from "./FormRequiredNote";
 export * from "./FormStatus";
 export * from "./TagInput";
 export * from "./ImageChoiceGroup";
+export * from "./OtpInput";

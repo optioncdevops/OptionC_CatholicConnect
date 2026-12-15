@@ -4,7 +4,7 @@ import type { NotificationQuery, NotificationRow } from '../types/Notification.t
 /** The list page of the module, where a notification without a link opens. */
 export const NOTIFICATIONS_PATH = '/notifications'
 
-/** The Communication Center tab the bell opens: Messages (2026-12-09 the page, 2026-12-11 the tab's own address; owner requests). */
+/** The Communication Center tab that View More of the bell menu opens: Messages (owner requests 2026-12-11 and 2026-12-14). */
 export const COMMUNICATION_CENTER_PATH = '/communication-center/messages'
 
 /** The query of the list from the table state and the Unread Only switch. */

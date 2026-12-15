@@ -379,6 +379,36 @@ namespace CatholicConnect.Parish.API.Controllers.CommunityDirectory
             return ApiResultArgs(await service.AddContactAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Tells a ministry or group of the signed-in user's parish that the user is interested ("I'm Interested", script 880).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send the interest of the Ministries and Groups tabs of the Community Directory.
+        /// Request Flow: Client API POST -> CommunityDirectoryController.ExpressMinistryInterest() -> ICommunityDirectoryService.ExpressInterestAsync() -> Database.
+        /// Validation Details: MinistryInterestDTOValidator runs before the action; FeatureAccessFilter accepts Read Only (ReadIsEnough): a parishioner sends only
+        /// the own interest, never parish data.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICommunityDirectoryService.ExpressInterestAsync().
+        /// Response Details: Standard ResultArgs holding the new id; status 201, or 400, 401, 403, 404 (no such active ministry or group), 409 (already told, or
+        /// already serving), 500.
+        /// </remarks>
+        /// <param name="input">The ministry and the optional note.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="201">Sent.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">The ministry is not an active ministry or group of the parish.</response>
+        /// <response code="409">The user already told this ministry, or already serves in it.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [FeatureAccess(ParishFeature.CommunityDirectory, ReadIsEnough = true)]
+        [ActionName(ApiActionName.Parish.ExpressMinistryInterest)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.CommunityDirectory.ExpressMinistryInterestSummary, Description = ParishSwaggerOperationDocs.CommunityDirectory.ExpressMinistryInterestDescription)]
+        public async Task<IActionResult> ExpressMinistryInterest([FromBody] MinistryInterestDTO input)
+        {
+            return ApiResultArgs(await service.ExpressInterestAsync(input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

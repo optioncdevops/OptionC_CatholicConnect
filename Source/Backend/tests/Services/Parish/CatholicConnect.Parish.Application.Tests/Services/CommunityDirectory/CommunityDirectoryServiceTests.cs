@@ -80,12 +80,13 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunityDirectory
         public async Task GetMinistryListAsync_Page_ReturnsSuccessWithThePage()
         {
             var query = new CommunityDirectoryMinistryQueryDTO { Kind = MinistryKind.Council };
-            _repository.Ministries = new PagedResult<CommunityDirectoryMinistryResult> { Items = [new CommunityDirectoryMinistryResult { Id = 2, Kind = 2, Name = "Finance Council" }], TotalCount = 1 };
+            _repository.Ministries = new PagedResult<CommunityDirectoryMinistryResult> { Items = [new CommunityDirectoryMinistryResult { Id = 2, Kind = 2, Name = "Finance Council", LeaderUserId = 41 }], TotalCount = 1 };
 
             var result = await Service().GetMinistryListAsync(query);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Same(_repository.Ministries, result.ResultData);
+            Assert.Equal(41, Assert.Single(Assert.IsType<PagedResult<CommunityDirectoryMinistryResult>>(result.ResultData).Items).LeaderUserId);
             Assert.Same(query, _repository.Received);
         }
 
@@ -340,6 +341,57 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CommunityDirectory
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage));
+        }
+
+        [Fact]
+        public async Task ExpressInterestAsync_Sent_ReturnsCreatedWithTheConversationId()
+        {
+            _repository.ContactResult = 31;
+            var input = new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 4, Note = "Weekday mornings" };
+
+            var result = await Service().ExpressInterestAsync(input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ParishMessages.MinistryInterestSent, result.StatusMessage);
+            Assert.Equal(31, result.ResultData);
+            Assert.Same(input, _repository.Received);
+        }
+
+        [Theory]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-1, ErrorCodes.Conflict, ParishMessages.MinistryInterestExists)]
+        [InlineData(-2, ErrorCodes.Conflict, ParishMessages.MinistryInterestAlreadyServing)]
+        [InlineData(-9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task ExpressInterestAsync_Refused_ReturnsTheMappedStatus(int outcome, int statusCode, string message)
+        {
+            _repository.ContactResult = outcome;
+
+            var result = await Service().ExpressInterestAsync(new MinistryInterestDTO { Kind = MinistryKind.Community, MinistryId = 4 });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task ExpressInterestAsync_NoUser_ReturnsUnauthorizedWithoutTouchingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).ExpressInterestAsync(new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 4 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task ExpressInterestAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().ExpressInterestAsync(new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 4 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
     }
 }
