@@ -11,7 +11,7 @@ import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteLivestreamEvent, useGoLiveLivestream, useLivestreamEvents } from '../../hooks/usePrayerContent'
 import type { LivestreamEventRow } from '../../types/PrayerContent.types'
-import { localTimeZoneLabel, toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, localTimeZoneLabel, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { ContentDetailModal } from './ContentDetailModal'
 import { LivestreamEventModal } from './LivestreamEventModal'
 
@@ -102,48 +102,50 @@ export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEvent
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardLivestreamEvents"
-        title="Livestream Events"
-        description={`Scheduled broadcasts shown in local time (${timeZone}); stream and replay links appear in View or Edit.`}
-        icon={<Icon as={Video} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddLivestreamEvent" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblLivestreamEvents"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          onRowClick={(row) => { setViewing(row) }}
-          loading={isLoading || isFetching}
-          exportFileName="livestream-events"
-          emptyTitle="No Livestream Events"
-          emptyDescription="Add the broadcasts members see on the Livestream & Videos tab."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Text weight="semibold">{row.title}</Text>
-                {row.tag ? <Badge tone="primary">{row.tag}</Badge> : null}
-              </Row>
-              <Stack gap={0}>
-                <Text size="xs" tone="muted">{`Starts: ${formatUtcDateTime(row.startsAt)} (${timeZone})`}</Text>
-                <Text size="xs" tone="muted">{`Ends: ${formatUtcDateTime(row.endsAt)}`}</Text>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardLivestreamEvents"
+          title="Livestream Events"
+          description={`Scheduled broadcasts shown in local time (${timeZone}); stream and replay links appear in View or Edit.`}
+          icon={<Icon as={Video} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddLivestreamEvent" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblLivestreamEvents"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            onRowClick={(row) => { setViewing(row) }}
+            loading={isLoading || isFetching}
+            exportFileName="livestream-events"
+            emptyTitle="No Livestream Events"
+            emptyDescription="Add the broadcasts members see on the Livestream & Videos tab."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Text weight="semibold">{row.title}</Text>
+                  {row.tag ? <Badge tone="primary">{row.tag}</Badge> : null}
+                </Row>
+                <Stack gap={0}>
+                  <Text size="xs" tone="muted">{`Starts: ${formatUtcDateTime(row.startsAt)} (${timeZone})`}</Text>
+                  <Text size="xs" tone="muted">{`Ends: ${formatUtcDateTime(row.endsAt)}`}</Text>
+                </Stack>
+                <Row justify="end">
+                  <RowActionsMenu
+                    rowDomId={`tblLivestreamEventsRow${intToText(row.id)}`}
+                    suffix={intToText(row.id)}
+                    rowLabel={row.title}
+                    items={rowActions(row)}
+                  />
+                </Row>
               </Stack>
-              <Row justify="end">
-                <RowActionsMenu
-                  rowDomId={`tblLivestreamEventsRow${intToText(row.id)}`}
-                  suffix={intToText(row.id)}
-                  rowLabel={row.title}
-                  items={rowActions(row)}
-                />
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+            )}
+          />
+        </Card>
+      </Show>
       {viewing ? (
         <ContentDetailModal
           id="dlgViewLivestreamEvent"
