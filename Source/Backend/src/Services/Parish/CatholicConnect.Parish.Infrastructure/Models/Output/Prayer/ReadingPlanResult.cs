@@ -29,6 +29,10 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Prayer
     /// </summary>
     public class ReadingPlanItemResult
     {
+        /// <summary>Gets or sets the plan the passage belongs to (the procedure returns the passages of every running plan in one result set; the repository groups them).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int PlanId { get; set; }
+
         /// <summary>Gets or sets the position in the plan (1 to the number of passages).</summary>
         public int Position { get; set; }
 

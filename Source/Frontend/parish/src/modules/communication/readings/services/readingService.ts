@@ -19,9 +19,9 @@ export const readingService = {
   getByDate: async (date: string): Promise<ApiResult<TodayReadings>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<TodayReadings>>(route('GetReadings'), { params: date === '' ? undefined : { date } })),
 
-  /** The active reading plan with the member's progress. */
-  getPlan: async (): Promise<ApiResult<ReadingPlan>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<ReadingPlan>>(planRoute('GetReadingPlan'))),
+  /** Every reading plan that runs today with the member's progress (the parish's first, oldest first). */
+  getPlan: async (): Promise<ApiResult<ReadingPlan[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<ReadingPlan[]>>(planRoute('GetReadingPlan'))),
 
   /** Toggles one passage of the plan between read and unread. */
   checkPlanItem: async (input: ReadingPlanItemInput): Promise<ApiResult<null>> =>

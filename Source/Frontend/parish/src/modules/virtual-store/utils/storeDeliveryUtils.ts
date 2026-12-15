@@ -20,6 +20,12 @@ export const STORE_FULFILMENT_OPTIONS: readonly { value: string; label: string }
   { value: String(STORE_FULFILMENT.delivery), label: 'Delivery' },
 ])
 
+/** The two choices of whom an order is for. */
+export const STORE_GIFT_OPTIONS: readonly { value: string; label: string }[] = Object.freeze([
+  { value: 'self', label: 'Myself' },
+  { value: 'other', label: 'Another Person' },
+])
+
 /** The words of the two ways an order is handed over. */
 export const STORE_FULFILMENT_LABEL: Record<number, string> = {
   [STORE_FULFILMENT.pickup]: 'Pickup',

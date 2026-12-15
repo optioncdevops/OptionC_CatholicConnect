@@ -2064,6 +2064,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the end time is before the start time.</summary>
         public const string LivestreamEndBeforeStart = "End time must not be before the start time.";
 
+        /// <summary>Validation: the category of a video is missing.</summary>
+        public const string VideoCategoryRequired = "Category is required.";
+
         /// <summary>Validation: the video type is not a homily (1) or a faith formation video (2).</summary>
         public const string VideoKindInvalid = "Video type must be a homily or a faith formation video.";
 
@@ -3272,6 +3275,24 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The recipient name is longer than 100 characters.</summary>
         public const string StoreRecipientNameTooLong = "Recipient Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The name of the person a gift is for is missing.</summary>
+        public const string StoreGiftRecipientNameRequired = "Gift Recipient Name Is Required.";
+
+        /// <summary>The name of the person a gift is for is longer than StoreLimits.GiftRecipientNameMaxLength.</summary>
+        public const string StoreGiftRecipientNameTooLong = "Gift Recipient Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The e-mail address of the person a gift is for is missing.</summary>
+        public const string StoreGiftRecipientEmailRequired = "Gift Recipient Email Is Required.";
+
+        /// <summary>The e-mail address of the person a gift is for is longer than StoreLimits.GiftRecipientEmailMaxLength.</summary>
+        public const string StoreGiftRecipientEmailTooLong = "Gift Recipient Email Must Be 254 Characters Or Fewer.";
+
+        /// <summary>The contact number of the person a gift is for is missing or not a phone number.</summary>
+        public const string StoreGiftRecipientPhoneInvalid = "Gift Recipient Phone Must Be 5 To 30 Characters Of Digits And + ( ) . / - And Spaces.";
+
+        /// <summary>The gift message is longer than StoreLimits.GiftMessageMaxLength.</summary>
+        public const string StoreGiftMessageTooLong = "Gift Message Must Be 300 Characters Or Fewer.";
 
         /// <summary>The phone number of a delivery is not 5 to 30 characters of digits and + ( ) . / - and spaces.</summary>
         public const string StoreDeliveryPhoneInvalid = "Phone Must Be 5 To 30 Characters Of Digits And + ( ) . / - And Spaces.";

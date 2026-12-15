@@ -2171,6 +2171,21 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The name of the person who receives a delivery (nvarchar(100)).</summary>
             public const string RecipientName = "@RecipientName";
 
+            /// <summary>Whether the order is a gift for another person (bit).</summary>
+            public const string IsGift = "@IsGift";
+
+            /// <summary>The name of the person a gift is for (nvarchar(100)).</summary>
+            public const string GiftRecipientName = "@GiftRecipientName";
+
+            /// <summary>The e-mail address of the person a gift is for (nvarchar(254)).</summary>
+            public const string GiftRecipientEmail = "@GiftRecipientEmail";
+
+            /// <summary>The gift message (nvarchar(300)).</summary>
+            public const string GiftMessage = "@GiftMessage";
+
+            /// <summary>The contact number of the person a gift is for (nvarchar(30)).</summary>
+            public const string GiftRecipientPhone = "@GiftRecipientPhone";
+
             /// <summary>The phone number of a delivery (nvarchar(30)).</summary>
             public const string Phone = "@Phone";
 

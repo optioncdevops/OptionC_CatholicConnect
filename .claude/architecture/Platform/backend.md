@@ -511,3 +511,7 @@ Catholic resource files (2026-12-11, Parish features 131 and 132): +3 endpoints,
 
 
 - 2026-12-11 (owner request): the member who created a prayer request can delete it. New endpoint `PrayerWall/DeleteMyPrayerRequest?id=` (HTTP DELETE, feature Prayer Wall; service `IPrayerWallService.DeleteAsync`, repository `DeleteAsync`, `usp_PrayerWall_Manage` ActionId 7 = soft delete of the caller's own request, script 872, not yet applied; answer "Deleted successfully."). Tests added to PrayerWallControllerTests and PrayerWallServiceTests.
+
+- 2026-12-14 (Parish): `ReadingPlan/GetReadingPlan` now returns a list of plans (script 881); see `Parish/backend.md`.
+
+Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift Sharing section and Gift Recipient dialog in My Cart; see Parish/{database,backend,frontend}.md.

@@ -1,7 +1,7 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
-const SIZE = { xs: 'size-3.5', sm: 'size-4', md: 'size-5', lg: 'size-6', xl: 'size-8' }
+const SIZE = { xxs: 'size-3', xs: 'size-3.5', sm: 'size-4', md: 'size-5', lg: 'size-6', xl: 'size-8' }
 
 export interface IconProps {
   /** An icon component: `<Icon as={Plus} />`. */

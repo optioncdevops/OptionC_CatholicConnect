@@ -465,3 +465,12 @@ Script 868 (2026-12-10, `868_Parish_PrayerGaps.sql`, written, **not yet applied 
 
 
 - 2026-12-11 (owner request): Reading Plans has a View (row click or menu): `ReadingPlanViewModal` shows the dates, status, how many members read the plan and each passage with the number of members who read it. `usp_ParishReadingPlan_Manage` ActionId 1 returns ReaderCount and ActionId 4 returns ReadCount for each passage (script 877, not yet applied; `ParishReadingPlanListResult.ReaderCount`, `ParishReadingPlanItemResult.ReadCount`).
+
+- 2026-12-14 (owner request, Parish): script 880 `880_Parish_Novena_HideCompleted.sql` (not yet applied) makes `Parish.usp_Novena_Manage` ActionId 1 hide a novena 5 days after its last day for every member; see `Parish/database.md`.
+
+- 2026-12-14 (owner request, Parish): script 881 `881_Parish_ReadingPlan_AllRunning.sql` (not yet applied) makes `Parish.usp_ReadingPlan_Manage` ActionId 1 return every running reading plan; see `Parish/database.md`.
+- 2026-12-14 (owner request, Parish): script 858 no longer seeds default Mass readings, a reading plan or Catholic Resources links; see `Parish/database.md`.
+
+Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift Sharing section and Gift Recipient dialog in My Cart; see Parish/{database,backend,frontend}.md.
+
+Gift phone (2026-12-14): script 883 adds Parish.StoreOrder.GiftRecipientPhone; the Gift Recipient dialog asks for a required recipient phone; run 882 then 883 after 596.

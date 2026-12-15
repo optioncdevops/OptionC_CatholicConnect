@@ -16,7 +16,7 @@ namespace CatholicConnect.Parish.API.Controllers.Prayer
         #region GET Methods
 
         /// <summary>
-        /// Returns the reading plan that runs today with the caller's progress.
+        /// Returns every reading plan that runs today with the caller's progress.
         /// </summary>
         /// <remarks>
         /// Purpose: The reading plan card of the Bible readings tab.
@@ -24,10 +24,10 @@ namespace CatholicConnect.Parish.API.Controllers.Prayer
         /// Validation Details: FeatureAccessFilter checks the right on Prayer Wall.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IReadingPlanService.GetPlanAsync().
-        /// Response Details: Standard ResultArgs holding a ReadingPlanResult with status 200, or 401, 403, 500.
+        /// Response Details: Standard ResultArgs holding a list of ReadingPlanResult with status 200, or 401, 403, 500.
         /// </remarks>
-        /// <returns>The plan with its passages.</returns>
-        /// <response code="200">The plan.</response>
+        /// <returns>The plans with their passages.</returns>
+        /// <response code="200">The plans.</response>
         /// <response code="403">No right on Prayer Wall.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
