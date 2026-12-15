@@ -327,3 +327,6 @@ Script 871 (2026-12-11, `871_Parish_CatholicResource_File.sql`, written, **not y
 
 
 - 2026-12-11 (owner request): Reading Plans has a View (row click or menu): `ReadingPlanViewModal` shows the dates, status, how many members read the plan and each passage with the number of members who read it. `usp_ParishReadingPlan_Manage` ActionId 1 returns ReaderCount and ActionId 4 returns ReadCount for each passage (script 877, not yet applied; `ParishReadingPlanListResult.ReaderCount`, `ParishReadingPlanItemResult.ReadCount`).
+
+- 880 `880_Parish_MemberPastorMessage_ReadOnly.sql` (2026-12-14): Member Read Only on Pastor Message (feature 91), rights rows only.
+- 881 `881_Parish_MemberAnnouncements_ReadOnly.sql` (2026-12-14): Member Read Only on Announcements (feature 21), rights rows only; applied to the development database.
