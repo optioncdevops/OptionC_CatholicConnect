@@ -531,6 +531,10 @@ export const jobStepIndex = (key: string): number => Math.max(JOB_STEPS.findInde
 /** The labels of the steps, for the `Stepper`. */
 export const JOB_STEP_LABELS: readonly string[] = JOB_STEPS.map((step) => step.label)
 
+/** The steps the step bar ticks: a step before the current one none of whose fields is invalid (a skipped step with an empty required field stays unticked). */
+export const completedJobSteps = (current: number, invalid: readonly string[]): boolean[] =>
+  JOB_STEPS.map((step, index) => index < current && !step.fields.some((field) => invalid.includes(field)))
+
 /** The index of the first step that holds one of the invalid fields, or `undefined`. */
 export const firstStepWithError = (invalid: readonly string[]): number | undefined => {
   const index = JOB_STEPS.findIndex((step) => step.fields.some((field) => invalid.includes(field)))
