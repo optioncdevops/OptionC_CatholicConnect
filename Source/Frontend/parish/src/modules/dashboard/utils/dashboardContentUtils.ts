@@ -141,3 +141,11 @@ export const whenText = (date: string, time: string | null | undefined, today: s
   const day = isoDatePart(date) === today ? 'Today' : joinFilled([weekdayOf(date), usMonthDay(date)], ', ')
   return clock === '' ? day : isoDatePart(date) === today ? `${day}, ${clock}` : `${day} · ${clock}`
 }
+
+/** The month (three capital letters) and the day number of a `yyyy-MM-dd` date for a calendar-style date tile (`DEC`, `15`); blank parts when there is no date. */
+export const dateTileParts = (value: string | null | undefined): { month: string; day: string } => {
+  const part = isoDatePart(value)
+  if (part === '') return { month: '', day: '' }
+  const [year, month, day] = part.split('-').map(Number)
+  return { month: new Intl.DateTimeFormat('en-US', { month: 'short' }).format(new Date(year ?? 0, (month ?? 1) - 1, day ?? 1)).toUpperCase(), day: String(day ?? '') }
+}

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Alert, Skeleton } from '@app/components/ui'
-import { Stack, Text } from '@app/components/layout'
-import { CardLink, RowList, SubSection, type RowListItem } from '@app/components/workspace'
+import { Stack } from '@app/components/layout'
+import { InlineEmpty, PortalSection } from '@app/components/portal'
+import { CardLink, RowList, type RowListItem } from '@app/components/workspace'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 
 interface DashboardBlockProps {
@@ -15,19 +16,21 @@ interface DashboardBlockProps {
   isLoading: boolean
   error: unknown
   items: readonly RowListItem[]
-  /** The sentence shown when there is nothing to list. */
+  /** The friendly sentence shown when there is nothing to list. */
   emptyText: string
+  /** The small icon before the heading of the block. */
+  icon?: ReactNode
   children?: ReactNode
 }
 
 /**
- * One block of a dashboard panel: a compact title in the application's own font with View All at its end, then the list, a short skeleton while it loads, the API's text when it fails, or one muted
- * line when it is empty, so a block that fails or has nothing to show stays small and never hides its neighbours (section-level loading, error and empty states). It is a labelled region, not a card.
+ * One titled part of a Parish Life card (a `PortalSection`, not a card): its heading with the View All or View Calendar link at its end, then the list, a short skeleton while it loads, the API's text when it fails, or one compact
+ * friendly line when it is empty, so a part that fails or has nothing to show stays as short as its heading and the link stays available.
  */
-export function DashboardBlock({ id, title, viewAllPath, viewAllLabel = 'View All', isLoading, error, items, emptyText, children }: DashboardBlockProps) {
+export function DashboardBlock({ id, title, viewAllPath, viewAllLabel = 'View All', isLoading, error, items, emptyText, icon, children }: DashboardBlockProps) {
   //#region Render
   return (
-    <SubSection id={id} title={title} actions={viewAllPath ? <CardLink id={`lnk${id}ViewAll`} to={viewAllPath} arrow description={`View all ${title.toLowerCase()}`}>{viewAllLabel}</CardLink> : undefined}>
+    <PortalSection id={id} title={title} icon={icon} actions={viewAllPath ? <CardLink id={`lnk${id}ViewAll`} to={viewAllPath} arrow primary description={`${viewAllLabel}: ${title}`}>{viewAllLabel}</CardLink> : undefined}>
       {isLoading ? (
         <Stack gap={2}>
           <Skeleton height="md" />
@@ -36,12 +39,12 @@ export function DashboardBlock({ id, title, viewAllPath, viewAllLabel = 'View Al
       ) : error ? (
         <Alert tone="danger" title={title}>{errorMessage(error)}</Alert>
       ) : items.length === 0 ? (
-        <Text tone="muted">{emptyText}</Text>
+        <InlineEmpty>{emptyText}</InlineEmpty>
       ) : (
         <RowList id={id} items={items} />
       )}
       {children}
-    </SubSection>
+    </PortalSection>
   )
   //#endregion
 }
