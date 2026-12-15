@@ -2,8 +2,8 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { aiAssistantService, aiChatService } from '../services/aiAssistantService'
-import type { AIActionCard, AIActionDecisionInput, AIAssistantLanguage, AIChatConversation, AIChatPrepareInput, AIChatPrepareResult, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
-import { appendTurn, replaceCard, toFormTurn } from '../utils/aiAssistantUtils'
+import type { AIActionCard, AIActionDecisionInput, AIAssistantLanguage, AIChatArchiveInput, AIChatConversation, AIChatFavoriteInput, AIChatFeedbackInput, AIChatPrepareInput, AIChatPrepareResult, AIChatRenameInput, AIChatSendRequest, AIChatSendResult } from '../types/AIAssistant.types'
+import { appendTurn, replaceCard, setHistoryFavorite, setMessageRating, toFormTurn, type AIChatHistoryData } from '../utils/aiAssistantUtils'
 import { AI_CHAT_PAGING } from '../validators/AIAssistant.validator'
 
 /** The status answer changes only when the AI customer's settings change, so it is kept for five minutes. */
@@ -47,11 +47,14 @@ export const useAIChatModels = () => {
   })
 }
 
-/** The history of the signed-in user, newest first, read a small page at a time (`fetchNextPage` adds the next page); `data` is every row loaded so far. */
-export const useAIChatHistory = () =>
+/**
+ * The history of the signed-in user, newest first, read a small page at a time (`fetchNextPage` adds the next page); `data` is every row loaded so far. `search` (already debounced by the caller) is a part of
+ * a title, searched on the server; `favoritesOnly` lists only the starred conversations. Both are in the query key, so a new search or filter starts again at page one and the plain list keeps its own cache.
+ */
+export const useAIChatHistory = (search = '', favoritesOnly = false) =>
   useInfiniteQuery({
-    queryKey: aiAssistantKeys.history,
-    queryFn: ({ pageParam }) => aiChatService.list({ pageNumber: pageParam, pageSize: AI_CHAT_PAGING.historyPageSize }),
+    queryKey: [...aiAssistantKeys.history, search, favoritesOnly],
+    queryFn: ({ pageParam }) => aiChatService.list({ pageNumber: pageParam, pageSize: AI_CHAT_PAGING.historyPageSize, search: search === '' ? undefined : search, favoritesOnly: favoritesOnly ? true : undefined }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.data.pageNumber * last.data.pageSize < last.data.totalCount ? last.data.pageNumber + 1 : undefined),
     select: (pages) => pages.pages.flatMap((page) => page.data.items),
@@ -67,15 +70,73 @@ export const useAIChatConversation = (id: number | undefined) =>
     staleTime: CONVERSATION_STALE_MS,
   })
 
-/** Sends one message. On success the turn is added to the cached conversation (so the thread does not flicker) and the history is read again. */
+/** Sends one message (the request carries an optional signal that cancels the wait). On success the turn is added to the cached conversation (so the thread does not flicker) and the history is read again. */
 export function useSendAIChatMessage() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: AIChatSendInput): Promise<ApiResult<AIChatSendResult>> => aiChatService.send(input),
-    onSuccess: (result, input) => {
+    mutationFn: (request: AIChatSendRequest): Promise<ApiResult<AIChatSendResult>> => aiChatService.send(request),
+    onSuccess: (result, { input }) => {
       client.setQueryData<AIChatConversation>(aiAssistantKeys.conversation(result.data.conversationId), (stored) => appendTurn(stored, input.message, result.data))
       return client.invalidateQueries({ queryKey: aiAssistantKeys.history })
     },
+  })
+}
+
+/** Renames one of the person's conversations; the history is read again so the new title shows. The page shows the API's message (rule F-11). */
+export function useRenameAIChatConversation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: AIChatRenameInput): Promise<ApiResult<null>> => aiChatService.rename(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: aiAssistantKeys.history }),
+  })
+}
+
+/**
+ * Stars or unstars a conversation. The star changes at once in every cached copy of the history (optimistic) and goes back to what it was when the API refuses; the history is read again afterwards so the order
+ * (starred first) and the favorites filter are right. The page shows the API's message (rule F-11).
+ */
+export function useSetAIChatFavorite() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: AIChatFavoriteInput): Promise<ApiResult<null>> => aiChatService.favorite(input),
+    onMutate: async (input) => {
+      await client.cancelQueries({ queryKey: aiAssistantKeys.history })
+      const previous = client.getQueriesData<AIChatHistoryData>({ queryKey: aiAssistantKeys.history })
+      client.setQueriesData<AIChatHistoryData>({ queryKey: aiAssistantKeys.history }, (stored) => setHistoryFavorite(stored, input.id, input.isFavorite))
+      return { previous }
+    },
+    onError: (_error, _input, context) => { context?.previous.forEach(([key, data]) => { client.setQueryData<AIChatHistoryData>(key, data) }) },
+    onSettled: () => client.invalidateQueries({ queryKey: aiAssistantKeys.history }),
+  })
+}
+
+/** Removes one of the person's conversations from their history; the history is read again, and the cached copy of the conversation goes. */
+export function useArchiveAIChatConversation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: AIChatArchiveInput): Promise<ApiResult<null>> => aiChatService.archive(input),
+    onSuccess: (_result, input) => {
+      client.removeQueries({ queryKey: aiAssistantKeys.conversation(input.id) })
+      return client.invalidateQueries({ queryKey: aiAssistantKeys.history })
+    },
+  })
+}
+
+/**
+ * Rates an answer of the open conversation. The rating shows on the answer at once (optimistic) and goes back to what it was when the API refuses; the page shows the API's message (rule F-11).
+ */
+export function useSaveAIChatFeedback(conversationId: number | undefined) {
+  const client = useQueryClient()
+  const key = aiAssistantKeys.conversation(conversationId)
+  return useMutation({
+    mutationFn: (input: AIChatFeedbackInput): Promise<ApiResult<null>> => aiChatService.feedback(input),
+    onMutate: async (input) => {
+      await client.cancelQueries({ queryKey: key })
+      const previous = client.getQueryData<AIChatConversation>(key)
+      client.setQueryData<AIChatConversation>(key, (stored) => setMessageRating(stored, input.messageId, input.rating))
+      return { previous }
+    },
+    onError: (_error, _input, context) => { if (context) client.setQueryData<AIChatConversation>(key, context.previous) },
   })
 }
 

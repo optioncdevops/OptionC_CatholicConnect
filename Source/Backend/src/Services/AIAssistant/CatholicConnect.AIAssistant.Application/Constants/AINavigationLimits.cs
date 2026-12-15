@@ -26,6 +26,42 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>How many minutes the pages of one portal and one Published version are kept in memory by the page finder. The key holds the version number, so a new publication is read at once; the time only frees the memory.</summary>
         public const int FinderCacheMinutes = 10;
 
+        /// <summary>The most pages (besides the page the user is on) whose help is added to the prompt of the model when the question names them: a question about another page ("How do I add a parish?" asked on the dashboard) is answered from that page's help.</summary>
+        public const int RelatedMaxPages = 2;
+
+        /// <summary>The most subject words the related-page ranking takes from a message.</summary>
+        public const int RelatedMaxTerms = 6;
+
+        /// <summary>A related page is kept only when its score is at least this share of the best score, so a weak second match does not add a page of noise to the prompt.</summary>
+        public const double RelatedMinScoreShare = 0.5;
+
+        /// <summary>How much a word that names the portal itself ("diocese" on the Diocese portal) counts against a word that names a topic: the portal word is in many titles and says little.</summary>
+        public const double RelatedPortalWordWeight = 0.3;
+
+        /// <summary>How much a subject word found in the route of a page (not in its title) counts against one found in the title: the route is the name the page goes by ("/vicariates" is the page titled "Deanery").</summary>
+        public const double RelatedRouteWordWeight = 0.8;
+
+        /// <summary>The factor applied to the score of a form page (add, edit, import ...) when the message does not ask for that task, so "which page lists the vicariates" prefers the list page to the Add Vicariate page.</summary>
+        public const double RelatedFormPageFactor = 0.7;
+
+        /// <summary>The score a how-to word of the message (add, edit, create ...) adds when the page title holds it, so "add a parish" prefers the Add Parish page.</summary>
+        public const double RelatedActionWordBonus = 0.5;
+
+        /// <summary>The score taken off for each word of the page title that the message does not name, so the page whose title is only the asked topic ranks above a longer title.</summary>
+        public const double RelatedExtraWordPenalty = 0.05;
+
+        /// <summary>The share of the pages whose purpose text may hold a word for the word to count in the purpose match (a word that more than this share of the pages mention, like "name", says nothing about one page).</summary>
+        public const double RelatedPurposeCommonShare = 0.2;
+
+        /// <summary>The most titles of one menu group in the portal map of an overview answer.</summary>
+        public const int OverviewMaxTitlesPerGroup = 14;
+
+        /// <summary>The most menu groups in the portal map of an overview answer.</summary>
+        public const int OverviewMaxGroups = 30;
+
+        /// <summary>The route starts of pages that are forms or views of one record, left out of the portal map of an overview answer.</summary>
+        public static readonly IReadOnlyList<string> OverviewSkippedRoutePrefixes = ["/add-", "/edit-", "/import-", "/view-", "/clone-", "/print-"];
+
         /// <summary>The start of the memory cache key of the page finder; the portal and the Published version number follow.</summary>
         public const string FinderCacheKeyPrefix = "AIAssistant.FinderPages.";
 

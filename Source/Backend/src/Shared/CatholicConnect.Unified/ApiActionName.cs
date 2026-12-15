@@ -431,6 +431,18 @@ namespace CatholicConnect.Unified
             /// <summary>Action name of GetAIChatConversationById (portal chat).</summary>
             public const string GetAIChatConversationById = nameof(GetAIChatConversationById);
 
+            /// <summary>Action name of RenameAIChatConversation (portal chat).</summary>
+            public const string RenameAIChatConversation = nameof(RenameAIChatConversation);
+
+            /// <summary>Action name of ArchiveAIChatConversation (portal chat).</summary>
+            public const string ArchiveAIChatConversation = nameof(ArchiveAIChatConversation);
+
+            /// <summary>Action name of SetAIChatConversationFavorite (portal chat).</summary>
+            public const string SetAIChatConversationFavorite = nameof(SetAIChatConversationFavorite);
+
+            /// <summary>Action name of SaveAIChatFeedback (portal chat).</summary>
+            public const string SaveAIChatFeedback = nameof(SaveAIChatFeedback);
+
             /// <summary>Action name of GetAIKnowledgeVersionList (AI Knowledge page).</summary>
             public const string GetAIKnowledgeVersionList = nameof(GetAIKnowledgeVersionList);
 

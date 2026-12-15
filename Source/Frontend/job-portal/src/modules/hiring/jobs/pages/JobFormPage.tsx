@@ -13,10 +13,10 @@ import { JobPublishModal, type JobPublishTarget } from '../components/JobPublish
 import { useCreateJob, useJob, useJobApplicationForm, useJobAudience, useJobOptions, useSaveJobApplicationForm, useSaveJobAudience, useUpdateJob } from '../hooks/useJobs'
 import type { JobApplicationForm, JobAudience, JobDetail, JobFormRouteState, JobFormValues, JobOptions } from '../types/Job.types'
 import {
-  JOB_PATHS, JOB_STEP_LABELS, JOB_STEPS, emptyJob, findHiringUnit, firstStepWithError, hiringUnitOptions, isDioceseHiring, jobActions, jobFormRouteState,
+  JOB_PATHS, JOB_STEP_LABELS, JOB_STEPS, completedJobSteps, emptyJob, findHiringUnit, firstStepWithError, hiringUnitOptions, isDioceseHiring, jobActions, jobFormRouteState,
   lookupOptions, sameAudience, skillOptions, sameQuestions, toJobApplicationFormInput, toJobAudienceInput, toJobFormValues, toJobInput, toJobUpdateInput,
 } from '../utils/jobUtils'
-import { JOB_APPLY_METHOD, JOB_STATE, jobSchema } from '../validators/Job.validator'
+import { JOB_APPLY_METHOD, JOB_MESSAGES, JOB_STATE, invalidJobFields, jobSchema } from '../validators/Job.validator'
 import { JobApplyStep } from './partials/JobApplyStep'
 import { JobAudienceStep } from './partials/JobAudienceStep'
 import { JobBasicsStep } from './partials/JobBasicsStep'
@@ -91,6 +91,8 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   //#region States
   const [step, setStep] = useState(route.step)
   const [formError, setFormError] = useState<string>()
+  // A Save Draft or Publish refused by a field rule: the step shows a note until the marked fields are fixed.
+  const [saveRefused, setSaveRefused] = useState(false)
   const [toPublish, setToPublish] = useState<JobPublishTarget | null>(route.publish && job ? { id: job.id, title: job.title } : null)
   //#endregion
 
@@ -110,6 +112,7 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   })
   const hiringUnit = useWatch({ control, name: 'hiringUnit' })
   const applyMethod = useWatch({ control, name: 'applyMethod' })
+  const values = useWatch({ control })
   const lookups = useMemo(() => ({
     hiringUnits: hiringUnitOptions(units),
     categories: lookupOptions(options?.categories ?? []),
@@ -126,6 +129,9 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   const canPublish = job === undefined || jobActions(job.state).publish || job.state === JOB_STATE.scheduled
   const saveLabel = job === undefined || job.state === JOB_STATE.draft ? 'Save Draft' : 'Save'
   const isLastStep = step === JOB_STEPS.length - 1
+  const invalidFields = useMemo(() => invalidJobFields(values, formLocked, applyMethod === JOB_APPLY_METHOD.jobPortal), [values, formLocked, applyMethod])
+  const completedSteps = useMemo(() => completedJobSteps(step, invalidFields), [step, invalidFields])
+  const showSaveRefused = saveRefused && Object.keys(errors).length > 0
   //#endregion
 
   //#region Effects
@@ -154,6 +160,7 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
 
   const saveWith = (publishAfter: boolean) => async (v: JobFormValues) => {
     setFormError(undefined)
+    setSaveRefused(false)
     try {
       if (job === undefined) {
         const result = await create.mutateAsync(toJobInput(v, units))
@@ -178,6 +185,7 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   const handleInvalid = (invalid: FieldErrors<JobFormValues>) => {
     const errorStep = firstStepWithError(Object.keys(invalid))
     if (errorStep !== undefined) setStep(errorStep)
+    setSaveRefused(true)
     notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
   //#endregion
@@ -200,8 +208,9 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Stepper steps={[...JOB_STEP_LABELS]} current={step} onStepClick={setStep} idPrefix="btnJobStep" />
-      <Form id="formJob" onSubmit={(e) => { void handleSubmit(saveWith(false), handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
+      <Stepper steps={[...JOB_STEP_LABELS]} current={step} onStepClick={setStep} idPrefix="btnJobStep" completed={completedSteps} />
+      <Form id="formJob" onSubmit={(e) => { void handleSubmit(saveWith(false), handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}
+        note={showSaveRefused ? <Alert id="alertJobSaveRefused" tone="warning" title={pageTitle}>{JOB_MESSAGES.saveRefused}</Alert> : undefined}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={step === STEP.basics}>
           <JobBasicsStep footer={actions} control={control} hiringUnits={lookups.hiringUnits} categories={lookups.categories} employmentTypes={lookups.employmentTypes} showCuriaOffice={isDioceseHiring(units, hiringUnit)} />
