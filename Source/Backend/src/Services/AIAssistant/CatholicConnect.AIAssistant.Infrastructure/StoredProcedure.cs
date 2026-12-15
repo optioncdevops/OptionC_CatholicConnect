@@ -34,8 +34,17 @@ namespace CatholicConnect.AIAssistant.Infrastructure
         /// <summary>The token weights selected by @ActionId: 1 save the weights of the default row or of one model, 2 to 4 reserved (never used), 5 the weights (the whole list).</summary>
         public const string TokenWeightManage = "AIAssistant.usp_TokenWeight_Manage";
 
-        /// <summary>The retention housekeeping selected by @ActionId: 1 remove the text of old chats, 2 remove old history rows, 3 reserved (usage and ledger rows are never purged), 4 clear the samples of the question statistics (script 033), 5 clear the answer and phrases of the unedited Draft FAQ entries made from a top question (script 037), 6 delete the single-ask question statistics that hold no sample (script 037). One row of counts each.</summary>
+        /// <summary>The retention housekeeping selected by @ActionId: 1 remove the text of old chats, 2 remove old history rows, 3 reserved (usage and ledger rows are never purged), 4 clear the samples of the question statistics (script 033), 5 clear the answer and phrases of the unedited Draft FAQ entries made from a top question (script 037), 6 delete the single-ask question statistics that hold no sample (script 037), 7 delete the security events older than SecurityEventRetentionDays (script 029). One row of counts each.</summary>
         public const string RetentionManage = "AIAssistant.usp_Retention_Manage";
+
+        /// <summary>The blocked chat requests (security events) selected by @ActionId (script 029 of the AIAssistant folder): the chat calls 1 (record one blocked message); the AI Security staff page calls 2 (list, page then total), 3 (summary, three result sets) and 4 (mark reviewed or reopen). ActionIds 5 and 6 are not used; a staff user never deletes a row, the retention job does (usp_Retention_Manage ActionId 7).</summary>
+        public const string SecurityEventManage = "AIAssistant.usp_SecurityEvent_Manage";
+
+        /// <summary>The AI Customer Report of the Acutis portal selected by @ActionId (script 032, read only): 1 the report (the page of customers with their usage in a date range, the total count and the totals of every matching customer).</summary>
+        public const string CustomerReportManage = "AIAssistant.usp_CustomerReport_Manage";
+
+        /// <summary>The AI Feedback report of the Acutis portal selected by @ActionId (script 032, read only): 1 the summary, 2 the list of the ratings with the total count, 3 the list of the questions the thumbs touched with the total count.</summary>
+        public const string FeedbackManage = "AIAssistant.usp_Feedback_Manage";
 
         /// <summary>Adds the client key of an AI Customer in one unit of work (through usp_ApiCredential_Manage ActionId 1) and switches the account to its own key; one row with Id, or -1 no account, -2 provider not active.</summary>
         public const string CustomerKeyAdd = "AIAssistant.usp_CustomerKey_Add";

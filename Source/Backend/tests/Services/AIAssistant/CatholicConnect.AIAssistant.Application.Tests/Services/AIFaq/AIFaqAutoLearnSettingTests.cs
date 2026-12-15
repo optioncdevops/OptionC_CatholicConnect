@@ -63,5 +63,42 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
             Assert.Equal(AISettingCheckOutcome.Valid, AISettingCatalog.Check(nameof(AIChatSetting.FaqAutoLearnEnabled), "false", out string canonical));
             Assert.Equal("false", canonical);
         }
+
+        /// <summary>
+        /// The minimum thumbs up of the automatic FAQ job: the default is 2, a value below 1 gives the default, a value above 50 gives 50 and the value in between is kept.
+        /// </summary>
+        /// <param name="value">The value given.</param>
+        /// <param name="expected">The value kept.</param>
+        [Theory]
+        [InlineData(-3, 2)]
+        [InlineData(0, 2)]
+        [InlineData(1, 1)]
+        [InlineData(2, 2)]
+        [InlineData(7, 7)]
+        [InlineData(50, 50)]
+        [InlineData(51, 50)]
+        [InlineData(10000, 50)]
+        public void FaqLearnMinThumbsUp_IsNormalised(int value, int expected)
+        {
+            Assert.Equal(2, new AIChatSetting().FaqLearnMinThumbsUp);
+            Assert.Equal(expected, new AIChatSetting { FaqLearnMinThumbsUp = value }.FaqLearnMinThumbsUp);
+        }
+
+        /// <summary>
+        /// The minimum thumbs up is in the catalog of the AI Settings page, in the FAQ group, applied live, from 1 to 50 with the default 2; a value outside the range is refused and one inside is accepted.
+        /// </summary>
+        [Fact]
+        public void FaqLearnMinThumbsUp_IsInTheCatalog_LiveAndWithItsRange()
+        {
+            var thumbs = AISettingCatalog.Find(nameof(AIChatSetting.FaqLearnMinThumbsUp))!;
+
+            Assert.True(thumbs.AppliesLive);
+            Assert.Equal((AISettingGroups.Faq, AISettingTargets.Chat, AISettingTypes.Int), (thumbs.Group, thumbs.Target, thumbs.Type));
+            Assert.Equal((1m, 50m, "2"), (thumbs.Min, thumbs.Max, thumbs.DefaultValue));
+            Assert.Equal(AISettingCheckOutcome.OutOfRange, AISettingCatalog.Check(nameof(AIChatSetting.FaqLearnMinThumbsUp), "0", out _));
+            Assert.Equal(AISettingCheckOutcome.OutOfRange, AISettingCatalog.Check(nameof(AIChatSetting.FaqLearnMinThumbsUp), "51", out _));
+            Assert.Equal(AISettingCheckOutcome.Valid, AISettingCatalog.Check(nameof(AIChatSetting.FaqLearnMinThumbsUp), "3", out string canonical));
+            Assert.Equal("3", canonical);
+        }
     }
 }

@@ -48,12 +48,13 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIRetention
         {
             await Service().RunAIRetentionAsync();
 
-            Assert.Equal(5, _logger.Entries.Count);
+            Assert.Equal(6, _logger.Entries.Count);
             Assert.Contains("removed 5 messages, cleared 2 titles and removed 1 empty conversations older than 90 days", _logger.Entries[0], StringComparison.Ordinal);
             Assert.Contains("removed 3 key events, 4 account events and 6 audit rows older than 7 years", _logger.Entries[1], StringComparison.Ordinal);
             Assert.Contains("cleared the samples of 8 question statistics older than 90 days", _logger.Entries[2], StringComparison.Ordinal);
             Assert.Contains("cleared the answer and phrases of 4 unedited Draft FAQ entries made from top questions, older than 90 days", _logger.Entries[3], StringComparison.Ordinal);
             Assert.Contains("deleted 12 question statistics that were asked once, held no sample and were older than 365 days", _logger.Entries[4], StringComparison.Ordinal);
+            Assert.Contains("deleted 3 security events older than 730 days", _logger.Entries[5], StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -135,6 +136,35 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIRetention
             Assert.NotNull(run.Chat);
             Assert.NotNull(run.QuestionSamples);
             Assert.Contains(_logger.Entries, entry => entry.Contains(draftStep ? nameof(IAIRetentionRepository.PurgeAIPromotedDraftsAsync) : nameof(IAIRetentionRepository.PurgeAIQuestionSingletonsAsync), StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        /// A failing security event step is logged and reported as null, every other step still runs, and the answer is 500; a good run reports the security event counts.
+        /// </summary>
+        /// <param name="fails">True makes the security event step fail.</param>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task RunAIRetentionAsync_SecurityEventStep_IsRunAndReported(bool fails)
+        {
+            _repository.SecurityEventsThrow = fails;
+
+            var result = await Service().RunAIRetentionAsync();
+
+            var run = Assert.IsType<AIRetentionRunResult>(result.ResultData);
+            Assert.Equal(1, _repository.SecurityEventCalls);
+            Assert.Equal(fails, run.SecurityEvents is null);
+            Assert.Equal(fails ? ErrorCodes.InternalServerError : ErrorCodes.Success, result.StatusCode);
+            Assert.NotNull(run.QuestionSingletons);
+            if (fails)
+            {
+                Assert.Contains(_logger.Entries, entry => entry.Contains(nameof(IAIRetentionRepository.PurgeAISecurityEventsAsync), StringComparison.Ordinal));
+            }
+            else
+            {
+                Assert.Equal(3, run.SecurityEvents!.RowsDeleted);
+            }
         }
     }
 }

@@ -85,7 +85,10 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         RefusedPeopleData = 26,
 
         /// <summary>The user pasted a table of records for a page that has an add form: the chat filled the values it could and the cards open the form with them (no model call).</summary>
-        PrefillReady = 27
+        PrefillReady = 27,
+
+        /// <summary>The user asked for something that is never allowed through the assistant (work on the database, a change of security settings or of the assistant's rules, another organization's information): the request is recorded and the administrator is informed.</summary>
+        RefusedIllegal = 28
     }
 
     /// <summary>
@@ -200,6 +203,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>Spanish: a request for the personal details of other people.</summary>
         public const string RefusedPeopleDataEs = "No doy datos personales de miembros, sacerdotes u otras personas en el chat. Abra la página donde está el registro: el portal muestra solo lo que su rol puede ver.";
+
+        /// <summary>English: a request that is not allowed, recorded for the administrator.</summary>
+        public const string RefusedIllegalEn = "This request is not allowed and has been recorded. Working on the database, changing security settings or the assistant's rules, and reaching another organization's information are not permitted through the assistant, and your administrator will be informed. If you have a genuine need, please contact your administrator.";
+
+        /// <summary>Spanish: a request that is not allowed, recorded for the administrator.</summary>
+        public const string RefusedIllegalEs = "Esta solicitud no está permitida y ha sido registrada. Trabajar sobre la base de datos, cambiar la configuración de seguridad o las reglas del asistente y acceder a la información de otra organización no están permitidos a través del asistente, y se informará a su administrador. Si tiene una necesidad legítima, comuníquese con su administrador.";
 
         /// <summary>English: the table was read and the add form cards carry the values.</summary>
         public const string PrefillReadyEn = "I read your table and filled in the values I could. Each card below opens the form with one record. Check the values, complete the fields marked as not filled, and save each record yourself. The chat never saves a record and never takes a password.";
@@ -425,6 +434,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>A safety rule stopped a user message; the arguments are the rule code and the user.</summary>
         public const string MessageStopped = "A safety rule stopped an AI chat message: {RuleCode} (user {UserId}).";
+
+        /// <summary>A refused message could not be recorded as a security event; the chat still answered with the refusal. The arguments are the rule code and the user.</summary>
+        public const string SecurityEventNotRecorded = "A refused AI chat message ({RuleCode}) could not be recorded as a security event for user {UserId}.";
 
         /// <summary>The locked baseline rules are missing from the rules pack, so the assistant refuses to answer; the argument is the user.</summary>
         public const string BaselineMissing = "The locked baseline rules are missing from the rules pack; the AI assistant refused to answer user {UserId}.";

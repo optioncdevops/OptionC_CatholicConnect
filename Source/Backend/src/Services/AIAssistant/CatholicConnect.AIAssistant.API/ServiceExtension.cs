@@ -33,6 +33,9 @@ namespace CatholicConnect.AIAssistant.API
             services.AddScoped<IAIFaqRepository, AIFaqRepository>();
             services.AddScoped<IAIQuestionRepository, AIQuestionRepository>();
             services.AddScoped<IAISettingRepository, AISettingRepository>();
+            services.AddScoped<IAISecurityRepository, AISecurityRepository>();
+            services.AddScoped<IAICustomerReportRepository, AICustomerReportRepository>();
+            services.AddScoped<IAIFeedbackRepository, AIFeedbackRepository>();
 
             // Application
             services.AddScoped<IAIAssistantService, AIAssistantService>();
@@ -48,6 +51,9 @@ namespace CatholicConnect.AIAssistant.API
             services.AddScoped<IAIFaqService, AIFaqService>();
             services.AddScoped<IAIQuestionService, AIQuestionService>();
             services.AddScoped<IAISettingService, AISettingService>();
+            services.AddScoped<IAISecurityService, AISecurityService>();
+            services.AddScoped<IAICustomerReportService, AICustomerReportService>();
+            services.AddScoped<IAIFeedbackService, AIFeedbackService>();
 
             // AI Settings (script 073): the AIChat and AIRetention values the service uses are appsettings (or the code defaults) with the values stored in AIAssistant.SettingOverride applied. The
             // singleton store stands behind IOptions of both classes, so every consumer keeps reading options.Value; the refresh hosted service loads it at start (it is registered before the retention

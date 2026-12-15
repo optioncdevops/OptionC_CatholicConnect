@@ -247,7 +247,20 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             ArgumentNullException.ThrowIfNull(query);
             Record(nameof(GetAIQuestionAutoLearnCandidatesAsync));
             CandidateQuery = query;
-            return Task.FromResult(Candidates.Where(candidate => candidate.AskCount >= query.MinAskCount).Take(query.BatchSize).ToList());
+            return Task.FromResult(Candidates.Where(candidate => candidate.ThumbsDownCount <= candidate.ThumbsUpCount && (candidate.AskCount >= query.MinAskCount || (candidate.ThumbsUpCount >= query.MinThumbsUp && candidate.ThumbsUpCount > candidate.ThumbsDownCount))).Take(query.BatchSize).ToList());
+        }
+
+        /// <summary>Gets every rating that was recorded in the statistics, in order.</summary>
+        public List<AIQuestionFeedbackDTO> Feedbacks { get; } = [];
+
+        /// <summary>Records the rating.</summary>
+        /// <param name="input">The question key, the FAQ entry and the rating before and after.</param>
+        /// <returns>A result that says one statistic row changed.</returns>
+        public Task<AIQuestionFeedbackResult> RecordAIQuestionFeedbackAsync(AIQuestionFeedbackDTO input)
+        {
+            Record(nameof(RecordAIQuestionFeedbackAsync));
+            Feedbacks.Add(input);
+            return Task.FromResult(new AIQuestionFeedbackResult { StatRowsUpdated = 1 });
         }
 
         /// <summary>Returns the configured question.</summary>
@@ -384,6 +397,18 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         public Task RecordModelAnswerAsync(AIModelAnsweredRequest request)
         {
             ModelAnswers.Add(request);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>Gets every rating the chat reported.</summary>
+        public List<AIFaqFeedbackRequest> Feedbacks { get; } = [];
+
+        /// <summary>Records a rating.</summary>
+        /// <param name="request">The rated answer, the account and the rating before and after.</param>
+        /// <returns>A completed task.</returns>
+        public Task RecordFeedbackAsync(AIFaqFeedbackRequest request)
+        {
+            Feedbacks.Add(request);
             return Task.CompletedTask;
         }
     }

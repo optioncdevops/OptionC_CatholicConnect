@@ -63,6 +63,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIQuestion
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
             parameters.Add(Params.AIQuestion.MinAskCount, query.MinAskCount, DbType.Int64);
+            parameters.Add(Params.AIQuestion.MinThumbsUp, query.MinThumbsUp, DbType.Int64);
             parameters.Add(Params.AIQuestion.BatchSize, query.BatchSize, DbType.Int32);
             var candidates = await dapperHandler.QueryAsync<AIQuestionResult>(QueryText.AIQuestionAutoLearnCandidates, parameters, CommandType.Text);
             return [.. candidates];
@@ -91,6 +92,28 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIQuestion
             parameters.Add(Params.AIQuestion.SampleTokenSet, input.SampleTokenSet, DbType.String, size: AIFaqLimits.TokenSetMaxLength);
             parameters.Add(Params.AIQuestion.AnswerSource, input.AnswerSource, DbType.Byte);
             var recorded = await dapperHandler.QuerySingleAsync<AIQuestionRecordResult>(StoredProcedure.QuestionStatManage, parameters, CommandType.StoredProcedure);
+            return recorded;
+        }
+
+        /// <summary>
+        /// Records the rating of one answer by AIAssistant.usp_QuestionStat_Manage ActionId 7: moves the thumbs counters of the question statistic and of the FAQ entry the answer came from, and flags
+        /// that entry for review on a thumbs down. The statistic row is never created here.
+        /// </summary>
+        /// <param name="input">The question key, the FAQ entry and the previous and new rating.</param>
+        /// <returns>How many statistic rows and FAQ entries were changed, and whether the entry was flagged.</returns>
+        public async Task<AIQuestionFeedbackResult> RecordAIQuestionFeedbackAsync(AIQuestionFeedbackDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Common.PortalCode, input.PortalCode, DbType.AnsiString, size: AIKnowledgeLimits.PortalCodeMaxLength);
+            parameters.Add(Params.Common.RoutePath, input.RoutePath, DbType.String, size: AIFaqLimits.RoutePathMaxLength);
+            parameters.Add(Params.Common.Language, input.Language, DbType.AnsiString, size: AIFaqLimits.LanguageMaxLength);
+            parameters.Add(Params.Common.QuestionKeyHex, input.QuestionKeyHex, DbType.AnsiStringFixedLength, size: AIFaqLimits.KeyHexLength);
+            parameters.Add(Params.AIQuestion.FeedbackFaqId, input.FeedbackFaqId, DbType.Int32);
+            parameters.Add(Params.AIQuestion.PreviousRating, input.PreviousRating, DbType.Byte);
+            parameters.Add(Params.AIQuestion.Rating, input.Rating, DbType.Byte);
+            var recorded = await dapperHandler.QuerySingleAsync<AIQuestionFeedbackResult>(StoredProcedure.QuestionStatManage, parameters, CommandType.StoredProcedure);
             return recorded;
         }
 

@@ -19,7 +19,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
         /// Request Flow: AIFaqAutoLearnHostedService -> AIFaqAutoLearnService.RunAIFaqAutoLearnAsync() -> IAIQuestionRepository.GetAIQuestionAutoLearnCandidatesAsync(), PromoteAIQuestionAsync(), DismissAIQuestionAsync() and IAIFaqRepository.GetAIFaqByIdAsync(), UpdateAIFaqStatusAsync().
         /// Validation Details: None; the batch bounds and the minimum asks come from the AIChat settings, which normalise them.
         /// Business Logic: 1) Nothing is done (Success, Ran false) when AIChat:FaqAutoLearnEnabled, AIChat:QuestionStatEnabled or AIChat:FaqEnabled is off. 2) The candidates are read in SQL: asked at least
-        /// FaqAutoLearnMinAsks times, not promoted, not dismissed, with a sample question and a sample answer, most asked first, at most FaqAutoLearnBatchSize, and whose question is not already a question or a phrase of
+        /// FaqAutoLearnMinAsks times with no more thumbs down than thumbs up, OR given at least FaqLearnMinThumbsUp thumbs up with more thumbs up than thumbs down (a question with more thumbs down than up is
+        /// never learned), not promoted, not dismissed, with a sample question and a sample answer, most asked first, at most FaqAutoLearnBatchSize, and whose question is not already a question or a phrase of
         /// ANY FAQ entry of its scope (a Retired entry included, so a retired question is never learned again). 3) Each candidate is screened exactly as the Make FAQ Entry button screens it (AIFaqSampleScreening: the
         /// sample question, then the sample answer: personal data, the safety rules and the names of every organization). A refusal is final (the sample text never changes), so the question is dismissed (IsDismissed,
         /// shown again by staff with Include Dismissed) and not tried again. 4) A question that passed is promoted (usp_QuestionStat_Manage ActionId 6, which stays the one place that makes the entry and sets PromotedFaqId).
@@ -45,7 +46,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
                 }
 
                 run.Ran = true;
-                var candidates = await questions.GetAIQuestionAutoLearnCandidatesAsync(new AIQuestionAutoLearnQueryDTO { MinAskCount = setting.FaqAutoLearnMinAsks, BatchSize = setting.FaqAutoLearnBatchSize });
+                var candidates = await questions.GetAIQuestionAutoLearnCandidatesAsync(new AIQuestionAutoLearnQueryDTO { MinAskCount = setting.FaqAutoLearnMinAsks, MinThumbsUp = setting.FaqLearnMinThumbsUp, BatchSize = setting.FaqAutoLearnBatchSize });
                 foreach (var candidate in candidates)
                 {
                     run.Examined++;

@@ -172,6 +172,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The most times a question may be required to be asked by <see cref="FaqAutoLearnMinAsks"/>.</summary>
         public const int FaqAutoLearnMinAsksMax = 1000;
 
+        /// <summary>The fewest thumbs up that make a question a candidate of the automatic FAQ job on thumbs alone (the lowest value of <see cref="FaqLearnMinThumbsUp"/>).</summary>
+        public const int FaqLearnMinThumbsUpMin = 1;
+
+        /// <summary>The most thumbs up <see cref="FaqLearnMinThumbsUp"/> may require.</summary>
+        public const int FaqLearnMinThumbsUpMax = 50;
+
         /// <summary>The shortest wait between two runs of the automatic FAQ job, in minutes (the lowest value of <see cref="FaqAutoLearnIntervalMinutes"/>).</summary>
         public const int FaqAutoLearnIntervalMin = 5;
 
@@ -192,6 +198,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// Gets or sets how many times a question must have been asked before the automatic FAQ job makes an entry of it (the default is 3; a value below 2 gives the default and a value above 1000 gives 1000).
         /// </summary>
         public int FaqAutoLearnMinAsks { get; set => field = value < FaqAutoLearnMinAsksMin ? 3 : Math.Min(value, FaqAutoLearnMinAsksMax); } = 3;
+
+        /// <summary>
+        /// Gets or sets how many thumbs up make a question a candidate of the automatic FAQ job even when it was asked fewer than <see cref="FaqAutoLearnMinAsks"/> times (the default is 2; a value below 1 gives
+        /// the default and a value above 50 gives 50). The thumbs up must also outnumber the thumbs down; a question with more thumbs down than up is never learned by the job.
+        /// </summary>
+        public int FaqLearnMinThumbsUp { get; set => field = value < FaqLearnMinThumbsUpMin ? 2 : Math.Min(value, FaqLearnMinThumbsUpMax); } = 2;
 
         /// <summary>
         /// Gets or sets the minutes the automatic FAQ job waits between two runs (the default is 30; a value below 5 gives the default and a value above 1440 gives 1440).

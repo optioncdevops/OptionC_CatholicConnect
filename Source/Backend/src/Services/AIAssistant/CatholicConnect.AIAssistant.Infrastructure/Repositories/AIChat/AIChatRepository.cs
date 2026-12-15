@@ -1,7 +1,7 @@
 namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
 {
     /// <summary>
-    /// Dapper implementation of IAIChatRepository. Calls AIAssistant.usp_Access_Resolve, usp_Knowledge_Manage (ActionId 9), usp_Guardrail_Manage (ActionId 7), usp_Chat_Manage and four
+    /// Dapper implementation of IAIChatRepository. Calls AIAssistant.usp_Access_Resolve, usp_Knowledge_Manage (ActionId 9), usp_Guardrail_Manage (ActionId 7), usp_Chat_Manage, usp_SecurityEvent_Manage (ActionId 1) and four
     /// statements of QueryText. No try/catch, no logging, no SQL text, procedure name or parameter name written here.
     /// </summary>
     public class AIChatRepository(IDapperHandler dapperHandler): IAIChatRepository
@@ -286,6 +286,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
             parameters.Add(Params.AIChat.Content, input.Content, DbType.String, size: -1);
             parameters.Add(Params.AIChat.ChoicesJson, input.ChoicesJson, DbType.String, size: -1);
             parameters.Add(Params.AIChat.ExtrasJson, input.ExtrasJson, DbType.String, size: -1);
+            parameters.Add(Params.Common.RoutePath, input.RoutePath, DbType.String, size: AIFaqLimits.RoutePathMaxLength);
+            parameters.Add(Params.AIChat.FaqEntryId, input.FaqEntryId, DbType.Int32);
+            parameters.Add(Params.AIChat.QuestionTracked, input.QuestionTracked, DbType.Boolean);
             var added = await dapperHandler.QuerySingleAsync<AIChatIdResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
             return added;
         }
@@ -368,6 +371,47 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
             parameters.Add(Params.AIChat.Title, string.IsNullOrWhiteSpace(input.Comment) ? null : input.Comment.Trim(), DbType.String, size: AIChatLimits.FeedbackCommentMaxLength);
             var saved = await dapperHandler.QuerySingleAsync<AIChatAffectedResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
             return saved;
+        }
+
+        /// <summary>
+        /// Reads the question behind a rated answer of the user's own conversation by AIAssistant.usp_Chat_Manage ActionId 13.
+        /// </summary>
+        /// <param name="messageId">The rated assistant message.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>The question and what the answer was recorded with, or null when the answer is not the user's own or no user message comes before it.</returns>
+        public async Task<AIChatRatedQuestionResult?> GetRatedQuestionAsync(long messageId, int userId, int accountId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Thirteen, DbType.Int32);
+            parameters.Add(Params.AIChat.MessageId, messageId, DbType.Int64);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
+            var rated = await dapperHandler.QueryFirstOrDefaultAsync<AIChatRatedQuestionResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
+            return rated;
+        }
+
+        /// <summary>
+        /// Records one blocked chat request as a security event by AIAssistant.usp_SecurityEvent_Manage ActionId 1.
+        /// </summary>
+        /// <param name="input">The portal, organization, user, role, category, severity and the first part of the message.</param>
+        /// <returns>The new event, or Id 0 when it was a repeat.</returns>
+        public async Task<AISecurityEventAddResult> AddSecurityEventAsync(AISecurityEventAddDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.PortalCode, input.Portal, DbType.AnsiString, size: AISecurityLimits.PortalMaxLength);
+            parameters.Add(Params.Common.DioceseId, input.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, input.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, input.AccountId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, input.UserId, DbType.Int32);
+            parameters.Add(Params.AISecurity.RoleId, input.RoleId, DbType.Int32);
+            parameters.Add(Params.AISecurity.Category, input.Category, DbType.Byte);
+            parameters.Add(Params.AISecurity.Severity, input.Severity, DbType.Byte);
+            parameters.Add(Params.AISecurity.MessageExcerpt, input.MessageExcerpt, DbType.String, size: AISecurityLimits.ExcerptMaxLength);
+            var added = await dapperHandler.QuerySingleAsync<AISecurityEventAddResult>(StoredProcedure.SecurityEventManage, parameters, CommandType.StoredProcedure);
+            return added;
         }
 
         #endregion POST Methods

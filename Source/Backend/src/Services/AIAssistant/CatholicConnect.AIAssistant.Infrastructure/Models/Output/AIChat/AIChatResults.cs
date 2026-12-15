@@ -280,6 +280,37 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
     {
         /// <summary>Gets or sets the number of rows the change reached: 1, or 0 when the conversation or the answer is not the user's.</summary>
         public int Affected { get; set; }
+
+        /// <summary>Gets or sets the rating the user had before this change (usp_Chat_Manage ActionId 11 only): 0 none, 1 up, 2 down. Other actions leave it 0.</summary>
+        public int PreviousRating { get; set; }
+    }
+
+    /// <summary>
+    /// The question behind a rated answer (usp_Chat_Manage ActionId 13): the user message that came before the answer and what the answer was recorded with. The question text is used once, to build the
+    /// question key the statistics are counted under, and is never stored or logged by the feedback path.
+    /// </summary>
+    public class AIChatRatedQuestionResult
+    {
+        /// <summary>Gets or sets the rated assistant message.</summary>
+        public long MessageId { get; set; }
+
+        /// <summary>Gets or sets the language of the conversation.</summary>
+        public string Language { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the text of the user message that came before the answer.</summary>
+        public string QuestionText { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the page the question was asked on, or null.</summary>
+        public string? RoutePath { get; set; }
+
+        /// <summary>Gets or sets the FAQ entry the answer came from, or null for a model answer.</summary>
+        public int? FaqEntryId { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the question of this answer was counted in the question statistics.</summary>
+        public bool QuestionTracked { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the question was the first message of its conversation (the chat counts only the first turn).</summary>
+        public bool IsFirstTurn { get; set; }
     }
 
     /// <summary>
