@@ -3,7 +3,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.CertificateTemplat
     /// <summary>
     /// Dapper (SQL Server) implementation of ICertificateTemplateRepository for the Diocese microservice.
     /// Infrastructure Responsibility:
-    /// - Calls Diocese.usp_CertificateTemplate_Manage (script 910) through IDapperHandler; the diocese and the updater come from UserContextData; only Result DTOs leave this layer.
+    /// - Calls Diocese.usp_CertificateTemplate_Manage (script 925) through IDapperHandler; the diocese and the updater come from UserContextData; only Result DTOs leave this layer.
     /// </summary>
     /// <param name="dapperHandler">The Dapper handler of the Diocese connection.</param>
     /// <param name="userContext">The signed-in user.</param>

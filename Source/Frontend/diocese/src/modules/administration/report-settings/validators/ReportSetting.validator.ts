@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
-/** Column sizes of Parish.CertificateTemplate (scripts 612, 642 and 910; diocese templates live there too); the API validator (`CertificateTemplateLimits`) is authoritative. */
+/** Column sizes of Parish.CertificateTemplate (scripts 612, 642 and 925; diocese templates live there too); the API validator (`CertificateTemplateLimits`) is authoritative. */
 export const CERTIFICATE_TEMPLATE_FIELD_LIMITS = Object.freeze({
   name: 100,
   description: 300,

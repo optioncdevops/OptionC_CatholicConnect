@@ -8,7 +8,7 @@ import { Card } from '@app/components/workspace'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import type { LivestreamFeatured } from '../../types/Livestream.types'
 import { useLivestreamReminder, useSaveLivestreamReminder } from '../../hooks/useLivestream'
-import { LIVESTREAM_TEXT, featuredDetailLine, livestreamStatusLabel, streamEmbedUrl } from '../../utils/livestreamUtils'
+import { LIVESTREAM_STATUS, LIVESTREAM_TEXT, featuredDetailLine, livestreamStatusLabel, streamEmbedUrl } from '../../utils/livestreamUtils'
 
 interface LivestreamCardProps {
   pageTitle: string
@@ -34,6 +34,7 @@ export function LivestreamCard({ pageTitle, canWrite, featured }: LivestreamCard
 
   //#region Render
   const status = featured ? livestreamStatusLabel(featured.status) : ''
+  const isLive = featured?.status === LIVESTREAM_STATUS.live
   const watchUrl = featured?.streamUrl !== '' ? featured?.streamUrl : featured?.replayUrl
   return (
     <Card id="cardParishLivestream" title="Parish Livestream" icon={<Icon as={Video} />} header="band">
@@ -50,7 +51,7 @@ export function LivestreamCard({ pageTitle, canWrite, featured }: LivestreamCard
               live={featured.streamUrl !== ''}
               title={featured.title}
               detail={featuredDetailLine(featured)}
-              note={featured.streamUrl !== '' ? undefined : "You'll get a notification when we go live."}
+              note={featured.streamUrl !== '' ? undefined : (isLive ? LIVESTREAM_TEXT.liveNoLink : LIVESTREAM_TEXT.reminderUpcoming)}
               action={watchUrl ? (
                 <Button id="btnWatchLive" size="sm" variant="outline" startIcon={<Icon as={Play} />} onClick={() => { openInNewTab(watchUrl) }}>{featured.streamUrl !== '' ? 'Watch Live' : 'Watch Replay'}</Button>
               ) : undefined}
@@ -60,7 +61,7 @@ export function LivestreamCard({ pageTitle, canWrite, featured }: LivestreamCard
         <CommonSwitch
           name="chkLivestreamReminder"
           label="Notify Me When We Go Live"
-          helperText="You'll get a notification when we go live."
+          helperText={isLive ? LIVESTREAM_TEXT.reminderWhileLive : LIVESTREAM_TEXT.reminderUpcoming}
           checked={reminder.data?.isOn ?? false}
           disabled={!canWrite || reminder.isLoading || saveReminder.isPending}
           onCheckedChange={changeReminder}

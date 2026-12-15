@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Infrastructure.Constants
 {
     /// <summary>
-    /// The limits of a diocese certificate template (the columns of Parish.CertificateTemplate, scripts 612, 642, 673 and 910, and the banner upload). The
+    /// The limits of a diocese certificate template (the columns of Parish.CertificateTemplate, scripts 612, 642, 673 and 925, and the banner upload). The
     /// validator is authoritative and the frontend mirrors these values.
     /// </summary>
     public static class CertificateTemplateLimits

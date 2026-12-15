@@ -20,7 +20,7 @@
 -- Depends on: 076 (dbo.LoginTransfer), 012 (HasDiocesePortalAccess), 053 (HasParishPortalAccess). Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: PK_LoginTransfer (ActionId 3: one seek), PK_Diocese / PK_Parish and PK_UserDetails (ActionId 1, 2, 4 and 5: at most three seeks). No list, no paging.
 -- Plan check (backend 0.28 item 8): every create is primary-key seeks only; the table grows by the number of sign-ins as (more now that any user can be chosen, still a few
--- per administrator a day). Test: Source/Tests/Database/ParishAcutis/user-sign-in-as/db-test-909-user-sign-in-as.sql.
+-- per administrator a day). Test: Source/Tests/Database/ParishAcutis/user-sign-in-as/db-test-924-user-sign-in-as.sql.
 CREATE OR ALTER PROCEDURE dbo.usp_LoginTransfer_Manage
     @ActionId      int,
     @TargetId      int              = NULL,

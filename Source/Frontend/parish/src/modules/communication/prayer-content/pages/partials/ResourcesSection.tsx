@@ -10,7 +10,7 @@ import { Card } from '@app/components/workspace'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteResource, useResources } from '../../hooks/usePrayerContent'
 import type { ResourceRow } from '../../types/PrayerContent.types'
-import { resourceKindLabel, toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, resourceKindLabel, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { ResourceModal } from './ResourceModal'
 
 interface ResourcesSectionProps {
@@ -88,46 +88,48 @@ export function ResourcesSection({ pageTitle, canWrite }: ResourcesSectionProps)
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardResources"
-        title="Resources"
-        description="Manage external links and parish items shown to members."
-        icon={<Icon as={ExternalLink} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddResource" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblResources"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="resources"
-          emptyTitle="No Resources"
-          emptyDescription="Add the external links and parish items members see."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Text weight="semibold">{row.title}</Text>
-                <Badge tone={row.kind === 1 ? 'info' : 'primary'}>{resourceKindLabel(row.kind)}</Badge>
-              </Row>
-              <Row justify="between" align="center" gap={2}>
-                {row.url ? <TextLink id={`lnkMobileResourceOpen${intToText(row.id)}`} href={row.url}>Open</TextLink> : <Text size="xs" tone="muted">No link</Text>}
-                {canWrite && !row.isChurchWide ? (
-                  <RowActionsMenu
-                    rowDomId={`tblResourcesRow${intToText(row.id)}`}
-                    suffix={intToText(row.id)}
-                    rowLabel={row.title}
-                    items={rowActions(row)}
-                  />
-                ) : null}
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardResources"
+          title="Resources"
+          description="Manage external links and parish items shown to members."
+          icon={<Icon as={ExternalLink} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddResource" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblResources"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            exportFileName="resources"
+            emptyTitle="No Resources"
+            emptyDescription="Add the external links and parish items members see."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Text weight="semibold">{row.title}</Text>
+                  <Badge tone={row.kind === 1 ? 'info' : 'primary'}>{resourceKindLabel(row.kind)}</Badge>
+                </Row>
+                <Row justify="between" align="center" gap={2}>
+                  {row.url ? <TextLink id={`lnkMobileResourceOpen${intToText(row.id)}`} href={row.url}>Open</TextLink> : <Text size="xs" tone="muted">No link</Text>}
+                  {canWrite && !row.isChurchWide ? (
+                    <RowActionsMenu
+                      rowDomId={`tblResourcesRow${intToText(row.id)}`}
+                      suffix={intToText(row.id)}
+                      rowLabel={row.title}
+                      items={rowActions(row)}
+                    />
+                  ) : null}
+                </Row>
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {adding ? <ResourceModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <ResourceModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
       <ConfirmDialog

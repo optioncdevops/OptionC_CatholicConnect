@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Application.Contracts.LoginTransfer
 {
     /// <summary>
-    /// Service contract of the "Sign In As" transfers: an Acutis administrator opens the Diocese or the Parish portal as the administrator of one diocese or parish, or as one chosen user of it (script 909).
+    /// Service contract of the "Sign In As" transfers: an Acutis administrator opens the Diocese or the Parish portal as the administrator of one diocese or parish, or as one chosen user of it (script 924).
     /// </summary>
     public interface ILoginTransferService
     {

@@ -47,7 +47,7 @@
 --
 -- Depends on: 612, 627, 642, 673 (Parish.CertificateTemplate), 008 and 029 (menu and default rights). Safe to run more than once.
 -- Status: written 2026-12-14, NOT applied to any database.
--- Run with sqlcmd -C -I -b (filtered indexes). Check: Source/Tests/Database/Parish/report-settings/db-test-910-diocese-certificate-templates.sql.
+-- Run with sqlcmd -C -I -b (filtered indexes). Check: Source/Tests/Database/Parish/report-settings/db-test-925-diocese-certificate-templates.sql.
 -- Plan check: the catalogue is the 12 built-in rows plus a handful per parish or diocese and sacrament: every list is a seek on IX_CertificateTemplate_ParishId or
 -- IX_CertificateTemplate_DioceseId plus the built-in rows; "set for all" deletes through PK_ParishCertificateTemplate per parish of the diocese, the parishes
 -- found by IX_Parish_List (DioceseId, Name): at most a few hundred rows per diocese.

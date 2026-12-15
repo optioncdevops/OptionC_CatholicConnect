@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Controllers.CertificateTemplate
 {
     /// <summary>
-    /// API controller for the Report Settings page of the Diocese microservice (menu feature "Report Settings", script 910): the certificate templates of each
+    /// API controller for the Report Settings page of the Diocese microservice (menu feature "Report Settings", script 925): the certificate templates of each
     /// sacrament (the built-in layouts and the diocese's own designs, with their banners), the diocese templates created, edited and deleted there, and the
     /// template the diocese sets for all its parishes (each parish then prints with it, marked "Set By Diocese", until it picks another one). A diocese
     /// template's layout is designed and saved in the Report API designer, not here. Every action needs the right on Report Settings: Read Only may read,

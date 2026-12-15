@@ -65,7 +65,7 @@ namespace CatholicConnect.Report.Infrastructure
         public const string DioceseModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
 
         /// <summary>
-        /// The Diocese certificate template procedure of the diocese Report Settings (owned by the Diocese service, script 910). The Report API uses ActionId 3
+        /// The Diocese certificate template procedure of the diocese Report Settings (owned by the Diocese service, script 925). The Report API uses ActionId 3
         /// (DefaultNumber.Three, the layout of an active template of the diocese by sacrament and code) and ActionId 4 (DefaultNumber.Four, save that layout).
         /// </summary>
         public const string DioceseCertificateTemplateManage = "Diocese.usp_CertificateTemplate_Manage";

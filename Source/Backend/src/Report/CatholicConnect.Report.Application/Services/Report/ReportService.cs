@@ -263,7 +263,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// Request Flow: ViewerLayoutStore.GetDataAsync() or CertificateDesignerController.GetDesignerModel() -> ReportService.GetCertificateTemplateLayoutAsync() ->
         /// IReportRepository.GetCertificateTemplateLayoutAsync() (a parish token) or GetDioceseCertificateTemplateLayoutAsync() (a diocese token, no parish).
         /// Validation Details: LayoutFactory built the query from the report URL; the request must carry a user of a parish or a diocese.
-        /// Business Logic: A parish token reads the template of its parish or of its parish's diocese (script 910: a parish prints with a diocese template); a
+        /// Business Logic: A parish token reads the template of its parish or of its parish's diocese (script 925: a parish prints with a diocese template); a
         /// diocese token (no parish) reads only a template of its diocese. A code of another parish or diocese, a built-in code or a deleted template answers NotFound.
         /// The layout holds no personal data; the certificate's entry is still checked by the certificate's own right when the viewer fills it.
         /// Repository Interaction: Calls IReportRepository.GetCertificateTemplateLayoutAsync() or GetDioceseCertificateTemplateLayoutAsync().
@@ -324,7 +324,7 @@ namespace CatholicConnect.Report.Application.Services.Report
         /// (a parish token) or IReportRepository.GetDioceseAccessRightAsync() (a diocese token, no parish).
         /// Validation Details: The request must carry a user of a parish or a diocese.
         /// Business Logic: A parish token: the role's right on the Parish "Report Settings" feature (127); a diocese token: the role's right on the Diocese "Report
-        /// Settings" feature (76, script 910). The right is read fresh from the database (never the token); only Read/Write may design, the same right the Report
+        /// Settings" feature (76, script 925). The right is read fresh from the database (never the token); only Read/Write may design, the same right the Report
         /// Settings page needs to create a template.
         /// Repository Interaction: Calls IReportRepository.GetParishAccessRightAsync(ParishFeature.ReportSettings) or GetDioceseAccessRightAsync(DioceseFeature.ReportSettings).
         /// Response Details: Success with "Success"; UnAuthorized; Forbidden (no parish and no diocese, or not Read/Write, logged); InternalServerError (logged).

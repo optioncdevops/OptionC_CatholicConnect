@@ -18,7 +18,7 @@ const PAGE_TITLE = 'Diocese Users'
 /**
  * The users of one diocese (legacy `/diocese-users/:id`), read only: paged, sorted and searched on the server. The diocese id comes in
  * `location.state`. The column ids are the sort keys the API whitelists (`name`, `email`, `role`, `status`). There is no password column.
- * A Read/Write user signs in to the Diocese portal as any user of the row (Sign In, script 909); an inactive or locked user cannot be chosen.
+ * A Read/Write user signs in to the Diocese portal as any user of the row (Sign In, script 924); an inactive or locked user cannot be chosen.
  */
 export default function DioceseUsersPage() {
   //#region Hooks

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
 {
     /// <summary>
-    /// Tests for <see cref="CertificateTemplateService"/> of the Diocese service (Report Settings, script 910): every outcome of the list, banner, create, edit,
+    /// Tests for <see cref="CertificateTemplateService"/> of the Diocese service (Report Settings, script 925): every outcome of the list, banner, create, edit,
     /// set and clear for all parishes and delete with its exact status code and message, the banner stored, copied from the source or removed, the files
     /// cleaned up when a row is refused, the unauthenticated refusal and the exception paths.
     /// </summary>

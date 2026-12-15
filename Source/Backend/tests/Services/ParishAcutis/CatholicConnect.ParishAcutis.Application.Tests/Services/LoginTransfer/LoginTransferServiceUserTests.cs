@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LoginTransfer
 {
     /// <summary>
-    /// Tests for <see cref="LoginTransferService.CreateUserTransferAsync"/> (script 909): a transfer for one chosen user of a diocese or a parish carries the id and the address of
+    /// Tests for <see cref="LoginTransferService.CreateUserTransferAsync"/> (script 924): a transfer for one chosen user of a diocese or a parish carries the id and the address of
     /// the portal, every refusal of the database has its own status and message, an id below 1 or a missing portal address creates nothing, and the creator is never taken from the request.
     /// </summary>
     public class LoginTransferServiceUserTests

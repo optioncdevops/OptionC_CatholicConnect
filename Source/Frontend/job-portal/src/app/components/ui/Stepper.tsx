@@ -9,15 +9,17 @@ export interface StepperProps {
   onStepClick?: (index: number) => void
   /** Prefix of the step button ids: `{idPrefix}{index + 1}` (rule F-20). */
   idPrefix?: string
+  /** Which steps show the completed tick, by index (the caller decides what complete means); without it every step before the current one does. */
+  completed?: readonly boolean[]
 }
 
 /** Horizontal progress through a multi-step form or workflow; the steps can be clickable. */
-export function Stepper({ steps, current, onStepClick, idPrefix = 'btnStep' }: StepperProps) {
+export function Stepper({ steps, current, onStepClick, idPrefix = 'btnStep', completed }: StepperProps) {
   return (
     <ol className="flex items-center gap-2" aria-label="Progress">
       {steps.map((step, index) => {
-        const done = index < current
         const active = index === current
+        const done = !active && (completed ? completed[index] === true : index < current)
         const marker = (
           <>
             <span

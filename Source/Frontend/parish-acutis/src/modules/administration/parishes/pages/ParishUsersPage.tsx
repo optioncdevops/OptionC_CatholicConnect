@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Parish Users'
 /**
  * The users of one parish (`/parish-users`, the parish id in `location.state`), read only: paged, sorted and searched on the server. The
  * column ids are the sort keys the API whitelists (`name`, `email`, `role`, `status`). There is no password column. A Read/Write user signs in
- * to the Parish portal as any user of the row (Sign In, script 909); an inactive or locked user cannot be chosen.
+ * to the Parish portal as any user of the row (Sign In, script 924); an inactive or locked user cannot be chosen.
  */
 export default function ParishUsersPage() {
   //#region Hooks

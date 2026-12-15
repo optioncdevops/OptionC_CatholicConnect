@@ -37,7 +37,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The id of the diocese or parish a sign-in-as transfer is made for (dbo.usp_LoginTransfer_Manage ActionId 1, 2, 4 and 5).</summary>
             public const string TargetId = "@TargetId";
 
-            /// <summary>The id of the dbo.UserDetails account a sign-in-as transfer is made for (dbo.usp_LoginTransfer_Manage ActionId 4 and 5, script 909).</summary>
+            /// <summary>The id of the dbo.UserDetails account a sign-in-as transfer is made for (dbo.usp_LoginTransfer_Manage ActionId 4 and 5, script 924).</summary>
             public const string TargetUserId = "@TargetUserId";
 
             /// <summary>The minutes a reset token or a sign-in-as transfer stays valid, passed from PasswordResetLimits and LoginTransferLimits.</summary>

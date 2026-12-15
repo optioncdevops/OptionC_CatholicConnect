@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// The StatusCode column of the answer of dbo.usp_LoginTransfer_Manage ActionId 1, 2, 4 and 5 (scripts 076 and 909). The values never change.
+    /// The StatusCode column of the answer of dbo.usp_LoginTransfer_Manage ActionId 1, 2, 4 and 5 (scripts 076 and 924). The values never change.
     /// </summary>
     public enum LoginTransferStatus
     {

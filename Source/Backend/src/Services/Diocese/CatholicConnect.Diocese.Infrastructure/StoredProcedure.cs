@@ -253,7 +253,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string LegacyLinkGet = "Diocese.usp_LegacyLink_Get";
 
         /// <summary>
-        /// The diocese certificate templates selected by @ActionId (script 910): 1 list, 2 create or copy, 3 layout (Report API), 4 save layout (Report API), 5 update
+        /// The diocese certificate templates selected by @ActionId (script 925): 1 list, 2 create or copy, 3 layout (Report API), 4 save layout (Report API), 5 update
         /// details, 6 delete, 7 banner file, 8 set banner, 9 remove banner, 10 set for all parishes, 11 clear for all parishes. Parameters: @ActionId, @DioceseId,
         /// @SacramentType, @TemplateId, @SourceTemplateId, @Name, @Description, @Code, @Layout, @BannerFileName, @UpdatedBy.
         /// </summary>

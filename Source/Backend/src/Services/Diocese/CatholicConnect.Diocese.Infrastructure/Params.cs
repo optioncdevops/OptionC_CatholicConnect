@@ -692,7 +692,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the CertificateTemplateController procedure (Diocese.usp_CertificateTemplate_Manage, script 910).
+        /// Parameters of the CertificateTemplateController procedure (Diocese.usp_CertificateTemplate_Manage, script 925).
         /// </summary>
         public static class CertificateTemplate
         {

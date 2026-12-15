@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
 {
     /// <summary>
     /// Tests of the server-side rights of the diocese Report Settings page at the filter level: the real FeatureAccessFilter runs against the attributes of the
-    /// real CertificateTemplateController actions and must ask the access check for the ReportSettings feature (76, script 910), with write required exactly for
+    /// real CertificateTemplateController actions and must ask the access check for the ReportSettings feature (76, script 925), with write required exactly for
     /// the actions that change data, and must stop the action when the check refuses. The decision itself is tested on AuthenticationService.CheckFeatureAccessAsync.
     /// </summary>
     public class CertificateTemplateAccessTests

@@ -105,7 +105,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Institutions report (menu "Reports" > "General Reports" > "Institutions", Institutions phase IN4, script 832).</summary>
         InstitutionReport = 75,
 
-        /// <summary>The Report Settings page (menu "Report Settings", script 910): the diocese's certificate templates and the ones set for all its parishes.</summary>
+        /// <summary>The Report Settings page (menu "Report Settings", script 925): the diocese's certificate templates and the ones set for all its parishes.</summary>
         ReportSettings = 76,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>

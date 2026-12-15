@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Infrastructure.Constants
 {
     /// <summary>
-    /// The sacraments a certificate is printed for (Parish.CertificateTemplate.SacramentType, script 612; a diocese template uses the same values, script 910).
+    /// The sacraments a certificate is printed for (Parish.CertificateTemplate.SacramentType, script 612; a diocese template uses the same values, script 925).
     /// The values are stored: never renumber them.
     /// </summary>
     public enum CertificateSacrament
