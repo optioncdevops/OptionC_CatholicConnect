@@ -89,12 +89,12 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
       </Row>
       <FormGrid cols={3}>
         <FormTextField control={control} id="txtTaskTitle" name="title" label="Task Name" required autoFocus placeholder="Enter task name" maxLength={CHECKLIST_FIELD_LIMITS.title} disabled={!canChange} />
-        <FormTextField control={control} id="dtpTaskDueDate" name="dueDate" label="Due Date" type="date" placeholder="Select due date" min={isoDatePart(form.eventStartDate) || undefined} max={isoDatePart(form.eventEndDate) || undefined} hint="Between the start and end dates of the event." disabled={!canChange} />
+        <FormTextField control={control} id="dtpTaskDueDate" name="dueDate" label="Due Date" type="date" placeholder="Select due date" min={isoDatePart(form.eventStartDate) || undefined} max={isoDatePart(form.eventEndDate) || undefined} info="Between the start and end dates of the event." disabled={!canChange} />
         <FormSelect control={control} id="ddlTaskCategory" name="categoryId" label="Category" placeholder="Select category" options={categoryOptions} disabled={!canChange} />
         <FormSelect control={control} id="ddlTaskAssignee" name="assignee" label="Assigned To" placeholder="Select contact or user" options={assigneeOptions} disabled={!canChange} />
         <Select id="ddlTaskStatus" label="Task Status" clearable={false} options={statusOptions} value={isCompleted ? COMPLETED_VALUE : taskStatus} onChange={changeStatus} disabled={!canChange} />
       </FormGrid>
-      <FormActions variant="centered">
+      <FormActions variant="inline">
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveTask" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

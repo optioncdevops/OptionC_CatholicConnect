@@ -21,8 +21,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Prayer
     /// </summary>
     public class NovenaJoinDTO: NovenaIdDTO
     {
-        /// <summary>Gets or sets the reminder time of day ("19:00"), empty for no reminder.</summary>
-        public string ReminderTime { get; set; } = string.Empty;
+        /// <summary>Gets or sets the reminder time of day ("19:00"), or null or empty for no reminder.</summary>
+        public string? ReminderTime { get; set; }
 
         /// <summary>Gets or sets the intention of the member (optional).</summary>
         public string Intention { get; set; } = string.Empty;

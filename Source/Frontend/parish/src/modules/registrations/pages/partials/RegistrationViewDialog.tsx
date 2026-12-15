@@ -18,7 +18,8 @@ import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useApproveRegistration, useRegistration, useRegistrationFamilies, useRejectRegistration } from '../../hooks/useRegistrations'
 import type { RegistrationDecisionFormValues, RegistrationDetail, RegistrationPerson } from '../../types/Registration.types'
 import {
-  emptyRegistrationDecision, registrationAddress, registrationPersonName, registrationStatus, toFamilyOptions, toRegistrationApproveInput, toRegistrationRejectInput,
+  emptyRegistrationDecision, registrationAddress, registrationPersonName, registrationSource, registrationStatus, toFamilyOptions, toRegistrationApproveInput,
+  toRegistrationRejectInput,
 } from '../../utils/registrationUtils'
 import { REGISTRATION_DECISION_LIMITS, registrationDecisionSchema } from '../../validators/Registration.validator'
 
@@ -51,10 +52,12 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
   //#region Form
   const { registration } = detail
   const isMember = registration.kind === 2
+  /** A Head of Family's request (script 908) joins the head's family: the server ignores a family chosen here, so no picker is shown. */
+  const familyFixed = isMember && registration.isFromApplication
   const schema = useMemo(() => registrationDecisionSchema(reject), [reject])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<RegistrationDecisionFormValues>({ resolver: zodResolver(schema), defaultValues: emptyRegistrationDecision() })
   const search = useDebounce(searchText, appConfig.searchDebounceMs)
-  const families = useRegistrationFamilies({ search: emptyToUndefined(search), pageNumber: 1, pageSize: FAMILY_PAGE_SIZE }, !reject && isMember)
+  const families = useRegistrationFamilies({ search: emptyToUndefined(search), pageNumber: 1, pageSize: FAMILY_PAGE_SIZE }, !reject && isMember && !familyFixed)
   const familyOptions = useMemo(() => toFamilyOptions(families.data?.items ?? []), [families.data])
   //#endregion
 
@@ -80,7 +83,10 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
       <Show when={reject}>
         <FormRequiredNote id="txtDecisionRequiredNote" placement="inline" />
       </Show>
-      <Show when={!reject && isMember}>
+      <Show when={!reject && familyFixed}>
+        <Alert tone="info" title="Approve Registration">The Head of Family of {registration.familyName ?? ''} ({registration.familyCode ?? ''}) sent this request in the application: the member joins that family with a new id. No sign-in account is created.</Alert>
+      </Show>
+      <Show when={!reject && isMember && !familyFixed}>
         <FormSelect control={control} id="ddlRegistrationFamily" name="familyId" label="Family" placeholder="Select family" options={familyOptions} loading={families.isFetching} onSearch={setSearchText} hint="Type the beginning of the family name or id; the member joins this family. Leave it empty to create a new family named after the member, at the member's address, with the member as head." />
       </Show>
       <Show when={!reject && !isMember}>
@@ -160,6 +166,11 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
             <Fact id="txtRegistrationEmail" label="Email" value={record.email} />
             <Fact id="txtRegistrationPhone" label={record.kind === 1 ? 'Home Phone' : 'Mobile Number'} value={record.homePhone} />
             <Fact id="txtRegistrationDate" label="Registration Date" value={formatDateTime(record.submittedAt)} />
+            <Fact id="txtRegistrationSource" label="Source" value={<Badge tone={registrationSource(record.isFromApplication).tone}>{registrationSource(record.isFromApplication).label}</Badge>} />
+            <Show when={record.isFromApplication}>
+              <Fact id="txtRegistrationSubmittedBy" label="Sent By" value={record.submittedByName} />
+              <Fact id="txtRegistrationRequestFamily" label="Family" value={record.familyName ? `${record.familyName} (${record.familyCode ?? ''})` : ''} />
+            </Show>
             <Show when={record.kind === 1 || record.addressLine1 !== null}>
               <Fact id="txtRegistrationAddress" label={record.kind === 1 ? 'Physical Address' : 'Address'} value={registrationAddress([record.addressLine1, record.addressLine2, record.city, record.stateName, record.zipCode, record.countryName])} />
             </Show>
@@ -173,7 +184,7 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
             <Show when={record.status === 3}>
               <Fact id="txtRegistrationReason" label="Reason" value={record.reason} />
             </Show>
-            <Show when={record.status === 2}>
+            <Show when={record.status === 2 && !record.isFromApplication}>
               <Fact id="txtRegistrationFamily" label="Family" value={record.familyName ? `${record.familyName} (${record.familyCode ?? ''})` : ''} />
             </Show>
           </Grid>

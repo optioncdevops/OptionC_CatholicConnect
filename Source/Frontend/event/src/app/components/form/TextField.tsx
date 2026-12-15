@@ -10,6 +10,8 @@ import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'> {
   label?: string
   hint?: string
+  /** Help text shown in a tooltip from an info icon beside the label, instead of a line under the field. */
+  info?: string
   error?: string
   hideLabel?: boolean
   /** `md` is 36 px high (default), `lg` 48 px. */
@@ -53,7 +55,7 @@ const PICKER_TYPES: ReadonlySet<string> = new Set(['date', 'datetime-local', 'ti
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, startSymbol, endSymbol, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onClick, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, value, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, info, error, hideLabel, startIcon: startIconProp, endAdornment, startSymbol, endSymbol, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onClick, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, value, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
@@ -115,7 +117,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   }
 
   return (
-    <FieldShell id={fieldId} label={label} required={required} hint={shownHint} error={error} hideLabel={hideLabel} large={size === 'lg'} action={action}>
+    <FieldShell id={fieldId} label={label} required={required} hint={shownHint} info={info} error={error} hideLabel={hideLabel} large={size === 'lg'} action={action}>
       <div ref={wrapRef} className="relative" onKeyDown={(e) => { if ((calendar || times) && e.key === 'Escape') { e.stopPropagation(); setCalendar(null); setTimes(null); inputEl.current?.focus() } }}>
         {startIcon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-fg-subtle">{startIcon}</span>}
         <input

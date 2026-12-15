@@ -6,7 +6,7 @@ import { CommonCheckbox } from '@app/components/formControls'
 import { PillButton, PillGroup, SplitGrid } from '@app/components/prayer'
 import { Alert, Badge, Button, EmptyState, Icon, RosaryBeads, Skeleton, TertiaryCard } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
-import { intToText } from '@app/utilities/valueConvert'
+import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useRosary } from '../../hooks/useRosary'
 import { ROSARY_SET_CHIPS, ROSARY_WEEKDAY_NOTE, buildRosarySteps, isRepeatedStep, mysteriesOfSet, todayRosarySet } from '../../utils/rosaryUtils'
 import { RosaryGatheringsCard } from './RosaryGatheringsCard'
@@ -48,6 +48,8 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
   const step = steps[index]
   const shortened = abbreviate && isRepeatedStep(steps, index)
   const hasGuide = !!step
+  // The mystery of the decade being prayed is marked in the list (bead keys of a decade start with `decade` and its number); the opening and closing prayers mark none.
+  const prayedDecade = toPositiveInt(/^decade(\d)/.exec(step?.key ?? '')?.[1]) ?? 0
 
   const jumpToKey = (key: string) => {
     const target = steps.findIndex((s) => s.key === key)
@@ -91,6 +93,10 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
                   <Text id="txtRosaryProgress" size="xs" tone="muted">{`${intToText(index + 1)} of ${intToText(steps.length)}`}</Text>
                 </Row>
                 <Text id="txtRosaryStepTitle" size="lg" weight="semibold">{step?.title}</Text>
+                <Row gap={2} wrap>
+                  <Button id="btnRosaryBack" size="sm" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={index === 0} onClick={() => { setStepIndex(Math.max(index - 1, 0)) }}>Back</Button>
+                  <Button id="btnRosaryNext" size="sm" variant="primary" endIcon={<Icon as={ChevronRight} />} disabled={index >= steps.length - 1} onClick={() => { setStepIndex(Math.min(index + 1, steps.length - 1)) }}>Next Bead</Button>
+                </Row>
                 <Show when={!shortened}>
                   <Text id="txtRosaryStepText">{step?.text}</Text>
                 </Show>
@@ -100,10 +106,6 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
                     <Text>{extra.text}</Text>
                   </Stack>
                 ))}
-                <Row gap={2} wrap>
-                  <Button id="btnRosaryBack" size="sm" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={index === 0} onClick={() => { setStepIndex(Math.max(index - 1, 0)) }}>Back</Button>
-                  <Button id="btnRosaryNext" size="sm" variant="primary" endIcon={<Icon as={ChevronRight} />} disabled={index >= steps.length - 1} onClick={() => { setStepIndex(Math.min(index + 1, steps.length - 1)) }}>Next Bead</Button>
-                </Row>
                 <CommonCheckbox name="chkRosaryAbbreviate" label="Abbreviate Repeated Prayers After The First" checked={abbreviate} onCheckedChange={setAbbreviate} />
               </Stack>
             </Grid>
@@ -125,7 +127,7 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
           </Show>
           <Stack gap={2}>
             {mysteries.map((mystery) => (
-              <TertiaryCard key={`${intToText(mystery.setNo)}-${intToText(mystery.position)}`} id={`cardRosaryMystery${intToText(mystery.position)}`}>
+              <TertiaryCard key={`${intToText(mystery.setNo)}-${intToText(mystery.position)}`} id={`cardRosaryMystery${intToText(mystery.position)}`} highlighted={mystery.position === prayedDecade}>
                 <Row gap={3} align="start">
                   <Badge tone="primary">{intToText(mystery.position)}</Badge>
                   <Stack gap={0}>

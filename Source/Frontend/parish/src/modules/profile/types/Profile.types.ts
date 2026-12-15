@@ -86,6 +86,73 @@ export interface ContactFormValues {
   physicalZipCode: string
 }
 
+/**
+ * The member linked to the signed-in account (`MemberProfile/GetMyMemberProfile`, `member`, script 885): the personal details kept by the parish office,
+ * the contact the member may update, the family, household and parish, whether the parish lets the member update the contact and photo, and whether a
+ * photo is stored. Gender 0 male / 1 female; marital status 1 single / 2 married.
+ */
+export interface MemberProfile {
+  id: number
+  code: string
+  prefixName: string | null
+  firstName: string
+  middleName: string | null
+  lastName: string
+  /** ISO date. */
+  dateOfBirth: string | null
+  gender: number | null
+  maritalStatus: number | null
+  bloodGroupName: string | null
+  ethnicityName: string | null
+  relationshipName: string
+  email: string | null
+  mobile: string | null
+  isActive: boolean
+  /** ISO date the member was registered. */
+  memberSince: string
+  familyCode: string
+  familyName: string
+  /** ISO date. */
+  familyRegisteredOn: string | null
+  isHead: boolean
+  parishName: string
+  missionParishName: string | null
+  householdCode: string | null
+  householdName: string | null
+  /** The parish lets a member update their own mobile number, e-mail and photo (General Settings); otherwise the member view is read only. */
+  canEditContact: boolean
+  hasPhoto: boolean
+}
+
+/** One member of the signed-in member's family (`MemberProfile/GetMyMemberProfile`, `members`, the head first): the name, relationship, flags and status only (owner decision F16). */
+export interface MemberProfileFamilyMember {
+  id: number
+  fullName: string
+  relationshipName: string
+  isHead: boolean
+  isSelf: boolean
+  isActive: boolean
+  hasPhoto: boolean
+}
+
+/** The answer of `MemberProfile/GetMyMemberProfile`: the member (null when the account has no live member) and the family's members. */
+export interface MyMemberProfile {
+  member: MemberProfile | null
+  members: MemberProfileFamilyMember[]
+}
+
+/** The body of `MemberProfile/UpdateMyMemberContact`: the member's own mobile number and e-mail (an empty e-mail clears it; the sign-in e-mail never changes). */
+export interface MemberContactInput {
+  mobile: string
+  email?: string
+}
+
+/** The values of the Edit Contact dialog of the member view. */
+export interface MemberContactFormValues {
+  mobile: string
+  email: string
+}
+
 /** The change password form (`Authentication/ChangePassword`). */
 export interface ChangePasswordInput {
   currentPassword: string
@@ -96,10 +163,14 @@ export interface ChangePasswordInput {
 /** The values of the change password form: the same three texts the API receives. */
 export type ChangePasswordFormValues = ChangePasswordInput
 
-/** The body of `Profile/ChangeEmail`: the new sign-in email and the current password (checked by the API). A wrong password is a 422, an email another account uses a 409. */
-export interface ChangeEmailInput {
+/** The body of `Profile/SendEmailChangeCode`: the new sign-in email the six-digit code is mailed to. An email another account uses is a 409, a resend within a minute a 422. */
+export interface SendEmailChangeCodeInput {
   email: string
-  currentPassword: string
+}
+
+/** The body of `Profile/ChangeEmail`: the new sign-in email and the code mailed to it. A wrong, expired or exhausted code is a 422, an email another account uses a 409. */
+export interface ChangeEmailInput extends SendEmailChangeCodeInput {
+  code: string
 }
 
 /** The values of the Change Email dialog: the same two texts the API receives. */

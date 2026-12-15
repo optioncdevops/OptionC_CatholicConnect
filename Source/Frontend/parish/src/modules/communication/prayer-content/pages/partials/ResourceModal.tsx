@@ -115,7 +115,7 @@ export function ResourceModal({ pageTitle, row, onClose }: ResourceModalProps) {
             />
           </FormSpan>
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveResource" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelResource" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

@@ -9,7 +9,7 @@ import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveParishVideo } from '../../hooks/usePrayerContent'
 import type { ParishVideoFormValues, ParishVideoRow } from '../../types/PrayerContent.types'
-import { VIDEO_KIND_OPTIONS, emptyParishVideo, toParishVideoFormValues, toParishVideoInput } from '../../utils/prayerContentUtils'
+import { VIDEO_KIND_OPTIONS, emptyParishVideo, videoCategoryOptions, toParishVideoFormValues, toParishVideoInput } from '../../utils/prayerContentUtils'
 import { PRAYER_CONTENT_FIELD_LIMITS, parishVideoSchema } from '../../validators/PrayerContent.validator'
 
 interface ParishVideoModalProps {
@@ -64,7 +64,7 @@ export function ParishVideoModal({ pageTitle, row, onClose }: ParishVideoModalPr
             <FormTextField control={control} id="txtParishVideoTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={PRAYER_CONTENT_FIELD_LIMITS.videoTitle} />
           </FormSpan>
           <FormTextField control={control} id="txtParishVideoSubtitle" name="subtitle" label="Subtitle" placeholder="Enter subtitle" maxLength={PRAYER_CONTENT_FIELD_LIMITS.subtitle} />
-          <FormTextField control={control} id="txtParishVideoCategory" name="category" label="Category" placeholder="Enter category" maxLength={PRAYER_CONTENT_FIELD_LIMITS.category} />
+          <FormSelect control={control} id="ddlParishVideoCategory" name="category" label="Category" required placeholder="Select category" options={videoCategoryOptions(row?.category ?? '')} searchable={false} />
           <FormTextField control={control} id="txtParishVideoMinutes" name="minutes" label="Minutes" placeholder="Enter minutes" inputFormat="digits" />
           <FormTextField control={control} id="txtParishVideoSeconds" name="seconds" label="Seconds" placeholder="Enter seconds" inputFormat="digits" />
           <FormSpan span="full">
@@ -72,7 +72,7 @@ export function ParishVideoModal({ pageTitle, row, onClose }: ParishVideoModalPr
           </FormSpan>
           <FormTextField control={control} id="txtParishVideoSortOrder" name="sortOrder" label="Sort Order" placeholder="Enter sort order" />
         </FormGrid>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveParishVideo" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelParishVideo" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

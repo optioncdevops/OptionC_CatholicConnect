@@ -102,5 +102,57 @@ namespace CatholicConnect.Parish.Application.Tests.Services.SacramentalRecord
             Assert.Single(_logger.Entries, entry => entry.Level == LogLevel.Error && entry.Template == ParishLogMessages.GetSacramentalRecordsFailed);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
+
+        /// <summary>A linked account gets the sacrament status of every viewable member.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetSacramentStatusAsync_Rows_ReturnsSuccessWithTheRows()
+        {
+            var result = await Service().GetSacramentStatusAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Status, result.ResultData);
+        }
+
+        /// <summary>No row means the account is not linked to a member: NotFound with the Member Portal message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetSacramentStatusAsync_NoMember_ReturnsNotFoundWithTheMessage()
+        {
+            _repository.Status = [];
+
+            var result = await Service().GetSacramentStatusAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ParishMessages.MemberPortalNotAMember, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        /// <summary>A request without a user is refused before any data is read.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetSacramentStatusAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetSacramentStatusAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        /// <summary>A failing read answers InternalServerError and is logged.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetSacramentStatusAsync_RepositoryThrows_ReturnsInternalServerErrorAndLogs()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetSacramentStatusAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Single(_logger.Entries, entry => entry.Level == LogLevel.Error && entry.Template == ParishLogMessages.GetSacramentStatusFailed);
+        }
     }
 }

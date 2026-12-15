@@ -9,9 +9,7 @@ export const BANNER_FILE_LIMITS = Object.freeze({ maxSizeMb: 2, extensions: ['pn
 
 /** The texts of the form rules (the same as the API validator, `ParishSettingValidators`). */
 export const GENERAL_SETTING_MESSAGES = Object.freeze({
-  profilePrefixRequired: 'Family, Member And Staff Id Prefixes Are Required For Automatic Ids.',
   profilePrefixTooLong: 'An Id Prefix Must Be 15 Characters Or Fewer.',
-  registerPrefixRequired: 'Every Sacramental Register Prefix Is Required For Automatic Ids.',
   registerPrefixTooLong: 'A Register Prefix Must Be 5 Characters Or Fewer.',
   bannerType: 'A Banner Image Must Be A PNG Or JPEG Image.',
   bannerSize: 'A Banner Image Must Be 2 MB Or Smaller.',
@@ -28,12 +26,12 @@ export const validateBanner = (file: File): string | undefined => {
   return undefined
 }
 
-const profilePrefix = z.string().trim()
-const registerPrefix = z.string().trim()
+const profilePrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.profilePrefix, GENERAL_SETTING_MESSAGES.profilePrefixTooLong)
+const registerPrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.registerPrefix, GENERAL_SETTING_MESSAGES.registerPrefixTooLong)
 
 /**
- * Form rules of the settings form: a preview of the API validator that shows the same texts. With automatic ids every prefix is required and has a maximum length; with
- * manual ids the prefixes are ignored. The server stays authoritative.
+ * Form rules of the settings form: a preview of the API validator that shows the same texts. Every prefix is optional (owner request 2026-12-11: an id without a
+ * prefix is the number alone) and has a maximum length; with manual ids the prefixes are not sent. The server stays authoritative.
  */
 export const parishSettingSchema = z
   .object({
@@ -47,16 +45,6 @@ export const parishSettingSchema = z
     matrimonyCodePrefix: registerPrefix,
     anointingCodePrefix: registerPrefix,
     bereavementCodePrefix: registerPrefix,
-    isMemberRegistrationEnabled: z.boolean(),
-  })
-  .superRefine((values, ctx) => {
-    if (values.codeFormat !== 'automatic') return
-    for (const field of ['familyCodePrefix', 'memberCodePrefix', 'staffCodePrefix'] as const) {
-      if (values[field] === '') ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.profilePrefixRequired })
-      else if (values[field].length > GENERAL_SETTING_FIELD_LIMITS.profilePrefix) ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.profilePrefixTooLong })
-    }
-    for (const field of ['baptismCodePrefix', 'eucharistCodePrefix', 'confirmationCodePrefix', 'matrimonyCodePrefix', 'anointingCodePrefix', 'bereavementCodePrefix'] as const) {
-      if (values[field] === '') ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.registerPrefixRequired })
-      else if (values[field].length > GENERAL_SETTING_FIELD_LIMITS.registerPrefix) ctx.addIssue({ code: 'custom', path: [field], message: GENERAL_SETTING_MESSAGES.registerPrefixTooLong })
-    }
+    allowFamilyHeadUpdate: z.boolean(),
+    allowMemberContactUpdate: z.boolean(),
   })

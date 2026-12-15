@@ -193,7 +193,7 @@ export default function UserRightPage() {
             emptyDescription="Choose a portal and a role to see its access rights."
           />
           <Show when={hasLockedRow(rights)}>
-            <Text id="txtLockedNote" size="xs" tone="muted">A role that must keep Read/Write access to User Rights (your own role, or the Admin role) cannot be lowered, so that row cannot be changed.</Text>
+            <Alert id="txtLockedNote" tone="info">A role that must keep Read/Write access to User Rights (your own role, or the Admin role) cannot be lowered, so that row cannot be changed.</Alert>
           </Show>
         </FormSection>
         <FormActions>

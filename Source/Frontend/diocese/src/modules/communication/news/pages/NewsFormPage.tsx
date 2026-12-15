@@ -138,10 +138,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={id !== undefined && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>This news item is read only for you.</Alert>
-      </Show>
-      <Form id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This news item is read only for you.</Alert> : undefined} id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNews" title="Details">
           <Show when={id !== undefined}>

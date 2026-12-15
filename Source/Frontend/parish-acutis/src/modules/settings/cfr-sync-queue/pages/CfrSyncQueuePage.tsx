@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
@@ -105,7 +105,7 @@ export default function CfrSyncQueuePage() {
           )
           : undefined}
       />
-      <Text id="txtCfrSyncQueueInfo" size="sm" tone="muted">A saved parish is sent to CFR in the background with its mission parishes and users. A row that fails is tried again later and given up after repeated failures.</Text>
+      <Alert id="txtCfrSyncQueueInfo" tone="info">A saved parish is sent to CFR in the background with its mission parishes and users. A row that fails is tried again later and given up after repeated failures.</Alert>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

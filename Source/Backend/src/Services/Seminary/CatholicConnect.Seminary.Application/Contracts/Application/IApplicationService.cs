@@ -149,6 +149,21 @@ namespace CatholicConnect.Seminary.Application.Contracts.Application
         #region PUT Methods
 
         /// <summary>
+        /// Changes the details of an open application of the caller's seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Application.
+        /// Request Flow: ApplicationController.UpdateApplication() -> IApplicationService.UpdateAsync() -> IApplicationRepository.UpdateAsync().
+        /// Validation Details: ApplicationUpdateDTOValidator ran before the action.
+        /// Business Logic: Only New, Missing Items or Ready applications change; the checklist, status and number stay.
+        /// Repository Interaction: IApplicationRepository.UpdateAsync().
+        /// Response Details: Success "Updated Successfully."; NotFound; UnprocessableEntity (closed, or the state is not of the country); UnAuthorized; InternalServerError.
+        /// </remarks>
+        /// <param name="input">The application and its new details.</param>
+        /// <returns>ResultArgs containing the application id.</returns>
+        Task<ResultArgs> UpdateAsync(ApplicationUpdateDTO input);
+
+        /// <summary>
         /// Sets the status, note and expiry of one checklist row.
         /// </summary>
         /// <remarks>

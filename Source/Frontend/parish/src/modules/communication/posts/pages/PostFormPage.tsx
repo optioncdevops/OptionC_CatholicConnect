@@ -79,10 +79,7 @@ function PostForm({ route }: { route: PostRouteState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Show when={categories.length === 0}>
-        <Alert tone="info" title={pageTitle}>Add the categories and tags on the Blogs And Forums tabs of Data Acquisition first.</Alert>
-      </Show>
-      <Form id="formPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+      <Form note={categories.length === 0 ? <Alert tone="info" title={pageTitle}>Add the categories and tags on the Blogs And Forums tabs of Data Acquisition first.</Alert> : undefined} id="formPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPost" title={config.single}>
           <FormGrid>

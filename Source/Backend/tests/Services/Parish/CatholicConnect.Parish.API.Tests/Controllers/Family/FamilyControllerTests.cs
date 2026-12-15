@@ -26,6 +26,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Family
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyController), nameof(FamilyController.GetFamilies)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyController), nameof(FamilyController.GetFamily)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyController), nameof(FamilyController.GetFamilyOptions)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyController), nameof(FamilyController.GetFamilyHouseholds)));
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(FamilyController), nameof(FamilyController.SaveFamily)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(FamilyController), nameof(FamilyController.UpdateFamily)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(FamilyController), nameof(FamilyController.BulkUpdateFamilies)));
@@ -62,6 +63,33 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Family
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IFamilyService.GetOptionsAsync)], _service.Calls);
+        }
+
+        /// <summary>The household choices read their paging from the query string and pass it to the service once.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetFamilyHouseholds_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
+        {
+            var query = new FamilyHouseholdQueryDTO { Search = "North" };
+
+            var result = await Controller().GetFamilyHouseholds(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IFamilyService.GetHouseholdsAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+            Assert.NotNull(typeof(FamilyController).GetMethod(nameof(FamilyController.GetFamilyHouseholds))!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
+        }
+
+        /// <summary>A refused household read keeps the status of the service.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetFamilyHouseholds_ServiceAnswersUnAuthorized_Returns401()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetFamilyHouseholds(new FamilyHouseholdQueryDTO());
+
+            Assert.Equal(StatusCodes.Status401Unauthorized, ActionResults.StatusOf(result));
         }
 
         [Fact]

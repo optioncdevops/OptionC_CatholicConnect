@@ -110,4 +110,18 @@ namespace CatholicConnect.Parish.API.Validators.Registration
             RuleFor(input => input.Reason).NotEmpty().WithMessage(ParishMessages.RejectionReasonRequired).MaximumLength(RegistrationLimits.ReasonMaxLength).WithMessage(ParishMessages.RegistrationReasonTooLong);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for RegistrationLinkDTO: the switch value is required (a missing value is refused, never read as off).
+    /// </summary>
+    public class RegistrationLinkDTOValidator: AbstractValidator<RegistrationLinkDTO>
+    {
+        /// <summary>
+        /// Declares the rule of the switch.
+        /// </summary>
+        public RegistrationLinkDTOValidator()
+        {
+            RuleFor(input => input.IsOpen).NotNull().WithMessage(ParishMessages.RegistrationLinkSwitchRequired);
+        }
+    }
 }

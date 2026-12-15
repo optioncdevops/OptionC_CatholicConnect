@@ -231,14 +231,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The study level of a program does not belong to the parish.</summary>
         public const string StudyLevelInvalid = "The Selected Study Level Is Not Valid.";
 
-        /// <summary>Validation: a Family, Member or Staff id prefix is missing while the codes are automatic.</summary>
-        public const string ProfilePrefixRequired = "Family, Member And Staff Id Prefixes Are Required For Automatic Ids.";
-
         /// <summary>Validation: a Family, Member or Staff id prefix is longer than 15 characters.</summary>
         public const string ProfilePrefixTooLong = "An Id Prefix Must Be 15 Characters Or Fewer.";
-
-        /// <summary>Validation: a sacramental register prefix is missing while the codes are automatic.</summary>
-        public const string RegisterPrefixRequired = "Every Sacramental Register Prefix Is Required For Automatic Ids.";
 
         /// <summary>Validation: a sacramental register prefix is longer than 5 characters.</summary>
         public const string RegisterPrefixTooLong = "A Register Prefix Must Be 5 Characters Or Fewer.";
@@ -507,6 +501,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A household with current families was to be deleted (F19).</summary>
         public const string HouseholdHasFamilies = "This Household Has Families And Cannot Be Deleted.";
 
+        /// <summary>A household with current families was to be made inactive (owner request 2026-12-14, script 907).</summary>
+        public const string HouseholdHasFamiliesDeactivate = "This Household Has Families And Cannot Be Made Inactive.";
+
         /// <summary>The family of the Head of Household was to be removed.</summary>
         public const string HouseholdHeadFamily = "Choose Another Head Of Household Before Removing The Family Of The Current Head.";
 
@@ -620,20 +617,23 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The transfer request is not in the state the action needs.</summary>
         public const string FamilyTransferNotInState = "This Transfer Request Can No Longer Be Changed This Way.";
-        /// <summary>The first member of a family formation was not chosen.</summary>
-        public const string FamilyFormationFirstMemberRequired = "First Member Is Required.";
+        /// <summary>A family formation request has no member.</summary>
+        public const string FamilyFormationMembersRequired = "Add At Least One Member To The New Family.";
 
-        /// <summary>The second member of a family formation was not chosen.</summary>
-        public const string FamilyFormationSecondMemberRequired = "Second Member Is Required.";
+        /// <summary>A family formation request has more than FamilyFormationLimits.MaxMembers members.</summary>
+        public const string FamilyFormationTooManyMembers = "A New Family Can Have At Most 20 Members.";
 
-        /// <summary>The same member was chosen twice.</summary>
-        public const string FamilyFormationSameMember = "The Two Members Must Be Different People.";
+        /// <summary>A member row of a family formation request names no member.</summary>
+        public const string FamilyFormationMemberRequired = "Member Is Required.";
+
+        /// <summary>The same member was added twice.</summary>
+        public const string FamilyFormationSameMember = "Each Member Can Be Added Only Once.";
 
         /// <summary>A relationship in the new family was not chosen.</summary>
         public const string FamilyFormationRelationshipRequired = "Relationship Is Required.";
 
-        /// <summary>The Head of Family of the new family is not one of the two members.</summary>
-        public const string FamilyFormationHeadRequired = "Head Of Family Must Be One Of The Two Members.";
+        /// <summary>The Head of Family of the new family is not one of its members.</summary>
+        public const string FamilyFormationHeadRequired = "Head Of Family Must Be One Of The Members.";
 
         /// <summary>The parish of the new family was not chosen.</summary>
         public const string FamilyFormationDestinationRequired = "Parish Of The New Family Is Required.";
@@ -646,18 +646,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The partner lookup has no parish.</summary>
         public const string FamilyFormationPartnerParishRequired = "Parish Is Required.";
-
-        /// <summary>The partner lookup, or a second member of another parish, has no Member Reference.</summary>
-        public const string FamilyFormationPartnerCodeRequired = "Member Reference Is Required.";
-
-        /// <summary>The Member Reference of the partner lookup is longer than FamilyFormationLimits.MemberCodeMaxLength.</summary>
-        public const string FamilyFormationPartnerCodeTooLong = "Member Reference Must Be 20 Characters Or Fewer.";
-
-        /// <summary>The partner lookup, or a second member of another parish, has no date of birth.</summary>
-        public const string FamilyFormationPartnerDateOfBirthRequired = "Date Of Birth Is Required.";
-
-        /// <summary>No eligible member of the parish matches the reference and the date of birth.</summary>
-        public const string FamilyFormationPartnerNotFound = "No Eligible Member Matches This Member Reference And Date Of Birth.";
 
         /// <summary>The reason of a rejection is missing.</summary>
         public const string FamilyFormationNoteRequired = "Reason Is Required.";
@@ -686,11 +674,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A member is not a live, active, unarchived adult of the parish named, or changed family or parish since the request.</summary>
         public const string FamilyFormationMemberInvalid = "A Selected Member Is Not Eligible Or Has Changed Since The Request.";
 
-        /// <summary>The two members belong to the same family (F15).</summary>
-        public const string FamilyFormationSameFamily = "The Two Members Belong To The Same Family.";
-
-        /// <summary>A relationship is not active, or the head's relationship cannot head a family (F2).</summary>
-        public const string FamilyFormationRelationshipInvalid = "The Selected Relationships Or Head Of Family Are Not Valid.";
+        /// <summary>A relationship is not active, or the head is not an adult whose relationship can head a family (F2, script 895).</summary>
+        public const string FamilyFormationRelationshipInvalid = "The Selected Relationships Are Not Valid, Or The Head Of Family Is Not An Adult Who Can Head A Family.";
 
         /// <summary>The parish of the new family is not one of the two members' parishes, or the household is not an active one of that parish.</summary>
         public const string FamilyFormationDestinationInvalid = "The Selected Parish Or Household Is Not Valid For The New Family.";
@@ -710,6 +695,19 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A Member Portal page (Family Profile, Sacramental Records) was opened by an account that is not linked to a live member of the parish.</summary>
         public const string MemberPortalNotAMember = "Your Account Is Not Linked To A Member Of The Parish.";
 
+        /// <summary>The Head of Family tried to update the family from the Family Profile while General Settings does not allow it (script 885).</summary>
+        public const string FamilyProfileUpdateNotAllowed = "Your Parish Does Not Allow The Family Information To Be Updated From The Member Portal.";
+
+        /// <summary>The Head of Family chose an e-mail that may not be used (another family's, or another user's sign-in e-mail; script 886). Neutral on purpose:
+        /// it does not tell which rule refused it.</summary>
+        public const string FamilyProfileEmailNotAllowed = "This Email Cannot Be Used For The Family. Please Enter Another Email.";
+
+        /// <summary>A member who is not the Head of Family tried to update the family from the Family Profile (script 885).</summary>
+        public const string FamilyProfileNotHead = "Only The Head Of Family Can Update The Family Information.";
+
+        /// <summary>A member tried to change the own contact or photo while General Settings does not allow it (script 885).</summary>
+        public const string MemberContactUpdateNotAllowed = "Your Parish Does Not Allow Members To Update Their Contact Details.";
+
         /// <summary>The family still has live members and cannot be deleted.</summary>
         public const string FamilyHasMembers = "This Family Has Members And Cannot Be Deleted.";
 
@@ -721,6 +719,12 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The mission parish of a family is not one of the parish.</summary>
         public const string FamilyMissionParishInvalid = "The Selected Mission Parish Is Not Valid For This Parish.";
+
+        /// <summary>Create As Household was unticked on the Add Family form and no household was chosen.</summary>
+        public const string FamilyHouseholdRequired = "Household Is Required.";
+
+        /// <summary>A household was chosen on the Add Family form while Create As Household was ticked.</summary>
+        public const string FamilyHouseholdNotExpected = "Choose A Household Only When Create As Household Is Not Ticked.";
 
         /// <summary>A bulk update was sent without a family.</summary>
         public const string BulkNoFamily = "Select At Least One Family.";
@@ -787,6 +791,33 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The sign-in e-mail was changed; it is also the address the next sign-in uses.</summary>
         public const string EmailChanged = "Email Changed Successfully. Use The New Email The Next Time You Sign In.";
+
+        /// <summary>The e-mail change code was mailed to the new address.</summary>
+        public const string EmailCodeSent = "A Verification Code Has Been Sent To Your New Email.";
+
+        /// <summary>The e-mail change code could not be mailed (mail is off or failed).</summary>
+        public const string EmailCodeNotSent = "The Verification Code Could Not Be Sent. Please Try Again Later.";
+
+        /// <summary>The new e-mail is the one the account already uses.</summary>
+        public const string EmailUnchanged = "This Is Already Your Sign-In Email.";
+
+        /// <summary>A code was asked for again before the wait was over.</summary>
+        public const string EmailCodeResendTooSoon = "Please Wait A Minute Before Asking For Another Code.";
+
+        /// <summary>There is no live code for this e-mail (none, expired or sent to another address).</summary>
+        public const string EmailCodeExpired = "The Verification Code Has Expired. Please Ask For A New Code.";
+
+        /// <summary>The code is wrong.</summary>
+        public const string EmailCodeWrong = "The Verification Code Is Incorrect.";
+
+        /// <summary>Too many wrong codes in the last hour.</summary>
+        public const string EmailCodeTooManyTries = "Too Many Wrong Codes. Please Try Again In An Hour.";
+
+        /// <summary>The verification code is required.</summary>
+        public const string EmailCodeRequired = "Verification Code Is Required.";
+
+        /// <summary>The verification code is not six digits.</summary>
+        public const string EmailCodeInvalid = "Verification Code Must Be 6 Digits.";
 
         /// <summary>The password does not meet the policy.</summary>
         public const string PasswordInvalid = "Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
@@ -1278,7 +1309,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string ConversationAttachmentLimit = "A Message Can Have At Most 5 Files.";
 
         /// <summary>The kind of a pastor post is not a letter or a bulletin.</summary>
-        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Bulletin.";
+        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Newsletter.";
 
         /// <summary>A pastor post has no title.</summary>
         public const string PastorPostTitleRequired = "Enter A Title.";
@@ -1388,6 +1419,69 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The status filter is not 1 to 3.</summary>
         public const string RequestStatusInvalid = "The Status Is Not Valid.";
 
+        /// <summary>A sacrament application was saved.</summary>
+        public const string SacramentApplicationSent = "Application Sent Successfully.";
+
+        /// <summary>A sacrament application was approved.</summary>
+        public const string SacramentApplicationApproved = "Application Approved Successfully.";
+
+        /// <summary>A sacrament application was rejected.</summary>
+        public const string SacramentApplicationRejected = "Application Rejected Successfully.";
+
+        /// <summary>The member already received the sacrament applied for.</summary>
+        public const string SacramentApplicationReceived = "This Member Has Already Received This Sacrament.";
+
+        /// <summary>An application for the member and the sacrament is still open.</summary>
+        public const string SacramentApplicationOpen = "An Application For This Member And Sacrament Is Already Open.";
+
+        /// <summary>The application was already approved or rejected.</summary>
+        public const string SacramentApplicationDecided = "This Application Was Already Approved Or Rejected.";
+
+        /// <summary>A member who is not the Head of Family tried to apply.</summary>
+        public const string SacramentApplicationNotHead = "Only The Head Of Family Can Apply For A Sacrament.";
+
+        /// <summary>The member is not a member of the head's family that may be applied for.</summary>
+        public const string SacramentApplicationMemberNotFound = "The Selected Member Is Not A Member Of Your Family.";
+
+        /// <summary>First Holy Communion or Confirmation was applied for before Baptism was received.</summary>
+        public const string SacramentApplicationBaptismNeeded = "Baptism Must Be Received Before This Sacrament.";
+
+        /// <summary>Confirmation was applied for before First Holy Communion was received.</summary>
+        public const string SacramentApplicationEucharistNeeded = "First Holy Communion Must Be Received Before Confirmation.";
+
+        /// <summary>The member of an application is missing.</summary>
+        public const string SacramentApplicationMemberRequired = "Member Is Required.";
+
+        /// <summary>The sacrament of an application, or the sacrament filter, is not 1 to 3.</summary>
+        public const string SacramentApplicationKindInvalid = "Sacrament Must Be Baptism, First Holy Communion Or Confirmation.";
+
+        /// <summary>The preferred date of an application is in the past.</summary>
+        public const string SacramentApplicationDatePast = "Preferred Date Cannot Be In The Past.";
+
+        /// <summary>The preferred date of an application is more than five years away.</summary>
+        public const string SacramentApplicationDateTooFar = "Preferred Date Must Be Within 5 Years.";
+
+        /// <summary>The notes of an application are longer than their column.</summary>
+        public const string SacramentApplicationNotesTooLong = "Notes Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The application identifier is not valid.</summary>
+        public const string SacramentApplicationInvalid = "The Selected Application Is Not Valid.";
+
+        /// <summary>A member who is not the Head of Household asked for the families of the household.</summary>
+        public const string MyHouseholdNotHead = "Only The Head Of Household Can See The Families Of The Household.";
+
+        /// <summary>A Head of Family's request for a new family member was saved (it waits on New Registrations).</summary>
+        public const string FamilyMemberRequestSubmitted = "Request Sent Successfully. The Parish Will Review It.";
+
+        /// <summary>A member who is not the Head of Family asked for, or sent, a request for a new family member.</summary>
+        public const string FamilyMemberRequestNotHead = "Only The Head Of Family Can Request A New Family Member.";
+
+        /// <summary>The person of a request is a member of the family already, or the family has a waiting request for the same person.</summary>
+        public const string FamilyMemberRequestPersonExists = "This Person Is Already A Member Of Your Family Or Has A Waiting Request.";
+
+        /// <summary>The signed-in account is not a member of a live family of the parish.</summary>
+        public const string FamilyMemberRequestNoFamily = "Your Account Is Not Linked To A Family Of This Parish.";
+
         /// <summary>A public registration was saved.</summary>
         public const string RegistrationSubmitted = "Registration Sent Successfully. The Parish Will Contact You.";
 
@@ -1414,6 +1508,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The registration identifier is not valid.</summary>
         public const string RegistrationInvalid = "The Selected Registration Is Not Valid.";
+
+        /// <summary>Validation: the Enable Registration Link switch value is missing.</summary>
+        public const string RegistrationLinkSwitchRequired = "Enable Registration Link Is Required.";
 
         /// <summary>The generated family or member id of an approval is already used by a typed one.</summary>
         public const string RegistrationCodeTaken = "The Next Generated Id Is Already Used. Approve Again To Use The Following Id.";
@@ -1994,6 +2091,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the end time is before the start time.</summary>
         public const string LivestreamEndBeforeStart = "End time must not be before the start time.";
 
+        /// <summary>Validation: the category of a video is missing.</summary>
+        public const string VideoCategoryRequired = "Category is required.";
+
         /// <summary>Validation: the video type is not a homily (1) or a faith formation video (2).</summary>
         public const string VideoKindInvalid = "Video type must be a homily or a faith formation video.";
 
@@ -2242,6 +2342,30 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The end time of a service, a rehearsal or a pair of default times is not after the start.</summary>
         public const string WorshipEndTimeInvalid = "End Time Must Be After Start Time.";
+
+        /// <summary>The office timings of the worship settings are missing (null in the request, script 887).</summary>
+        public const string OfficeTimingsRequired = "Office Timings Are Required.";
+
+        /// <summary>The worship settings carry more office timings than a parish may have (three per day).</summary>
+        public const string OfficeTimingsTooMany = "At Most 21 Office Timings Can Be Added.";
+
+        /// <summary>The day of an office timing is not a week day.</summary>
+        public const string OfficeTimingDayInvalid = "Choose A Valid Day.";
+
+        /// <summary>The opening time of an office timing is missing.</summary>
+        public const string OfficeTimingOpensRequired = "Opening Time Is Required.";
+
+        /// <summary>The closing time of an office timing is missing.</summary>
+        public const string OfficeTimingClosesRequired = "Closing Time Is Required.";
+
+        /// <summary>The closing time of an office timing is not after its opening time.</summary>
+        public const string OfficeTimingClosesInvalid = "Closing Time Must Be After Opening Time.";
+
+        /// <summary>Two office timings of the same day overlap.</summary>
+        public const string OfficeTimingOverlap = "Office Timings Of The Same Day Must Not Overlap.";
+
+        /// <summary>The procedure refused an office timing (a day, a time or an overlap the validator did not see).</summary>
+        public const string OfficeTimingInvalid = "One Or More Office Timings Are Not Valid.";
 
         /// <summary>The status of a schedule item or a rehearsal is missing or out of range.</summary>
         public const string WorshipStatusRequired = "Status Is Required.";
@@ -3179,6 +3303,24 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The recipient name is longer than 100 characters.</summary>
         public const string StoreRecipientNameTooLong = "Recipient Name Must Be 100 Characters Or Fewer.";
 
+        /// <summary>The name of the person a gift is for is missing.</summary>
+        public const string StoreGiftRecipientNameRequired = "Gift Recipient Name Is Required.";
+
+        /// <summary>The name of the person a gift is for is longer than StoreLimits.GiftRecipientNameMaxLength.</summary>
+        public const string StoreGiftRecipientNameTooLong = "Gift Recipient Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The e-mail address of the person a gift is for is missing.</summary>
+        public const string StoreGiftRecipientEmailRequired = "Gift Recipient Email Is Required.";
+
+        /// <summary>The e-mail address of the person a gift is for is longer than StoreLimits.GiftRecipientEmailMaxLength.</summary>
+        public const string StoreGiftRecipientEmailTooLong = "Gift Recipient Email Must Be 254 Characters Or Fewer.";
+
+        /// <summary>The contact number of the person a gift is for is missing or not a phone number.</summary>
+        public const string StoreGiftRecipientPhoneInvalid = "Gift Recipient Phone Must Be 5 To 30 Characters Of Digits And + ( ) . / - And Spaces.";
+
+        /// <summary>The gift message is longer than StoreLimits.GiftMessageMaxLength.</summary>
+        public const string StoreGiftMessageTooLong = "Gift Message Must Be 300 Characters Or Fewer.";
+
         /// <summary>The phone number of a delivery is not 5 to 30 characters of digits and + ( ) . / - and spaces.</summary>
         public const string StoreDeliveryPhoneInvalid = "Phone Must Be 5 To 30 Characters Of Digits And + ( ) . / - And Spaces.";
 
@@ -3351,16 +3493,16 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
 
         /// <summary>The ministry kind of a Community Directory list is not 1, 2 or 4.</summary>
-        public const string CommunityDirectoryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+        public const string CommunityDirectoryKindInvalid = "The selected ministry type is not valid.";
 
         /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
-        public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
+        public const string CommunityDirectoryLetterInvalid = "The selected letter is not valid.";
 
         /// <summary>The signed-in user belongs to no family of the parish, so there is no household listing to change (script 866).</summary>
-        public const string CommunityDirectoryListingNoFamily = "Only A Member Of A Family Of This Parish Can Change Its Directory Listing.";
+        public const string CommunityDirectoryListingNoFamily = "Only a member of a family of this parish can change its directory listing.";
 
         /// <summary>The key of a "Who to contact for..." topic is not a positive id (script 868).</summary>
-        public const string DirectoryContactInvalid = "The Selected Topic Is Not Valid.";
+        public const string DirectoryContactInvalid = "The selected topic is not valid.";
 
         /// <summary>The topic of a "Who to contact for..." row is empty.</summary>
         public const string DirectoryContactTopicRequired = "Topic Is Required.";
@@ -3384,13 +3526,31 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string DirectoryContactSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
 
         /// <summary>The message person is not a priest or staff member of the parish with an active sign-in (procedure Result -3, or a non-positive id).</summary>
-        public const string DirectoryContactMessageUserInvalid = "Choose A Priest Or Staff Member Of This Parish Who Can Sign In.";
+        public const string DirectoryContactMessageUserInvalid = "Choose a priest or staff member of this parish who can sign in.";
 
         /// <summary>The topic is already in the parish's list (procedure Result -1).</summary>
-        public const string DirectoryContactTopicExists = "This Topic Is Already In The List.";
+        public const string DirectoryContactTopicExists = "This topic is already in the list.";
 
         /// <summary>The parish's list already has 50 topics (procedure Result -2).</summary>
-        public const string DirectoryContactLimitReached = "The List Already Has 50 Topics.";
+        public const string DirectoryContactLimitReached = "The list already has 50 topics.";
+
+        /// <summary>"I'm Interested" was sent: the leader (or the parish office) got a portal message (script 880, procedure Result above 0).</summary>
+        public const string MinistryInterestSent = "Thank you. The leader will be in touch through portal messages.";
+
+        /// <summary>The person already told this ministry or group of an interest (procedure Result -1).</summary>
+        public const string MinistryInterestExists = "You have already told this ministry that you are interested.";
+
+        /// <summary>The person already serves in this ministry or group (procedure Result -2).</summary>
+        public const string MinistryInterestAlreadyServing = "You already serve in this ministry.";
+
+        /// <summary>The ministry of an "I'm Interested" is not a positive identifier.</summary>
+        public const string MinistryInterestMinistryInvalid = "The selected ministry is not valid.";
+
+        /// <summary>The kind of an "I'm Interested" is not a ministry (1) or a group (4).</summary>
+        public const string MinistryInterestKindInvalid = "Only a ministry or a group can be told of an interest.";
+
+        /// <summary>The note of an "I'm Interested" is longer than CommunityDirectoryLimits.InterestNoteMaxLength.</summary>
+        public const string MinistryInterestNoteTooLong = "Anything To Add Must Be At Most 1000 Characters.";
 
         /// <summary>The date of a readings request is not a valid yyyy-MM-dd date.</summary>
         public const string ReadingDateInvalid = "Enter A Valid Date As Year-Month-Day.";
@@ -3548,6 +3708,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Changing the sign-in e-mail failed with an exception.</summary>
         public const string ChangeEmailFailed = "Error while changing the sign-in email of user {UserId}";
 
+        /// <summary>Sending the e-mail change code failed with an exception.</summary>
+        public const string SendEmailChangeCodeFailed = "Error while sending the email change code of user {UserId}";
+
+        /// <summary>The mail service did not send the e-mail change code (the address is never logged).</summary>
+        public const string EmailChangeCodeNotSent = "The email change code of user {UserId} was not sent by the mail service";
+
         /// <summary>Saving the mobile number failed with an exception.</summary>
         public const string UpdateMobileFailed = "Error while saving the mobile number of user {UserId}";
 
@@ -3619,6 +3785,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The family form lists could not be read.</summary>
         public const string GetFamilyOptionsFailed = "Error while reading the family options of parish {ParishId}";
+
+        /// <summary>The household choices of the Add Family form could not be read.</summary>
+        public const string GetFamilyHouseholdsFailed = "Error while reading the household choices of the family form of parish {ParishId}";
 
         /// <summary>A family could not be added.</summary>
         public const string SaveFamilyFailed = "Error while adding a family to parish {ParishId} by user {UserId}";
@@ -3742,8 +3911,8 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The members who may form a family could not be read.</summary>
         public const string GetFamilyFormationCandidatesFailed = "Error while reading the family formation candidates of parish {ParishId}";
 
-        /// <summary>The partner lookup failed.</summary>
-        public const string GetFamilyFormationPartnerFailed = "Error while looking up a family formation partner in parish {PartnerParishId} for user {UserId}";
+        /// <summary>The members of the partner parish who may form a family could not be read.</summary>
+        public const string GetFamilyFormationPartnerCandidatesFailed = "Error while reading the family formation candidates of partner parish {PartnerParishId} for user {UserId}";
 
         /// <summary>The parishes of the partner picker could not be read.</summary>
         public const string GetFamilyFormationParishesFailed = "Error while reading the family formation parishes for parish {ParishId}";
@@ -3774,6 +3943,30 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The Sacramental Records of the Member Portal could not be read.</summary>
         public const string GetSacramentalRecordsFailed = "Error while reading the sacramental records of user {UserId} in parish {ParishId}";
+
+        /// <summary>The sacrament status of the Member Portal could not be read.</summary>
+        public const string GetSacramentStatusFailed = "Error while reading the sacrament status of user {UserId} in parish {ParishId}";
+
+        /// <summary>The Head of Family's update from the Family Profile could not be saved.</summary>
+        public const string UpdateFamilyProfileFailed = "Error while updating the family profile of user {UserId} in parish {ParishId}";
+
+        /// <summary>My Profile of a member could not be read.</summary>
+        public const string GetMemberProfileFailed = "Error while reading the member profile of user {UserId} in parish {ParishId}";
+
+        /// <summary>A member's own contact could not be saved.</summary>
+        public const string UpdateMemberContactFailed = "Error while updating the member contact of user {UserId} in parish {ParishId}";
+
+        /// <summary>A photo of the Member Portal could not be read.</summary>
+        public const string GetMemberProfilePhotoFailed = "Error while reading the photo of member {MemberId} for user {UserId}";
+
+        /// <summary>The stored photo file of a member of the Member Portal is missing.</summary>
+        public const string MemberProfilePhotoMissing = "The photo file {FileName} of a member of the family of user {UserId} is missing from the file folder";
+
+        /// <summary>A member's own photo could not be uploaded.</summary>
+        public const string UploadMemberProfilePhotoFailed = "Error while uploading the member photo of user {UserId}";
+
+        /// <summary>A member's own photo could not be removed.</summary>
+        public const string RemoveMemberProfilePhotoFailed = "Error while removing the member photo of user {UserId}";
 
         /// <summary>The members list could not be read.</summary>
         public const string GetMembersFailed = "Error while reading the members of parish {ParishId}";
@@ -4063,6 +4256,33 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: a register request could not be decided.</summary>
         public const string DecideSacramentRequestFailed = "Error while deciding request {Id} by user {UserId}";
 
+        /// <summary>Log text: the sacrament applications of the parish could not be read.</summary>
+        public const string GetSacramentApplicationsFailed = "Error while reading the sacrament applications of parish {ParishId}";
+
+        /// <summary>Log text: the signed-in member's sacrament applications could not be read.</summary>
+        public const string GetMySacramentApplicationsFailed = "Error while reading the sacrament applications of user {UserId}";
+
+        /// <summary>Log text: the sacrament application form options could not be read.</summary>
+        public const string GetSacramentApplicationOptionsFailed = "Error while reading the sacrament application options of user {UserId}";
+
+        /// <summary>Log text: a sacrament application could not be saved.</summary>
+        public const string SaveSacramentApplicationFailed = "Error while saving a sacrament application for member {MemberId} by user {UserId}";
+
+        /// <summary>Log text: a sacrament application could not be decided.</summary>
+        public const string DecideSacramentApplicationFailed = "Error while deciding sacrament application {Id} by user {UserId}";
+
+        /// <summary>Log text: the household of the signed-in member's family could not be read.</summary>
+        public const string GetMyHouseholdFailed = "Error while reading the household of user {UserId}";
+
+        /// <summary>Log text: the families of the signed-in Head of Household's household could not be read.</summary>
+        public const string GetMyHouseholdFamiliesFailed = "Error while reading the household families of user {UserId}";
+
+        /// <summary>Log text: the family member requests of the signed-in Head of Family, or the lists of the request dialog, could not be read.</summary>
+        public const string GetFamilyMemberRequestsFailed = "Error while reading the family member requests of user {UserId}";
+
+        /// <summary>Log text: a Head of Family's request for a new family member could not be saved.</summary>
+        public const string AddFamilyMemberRequestFailed = "Error while saving a family member request of user {UserId}";
+
         /// <summary>Log text: the public registration page could not be read.</summary>
         public const string GetRegistrationFormFailed = "Error while reading the public registration page of a key";
 
@@ -4074,6 +4294,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a registration could not be decided.</summary>
         public const string DecideRegistrationFailed = "Error while deciding registration {Id} by user {UserId}";
+
+        /// <summary>Log text: the registration link switch of a parish could not be saved.</summary>
+        public const string SetRegistrationLinkFailed = "Error while saving the registration link switch of parish {ParishId} by user {UserId}";
 
         /// <summary>Log text: the ministries of a kind could not be read.</summary>
         public const string GetMinistriesFailed = "Error while reading the ministries of kind {Kind} of parish {ParishId}";
@@ -4656,6 +4879,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
         public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an "I'm Interested" could not be sent.</summary>
+        public const string ExpressMinistryInterestFailed = "Error while sending an interest in ministry {MinistryId} of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>
@@ -4677,6 +4903,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The body of the mail of a rejected mass request: {0} the encoded name, {1} the encoded intention, {2} the first choice date, {3} the encoded
         /// church name, {4} the encoded reason.</summary>
         public static readonly System.Text.CompositeFormat MassRequestRejectedBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your mass request for the intention \"{1}\" on {2} at {3} is rejected. Reason: {4}</p>");
+
+        /// <summary>The subject of the mail that carries the e-mail change code.</summary>
+        public const string EmailChangeCodeSubject = "Your Catholic Connect Email Verification Code";
+
+        /// <summary>The body of the mail that carries the e-mail change code: {0} the encoded first name, {1} the code, {2} the minutes it stays valid.</summary>
+        public static readonly System.Text.CompositeFormat EmailChangeCodeBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your verification code to change your sign-in email is <strong>{1}</strong>. It is valid for {2} minutes.</p><p>If you did not ask to change your email, ignore this message and your account stays as it is.</p>");
     }
 
     /// <summary>

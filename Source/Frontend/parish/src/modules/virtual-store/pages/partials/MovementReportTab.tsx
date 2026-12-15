@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, Grid, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, Grid, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useMovementReport, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreMovementReportRow } from '../../types/VirtualStore.types'
@@ -60,7 +60,7 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <Text id="txtMovementReportNote" tone="muted">Closing Stock = Opening Stock + Stock Received - Stock Issued + Adjustments + Reversals. Sales and delivery dispatches count as stock issued; returns and delivery returns as stock received. Leave the dates empty for this month up to today.</Text>
+      <Alert id="txtMovementReportNote" tone="info">Closing Stock = Opening Stock + Stock Received - Stock Issued + Adjustments + Reversals. Sales and delivery dispatches count as stock issued; returns and delivery returns as stock received. Leave the dates empty for this month up to today.</Alert>
       <Grid cols={3} gap={4}>
         <StatCard label="Opening Stock" value={String(totals?.openingBalance ?? 0)} tone="info" />
         <StatCard label="Stock Received" value={String(totals?.receipts ?? 0)} tone="primary" />

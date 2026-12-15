@@ -88,10 +88,14 @@ export function StaffTab() {
       id: 'active',
       header: 'Active',
       enableSorting: false,
-      accessorFn: (staff) => (staff.accountIsActive ? 'Active' : 'Inactive'),
-      cell: ({ row }) => (
-        <CommonSwitch name={`chkActive${String(row.original.id)}`} label={row.original.accountIsActive ? 'Active' : 'Inactive'} size="sm" checked={row.original.accountIsActive} disabled={row.original.isAdministrator || settingActive} onCheckedChange={(checked) => { handleActive(row.original, checked) }} />
-      ),
+      accessorFn: (staff) => (staff.status === STAFF_STATUS.ended ? 'Access Ended' : staff.accountIsActive ? 'Active' : 'Inactive'),
+      // Access that has ended cannot sign in, whatever the account switch says: the switch shows off and locked, so the grid never reads "Ended" and "Active" together.
+      cell: ({ row }) => {
+        const ended = row.original.status === STAFF_STATUS.ended
+        return (
+          <CommonSwitch name={`chkActive${String(row.original.id)}`} label={ended ? 'Access Ended' : row.original.accountIsActive ? 'Active' : 'Inactive'} size="sm" checked={!ended && row.original.accountIsActive} disabled={ended || row.original.isAdministrator || settingActive} onCheckedChange={(checked) => { handleActive(row.original, checked) }} />
+        )
+      },
     },
     actionsColumn<StaffRow>((staff) => [
       staff.roleNames === ''

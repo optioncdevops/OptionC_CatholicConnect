@@ -184,7 +184,7 @@ export default function UserRightPage() {
           emptyDescription="Choose a role to see its access rights."
         />
         <Show when={hasLockedRow(rights)}>
-          <Text id="txtLockedNote" size="xs" tone="muted">A role you hold and the Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Text>
+          <Alert id="txtLockedNote" tone="info">A role you hold and the Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Alert>
         </Show>
         </FormSection>
         <FormActions>

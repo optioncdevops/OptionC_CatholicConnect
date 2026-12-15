@@ -18,7 +18,7 @@ const PAGE_TITLE = 'Member Directories'
 
 /**
  * Member Directories (legacy `member-directories` and its six pages, feature 76; P77): one page with a directory select (Active Members, Inactive Members,
- * Religious Men, Religious Women, Clergy, Families); the columns follow the type; a family opens its members (`/directory-family`, the legacy listed any
+ * Religious Orders Men, Religious Orders Women, Clergy, Families); the columns follow the type; a family opens its members (`/directory-family`, the legacy listed any
  * parish's family by id). Paged, searched and sorted on the server (`name`, `code`, `familyName`, `position`, `registeredOn`), with Print and Export To Excel.
  */
 export default function MemberDirectoryPage() {

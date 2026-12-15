@@ -244,23 +244,32 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Profile
     }
 
     /// <summary>
-    /// The result codes of Parish.usp_Profile_ChangeEmail (script 699), read from a ProfileSaveResult row.
+    /// The result codes of Parish.usp_Profile_EmailChange_Manage (script 883), read from a ProfileSaveResult row.
     /// </summary>
     public enum ProfileEmailStatus
     {
+        /// <summary>Too many wrong codes in the current one-hour window (verify).</summary>
+        TooManyTries = -7,
+
+        /// <summary>The code is wrong (verify).</summary>
+        CodeWrong = -5,
+
+        /// <summary>No live code for this e-mail: none, expired or sent to another address (verify).</summary>
+        CodeExpired = -4,
+
+        /// <summary>A code was sent less than the resend wait ago (send).</summary>
+        ResendTooSoon = -3,
+
         /// <summary>Another account that is not deleted uses the e-mail.</summary>
         EmailInUse = -2,
-
-        /// <summary>The current password is wrong.</summary>
-        PasswordIncorrect = -1,
 
         /// <summary>The user does not exist or cannot use the Parish portal.</summary>
         NotFound = 0,
 
-        /// <summary>The e-mail was changed.</summary>
-        Changed = 1,
+        /// <summary>The code was stored (send) or the e-mail was changed (verify).</summary>
+        Done = 1,
 
-        /// <summary>The e-mail is the one already stored.</summary>
+        /// <summary>The e-mail is the one already stored (send).</summary>
         Unchanged = 2
     }
 }

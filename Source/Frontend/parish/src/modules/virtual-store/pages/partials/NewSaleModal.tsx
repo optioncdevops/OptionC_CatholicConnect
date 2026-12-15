@@ -14,7 +14,7 @@ export interface NewSaleModalProps {
 export function NewSaleModal({ open, pageTitle, onClose, onSold }: NewSaleModalProps) {
   return (
     <Modal id="dlgNewSale" open={open} onClose={onClose} title="New Sale" size="2xl">
-      {open && <NewSaleForm pageTitle={pageTitle} onSold={onSold} />}
+      {open && <NewSaleForm pageTitle={pageTitle} onSold={onSold} onCancel={onClose} />}
     </Modal>
   )
 }

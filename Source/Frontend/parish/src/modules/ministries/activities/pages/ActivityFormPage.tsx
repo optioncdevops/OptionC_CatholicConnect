@@ -99,10 +99,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={!options.data.parent.isActive}>
-        <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert>
-      </Show>
-      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
+      <Form note={!options.data.parent.isActive ? <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert> : undefined} id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivity" title={options.data.parent.name}>
           <FormGrid>

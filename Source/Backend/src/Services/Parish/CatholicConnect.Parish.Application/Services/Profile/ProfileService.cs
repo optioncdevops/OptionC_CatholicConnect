@@ -6,7 +6,7 @@ namespace CatholicConnect.Parish.Application.Services.Profile
     /// - Owns the ResultArgs responses of the My Profile page, stores and removes the photo files under the service file root, maps the typed procedure
     ///   outcomes to catalog messages and explicit status codes, and logs failures; the user is always the signed-in one (never a value of the request).
     /// </summary>
-    public class ProfileService(IProfileRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ICfrArcAlertsClient arcAlertsClient, ILogger<ProfileService> logger): IProfileService
+    public class ProfileService(IProfileRepository repository, IFileHandlerService fileHandler, ISmtpMailService mailService, UserContextData userContext, ICfrArcAlertsClient arcAlertsClient, ILogger<ProfileService> logger): IProfileService
     {
         #region GET Methods
 
@@ -214,6 +214,80 @@ namespace CatholicConnect.Parish.Application.Services.Profile
             return result;
         }
 
+        /// <summary>
+        /// Mails a one-time code to the new sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send OTP button of the Change Email dialog.
+        /// Request Flow: ProfileController.SendEmailChangeCode() -> ProfileService.SendEmailChangeCodeAsync() -> IProfileRepository.SaveEmailChangeCodeAsync() and ISmtpMailService.
+        /// Validation Details: SendEmailChangeCodeDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Six random digits (CommonMethods.GenerateOtp) are stored by the procedure as a hash of user, e-mail and code (valid ProfileLimits.EmailCodeMinutes),
+        /// then mailed to the NEW e-mail (ParishMailContents.EmailChangeCodeBody, the first name HTML-encoded); the code is never returned or logged. The procedure refuses
+        /// an e-mail another account uses (Conflict), the e-mail already stored and a resend within ProfileLimits.EmailCodeResendSeconds (UnprocessableEntity). When the
+        /// mail service does not send, the answer says so (CustomMessage) and the miss is logged without the address.
+        /// Repository Interaction: Calls IProfileRepository.GetProfileAsync() and SaveEmailChangeCodeAsync().
+        /// Response Details: Success with "A Verification Code Has Been Sent To Your New Email."; CustomMessage; UnAuthorized; NotFound; Conflict; UnprocessableEntity;
+        /// InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The new e-mail.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SendEmailChangeCodeAsync(SendEmailChangeCodeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var profile = userContext.UserId <= 0 ? null : await repository.GetProfileAsync();
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (profile is null)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+                else
+                {
+                    string code = CommonMethods.GenerateOtp(ProfileLimits.EmailCodeLength);
+                    var saved = await repository.SaveEmailChangeCodeAsync(input, code);
+                    if ((ProfileEmailStatus)saved.Result == ProfileEmailStatus.Done)
+                    {
+                        string body = string.Format(CultureInfo.InvariantCulture, ParishMailContents.EmailChangeCodeBody, WebUtility.HtmlEncode(profile.FirstName), code, ProfileLimits.EmailCodeMinutes);
+                        bool sent = await mailService.SendMailAsync(ParishMailContents.EmailChangeCodeSubject, body, input.Email.Trim());
+                        if (!sent)
+                        {
+                            AppLogger.LogWarning(logger, null, ParishLogMessages.EmailChangeCodeNotSent, userContext.UserId);
+                        }
+
+                        result.StatusCode = sent ? ErrorCodes.Success : ErrorCodes.CustomMessage;
+                        result.StatusMessage = sent ? ParishMessages.EmailCodeSent : ParishMessages.EmailCodeNotSent;
+                    }
+                    else
+                    {
+                        (result.StatusCode, result.StatusMessage) = (ProfileEmailStatus)saved.Result switch
+                        {
+                            ProfileEmailStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                            ProfileEmailStatus.Unchanged => (ErrorCodes.UnprocessableEntity, ParishMessages.EmailUnchanged),
+                            ProfileEmailStatus.EmailInUse => (ErrorCodes.Conflict, ParishMessages.LoginEmailExists),
+                            ProfileEmailStatus.ResendTooSoon => (ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeResendTooSoon),
+                            ProfileEmailStatus.Done or ProfileEmailStatus.CodeExpired or ProfileEmailStatus.CodeWrong or ProfileEmailStatus.TooManyTries => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SendEmailChangeCodeFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -273,12 +347,13 @@ namespace CatholicConnect.Parish.Application.Services.Profile
         /// Purpose: The Save button of the Change Email dialog.
         /// Request Flow: ProfileController.ChangeEmail() -> ProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync().
         /// Validation Details: ChangeEmailDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success (also when the e-mail is unchanged), NotFound, UnprocessableEntity for a wrong current password,
-        /// Conflict for an e-mail another account uses. The CFR user worker (script 606) pushes the new e-mail; the session keeps working until it ends.
-        /// Repository Interaction: Calls IProfileRepository.ChangeEmailAsync().
+        /// Business Logic: Maps the procedure outcome: Success, NotFound, UnprocessableEntity for a code that is expired (or sent to another e-mail), wrong or
+        /// exhausted (five wrong codes an hour), Conflict for an e-mail another account took meanwhile. The CFR user worker (script 606) pushes the new e-mail and
+        /// Arc Alerts is told as before; the session keeps working until it ends.
+        /// Repository Interaction: Calls IProfileRepository.GetProfileAsync() and ChangeEmailAsync().
         /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; Conflict; InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The new e-mail and the current password.</param>
+        /// <param name="input">The new e-mail and the code.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         public async Task<ResultArgs> ChangeEmailAsync(ChangeEmailDTO input)
         {
@@ -297,14 +372,16 @@ namespace CatholicConnect.Parish.Application.Services.Profile
                     var saved = await repository.ChangeEmailAsync(input);
                     (result.StatusCode, result.StatusMessage) = (ProfileEmailStatus)saved.Result switch
                     {
-                        ProfileEmailStatus.Changed => (ErrorCodes.Success, ParishMessages.EmailChanged),
-                        ProfileEmailStatus.Unchanged => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        ProfileEmailStatus.Done => (ErrorCodes.Success, ParishMessages.EmailChanged),
                         ProfileEmailStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        ProfileEmailStatus.PasswordIncorrect => (ErrorCodes.UnprocessableEntity, ParishMessages.CurrentPasswordIncorrect),
+                        ProfileEmailStatus.CodeExpired => (ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeExpired),
+                        ProfileEmailStatus.CodeWrong => (ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeWrong),
+                        ProfileEmailStatus.TooManyTries => (ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeTooManyTries),
                         ProfileEmailStatus.EmailInUse => (ErrorCodes.Conflict, ParishMessages.LoginEmailExists),
+                        ProfileEmailStatus.ResendTooSoon or ProfileEmailStatus.Unchanged => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
-                    if (result.StatusCode == ErrorCodes.Success && userContext.ParishId > 0 && (ProfileEmailStatus)saved.Result == ProfileEmailStatus.Changed)
+                    if (result.StatusCode == ErrorCodes.Success && userContext.ParishId > 0)
                     {
                         try
                         {

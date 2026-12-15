@@ -204,7 +204,7 @@ namespace CatholicConnect.Parish.API.Constants
         public static class ParishSetting
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The General Settings of the signed-in user's parish: the id and register prefixes, the public registration switch and the banner images.";
+            public const string ControllerDescription = "The General Settings of the signed-in user's parish: the optional id and register prefixes, the Member Portal switches and the banner images (the public registration switch is set on New Registrations).";
 
             /// <summary>Summary of GetSetting.</summary>
             public const string GetSettingSummary = "Get the settings";
@@ -216,7 +216,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string SaveSettingSummary = "Save the settings";
 
             /// <summary>Description of SaveSetting.</summary>
-            public const string SaveSettingDescription = "Saves the code format switch, the prefixes (kept only for automatic ids) and the registration switch of the parish in one transaction.";
+            public const string SaveSettingDescription = "Saves the code format switch, the optional prefixes (kept only for automatic ids; an id without a prefix is the number alone) and the Member Portal switches of the parish in one transaction; the registration switch is kept.";
 
             /// <summary>Summary of GetBanner.</summary>
             public const string GetBannerSummary = "Get a banner image";
@@ -285,7 +285,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ChangeEmailSummary = "Change my sign-in email";
 
             /// <summary>Description of ChangeEmail.</summary>
-            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user after checking the current password; an e-mail used by another account is refused (409). The CFR user worker pushes the new e-mail on its next round.";
+            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user when the code mailed to that new address is right; a wrong, expired or exhausted code is refused (422) and an e-mail used by another account (409). The CFR user worker pushes the new e-mail on its next round.";
+
+            /// <summary>Summary of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeSummary = "Send a code to my new email";
+
+            /// <summary>Description of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeDescription = "Mails a six-digit code, valid for 10 minutes, to the new sign-in e-mail of the signed-in user; an e-mail used by another account is refused (409) and a second request within a minute (422).";
 
             /// <summary>Summary of RemovePhoto.</summary>
             public const string RemovePhotoSummary = "Remove my photo";
@@ -345,7 +351,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetProfileSummary = "Get the parish profile";
 
             /// <summary>Description of GetProfile.</summary>
-            public const string GetProfileDescription = "Returns the parish with the names of its diocese, deanery, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes and whether a logo is stored.";
+            public const string GetProfileDescription = "Returns the parish with the names of its diocese, deanery, parish priest, state and country, its clergy (the parish priest first with isParishPriest, then the pastors, associate and assistant pastors), its mission parishes, whether a logo is stored, its office timings by day and time (kept on Worship Settings), its mass schedule from today, its active ministries, its active staff (name, designation and contact e-mail) and the pastor message (the text and its last save; null when none is saved), for every role that may open the Parish page.";
 
             /// <summary>Summary of GetOptions.</summary>
             public const string GetOptionsSummary = "Get the profile form lists";
@@ -455,11 +461,17 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetFamilyOptions.</summary>
             public const string GetFamilyOptionsDescription = "Returns the mission parishes, countries, states, the code setting and the lookups of the Add Member dialog in one call.";
 
+            /// <summary>Summary of GetFamilyHouseholds.</summary>
+            public const string GetFamilyHouseholdsSummary = "Get households for a new family";
+
+            /// <summary>Description of GetFamilyHouseholds.</summary>
+            public const string GetFamilyHouseholdsDescription = "Returns one page of the active households of the parish, searched on code and name, for the Household select of the Add Family form when Create As Household is not ticked.";
+
             /// <summary>Summary of SaveFamily.</summary>
             public const string SaveFamilySummary = "Add a family";
 
             /// <summary>Description of SaveFamily.</summary>
-            public const string SaveFamilyDescription = "Adds a family with its first members in one transaction; the codes are generated from the parish counters or typed when the parish types its ids; a member given sign-in access gets an account.";
+            public const string SaveFamilyDescription = "Adds a family with its first members in one transaction; the codes are generated from the parish counters or typed when the parish types its ids; a member given sign-in access gets an account; the family either becomes a new household of its own (Create As Household) or joins a chosen active household.";
 
             /// <summary>Summary of UpdateFamily.</summary>
             public const string UpdateFamilySummary = "Update a family";
@@ -591,7 +603,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string SetHouseholdStatusSummary = "Activate or deactivate a household";
 
             /// <summary>Description of SetHouseholdStatus.</summary>
-            public const string SetHouseholdStatusDescription = "Activates or deactivates a household; an inactive household keeps its families but cannot be changed until it is activated.";
+            public const string SetHouseholdStatusDescription = "Activates or deactivates a household; only a household without families may be deactivated, and an inactive household cannot be changed until it is activated.";
         }
         /// <summary>
         /// Swagger texts of CertificateRequestController (feature 304 Certificate Requests, script 853).
@@ -840,13 +852,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetFamilyFormationCandidatesSummary = "Get family formation candidates";
 
             /// <summary>Description of GetFamilyFormationCandidates.</summary>
-            public const string GetFamilyFormationCandidatesDescription = "Returns one page of the live, active, unarchived members aged 18 or above of the parish, with their family and whether they head it.";
+            public const string GetFamilyFormationCandidatesDescription = "Returns one page of the live, active, unarchived members of any age of the parish, with their family, whether they head it and whether they are adults (only an adult may head the new family).";
 
-            /// <summary>Summary of FindFamilyFormationPartner.</summary>
-            public const string FindFamilyFormationPartnerSummary = "Find a family formation partner";
+            /// <summary>Summary of FindFamilyFormationPartnerCandidates.</summary>
+            public const string FindFamilyFormationPartnerCandidatesSummary = "Find family formation candidates of the partner parish";
 
-            /// <summary>Description of FindFamilyFormationPartner.</summary>
-            public const string FindFamilyFormationPartnerDescription = "Finds the one live, active, unarchived adult member of the given live main parish whose Member Reference and date of birth both match, and returns only the name, the family name, the parish and the diocese; every lookup is audited and a user with 20 misses in 24 hours gets no more matches. Staff never browse another parish's members.";
+            /// <summary>Description of FindFamilyFormationPartnerCandidates.</summary>
+            public const string FindFamilyFormationPartnerCandidatesDescription = "Returns one page of the live, active, unarchived members of the given live main parish other than the caller's, with their family, whether they head it and whether they are adults, without the date of birth; staff with Read/Write only, and every read is audited. A parish that is not valid gives an empty page.";
 
             /// <summary>Summary of GetFamilyFormationParishes.</summary>
             public const string GetFamilyFormationParishesSummary = "Get family formation parishes";
@@ -912,13 +924,58 @@ namespace CatholicConnect.Parish.API.Constants
         public static class FamilyProfile
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Shows the signed-in member's own family in the Member Portal, read only.";
+            public const string ControllerDescription = "Shows the signed-in member's own family in the Member Portal; the Head of Family updates its phone, e-mail and addresses while General Settings allows it.";
 
             /// <summary>Summary of GetMyFamilyProfile.</summary>
             public const string GetMyFamilyProfileSummary = "Get my family profile";
 
             /// <summary>Description of GetMyFamilyProfile.</summary>
-            public const string GetMyFamilyProfileDescription = "Returns the family of the member linked to the signed-in account and its members; another member shows only the name, relationship, head flag and status.";
+            public const string GetMyFamilyProfileDescription = "Returns the family of the member linked to the signed-in account with its addresses and whether the caller may edit it, and its members; another member shows only the name, relationship, head flag, status and whether a photo is stored.";
+
+            /// <summary>Summary of UpdateMyFamily.</summary>
+            public const string UpdateMyFamilySummary = "Update my family";
+
+            /// <summary>Description of UpdateMyFamily.</summary>
+            public const string UpdateMyFamilyDescription = "Saves the home phone, e-mail, physical address and mailing address of the signed-in member's family; allowed to the Head of Family only, while General Settings allows the family head to update the family. The name, code, status and members stay with the parish office.";
+        }
+
+        /// <summary>
+        /// Swagger text of MemberProfileController.
+        /// </summary>
+        public static class MemberProfile
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "My Profile of a member in the Member Portal: the member linked to the signed-in account, the own mobile, e-mail and photo (while General Settings allows it) and the photos of the family's members.";
+
+            /// <summary>Summary of GetMyMemberProfile.</summary>
+            public const string GetMyMemberProfileSummary = "Get my member profile";
+
+            /// <summary>Description of GetMyMemberProfile.</summary>
+            public const string GetMyMemberProfileDescription = "Returns the member linked to the signed-in account (personal details, contact, family, parish, household, whether the contact may be edited) and the family's members without their contact details; 404 when the account is not linked to a member.";
+
+            /// <summary>Summary of GetMyMemberPhoto.</summary>
+            public const string GetMyMemberPhotoSummary = "Get a family member photo";
+
+            /// <summary>Description of GetMyMemberPhoto.</summary>
+            public const string GetMyMemberPhotoDescription = "Returns the photo of the signed-in member, or of the member given when that member is of the same family, as an image file; 404 when there is none.";
+
+            /// <summary>Summary of UploadMyMemberPhoto.</summary>
+            public const string UploadMyMemberPhotoSummary = "Upload my member photo";
+
+            /// <summary>Description of UploadMyMemberPhoto.</summary>
+            public const string UploadMyMemberPhotoDescription = "Stores a PNG or JPEG photo of at most 1 MB for the signed-in member, replacing the previous one; allowed while General Settings allows members to update their contact.";
+
+            /// <summary>Summary of UpdateMyMemberContact.</summary>
+            public const string UpdateMyMemberContactSummary = "Update my member contact";
+
+            /// <summary>Description of UpdateMyMemberContact.</summary>
+            public const string UpdateMyMemberContactDescription = "Saves the mobile number and e-mail of the signed-in member; allowed while General Settings allows members to update their contact. The sign-in e-mail does not change.";
+
+            /// <summary>Summary of RemoveMyMemberPhoto.</summary>
+            public const string RemoveMyMemberPhotoSummary = "Remove my member photo";
+
+            /// <summary>Description of RemoveMyMemberPhoto.</summary>
+            public const string RemoveMyMemberPhotoDescription = "Removes the photo of the signed-in member and its file; allowed while General Settings allows members to update their contact.";
         }
 
         /// <summary>
@@ -940,6 +997,12 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetMySacramentalRecords.</summary>
             public const string GetMySacramentalRecordsDescription = "Returns the register entries of the viewable members (baptism, holy eucharist, confirmation, matrimony, funeral, anointing) in every parish, optionally for one member.";
+
+            /// <summary>Summary of GetMySacramentStatus.</summary>
+            public const string GetMySacramentStatusSummary = "Get my sacrament status";
+
+            /// <summary>Description of GetMySacramentStatus.</summary>
+            public const string GetMySacramentStatusDescription = "Returns, for each viewable member, whether Baptism, First Communion, Confirmation and Marriage were received: a register entry in any parish or a date in the member's sacrament summary.";
         }
 
         /// <summary>
@@ -2188,12 +2251,114 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of SacramentApplicationController.
+        /// </summary>
+        public static class SacramentApplication
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The sacrament applications of the Head of Family (Baptism, First Holy Communion, Confirmation of a family member): listed, approved and rejected on New Registrations.";
+
+            /// <summary>Summary of GetSacramentApplications.</summary>
+            public const string GetSacramentApplicationsSummary = "Get the sacrament applications";
+
+            /// <summary>Description of GetSacramentApplications.</summary>
+            public const string GetSacramentApplicationsDescription = "Returns one page of the sacrament applications of the parish (filters sacrament and status; search by member, family, notes or requester; the newest first), each with whether the sacrament is recorded by now.";
+
+            /// <summary>Summary of ApproveSacramentApplication.</summary>
+            public const string ApproveSacramentApplicationSummary = "Approve a sacrament application";
+
+            /// <summary>Description of ApproveSacramentApplication.</summary>
+            public const string ApproveSacramentApplicationDescription = "Approves a pending application of the parish with an optional note (refused once the sacrament is recorded); the head gets a notification.";
+
+            /// <summary>Summary of RejectSacramentApplication.</summary>
+            public const string RejectSacramentApplicationSummary = "Reject a sacrament application";
+
+            /// <summary>Description of RejectSacramentApplication.</summary>
+            public const string RejectSacramentApplicationDescription = "Rejects a pending application of the parish with a reason; the head gets a notification.";
+        }
+
+        /// <summary>
+        /// Swagger text of MySacramentApplicationController.
+        /// </summary>
+        public static class MySacramentApplication
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Sacrament Applications in the Member Portal: the Head of Family applies for Baptism, First Holy Communion or Confirmation of a family member and follows the decision.";
+
+            /// <summary>Summary of GetMySacramentApplications.</summary>
+            public const string GetMySacramentApplicationsSummary = "Get my sacrament applications";
+
+            /// <summary>Description of GetMySacramentApplications.</summary>
+            public const string GetMySacramentApplicationsDescription = "Returns one page of the applications of the signed-in member's family (the own applications for a member who is not the head), with the decision.";
+
+            /// <summary>Summary of GetMySacramentApplicationOptions.</summary>
+            public const string GetMySacramentApplicationOptionsSummary = "Get the application form options";
+
+            /// <summary>Description of GetMySacramentApplicationOptions.</summary>
+            public const string GetMySacramentApplicationOptionsDescription = "Returns whether the signed-in member is the Head of Family and the family members the head may apply for, with the sacraments each received and has open.";
+
+            /// <summary>Summary of AddMySacramentApplication.</summary>
+            public const string AddMySacramentApplicationSummary = "Apply for a sacrament";
+
+            /// <summary>Description of AddMySacramentApplication.</summary>
+            public const string AddMySacramentApplicationDescription = "The Head of Family applies for Baptism, First Holy Communion or Confirmation of a family member other than the head; refused when received already, out of order or already open; the parish Admins and Pastors get a notification.";
+        }
+
+        /// <summary>
+        /// Swagger text of MyHouseholdController.
+        /// </summary>
+        public static class MyHousehold
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Household information in the Member Portal: every member sees the household of the own family; the Head of Household also sees the families of the household and their members.";
+
+            /// <summary>Summary of GetMyHousehold.</summary>
+            public const string GetMyHouseholdSummary = "Get my household";
+
+            /// <summary>Description of GetMyHousehold.</summary>
+            public const string GetMyHouseholdDescription = "Returns the household of the signed-in member's family (code, name, Head of Household, address, status, counts and whether the caller is its head), or no data when the family is in no household.";
+
+            /// <summary>Summary of GetMyHouseholdFamilies.</summary>
+            public const string GetMyHouseholdFamiliesSummary = "Get the families of my household";
+
+            /// <summary>Description of GetMyHouseholdFamilies.</summary>
+            public const string GetMyHouseholdFamiliesDescription = "Returns the current families of the household and their members (name, relationship, head flags, status) for the Head of Household only; read only.";
+        }
+
+        /// <summary>
+        /// Swagger text of FamilyMemberRequestController.
+        /// </summary>
+        public static class FamilyMemberRequest
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Requests of the Head of Family in the Member Portal for a new member of the family; the parish approves or rejects them on New Registrations, and an approved person becomes a member of that family.";
+
+            /// <summary>Summary of GetMyFamilyMemberRequests.</summary>
+            public const string GetMyFamilyMemberRequestsSummary = "Get my family member requests";
+
+            /// <summary>Description of GetMyFamilyMemberRequests.</summary>
+            public const string GetMyFamilyMemberRequestsDescription = "Returns the requests of the signed-in Head of Family for new family members (person, relationship, status, dates, rejection reason and the member id given on approval), newest first; another member is refused.";
+
+            /// <summary>Summary of GetFamilyMemberRequestOptions.</summary>
+            public const string GetFamilyMemberRequestOptionsSummary = "Get the family member request lists";
+
+            /// <summary>Description of GetFamilyMemberRequestOptions.</summary>
+            public const string GetFamilyMemberRequestOptionsDescription = "Returns the active prefixes, ethnicities, blood groups and relationship types of the Add Family Member dialog.";
+
+            /// <summary>Summary of AddMyFamilyMemberRequest.</summary>
+            public const string AddMyFamilyMemberRequestSummary = "Request a new family member";
+
+            /// <summary>Description of AddMyFamilyMemberRequest.</summary>
+            public const string AddMyFamilyMemberRequestDescription = "Sends a request of the signed-in Head of Family for a new member of the family to the parish's New Registrations page (source Application, the family fixed); approved, the person becomes a member of the family.";
+        }
+
+        /// <summary>
         /// Swagger text of SacramentRequestController.
         /// </summary>
         public static class SacramentRequest
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The certificate and correction requests about register entries: sent by a parishioner, approved or rejected on New Registrations.";
+            public const string ControllerDescription = "The correction requests about register entries: sent from a register list by a user with read access, approved or rejected on Certificate Approvals.";
 
             /// <summary>Summary of GetSacramentRequests.</summary>
             public const string GetSacramentRequestsSummary = "Get the register requests";
@@ -2292,7 +2457,7 @@ namespace CatholicConnect.Parish.API.Constants
         public static class Registration
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The online registrations of the parish on New Registrations: list, view, approve (the family or member is created), reject, the link and the family picker.";
+            public const string ControllerDescription = "The online registrations of the parish on New Registrations: list, view, approve (the family or member is created), reject, the link and its switch, and the family picker.";
 
             /// <summary>Summary of GetRegistrations.</summary>
             public const string GetRegistrationsSummary = "Get the registrations";
@@ -2329,6 +2494,12 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of RejectRegistration.</summary>
             public const string RejectRegistrationDescription = "Rejects a waiting registration with a reason.";
+
+            /// <summary>Summary of SetRegistrationLink.</summary>
+            public const string SetRegistrationLinkSummary = "Turn the registration link on or off";
+
+            /// <summary>Description of SetRegistrationLink.</summary>
+            public const string SetRegistrationLinkDescription = "Turns the public registration link of the parish on or off; the registration key stays the same.";
         }
 
         /// <summary>
@@ -3070,19 +3241,19 @@ namespace CatholicConnect.Parish.API.Constants
         public static class WorshipSetting
         {
             /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The default mass and rehearsal times of the parish that prefill a new service and rehearsal (menu Worship Settings).";
+            public const string ControllerDescription = "The default mass and rehearsal times of the parish that prefill a new service and rehearsal, and the parish office timings (menu Worship Settings).";
 
             /// <summary>Summary of GetWorshipSetting.</summary>
             public const string GetWorshipSettingSummary = "Get the worship settings";
 
             /// <summary>Description of GetWorshipSetting.</summary>
-            public const string GetWorshipSettingDescription = "Returns the twelve default times of the parish, each null when not set.";
+            public const string GetWorshipSettingDescription = "Returns the twelve default times of the parish, each null when not set, and its office timings by day and time.";
 
             /// <summary>Summary of SaveWorshipSetting.</summary>
             public const string SaveWorshipSettingSummary = "Save the worship settings";
 
             /// <summary>Description of SaveWorshipSetting.</summary>
-            public const string SaveWorshipSettingDescription = "Saves the twelve default times of the parish; when both times of a pair are given the end is after the start.";
+            public const string SaveWorshipSettingDescription = "Saves the twelve default times of the parish (when both times of a pair are given the end is after the start) and replaces its office timings (at most 21; a week day, the closing after the opening, no overlap within a day).";
         }
 
         /// <summary>
@@ -5470,6 +5641,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SaveDirectoryContact.</summary>
             public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
 
+            /// <summary>Summary of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestSummary = "Tell a ministry you are interested";
+
+            /// <summary>Description of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestDescription = "Sends the leader of a ministry or group of your parish (or the parish office when no leader signs in) a portal message that you would like to learn more; once per ministry, never for one you serve in.";
+
             /// <summary>Summary of UpdateDirectoryContact.</summary>
             public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
 
@@ -5618,10 +5795,10 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ControllerDescription = "The reading plan of the member Prayer page: the plan that runs today and the passages the caller has read (menu Prayer).";
 
             /// <summary>Summary of GetReadingPlan.</summary>
-            public const string GetReadingPlanSummary = "Get the reading plan";
+            public const string GetReadingPlanSummary = "Get the reading plans";
 
             /// <summary>Description of GetReadingPlan.</summary>
-            public const string GetReadingPlanDescription = "Returns the reading plan that runs today with its passages and which of them the caller has read; the plan has no passages when none runs.";
+            public const string GetReadingPlanDescription = "Returns every reading plan that runs today with its passages and which of them the caller has read (the parish's plans first, oldest first); the list is empty when none runs.";
 
             /// <summary>Summary of CheckPlanItem.</summary>
             public const string CheckPlanItemSummary = "Mark a passage read";

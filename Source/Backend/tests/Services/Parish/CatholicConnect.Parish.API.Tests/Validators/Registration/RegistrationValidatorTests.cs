@@ -189,7 +189,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Registration
             input.MaritalStatus = 9;
             input.Email = "not-an-email";
 
-            Assert.Equal([ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.ParishEmailInvalid, ParishMessages.BloodGroupRequired, ParishMessages.MaritalStatusInvalid], Messages(input));
+            Assert.Equal([ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.ParishEmailInvalid, ParishMessages.ParishSelectionInvalid, ParishMessages.MaritalStatusInvalid], Messages(input));
         }
 
         [Fact]
@@ -360,6 +360,22 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Registration
             var errors = new RegistrationRejectDTOValidator().Validate(new RegistrationRejectDTO { Id = 0, Reason = new string('a', RegistrationLimits.ReasonMaxLength + 1) }).Errors.Select(error => error.ErrorMessage);
 
             Assert.Equal([ParishMessages.RegistrationInvalid, ParishMessages.RegistrationReasonTooLong], errors);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Link_OnOrOff_IsValid(bool isOpen)
+        {
+            Assert.True(new RegistrationLinkDTOValidator().Validate(new RegistrationLinkDTO { IsOpen = isOpen }).IsValid);
+        }
+
+        [Fact]
+        public void Link_NoValue_GivesTheSwitchRequiredMessage()
+        {
+            var errors = new RegistrationLinkDTOValidator().Validate(new RegistrationLinkDTO()).Errors;
+
+            Assert.Equal(ParishMessages.RegistrationLinkSwitchRequired, Assert.Single(errors).ErrorMessage);
         }
     }
 }

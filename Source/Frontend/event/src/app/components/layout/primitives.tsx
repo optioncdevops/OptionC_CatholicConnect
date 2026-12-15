@@ -106,8 +106,8 @@ export function FilterBar({ cols = 3, children }: { cols?: 3 | 4; children?: Rea
 }
 
 /** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (22 px: the 6 px gap and the 16 px line), so it lines up with the input boxes beside it. */
-export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="mb-5.5 flex h-9 items-center gap-2">{children}</div>
+export function FilterAction({ children, inline }: { children?: ReactNode; /** For a note beside a control that has no message line under it (the filter row of a table): no lift, and as wide as its text instead of the filter column width. */ inline?: boolean }) {
+  return inline ? <div data-auto-width className="flex h-9 items-center gap-2">{children}</div> : <div className="mb-5.5 flex h-9 items-center gap-2">{children}</div>
 }
 
 /** A centred column of a readable width for a short page (a sign-in form, a confirmation): the content never stretches across a wide screen. */

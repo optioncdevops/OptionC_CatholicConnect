@@ -8,6 +8,7 @@ import type {
   StoreOrderCompleteInput, StoreOrderFilters, StoreOrderPlaceInput, StoreOrderQuery, StoreOrderSetting, StoreOrderSettingFormValues,
   StoreOrderSettingInput, StoreOrderStatusInput, StorePackingSlipState, StoreShopTab,
 } from '../types/StoreOrders.types'
+import { STORE_GIFT_MODE } from '../validators/StoreDelivery.validator'
 import { STORE_FULFILMENT, STORE_ORDER_STATUS } from '../validators/StoreOrders.validator'
 
 //#region Constants
@@ -147,12 +148,13 @@ export const toDeliveryAddressInput = (v: StoreDeliveryAddressFormValues): Store
 })
 
 /** The empty cart form: a pickup, no note, no address. */
-export const emptyStoreCartForm = (): StoreCartFormValues => ({ notes: '', fulfilmentType: String(STORE_FULFILMENT.pickup), paymentMode: '', ...emptyStoreDeliveryAddress() })
+export const emptyStoreCartForm = (): StoreCartFormValues => ({ notes: '', fulfilmentType: String(STORE_FULFILMENT.pickup), paymentMode: '', giftMode: STORE_GIFT_MODE.self, giftRecipientName: '', giftRecipientEmail: '', giftRecipientPhone: '', giftMessage: '', ...emptyStoreDeliveryAddress() })
 
 /** The body of `PlaceOrder`: the payment mode chosen (1 at hand-over, 2 online); the address goes only with a delivery. */
 export const toPlaceOrderInput = (v: StoreCartFormValues, idempotencyKey: string, paymentMode: number): StoreOrderPlaceInput => {
   const delivery = v.fulfilmentType === String(STORE_FULFILMENT.delivery)
-  return { notes: emptyToUndefined(v.notes), idempotencyKey, fulfilmentType: delivery ? STORE_FULFILMENT.delivery : STORE_FULFILMENT.pickup, paymentMode, address: delivery ? toDeliveryAddressInput(v) : undefined }
+  const gift = v.giftMode === STORE_GIFT_MODE.other ? { recipientName: v.giftRecipientName.trim(), recipientEmail: v.giftRecipientEmail.trim(), recipientPhone: v.giftRecipientPhone.trim(), message: emptyToUndefined(v.giftMessage) } : undefined
+  return { notes: emptyToUndefined(v.notes), idempotencyKey, fulfilmentType: delivery ? STORE_FULFILMENT.delivery : STORE_FULFILMENT.pickup, paymentMode, address: delivery ? toDeliveryAddressInput(v) : undefined, gift }
 }
 
 /** The body of `CancelMyOrder` (the reason is optional for a member). */

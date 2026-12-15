@@ -3,7 +3,7 @@ import { IdCard, MapPin } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { PageHeader, PagePanel, Row, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { JobCardTable, type JobCardInfoColumn } from '../components/JobCardTable'
 import { useJobsForYou } from '../hooks/useJobSearch'
@@ -58,7 +58,7 @@ export default function JobsForYouPage() {
         {noSignals ? (
           <Alert tone="info" title="Tell Us What You Are Looking For">{JOBS_FOR_YOU_HINTS.noSignals}</Alert>
         ) : (
-          <Text id="txtJobsForYouHint" tone="muted">{JOBS_FOR_YOU_HINTS.intro}</Text>
+          <Alert id="txtJobsForYouHint" tone="info">{JOBS_FOR_YOU_HINTS.intro}</Alert>
         )}
         <JobCardTable
           level="secondary"

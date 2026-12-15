@@ -184,6 +184,48 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CommunityDirectory
         }
 
         [Fact]
+        public async Task ExpressMinistryInterest_Created_ReturnsCreatedAndPassesTheMinistry()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ParishMessages.MinistryInterestSent, ResultData = 5 };
+            var input = new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 12, Note = "Weekday mornings" };
+
+            var result = await Controller().ExpressMinistryInterest(input);
+
+            Assert.Equal(StatusCodes.Status201Created, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ICommunityDirectoryService.ExpressInterestAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task ExpressMinistryInterest_AlreadySent_ReturnsConflict()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ParishMessages.MinistryInterestExists };
+
+            var result = await Controller().ExpressMinistryInterest(new MinistryInterestDTO { Kind = MinistryKind.Community, MinistryId = 3 });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task ExpressMinistryInterest_NoSuchMinistry_ReturnsNotFound()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().ExpressMinistryInterest(new MinistryInterestDTO { Kind = MinistryKind.Association, MinistryId = 99 });
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public void ExpressMinistryInterest_AcceptsReadOnlyRight()
+        {
+            var attribute = typeof(CommunityDirectoryController).GetMethod(nameof(CommunityDirectoryController.ExpressMinistryInterest))!.GetCustomAttribute<FeatureAccessAttribute>()!;
+
+            Assert.Equal(ParishFeature.CommunityDirectory, attribute.Feature);
+            Assert.True(attribute.ReadIsEnough);
+        }
+
+        [Fact]
         public async Task UpdateDirectoryContact_ServiceSucceeds_ReturnsOkAndPassesTheTopic()
         {
             var input = new DirectoryContactUpdateDTO { Id = 3, Topic = "Baptism", ContactName = "Office" };

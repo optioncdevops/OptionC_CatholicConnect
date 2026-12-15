@@ -3,9 +3,10 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MobileInput, Profile, ProfileOptions } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions, SendEmailChangeCodeInput } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
+const memberProfileRoute = (action: string) => apiPath('parish', 'MemberProfile', action)
 const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
 const directoryRoute = (action: string) => apiPath('parish', 'CommunityDirectory', action)
 
@@ -31,7 +32,11 @@ export const profileService = {
   updateMobile: async (input: MobileInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateMobile'), input)),
 
-  /** Changes the sign-in email; a wrong current password is a 422, an email another account uses a 409, each with the API's text. */
+  /** Mails a six-digit code to the new sign-in email; an email another account uses is a 409, the current email or a resend within a minute a 422, each with the API's text. */
+  sendEmailChangeCode: async (input: SendEmailChangeCodeInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('SendEmailChangeCode'), input)),
+
+  /** Changes the sign-in email with the code mailed to it; a wrong, expired or exhausted code is a 422, an email another account uses a 409, each with the API's text. */
   changeEmail: async (input: ChangeEmailInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('ChangeEmail'), input)),
 
@@ -49,6 +54,26 @@ export const profileService = {
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('UploadMySignature'), toFormData({ image }))),
 
   removeSignature: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(profileRoute('RemoveMySignature'))),
+
+  /** The member linked to the account with the family's members (script 885); the member view of My Profile for the Member role, or `null` when the account is not linked to a member (the API answers 404). */
+  memberProfile: async (): Promise<ApiResult<MyMemberProfile> | null> => {
+    const response = await notFoundAsNull(httpClient.get<ApiResponse<MyMemberProfile>>(memberProfileRoute('GetMyMemberProfile')))
+    return response === null ? null : unwrapEnvelope(response)
+  },
+
+  /** The member's own mobile number and e-mail; refused (403) when General Settings does not allow it. */
+  updateMemberContact: async (input: MemberContactInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(memberProfileRoute('UpdateMyMemberContact'), input)),
+
+  /** The photo of the member or of a member of the family as an image (it needs the bearer token), or `null` when there is none (the API answers 404). */
+  memberPhoto: async (memberId: number): Promise<Blob | null> =>
+    await notFoundAsNull(httpClient.get<Blob>(memberProfileRoute('GetMyMemberPhoto'), { params: { memberId }, responseType: 'blob' })),
+
+  /** Uploads the member's own photo (PNG or JPEG, at most 1 MB) as the multipart field `photo`; the previous one is replaced. Never required. */
+  uploadMemberPhoto: async (photo: File): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(memberProfileRoute('UploadMyMemberPhoto'), toFormData({ photo }))),
+
+  removeMemberPhoto: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(memberProfileRoute('RemoveMyMemberPhoto'))),
 
   /** A wrong current password, or a new one equal to the current one, is a 422 with the API's text. */
   changePassword: async (input: ChangePasswordInput): Promise<ApiResult<null>> =>

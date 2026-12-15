@@ -5,7 +5,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { Ban } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
@@ -13,6 +13,7 @@ import { useCancelOrder, useOrderList } from '../../hooks/useOrders'
 import type { Order } from '../../types/Order.types'
 import { statusLabel, statusTone, toOrderQuery } from '../../utils/orderUtils'
 import { ORDER_SORT_KEYS, ORDER_STATUS } from '../../validators/Order.validator'
+import { FormPanelSection } from '@app/components/form'
 
 export interface OrdersPanelProps {
   /** The event whose orders are shown. */
@@ -71,11 +72,11 @@ export function OrdersPanel({ eventId, pageTitle }: OrdersPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <FormPanelSection id="sectionOrders" title="Orders">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard id="sectionOrders" title="Orders" flush>
+      <SecondaryCard flush>
         <DataTable
           id="tblOrders"
           embedded
@@ -88,7 +89,7 @@ export function OrdersPanel({ eventId, pageTitle }: OrdersPanelProps) {
           emptyDescription={state.search === '' ? 'No bookings yet for this event.' : 'Try a different search.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
-      </PrimaryCard>
+      </SecondaryCard>
       <ConfirmDialog
         id="dlgCancelOrder"
         open={toCancel !== null}
@@ -108,7 +109,7 @@ export function OrdersPanel({ eventId, pageTitle }: OrdersPanelProps) {
         onConfirm={confirmCancel}
         onCancel={() => { setToCancel(null) }}
       />
-    </Stack>
+    </FormPanelSection>
   )
   //#endregion
 }

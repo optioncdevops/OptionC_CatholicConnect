@@ -13,10 +13,15 @@ export const DASHBOARD_LIMITS = Object.freeze({
   liturgyDays: 30,
   /** The upcoming special days listed. */
   celebrations: 4,
+  /** The announcements listed and the characters of each text shown. */
+  announcements: 4,
+  announcementPreview: 180,
+  /** The days of the parish calendar read ahead for a role without the Events or Liturgy Calendar pages (the API answers at most 62 days). */
+  calendarDays: 60,
 } as const)
 
 /** The status "Published", the "Upcoming" filter and the source "All" of the events and news grids (the values of those modules' own constants; the API is authoritative). */
 export const DASHBOARD_FILTERS = Object.freeze({ published: 2, upcoming: 1, sourceAll: 0, eventSort: 'startDate', newsSort: 'newsDate' } as const)
 
 /** The menu routes the content blocks read, so a block is shown only when the role's menu holds the page (the API checks the right again). */
-export const DASHBOARD_CONTENT_PATHS = Object.freeze({ events: '/events', news: '/news', pastorMessage: '/pastor-message', liturgy: '/liturgy-calendar', dailyReadings: '/daily-readings' } as const)
+export const DASHBOARD_CONTENT_PATHS = Object.freeze({ events: '/events', news: '/news', pastorMessage: '/pastor-message', liturgy: '/liturgy-calendar', parishCalendar: '/parish-calendar', announcements: '/announcements', massRequests: '/mass-requests', ministries: '/ministry-groups', dailyReadings: '/daily-readings' } as const)

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Ban, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormTextarea, FormTextField } from '@app/components/formControls'
+import { FormRequiredNote, FormTextarea, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -62,6 +62,7 @@ export function CloseInstitutionModal({ institution, pageTitle, onClose }: Close
       )}
     >
       <Stack gap={3}>
+        <FormRequiredNote id="txtRequiredNote" />
         <Text id="txtCloseInstitutionName">{institution.name} stays in the register as closed and can be reopened later.</Text>
         <FormTextField id="dtpInstitutionClosedOn" control={control} name="closedOn" label="Closed On" type="date" required autoFocus placeholder="Select closed on" min={establishedOn || undefined} max={todayIsoDate()} />
         <FormTextarea id="txtaInstitutionClosedReason" control={control} name="closedReason" label="Reason" placeholder="Enter reason" maxLength={INSTITUTION_FIELD_LIMITS.closedReason} />

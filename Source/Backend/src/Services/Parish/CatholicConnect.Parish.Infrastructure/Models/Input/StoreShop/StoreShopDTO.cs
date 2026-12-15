@@ -14,6 +14,24 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreShop
     }
 
     /// <summary>
+    /// The gift part of an order: who the gift is for (name and e-mail address) and an optional message. An order without it is for the member.
+    /// </summary>
+    public class StoreOrderGiftDTO
+    {
+        /// <summary>Gets or sets the name of the person the gift is for.</summary>
+        public string RecipientName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the e-mail address of the person the gift is for.</summary>
+        public string RecipientEmail { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the contact number of the person the gift is for.</summary>
+        public string RecipientPhone { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the optional gift message.</summary>
+        public string? Message { get; set; }
+    }
+
+    /// <summary>
     /// Input DTO of the placing of an order from the cart: the note of the member, the key of the submission (a repeated key answers the first order), the fulfilment type and, for a
     /// delivery, the address (copied into the order). The member and the parish
     /// are the token's. Bound from the JSON body of StoreShopController.PlaceOrder.
@@ -28,6 +46,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreShop
 
         /// <summary>Gets or sets the delivery address (required for a delivery, ignored for a pickup), or null. Personal data: never logged.</summary>
         public StoreDeliveryAddressDTO? Address { get; set; }
+
+        /// <summary>Gets or sets the gift details, or null when the order is for the member. Personal data: never logged.</summary>
+        public StoreOrderGiftDTO? Gift { get; set; }
     }
 
     /// <summary>

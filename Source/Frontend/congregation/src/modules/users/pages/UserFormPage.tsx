@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -68,9 +68,9 @@ function UserForm({ existing }: UserFormProps) {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionLocalSuperior" title="Local Superior">
           <Show when={isNew}>
-            <Text id="txtInviteUserNote" tone="muted" size="sm">The local superior receives an email with a link to choose a password and sign in.</Text>
+            <Alert tone="info">The local superior receives an email with a link to choose a password and sign in.</Alert>
           </Show>
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormTextField id="txtUserFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={USER_FIELD_LIMITS.name} />
             <FormTextField id="txtUserLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.name} />
             <FormTextField id="txtUserEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={USER_FIELD_LIMITS.email} autoComplete="off" />

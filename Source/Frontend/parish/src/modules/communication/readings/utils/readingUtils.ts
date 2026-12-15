@@ -1,5 +1,5 @@
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { GospelVerse, MassReading, TodayReadings } from '../types/Reading.types'
+import type { GospelVerse, MassReading, ReadingPlan, TodayReadings } from '../types/Reading.types'
 
 /** The reading kinds of the API (`ReadingKind`). */
 export const READING_KIND = Object.freeze({ firstReading: 1, psalm: 2, secondReading: 3, alleluia: 4, gospel: 5 } as const)
@@ -11,6 +11,9 @@ export const readingKindLabel = (kind: number): string => KIND_LABELS[kind] ?? '
 
 /** Shown when the API has no readings for the day. */
 export const READING_EMPTY_TEXT = 'No readings are loaded for today.'
+
+/** How long one reading plan stays on the card before the next one turns up (milliseconds); the card waits while the pointer or focus is on it. */
+export const READING_PLAN_ROTATE_MS = 5000
 
 /** Shown when there is no active reading plan. */
 export const READING_NO_PLAN_TEXT = 'There is no reading plan right now.'
@@ -72,6 +75,12 @@ export const findGospel = (today: TodayReadings | undefined): MassReading | unde
 export const formatCountdown = (seconds: number): string => {
   const safe = Math.max(Math.floor(seconds), 0)
   return `${intToText(Math.floor(safe / 60)).padStart(2, '0')}:${intToText(safe % 60).padStart(2, '0')}`
+}
+
+/** The plans of the answer as a list: an API that still answers one plan (id 0 = none) is read as a list of one or none, so the card never fails on an older API. */
+export const toPlanList = (data: ReadingPlan[] | ReadingPlan | null | undefined): ReadingPlan[] => {
+  if (Array.isArray(data)) return data
+  return data && data.id > 0 ? [data] : []
 }
 
 /** `Reference \u00b7 Title` of a plan passage. */

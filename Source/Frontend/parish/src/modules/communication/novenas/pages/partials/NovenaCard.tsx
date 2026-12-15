@@ -1,10 +1,10 @@
-import { LogOut, Pencil, Plus } from '@app/components/icons/fontAwesome'
+import { Trash2 } from '@app/components/icons/fontAwesome'
 import { Row, Show, Text } from '@app/components/layout'
 import { DayButton, DayGrid, DevotionCard, PrayerPassage } from '@app/components/prayer'
-import { Badge, Button, Icon } from '@app/components/ui'
+import { Badge, Button, IconButton, Icon, ProgressBar } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import type { Novena } from '../../types/Novena.types'
-import { NOVENA_ALL_DAYS_TEXT, NOVENA_STATUS, allDaysChecked, isFutureNovenaDay, novenaDateRange, novenaDays, novenaStatusLabel, novenaStatusTone, reminderLine } from '../../utils/novenaUtils'
+import { NOVENA_ALL_DAYS_TEXT, NOVENA_STANDARD_DAYS, NOVENA_STATUS, allDaysChecked, isFutureNovenaDay, novenaDateRange, novenaDays, novenaStatusLabel, novenaStatusTone, reminderLine } from '../../utils/novenaUtils'
 
 interface NovenaCardProps {
   novena: Novena
@@ -12,7 +12,6 @@ interface NovenaCardProps {
   togglingDay: number | undefined
   onToggleDay: (novena: Novena, day: number) => void
   onJoin: (novena: Novena) => void
-  onEdit: (novena: Novena) => void
   onLeave: (novena: Novena) => void
 }
 
@@ -20,12 +19,13 @@ interface NovenaCardProps {
  * One novena card, as in the parish prototype: title and status badge, the dates, the nine-day grid, the prayer in serif type,
  * the note, and a footer with Join Novena, or the joined status with the reminder and the intention.
  */
-export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin, onEdit, onLeave }: NovenaCardProps) {
+export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin, onLeave }: NovenaCardProps) {
   //#region Render
   const key = intToText(novena.id)
   const reminder = reminderLine(novena)
   const summaryNote = novena.note !== '' ? novena.note : novena.feastNote
   const done = novena.status === NOVENA_STATUS.completed && allDaysChecked(novena)
+  const longNovena = novena.totalDays > NOVENA_STANDARD_DAYS
 
   return (
     <DevotionCard
@@ -44,12 +44,11 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
             </Show>
           </Show>
           <Show when={canWrite && !novena.isJoined && novena.status !== NOVENA_STATUS.completed}>
-            <Button id={`btnJoinNovena${key}`} size="sm" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { onJoin(novena) }}>Join Novena</Button>
+            <Button id={`btnJoinNovena${key}`} size="sm" variant="primary" onClick={() => { onJoin(novena) }}>Join Novena</Button>
           </Show>
           <Show when={canWrite && novena.isJoined}>
             <Row gap={2} wrap>
-              <Button id={`btnEditNovena${key}`} size="xs" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { onEdit(novena) }}>Edit</Button>
-              <Button id={`btnLeaveNovena${key}`} size="xs" variant="ghost" startIcon={<Icon as={LogOut} />} onClick={() => { onLeave(novena) }}>Leave</Button>
+              <IconButton id={`ibtnDeleteNovena${key}`} label={`Delete ${novena.title}`} tip="Delete" size="xxs" tone="danger" icon={<Icon as={Trash2} size="xxs" />} onClick={() => { onLeave(novena) }} />
             </Row>
           </Show>
           <Show when={novena.isJoined && novena.intention !== ''}>
@@ -59,6 +58,10 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
       )}
     >
       <Text size="xs" tone="muted">{novenaDateRange(novena)}</Text>
+      <Show when={longNovena && novena.dayNumber !== null}>
+        <ProgressBar value={novena.dayNumber ?? 0} max={novena.totalDays} label={`Day ${intToText(novena.dayNumber)} of ${intToText(novena.totalDays)}`} />
+      </Show>
+      <Show when={!longNovena || novena.isJoined}>
       <DayGrid>
         {novenaDays(novena).map((day) => {
           const checked = novena.checkedDays.includes(day)
@@ -68,13 +71,14 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
               id={`btnNovena${key}Day${intToText(day)}`}
               label={intToText(day)}
               done={checked}
-              state={novena.dayNumber === day ? 'today' : 'open'}
+              state={novena.dayNumber === day ? 'today' : isFutureNovenaDay(novena, day) ? 'open' : 'past'}
               disabled={!novena.isJoined || !canWrite || isFutureNovenaDay(novena, day) || togglingDay === day}
               onClick={() => { onToggleDay(novena, day) }}
             />
           )
         })}
       </DayGrid>
+      </Show>
       <Show when={novena.prayer !== ''}>
         <PrayerPassage id={`txtNovenaPrayer${key}`} size="sm">{novena.prayer}</PrayerPassage>
       </Show>

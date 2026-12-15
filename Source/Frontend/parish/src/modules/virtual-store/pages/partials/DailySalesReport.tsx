@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -63,7 +63,7 @@ export function DailySalesReport({ pageTitle }: DailySalesReportProps) {
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Text id="txtDailySalesNote" tone="muted">Leave the dates empty for this month up to today. Net Sales = Total - Returns.</Text>
+      <Alert id="txtDailySalesNote" tone="info">Leave the dates empty for this month up to today. Net Sales = Total - Returns.</Alert>
       <FilterBar>
         <InputField id="dtpDailySalesFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
         <InputField id="dtpDailySalesTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />

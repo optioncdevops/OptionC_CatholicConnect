@@ -4,24 +4,20 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRadioGroup, FormRequiredNote, FormSection, FormTextarea } from '@app/components/formControls'
-import { Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormRadioGroup, FormSection, FormTextarea } from '@app/components/formControls'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
-import { appConfig } from '@app/config/app.config'
-import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useDeliveryFee } from '../../hooks/useStoreDelivery'
 import { useCart, useClearCart, usePlaceOrder, useShopOptions } from '../../hooks/useStoreOrders'
 import type { StoreCartFormValues } from '../../types/StoreOrders.types'
 import { newSubmissionKey } from '../../utils/storeInventoryUtils'
-import { STORE_FULFILMENT_OPTIONS } from '../../utils/storeDeliveryUtils'
+import { STORE_GIFT_OPTIONS } from '../../utils/storeDeliveryUtils'
 import { emptyStoreCartForm, toPlaceOrderInput } from '../../utils/storeOrdersUtils'
 import { effectivePaymentMode, isOnlineMode, paymentChoices } from '../../utils/storePaymentUtils'
 import { moneyText } from '../../utils/storeSalesUtils'
-import { isValidDeliveryZip, storeCartSchema } from '../../validators/StoreDelivery.validator'
-import { STORE_FULFILMENT, STORE_ORDER_FIELD_LIMITS } from '../../validators/StoreOrders.validator'
-import { CartDeliverySection } from './CartDeliverySection'
-import { CartPaymentSection } from './CartPaymentSection'
+import { STORE_GIFT_MODE, storeCartSchema } from '../../validators/StoreDelivery.validator'
+import { STORE_ORDER_FIELD_LIMITS } from '../../validators/StoreOrders.validator'
+import { GiftRecipientModal } from './GiftRecipientModal'
 import { CartLinesTable } from './CartLinesTable'
 import { StorePayModal } from './StorePayModal'
 
@@ -55,16 +51,16 @@ function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [submissionKey, setSubmissionKey] = useState(newSubmissionKey)
+  const [giftOpen, setGiftOpen] = useState(false)
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, setValue, formState: { isSubmitting } } = useForm<StoreCartFormValues>({ resolver: zodResolver(storeCartSchema), defaultValues: emptyStoreCartForm() })
-  const fulfilmentType = useWatch({ control, name: 'fulfilmentType' })
-  const zip = useWatch({ control, name: 'zip' })
+  const { control, handleSubmit, reset, setValue, trigger, formState: { isSubmitting } } = useForm<StoreCartFormValues>({ resolver: zodResolver(storeCartSchema), defaultValues: emptyStoreCartForm() })
   const paymentValue = useWatch({ control, name: 'paymentMode' })
-  const delivery = options.data?.deliveryEnabled === true && fulfilmentType === String(STORE_FULFILMENT.delivery)
-  const debouncedZip = useDebounce(zip, appConfig.searchDebounceMs)
-  const fee = useDeliveryFee(delivery && ready && isValidDeliveryZip(debouncedZip) ? debouncedZip.trim() : undefined)
+  const giftMode = useWatch({ control, name: 'giftMode' })
+  const giftName = useWatch({ control, name: 'giftRecipientName' })
+  const giftEmail = useWatch({ control, name: 'giftRecipientEmail' })
+  const gift = giftMode === STORE_GIFT_MODE.other
   const choices = useMemo(() => paymentChoices(options.data), [options.data])
   const paymentMode = effectivePaymentMode(paymentValue, choices)
   const onlineReady = choices.length > 0
@@ -95,6 +91,20 @@ function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
     }
   }
 
+  // Choosing Another Person opens the recipient dialog; Myself clears the recipient. Cancel with no recipient entered goes back to Myself.
+  useEffect(() => {
+    if (giftMode === STORE_GIFT_MODE.other && giftName.trim() === '' && giftEmail.trim() === '') setGiftOpen(true)
+  }, [giftMode, giftName, giftEmail])
+
+  const saveGift = async () => {
+    if (await trigger(['giftRecipientName', 'giftRecipientEmail', 'giftRecipientPhone', 'giftMessage'])) setGiftOpen(false)
+  }
+
+  const cancelGift = () => {
+    setGiftOpen(false)
+    if (giftName.trim() === '' || giftEmail.trim() === '') setValue('giftMode', STORE_GIFT_MODE.self)
+  }
+
   const onInvalid = (errors: FieldErrors<StoreCartFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const clear = async () => {
@@ -118,8 +128,6 @@ function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
 
   const currency = options.data.currency
   const { totals } = cart.data
-  const feeData = delivery && isValidDeliveryZip(zip) && zip.trim() === debouncedZip.trim() ? fee.data : undefined
-  const orderTotal = feeData?.total ?? totals.total
   return (
     <Stack gap={6}>
       <PrimaryCard id="cardCartLines" title="Items In Your Cart" description={`You pay online by card. An order that waits for its payment is held for ${String(options.data.paymentHoldMinutes)} minutes.`}>
@@ -129,36 +137,33 @@ function MyCartForm({ pageTitle, onPlaced, onPayOrder }: MyCartFormProps) {
         <Show when={!onlineReady}>
           <Alert tone="warning" title="Ordering Is Not Available Yet">Online payment is not set up yet, so orders cannot be placed. Please contact the parish office.</Alert>
         </Show>
-        <Show when={options.data.deliveryEnabled}>
-          <FormSection id="sectionCartFulfilment" title="Pickup Or Delivery" description="Collect the order at the parish, or have it delivered to your address for a fee that depends on your ZIP code.">
-            <FormRadioGroup control={control} id="rdoCartFulfilment" name="fulfilmentType" legend="Receive Your Order By" options={STORE_FULFILMENT_OPTIONS} inline />
-          </FormSection>
-        </Show>
-        <Show when={delivery}>
-          <CartDeliverySection control={control} pageTitle={pageTitle} currency={currency} deliveryNote={options.data.deliveryNote} feeLoading={fee.isFetching} feeError={fee.error ?? undefined} />
-          <FormRequiredNote id="txtCartRequiredNote" placement="inline" />
-        </Show>
-        <Show when={onlineReady}>
-          <CartPaymentSection holdMinutes={options.data.paymentHoldMinutes} />
-        </Show>
         <FormSection id="sectionCartSummary" title="Order Summary">
-        <Stack gap={1}>
-          <Text id="txtCartSubtotal">{`Subtotal: ${moneyText(totals.subtotal, currency)}`}</Text>
-          <Show when={feeData}>
-            <Text id="txtCartDeliveryFee">{`Delivery Fee (${feeData?.zoneName ?? ''}): ${feeData?.isFree ? 'Free' : moneyText(feeData?.deliveryFee, currency)}`}</Text>
-          </Show>
-          <Text id="txtCartTotal" size="lg" weight="bold">{`Total: ${moneyText(orderTotal, currency)}`}</Text>
-          <Show when={!delivery && options.data.pickupInstructions}>
-            <Alert tone="info" title="Pickup Instructions">{options.data.pickupInstructions}</Alert>
-          </Show>
-        </Stack>
-        <FormTextarea control={control} id="txtaCartNotes" name="notes" label="Note For The Parish Office" placeholder="Enter a note" rows={2} maxLength={STORE_ORDER_FIELD_LIMITS.orderNotes} />
+          <Grid cols={2} gap={6}>
+            <Stack gap={2}>
+              <FormRadioGroup control={control} id="rdoCartGift" name="giftMode" legend="This Order Is For" options={STORE_GIFT_OPTIONS} inline />
+              <Show when={gift && giftName.trim() !== ''}>
+                <Row gap={3} align="center">
+                  <Text id="txtCartGiftSummary">{`Gift for ${giftName.trim()} (${giftEmail.trim()})`}</Text>
+                  <Button id="btnEditGiftRecipient" size="xs" variant="outline" onClick={() => { setGiftOpen(true) }}>Change Recipient</Button>
+                </Row>
+              </Show>
+            </Stack>
+            <Stack gap={1}>
+              <Text id="txtCartSubtotal">{`Subtotal: ${moneyText(totals.subtotal, currency)}`}</Text>
+              <Text id="txtCartTotal" size="lg" weight="bold">{`Total: ${moneyText(totals.total, currency)}`}</Text>
+              <Show when={options.data.pickupInstructions}>
+                <Alert tone="info" title="Pickup Instructions">{options.data.pickupInstructions}</Alert>
+              </Show>
+            </Stack>
+          </Grid>
+          <FormTextarea control={control} id="txtaCartNotes" name="notes" label="Note For The Parish Office" placeholder="Enter a note" rows={2} maxLength={STORE_ORDER_FIELD_LIMITS.orderNotes} />
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={Save} />} id="btnPlaceOrder" type="submit" variant="primary" loading={isSubmitting} disabled={!onlineReady || totals.problemCount > 0 || (delivery && !feeData)}>Place Order And Pay</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnPlaceOrder" type="submit" variant="primary" loading={isSubmitting} disabled={!onlineReady || totals.problemCount > 0}>Place Order And Pay</Button>
           <Button startIcon={<Icon as={Trash2} />} id="btnClearCart" variant="outline" onClick={() => { void clear() }} disabled={isSubmitting} loading={clearCart.isPending}>Clear Cart</Button>
         </FormActions>
       </Form>
+      <GiftRecipientModal open={giftOpen && gift} control={control} onSave={() => { void saveGift() }} onCancel={cancelGift} />
     </Stack>
   )
   //#endregion

@@ -40,7 +40,6 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
   //#region Functions
   const rowActions = useCallback((row: NovenaRow): RowActionItem[] => [
     { key: 'view', id: 'menuItemViewNovena', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewing(row) } },
-    { key: 'members', id: 'menuItemNovenaMembers', label: 'View Members', icon: <Icon as={Users} />, menuOnly: true, onSelect: () => { setMembersOf(row) } },
     ...(canWrite
       ? [
           { key: 'edit', id: 'menuItemEditNovena', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },

@@ -141,6 +141,12 @@ namespace CatholicConnect.Seminary.Application.Constants
         /// <summary>Validation: no country.</summary>
         public const string CountryRequired = "Country Is Required.";
 
+        /// <summary>Validation: an applicant who is not a United States citizen without a country of origin (script 866).</summary>
+        public const string OriginCountryRequired = "Country Of Origin Is Required.";
+
+        /// <summary>Validation: Edit Application without the application.</summary>
+        public const string ApplicationRequired = "Application Is Required.";
+
         /// <summary>Validation: no state.</summary>
         public const string StateRequired = "State Is Required.";
 

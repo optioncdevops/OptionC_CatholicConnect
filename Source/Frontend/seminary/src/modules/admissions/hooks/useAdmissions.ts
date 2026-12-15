@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { admissionsService } from '../services/admissionsService'
-import type { AcceptInput, ApplicationInput, ApplicationQuery, ChecklistItemInput, DuplicateQuery, ReturnInput } from '../types/Admissions.types'
+import type { AcceptInput, ApplicationInput, ApplicationQuery, ApplicationUpdateInput, ChecklistItemInput, DuplicateQuery, ReturnInput } from '../types/Admissions.types'
 
 export const admissionsKeys = {
   all: ['admissions'] as const,
@@ -43,6 +43,7 @@ function useAdmissionsChange<TInput, TData>(call: (input: TInput) => Promise<Api
 
 export const useFindDuplicates = () => useMutation({ mutationFn: (query: DuplicateQuery) => admissionsService.findDuplicates(query) })
 export const useCreateApplication = () => useAdmissionsChange((input: ApplicationInput) => admissionsService.create(input))
+export const useUpdateApplication = () => useAdmissionsChange((input: ApplicationUpdateInput) => admissionsService.update(input))
 export const useUpdateChecklist = () => useAdmissionsChange((input: ChecklistItemInput) => admissionsService.updateChecklist(input))
 export const useUploadDocument = () => useAdmissionsChange(({ itemId, file }: { itemId: number; file: File }) => admissionsService.uploadDocument(itemId, file))
 export const useAcceptApplication = () => useAdmissionsChange((input: AcceptInput) => admissionsService.accept(input))

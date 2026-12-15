@@ -2,14 +2,14 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  RegistrationApproveInput, RegistrationDetail, RegistrationFamilyOption, RegistrationLink, RegistrationQuery, RegistrationRejectInput, RegistrationRow,
+  RegistrationApproveInput, RegistrationDetail, RegistrationFamilyOption, RegistrationLink, RegistrationLinkInput, RegistrationQuery, RegistrationRejectInput, RegistrationRow,
 } from '../types/Registration.types'
 
 const route = (action: string) => apiPath('parish', 'Registration', action)
 
 /**
  * The online registrations of the parish (Parish API, `RegistrationController`, feature 3): the list, the detail, the approval (the family or the member is
- * created), the rejection, the registration link and the family picker of a member registration. The parish and the decider are never sent: the API takes them
+ * created), the rejection, the registration link and its switch, and the family picker of a member registration. The parish and the decider are never sent: the API takes them
  * from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const registrationService = {
@@ -31,4 +31,8 @@ export const registrationService = {
 
   reject: async (input: RegistrationRejectInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('RejectRegistration'), input)),
+
+  /** Turns the public registration link on or off (the key stays the same). */
+  setLink: async (input: RegistrationLinkInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetRegistrationLink'), input)),
 }

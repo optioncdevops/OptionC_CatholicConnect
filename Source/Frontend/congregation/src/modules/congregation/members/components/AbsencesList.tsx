@@ -120,7 +120,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
         <Select id={`filter${idPart}AbsenceStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ABSENCE_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); setState({ ...state, pageIndex: 0 }) }} />
         {/* On Away & Abroad, Add Absence sits on the right of the page title (PageHeader actions); a member's tab keeps it beside its filter. */}
         <Show when={canWrite && !showMember}>
-          <FilterAction>
+          <FilterAction flush>
             <Button id={`btnAdd${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAbsence, { state: member ? { memberId: member.id, tab: 'absences' } : {} }) }}>Add Absence</Button>
           </FilterAction>
         </Show>

@@ -11,10 +11,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
         private readonly FakeProfileRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
         private readonly CommunicationCenter.FakeCfrArcAlertsClient _arcAlerts = new();
+        private readonly FakeParishMailService _mail = new();
 
         private ProfileService Service(UserContextData? user = null)
         {
-            return new ProfileService(_repository, _files, user ?? TestUsers.SignedIn(), _arcAlerts, NullLogger<ProfileService>.Instance);
+            return new ProfileService(_repository, _files, _mail, user ?? TestUsers.SignedIn(), _arcAlerts, NullLogger<ProfileService>.Instance);
         }
 
         private static FormFile Photo(string name)
@@ -429,23 +430,106 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
         {
             _arcAlerts.Save = new CfrArcAlertsCallResult { Succeeded = true, Data = new CfrArcAlertsResult { HasArcAlerts = true } };
 
-            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = " new@example.org ", CurrentPassword = "x" });
+            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = " new@example.org ", Code = "123456" });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ParishMessages.EmailChanged + " " + ParishMessages.ArcAlertsAlsoUpdated, result.StatusMessage);
             Assert.Equal("new@example.org", _arcAlerts.ReceivedContact?.NewEmail);
+            Assert.Equal("123456", _repository.ReceivedEmail?.Code);
+        }
+
+        [Theory]
+        [InlineData(-4, ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeExpired)]
+        [InlineData(-5, ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeWrong)]
+        [InlineData(-7, ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeTooManyTries)]
+        [InlineData(-2, ErrorCodes.Conflict, ParishMessages.LoginEmailExists)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        public async Task ChangeEmailAsync_Refused_ReturnsTheStatusAndDoesNotCallArcAlerts(int outcome, int statusCode, string message)
+        {
+            _repository.Outcome = new ProfileSaveResult { Result = outcome };
+
+            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = "new@example.org", Code = "123456" });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Null(_arcAlerts.ReceivedContact);
         }
 
         [Fact]
-        public async Task ChangeEmailAsync_WrongPassword_Returns422AndDoesNotCallArcAlerts()
+        public async Task SendEmailChangeCodeAsync_Stored_MailsASixDigitCodeToTheNewEmail()
         {
-            _repository.Outcome = new ProfileSaveResult { Result = -1 };
+            _repository.Profile = new ProfileResult { UserId = 7, FirstName = "Ann <b>", Email = "old@example.org" };
 
-            var result = await Service().ChangeEmailAsync(new ChangeEmailDTO { Email = "new@example.org", CurrentPassword = "x" });
+            var result = await Service().SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = " new@example.org " });
 
-            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal(ParishMessages.CurrentPasswordIncorrect, result.StatusMessage);
-            Assert.Null(_arcAlerts.ReceivedContact);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.EmailCodeSent, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Matches(@"^\d{6}$", _repository.ReceivedCode);
+            Assert.Equal("new@example.org", _mail.To);
+            Assert.Equal(ParishMailContents.EmailChangeCodeSubject, _mail.Subject);
+            Assert.Contains(_repository.ReceivedCode!, _mail.Body, StringComparison.Ordinal);
+            Assert.Contains("Ann &lt;b&gt;", _mail.Body, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCodeAsync_MailNotSent_ReturnsCustomMessage()
+        {
+            _repository.Profile = new ProfileResult { UserId = 7, FirstName = "Ann", Email = "old@example.org" };
+            _mail.Sent = false;
+
+            var result = await Service().SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = "new@example.org" });
+
+            Assert.Equal(ErrorCodes.CustomMessage, result.StatusCode);
+            Assert.Equal(ParishMessages.EmailCodeNotSent, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(-2, ErrorCodes.Conflict, ParishMessages.LoginEmailExists)]
+        [InlineData(-3, ErrorCodes.UnprocessableEntity, ParishMessages.EmailCodeResendTooSoon)]
+        [InlineData(2, ErrorCodes.UnprocessableEntity, ParishMessages.EmailUnchanged)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        public async Task SendEmailChangeCodeAsync_Refused_ReturnsTheStatusAndSendsNoMail(int outcome, int statusCode, string message)
+        {
+            _repository.Profile = new ProfileResult { UserId = 7, FirstName = "Ann", Email = "old@example.org" };
+            _repository.Outcome = new ProfileSaveResult { Result = outcome };
+
+            var result = await Service().SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = "new@example.org" });
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(0, _mail.Mails);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCodeAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = "new@example.org" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+            Assert.Equal(0, _mail.Mails);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCodeAsync_ProfileMissing_ReturnsNotFound()
+        {
+            var result = await Service().SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = "new@example.org" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Equal(0, _mail.Mails);
+        }
+
+        [Fact]
+        public async Task SendEmailChangeCodeAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().SendEmailChangeCodeAsync(new SendEmailChangeCodeDTO { Email = "new@example.org" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
     }
 }

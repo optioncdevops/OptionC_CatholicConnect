@@ -17,5 +17,11 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.SacramentalRecord
         /// <param name="query">The member filter.</param>
         /// <returns>The entries, oldest first.</returns>
         Task<List<SacramentalRecordResult>> GetRecordsAsync(SacramentalRecordQueryDTO query);
+
+        /// <summary>
+        /// Reads whether each viewable member has received Baptism, First Communion, Confirmation and Marriage.
+        /// </summary>
+        /// <returns>The status per viewable member, the signed-in member first.</returns>
+        Task<List<SacramentStatusResult>> GetSacramentStatusAsync();
     }
 }

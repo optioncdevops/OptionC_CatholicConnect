@@ -12,8 +12,8 @@ import { DashboardWelcome } from './partials/DashboardWelcome'
 const PAGE_TITLE = 'Dashboard'
 
 /**
- * The Member Dashboard of the Parish app, drawn for the system Member role: a compact welcome, then the sections of `DASHBOARD_SECTION_ORDER` (Spiritual Dashboard, Parish Life, Quick Access last, just above
- * the footer). It carries no Parish Administration (no counts, administrative lists or parish record) and no write control. The welcome takes the member's name and the parish name from the session. The only
+ * The Member Dashboard of the Parish app, drawn for the system Member role: the sections of `DASHBOARD_SECTION_ORDER` (Spiritual Dashboard, Parish Life, Quick Access last, just above
+ * the footer); the compact welcome is the first row inside the Spiritual Dashboard panel. It carries no Parish Administration (no counts, administrative lists or parish record) and no write control. The welcome takes the member's name and the parish name from the session. The only
  * request to `Dashboard/GetDashboard` is for the parish announcements and the pastor's name, the two things a member section needs from it; nothing else of its response is drawn. Each section loads and fails on its own.
  */
 export function MemberDashboard() {
@@ -28,7 +28,7 @@ export function MemberDashboard() {
   const announcementsAllowed = dashboard.data?.access.canReadAnnouncements === true
 
   const sections: Record<DashboardSectionKey, ReactNode> = {
-    spiritual: <DashboardSpiritual pastorName={parish?.pastorName} />,
+    spiritual: <DashboardSpiritual pastorName={parish?.pastorName} welcome={<DashboardWelcome parishName={user?.parishName ?? parish?.parishName ?? PAGE_TITLE} userName={user?.name} />} />,
     parishLife: (
       <DashboardParishLife
         announcements={announcementsAllowed ? dashboard.data?.announcements : undefined}
@@ -41,7 +41,6 @@ export function MemberDashboard() {
 
   return (
     <Stack gap={5}>
-      <DashboardWelcome parishName={user?.parishName ?? parish?.parishName ?? PAGE_TITLE} userName={user?.name} />
       {DASHBOARD_SECTION_ORDER.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}
     </Stack>
   )

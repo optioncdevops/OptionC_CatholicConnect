@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, type BadgeTone } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 
@@ -94,7 +94,7 @@ export function StockHistoryTab({ pageTitle, canWrite }: StockHistoryTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <Text id="txtStockHistoryNote" tone="muted">Posted movements are never deleted or edited. To correct one, reverse it: the reversal is a new movement linked to the first.</Text>
+      <Alert id="txtStockHistoryNote" tone="info">Posted movements are never deleted or edited. To correct one, reverse it: the reversal is a new movement linked to the first.</Alert>
       <FilterBar fit tight>
         <Select id="filterStockHistoryCategory" label="Category" placeholder="All Categories" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <Select id="filterStockHistoryType" label="Movement Type" placeholder="All Movement Types" value={filters.movementType} onChange={(value) => { changeFilters({ movementType: value ?? '' }) }} options={STORE_MOVEMENT_TYPE_OPTIONS} />

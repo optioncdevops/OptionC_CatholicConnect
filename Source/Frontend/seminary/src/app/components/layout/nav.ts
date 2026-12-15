@@ -23,7 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
  * pages. The route guard of the portal uses the same list, so a page here is open to whoever has the menu.
  */
 export const NAV_ACTIVE_FOR: NavActiveFor = {
-  '/admissions': ['/add-application', '/review-application'],
+  '/admissions': ['/add-application', '/edit-application', '/review-application'],
   '/user-details': ['/seminarians', '/seminarian-profile', '/add-staff', '/edit-staff'],
   '/evaluations': ['/open-cycle', '/evaluation-details', '/evaluation-report'],
   '/academics': ['/course-grades', '/course-enroll', '/transcript-report'],

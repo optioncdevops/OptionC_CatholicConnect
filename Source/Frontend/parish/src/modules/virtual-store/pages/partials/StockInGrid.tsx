@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useStockBalance, useStockInBulk, useStoreItemOptions } from '../../hooks/useVirtualStore'
@@ -128,7 +128,7 @@ export function StockInGrid({ pageTitle, initialSearch }: StockInGridProps) {
       <FilterBar>
         <Select id="filterStockInCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
       </FilterBar>
-      <Text id="txtStockInHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the received quantity of every item that came in, then save them together. Quantities you typed stay while you search or change page.`}</Text>
+      <Alert id="txtStockInHint" tone="info">{`${String(data?.totalCount ?? 0)} Items. Enter the received quantity of every item that came in, then save them together. Quantities you typed stay while you search or change page.`}</Alert>
       <DataTable
         id="tblStockIn"
         columns={columns}

@@ -5,14 +5,15 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Show } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SpeakerAvatar } from '../../components/SpeakerLogo'
 import { SpeakerLockNotice } from '../../components/SpeakerLockNotice'
 import { useDeleteSpeaker, useSpeakerList } from '../../hooks/useSpeakers'
 import type { Speaker, SpeakerFormState } from '../../types/Speaker.types'
 import { speakerName, toSpeakerQuery } from '../../utils/speakerUtils'
+import { FormPanelSection } from '@app/components/form'
 
 export interface SpeakersPanelProps {
   /** The event whose speakers are shown. */
@@ -84,16 +85,14 @@ export function SpeakersPanel({ eventId, pageTitle }: SpeakersPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <FormPanelSection id="sectionSpeakers" title="Speakers">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
         <SpeakerLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>
-      <PrimaryCard
-        id="sectionSpeakers"
-        title="Speakers"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Button id="btnAddSpeaker" startIcon={<Icon as={Plus} />} onClick={addSpeaker}>Add Speaker</Button>
@@ -124,8 +123,8 @@ export function SpeakersPanel({ eventId, pageTitle }: SpeakersPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

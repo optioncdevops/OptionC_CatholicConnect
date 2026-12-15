@@ -125,6 +125,24 @@ export const deliveryAddressIssues = (v: StoreDeliveryAddressFormValues): Delive
   return issues
 }
 
+/** The two choices of whom the order is for: the member (`self`) or another person (`other`, a gift). */
+export const STORE_GIFT_MODE = Object.freeze({ self: 'self', other: 'other' } as const)
+
+/** The rules of the gift fields (checked only when the member chooses another person): the name and e-mail address are required, an empty field shows only its Is Required text. */
+export const giftIssues = (v: StoreCartFormValues): { field: 'giftRecipientName' | 'giftRecipientEmail' | 'giftRecipientPhone'; message: string }[] => {
+  const issues: { field: 'giftRecipientName' | 'giftRecipientEmail' | 'giftRecipientPhone'; message: string }[] = []
+  const name = v.giftRecipientName.trim()
+  const email = v.giftRecipientEmail.trim()
+  if (name === '') issues.push({ field: 'giftRecipientName', message: STORE_ORDER_MESSAGES.giftRecipientNameRequired })
+  else if (name.length > STORE_ORDER_FIELD_LIMITS.giftRecipientName) issues.push({ field: 'giftRecipientName', message: STORE_ORDER_MESSAGES.giftRecipientNameTooLong })
+  if (email === '') issues.push({ field: 'giftRecipientEmail', message: STORE_ORDER_MESSAGES.giftRecipientEmailRequired })
+  else if (email.length > STORE_ORDER_FIELD_LIMITS.giftRecipientEmail || !z.email().safeParse(email).success) issues.push({ field: 'giftRecipientEmail', message: STORE_ORDER_MESSAGES.giftRecipientEmailInvalid })
+  const phone = v.giftRecipientPhone.trim()
+  if (phone === '') issues.push({ field: 'giftRecipientPhone', message: STORE_ORDER_MESSAGES.giftRecipientPhoneRequired })
+  else if (!PHONE.test(phone)) issues.push({ field: 'giftRecipientPhone', message: STORE_ORDER_MESSAGES.giftRecipientPhoneInvalid })
+  return issues
+}
+
 /** The schema of the cart form: the member's note and, for a delivery, the address (a pickup ignores it). */
 export const storeCartSchema = z
   .object({
@@ -139,8 +157,14 @@ export const storeCartSchema = z
     state: z.string(),
     zip: z.string(),
     instructions: z.string(),
+    giftMode: z.string(),
+    giftRecipientName: z.string(),
+    giftRecipientEmail: z.string(),
+    giftRecipientPhone: z.string(),
+    giftMessage: z.string().trim().max(STORE_ORDER_FIELD_LIMITS.giftMessage, STORE_ORDER_MESSAGES.giftMessageTooLong),
   })
   .superRefine((v: StoreCartFormValues, ctx) => {
+    if (v.giftMode === STORE_GIFT_MODE.other) giftIssues(v).forEach((issue) => { ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message }) })
     if (v.fulfilmentType !== String(STORE_FULFILMENT.delivery)) return
     deliveryAddressIssues(v).forEach((issue) => { ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message }) })
   })

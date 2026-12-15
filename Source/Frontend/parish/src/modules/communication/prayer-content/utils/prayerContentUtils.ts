@@ -18,6 +18,13 @@ export const VIDEO_KIND_OPTIONS: readonly FieldOption[] = Object.freeze([
   { value: intToText(VIDEO_KIND.formation), label: 'Faith Formation Video' },
 ])
 
+/** The categories a faith formation video can be placed in (the filter pills of the member page show the same list). */
+export const VIDEO_CATEGORIES: readonly string[] = Object.freeze(['Sacraments', 'The Mass', 'For Kids', 'Adult Faith', 'Prayer', 'Scripture', 'Church History'])
+
+/** The Category select of the video form: the fixed categories, plus the category a video already has when it is a different one (an older, typed value stays selectable). */
+export const videoCategoryOptions = (current: string): FieldOption[] =>
+  [...VIDEO_CATEGORIES, ...(current !== '' && !VIDEO_CATEGORIES.includes(current) ? [current] : [])].map((name) => ({ value: name, label: name }))
+
 /** The sections of the Prayer Content tab. */
 export type PrayerContentSection = 'readings' | 'plans' | 'days'
 

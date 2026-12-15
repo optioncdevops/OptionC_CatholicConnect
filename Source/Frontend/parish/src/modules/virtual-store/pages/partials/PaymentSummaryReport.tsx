@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { usePaymentSummary, usePaymentSummaryExport } from '../../hooks/useStoreSales'
@@ -56,7 +56,7 @@ export function PaymentSummaryReport({ pageTitle }: PaymentSummaryReportProps) {
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Text id="txtPaymentSummaryNote" tone="muted">Leave the dates empty for this month up to today. Net = Received - Refunds.</Text>
+      <Alert id="txtPaymentSummaryNote" tone="info">Leave the dates empty for this month up to today. Net = Received - Refunds.</Alert>
       <FilterBar>
         <InputField id="dtpPaymentSummaryFrom" label="From" type="date" placeholder="Select start date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value) }} />
         <InputField id="dtpPaymentSummaryTo" label="To" type="date" placeholder="Select end date" value={dateTo} onChange={(e) => { setDateTo(e.target.value) }} />

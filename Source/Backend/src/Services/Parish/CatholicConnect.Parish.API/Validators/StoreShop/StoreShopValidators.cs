@@ -33,6 +33,27 @@ namespace CatholicConnect.Parish.API.Validators.StoreShop
             RuleFor(input => input.PaymentMode).Equal(StorePaymentLimits.PaymentModeOnline).WithMessage(StorePaymentMessages.PaymentModeInvalid);
             RuleFor(input => input.Address).NotNull().WithMessage(ParishMessages.StoreDeliveryAddressRequired).When(input => input.FulfilmentType == StoreLimits.FulfilmentDelivery);
             RuleFor(input => input.Address!).SetValidator(new StoreDeliveryAddressDTOValidator()).When(input => input.FulfilmentType == StoreLimits.FulfilmentDelivery && input.Address is not null);
+            RuleFor(input => input.Gift!).SetValidator(new StoreOrderGiftDTOValidator()).When(input => input.Gift is not null);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for StoreOrderGiftDTO: the name and the e-mail address of the person the gift is for are required, and the message is optional, all within their columns.
+    /// </summary>
+    public class StoreOrderGiftDTOValidator: AbstractValidator<StoreOrderGiftDTO>
+    {
+        /// <summary>
+        /// Defines the rules of the gift details.
+        /// </summary>
+        public StoreOrderGiftDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.RecipientName).NotEmpty().WithMessage(ParishMessages.StoreGiftRecipientNameRequired).MaximumLength(StoreLimits.GiftRecipientNameMaxLength).WithMessage(ParishMessages.StoreGiftRecipientNameTooLong);
+            RuleFor(input => input.RecipientEmail).NotEmpty().WithMessage(ParishMessages.StoreGiftRecipientEmailRequired).MaximumLength(StoreLimits.GiftRecipientEmailMaxLength).WithMessage(ParishMessages.StoreGiftRecipientEmailTooLong).EmailAddress().WithMessage(ParishMessages.EmailInvalid);
+            RuleFor(input => input.RecipientPhone).Must(phone => !string.IsNullOrWhiteSpace(phone) && phone.Trim().Length is >= StoreLimits.PhoneMinLength and <= StoreLimits.PhoneMaxLength
+                && phone.All(letter => char.IsAsciiDigit(letter) || StoreLimits.PhoneExtraCharacters.Contains(letter)))
+                .WithMessage(ParishMessages.StoreGiftRecipientPhoneInvalid);
+            RuleFor(input => input.Message).MaximumLength(StoreLimits.GiftMessageMaxLength).WithMessage(ParishMessages.StoreGiftMessageTooLong).When(input => input.Message is not null);
         }
     }
 
