@@ -382,9 +382,9 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     }
 
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = prefillText, ExtrasJson = AIChatExtras.Serialize([], prefillCard, null) });
+                    var prefillStored = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = prefillText, ExtrasJson = AIChatExtras.Serialize([], prefillCard, null) });
                     AppLogger.LogInformation(logger, null, AIChatLogMessages.PrefillAnswered, userContext.UserId, portal, prefillCard.Pages.Count);
-                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = prefillText, Navigation = prefillCard, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, MessageId = prefillStored.Id, Reply = prefillText, Navigation = prefillCard, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.Success;
                     return result;
@@ -402,8 +402,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     }
 
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = formText, ExtrasJson = AIChatExtras.Serialize([], null, openForm) });
-                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = formText, Form = openForm, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    var formStored = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = formText, ExtrasJson = AIChatExtras.Serialize([], null, openForm) });
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, MessageId = formStored.Id, Reply = formText, Form = openForm, WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.Success;
                     return result;
@@ -437,9 +437,9 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     }
 
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = foundText, ExtrasJson = AIChatExtras.Serialize([], foundPages, null, finderFollowUps) });
+                    var foundStored = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = foundText, ExtrasJson = AIChatExtras.Serialize([], foundPages, null, finderFollowUps) });
                     AppLogger.LogInformation(logger, null, AIChatLogMessages.PageFinderAnswered, userContext.UserId, portal, foundPages.Pages.Count);
-                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = foundText, Navigation = foundPages, FollowUps = [.. finderFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, MessageId = foundStored.Id, Reply = foundText, Navigation = foundPages, FollowUps = [.. finderFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.Success;
                     return result;
@@ -473,9 +473,9 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
 
                     var howToFollowUps = AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [AIFollowUpCatalog.HowToTrigger], OfferedTools = [], Question = message });
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = howTo.Text, ChoicesJson = howTo.Choices is null ? null : AIActionChoices.Serialize(howTo.Choices), ExtrasJson = AIChatExtras.Serialize([], howTo.Navigation, null, howToFollowUps) });
+                    var howToStored = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = howTo.Text, ChoicesJson = howTo.Choices is null ? null : AIActionChoices.Serialize(howTo.Choices), ExtrasJson = AIChatExtras.Serialize([], howTo.Navigation, null, howToFollowUps) });
                     AppLogger.LogInformation(logger, null, AIChatLogMessages.HowToAnswered, userContext.UserId, portal, howToOffer!.Target.Action.Code);
-                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, Reply = howTo.Text, Choices = howTo.Choices, Navigation = howTo.Navigation, FollowUps = [.. howToFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
+                    result.ResultData = new AIChatReplyResult { ConversationId = conversationId, MessageId = howToStored.Id, Reply = howTo.Text, Choices = howTo.Choices, Navigation = howTo.Navigation, FollowUps = [.. howToFollowUps], WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty, Language = language };
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.Success;
                     return result;
@@ -499,7 +499,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
                     // The navigation card is built before the answer is stored so it is stored with it and a refresh shows it again
                     var faqNavigation = await navigation.BuildAsync(portal, faq.AnswerText, language, AIAccessNotice.AsksForChange([message]));
-                    await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = faq.AnswerText, ExtrasJson = AIChatExtras.Serialize([], faqNavigation, null) });
+                    var faqStored = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = faq.AnswerText, ExtrasJson = AIChatExtras.Serialize([], faqNavigation, null) });
                     await faqChat.RecordFaqAnswerAsync(new AIFaqAnsweredRequest
                     {
                         PortalCode = portal,
@@ -516,6 +516,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                     result.ResultData = new AIChatReplyResult
                     {
                         ConversationId = conversationId,
+                        MessageId = faqStored.Id,
                         Reply = faq.AnswerText,
                         IsFromFaq = true,
                         Navigation = faqNavigation,
@@ -553,6 +554,29 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 }
 
                 var page = string.IsNullOrEmpty(input.RoutePath) ? null : await repository.GetPagePackAsync(new AIChatKnowledgeDTO { PortalCode = portal, RoutePath = input.RoutePath });
+                // The model sees the help of the page the user is on; a question about ANOTHER page ("How do I add a parish?" asked on the dashboard) is answered from the help of the pages the question names (AIPageFinder.RankRelated,
+                // at most AINavigationLimits.RelatedMaxPages, ranked from the Published catalog). Only help text: the card at the end of the reply still keeps the pages the role may open. A failure leaves the prompt as it was.
+                var relatedPacks = new List<string>();
+                var relatedRoutes = new List<string>();
+                try
+                {
+                    foreach (string relatedRoute in await navigation.FindRelatedRoutesAsync(portal, message, language, input.RoutePath))
+                    {
+                        var related = await repository.GetPagePackAsync(new AIChatKnowledgeDTO { PortalCode = portal, RoutePath = relatedRoute });
+                        if (related is not null && !string.IsNullOrWhiteSpace(related.PackText))
+                        {
+                            relatedPacks.Add(related.PackText);
+                            relatedRoutes.Add(relatedRoute);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    relatedPacks.Clear();
+                    relatedRoutes.Clear();
+                    AppLogger.LogWarning(logger, ex, AIChatLogMessages.RelatedPagesFailed, userContext.UserId);
+                }
+
                 var history = conversationId > 0 ? await repository.GetMessagesAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Count = setting.HistoryMessages }) : [];
 
                 string rawLanguage = string.IsNullOrWhiteSpace(access.UserLanguage) || access.UserLanguage.Equals(AIChatMessages.Auto, StringComparison.OrdinalIgnoreCase) ? access.DefaultLanguage ?? string.Empty : access.UserLanguage;
@@ -585,6 +609,21 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 }
 
                 blocks.Add(new AIPromptBlock { Text = page is null ? AIChatPrompt.NoPageBlock : $"{AIChatPrompt.PageLead}{page.PackText}" });
+                if (relatedPacks.Count > 0)
+                {
+                    blocks.Add(new AIPromptBlock { Text = $"{AIChatPrompt.RelatedLead}{string.Join('\n', relatedPacks)}" });
+                }
+
+                // An overview question ("give me an overview of the system") is about the whole portal: the menu of the portal (group and page names) is added so the answer explains the areas, not one page
+                if (AIPageFinder.IsOverviewRequest(message))
+                {
+                    string portalMap = await navigation.GetPortalMapAsync(portal, language);
+                    if (!string.IsNullOrWhiteSpace(portalMap))
+                    {
+                        blocks.Add(new AIPromptBlock { Text = $"{AIChatPrompt.OverviewLead}{portalMap}" });
+                    }
+                }
+
                 int toolsBlockIndex = blocks.Count;
                 if (dataMode)
                 {
@@ -659,6 +698,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 // The cards of the answer (figures, the page of the data, the form): built before the answer is stored so they are stored with it and a refresh or a reopened conversation shows them again
                 AINavigationCardResult? navigationCard = null;
                 AIActionFormResult? replyForm = null;
+                long? replyMessageId = null;
                 List<AIVisualCardResult> replyVisuals = [];
                 List<string> replyFollowUps = [];
                 string? errorCode = answered ? AIChatLimits.ScreeningFailedCode : (call.Succeeded ? nameof(AIAdapterError.Other) : call.Error.ToString());
@@ -690,12 +730,25 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                         if (!refused && proposal is null && formAction is null)
                         {
                             navigationCard = pageRoutes.Count == 0 ? await navigation.BuildAsync(portal, replyText, language, changeAsked) : await navigation.BuildForRoutesAsync(portal, [.. AIChatRuleEngine.FindRoutes(replyText).Concat(pageRoutes).Distinct(StringComparer.Ordinal)], language, changeAsked);
+                            // The model often names the page by its menu path and not by its route, so the reply has no route to build a card from: the card is then the one of the related pages whose help the model was given (the pages the question names)
+                            if (navigationCard is null && relatedRoutes.Count > 0 && AIChatRuleEngine.FindRoutes(replyText).Count == 0)
+                            {
+                                navigationCard = await navigation.BuildForRoutesAsync(portal, relatedRoutes, language, changeAsked);
+                            }
+                        }
+
+                        // The routes the model wrote served the screening and the card; the user reads page names, so they are taken out of the text now (the card is built, the stored and returned reply holds no route)
+                        if (!refused && proposal is null)
+                        {
+                            var replyRoutes = AIChatRuleEngine.FindRoutes(replyText);
+                            var pageTitles = replyRoutes.Count == 0 ? new Dictionary<string, string>() : await navigation.GetPageTitlesAsync(portal, replyRoutes, language);
+                            replyText = AIReplyRoutes.Humanize(replyText, route => pageTitles.GetValueOrDefault(route));
                         }
 
                         replyForm = formAction is null ? null : AIActionForms.BuildForm(formAction);
                         replyVisuals = refused || proposal is not null || choices is not null ? [] : visuals;
                         // Suggested follow-ups: written by the server from the data tools that ran, only for tools the role may read (the offered tools), never the question just asked
-                        replyFollowUps = refused || proposal is not null || choices is not null || formAction is not null || toolRuns.Count == 0 ? [] : [.. AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [.. toolRuns.Where(run => run.Status == AIDataToolRunStatus.Success).Select(run => run.ToolCode)], OfferedTools = [.. offeredTools.Select(tool => tool.Code)], Question = message })];
+                        replyFollowUps = refused || proposal is not null || choices is not null || formAction is not null ? [] : toolRuns.Count == 0 ? [.. AIFollowUpCatalog.GetForPages(new AIPageFollowUpRequest { Language = language, PageTitles = [.. navigationCard?.Pages.Select(item => item.Title) ?? []], Question = message, IsFirstTurn = history.Count == 0 })] : [.. AIFollowUpCatalog.Get(new AIFollowUpRequest { Portal = portal, Language = language, Ran = [.. toolRuns.Where(run => run.Status == AIDataToolRunStatus.Success).Select(run => run.ToolCode)], OfferedTools = [.. offeredTools.Select(tool => tool.Code)], Question = message })];
 
                         if (conversationId == 0)
                         {
@@ -711,6 +764,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
 
                         await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.UserRole, Content = message });
                         var storedReply = await repository.AddMessageAsync(new AIChatMessageStoreDTO { AccountId = access.AccountId.Value, ConversationId = conversationId, UserId = userContext.UserId, Role = AIChatLimits.AssistantRole, Content = replyText, ChoicesJson = choices is null ? null : AIActionChoices.Serialize(choices), ExtrasJson = AIChatExtras.Serialize(replyVisuals, navigationCard, replyForm, replyFollowUps) });
+                        replyMessageId = storedReply.Id;
                         if (proposal is not null)
                         {
                             // The approval card is stored AFTER the standard answer it follows; nothing is written to a portal here. A card that cannot be stored is told to the user in a second message.
@@ -789,6 +843,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
                 result.ResultData = new AIChatReplyResult
                 {
                     ConversationId = conversationId,
+                    MessageId = replyMessageId,
                     Reply = replyText,
                     IsRefused = refused,
                     WarningText = access.IsWarning ? AIChatTexts.Get(AIChatText.LimitWarning, language) : string.Empty,
@@ -809,6 +864,238 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, AIChatLogMessages.SendFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Renames one conversation of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the user give a conversation a clearer name in the history.
+        /// Request Flow: AIChatController.RenameAIChatConversation() -> AIChatService.RenameAIChatConversationAsync() -> IAIChatRepository.ResolveChatAccessAsync() and RenameConversationAsync().
+        /// Validation Details: AIChatRenameDTOValidator ran before the action (the id is positive, the title is not blank and at most 200 characters).
+        /// Business Logic: The access check runs first (the user must be allowed on an enabled account; a user at the token limit may still use it). The user and the account come from the token and the access answer, never from the request;
+        /// the change reaches only the user's own data (the owner predicate is in the procedure), so another user's conversation or answer gives "not found".
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 9.
+        /// Response Details: Success with the standard text; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The conversation and its new title.</param>
+        /// <returns>ResultArgs with the status and message.</returns>
+        public async Task<ResultArgs> RenameAIChatConversationAsync(AIChatRenameDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var changed = await repository.RenameConversationAsync(input, userContext.UserId, access.AccountId.Value);
+                if (changed.Affected == 0)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIChatMessages.ConversationNotFound;
+                    return result;
+                }
+
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = AIChatMessages.ConversationRenamed;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.RenameFailed, input.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Marks one conversation of the signed-in user as a favorite or takes the mark away.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the user keep the conversations that matter at the top of the history.
+        /// Request Flow: AIChatController.SetAIChatConversationFavorite() -> AIChatService.SetAIChatConversationFavoriteAsync() -> IAIChatRepository.ResolveChatAccessAsync() and SetConversationFavoriteAsync().
+        /// Validation Details: AIChatFavoriteDTOValidator ran before the action (the id is positive).
+        /// Business Logic: The access check runs first (the user must be allowed on an enabled account; a user at the token limit may still use it). The user and the account come from the token and the access answer, never from the request;
+        /// the change reaches only the user's own data (the owner predicate is in the procedure), so another user's conversation or answer gives "not found".
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 12.
+        /// Response Details: Success with the standard text; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The conversation and the new state.</param>
+        /// <returns>ResultArgs with the status and message.</returns>
+        public async Task<ResultArgs> SetAIChatConversationFavoriteAsync(AIChatFavoriteDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var changed = await repository.SetConversationFavoriteAsync(input, userContext.UserId, access.AccountId.Value);
+                if (changed.Affected == 0)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIChatMessages.ConversationNotFound;
+                    return result;
+                }
+
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = input.IsFavorite ? AIChatMessages.ConversationFavoriteOn : AIChatMessages.ConversationFavoriteOff;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.FavoriteConversationFailed, input.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Removes one conversation from the history of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the user remove a conversation from their history (the text itself is removed later by the retention job).
+        /// Request Flow: AIChatController.ArchiveAIChatConversation() -> AIChatService.ArchiveAIChatConversationAsync() -> IAIChatRepository.ResolveChatAccessAsync() and ArchiveConversationAsync().
+        /// Validation Details: AIChatConversationKeyDTOValidator ran before the action (the id is positive).
+        /// Business Logic: The access check runs first (the user must be allowed on an enabled account; a user at the token limit may still use it). The user and the account come from the token and the access answer, never from the request;
+        /// the change reaches only the user's own data (the owner predicate is in the procedure), so another user's conversation or answer gives "not found".
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 10.
+        /// Response Details: Success with the standard text; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="key">The conversation.</param>
+        /// <returns>ResultArgs with the status and message.</returns>
+        public async Task<ResultArgs> ArchiveAIChatConversationAsync(AIChatConversationKeyDTO key)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var changed = await repository.ArchiveConversationAsync(key, userContext.UserId, access.AccountId.Value);
+                if (changed.Affected == 0)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIChatMessages.ConversationNotFound;
+                    return result;
+                }
+
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = AIChatMessages.ConversationRemoved;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.ArchiveFailed, key.Id, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Saves the thumbs of the signed-in user for one answer of the assistant.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the user rate an answer with a thumbs up or down (and a short reason for a thumbs down) so the staff can see what helps.
+        /// Request Flow: AIChatController.SaveAIChatFeedback() -> AIChatService.SaveAIChatFeedbackAsync() -> IAIChatRepository.ResolveChatAccessAsync() and SaveMessageFeedbackAsync().
+        /// Validation Details: AIChatFeedbackDTOValidator ran before the action (the answer id is positive, the rating is 0, 1 or 2, the reason is at most 300 characters).
+        /// Business Logic: The access check runs first (the user must be allowed on an enabled account; a user at the token limit may still use it). The user and the account come from the token and the access answer, never from the request;
+        /// the change reaches only the user's own data (the owner predicate is in the procedure), so another user's conversation or answer gives "not found".
+        /// Repository Interaction: usp_Access_Resolve, usp_Chat_Manage ActionId 11.
+        /// Response Details: Success with the standard text; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The answer, the rating and the optional reason.</param>
+        /// <returns>ResultArgs with the status and message.</returns>
+        public async Task<ResultArgs> SaveAIChatFeedbackAsync(AIChatFeedbackDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                var accessRequest = AIChatPortal.BuildAccessRequest(userContext, null);
+                var access = accessRequest is null ? null : await repository.ResolveChatAccessAsync(accessRequest);
+                if (access?.AccountId is null || !AIChatPortal.IsOwnAccount(userContext, access) || AIChatRuleEngine.EvaluateAccess(access.ReasonCode) == AIChatAccessDecision.Refuse)
+                {
+                    string language = AIChatTexts.ResolveLanguage(access?.UserLanguage, access?.DefaultLanguage);
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = AIChatTexts.GetForReason(access?.ReasonCode ?? (int)AIAssistantReason.NoAccount, language);
+                    return result;
+                }
+
+                var changed = await repository.SaveMessageFeedbackAsync(input, userContext.UserId, access.AccountId.Value);
+                if (changed.Affected == 0)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = AIChatMessages.AnswerNotFound;
+                    return result;
+                }
+
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = AIChatMessages.FeedbackSaved;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AIChatLogMessages.FeedbackFailed, input.MessageId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

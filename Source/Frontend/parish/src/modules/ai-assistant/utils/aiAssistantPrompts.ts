@@ -28,6 +28,8 @@ export const AI_PROMPT_CATEGORIES: readonly AIPromptCategory[] = [
       'Who has a birthday this month?',
       'What is the Mass schedule of the parish?',
       'How many families and members does the parish have?',
+      'How many new families joined this year?',
+      'How many men, women and children are in the parish?',
     ],
   },
   {

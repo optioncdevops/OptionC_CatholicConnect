@@ -2,17 +2,40 @@ import { z } from 'zod'
 import { AI_FORM_FIELD_TYPE, type AIChatForm, type AIChatFormField } from '../types/AIAssistant.types'
 
 /** Limits of the chat request; the API validator (`AIChatMessageDTOValidator`, `AIChatLimits`) is authoritative: a message is 1 to 4000 characters, the page route at most 200. */
-export const AI_CHAT_FIELD_LIMITS = Object.freeze({ message: 4000, routePath: 200 } as const)
+export const AI_CHAT_FIELD_LIMITS = Object.freeze({ message: 4000, routePath: 200, title: 200, search: 200, comment: 300 } as const)
 
 /** The history list is read in small pages (the API maximum is 100); the welcome view lists the latest `recentCount` conversations. */
-export const AI_CHAT_PAGING = Object.freeze({ historyPageSize: 10, recentCount: 3 } as const)
+export const AI_CHAT_PAGING = Object.freeze({ historyPageSize: 10, recentCount: 3, searchDebounceMs: 300 } as const)
 
 /** The texts of the composer rules, the same as the API validator says (Title Case sentences naming the field). */
 export const AI_CHAT_MESSAGES = Object.freeze({
   messageRequired: 'Message Is Required.',
   messageTooLong: 'Message Is Too Long.',
   messageInvalidCharacters: 'Message Has Characters That Are Not Allowed.',
+  titleRequired: 'Title Is Required.',
+  titleTooLong: 'Title Is Too Long.',
+  titleInvalidCharacters: 'Title Has Characters That Are Not Allowed.',
 } as const)
+
+/** The quick reasons offered with a not helpful rating, in the order shown (Title Case labels; the chosen label is sent as the comment). */
+export const AI_CHAT_FEEDBACK_REASONS: readonly string[] = Object.freeze(['Wrong Answer', 'Too Long', 'Not About My Question', 'Other'])
+
+/** Any control character of Unicode (the C0 range, DEL and the C1 range), tab and line break included: a title is one line of plain text. */
+export const hasControlCharacter = (text: string): boolean =>
+  Array.from(text).some((character) => {
+    const code = character.charCodeAt(0)
+    return code < 32 || (code >= 127 && code <= 159)
+  })
+
+/** Form rule of the rename dialog: a preview of the API validator (1 to 200 characters after trimming, no control character). */
+export const aiChatTitleSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, AI_CHAT_MESSAGES.titleRequired)
+    .max(AI_CHAT_FIELD_LIMITS.title, AI_CHAT_MESSAGES.titleTooLong)
+    .refine((text) => !hasControlCharacter(text), AI_CHAT_MESSAGES.titleInvalidCharacters),
+})
 
 /** The control characters of Unicode (`char.IsControl` on the server): the C0 range, DEL and the C1 range; a line break (10, 13) and a tab (9) are allowed. */
 export const hasDisallowedControlCharacter = (text: string): boolean =>
@@ -85,3 +108,12 @@ export const aiChatFormSchema = (form: AIChatForm) =>
 
 /** How long the Copy button of a message shows that the text was copied (milliseconds), and the most follow-up questions the API sends with an answer. */
 export const AI_CHAT_DISPLAY = Object.freeze({ copiedMs: 2000, maxFollowUps: 3 } as const)
+
+/**
+ * The reveal of a new answer: its text appears in steps of `stepMs`, in as many word groups as fit in `maxMs` (a long answer takes the same time as a short one at most), so the wait never grows with the length.
+ * The waiting bubble changes its status line every `waitStepMs`.
+ */
+export const AI_CHAT_REVEAL = Object.freeze({ stepMs: 25, maxMs: 1500, waitStepMs: 2500 } as const)
+
+/** The status lines of the waiting bubble, in order; the last one stays until the answer arrives. Static progress text, Title Case (rule F-12). */
+export const AI_CHAT_WAIT_STEPS: readonly string[] = Object.freeze(['Reading The Page Help', 'Checking The Portal', 'Preparing Your Answer', 'Almost Ready'])

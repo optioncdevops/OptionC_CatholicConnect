@@ -16,7 +16,7 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         Keys = 22,
 
         /// <summary>The AI Providers and Models page (menu "AI Providers &amp; Models").</summary>
-        Providers = 23,
+        Providers = 28,
 
         /// <summary>The AI Knowledge page: review, edit and publish the knowledge catalog of each portal (menu "AI Knowledge", script 027).</summary>
         Knowledge = 24,

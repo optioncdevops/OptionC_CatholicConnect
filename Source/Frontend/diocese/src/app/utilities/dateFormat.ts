@@ -1,4 +1,4 @@
-import { addDays, addMonths, endOfMonth, format, isValid, parseISO } from 'date-fns'
+import { addDays, addMonths, endOfMonth, format, formatDistanceToNowStrict, isValid, parseISO } from 'date-fns'
 
 const toDate = (value: string | Date | null | undefined): Date | null => {
   if (!value) return null
@@ -26,6 +26,13 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
 
 /** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
+
+/** How long ago a UTC audit timestamp was, in words ("3 minutes ago", "2 days ago"); the API sends it without `Z`, it is read as UTC. `-` when empty or not a date. */
+export const formatUtcRelativeTime = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  const date = text === '' ? null : toDate(HAS_OFFSET.test(text) ? text : `${text}Z`)
+  return date ? formatDistanceToNowStrict(date, { addSuffix: true }) : '-'
+}
 
 /** The US `MM/dd/yyyy h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
 export const formatUtcDateTime = (value: string | null | undefined): string => {

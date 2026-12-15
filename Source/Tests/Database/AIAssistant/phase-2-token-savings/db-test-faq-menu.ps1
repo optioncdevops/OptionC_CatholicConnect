@@ -1,8 +1,8 @@
-# AIAssistant token savings, stage 2: behaviour checks of script 030 (the AI FAQ menu row, ParishAcutis.ModuleFeature id 26 and its Read/Write right for role 1), against a SCRATCH database.
-# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/013, 027 and 030 with
+# AIAssistant token savings, stage 2: behaviour checks of script 030, now part of 025 (the AI FAQ menu row, ParishAcutis.ModuleFeature id 26 and its Read/Write right for role 1), against a SCRATCH database.
+# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/025 with
 #                sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>   (run every script twice; this harness proves the second run changed nothing).
 # Run:           powershell -NoProfile -File db-test-faq-menu.ps1 [-Server .\SQLEXPRESS] [-Database aiassistant_scratch]
-# SAFETY: the script only reads, except the guard check, which sets the route of row 26 to another value, runs script 030 (it must refuse) and puts the route back; it refuses any database whose name does not end in "_scratch".
+# SAFETY: the script only reads, except the guard check, which sets the route of row 26 to another value, runs script 025 (it must refuse) and puts the route back; it refuses any database whose name does not end in "_scratch".
 param([string]$Server = '.\SQLEXPRESS', [string]$Database = 'aiassistant_scratch')
 $ErrorActionPreference = 'Stop'
 if ($Database -notlike '*_scratch') { throw "Refusing to run on '$Database': the database name must end in _scratch." }
@@ -34,9 +34,9 @@ Test-Check '030: the rows of 013 and 027 are untouched (ids 20 to 25 still there
 
 # ---- the guard: a different menu already on id 26 stops the script and changes nothing ------------------------------------------------------------------------
 [void](Invoke-Sql "UPDATE ParishAcutis.ModuleFeature SET RoutePath = N'/other-page' WHERE Id = 26")
-$scriptPath = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\030_ParishAcutis_ModuleFeature_AIFaq.sql'
+$scriptPath = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\025_AIAssistant_Menu.sql'
 $output = & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $scriptPath 2>&1 | Out-String
-Test-Check '030 guard: a script run over another route on id 26 fails (exit code 1) with the message' ($LASTEXITCODE -ne 0 -and $output -like '*already holds another menu*') $true
+Test-Check '030 guard: a script run over another route on id 26 fails (exit code 1) with the message' ($LASTEXITCODE -ne 0 -and $output -like '*already hold another menu*') $true
 Test-Check '030 guard: the other route is left as it was' (Invoke-Sql "SELECT RoutePath FROM ParishAcutis.ModuleFeature WHERE Id = 26") '/other-page'
 [void](Invoke-Sql "UPDATE ParishAcutis.ModuleFeature SET RoutePath = N'/ai-faq' WHERE Id = 26")
 Test-Check 'restored: the AI FAQ route is back' (Invoke-Sql "SELECT RoutePath FROM ParishAcutis.ModuleFeature WHERE Id = 26") '/ai-faq'

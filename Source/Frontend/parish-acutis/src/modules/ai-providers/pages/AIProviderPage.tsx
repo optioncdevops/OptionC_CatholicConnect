@@ -24,7 +24,7 @@ const TAB_ITEMS: TabItem<AIProviderTab>[] = [
 const TAB_IDS: Readonly<Record<AIProviderTab, string>> = Object.freeze({ providers: 'tabAIProviders', models: 'tabAIModels', weights: 'tabAITokenWeights' })
 
 /**
- * The AI providers and models (menu "AI Providers & Models", feature 23, staff only): the providers, their models and the token weights, as the tabs of one page (rule F-25). A model
+ * The AI providers and models (menu "AI Providers & Models", feature 28, staff only): the providers, their models and the token weights, as the tabs of one page (rule F-25). A model
  * has no cost figure: the token limit of an API key is set on the key itself (AI Customers, AI Keys).
  */
 export default function AIProviderPage() {

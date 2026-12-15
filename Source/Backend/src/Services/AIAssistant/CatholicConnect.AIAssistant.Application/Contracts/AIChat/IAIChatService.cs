@@ -46,6 +46,34 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AIChat
         /// <returns>ResultArgs containing an AIChatReplyResult, or the refusal.</returns>
         Task<ResultArgs> SendAIChatMessageAsync(AIChatMessageDTO input);
 
+        /// <summary>
+        /// Renames one conversation of the signed-in user.
+        /// </summary>
+        /// <param name="input">The conversation and its new title.</param>
+        /// <returns>ResultArgs with the status and message; NotFound when the conversation is not the user's.</returns>
+        Task<ResultArgs> RenameAIChatConversationAsync(AIChatRenameDTO input);
+
+        /// <summary>
+        /// Marks one conversation of the signed-in user as a favorite or takes the mark away.
+        /// </summary>
+        /// <param name="input">The conversation and the new state.</param>
+        /// <returns>ResultArgs with the status and message; NotFound when the conversation is not the user's.</returns>
+        Task<ResultArgs> SetAIChatConversationFavoriteAsync(AIChatFavoriteDTO input);
+
+        /// <summary>
+        /// Removes one conversation from the history of the signed-in user.
+        /// </summary>
+        /// <param name="key">The conversation.</param>
+        /// <returns>ResultArgs with the status and message; NotFound when the conversation is not the user's.</returns>
+        Task<ResultArgs> ArchiveAIChatConversationAsync(AIChatConversationKeyDTO key);
+
+        /// <summary>
+        /// Saves the thumbs of the signed-in user for one answer of the assistant.
+        /// </summary>
+        /// <param name="input">The answer, the rating and the optional reason.</param>
+        /// <returns>ResultArgs with the status and message; NotFound when the answer is not in the user's own conversation.</returns>
+        Task<ResultArgs> SaveAIChatFeedbackAsync(AIChatFeedbackDTO input);
+
         #endregion POST Methods
     }
 }

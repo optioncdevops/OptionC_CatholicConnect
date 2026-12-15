@@ -158,6 +158,12 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
 
         /// <summary>Gets or sets when the last message was added (UTC).</summary>
         public DateTime LastMessageAt { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the user marked the conversation as a favorite.</summary>
+        public bool IsFavorite { get; set; }
+
+        /// <summary>Gets or sets the number of messages in the conversation (read with the list only; 0 elsewhere).</summary>
+        public int MessageCount { get; set; }
     }
 
     /// <summary>
@@ -219,6 +225,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
         /// <summary>Gets or sets the message identifier.</summary>
         public long Id { get; set; }
 
+        /// <summary>Gets or sets the rating the signed-in user gave to this answer: 1 helpful, 2 not helpful; null when none.</summary>
+        public int? Rating { get; set; }
+
         /// <summary>Gets or sets the role: 1 user, 2 assistant.</summary>
         public int Role { get; set; }
 
@@ -262,6 +271,15 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
 
         /// <summary>Gets or sets the approval cards of the conversation (pending and decided), oldest first; the page shows each after the assistant message it follows.</summary>
         public List<AIActionCardResult> Actions { get; set; } = [];
+    }
+
+    /// <summary>
+    /// The outcome of a change of the user's own chat data (usp_Chat_Manage ActionId 9, 10 and 11): how many rows it reached.
+    /// </summary>
+    public class AIChatAffectedResult
+    {
+        /// <summary>Gets or sets the number of rows the change reached: 1, or 0 when the conversation or the answer is not the user's.</summary>
+        public int Affected { get; set; }
     }
 
     /// <summary>
@@ -467,6 +485,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIChat
     /// </summary>
     public class AIChatReplyResult
     {
+        /// <summary>Gets or sets the identifier of the stored answer, so the person can rate it at once (thumbs up or down); null when the answer was not stored (a refusal, a blocked message).</summary>
+        public long? MessageId { get; set; }
+
         /// <summary>Gets or sets the conversation the message was added to (0 when the message was blocked before a conversation was used).</summary>
         public long ConversationId { get; set; }
 

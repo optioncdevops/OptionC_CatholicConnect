@@ -267,6 +267,36 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>Conversation not found for the signed-in user (a conversation of another user or organization is the same answer).</summary>
         public const string ConversationNotFound = "The conversation was not found.";
 
+        /// <summary>The text of a conversation that was marked as a favorite.</summary>
+        public const string ConversationFavoriteOn = "Added to favorites.";
+
+        /// <summary>The text of a conversation whose favorite mark was taken away.</summary>
+        public const string ConversationFavoriteOff = "Removed from favorites.";
+
+        /// <summary>The text of a conversation that was renamed.</summary>
+        public const string ConversationRenamed = "Conversation renamed.";
+
+        /// <summary>The text of a conversation that was removed from the history.</summary>
+        public const string ConversationRemoved = "Conversation removed from your history.";
+
+        /// <summary>The text of an answer that was not found among the user's own answers.</summary>
+        public const string AnswerNotFound = "The answer was not found.";
+
+        /// <summary>The text of a thumbs rating that was saved.</summary>
+        public const string FeedbackSaved = "Thanks for your feedback.";
+
+        /// <summary>The title is blank or too long.</summary>
+        public const string ConversationTitleInvalid = "Enter a title of up to 200 characters.";
+
+        /// <summary>The rating is not 0, 1 or 2.</summary>
+        public const string FeedbackRatingInvalid = "The rating is not valid.";
+
+        /// <summary>The answer id is not valid.</summary>
+        public const string AnswerIdInvalid = "The answer is not valid.";
+
+        /// <summary>The reason is too long.</summary>
+        public const string FeedbackCommentInvalid = "Enter a reason of up to 300 characters.";
+
         /// <summary>The message is empty.</summary>
         public const string MessageRequired = "Enter a message.";
 
@@ -360,6 +390,18 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>Reading one conversation failed; the arguments are the conversation and the user.</summary>
         public const string GetFailed = "Reading AI chat conversation {ConversationId} failed for user {UserId}.";
 
+        /// <summary>Marking a conversation as a favorite failed.</summary>
+        public const string FavoriteConversationFailed = "Changing the favorite mark of AI chat conversation {ConversationId} failed for user {UserId}.";
+
+        /// <summary>Renaming a conversation failed.</summary>
+        public const string RenameFailed = "Renaming AI chat conversation {ConversationId} failed for user {UserId}.";
+
+        /// <summary>Removing a conversation from the history failed.</summary>
+        public const string ArchiveFailed = "Removing AI chat conversation {ConversationId} from the history failed for user {UserId}.";
+
+        /// <summary>Saving the thumbs of an answer failed.</summary>
+        public const string FeedbackFailed = "Saving the feedback on AI chat answer {MessageId} failed for user {UserId}.";
+
         /// <summary>Starting a conversation failed; the argument is the user.</summary>
         public const string StartFailed = "Starting an AI chat conversation failed for user {UserId}.";
 
@@ -443,6 +485,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>The page finder failed for the user; the message goes on to the FAQ and the model as if no page had been looked for.</summary>
         public const string PageFinderFailed = "The page finder failed for user {UserId}; the message goes on to the ordinary chat.";
+
+        /// <summary>The related pages of a question could not be looked up; the model answers with the help of the current page only.</summary>
+        public const string RelatedPagesFailed = "The related pages could not be read for user {UserId}; the model answers from the page the user is on.";
 
         /// <summary>A user asked how to add or change something and the fixed how-to steps answered, with no model call; the arguments are the user, the portal and the action code.</summary>
         public const string HowToAnswered = "A how-to answer was given to user {UserId} on the {Portal} portal for the action {ActionCode}; no model call was made.";

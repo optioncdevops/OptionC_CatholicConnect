@@ -5,7 +5,7 @@
 .DESCRIPTION
     Three modes:
       Check   (default) read only. Connects, shows who you are and what you may do, checks the tables the AI scripts read, shows the AIAssistant objects
-              already there and the Acutis menu rows 18 to 27 (so you can see whether an old version of script 013 was ever applied), and says whether it is safe to apply.
+              already there and the Acutis menu rows 18 to 28 (so you can see whether an old version of the AI menu script (013 of the earlier history, 025 now) was ever applied), and says whether it is safe to apply.
       Apply   runs Check, asks you to type APPLY, then runs every script in number order (001 .. last) with sqlcmd and stops at the first error, then runs
               them a second time (all scripts are re-runnable; skip with -SkipSecondRun), then runs Verify.
       Verify  read only. Compares the database with what the scripts must have created (tables, procedures, triggers, seed rows, menu rows, new columns) and prints a CONFIRMATION block.
@@ -16,7 +16,7 @@
 .PARAMETER Server    SQL Server instance. Default: 192.168.1.7\MSSQL2022 (the shared development server).
 .PARAMETER Database  Database. Default: optionccom_parish.
 .PARAMETER User      SQL login (asked when missing).
-.PARAMETER FromNumber  Apply: run only the scripts numbered FromNumber and higher (for example 39 after 001 to 038 are already applied). Default 1 = every script.
+.PARAMETER FromNumber  Apply: run only the scripts numbered FromNumber and higher (for example 20 to run only 020 and later). Default 1 = every script.
 .PARAMETER WindowsAuth  Use the Windows sign-in of this machine (-E) instead of a SQL login; for a local SQL Server.
 .PARAMETER Mode      Check | Apply | Verify.
 .PARAMETER SkipSecondRun  Apply: run each script once only.
@@ -47,28 +47,30 @@ $sqlDir = Join-Path $repoRoot 'Source\Database\AIAssistant'
 if (-not $ResultFile) { $ResultFile = Join-Path $env:TEMP ('AIAssistant-apply-{0}-{1}.txt' -f $Mode.ToLowerInvariant(), (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 
 # What a complete installation must contain (taken from the scratch database where every script was proved).
-$expectedTables = 38
-$expectedProcedures = 41
+$expectedTables = 38   # the retired Message table is dropped by script 026; MessageFeedback (script 006) holds the thumbs up and down
+$expectedProcedures = 43
 $expectedTriggers = 3
 $expectedProcedureNames = @(
     'usp_Access_Resolve', 'usp_Access_ResolveAccount', 'usp_ApiCredential_Manage', 'usp_ApiCredentialLimit_Apply', 'usp_ApiCredentialModel_Apply', 'usp_Chat_Manage', 'usp_CustomerKey_Add', 'usp_Faq_Lookup', 'usp_Faq_Manage',
     'usp_Guardrail_Manage', 'usp_Knowledge_Freshness', 'usp_Knowledge_Manage', 'usp_Knowledge_RenderPacks', 'usp_Model_Manage',
     'usp_Provider_Manage', 'usp_QuestionStat_Manage', 'usp_Retention_Manage', 'usp_SettingOverride_Manage', 'usp_StaffAccess_Check', 'usp_TenantAccount_Manage', 'usp_TenantUser_Manage',
     'usp_TokenBudget_Manage', 'usp_TokenWeight_Manage', 'usp_Usage_Manage',
-    # scripts 075 to 077: the data tools of the chat (13 tools, the right check and the audit)
+    # scripts 021 to 023: the data tools of the chat (13 tools, the right check and the audit)
     'usp_DataTool_Rights', 'usp_DataToolAudit_Manage', 'usp_DataTool_DioceseGetBishopMessage', 'usp_DataTool_DioceseGetDioceseOverview', 'usp_DataTool_DioceseGetRecentAnnouncements', 'usp_DataTool_DioceseGetBirthdays',
     'usp_DataTool_DioceseFindParish', 'usp_DataTool_DioceseGetUpcomingEvents', 'usp_DataTool_ParishGetPastorMessage', 'usp_DataTool_ParishGetParishOverview', 'usp_DataTool_ParishGetMemberBirthdays',
-    'usp_DataTool_ParishGetRecentAnnouncements', 'usp_DataTool_ParishGetUpcomingEvents', 'usp_DataTool_ParishGetMassSchedule', 'usp_DataTool_ParishGetStaffList',
-    # scripts 078 and 079: the changes the chat proposes and the user approves (the pending-action store and the write-right read; 079 re-creates usp_Retention_Manage)
+    'usp_DataTool_ParishGetRecentAnnouncements', 'usp_DataTool_ParishGetUpcomingEvents', 'usp_DataTool_ParishGetMassSchedule', 'usp_DataTool_ParishGetStaffList', 'usp_DataTool_ParishGetFamilyStatistics', 'usp_DataTool_ParishGetMemberStatistics',
+    # script 024: the changes the chat proposes and the user approves (the pending-action store and the write-right read)
     'usp_PendingAction_Manage', 'usp_Action_Rights')
 # Tables the AI scripts read (2.Script must have created them).
 $prerequisites = @('dbo.UserDetails', 'dbo.Role', 'dbo.Diocese', 'dbo.Parish', 'dbo.Congregation', 'dbo.CongregationProvince', 'Seminary.Seminary',
     'ParishAcutis.UserDetails', 'ParishAcutis.ModuleFeature', 'ParishAcutis.ModuleRight', 'ParishAcutis.Role', 'Diocese.ModuleFeature', 'Parish.ModuleFeature',
-    # read by the data tools (scripts 075 to 077)
+    # read by the data tools (scripts 021 to 023)
     'dbo.UserRole', 'dbo.Vicariate', 'dbo.State', 'dbo.Announcement', 'dbo.AnnouncementAudience', 'dbo.ChurchEvent', 'dbo.ChurchEventRole', 'dbo.ChurchEventParish', 'dbo.ReligiousPerson', 'Diocese.ModuleRight', 'Parish.ModuleRight',
     'Diocese.BishopMessage', 'Diocese.Person', 'Diocese.Staff', 'Parish.Member', 'Parish.Family', 'Parish.Staff', 'Parish.PastorMessage', 'Parish.MassSchedule')
-# The Acutis menu rows the AI scripts 013, 027, 030 and 073 create (id -> route; 19 is the group).
-$menuExpected = @{ 19 = ''; 20 = '/ai-customers'; 21 = '/ai-usage'; 22 = '/ai-keys'; 23 = '/ai-providers'; 24 = '/ai-knowledge'; 25 = '/ai-rules'; 26 = '/ai-faq'; 27 = '/ai-settings' }
+# The Acutis menu rows script 025 creates (id -> route; 19 is the group).
+$menuExpected = @{ 19 = ''; 20 = '/ai-customers'; 21 = '/ai-usage'; 22 = '/ai-keys'; 24 = '/ai-knowledge'; 25 = '/ai-rules'; 26 = '/ai-faq'; 27 = '/ai-settings'; 28 = '/ai-providers' }
+# an earlier build put the AI Providers & Models page on id 23 (the Institutions id): script 025 moves it to 28, so it is not a blocking conflict
+$menuLegacy = @{ 23 = '/ai-providers' }
 
 $authArgs = @()
 $script:lines = New-Object System.Collections.Generic.List[string]
@@ -108,20 +110,21 @@ function Invoke-AiCheck {
     if ($state[0] -eq '0') { Write-AiLine '  AIAssistant schema: not there yet (a first installation).' }
     else { Write-AiLine ('  AIAssistant schema: already there with {0} tables and {1} procedures (the scripts are re-runnable: running them again completes or refreshes it).' -f $state[1], $state[2]) }
 
-    Write-AiLine '  Acutis menu rows 18 to 27 now (Id | ParentId | Title | Route):'
-    $rows = @(Invoke-AiSql "SET NOCOUNT ON; SELECT Id, ISNULL(ParentId, 0), Title, ISNULL(RoutePath, N'') FROM ParishAcutis.ModuleFeature WHERE Id BETWEEN 18 AND 27 ORDER BY Id")
+    Write-AiLine '  Acutis menu rows 18 to 28 now (Id | ParentId | Title | Route):'
+    $rows = @(Invoke-AiSql "SET NOCOUNT ON; SELECT Id, ISNULL(ParentId, 0), Title, ISNULL(RoutePath, N'') FROM ParishAcutis.ModuleFeature WHERE Id BETWEEN 18 AND 28 ORDER BY Id")
     foreach ($r in $rows) { Write-AiLine ('    ' + $r) }
     $byId = @{}
     foreach ($r in $rows) { $p = $r.Split('|'); $byId[[int]$p[0]] = @{ Title = $p[2]; Route = $p[3] } }
     $aiRoutes = @($menuExpected.Values | Where-Object { $_ -ne '' })
     $oldIds = @()
-    foreach ($id in $byId.Keys) { if ($aiRoutes -contains $byId[$id].Route -and -not ($menuExpected.Contains($id) -and $menuExpected[$id] -eq $byId[$id].Route)) { $oldIds += $id } }
+    foreach ($id in $byId.Keys) { if ($aiRoutes -contains $byId[$id].Route -and -not ($menuExpected.Contains($id) -and $menuExpected[$id] -eq $byId[$id].Route) -and -not ($menuLegacy.Contains($id) -and $menuLegacy[$id] -eq $byId[$id].Route)) { $oldIds += $id } }
+    foreach ($id in $menuLegacy.Keys) { if ($byId.ContainsKey($id) -and $byId[$id].Route -eq $menuLegacy[$id]) { Write-AiLine ('  Note: the AI Providers & Models page is on id ' + $id + ' (the Institutions id); script 025 moves it, with its rights, to id 28.') } }
     if ($byId.ContainsKey(18) -and $byId[18].Title -eq 'AI Integration') { $oldIds += 18 }
-    if ($oldIds.Count -gt 0) { Write-AiResult 'FAIL' ('an OLD version of script 013 was applied here (AI menu rows at ids ' + ($oldIds -join ', ') + '). Stop: restore 013 from the committed text and move the ids with a new script before anything else.'); $script:blocking++ }
+    if ($oldIds.Count -gt 0) { Write-AiResult 'FAIL' ('an OLD version of the AI menu script (013 of the earlier history) was applied here (AI menu rows at ids ' + ($oldIds -join ', ') + '). Stop: restore it from the committed text and move the ids with a new script before anything else.'); $script:blocking++ }
     else {
         $conflict = @(); foreach ($id in $menuExpected.Keys) { if ($byId.ContainsKey($id)) { $isAi = ($menuExpected[$id] -eq $byId[$id].Route) -and (($id -ne 19) -or $byId[$id].Title -eq 'AI Integration'); if (-not $isAi) { $conflict += $id } } }
-        if ($conflict.Count -gt 0) { Write-AiResult 'FAIL' ('menu ids ' + ($conflict -join ', ') + ' are already used by another menu (script 013 / 027 / 030 / 073 would stop). Pick other ids first.'); $script:blocking++ }
-        else { Write-AiResult 'PASS' 'no old 013 ids and no id conflict: menu ids 19 to 26 are free or already the AI rows' }
+        if ($conflict.Count -gt 0) { Write-AiResult 'FAIL' ('menu ids ' + ($conflict -join ', ') + ' are already used by another menu (script 025 would stop). Pick other ids first.'); $script:blocking++ }
+        else { Write-AiResult 'PASS' 'no id conflict: menu ids 19 to 22 and 24 to 28 are free or already the AI rows (the AI page of an earlier build on id 23 is moved to 28 by script 025)' }
     }
     if ($script:blocking -eq 0) { Write-AiLine '  CHECK RESULT: safe to apply.' } else { Write-AiLine ('  CHECK RESULT: NOT safe to apply ({0} blocking problem(s)).' -f $script:blocking) }
 }
@@ -141,23 +144,27 @@ function Invoke-AiVerify {
     $seed = (Get-AiScalar "SELECT CONCAT((SELECT COUNT(*) FROM AIAssistant.GuardrailRule WHERE IsLocked = 1), '|', (SELECT COUNT(*) FROM AIAssistant.Provider), '|', (SELECT COUNT(*) FROM AIAssistant.Model), '|', (SELECT COUNT(*) FROM AIAssistant.Setting), '|', (SELECT COUNT(*) FROM AIAssistant.KnowledgePortal), '|', (SELECT COUNT(*) FROM AIAssistant.Setting WHERE SettingKey = N'QuestionStatSingletonPurgeDays'))").Split('|')
     if ([int]$seed[0] -eq 9) { Write-AiResult 'PASS' '9 locked guardrail rules' } else { Write-AiResult 'FAIL' ('{0} locked rules, expected 9' -f $seed[0]) }
     if ([int]$seed[1] -ge 6) { Write-AiResult 'PASS' ('{0} providers (Anthropic, OpenAI, Gemini, OpenAI Compatible, xAI Grok, Groq)' -f $seed[1]) } else { Write-AiResult 'FAIL' ('{0} providers, expected at least 6' -f $seed[1]) }
-    if ([int]$seed[2] -ge 17) { Write-AiResult 'PASS' ('{0} models (the 3 Claude models of script 002 and the 14 default models of script 072)' -f $seed[2]) } else { Write-AiResult 'FAIL' ('{0} models, expected at least 17 (script 072 seeds the default models)' -f $seed[2]) }
+    if ([int]$seed[2] -ge 17) { Write-AiResult 'PASS' ('{0} models (the 3 Claude models and the 14 default models seeded by script 002)' -f $seed[2]) } else { Write-AiResult 'FAIL' ('{0} models, expected at least 17 (script 072 seeds the default models)' -f $seed[2]) }
     if ([int]$seed[3] -ge 8 -and [int]$seed[5] -eq 1) { Write-AiResult 'PASS' ('{0} settings (including QuestionStatSingletonPurgeDays)' -f $seed[3]) } else { Write-AiResult 'FAIL' ('{0} settings, QuestionStatSingletonPurgeDays rows {1}' -f $seed[3], $seed[5]) }
     if ([int]$seed[4] -ge 2) { Write-AiResult 'PASS' ('{0} knowledge portals (diocese and parish active)' -f $seed[4]) } else { Write-AiResult 'FAIL' ('{0} knowledge portals' -f $seed[4]) }
 
     $cols = (Get-AiScalar "SELECT CONCAT(CASE WHEN COL_LENGTH(N'AIAssistant.AssistantRequest', N'Source') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN COL_LENGTH(N'AIAssistant.AssistantRequest', N'SavedTokens') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.FaqEntry', N'U') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.QuestionStat', N'U') IS NULL THEN 0 ELSE 1 END)").Split('|')
     if (($cols -join '') -eq '1111') { Write-AiResult 'PASS' 'FAQ tables and the AssistantRequest.Source / SavedTokens columns exist' } else { Write-AiResult 'FAIL' ('FAQ objects incomplete (Source, SavedTokens, FaqEntry, QuestionStat flags: ' + ($cols -join ',') + ')') }
 
-    $mod = (Get-AiScalar "SELECT CONCAT(CASE WHEN COL_LENGTH(N'AIAssistant.Model', N'SizeTier') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.TenantAiAccountModel', N'U') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.fn_AccountModel_Allowed') IS NULL THEN 0 ELSE 1 END, '|', (SELECT COUNT(*) FROM AIAssistant.Provider WHERE Code IN (N'xai', N'groq') AND HasAdapter = 1), '|', (SELECT COUNT(*) FROM AIAssistant.Provider WHERE Kind IN (1, 2, 3, 4) AND HasAdapter = 0))").Split('|')
-    if (($mod[0] + $mod[1] + $mod[2]) -eq '111' -and $mod[3] -eq '2') { Write-AiResult 'PASS' 'model size (SizeTier), the per-customer model table, the allowed-model function and the xAI Grok / Groq providers exist' } else { Write-AiResult 'FAIL' ('model objects incomplete (SizeTier, TenantAiAccountModel, fn_AccountModel_Allowed, xai+groq with adapter: ' + ($mod[0..3] -join ',') + ')') }
+    $mod = (Get-AiScalar "SELECT CONCAT(CASE WHEN COL_LENGTH(N'AIAssistant.Model', N'SizeTier') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.TenantAiAccountModel', N'U') IS NULL THEN 0 ELSE 1 END, '|', CASE WHEN OBJECT_ID(N'AIAssistant.fn_AccountModel_AllowedAll') IS NULL THEN 0 ELSE 1 END, '|', (SELECT COUNT(*) FROM AIAssistant.Provider WHERE Code IN (N'xai', N'groq') AND HasAdapter = 1), '|', (SELECT COUNT(*) FROM AIAssistant.Provider WHERE Kind IN (1, 2, 3, 4) AND HasAdapter = 0))").Split('|')
+    if (($mod[0] + $mod[1] + $mod[2]) -eq '111' -and $mod[3] -eq '2') { Write-AiResult 'PASS' 'model size (SizeTier), the per-customer model table, the allowed-model function (fn_AccountModel_AllowedAll) and the xAI Grok / Groq providers exist' } else { Write-AiResult 'FAIL' ('model objects incomplete (SizeTier, TenantAiAccountModel, fn_AccountModel_AllowedAll, xai+groq with adapter: ' + ($mod[0..3] -join ',') + ')') }
     if ([int]$mod[4] -eq 0) { Write-AiResult 'PASS' 'every provider kind has an adapter' } else { Write-AiResult 'FAIL' ('{0} provider row(s) still marked HasAdapter = 0' -f $mod[4]) }
 
     $keys = (Get-AiScalar "SELECT CONCAT(CASE WHEN OBJECT_ID(N'AIAssistant.TenantAiAccountKey', N'U') IS NULL THEN 0 ELSE 1 END, '|', (SELECT COUNT(*) FROM sys.objects WHERE schema_id = SCHEMA_ID(N'AIAssistant') AND type = 'IF' AND name IN (N'fn_AccountKey_Usable', N'fn_AccountModel_AllowedAll', N'fn_AccountKey_List')))").Split('|')
     if ($keys[0] -eq '1' -and $keys[1] -eq '3') { Write-AiResult 'PASS' 'many keys per customer: the account key table and its 3 functions exist' } else { Write-AiResult 'FAIL' ('account key objects incomplete (TenantAiAccountKey ' + $keys[0] + ', functions ' + $keys[1] + ' of 3)') }
 
-    $menu = @(Invoke-AiSql "SET NOCOUNT ON; SELECT Id, ISNULL(RoutePath, N'') FROM ParishAcutis.ModuleFeature WHERE Id BETWEEN 19 AND 27 ORDER BY Id")
+    # script 026 drops what the earlier design left behind: none of these may exist any more
+    $retired = (Get-AiScalar "SELECT COUNT(*) FROM (VALUES (N'AIAssistant.ModelPrice'), (N'AIAssistant.usp_ModelPrice_Manage'), (N'AIAssistant.Message'), (N'AIAssistant.fn_AccountModel_Allowed')) AS v(n) WHERE OBJECT_ID(v.n) IS NOT NULL")
+    if ([int]$retired -eq 0) { Write-AiResult 'PASS' 'the retired objects are gone (ModelPrice, usp_ModelPrice_Manage, Message, fn_AccountModel_Allowed)' } else { Write-AiResult 'FAIL' ('{0} retired object(s) still exist: apply script 026' -f $retired) }
+
+    $menu = @(Invoke-AiSql "SET NOCOUNT ON; SELECT Id, ISNULL(RoutePath, N'') FROM ParishAcutis.ModuleFeature WHERE Id BETWEEN 19 AND 28 ORDER BY Id")
     $menuBad = @(); foreach ($id in ($menuExpected.Keys | Sort-Object)) { $hit = $menu | Where-Object { $_ -like ("$id|*") }; if (-not $hit -or ($hit.Split('|')[1] -ne $menuExpected[$id])) { $menuBad += $id } }
-    if ($menuBad.Count -eq 0) { Write-AiResult 'PASS' 'Acutis menu rows 19 (AI Integration group), 20 to 27 exist with the right routes' } else { Write-AiResult 'FAIL' ('menu rows wrong or missing: ' + ($menuBad -join ', ')) }
+    if ($menuBad.Count -eq 0) { Write-AiResult 'PASS' 'Acutis menu rows 19 (AI Integration group), 20 to 22 and 24 to 28 exist with the right routes' } else { Write-AiResult 'FAIL' ('menu rows wrong or missing: ' + ($menuBad -join ', ')) }
 
     Write-AiLine ''
     if ($script:failed -eq 0) { Write-AiLine 'CONFIRMATION: PASS - the AIAssistant installation is complete.' } else { Write-AiLine ('CONFIRMATION: FAIL - {0} check(s) failed, see above.' -f $script:failed) }

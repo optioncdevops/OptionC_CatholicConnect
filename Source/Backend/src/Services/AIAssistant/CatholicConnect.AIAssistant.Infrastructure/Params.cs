@@ -257,6 +257,18 @@ namespace CatholicConnect.AIAssistant.Infrastructure
             /// <summary>The title of a conversation.</summary>
             public const string Title = "@Title";
 
+            /// <summary>The thumbs a user gave to an answer: 1 helpful, 2 not helpful, 0 none.</summary>
+            public const string Rating = "@Rating";
+
+            /// <summary>The assistant message that is rated.</summary>
+            public const string MessageId = "@MessageId";
+
+            /// <summary>Whether a conversation is a favorite (set) or only the favorites are listed (filter).</summary>
+            public const string IsFavorite = "@IsFavorite";
+
+            /// <summary>Lists only the favorite conversations.</summary>
+            public const string FavoritesOnly = "@FavoritesOnly";
+
             /// <summary>The role of a message: 1 user, 2 assistant.</summary>
             public const string Role = "@Role";
 

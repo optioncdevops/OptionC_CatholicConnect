@@ -163,11 +163,13 @@ import {
   faUsersRectangle,
   faVideo,
   faWallet,
+  faStar,
   faWandMagicSparkles,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import {
   faCircle as faCircleRegular,
+  faStar as faStarRegular,
 } from '@fortawesome/free-regular-svg-icons'
 
 /** The props an icon takes: a class (size and colour come from the text), an optional pixel size and the usual accessibility attributes. */
@@ -353,6 +355,9 @@ export const Share2 = make(faShareNodes, 'Share2')
 export const ShieldCheck = make(faShieldHalved, 'ShieldCheck')
 export const SlidersHorizontal = make(faSliders, 'SlidersHorizontal')
 export const Sparkles = make(faWandMagicSparkles, 'Sparkles')
+/** A filled star (a favorite that is on) and its outline (a favorite that is off). */
+export const Star = make(faStar, 'Star')
+export const StarOutline = make(faStarRegular, 'StarOutline')
 export const Store = make(faStore, 'Store')
 export const Strikethrough = make(faStrikethrough, 'Strikethrough')
 export const Sun = make(faSun, 'Sun')
