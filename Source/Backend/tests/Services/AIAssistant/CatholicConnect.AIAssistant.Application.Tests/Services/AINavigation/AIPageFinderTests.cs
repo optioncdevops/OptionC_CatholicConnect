@@ -105,6 +105,21 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AINavigation
             Assert.Equal(expected.Length == 0 ? [] : expected.Split('|'), terms);
         }
 
+        /// <summary>
+        /// The menu report "Parish Details" (route /reports/directory, parent General Reports) is found by "How do I open the Parish Details report?": the report word stays a term and is a word of the parent and the route, and
+        /// the Parish page, which has no "detail" word, is not on the card.
+        /// </summary>
+        [Fact]
+        public void Rank_ParishDetailsReport_IsTheDirectoryReport()
+        {
+            var pages = DiocesePages();
+            pages.Add(Page("/reports/directory", "Parish Details", "Detalles De La Parroquia", "General Reports", "Informes Generales", "The parish directory report."));
+            var terms = AIPageFinder.ExtractTerms("How do I open the Parish Details report?");
+
+            Assert.Equal(["parish", "detail", "report"], terms);
+            Assert.Equal(["/reports/directory"], AIPageFinder.Rank(pages, terms, "en"));
+        }
+
         /// <summary>At most five terms are taken, in the order of the message; a null or blank message gives none.</summary>
         [Fact]
         public void ExtractTerms_AtMostFive_AndNoneForBlank()

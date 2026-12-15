@@ -5,14 +5,15 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, type MenuItemDef } from '@app/components/ui'
+import { Show } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { LiveStreamLockNotice } from '../../components/LiveStreamLockNotice'
 import { useDeleteLiveStream, useLiveStreamList } from '../../hooks/useLiveStreams'
 import type { LiveStream, LiveStreamFormState } from '../../types/LiveStream.types'
+import { FormPanelSection } from '@app/components/form'
 
 export interface LiveStreamsPanelProps {
   /** The event whose live streams are shown. */
@@ -94,7 +95,7 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <FormPanelSection id="sectionLiveStreams" title="Live Streaming">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -104,9 +105,7 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
       <Show when={data}>
         <LiveStreamLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isOnline={data?.isOnline ?? true} />
       </Show>
-      <PrimaryCard
-        id="sectionLiveStreams"
-        title="Live Streaming"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Button id="btnAddLiveStream" startIcon={<Icon as={Plus} />} onClick={addLiveStream}>Add Live Stream</Button>
@@ -137,8 +136,8 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

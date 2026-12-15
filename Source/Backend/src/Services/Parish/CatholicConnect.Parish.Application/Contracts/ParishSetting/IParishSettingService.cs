@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.Application.Contracts.ParishSetting
 {
     /// <summary>
-    /// Service contract for the General Settings page of the Parish microservice (code prefixes, the public registration switch and the banner images
+    /// Service contract for the General Settings page of the Parish microservice (code prefixes, the Member Portal switches and the banner images
     /// of the signed-in user's parish). Acts as the business-logic layer between ParishSettingController and IParishSettingRepository.
     /// Responsibility:
     /// - Declares the read, save, banner read, upload and delete methods and wraps every outcome in ResultArgs with an explicit status code and message.

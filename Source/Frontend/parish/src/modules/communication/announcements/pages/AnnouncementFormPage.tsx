@@ -79,10 +79,7 @@ export default function AnnouncementFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={isEdit && !canWrite}>
-        <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this announcement.</Alert>
-      </Show>
-      <Form id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
+      <Form note={isEdit && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this announcement.</Alert> : undefined} id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAnnouncement" title="Announcement">
           <FormGrid cols={4}>

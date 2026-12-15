@@ -290,7 +290,7 @@ namespace CatholicConnect.Parish.API.Controllers.Household
         /// Validation Details: HouseholdStatusDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IHouseholdService.SetStatusAsync().
-        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409 (deactivating a household that has families), 500.
         /// </remarks>
         /// <param name="input">The household and the new status.</param>
         /// <returns>The outcome.</returns>
@@ -298,6 +298,7 @@ namespace CatholicConnect.Parish.API.Controllers.Household
         /// <response code="400">The form is invalid.</response>
         /// <response code="403">No Read/Write right on the feature.</response>
         /// <response code="404">No such household in the parish.</response>
+        /// <response code="409">The household has families, so it cannot be deactivated.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Parish.SetHouseholdStatus)]

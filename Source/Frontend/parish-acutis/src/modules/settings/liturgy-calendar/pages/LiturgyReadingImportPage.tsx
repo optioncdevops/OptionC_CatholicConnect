@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone, FormActions } from '@app/components/formControls'
-import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -138,7 +138,7 @@ export default function LiturgyReadingImportPage() {
         <Stepper steps={[...LITURGY_IMPORT_STEPS]} current={step} />
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
-            <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one reading per row and keep the columns marked with * filled.</Text>
+            <Alert id="txtImportDownloadHint" tone="info">Download the template, fill one reading per row and keep the columns marked with * filled.</Alert>
             <Row>
               <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
             </Row>
@@ -171,7 +171,7 @@ export default function LiturgyReadingImportPage() {
           </Show>
           <Show when={step === STEP_SAVE}>
             <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
-            <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
+            <Alert id="txtImportSaveHint" tone="info">Every row is saved together, or none if any row fails.</Alert>
             <Show when={problem}>
               <Alert tone="danger" title={PAGE_TITLE}>{problem}</Alert>
             </Show>

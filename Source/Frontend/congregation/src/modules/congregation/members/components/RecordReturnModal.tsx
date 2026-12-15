@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarCheck, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormTextField } from '@app/components/formControls'
+import { FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -60,6 +60,7 @@ export function RecordReturnModal({ pageTitle, absence, onClose }: RecordReturnM
       )}
     >
       <Stack gap={3}>
+        <FormRequiredNote id="txtRequiredNote" />
         <Text id="txtRecordReturnAbsence">{joinFilled([absence.absencePurposeName, absence.city, absence.countryName])}</Text>
         <FormTextField id="dtpAbsenceReturnDateRecord" control={control} name="returnDate" label="Return Date" type="date" required autoFocus placeholder="Select return date" min={startDate} max={todayIsoDate()} />
       </Stack>

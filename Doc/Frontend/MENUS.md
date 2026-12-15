@@ -24,8 +24,14 @@
 
 > **Phase 16 menu ids moved (2026-12-08, owner decision, script `854_Parish_PhaseSixteenMenu_Renumber.sql`, applied to the development database):** My Family 128 -> 300, Family Profile 129 -> 301, Sacramental Records 130 -> 302, Households 131 -> 303, Certificate Requests 132 -> 304, Certificate Approvals 133 -> 305 (128 and 129 are used by other streams). The ids in this document are the new ones; dated history keeps the old.
 
-> **Family Transfers added to the Parish portal (2026-12-09, phase 16 step E, owner decisions F5 to F7, F21, F22; scripts `855_Parish_FamilyTransferRequest.sql` and `856_Parish_FamilyTransferRequest_ListPaging.sql`, applied to the development database twice 2026-12-09, db-test 37/37, E2E 13/13; the pages are built and pass `npm run check`, not browser-tested):** My Family > Family Transfer (306, `/family-transfer`, role 10 Read/Write; only the Head of Family may ask) and the main menu item Family Transfers (307, `/family-transfers`, icon RefreshCw, roles 1, 6, 7, 11, 12 Read/Write). The immediate Transfer of the Families page is gone (F5): its row action is now Request Transfer, and a family moves only when the destination parish accepts the request (F21).
-> **Family Formations added to the Parish portal (2026-12-09, phase 16 step F, owner decisions F23 to F26; script `857_Parish_FamilyFormation.sql`, applied to the development database twice 2026-12-09, db-test 35/35, E2E 13/13; the pages are built and pass `npm run check`, not browser-tested):** the main menu item Family Formations (308, `/family-formations`, icon UserPlus, roles 1, 6, 7, 11, 12 Read/Write) with the tabs Requests and History; two adult members of different families form a new family in the parish of one of them, started by parish staff only (no member consent and no Member Portal page, F23) and completed by the destination parish's approval. The Family History page gained a Family Formation History card. Script 858 (same day) refuses a Family Transfers acceptance when a moving member's sign-in holds a staff role.
+> **Family Transfers added to the Parish portal (2026-12-09, phase 16 step E, owner decisions F5 to F7, F21, F22; scripts `855_Parish_FamilyTransferRequest.sql` and `856_Parish_FamilyTransferRequest_ListPaging.sql`, applied to the development database twice 2026-12-09, db-test 37/37, E2E 13/13; the pages are built and pass `npm run check`, not browser-tested):** My Family > Family Transfer (306, `/family-transfer`, role 10 Read/Write; only the Head of Family may ask) and the main menu item Family Transfers (307, `/family-transfers`, icon RefreshCw, roles 1, 6, 7, 11, 12 Read/Write; since 2026-12-10, script 889, a tab of Families, see "Parish menu order" below). The immediate Transfer of the Families page is gone (F5): its row action is now Request Transfer, and a family moves only when the destination parish accepts the request (F21).
+> **Family Formations added to the Parish portal (2026-12-09, phase 16 step F, owner decisions F23 to F26; script `857_Parish_FamilyFormation.sql`, applied to the development database twice 2026-12-09, db-test 35/35, E2E 13/13; the pages are built and pass `npm run check`, not browser-tested):** the main menu item Family Formations (308, `/family-formations`, icon UserPlus, roles 1, 6, 7, 11, 12 Read/Write) with the tabs Requests and History; two adult members of different families form a new family in the parish of one of them, started by parish staff only (no member consent and no Member Portal page, F23) and completed by the destination parish's approval. The Family History page gained a Family Formation History card. Script 858 (same day) refuses a Family Transfers acceptance when a moving member's sign-in holds a staff role. Since script 895 (owner request 2026-12-11, applied to the development database twice, db-test 10/10, E2E 15/15; not browser-tested) a new family is formed from one to 20 members of any age of this parish and at most one other parish, headed by an adult: the New Family Formation dialog has no Member Reference, Date Of Birth or Find Member; the members are picked from lists (Other Parish, Member Of, Member, Relationship In The New Family, Add Member, a members grid), and the grids show one Members column.
+> **Member self-service and My Parish Profile added to the Parish portal (2026-12-10, owner request after the demo at demo.optionc.com/parish; script `885_Parish_MemberSelfService.sql`, applied to the development database 2026-12-10, db-test 26/26; the pages are built, not browser-tested).** New menu row **310 My Parish Profile** (`/my-parish-profile`, Kind 2 under 300 My Family, SortOrder 12; default right Read Only for role 10 Member only; 309 is the Virtual Store "Master" row of script 796). Owner decisions 2026-12-10: General Settings (65) gains a Member Portal section with two switches, both off by default; with a switch off the page is read only (no request-update workflow); the Head of Family may then update the family's home phone, e-mail and addresses on Family Profile (301), a member the own mobile, e-mail and photo on My Profile; names, dates of birth, relationships and sacraments stay with the parish office. Family Profile and Sacramental Records (302) show the sacrament status; Add Family (5) gets "Create As Household" (the Households of 303). Details in Appendix B, rows 5, 65, 301, 302 and 310.
+> **Parish menu order (2026-12-10, owner request "move the New Registration and Certificate Approvals menu under the parish module, give Family Transfers as a tab in the Families menu, swap the order of Families and Households, bring Family Formation next to People"; script `889_Parish_ModuleFeature_ParishMenuOrder.sql`, applied to the development database twice 2026-12-10, db-test 10/10; `npm run check` passes, not browser-tested).** Only the order and place of seven rows change; ids, titles, routes and rights stay. The top block is Dashboard, Cluster Dashboard, Parish 360 View (111); the Parish section (30) opened with New Registrations (3) and Certificate Approvals (305) until script 891; in People, Households (303) comes before Families (5); Family Formations (308) follows People. Family Transfers (307) is no longer a menu item: it is a rights row under Families (like the Parish Store tab rows 119 to 126 under 117), User Rights lists it as Families > Family Transfers, and the Families page shows the tabs Families and Family Transfers, the second only to a role with Read Only or Read/Write on 307. `/family-transfers` opens Families on that tab (the saved notifications link to it).
+> **New Registrations and Certificate Approvals next to Community Directory (2026-12-11, owner request "Move the new registration and Certificate Approvals menu next to Community Directory"; script `891_Parish_ModuleFeature_RegistrationsNearDirectory.sql`, applied to the development database twice 2026-12-11, db-test 8/8; no frontend or backend change).** Only the SortOrder of six rows changes; ids, titles, routes, icons and rights stay. New Registrations (3) and Certificate Approvals (305) leave the top of the Parish section and come right after Community Directory (311), before People; Institutions, Religious Congregations, My Family and Community Directory keep their order. Row 311 is on the development database only (no script on this branch adds it); without it the two rows follow My Family, and 891 must be run again after the script that adds 311.
+> **Registration link switch moved and id prefixes optional (2026-12-11, owner requests; script `892_Parish_RegistrationLinkSwitch.sql`, applied to the development database twice 2026-12-11, db-test 9/9; `npm run check` passes, not browser-tested).** No menu row changes. The Enable Registration Link switch leaves General Settings (65) for the Registration Link card of New Registrations (3), saved on every toggle; the General Settings prefix fields are labelled "... Id Starts With" and none is required. Detail: the two page entries below.
+> **My Household added to the Parish portal and the household retire rule (2026-12-14, owner requests; scripts `906_Parish_MyHousehold.sql` and `907_Parish_Household_DeactivateWithoutFamilies.sql`, both applied to the development database twice 2026-12-14, db-test-906 19/19; `npm run check` passes, not browser-tested).** New menu row **313 My Household** (`/my-household`, Kind 2 under 300 My Family; default right Read Only for role 10 Member), shown in the menu and allowed by the API only to the Head of Household (like 306 Family Transfer for the Head of Family, script 905). The My Family order is now 301 Family Profile, 313 My Household, 304 Certificate Requests, 312 Sacrament Applications, 306 Family Transfer, 302 Sacramental Records. Family Profile (301) shows the Household card to every member whose family is in a household. On Households (303) a household may be made inactive, like deleted, only when no family is associated: Deactivate and Delete are offered only then (owner request 2026-12-14). Detail: rows 301, 303 and 313 below.
+> **Family member requests (2026-12-14, owner request; script `908_Parish_FamilyMemberRequest.sql`, applied to the development database twice 2026-12-14, db-test-908 20/20; `npm run check` passes, not browser-tested).** No new menu row. On Family Profile (301) the Head of Family of an active family has the button Add Family Member and the card Family Member Requests; the request goes to New Registrations (3), Member Requests tab, and once approved the person is a member of the head's family. New Registrations shows where each registration came from (owner choice: Application or Public Registration, on this page only). Detail: rows 3 and 301 below.
 >
 > **Community Directory added to the Parish portal (2026-12-10, owner request, step 1: listing only; script `860_Parish_CommunityDirectory.sql`, applied to the development database twice; the page `parish/src/modules/parish/community-directory` passes `npm run check` and was checked in the browser):** the main menu item Community Directory (311, `/community-directory`, icon BookUser, SortOrder 12: after Religious Congregations in the Parish section; roles 1, 6, 7, 11, 12 Read Only; not role 10 Member until the privacy step) with the counts and the tabs Families, Staff, Associations, Councils and Communities. Messaging, "I'm interested" and the privacy / My Listing choices of the design page `directory.html` are later steps. Menu ids 309 and 310 are taken on the development database, hence 311.
 
@@ -141,6 +147,8 @@ App `Source/Frontend/diocese`, API `/diocese`, table `Diocese.ModuleFeature`. Ea
 
 **2026-12-04:** row **75** Institution Report `/reports/institutions` (Institutions phase IN4, script `832_Diocese_ModuleFeature_InstitutionReport.sql`, written, not applied) is a child of 31 General Reports with the sort place of 44 Pastor Transfer (it shows after it); Admin Read/Write in every diocese and in the new-diocese template, other roles on User Rights. The page has a **Safe Environment Compliance** button that opens `/reports/institution-compliance` (Institutions IN5, same right, no menu row). The old Institutions tab of the Institute Report (`Report/GetInstitutionReport`) is no longer linked and is to be removed.
 
+**2026-12-11:** rows **15** and **16** are titled "Religious Orders Men" and "Religious Orders Women" (owner request "rename it in the Diocese menu and reports too", script `898_Diocese_ModuleFeature_ReligiousOrdersTitles.sql`, applied to the development database twice 2026-12-11, not to Pilot, Staging or Live), as the Parish items 36 and 37 since script 897; ids, routes and rights unchanged; 71 and 72 Religious Men / Women Congregations keep their titles. The custom report types 6 and 7 are named alike (script 899). The tree below keeps the 2026-11-18 titles.
+
 **Tree (as shown in the sidebar):**
 
 ```
@@ -175,8 +183,8 @@ SETTINGS
 | 11 | Church Profile | Cluster (was Mission Parish) |  | `/clusters` (was `/mission-parishes` until 2026-12-08) | Developed | Id, Name, Main Parish, Parishes, Number Of Parishes, Parish Priest |
 | 12 | Church Profile | Institutes |  | `/institutes` | Developed | Institute Id, Institute Name, Manage By, Status |
 | 14 | Church Profile | Members | Pastors Details | `/priests` | Developed | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
-| 15 | Church Profile | Members | Religious Men | `/religious-men` | Developed | Name, Designation, Parish (parish / mission parish), Email, Mobile Number, Sign-In |
-| 16 | Church Profile | Members | Religious Women | `/religious-women` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| 15 | Church Profile | Members | Religious Orders Men (was Religious Men, script 898, 2026-12-11) | `/religious-men` | Developed | Name, Designation, Parish (parish / mission parish), Email, Mobile Number, Sign-In |
+| 16 | Church Profile | Members | Religious Orders Women (was Religious Women, script 898, 2026-12-11) | `/religious-women` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | 43 | Church Profile | Members | Seminarians | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | 17 | Church Profile | Members | Staff Details | `/staff` | Developed | Id, First Name, Last Name, Mobile Number, Email, Role (Administrator badge), Status |
 | 33 | Church Profile | Members | Transfer | `/pastor-transfer` | Developed | First Name, Last Name, Current Parish, Current Role, Years In Post, Type (Parish / Cluster Parish, since 2026-12-08), Transfer To (parish or cluster select per row), Role (select per row: Parish Priest, Pastor, Associate Pastor, Assistant Pastor) |
@@ -206,23 +214,32 @@ SETTINGS
 
 App `Source/Frontend/parish`, API `/parish`, table `Parish.ModuleFeature`. Each page is described in detail in Appendices B and C.
 
-**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Vicariate, Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar (58, "Parish Calendar" since 2026-12-07), Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications, and since script 848 (phase 16 step B, not applied) Family Profile and Sacramental Records under My Family, and since script 866 (2026-12-11, Read Only) Community Directory; every right stays editable on User Rights.
+**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7; the places of Households, Family Transfers and Family Formations from script 889, 2026-12-10; the places of New Registrations and Certificate Approvals from script 891, 2026-12-11; the titles Religious Orders Men and Religious Orders Women from script 897, 2026-12-11; the My Family order from scripts 904 and 906, 2026-12-14).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Deanery (was Vicariate, script 848), Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar (58, "Parish Calendar" since 2026-12-07), Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications, and since script 848 (phase 16 step B, not applied) Family Profile and Sacramental Records under My Family, and since script 866 (2026-12-11, Read Only) Community Directory; every right stays editable on User Rights.
 
 ```
 Dashboard
 Cluster Dashboard                   (129, 2026-12-08, /cluster-dashboard; only while the own parish is in a live cluster)
-New Registrations
 Parish 360 View                     (111, new, /parish-360)
 PARISH                              (30, header, was Parish Profile)
-  Diocese, Vicariate, Parish, Cluster (34, was Mission Parishes; opens the not-found page since 2026-12-08), Our Pastors, Seminarian,
-  Institute [Coming Soon], Institutions
-  My Family (300, phase 16 step B, script 848) > Family Profile, Sacramental Records, Certificate Requests (304, phase 16 step C, script 853),
-                                                  Family Transfer (306, phase 16 step E, script 855)
-  Certificate Approvals (305, phase 16 step C, script 853; a main menu item after New Registrations)
-  Family Transfers (307, phase 16 step E, script 855; a main menu item)
-  Family Formations (308, phase 16 step F, script 857; a main menu item)
+  Diocese, Deanery (32, was Vicariate, script 848), Parish, Cluster (34, was Mission Parishes; opens the not-found page since 2026-12-08), Our Pastors, Seminarian,
+  Institute [Coming Soon], Institutions, Religious Congregations (113, script 335)
+  My Family (300, phase 16 step B, script 848) > Family Profile (301), My Household (313, script 906; Head of Household only),
+                                                  Certificate Requests (304, phase 16 step C, script 853), Sacrament Applications (312, script 902),
+                                                  Family Transfer (306, phase 16 step E, script 855; Head of Family only since script 905),
+                                                  Sacramental Records (302)   (order of scripts 904 and 906, 2026-12-14; My Parish Profile (310,
+                                                  script 885) was removed by script 903, 2026-12-11)
+  Community Directory (311, /community-directory; added on the development database 2026-12-10, no script on this branch)
+  New Registrations (3; under PARISH since script 889, 2026-12-10; after Community Directory since script 891, 2026-12-11)
+  Certificate Approvals (305, phase 16 step C, script 853; under PARISH since script 889; after New Registrations since script 891)
+  People > Households (303, phase 16 step D, script 852), Families (tabs Families and Family Transfers: 307, phase 16 step E,
+           script 855; a tab since script 889), Members, Religious Orders Men (36), Religious Orders Women (37; both were Religious Men and Religious Women until script 897, 2026-12-11),
+           Staff, Disabled Users (86, was Archive Users, script 848)
+  Family Formations (308, phase 16 step F, script 857; 
+after People since script 889)
+a main menu item)
   Community Directory (311, 2026-12-10, script 860; a main menu item after Religious Congregations, read only; role 10 Member too since script 866; Admin and Pastor Read/Write since script 868, to keep "Who to contact for...")
   People > Families, Households (303, phase 16 step D, script 852), Members, Religious Men, Religious Women, Staff, Archive Users
+
   Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
                          Anointing Of The Sick, Bereavement And Funerals
   Ministries (39, now a group) > Council, Associations, Communities, Groups, Programs, Activities
@@ -281,18 +298,21 @@ REPORTS
 |---|---|---|---|---|---|---|
 | 1 | - | Dashboard |  | `/` | Developed | Widgets: Parish Details card, count cards (Families, Members, Councils, Associations, Communities, Institutions; the Mission Parishes card removed 2026-12-08), banners, Announcements, Connect Cards, Councils, Groups And Associations, Institutions |
 | 129 | - | Cluster Dashboard |  | `/cluster-dashboard` | Developed (2026-12-08; script 856 applied to the development database only, not clicked through; shown only while the own parish is in a live cluster) | "Working In" switch (Read/Write only, in the page and in the API; Read Only sees the figures without the switch); filter Parish, Date From, Date To; tabs Dashboard (KPI cards, sacraments, Parish-Wise Overview, Upcoming Schedule, Pending Approvals) and Consolidated Reports (5 printable reports). Admin and Pastor Read/Write by default |
-| 3 | Administration | New Registrations |  | `/registrations` | Developed | Tabs: Family Requests (Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status); Member Requests; Sacramental Requests (Register, Entry Id, Name, Request For, Status) |
+| 3 | Administration | New Registrations |  | `/registrations` | Developed | Tabs: Family Requests (Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status, Source); Member Requests (Source since script 908: Application or Public Registration); Sacramental Requests (Register, Entry Id, Name, Request For, Status); Sacrament Applications (2026-12-14, script 902: Sacrament, Member, Family, Preferred Date, Notes, Applied By, Applied On, Status, Recorded, Decision Note; Approve, Reject) |
 | 5 | Administration | People | Families | `/families` | Developed | Id, Family Name, Head, Members, Home Phone, Registered On, Status |
-| 131 | Administration | People | Households | `/households` | Developed (phase 16 step D, 2026-12-08; script 852 applied) | Ref, Household Name, Head Of Household, No. Of Families, No. Of Members, Street Address, City, State, Status |
+| 303 | Administration | People | Households | `/households` | Developed (phase 16 step D, 2026-12-08; script 852 applied; id 131 until script 854; Deactivate and Delete only without families since script 907, 2026-12-14) | Ref, Household Name, Head Of Household, No. Of Families, No. Of Members, Street Address, City, State, Status |
 | 304 | Parish | My Family | Certificate Requests | `/certificate-requests` | Developed (phase 16 step C, 2026-12-08; script 853 applied; Correct And Resubmit since script 859, 2026-12-09) | Request Ref, Requested On, Member, Certificate, Issuing Parish, Purpose, Status, Parish Note |
+| 312 | Parish | My Family | Sacrament Applications | `/sacrament-applications` | Developed (2026-12-14; script 902; not browser-tested; staff approve and reject on the Sacrament Applications tab of New Registrations) | Applied On, Member, Sacrament, Preferred Date, Status, Recorded, Notes, Parish Note, Applied By |
+| 313 | Parish | My Family | My Household | `/my-household` | Developed (2026-12-14; script 906 applied; not browser-tested; Head of Household only: other members get no menu entry and a 403) | Summary card (Household Reference, Head Of Household, Families, Members, Address); Families: Family Ref, Family Name, Head Of Family, Members, Joined On, Status; View Members (Name, Relationship, Role, Status); read only |
 | 305 | Parish | - | Certificate Approvals | `/certificate-approvals` | Developed (phase 16 step C, 2026-12-08; script 853 applied; Return For Correction since script 859, 2026-12-09) | Request Ref, Requested On, Requested By, Member, Certificate, Register Ref, Purpose, Status, Viewed On |
-| 306 | Parish | My Family | Family Transfer | `/family-transfer` | Developed (phase 16 step E, 2026-12-09; scripts 855 and 856 applied) | Request Ref, Requested On, To Parish, Proposed Date, Status, Transferred On, Parish Note |
-| 307 | Parish | - | Family Transfers | `/family-transfers` | Developed (phase 16 step E, 2026-12-09; scripts 855 and 856 applied) | Request Ref, Requested On, Family, Head Of Family, From Parish, To Parish, Proposed Date, Status, Requested By (Outgoing / Incoming, status filter) |
-| 308 | Parish | - | Family Formations | `/family-formations` | Developed (phase 16 step F, 2026-12-09; script 857 applied) | Formation Ref, New Family, First Member, Second Member, Parish Of The New Family, Requested On (Effective Date on the History tab), Status, Approved By (tabs Requests and History; Requests: Awaiting This Parish / All Requests, status filter) |
+| 306 | Parish | My Family | Family Transfer | `/family-transfer` | Developed (phase 16 step E, 2026-12-09; scripts 855 and 856 applied; Head of Family only since script 905, 2026-12-14: other members get no menu entry and a 403) | Request Ref, Requested On, To Parish, Proposed Date, Status, Transferred On, Parish Note |
+| 307 | Parish | People | Families > Family Transfers (tab) | `/family-transfers` (opens the tab of `/families`) | Developed (phase 16 step E, 2026-12-09; scripts 855 and 856 applied; a tab of Families since script 889, 2026-12-10) | Request Ref, Requested On, Family, Head Of Family, From Parish, To Parish, Proposed Date, Status, Requested By (Outgoing / Incoming, status filter) |
+| 310 | Parish | My Family | My Parish Profile | `/my-parish-profile` | Developed (2026-12-10; script 885 applied; not browser-tested) | Tabs Parish Information, Clergy (Name, Role), Mass Schedule (Type, Day Or Date, Time, Place, Language, Description, Note), Office Timings (Day, Office Hours; since 2026-12-10, script 887), Ministries (Name, Type), Staff Directory (Name, Designation, Email); read only |
+| 308 | Parish | - | Family Formations | `/family-formations` | Developed (phase 16 step F, 2026-12-09; script 857 applied) | Formation Ref, New Family, Members (since script 895, in place of First Member and Second Member), Parish Of The New Family, Requested On (Effective Date on the History tab), Status, Approved By (tabs Requests and History; Requests: Awaiting This Parish / All Requests, status filter) |
 | 311 | Parish | - | Community Directory | `/community-directory` | Developed (step 1 2026-12-10, script 860, checked in the browser; tabs, search, Message buttons and My Listing 2026-12-11, scripts 863 to 867 applied, not yet clicked through; "Who to contact for..." 2026-12-11, script 868, and the school leaders fix, script 869, applied, not yet clicked through; Read Only for roles 7, 11, 12 and 10 Member (since 866), Read/Write for 1 Admin and 6 Pastor (since 868)) | Search banner (Households, Ministries, Groups, Parish Staff counts; Search Directory); tabs Parish (parish details, priests, Mass times, Who To Contact For with a Manage button for Read/Write: `/directory-contacts`, `/add-directory-contact`, `/edit-directory-contact`), Members (A to Z filter, cards of the listed households with only what each shares; the listing switches are in Account & Security, Privacy Settings), Ministries, Parish Staff, Parish Council (Member, Role, Term; next and past meetings), School (school card, leadership, teachers and staff with their class, the signed-in user's children's teachers first), Groups; Message icon buttons for people with an active sign-in |
 | 6 | Administration | People | Members | `/members` | Developed | Id, Name, Family Id, Family Name, Mobile Number, Registered On, Status |
-| 36 | Administration | People | Religious Men | `/religious-men` | Developed | Name, Designation, Congregation, Email, Mobile Number, Sign-In (Mission Parish column removed 2026-12-08) |
-| 37 | Administration | People | Religious Women | `/religious-women` | Developed | Name, Designation, Congregation, Email, Mobile Number, Sign-In (Mission Parish column removed 2026-12-08) |
+| 36 | Administration | People | Religious Orders Men (was Religious Men, script 897, 2026-12-11) | `/religious-men` | Developed | Name, Designation, Congregation, Email, Mobile Number, Sign-In (Mission Parish column removed 2026-12-08) |
+| 37 | Administration | People | Religious Orders Women (was Religious Women, script 897, 2026-12-11) | `/religious-women` | Developed | Name, Designation, Congregation, Email, Mobile Number, Sign-In (Mission Parish column removed 2026-12-08) |
 | 7 | Administration | People | Staff | `/staff` | Developed | Id, Name, Mobile Number, Email, Primary Role, Created Date, Status |
 | 86 | Administration | People | Disabled Users (was Archive Users, 2026-12-07) | `/archived-members` | Developed | Members tab: Id, Name, Family Id, Family Name, Role, Date Of Birth, Mobile Number, Archived At. Staff tab: Id, Name, Role, Mobile Number, Archived At |
 | 9 | Administration | Sacramental Register | Baptism | `/baptism` | Developed | Baptism Id, Family Name, Member, Date Of Baptism, Baptism Name, God Parents, Minister |
@@ -311,7 +331,7 @@ REPORTS
 | 110 | Administration | Communication | Forums | `/forums` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
 | 31 | Parish Profile | Diocese |  | `/diocese` | Developed | none. Stat cards (Diocese At A Glance): Parishes, Deaneries (Mission Parishes removed 2026-12-08). Diocese Information: Name, Id, Motto, Bishop, Bishop Email, Start Date, Establishment Date. Contact Details: Address, Email, Mobile Number, Phone, Fax, Website. History |
 | 32 | Parish Profile | Deanery (was Vicariate, 2026-12-07) |  | `/vicariate` | Developed | none. Stat cards (Deanery At A Glance): Parishes (Mission Parishes removed 2026-12-08). Deanery Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
-| 33 | Parish Profile | Parish |  | `/parish` | Developed | none. Parish Information: Patron, Diocese, Deanery, Parish Priest, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Parish Priest And Clergy. Cluster (read only, 2026-12-08). History. Notes (the Mission Parishes section removed 2026-12-08) |
+| 33 | Parish Profile | Parish |  | `/parish` | Developed (redesigned 2026-12-10 after the prototype, script 890) | Cards (2026-12-10): banner (logo, name, diocese · deanery · town, badges Id, Est. year, Patron, Masses languages; the quick links removed 2026-12-11); Message From The Pastor (2026-12-11, script 868, for every reader; when none is saved only for a writer of Pastor Message); Parish Information (Patron, Diocese, Deanery, Parish Priest, Start Date, Establishment Date, Landmark, Address, Phone (Landline), Mobile Number, Email, Website); Clergy; Mass Schedule (Day Or Date, Time, Language, Place); Office Timings (Day, Office Hours; script 888); Ministries (Ministry, Category); Cluster (read only, 2026-12-08); Staff Directory (Name, Designation, Email); History and Notes (only when present); Pastor History (the Mission Parishes section removed 2026-12-08) |
 | 34 | Parish Profile | Cluster (caption since script 148; was Mission Parishes) |  | `/mission-parishes` (no page since 2026-12-08) | Removed from the app 2026-12-08 (owner request, screens only): the menu row is still in the database, so a role with it sees the entry and it opens the not-found page; the `MissionParish/*` API is unchanged | was: Id, Mission Parish, Patron, Establishment Date, City, Mobile Number |
 | 101 | Parish Profile | Our Pastors |  | `/our-pastors` | Developed | Name, Role, Email |
 | 105 | Parish Profile | Seminarian |  | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
@@ -328,7 +348,7 @@ REPORTS
 | 58 | Worship & Scheduling | Parish Calendar (was Liturgy Calendar `/liturgy-calendar`, 2026-12-07) |  | `/parish-calendar` | Developed | Month View: entries colour coded by category (max 3 per day); List View: the month by day; category filter chips with counts; item dialog (Edit, Delete for own items; reading texts for a reading) |
 | 92 | Worship & Scheduling | Planning And Setup | Worship Services | `/worship-services` | Developed | Service Title, Date Of Service, Time, Place, Template |
 | 93 | Worship & Scheduling | Planning And Setup | Templates | `/worship-templates` | Developed | Template Name, Date Of Service, Created At |
-| 89 | Worship & Scheduling | Planning And Setup | Settings | `/worship-settings` | Developed | n/a |
+| 89 | Worship & Scheduling | Planning And Setup | Settings | `/worship-settings` | Developed | Parish Office Timings (since 2026-12-10, script 887): Day, Opening Time, Closing Time |
 | 60 | Worship & Scheduling | Teams And Roles |  | `/teams-roles` | Developed | Teams: Team Name, Active Member Count, Inactive Member Count. Roles: Role, In Use |
 | 61 | Worship & Scheduling | Song Library |  | `/song-library` | Developed | Category, Song Name, Song Link |
 | 63 | Worship & Scheduling | Daily Reading |  | `/daily-readings` | Developed | Reading Title, Reading Date, Book Name, Bible Verse, Reference |
@@ -460,7 +480,7 @@ The legacy sacramental report columns are from `Doc/Migration/DiocesePortal/Inve
 |---|---|
 | All three | `/login`, `/forgot-password`, `/reset-password` (Parish: forgot password is still Deferred, MAPPING 0.10), `/profile` (My Profile, from the header account menu) |
 | Diocese | `/parish-profile` (read-only parish view from the Parish list), `/auto-login` (sign-in handed over from the Acutis portal), the `/add-*`, `/edit-*`, `/import-*` and `/view-*` forms |
-| Parish | `/register` (public family and member registration, opened by the parish's link), `/notifications` (also the header bell; a menu entry, 112 Notifications, since script 148 of 2026-11-19), `/my-requests` and `/sacrament-request` (a read-only user's request for a certificate or a correction), `/family-history`, `/bulk-edit-families`, the imports (`/import-families`, `/import-staff`, `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony`), the five certificate print pages, `/report-print`, `/auto-login` |
+| Parish | `/register` (public registration, opened by the parish's link: Register As Family / Register As Member, which open `/register-family` and `/register-member`), `/notifications` (also the header bell; a menu entry, 112 Notifications, since script 148 of 2026-11-19), `/my-requests` and `/sacrament-request` (a read-only user's request for a certificate or a correction), `/family-history`, `/bulk-edit-families`, the imports (`/import-families`, `/import-staff`, `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony`), the five certificate print pages, `/report-print`, `/auto-login` |
 | Acutis | `/diocese-users`, `/parish-users` (read-only account lists of a diocese or a parish), `/import-reading` (readings import wizard), the add and edit forms |
 
 ### 6.3 Parish rows hidden in the seed (27, and 44 since script 851; not shown, not grantable)
@@ -493,7 +513,7 @@ The three portals show the same kinds of data, under different names and routes.
 | Clusters (2026-12-08) | Cluster `/clusters` (edit) | the Cluster card of Parish `/parish` (read only) and Cluster Dashboard `/cluster-dashboard` (figures of every parish of the cluster, parish switch) | - | one record set, `dbo.Cluster` |
 | Institutes | Institutes `/institutes` | Institute `/institutes` (Coming Soon) and Institutions `/institutions` | - | "Institute" vs "Institutions" confuses users |
 | Clergy | Members > Pastors Details `/priests` | Our Pastors `/our-pastors` (read only) | - | three names for one thing (plus the hidden "Ordained Priests") |
-| Religious men and women | Members > Religious Men, Religious Women | People > Religious Men, Religious Women | - | |
+| Religious men and women | Members > Religious Orders Men, Religious Orders Women (Religious Men, Religious Women until script 898, 2026-12-11) | People > Religious Orders Men, Religious Orders Women (Religious Men, Religious Women until script 897, 2026-12-11) | - | the two portals name the pages alike again since 2026-12-11 (owner request "rename it in the Diocese menu and reports too"; the custom report types follow, scripts 899 and 900) |
 | Seminarians | Members > Seminarians (child) | Parish Profile > Seminarian (top item) | - | different section and number |
 | Staff | Members > Staff Details `/staff` | People > Staff `/staff` | - | "Members" means clergy and staff in the Diocese portal but lay parishioners in the Parish portal |
 | Ministry bodies | Council, Commissions, Associations, Communities | Council, Associations, Communities (Base Community until 2026-12-08) | - | one shared page per portal (`MINISTRY_KINDS`) |
@@ -860,7 +880,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Legacy | `/priests`, `/add-priests[/:id]`; MAPPING 3.1, 3.2 |
 | Notes | Menu "Pastors Details" vs form "Pastor Details" vs Parish portal "Our Pastors"/"Ordained Priests". The tab labelled "Tags" holds the notes field (key `notes`). The History tab overlaps the Pastor Transfer report (44). |
 
-#### 15. Church Profile > Members > Religious Men
+#### 15. Church Profile > Members > Religious Orders Men (was Religious Men)
 | Item | Detail |
 |---|---|
 | Route | `/religious-men` |
@@ -873,9 +893,9 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Sub-pages | `/add-religious-man`, `/edit-religious-man` |
 | API | `ReligiousMen/GetPeople`, `GetPerson`, `GetPersonOptions`, `SavePerson`, `UpdatePerson`, `DeletePerson`, `GetPhoto`, `UploadPhoto`, `RemovePhoto` (DPCommon shared service) |
 | Legacy | `/religious-brothers-details` + add/edit; MAPPING 3.3 |
-| Notes | Same page/columns as 16 and 43; module identical to the Parish app's (only `religiousPortal.ts` differs). Legacy "promote to pastor" not offered. |
+| Notes | Same page/columns as 16 and 43; module identical to the Parish app's (only `religiousPortal.ts` differs). Legacy "promote to pastor" not offered. Since 2026-12-11 (script 898, owner request "rename it in the Diocese menu and reports too") the menu item and the list page title are "Religious Orders Men", as in the Parish portal (Id 36); the form title ("Religious Man Details"), the Add Religious Man button, the route and the API stay. |
 
-#### 16. Church Profile > Members > Religious Women
+#### 16. Church Profile > Members > Religious Orders Women (was Religious Women)
 | Item | Detail |
 |---|---|
 | Route | `/religious-women` |
@@ -888,7 +908,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Sub-pages | `/add-religious-woman`, `/edit-religious-woman` |
 | API | `ReligiousWomen/*` (same 9 actions as 15) |
 | Legacy | `/religious-sisters-details`; MAPPING 3.4 |
-| Notes | Identical screen to 15 with another controller. |
+| Notes | Identical screen to 15 with another controller. Since 2026-12-11 (script 898) the menu item and the list page title are "Religious Orders Women" (Parish Id 37 alike); the form title ("Religious Woman Details"), the route and the API stay. |
 
 #### 43. Church Profile > Members > Seminarians
 | Item | Detail |
@@ -903,7 +923,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Sub-pages | `/add-seminarian`, `/edit-seminarian` |
 | API | `Seminarians/*` (same 9 actions) |
 | Legacy | `/view-semenarian-details` (no menu; broken in legacy: saved seminarians never listed); MAPPING 3.5 |
-| Notes | New menu item (43) not in the legacy menu. Not offered as a Custom Report type (Pastor, Staff, Religious Men, Religious Women only). Parish portal shows "Seminarian" as a top item, not in a group. |
+| Notes | New menu item (43) not in the legacy menu. Not offered as a Custom Report type (Pastor, Staff, Religious Orders Men, Religious Orders Women only; the last two were Religious Men, Religious Women until script 899, 2026-12-11). Parish portal shows "Seminarian" as a top item, not in a group. |
 
 #### 17. Church Profile > Members > Staff Details
 | Item | Detail |
@@ -1125,7 +1145,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Main columns | List: Code, Report Name, Report Type, Report Description. Viewer: the columns chosen in the report (dynamic) |
 | Search and filters | List: "Search by name or code..."; viewer: "Search by first or last name..." |
 | Actions | Add Custom Report (Read/Write only); row View (also row click), Edit, Delete; CSV / Print. Builder: Preview, Save, Cancel. Viewer: Back, Edit, Print, CSV |
-| Form (main fields) | Report Details: Report Type (Pastor, Staff, Religious Men, Religious Women; fixed after save), Report Name, Report Description; Columns (picker grouped by category, in chosen order); Preview grid |
+| Form (main fields) | Report Details: Report Type (Pastor, Staff, Religious Orders Men, Religious Orders Women (Religious Men, Religious Women until script 899, 2026-12-11); fixed after save), Report Name, Report Description; Columns (picker grouped by category, in chosen order); Preview grid |
 | Sub-pages | `/add-custom-report`, `/edit-custom-report`, `/view-custom-report` |
 | API | `CustomReport/GetCustomReports`, `GetCustomReport`, `GetCustomReportColumns`, `RunCustomReport`, `SaveCustomReport`, `UpdateCustomReport`, `DeleteCustomReport` |
 | Legacy | `Custom-Report-Details` list / builder / viewer; MAPPING 6.5 |
@@ -1273,31 +1293,31 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Route | `/registrations` |
 | Status | Developed |
 | Page type | Approval queue (3 tabs) + Registration Link card |
-| Main columns | Family Requests tab: Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status, Family Id. Member Requests tab: Member Name, Email, Mobile Number, Registration Date, Status, Family Id. Sacramental Requests tab: Register, Entry Id, Name, Request For, Reason, Requested By, Requested At, Status, Decision Note |
-| Search and filters | Family/Member tabs: search "Search by name or email", Status select (Waiting by default). Sacramental tab: "Search by entry id or requester", Register and Status selects |
-| Actions | Family/Member: View (opens `RegistrationViewDialog` with Approve and Reject while waiting, Read/Write only; a member approval picks the family in a server-searched select, optional, P61). Sacramental: Approve, Reject (`SacramentDecisionDialog`: optional note / required reason). Registration Link card: read-only link `/register?key=...` with Open/Closed badge |
+| Main columns | Family Requests tab: Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status, Source, Family Id. Member Requests tab: Member Name, Email, Mobile Number, Registration Date, Status, Source, Family Id (Source since script 908, 2026-12-14: a badge, Application for a Head of Family's request from the Family Profile, Public Registration for the public link). Sacramental Requests tab: Register, Entry Id, Name, Request For, Reason, Requested By, Requested At, Status, Decision Note |
+| Search and filters | Family/Member tabs: search "Search by name or email" (the server also matches the other shown columns and, since script 908, the words Application / Public Registration), Status select (Waiting by default). Sacramental tab: "Search by entry id or requester", Register and Status selects |
+| Actions | Family/Member: View (opens `RegistrationViewDialog` with Approve and Reject while waiting, Read/Write only; a member approval picks the family in a server-searched select, optional, P61; since script 908 the dialog shows Source and, for an application request, Sent By and Family, and its approval shows an info alert instead of the family picker: the person joins the head's family). Sacramental: Approve, Reject (`SacramentDecisionDialog`: optional note / required reason). Registration Link card: Enable Registration Link switch (since 2026-12-11, script 892, moved from General Settings; saved on every toggle, no Save or Cancel; Read/Write only) and the read-only link `/register?key=...` |
 | Form (main fields) | none (dialogs only) |
 | Sub-pages | none from the menu page; related: `/register` (public), `/sacrament-request`, `/my-requests` |
-| API | `Registration/GetRegistrations`, `GetRegistration`, `GetRegistrationLink`, `ApproveRegistration`, `RejectRegistration`, `SearchRegistrationFamilies`; `SacramentRequest/GetSacramentRequests`, `ApproveSacramentRequest`, `RejectSacramentRequest` |
+| API | `Registration/GetRegistrations`, `GetRegistration`, `GetRegistrationLink`, `SetRegistrationLink`, `ApproveRegistration`, `RejectRegistration`, `SearchRegistrationFamilies`; `SacramentRequest/GetSacramentRequests`, `ApproveSacramentRequest`, `RejectSacramentRequest` |
 | Legacy | `registers` (Family Request, Member Request tabs + Sacramental requests tab); MAPPING 6.1, 6.2 Tested; 6.3: the Facility Request tab Dropped, the Mass Request approval Tested on the Mass Requests list instead of a tab here (Parish phase 14, 2026-11-19) |
-| Notes | Menu title "New Registrations", page title "Registrations". No mail and no sign-in account on approval (P35). The registration switch lives in General Settings. |
+| Notes | Menu title "New Registrations", page title "Registrations". No mail and no sign-in account on approval (P35). The registration switch lives here since 2026-12-11 (owner request, script 892; it was on General Settings). |
 
 #### 5. Administration > People > Families
 | Item | Detail |
 |---|---|
 | Route | `/families` |
 | Status | Developed |
-| Page type | List + Add/Edit form (+ transfer request dialog, history, bulk edit, import) |
+| Page type | List with the tabs Families and Family Transfers (since 2026-12-10, script 889; the second tab only with Read Only or Read/Write on Family Transfers 307, `/family-transfers` opens it) + Add/Edit form (+ transfer request dialog, history, bulk edit, import) |
 | Main columns | Id, Family Name, Head, Members, Home Phone, Registered On, Status |
 | Search and filters | "Search by id or name" |
-| Actions | Toolbar: Head Of Family Report (every role with the right), and for a Read/Write role Import, Bulk Edit, Add Family. Row: Edit / View, History, Request Transfer (with Read/Write on Family Transfers 307, active families only; phase 16 step E), Delete |
-| Form (main fields) | Basic Information: Id (only when codes are typed), Family Name, Home Phone, Email, Active (no head select since phase 16 step A; no Base Community and no Mission Parish since 2026-12-08). Physical Address: Address, City, Country, State, Zip Code. Mailing Address: "Mailing Address Is The Same As The Physical Address", Mailing Address, Mailing City, Mailing Country, Mailing State, Mailing Zip Code. Members (drafts in a dialog on add; links to `/edit-member` on edit, with the Change Head Of Family button for a Read/Write role) |
+| Actions | Toolbar (Families tab only): Head Of Family Report (every role with the right), and for a Read/Write role Import, Bulk Edit, Add Family. Row: Edit / View, History, Request Transfer (with Read/Write on Family Transfers 307, active families only; phase 16 step E), Delete |
+| Form (main fields) | Basic Information: Id (only when codes are typed), Family Name, Home Phone, Email, Active (no head select since phase 16 step A; no Base Community and no Mission Parish since 2026-12-08); on an add since script 885 "Create As Household" (ticked by default: the family also becomes a household of its own) and, when unticked, the required Household select (the active households, searched on the server). Physical Address: Address, City, Country, State, Zip Code. Mailing Address: "Mailing Address Is The Same As The Physical Address", Mailing Address, Mailing City, Mailing Country, Mailing State, Mailing Zip Code. Members (drafts in a dialog on add; links to `/edit-member` on edit, with the Change Head Of Family button for a Read/Write role) |
 | Sub-pages | `/add-family`, `/edit-family`, `/family-history`, `/bulk-edit-families`, `/import-families`, `/family-head-report`; Request Transfer dialog (since phase 16 step E: Destination Parish searched on the server, any diocese; Transfer Reason; Proposed Transfer Date, information only; Remarks; it creates a request, the family does not move); Change Head Of Family dialog (New Head Of Family: the eligible members only, Effective Date, Reason) |
-| API | `Family/*` (GetFamilies, GetFamily, GetFamilyOptions, SaveFamily, UpdateFamily, DeleteFamily, BulkUpdateFamilies), `FamilyTransfer/GetFamilyTransferDestinations` and `SaveFamilyTransfer`, `FamilyTransferHistory/GetFamilyTransferHistory` (phase 16 step E; `FamilyTransfer/GetTransferOptions`, `TransferFamily` and `GetFamilyHistory` removed), `FamilyFormationHistory/GetFamilyFormationHistory` (phase 16 step F), `FamilyHead/*` (GetFamilyHeadCandidates, GetFamilyHeadHistory, GetFamilyHeadIssues, ChangeFamilyHead; phase 16 step A), `FamilyImport/*` |
+| API | `Family/*` (GetFamilies, GetFamily, GetFamilyOptions, GetFamilyHouseholds (script 885), SaveFamily, UpdateFamily, DeleteFamily, BulkUpdateFamilies), `FamilyTransfer/GetFamilyTransferDestinations` and `SaveFamilyTransfer`, `FamilyTransferHistory/GetFamilyTransferHistory` (phase 16 step E; `FamilyTransfer/GetTransferOptions`, `TransferFamily` and `GetFamilyHistory` removed), `FamilyFormationHistory/GetFamilyFormationHistory` (phase 16 step F), `FamilyHead/*` (GetFamilyHeadCandidates, GetFamilyHeadHistory, GetFamilyHeadIssues, ChangeFamilyHead; phase 16 step A), `FamilyImport/*` |
 | Legacy | `families`, `add-family-details`, `add-family-members`, `family-history-details/:familyId`, `families-bulk-edit`, `import-family-members`; MAPPING 3.1 to 3.5, 4.4 Tested |
-| Notes | A Member (role 10) sees only the own family. A transfer is a request to any live main parish of any diocese, approved by this parish and accepted by the destination on Family Transfers (307) since phase 16 step E (F5, F7, F21; until then an immediate move within the same diocese, P13). Bulk edit at most 500 families. |
+| Notes | A Member (role 10) sees only the own family. A transfer is a request to any live main parish of any diocese, approved by this parish and accepted by the destination on Family Transfers (307; its own page until 2026-12-10, now the Family Transfers tab of this page) since phase 16 step E (F5, F7, F21; until then an immediate move within the same diocese, P13). Bulk edit at most 500 families. |
 
-#### 131. Administration > People > Households
+#### 303. Administration > People > Households
 | Item | Detail |
 |---|---|
 | Route | `/households` |
@@ -1305,12 +1325,12 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Page type | List + Add/Edit form + details page with dialogs |
 | Main columns | Ref, Household Name, Head Of Household, No. Of Families, No. Of Members, Street Address, City, State, Status |
 | Search and filters | Search (code, name, head, address, city, state; on the server), Filter By Status |
-| Actions | Toolbar: Add Household (Read/Write). Row: View; for Read/Write Edit (active only), Activate / Deactivate, Delete |
-| Form (main fields) | Household Information: Household Name (the reference `HH0001` ... generated on save). On an add only: Families (at most 20 free families of the parish) and Head Of Household (from the chosen families). Household Address: Address Line 1 and 2, City, Country, State, Zip Code (independent of the family addresses, F12) |
+| Actions | Toolbar: Add Household (Read/Write). Row: View; for Read/Write Edit (active only), Activate / Deactivate, Delete (since script 907, 2026-12-14: Deactivate and Delete only for a household without families; Activate for any inactive one) |
+| Form (main fields) | Household Information: Household Name (the reference `HH0001` ... generated on save). On an add only: Families (at most 20 free families of the parish; since 2026-12-11, owner choice "Tick in a table": the card Select Families with an "{n} Selected" badge and a server-paged, searched table (Select, Family Ref, Family Name, Head Of Family, Members), ticks kept across pages and searches, the unticked boxes disabled at 20, and a Selected Families card with Remove; the Family dropdown and Add Family button before) and Head Of Household (from the chosen families; "Select a family first" until one is ticked). Household Address: Address Line 1 and 2, City, Country, State, Zip Code (independent of the family addresses, F12) |
 | Sub-pages | `/add-household`, `/edit-household`, `/household-details` (cards Household Information, Associated Families, Household Members, Association History; Back To Households, Edit, Associate Family, Change Head Of Household, Activate / Deactivate, Delete); dialogs Associate Family, Remove Family Association (Reason required), Change Head Of Household |
 | API | `Household/*` (GetHouseholds, GetHousehold, GetHouseholdOptions, GetHouseholdFamilyChoices, GetHouseholdHeadCandidates, SaveHousehold, UpdateHousehold, DeleteHousehold, AssociateHouseholdFamily, RemoveHouseholdFamily, ChangeHouseholdHead, SetHouseholdStatus) |
 | Legacy | none (new in Catholic Connect) |
-| Notes | Same parish only; a transferred or deleted family leaves its household (F12). Head of Household: the Head of Family rule (F17). An inactive household keeps its families and is frozen (F18). Delete only without current families, history kept (F19). |
+| Notes | Menu id 131 until script 854. Since script 885 Add Family (5) can create the household of a new family or add it to one of these. Same parish only; a transferred or deleted family leaves its household (F12). Head of Household: the Head of Family rule (F17). An inactive household is frozen (F18); since script 907 (owner request 2026-12-14) a household is made inactive only without current families (the API answers 409 "This Household Has Families And Cannot Be Made Inactive."), so only a household made inactive before still keeps families. Delete only without current families, history kept (F19). |
 
 #### 6. Administration > People > Members
 | Item | Detail |
@@ -1320,14 +1340,14 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Page type | List + Add/Edit form (multipart, with Notes card) |
 | Main columns | Id, Name, Family Id, Family Name, Mobile Number, Registered On, Status |
 | Search and filters | "Search by name, id or family" |
-| Actions | Toolbar: Add Member. Row: Edit / View, Archive, Delete |
-| Form (main fields) | Basic Information: Family, Id, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Gender, Hispanic, Ethnicity, Relationship. Contact Details: Email, Mobile Number, Blood Group, Marital Status, Active. Education And Work: Study Level, Program, Occupation, Annual Income. Photo. Portal Access: Portal Sign-In Access, Sign-In Email, Password. Sacrament blocks: Baptism, Holy Eucharist, Confirmation, Matrimony, Anointing Of The Sick (date, parish, pastor, place, godparents / sponsor / witnesses, burial). Notes card (edit only) |
+| Actions | Toolbar: Add Member. Row: Edit / View, Disable (icon Ban since 2026-12-11), Delete |
+| Form (main fields) | Basic Information: Family, Id, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Gender, Hispanic, Ethnicity, Relationship. Contact Details: Email, Mobile Number, Blood Group (optional since 2026-12-11, script 894), Marital Status, Active. Education And Work: Study Level, Program, Occupation, Annual Income. Photo. Portal Access: Portal Sign-In Access, Sign-In Email, Password. Sacraments section with one tab per sacrament (since 2026-12-11): Baptism, Holy Eucharist, Confirmation, Matrimony, Anointing Of The Sick (date, parish, pastor, place, godparents / sponsor / witnesses, burial). Notes card (edit only) |
 | Sub-pages | `/add-member`, `/edit-member` |
 | API | `Member/*` (GetMembers, GetMember, GetMemberOptions, GetMemberPhoto, SaveMember, UpdateMember, ArchiveMember, DeleteMember), `MemberNote/*` |
 | Legacy | `members`, `add-member-details/...`; MAPPING 3.6 to 3.8 Tested |
-| Notes | The family head cannot be archived or deleted. The sacrament blocks on the member form duplicate data also held by the six registers (Id 9 to 15). No Import button here: members are imported with families (`/import-families`). |
+| Notes | The family head cannot be archived or deleted. The sacrament tabs on the member form duplicate data also held by the six registers (Id 9 to 15). No Import button here: members are imported with families (`/import-families`). |
 
-#### 36. Administration > People > Religious Men
+#### 36. Administration > People > Religious Orders Men (was Religious Men)
 | Item | Detail |
 |---|---|
 | Route | `/religious-men` |
@@ -1340,9 +1360,9 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Sub-pages | `/add-religious-man`, `/edit-religious-man` |
 | API | `ReligiousMen/*` (GetPeople, GetPerson, GetPersonOptions, GetPhoto, SavePerson, UpdatePerson, UploadPhoto, RemovePhoto, DeletePerson) |
 | Legacy | `religious-brothers`, `add-religious-brothers`, `edit-religious-brothers/:UserId` (Diocese `Priest/*` API); MAPPING 4.6 Tested |
-| Notes | P21: one record set shared with the Diocese portal (DPCommon, `dbo`); the `religious-people` module was copied from the `diocese` app (`utils/religiousPortal.ts` holds the portal differences); the two copies are no longer identical. In the Parish portal the parish is the token's; since 2026-12-08 there is no mission parish column or field. |
+| Notes | P21: one record set shared with the Diocese portal (DPCommon, `dbo`); the `religious-people` module was copied from the `diocese` app (`utils/religiousPortal.ts` holds the portal differences); the two copies are no longer identical. In the Parish portal the parish is the token's; since 2026-12-08 there is no mission parish column or field. Since 2026-12-11 (script 897, owner request "Change the menu name of Religious Men to Religious Orders Men, same for women") the menu item and the list page title are "Religious Orders Men"; the form title ("Religious Man Details"), the Add Religious Man button, the route and the API stay. The same day (owner request "rename it in the Diocese menu and reports too") the Diocese portal menu (script 898), the custom report type 6 of both portals (899, 900) and the Member Directories and Mailing Labels choices were renamed too. |
 
-#### 37. Administration > People > Religious Women
+#### 37. Administration > People > Religious Orders Women (was Religious Women)
 | Item | Detail |
 |---|---|
 | Route | `/religious-women` |
@@ -1351,11 +1371,11 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Main columns | Name, Designation, Congregation, Email, Mobile Number, Sign-In (Mission Parish removed 2026-12-08) |
 | Search and filters | "Search by last name, first name or email" |
 | Actions | Toolbar: Add Religious Woman. Row: Edit / View, Delete |
-| Form (main fields) | same as Religious Men (Id 36) |
+| Form (main fields) | same as Religious Orders Men (Id 36) |
 | Sub-pages | `/add-religious-woman`, `/edit-religious-woman` |
 | API | `ReligiousWomen/*` (same actions as Id 36) |
 | Legacy | `religious-sisters`, `add-religious-sister`, `edit-religious-sister/:UserId`; MAPPING 4.5 Tested |
-| Notes | Same list and form pages as Id 36 and Id 105, kind taken from the path (`RELIGIOUS_KINDS`). Also present in the Diocese portal. |
+| Notes | Same list and form pages as Id 36 and Id 105, kind taken from the path (`RELIGIOUS_KINDS`). Also present in the Diocese portal. Since 2026-12-11 (script 897) the menu item and the list page title are "Religious Orders Women"; the form title ("Religious Woman Details"), the route and the API stay. The Diocese portal menu (script 898), the custom report type 7 of both portals (899, 900) and the report choices followed the same day. |
 
 #### 7. Administration > People > Staff
 | Item | Detail |
@@ -1565,7 +1585,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Sub-pages | none |
 | API | `PastorMessage/GetPastorMessage`, `SavePastorMessage` |
 | Legacy | `pastor-message`, `pastor-message-view` (no live link); MAPPING 9.8 Tested |
-| Notes | One current message per parish. Not shown on the Dashboard (the legacy view was planned for phase 13 but P76 does not include it). |
+| Notes | One current message per parish. Not shown on the Dashboard (the legacy view was planned for phase 13 but P76 does not include it). Shown on the Parish page `/parish` (menu 33) to every role that may open that page (2026-12-11, owner request, script `893_Parish_ParishProfile_PastorMessage.sql`). |
 
 #### 109. Administration > Communication > Blogs
 | Item | Detail |
@@ -1633,9 +1653,9 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Route | `/parish` |
 | Status | Developed |
 | Page type | Profile view + Edit form |
-| Main columns | none. Parish Information: Patron, Diocese, Deanery, Parish Priest, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Parish Priest And Clergy. Cluster (read only, 2026-12-08). History. Notes (Mission Parishes removed 2026-12-08) |
+| Main columns | Redesigned 2026-12-10 after the prototype demo.optionc.com/parish/parish-profile.html (script `890_Parish_ParishProfile_Redesign.sql`): cards instead of sections. Banner: the logo, Parish Name, the line Diocese · Deanery · town, badges Id, "Est. {year}", Patron, "{languages} Masses" (no quick-link buttons since 2026-12-11, owner request). Message From The Pastor (2026-12-11, script `893_Parish_ParishProfile_PastorMessage.sql`, full width under the banner, for every role that may open the Parish page): the Parish Priest's name, "Updated {date}", the start of the message and Read More for the whole text, Edit Message for a writer of Pastor Message; when no message is saved the card shows only to a writer of Pastor Message ("No Message From The Pastor Yet.") and is hidden for everyone else. Two columns: Parish Information (Id, Patron, Diocese, Deanery, Parish Priest, Establishment Date, Start Date, Landmark, Address, Phone (Landline), Mobile Number, Email, Website); Clergy (Parish Priest, Pastors, Associate and Assistant Pastors with role badges); Mass Schedule: Day Or Date, Time, Language, Place; Office Timings (since 2026-12-10, script `888_Parish_ParishProfile_OfficeTiming.sql`): Day, Office Hours (every week day, Monday first, its periods such as "09:00 - 12:30, 15:00 - 18:00" or "Closed"; "No Office Timings Added" when none); Ministries: Ministry, Category; Cluster (read only, 2026-12-08). Full width: Staff Directory: Name, Designation, Email (the contact e-mail); History and Notes (only when either is present); Pastor History: Pastor, Role, Date From, Date To. Mission Parishes removed 2026-12-08. Not shown, no data: the prototype's Confession schedule, Adoration schedule and Emergency contact cards |
 | Search and filters | none |
-| Actions | Edit Parish (Read/Write) (View Mission Parishes removed 2026-12-08) |
+| Actions | Edit Parish (Read/Write) (View Mission Parishes removed 2026-12-08); Edit Office Timings (to Worship Settings `/worship-settings`, for a role with Read/Write on Worship Settings, menu 89; 2026-12-10); Edit Message (to Pastor Message `/pastor-message`, for a role with Read/Write on Pastor Message, menu 91; 2026-12-11); Read More (the whole pastor message in a dialog) |
 | Form (main fields) | Basic Information: Id and Diocese (read only), Parish Name, Patron, Vicariate, Parish Priest, Start Date, Establishment Date, Pastors, Associate Pastors, Assistant Pastors (a person in one list, the parish priest in none; script 615). Parish Logo: Upload Parish Logo. Contact Details: Address, City, Country, State, Zip Code, Landmark, Mobile Number, Phone (Landline), Email, Website. History And Notes: History (rich text), Notes |
 | Sub-pages | `/edit-parish` |
 | API | `ParishProfile/GetParishProfile`, `GetParishOptions`, `GetParishLogo`, `UpdateParishProfile` |
@@ -1681,7 +1701,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Main columns | Name, Designation, Parish, Email, Mobile Number, Sign-In |
 | Search and filters | "Search by last name, first name or email" |
 | Actions | Toolbar: Add Seminarian. Row: Edit / View, Delete |
-| Form (main fields) | same as Religious Men (Id 36); no parish or blood group required |
+| Form (main fields) | same as Religious Orders Men (Id 36); no parish or blood group required |
 | Sub-pages | `/add-seminarian`, `/edit-seminarian` |
 | API | `Seminarians/*` (same actions as Id 36) |
 | Legacy | `view-semenarian-details`, `add-semenarian-details`, `edit-semenarian-details/:UserId`; MAPPING 4.7 Tested |
@@ -1717,45 +1737,75 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Legacy | `institutions`, `add-institutions[/:id]`; MAPPING 4.9, 4.10 Tested |
 | Notes | The legacy Institute Name field / column is not offered yet (the institute link is optional and gets its select when institutes exist, P23). Also a Dashboard figure and list card. |
 
-#### 129. Parish > My Family > Family Profile
+#### 301. Parish > My Family > Family Profile
 | Item | Detail |
 |---|---|
 | Route | `/family-profile` |
 | Status | Developed (phase 16 step B, 2026-12-07; script `848_Parish_MemberPortal.sql` applied to the development database on 2026-12-07; not browser-tested) |
-| Page type | Read-only details page of the signed-in member's own family (Member Portal) |
-| Main columns | Family Members card: Name, Relationship, Head Of Family, Status |
+| Page type | Details page of the signed-in member's own family (Member Portal); read only unless the Head of Family may edit (script 885) |
+| Main columns | Family Members card: Name, Relationship, Role (Head Of Family, You), Status |
 | Search and filters | n/a |
-| Actions | none (read only; the page tells the member to contact the parish office for a change) |
-| Form (main fields) | n/a. Cards: Family Information (Family Name, Family Reference Number, Status, Registered Parish, Diocese, Mission Parish, Head Of Family, Registered On, Home Phone, Email, Address), My Details (Name, Relationship, Date Of Birth, Email, Mobile Number), Family Members and, since phase 16 step D (script 852), Household (Household Name, Household Reference, Head Of Household; only when the family is in a household, F20) |
+| Actions | Edit Family Info (since script 885, only for the Head of Family while General Settings "Allow Family Head To Update Family Info" is on); Add Family Member (since script 908, 2026-12-14, the Head of Family of an active family, whatever the switch: a dialog with Prefix, First Name, Middle Name, Last Name, Date Of Birth, Gender, Hispanic, Ethnicity, Relationship, Email, Mobile Number, Blood Group, Marital Status; Save sends a request to New Registrations); otherwise none (the page tells the member to contact the parish office for a change) |
+| Form (main fields) | n/a. Layout after the member profile prototype (`demo.optionc.com/parish/my-profile.html`, 2026-12-14): an info alert (Read Only, or Head Of Family with what Edit Family Info changes); a summary card (`ProfileHero`: the head's photo, the family name, chips Active Family / You Are The Head Of Family / household, the Family Reference Number, facts Head Of Family, Registered On, Registered For, Family Members); Family Details (Family Name, Head Of Family, Status, Registered On) and Contact Details (Home Phone, Email, Address, Mailing Address) side by side; My Details (Name, Relationship, Date Of Birth with age, Email, Mobile Number) and Parish Registration (Registered Parish, Diocese, Mission Parish, Family Reference Number; the Household and Head Of Household rows moved to the Household card, script 906) side by side; the Household card when the family is in a household (since script 906, 2026-12-14: Household Name, Household Reference, Head Of Household, Address, Families with the member count, Status, Family Joined On; for the Head of Household the badge You Are The Head Of Household and View My Household, which opens 313); Family Members (with the count); for the Head of Family the Family Member Requests card (since script 908: Name, Relationship, Date Of Birth, Requested On, Status, Reason, Member Id); Family Sacramental Status. The prototype's Gender, Date Of Birth and Member ID columns for other members and its Update Profile Requests are not built (owner decision F16 keeps other members' details off; no update-request backend) |
 | Sub-pages | none |
-| API | `FamilyProfile/GetMyFamilyProfile` (404 "Your Account Is Not Linked To A Member Of The Parish." when the account has no member) |
+| API | `FamilyProfile/GetMyFamilyProfile` (404 "Your Account Is Not Linked To A Member Of The Parish." when the account has no member); since script 885 `FamilyProfile/UpdateMyFamily`, `Profile/GetProfileOptions` (countries and states), `MemberProfile/GetMyMemberPhoto`, `SacramentalRecord/GetMySacramentStatus`; since script 906 `MyHousehold/GetMyHousehold` (the Household card; no data when the family is in no household); since script 908 `FamilyMemberRequest/GetMyFamilyMemberRequests`, `GetFamilyMemberRequestOptions`, `AddMyFamilyMemberRequest` |
 | Legacy | none (new in Catholic Connect) |
 | Notes | Menu folder 300 "My Family" (Parish section, icon House, after the Parish pages and before People); default right Read Only for role 10 Member only. Another member's e-mail, mobile and date of birth are never sent (owner decision F16). Certificate Requests (304, step C) and Family Transfer (306, step E) joined the folder; Family Formation (step F) has no page here: it is started by parish staff only, on the main menu item Family Formations (308), owner decision F23. |
 
-#### 130. Parish > My Family > Sacramental Records
+#### 302. Parish > My Family > Sacramental Records
 | Item | Detail |
 |---|---|
 | Route | `/sacramental-records` |
 | Status | Developed (phase 16 step B, 2026-12-07; script 848 applied to the development database on 2026-12-07; not browser-tested) |
 | Page type | Read-only list of the sacrament entries of the member, or of the whole family for its head (Member Portal) |
-| Main columns | Sacrament, Family Member, Date, Church Or Place, Registered Parish, Minister, Record Id, Register, Spouse |
-| Search and filters | Family Member (shown only when more than one member can be seen, that is for the head of the family; "All family members") |
+| Main columns | Since 2026-12-14 (layout after `demo.optionc.com/parish/sacramental.html`): no grid. A member strip (the viewable members, shown with two or more), the Sacrament History timeline of the chosen member, one card per register (Date, Church Or Place, Minister / Celebrant / Officiant / Priest, Spouse for a marriage, Registered Parish, Record Id, Register) with Request Certificate for Baptism, First Holy Communion, Confirmation and Matrimony, and Record History (newest first) |
+| Search and filters | The member strip chooses one member at a time (since 2026-12-14; before, a Family Member filter over a table) |
 | Actions | CSV export of the grid |
 | Form (main fields) | n/a |
 | Sub-pages | none |
-| API | `SacramentalRecord/GetMySacramentalRecordMembers`, `SacramentalRecord/GetMySacramentalRecords` (`memberId` optional) |
+| API | `SacramentalRecord/GetMySacramentalRecordMembers`, `SacramentalRecord/GetMySacramentalRecords` (`memberId` optional), since script 885 `SacramentalRecord/GetMySacramentStatus` (the Sacrament Status card of the selected member: Baptism, Holy Eucharist, Confirmation, Matrimony) |
 | Legacy | none (new in Catholic Connect) |
 | Notes | The six registers (Baptism, Holy Eucharist, Confirmation, Matrimony, Bereavement And Funeral, Anointing Of The Sick) in every parish, so a transferred family still sees its entries; oldest first; client-bound grid (a family's entries are bounded). Owner decision F4: a member sees the own entries, the head of the family those of the live members; since script 849 the register pages follow the same rule. Default right Read Only for role 10 Member only. |
 
+#### 313. Parish > My Family > My Household
+| Item | Detail |
+|---|---|
+| Route | `/my-household` |
+| Status | Developed (2026-12-14, owner request; script `906_Parish_MyHousehold.sql` applied to the development database twice 2026-12-14, db-test-906 19/19; not browser-tested) |
+| Page type | Read-only page of the household the signed-in member heads (Member Portal) |
+| Main columns | Families: Family Ref, Family Name, Head Of Family, Members, Joined On, Status (the current families of the household, bounded, not paged). View Members dialog: Name, Relationship, Role (Head Of Family, Head Of Household), Status |
+| Search and filters | n/a |
+| Actions | Row: View Members. Nothing can be changed here (the parish office does it on Households, 303) |
+| Form (main fields) | n/a. A Read Only info alert and a summary card: Household Reference, Head Of Household, Families, Members, Address |
+| Sub-pages | none |
+| API | `MyHousehold/GetMyHousehold`, `MyHousehold/GetMyHouseholdFamilies` (403 "Only The Head Of Household Can See The Families Of The Household." for anyone else) |
+| Legacy | none (new in Catholic Connect) |
+| Notes | Default right Read Only for role 10 Member; the sign-in menu sends 313 only to the Head of Household (the member who is `HeadMemberId` of the live household the own family currently belongs to), and the API denies it to anyone else; a member made head sees the menu at the next sign-in. Another member's e-mail, mobile and date of birth are never sent (F16). |
+
+#### 310. Parish > My Family > My Parish Profile
+| Item | Detail |
+|---|---|
+| Route | `/my-parish-profile` |
+| Status | Developed (2026-12-10, owner request; script `885_Parish_MemberSelfService.sql` applied to the development database 2026-12-10; not browser-tested) |
+| Page type | Read-only tabs about the signed-in member's own parish (Member Portal) |
+| Main columns | Clergy: Name, Role (the parish priest first). Mass Schedule: Type, Day Or Date, Time, Place, Language, Description, Note (dated feasts and special services from today only). Office Timings (since 2026-12-10, script `887_Parish_ParishOfficeTiming.sql`): Day, Office Hours (every week day, Monday first, its periods such as "09:00 - 12:30, 15:00 - 18:00" or "Closed"; set on Worship Settings, menu 89). Ministries: Name, Type (council, association, community; active only). Staff Directory: Name, Designation, Email (active staff, the contact e-mail only) |
+| Search and filters | n/a (bounded per parish) |
+| Actions | none |
+| Form (main fields) | n/a. Parish Information tab: Parish Name, Parish Id, Patron, Diocese, Vicariate, Established On, Address, Landmark, Phone, Email, Website, and the History card |
+| Sub-pages | none |
+| API | `MyParishProfile/GetMyParishProfile` |
+| Legacy | none (new in Catholic Connect; from the demo at demo.optionc.com/parish) |
+| Notes | Default right Read Only for role 10 Member only. The Parish Information tab labels the vicariate "Deanery" (owner decision of 2026-12-07). |
+
 ### Pages outside the menu (part 1 modules)
-- `/register?key=...` (public-registration, no sign-in): parish card, tabs Family Registration and Member Registration, Send Registration; `PublicRegistration/GetRegistrationForm`, `RegisterFamily`, `RegisterMember`; MAPPING 6.4.
+- `/register?key=...` (public-registration, no sign-in): a website-style page (`PublicSiteShell`: top bar with Sign In, a hero with the parish name, address and priest, two `ChoiceCard`s Register As Family and Register As Member, How It Works; 2026-12-11), whose choices open `/register-family?key=...` (Family Registration) and `/register-member?key=...` (Member Registration), each on the same website frame, full width like the staff form pages, with Back and Send Registration in the action bar; `PublicRegistration/GetRegistrationForm`, `RegisterFamily`, `RegisterMember`; MAPPING 6.4.
 - `/notifications` (notifications, any signed-in user; also the header bell with the five newest unread): columns Title, Message, From, Received At, Status; Unread Only switch, Mark All As Read; row Open, Mark As Read, Delete; `Notification/*`; MAPPING 6.5.
 - `/my-requests` (registrations, "My Requests"): the user's own sacramental requests, columns Register, Entry Id, Name, Request For, Requested At, Status, Decision Note, Entry Corrected; Register and Status filters, "Search by entry id"; View dialog; `MySacramentRequest/GetMySacramentRequests` (P60).
 - `/sacrament-request` (registrations, "Sacramental Request"): opened by the Request row action of Baptism, Eucharist, Confirmation, Matrimony, Funerals for a Read Only role; Request For (Certificate / Correction), Reason, Send Request, Cancel, My Requests; `SacramentRequest/*`.
-- `/profile` (profile, "My Profile", from Profile in the header account menu): Account Information (Upload Photo, Remove Photo), Contact Details (Edit Contact Details dialog), Signature card (2026-12-02: Upload Signature / Remove Signature; hidden for a member), Change Password card; the Staff form has a Signature section too; `Profile/*`, `Authentication/ChangePassword`; MAPPING 1.4.
+- `/profile` (profile, "My Profile", from Profile in the header account menu): Account Information (Upload Photo, Remove Photo), Contact Details (Edit Contact Details dialog), Signature card (2026-12-02: Upload Signature / Remove Signature; hidden for a member), Change Password card; the Staff form has a Signature section too; `Profile/*`, `Authentication/ChangePassword`; MAPPING 1.4. Since script 885 (2026-12-10) a Member (role 10) linked to a member sees instead of Account Information and Contact Details: Member Information (photo, optional; Upload Photo / Remove Photo; personal details read only), Contact Details (Mobile Number, Email; Edit Contact dialog), Family And Parish, Family Members; the photo and contact changes only while General Settings "Allow Member To Update Contact" is on; the sign-in e-mail never changes; `MemberProfile/*`.
 - `/auto-login?transferId=...` (auto-login): landing of "sign in as" from the Acutis portal; `Authentication/ConsumeLoginTransfer`; spinner then dashboard.
 - `/login`, `/forgot-password` (authentication): sign-in; forgot password is a placeholder (MAPPING 0.10 Deferred).
-- `/family-history` (families): "Family History", card Transfer History (since phase 16 step E `FamilyTransferHistory/GetFamilyTransferHistory`: Request Ref, From Parish, To Parish, Transfer Date, Reason, Initiated By, Approved By, Accepted By, Status; the direct transfers made before script 855 included) and, since phase 16 step A, card Head Of Family History (Effective Date, Previous Head, New Head, Reason, Changed Through, Changed By, Changed At) and, since phase 16 step F, card Family Formation History (`FamilyFormationHistory/GetFamilyFormationHistory`: Formation Ref, New Family, First Member, Second Member, Parish Of The New Family, Effective Date, Approved By, Status; only the formations this parish took part in), Back To Families.
+- `/family-history` (families): "Family History", card Transfer History (since phase 16 step E `FamilyTransferHistory/GetFamilyTransferHistory`: Request Ref, From Parish, To Parish, Transfer Date, Reason, Initiated By, Approved By, Accepted By, Status; the direct transfers made before script 855 included) and, since phase 16 step A, card Head Of Family History (Effective Date, Previous Head, New Head, Reason, Changed Through, Changed By, Changed At) and, since phase 16 step F, card Family Formation History (`FamilyFormationHistory/GetFamilyFormationHistory`: Formation Ref, New Family, Members (since script 895, in place of First Member and Second Member), Parish Of The New Family, Effective Date, Approved By, Status; only the formations this parish took part in), Back To Families.
 - `/family-head-report` (families, phase 16 step A): "Head Of Family Report", the families whose head is missing or not valid: Filter By Issue (No Head, Head Not In Family, Head Archived Or Inactive, Relationship Not Eligible, Head Under 18), server-bound columns Id, Family Name, Current Head, Issue, Eligible Members, Status; row Edit / View; Back To Families; `FamilyHead/GetFamilyHeadIssues`.
 - `/bulk-edit-families` (families): "Bulk Edit Families", selectable grid + Fields To Change (Home Phone, Status (Mission Parish removed 2026-12-08; the stored value is kept), Copy The Physical Address To The Mailing Address, Mailing City/Country/State/Zip Code), Save, Cancel.
 - `/import-families` (family-import): "Import Families And Members": Download Template, Instructions, Upload File, Pending Upload (Confirm Import, Discard), tabs Families With Errors / Families To Import / Members With Errors / Members To Import; `FamilyImport/*`.
@@ -1966,7 +2016,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Sub-pages | None |
 | API | `WorshipSetting/GetWorshipSetting, SaveWorshipSetting` |
 | Legacy | `worship-settings`; MAPPING 8.5 |
-| Notes | Page title "Settings And Preferences"; values prefill new services and rehearsals (P48) |
+| Notes | Page title "Settings And Preferences"; values prefill new services and rehearsals (P48). Since 2026-12-10 (owner request, script `887_Parish_ParishOfficeTiming.sql`, applied to the development database; not browser-tested) the section Parish Office Timings: grid Day, Opening Time, Closing Time; Add Timing in the grid toolbar, row Edit and Delete, dialog Day, Opening Time, Closing Time; a day may have several periods that must not overlap, at most 21, a day without a period is closed; saved with the page's Save and shown on My Parish Profile (310) and, since script 888, on the Parish page (33) |
 
 #### 60. Worship & Scheduling > Teams And Roles
 | Item | Detail |
@@ -2024,11 +2074,11 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Main columns | Banner image thumbnails |
 | Search and filters | n/a |
 | Actions | Save, Cancel; Upload Banner Images, delete a banner |
-| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Family Id Prefix, Member Id Prefix, Staff Id Prefix, Baptism Prefix, Eucharist Prefix, Confirmation Prefix, Matrimony Prefix, Anointing Of The Sick Prefix, Bereavement Prefix. Registration Link: Enable Registration Link |
+| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Family Id Starts With, Member Id Starts With, Staff Id Starts With, Baptism Id Starts With, Eucharist Id Starts With, Confirmation Id Starts With, Matrimony Id Starts With, Anointing Of The Sick Id Starts With, Bereavement Id Starts With (all optional since 2026-12-11, script 892: an empty field gives ids that are numbers only). Member Portal (script 885, 2026-12-10): Allow Family Head To Update Family Info, Allow Member To Update Contact (both off by default; off = the Family Profile and the member's My Profile are read only) |
 | Sub-pages | None |
 | API | `ParishSetting/GetSetting, SaveSetting, GetBanner, SaveBanner, DeleteBanner` |
 | Legacy | `/general-settings`; MAPPING 1.2 |
-| Notes | The registration link switch also appears on Registrations (`/registrations` Registration Link card, MAPPING 6.2) |
+| Notes | The registration link switch is on Registrations only since 2026-12-11 (`/registrations` Registration Link card, MAPPING 6.2; owner request, script 892) |
 
 #### 127. Administration > Report Settings
 
@@ -2116,7 +2166,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Page type | List + report builder + viewer + print page |
 | Main columns | Code, Report Name, Report Type, Report Description, Columns, Created On |
 | Search and filters | Search by report name or code; sort name, code, report type, created |
-| Actions | Create Report (menu: Family / Member / Staff / Religious Men / Religious Women Report); row View, Edit, Delete. Viewer: Print (max 2,000 rows), Export To Excel (max 20,000), Edit, Back |
+| Actions | Create Report (menu: Family / Member / Staff / Religious Orders Men / Religious Orders Women Report; Religious Men / Women until 2026-12-11, script 900 for the list search); row View, Edit, Delete. Viewer: Print (max 2,000 rows), Export To Excel (max 20,000), Edit, Back |
 | Form (main fields) | Builder: Report Columns (catalogue by category, tick), Columns In Report (Move Up / Move Down / Remove Column), Report Data (Refresh Data preview), Save Report (Report Name, Report Description) |
 | Sub-pages | `/add-custom-report`, `/edit-custom-report`, `/custom-report` (viewer), `/custom-report-print` |
 | API | `CustomReport/GetCustomReports, GetCustomReport, GetCustomReportColumns, PreviewCustomReport, SaveCustomReport, UpdateCustomReport, DeleteCustomReport, RunCustomReport, PrintCustomReport, ExportCustomReport` |
@@ -2130,7 +2180,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Status | Developed |
 | Page type | Generator (two selects -> printable label sheet) |
 | Main columns | n/a (Avery 5160 label sheet) |
-| Search and filters | Target (All Families, All Members, All Staff, All Clergy, All Religious Men, All Religious Women); Label Format (To The [Family Name] Family; [First Name] [Last Name]; ... Only (No Address); To The [Family Name] Family (No Address); [Family Name] (No Address); family formats only for families/members) |
+| Search and filters | Target (All Families, All Members, All Staff, All Clergy, All Religious Orders Men, All Religious Orders Women (All Religious Men / Women until 2026-12-11)); Label Format (To The [Family Name] Family; [First Name] [Last Name]; ... Only (No Address); To The [Family Name] Family (No Address); [Family Name] (No Address); family formats only for families/members) |
 | Actions | Generate Labels (browser print; more than 3,000 refused) |
 | Form (main fields) | n/a |
 | Sub-pages | None |
@@ -2190,7 +2240,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Status | Developed |
 | Page type | Report (type select + grid + print/export) with family drill-down |
 | Main columns | Members (Active/Inactive): Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Email, Date Of Birth, Status. Religious Men/Women: Name, Position, Mobile Number, Email, Date Of Birth. Clergy: Name, Position, Mobile Number, Email. Families: Id, Family Name, Head Of Family, Total Members, Home Phone, Registered Date |
-| Search and filters | Directory (Active Members, Inactive Members, Religious Men, Religious Women, Clergy, Families); Search by name / by family name or id |
+| Search and filters | Directory (Active Members, Inactive Members, Religious Orders Men, Religious Orders Women (Religious Men / Women until 2026-12-11, also the print and export titles), Clergy, Families); Search by name / by family name or id |
 | Actions | Print, Export To Excel; family row View Members |
 | Form (main fields) | n/a |
 | Sub-pages | `/directory-family` (Family Details: Family Id, Family Name, Head Of Family, Home Phone, Email, Registered Date, Status; members grid Id, Member Name, Relationship, Date Of Birth, Gender, Mobile Number, Email, Status), `/report-print` |

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { registrationService } from '../services/registrationService'
-import type { RegistrationApproveInput, RegistrationQuery, RegistrationRejectInput } from '../types/Registration.types'
+import type { RegistrationApproveInput, RegistrationLinkInput, RegistrationQuery, RegistrationRejectInput } from '../types/Registration.types'
 
 /** Query keys of the online registrations: one place, so a decision refreshes the grids, the detail and the families. The list key holds the whole query. */
 export const registrationKeys = {
@@ -46,3 +46,12 @@ export const useApproveRegistration = () => useRegistrationMutation((input: Regi
 
 /** Rejects a registration. */
 export const useRejectRegistration = () => useRegistrationMutation((input: RegistrationRejectInput) => registrationService.reject(input))
+
+/** Saves the Enable Registration Link switch (every toggle) and refreshes the link, so the switch shows what the API stored. */
+export const useSetRegistrationLink = () => {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: RegistrationLinkInput) => registrationService.setLink(input),
+    onSettled: () => client.invalidateQueries({ queryKey: registrationKeys.link }),
+  })
+}

@@ -22,13 +22,15 @@ export interface PersonFieldsProps {
   options: PersonFieldOptions
   /** True when the e-mail is required (a member registration). */
   emailRequired: boolean
+  /** The columns of the fields: two in the Add Member dialog (the default), the page's three on the member registration page. */
+  cols?: 2 | 3
 }
 
 /** The profile fields of one person (the Add Member dialog of the family form of phase 3, without the code and the sign-in access). */
-export function PersonFields({ control, options, emailRequired }: PersonFieldsProps) {
+export function PersonFields({ control, options, emailRequired, cols = 2 }: PersonFieldsProps) {
   const today = todayIsoDate()
   return (
-    <FormGrid cols={2}>
+    <FormGrid cols={cols}>
       <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.prefixes} />
       <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
       <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
@@ -40,7 +42,7 @@ export function PersonFields({ control, options, emailRequired }: PersonFieldsPr
       <FormSelect control={control} id="ddlRelationship" name="relationshipTypeId" label="Relationship" required clearable={false} placeholder="Select relationship" options={options.relationships} />
       <FormTextField control={control} id="txtPersonEmail" name="email" label="Email" type="email" required={emailRequired} placeholder="Enter email" maxLength={REGISTRATION_FIELD_LIMITS.email} />
       <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
-      <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.bloodGroups} />
+      <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" placeholder="Select blood group" options={options.bloodGroups} />
       <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
     </FormGrid>
   )

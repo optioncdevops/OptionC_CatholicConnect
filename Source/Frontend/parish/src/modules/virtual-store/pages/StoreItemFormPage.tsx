@@ -135,10 +135,7 @@ function StoreItemForm({ id }: { id: number | undefined }) {
           </Show>
         }
       />
-      <Show when={archived}>
-        <Alert tone="info" title={PAGE_TITLE}>This item is archived. Restore it from the Items list to change it.</Alert>
-      </Show>
-      <Form id="formStoreItem" onSubmit={(e) => { void handleSubmit((v) => saveItem(v, false), invalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
+      <Form note={archived ? <Alert tone="info" title={PAGE_TITLE}>This item is archived. Restore it from the Items list to change it.</Alert> : undefined} id="formStoreItem" onSubmit={(e) => { void handleSubmit((v) => saveItem(v, false), invalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtStoreItemRequiredNote" />
         <FormSection id="sectionStoreItem" title="Item">
           <FormGrid cols={4}>

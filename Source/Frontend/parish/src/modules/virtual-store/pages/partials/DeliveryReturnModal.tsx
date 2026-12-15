@@ -5,8 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckboxGroup, FormRequiredNote, FormTextarea } from '@app/components/formControls'
-import { Text } from '@app/components/layout'
-import { Button, Icon, Modal } from '@app/components/ui'
+import { Alert, Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useReturnDeliveryToParish } from '../../hooks/useStoreDelivery'
 import type { StoreDeliveryReturnFormValues } from '../../types/StoreDelivery.types'
@@ -65,7 +64,7 @@ function DeliveryReturnForm({ order, pageTitle, onClose }: DeliveryReturnFormPro
   //#region Render
   return (
     <Form id="formDeliveryReturn" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <Text id="txtDeliveryReturnHint" tone="muted">Every item goes back into the stock except the ones marked damaged.</Text>
+      <Alert id="txtDeliveryReturnHint" tone="info">Every item goes back into the stock except the ones marked damaged.</Alert>
       <FormCheckboxGroup control={control} id="chkDeliveryReturnDamaged" name="damagedItemIds" legend="Damaged Items" options={itemOptions} />
       <FormTextarea control={control} id="txtaDeliveryReturnNote" name="note" label="Note" placeholder="Enter note" rows={2} maxLength={STORE_DELIVERY_FIELD_LIMITS.note} showCount />
       <FormRequiredNote id="txtDeliveryReturnRequiredNote" placement="inline" />

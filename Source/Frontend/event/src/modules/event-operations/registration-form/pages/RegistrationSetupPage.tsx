@@ -1,8 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
+import { FormPanelSection } from '@app/components/form'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { DiscountsPanel } from '@modules/event-operations/discounts'
-import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
+import { EventBand, EventSummaryNote, useMergedSections, useOpenLastEvent } from '@modules/event-context'
 import { TicketsPanel } from '@modules/event-operations/tickets'
 import { eventIdFromQuery } from '../utils/registrationUtils'
 import { RegistrationEventPicker } from './partials/RegistrationEventPicker'
@@ -34,17 +35,22 @@ export default function RegistrationSetupPage() {
       {eventId === undefined ? (
         <RegistrationEventPicker pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       ) : (
-        <EventBand id="txtRegistrationSetupEventName" eventId={eventId} name={undefined}>
+        <EventBand id="txtRegistrationSetupEventName" eventId={eventId} name={undefined} separateChildren={!sections.isPending && sections.paths.includes('/registration-form')}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={PAGE_TITLE}>The registration form, tickets and discounts are switched off for this event in Event Settings.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <FormPanelSection id="sectionNotice" title="Notice"><Alert tone="info" title={PAGE_TITLE}>The registration form, tickets and discounts are switched off for this event in Event Settings.</Alert></FormPanelSection>}
           {!sections.isPending && sections.paths.includes('/registration-form') && (
-            <RegistrationFormPanel eventId={eventId} pageTitle={PAGE_TITLE}>
-              {sections.paths.includes('/tickets') && <TicketsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-              {sections.paths.includes('/discounts') && <DiscountsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-            </RegistrationFormPanel>
+            <RegistrationFormPanel
+              eventId={eventId}
+              pageTitle={PAGE_TITLE}
+              summary={<EventSummaryNote id="txtRegistrationSetupEventName" eventId={eventId} />}
+              sections={[
+                ...(sections.paths.includes('/tickets') ? [{ id: 'sectionTickets', title: 'Tickets', body: <TicketsPanel eventId={eventId} pageTitle={PAGE_TITLE} inPanel /> }] : []),
+                ...(sections.paths.includes('/discounts') ? [{ id: 'sectionDiscounts', title: 'Discounts', body: <DiscountsPanel eventId={eventId} pageTitle={PAGE_TITLE} inPanel /> }] : []),
+              ]}
+            />
           )}
-          {!sections.isPending && !sections.paths.includes('/registration-form') && sections.paths.includes('/tickets') && <TicketsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
-          {!sections.isPending && !sections.paths.includes('/registration-form') && sections.paths.includes('/discounts') && <DiscountsPanel eventId={eventId} pageTitle={PAGE_TITLE} />}
+          {!sections.isPending && !sections.paths.includes('/registration-form') && sections.paths.includes('/tickets') && <FormPanelSection id="sectionTickets" title="Tickets"><TicketsPanel eventId={eventId} pageTitle={PAGE_TITLE} inPanel /></FormPanelSection>}
+          {!sections.isPending && !sections.paths.includes('/registration-form') && sections.paths.includes('/discounts') && <FormPanelSection id="sectionDiscounts" title="Discounts"><DiscountsPanel eventId={eventId} pageTitle={PAGE_TITLE} inPanel /></FormPanelSection>}
         </EventBand>
       )}
     </Stack>

@@ -79,7 +79,7 @@ export function CardPaymentModal({ bookingId, totalAmount, pageTitle, onPaid, on
           <FormTextField control={control} id="txtCardHolderFirstName" name="holderFirstName" label="Card Holder First Name" required autoComplete="cc-given-name" placeholder="Enter first name" maxLength={PAYMENT_FIELD_LIMITS.name} />
           <FormTextField control={control} id="txtCardHolderLastName" name="holderLastName" label="Card Holder Last Name" required autoComplete="cc-family-name" placeholder="Enter last name" maxLength={PAYMENT_FIELD_LIMITS.name} />
         </FormGrid>
-        <FormActions variant="centered">
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={CreditCard} />} id="btnPayBooking" type="submit" variant="primary" loading={pay.isPending}>Pay {formatMoney(totalAmount)}</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPayment" variant="outline" disabled={pay.isPending} onClick={onClose}>Cancel</Button>
         </FormActions>

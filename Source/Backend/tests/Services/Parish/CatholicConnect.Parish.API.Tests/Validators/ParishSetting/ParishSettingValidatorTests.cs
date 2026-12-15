@@ -1,7 +1,7 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.ParishSetting
 {
     /// <summary>
-    /// Tests for <see cref="ParishSettingDTOValidator"/> and <see cref="BannerDTOValidator"/>: a valid form passes, every prefix is required and bounded only
+    /// Tests for <see cref="ParishSettingDTOValidator"/> and <see cref="BannerDTOValidator"/>: a valid form passes, every prefix is optional and bounded only
     /// with automatic ids, and a banner must be a PNG or JPEG of at most 2 MB.
     /// </summary>
     public class ParishSettingValidatorTests
@@ -22,8 +22,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishSetting
                 ConfirmationCodePrefix = "CF",
                 MatrimonyCodePrefix = "MA",
                 AnointingCodePrefix = "AOS",
-                BereavementCodePrefix = "BER",
-                IsMemberRegistrationEnabled = true
+                BereavementCodePrefix = "BER"
             };
         }
 
@@ -58,21 +57,21 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishSetting
         [InlineData(null)]
         [InlineData("")]
         [InlineData("  ")]
-        public void Setting_AutomaticWithoutAProfilePrefix_FailsWithProfilePrefixRequired(string? prefix)
+        public void Setting_AutomaticWithoutAProfilePrefix_IsValid(string? prefix)
         {
             var input = Automatic();
             input.MemberCodePrefix = prefix;
 
-            Assert.Equal([ParishMessages.ProfilePrefixRequired], Messages(input));
+            Assert.Empty(Messages(input));
         }
 
         [Fact]
-        public void Setting_AutomaticWithoutARegisterPrefix_FailsWithRegisterPrefixRequired()
+        public void Setting_AutomaticWithoutARegisterPrefix_IsValid()
         {
             var input = Automatic();
             input.MatrimonyCodePrefix = null;
 
-            Assert.Equal([ParishMessages.RegisterPrefixRequired], Messages(input));
+            Assert.Empty(Messages(input));
         }
 
         [Fact]
@@ -104,11 +103,11 @@ namespace CatholicConnect.Parish.API.Tests.Validators.ParishSetting
         }
 
         [Fact]
-        public void Setting_EveryMissingPrefixIsReported()
+        public void Setting_AutomaticWithoutAnyPrefix_IsValid()
         {
             var input = new ParishSettingDTO { IsAutomaticCode = true };
 
-            Assert.Equal(9, Messages(input).Length);
+            Assert.Empty(Messages(input));
         }
 
         [Theory]

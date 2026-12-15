@@ -3,8 +3,14 @@ import { z } from 'zod'
 /** The column sizes of script 091 and the rules of `WorshipPlannerValidators` (`WorshipPlannerLimits`); the API is authoritative. */
 export const WORSHIP_FIELD_LIMITS = Object.freeze({
   serviceTitle: 50, place: 50, scheduleMemo: 20000, itemTitle: 100, duration: 50, orderNoDigits: 3, ledBy: 100, songsMax: 20, rehearsalTitle: 100,
-  description: 500, teamName: 100, membersMax: 100, roleName: 50,
+  description: 500, teamName: 100, membersMax: 100, roleName: 50, officeTimingsMax: 21,
 } as const)
+
+/** The week days of an office period (`Parish.MassDay` 1 to 7, the ids of the API). */
+export const OFFICE_DAY_OPTIONS = Object.freeze([
+  { value: '1', label: 'Monday' }, { value: '2', label: 'Tuesday' }, { value: '3', label: 'Wednesday' }, { value: '4', label: 'Thursday' },
+  { value: '5', label: 'Friday' }, { value: '6', label: 'Saturday' }, { value: '7', label: 'Sunday' },
+] as const)
 
 /** The statuses of a schedule item (`StatusId` 1 to 4). */
 export const WORSHIP_ITEM_STATUS_OPTIONS = Object.freeze([
@@ -52,6 +58,12 @@ export const WORSHIP_MESSAGES = Object.freeze({
   roleRequired: 'Role Is Required.',
   roleNameRequired: 'Role Is Required.',
   roleNameTooLong: 'Role Must Be 50 Characters Or Fewer.',
+  officeTimingsTooMany: 'At Most 21 Office Timings Can Be Added.',
+  officeDayRequired: 'Choose A Valid Day.',
+  officeOpensRequired: 'Opening Time Is Required.',
+  officeClosesRequired: 'Closing Time Is Required.',
+  officeClosesAfterOpens: 'Closing Time Must Be After Opening Time.',
+  officeOverlap: 'Office Timings Of The Same Day Must Not Overlap.',
 } as const)
 
 const ORDER_NO = /^\d{1,3}$/
@@ -83,17 +95,35 @@ const SETTING_PAIRS = [
   ['specialMassStartsAt', 'specialMassEndsAt'], ['specialRehearsalStartsAt', 'specialRehearsalEndsAt'],
 ] as const
 
-/** The schema of the settings form: every time optional; an end after its start when both are given. */
+/** The schema of the office period dialog: a day, both times, the closing after the opening. */
+export const officeTimingRowSchema = z
+  .object({
+    dayId: z.string().min(1, WORSHIP_MESSAGES.officeDayRequired),
+    dayName: z.string(),
+    opensAt: z.string().min(1, WORSHIP_MESSAGES.officeOpensRequired),
+    closesAt: z.string().min(1, WORSHIP_MESSAGES.officeClosesRequired),
+  })
+  .superRefine((v, ctx) => {
+    if (endNotAfter(v.opensAt, v.closesAt)) ctx.addIssue({ code: 'custom', path: ['closesAt'], message: WORSHIP_MESSAGES.officeClosesAfterOpens })
+  })
+
+/** True when two periods of the same day overlap (`HH:mm` text compares in order; a closing may meet the next opening). */
+export const officeTimingsOverlap = (rows: readonly { dayId: string; opensAt: string; closesAt: string }[]): boolean =>
+  rows.some((a, i) => rows.some((b, j) => i !== j && a.dayId === b.dayId && b.opensAt < a.closesAt && a.opensAt < b.closesAt))
+
+/** The schema of the settings form: every time optional; an end after its start when both are given; at most 21 office periods, none overlapping in a day. */
 export const worshipSettingSchema = z
   .object({
     weekdayMassStartsAt: z.string(), weekdayMassEndsAt: z.string(), weekdayRehearsalStartsAt: z.string(), weekdayRehearsalEndsAt: z.string(),
     sundayMassStartsAt: z.string(), sundayMassEndsAt: z.string(), sundayRehearsalStartsAt: z.string(), sundayRehearsalEndsAt: z.string(),
     specialMassStartsAt: z.string(), specialMassEndsAt: z.string(), specialRehearsalStartsAt: z.string(), specialRehearsalEndsAt: z.string(),
+    officeTimings: z.array(officeTimingRowSchema).max(WORSHIP_FIELD_LIMITS.officeTimingsMax, WORSHIP_MESSAGES.officeTimingsTooMany),
   })
   .superRefine((v, ctx) => {
     for (const [start, end] of SETTING_PAIRS) {
       if (endNotAfter(v[start], v[end])) ctx.addIssue({ code: 'custom', path: [end], message: WORSHIP_MESSAGES.endAfterStart })
     }
+    if (officeTimingsOverlap(v.officeTimings)) ctx.addIssue({ code: 'custom', path: ['officeTimings'], message: WORSHIP_MESSAGES.officeOverlap })
   })
 
 /** The schema of the item dialog. */

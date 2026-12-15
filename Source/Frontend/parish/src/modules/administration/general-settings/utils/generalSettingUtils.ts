@@ -15,7 +15,7 @@ export const PROFILE_PREFIX_FIELDS = PREFIX_FIELDS.slice(0, 3)
 /** The sacramental register prefixes. */
 export const REGISTER_PREFIX_FIELDS = PREFIX_FIELDS.slice(3)
 
-/** A new form: automatic ids, nothing typed, registration off. */
+/** A new form: automatic ids, nothing typed, the Member Portal updates off. */
 export const emptyParishSetting = (): ParishSettingFormValues => ({
   codeFormat: 'automatic',
   familyCodePrefix: '',
@@ -27,7 +27,8 @@ export const emptyParishSetting = (): ParishSettingFormValues => ({
   matrimonyCodePrefix: '',
   anointingCodePrefix: '',
   bereavementCodePrefix: '',
-  isMemberRegistrationEnabled: false,
+  allowFamilyHeadUpdate: false,
+  allowMemberContactUpdate: false,
 })
 
 /** Fills the form from the API settings (a missing prefix is an empty field). */
@@ -42,13 +43,18 @@ export const toFormValues = (setting: ParishSetting): ParishSettingFormValues =>
   matrimonyCodePrefix: setting.matrimonyCodePrefix ?? '',
   anointingCodePrefix: setting.anointingCodePrefix ?? '',
   bereavementCodePrefix: setting.bereavementCodePrefix ?? '',
-  isMemberRegistrationEnabled: setting.isMemberRegistrationEnabled,
+  allowFamilyHeadUpdate: setting.allowFamilyHeadUpdate,
+  allowMemberContactUpdate: setting.allowMemberContactUpdate,
 })
 
-/** The body of a save: the switch, the trimmed prefixes for automatic ids only (a manual parish sends none), and the registration switch. */
+/** The body of a save: the switch, the trimmed prefixes for automatic ids only (a manual parish sends none; an empty one means ids without a prefix) and the Member Portal switches. */
 export const toInput = (values: ParishSettingFormValues): ParishSettingInput => {
   const automatic = values.codeFormat === 'automatic'
-  const input: ParishSettingInput = { isAutomaticCode: automatic, isMemberRegistrationEnabled: values.isMemberRegistrationEnabled }
+  const input: ParishSettingInput = {
+    isAutomaticCode: automatic,
+    allowFamilyHeadUpdate: values.allowFamilyHeadUpdate,
+    allowMemberContactUpdate: values.allowMemberContactUpdate,
+  }
   if (automatic) for (const field of PREFIX_FIELDS) input[field] = values[field].trim()
   return input
 }

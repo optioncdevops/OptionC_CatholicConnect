@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
@@ -74,7 +74,7 @@ export function RecognitionTab({ staffId, pageTitle, canWrite }: RecognitionTabP
       <Show when={milestones.length > 0}>
         <SecondaryCard>
           <Stack gap={3}>
-            <Text id="txtMilestoneHint" tone="muted">This person has reached a milestone of service without an award.</Text>
+            <Alert id="txtMilestoneHint" tone="info">This person has reached a milestone of service without an award.</Alert>
             <Row gap={2} wrap>
               {milestones.map((milestone) => (
                 <Button

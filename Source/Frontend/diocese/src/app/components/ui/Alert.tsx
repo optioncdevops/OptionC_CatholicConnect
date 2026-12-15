@@ -20,6 +20,8 @@ const ACCENT: Record<AlertTone, string> = {
 }
 
 export interface AlertProps {
+  /** Id of the note (`txtProposeParishNote`, rule F-20). */
+  id?: string
   tone?: AlertTone
   title?: string
   children?: ReactNode
@@ -30,11 +32,11 @@ export interface AlertProps {
  * A slim note (the look of the Event app, 2026-12-04): a small icon, the title and a text message flowing on one line (wrapping when long), a solid accent bar at the left edge and tight padding.
  * A message that is not plain text (a list, a link row) keeps its own block under the title.
  */
-export function Alert({ tone = 'info', title, children, className }: AlertProps) {
+export function Alert({ id, tone = 'info', title, children, className }: AlertProps) {
   const { box, icon } = TONE[tone]
   const inline = typeof children === 'string' || typeof children === 'number'
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-2 rounded-md border border-l-4 px-3 py-1.5 text-sm', box, ACCENT[tone], className)}>
+    <div id={id} role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-2 rounded-md border border-l-4 px-3 py-1.5 text-sm', box, ACCENT[tone], className)}>
       <span className="mt-0.5 shrink-0 [&>svg]:size-4">{icon}</span>
       <div className="min-w-0">
         {title && <span className="font-semibold">{title}{children && inline ? <span className="mx-1.5 opacity-60" aria-hidden>·</span> : null}</span>}

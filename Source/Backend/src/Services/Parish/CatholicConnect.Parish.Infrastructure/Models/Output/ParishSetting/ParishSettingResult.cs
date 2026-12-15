@@ -75,6 +75,16 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishSetting
         /// Gets or sets a value indicating whether the public member registration link is enabled.
         /// </summary>
         public bool IsMemberRegistrationEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Head of Family may update the family's contact and address (off for a parish without a settings row).
+        /// </summary>
+        public bool AllowFamilyHeadUpdate { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether a member may update their own contact and photo (off for a parish without a settings row).
+        /// </summary>
+        public bool AllowMemberContactUpdate { get; set; }
     }
 
     /// <summary>

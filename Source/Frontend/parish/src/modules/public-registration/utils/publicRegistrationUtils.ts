@@ -1,6 +1,6 @@
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  FamilyRegistrationFormValues, FamilyRegistrationInput, MemberRegistrationInput, PersonFormValues, RegistrationForm, RegistrationParish, RegistrationPersonInput,
+  FamilyRegistrationFormValues, FamilyRegistrationInput, MemberRegistrationInput, PersonFormValues, RegistrationForm, RegistrationKind, RegistrationParish, RegistrationPersonInput,
 } from '../types/PublicRegistration.types'
 
 /** The gender values of the API: 0 male, 1 female. */
@@ -12,8 +12,17 @@ export const HISPANIC_OPTIONS = [{ value: '1', label: 'Yes' }, { value: '0', lab
 /** The marital status values of the API: 1 Single, 2 Married. */
 export const MARITAL_OPTIONS = [{ value: '1', label: 'Single' }, { value: '2', label: 'Married' }]
 
-/** The two registrations of the page. */
-export const REGISTRATION_KINDS = [{ value: 'family', label: 'Family Registration' }, { value: 'member', label: 'Member Registration' }]
+/** The pages of the online registration: the choice between the two registrations, then one form page per registration (all with `?key=`). */
+export const REGISTRATION_PATHS = { choice: '/register', family: '/register-family', member: '/register-member' } as const
+
+/** The title of each registration's form page (also the title of its toasts). */
+export const REGISTRATION_TITLES: Record<RegistrationKind, string> = { family: 'Family Registration', member: 'Member Registration' }
+
+/** The registration of a form page from its path. */
+export const registrationKindOf = (pathname: string): RegistrationKind => (pathname.startsWith(REGISTRATION_PATHS.member) ? 'member' : 'family')
+
+/** A page of the online registration with the key of the parish's link. */
+export const registrationUrl = (path: string, key: string): string => `${path}?key=${encodeURIComponent(key)}`
 
 /** The address of the parish card on one line. */
 export const parishAddress = (parish: RegistrationParish): string =>
@@ -56,7 +65,7 @@ export const toPersonInput = (v: PersonFormValues): RegistrationPersonInput => (
   relationshipTypeId: toPositiveInt(v.relationshipTypeId) ?? 0,
   email: emptyToUndefined(v.email),
   mobile: v.mobile.trim(),
-  bloodGroupId: toPositiveInt(v.bloodGroupId) ?? 0,
+  bloodGroupId: toPositiveInt(v.bloodGroupId),
   maritalStatus: toPositiveInt(v.maritalStatus),
   isHead: v.isHead,
 })

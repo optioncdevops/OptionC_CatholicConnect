@@ -1009,3 +1009,27 @@ Follow-up (owner, same day): Edit Placement is a page too, `/edit-placement` (th
 Follow-up (owner, same day): the three sections of the New / Edit Placement page lay their fields in four columns (`FormGrid cols={4}`; four on a wide screen, three, two, one as it narrows; Goals keeps the full width). The Add New Site card keeps two columns.
 
 Follow-up (owner, same day): the placement form fields sit in four columns (`FormGrid cols={4}`, three, two and one on narrower screens) in every section and in the Add New Site card; Goals, the Add New Site link and the site address keep a full row. `npm run check` passes; not checked signed in.
+
+## 2026-12-11: Form information notes inside the first section (all nine apps)
+
+Owner request: on Diocese, Institutions, Institute Details the note "You have view-only access to this record." sat above the page panel. `Form` now hands the note to the first form section (`FormPanelSection note`): it is drawn under the section title and its rule, above the fields, in the same Info Note (`Alert tone="info"`). A form with no section still shows it above its fields. `Form` also takes an optional `note` prop for a page's own read-only or workflow note (the same place, next to the view-only note); the Diocese and Parish form pages that drew such a note above the form pass it there (circulars, events, news, newsletters, institutions, announcements, connect cards, posts, activities, meetings, store items). Texts and the conditions that show them are unchanged; no Save button is added for view-only users. Seminary keeps its `FormPanel notice` for the refused-save message and takes the view-only note into the first section like the others.
+
+Not moved (still outside a panel, left for a page-by-page decision): list and detail pages that draw a note as a sibling of the panels (event Country and State lists, Diocese Congregation detail and member pages, Parish group-inactive notes on list pages, job-portal share and withdrawn notes, and similar).
+
+Files: `src/app/components/formControls/Form.tsx` and `FormPanel.tsx` (`form/` in `event`, and in `donor` both folders) in all nine apps, plus the form pages above. Not browser-verified.
+
+## 2026-12-14: Event app, Edit Event and its tabs
+
+Reference: the Add Event page. Scope: `Source/Frontend/event` only, except `ButtonNavbar` (see below). Not opened in a signed-in browser (no backend or sign-in in that session); checked by type-check, ESLint and build.
+
+| Change | Files |
+|---|---|
+| Edit Event form is its own panel under the event summary and tabs, with the grey page title band and the required-field note at its top, as on Add Event; a Completed event shows an info note above the first section | `event-context/components/EventBand.tsx` (`separateChildren`), `events/pages/EventFormPage.tsx`, `events/pages/partials/EventForm.tsx` |
+| The tab strip has no outer card and uses tighter segments (`dense`), so the eight tabs fit one row on a wide screen and still wrap on a narrow one | `EventBand.tsx`, `ui/ButtonNavbar.tsx` (new optional `dense` prop; copied byte-identical to the other eight apps, F-15) |
+| The content of every other tab (Checklist, Speakers And Sponsors, Photos, Registration Setup, Registrations, Promotions, Money) sits in one `PagePanel` with the page title band at its top; the section cards inside are secondary cards, so there is no panel inside a panel | `EventBand.tsx`, the `*Panel.tsx` partials of the event-operations, orders and promotions modules (`PrimaryCard` to `SecondaryCard`) |
+| Info icon beside the label for Event Category and Event Type, instead of a line under the field | `form/FieldShell.tsx`, `form/OptionPicker.tsx` (new optional `info` prop), `EventForm.tsx` |
+| Change Status dialog: Update first, Cancel last | `events/components/EventStatusModal.tsx` |
+
+Follow-up (same day): every tab now follows the Registration Setup design. `EventBand` draws the tab content in one `FormPanel` (title band at its top) and each section of a tab is a titled `FormPanelSection` (Speakers, Sponsors, Photo Gallery, Live Streaming, Orders, Check-In, Badges, Promotion Links, Send Invitations, Budgets, Donations, In-Kind Gifts, Tasks); the Registration Setup page holds Registration, Questions, Tickets and Discounts as sections of its one panel with Save and Cancel as its footer. The inner card of a section keeps its actions (Add buttons) but not a second title; a section with two blocks keeps the sub-block title (Badge Options, Links, Share, Already Invited).
+
+Left as it was: table actions, modal footers and the sub-pages that open from a tab (add or edit speaker, ticket and so on); they were not audited in a browser.

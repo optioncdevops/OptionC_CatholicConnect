@@ -15,6 +15,8 @@ export function FormPanel({ children, footer }: { children: ReactNode; /** The l
 }
 
 export interface FormPanelSectionProps {
+  /** An information note (the view-only note of a form) shown under the section title and rule, above the fields. */
+  note?: ReactNode
   /** Id of the section (`sectionBasicInformation`). */
   id?: string
   title: string
@@ -29,7 +31,7 @@ export interface FormPanelSectionProps {
 }
 
 /** A titled group of fields inside a `FormPanel`: an outline icon, a bold title and a thick rule over the fields. */
-export function FormPanelSection({ id, title, description, icon, actions, flush, children }: FormPanelSectionProps) {
+export function FormPanelSection({ note, id, title, description, icon, actions, flush, children }: FormPanelSectionProps) {
   const headingId = useId()
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', !flush && 'px-3 py-2.5 sm:px-4')}>
@@ -41,7 +43,7 @@ export function FormPanelSection({ id, title, description, icon, actions, flush,
         </div>
         {description && <p className="text-[13px] leading-5 text-fg-muted">{description}</p>}
       </div>
-      <div className="flex min-w-0 flex-col gap-3">{children}</div>
+      <div className="flex min-w-0 flex-col gap-3">{note}{children}</div>
     </section>
   )
 }

@@ -50,8 +50,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
         [Theory]
         [InlineData(DirectoryType.ActiveMembers, "Active Members")]
         [InlineData(DirectoryType.InactiveMembers, "Inactive Members")]
-        [InlineData(DirectoryType.ReligiousMen, "Religious Men")]
-        [InlineData(DirectoryType.ReligiousWomen, "Religious Women")]
+        [InlineData(DirectoryType.ReligiousMen, "Religious Orders Men")]
+        [InlineData(DirectoryType.ReligiousWomen, "Religious Orders Women")]
         [InlineData(DirectoryType.Clergy, "Clergy")]
         [InlineData(DirectoryType.Families, "Families")]
         public async Task PrintDirectoryAsync_IsTitledWithTheType(DirectoryType type, string title)

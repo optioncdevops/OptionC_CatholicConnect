@@ -72,7 +72,7 @@ export default function ParishListPage() {
         title={PAGE_TITLE}
         actions={access.canWrite ? <Button id="btnProposeParish" startIcon={<Icon as={Send} />} onClick={() => { void navigate(PARISH_PATHS.propose) }}>Propose Parish</Button> : undefined}
       />
-      <FilterBar>
+      <FilterBar fourAcross>
         <Select id="filterParishDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={(value) => { setPresenceId(value); resetPage() }} loading={presences.isFetching} />
         <Select id="filterParishLink" label="Link" placeholder="All" clearable searchable={false} options={[...LINK_KIND_OPTIONS]} value={linkKind} onChange={(value) => { setLinkKind(value); resetPage() }} />
         <Select id="filterParishStatus" label="Status" placeholder="All" clearable searchable={false} options={[...PARISH_STATUS_OPTIONS]} value={status} onChange={(value) => { setStatus(value); resetPage() }} />

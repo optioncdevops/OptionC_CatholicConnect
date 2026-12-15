@@ -25,9 +25,10 @@ export function AIChatNavigationCard({ messageKey, card }: AIChatNavigationCardP
     <TertiaryCard id={`cardAINavigation${messageKey}`} title="Open In The Portal">
       <Stack gap={4}>
         {pages.map((page, pageIndex) => (
-          <Stack key={page.route} gap={2}>
+          <Stack key={`${page.route}${String(pageIndex)}`} gap={2}>
             <Text size="xs" tone="muted">{navigationPathText(page.path)}</Text>
-            <RowButton id={`btnAINavigation${messageKey}P${String(pageIndex + 1)}`} label={`Open ${page.title}`} wrap onClick={() => { void navigate(page.route) }} />
+            <RowButton id={`btnAINavigation${messageKey}P${String(pageIndex + 1)}`} label={page.prefill ? `Open ${page.title}: ${page.prefill.subject}` : `Open ${page.title}`} wrap onClick={() => { void navigate(page.route, page.prefill ? { state: { aiPrefill: page.prefill.values } } : undefined) }} />
+            {page.prefill && page.prefill.missing.length > 0 ? <Text size="xs" tone="muted">{`Not filled yet: ${page.prefill.missing.join(', ')}.`}</Text> : null}
             {page.links.filter((link) => isPortalRoute(link.route)).map((link, linkIndex) => (
               <RowButton key={link.route} id={`btnAINavigation${messageKey}P${String(pageIndex + 1)}L${String(linkIndex + 1)}`} label={link.label} wrap onClick={() => { void navigate(link.route) }} />
             ))}

@@ -1,4 +1,4 @@
-export { publicRegistrationRoute } from './routes'
+export { publicRegistrationRoutes } from './routes'
 export * from './types/PublicRegistration.types'
 export * from './services/publicRegistrationService'
 export * from './utils/publicRegistrationUtils'

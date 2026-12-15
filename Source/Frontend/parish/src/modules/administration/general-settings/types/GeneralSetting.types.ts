@@ -1,6 +1,7 @@
 /**
  * The settings of the signed-in user's parish (`ParishSetting/GetSetting`, `setting`): the code format switch, the nine prefixes (null when none is
- * stored) and the public registration switch. A parish without saved settings has automatic ids and no prefix.
+ * stored) and the two Member Portal switches. A parish without saved settings has automatic ids and no prefix (the API also answers the registration switch,
+ * which New Registrations shows and saves since 2026-12-11).
  */
 export interface ParishSetting {
   parishId: number
@@ -16,7 +17,10 @@ export interface ParishSetting {
   matrimonyCodePrefix: string | null
   anointingCodePrefix: string | null
   bereavementCodePrefix: string | null
-  isMemberRegistrationEnabled: boolean
+  /** The Head of Family may update the family's home phone, e-mail and address from Family Profile (off when the parish has no saved settings). */
+  allowFamilyHeadUpdate: boolean
+  /** A member may update their own mobile number, e-mail and photo from My Profile (off when the parish has no saved settings). */
+  allowMemberContactUpdate: boolean
 }
 
 /** One banner image of the parish (`ParishSetting/GetSetting`, `banners`): the id the image is fetched and deleted by, the uploaded name and the position. */
@@ -32,7 +36,7 @@ export interface ParishSettingDetail {
   banners: BannerImage[]
 }
 
-/** The body of `ParishSetting/SaveSetting`: the switch, the prefixes (sent only for automatic ids) and the registration switch. The API knows the parish. */
+/** The body of `ParishSetting/SaveSetting`: the switch, the prefixes (all optional, sent only for automatic ids) and the Member Portal switches. The API knows the parish. */
 export interface ParishSettingInput {
   isAutomaticCode: boolean
   familyCodePrefix?: string
@@ -44,13 +48,14 @@ export interface ParishSettingInput {
   matrimonyCodePrefix?: string
   anointingCodePrefix?: string
   bereavementCodePrefix?: string
-  isMemberRegistrationEnabled: boolean
+  allowFamilyHeadUpdate: boolean
+  allowMemberContactUpdate: boolean
 }
 
 /** The code format of the form: the radio value. */
 export type CodeFormat = 'automatic' | 'manual'
 
-/** The values of the settings form: the radio as text, every prefix as text (empty when none) and the registration switch. */
+/** The values of the settings form: the radio as text, every prefix as text (empty when none) and the two Member Portal switches. */
 export interface ParishSettingFormValues {
   codeFormat: CodeFormat
   familyCodePrefix: string
@@ -62,5 +67,6 @@ export interface ParishSettingFormValues {
   matrimonyCodePrefix: string
   anointingCodePrefix: string
   bereavementCodePrefix: string
-  isMemberRegistrationEnabled: boolean
+  allowFamilyHeadUpdate: boolean
+  allowMemberContactUpdate: boolean
 }

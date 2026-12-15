@@ -3,7 +3,7 @@ import { Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { NativeSelect, FormPanelSection } from '@app/components/form'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -131,6 +131,7 @@ export default function ChecklistListPage() {
         </Show>
         <Show when={data}>
           <EventBand id="txtChecklistEventName" eventId={eventId} name={data?.eventName}>
+            <FormPanelSection id="sectionChecklist" title="Tasks">
           <ChecklistLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Grid cols={4}>
             <NativeSelect
@@ -142,7 +143,7 @@ export default function ChecklistListPage() {
             />
           </Grid>
           <Show when={filter === 'pending' && canChange && pending.length > 1}>
-            <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>
+            <Alert id="txtChecklistReorderHint" tone="info">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Alert>
           </Show>
           <Show when={filter === 'pending' && canChange && order !== null}>
             <Row gap={3} wrap>
@@ -164,6 +165,7 @@ export default function ChecklistListPage() {
             onMove={move}
             onDelete={setToDelete}
           />
+            </FormPanelSection>
           </EventBand>
         </Show>
       </Show>

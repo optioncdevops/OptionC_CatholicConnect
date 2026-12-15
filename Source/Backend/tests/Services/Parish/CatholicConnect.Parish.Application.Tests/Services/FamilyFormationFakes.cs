@@ -14,8 +14,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the page answered by GetCandidatesAsync.</summary>
         public PagedResult<FamilyFormationCandidateResult> Candidates { get; set; } = new();
 
-        /// <summary>Gets or sets the member answered by GetPartnerAsync.</summary>
-        public FamilyFormationPartnerResult? Partner { get; set; }
+        /// <summary>Gets or sets the page answered by GetPartnerCandidatesAsync.</summary>
+        public PagedResult<FamilyFormationCandidateResult> PartnerCandidates { get; set; } = new();
 
         /// <summary>Gets or sets the page answered by GetParishesAsync.</summary>
         public PagedResult<FamilyFormationParishResult> Parishes { get; set; } = new();
@@ -82,12 +82,12 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Answer(nameof(GetCandidatesAsync), query, Candidates);
         }
 
-        /// <summary>Records GetPartnerAsync and returns the configured value.</summary>
+        /// <summary>Records GetPartnerCandidatesAsync and returns the configured value.</summary>
         /// <param name="query">The argument.</param>
         /// <returns>The configured value.</returns>
-        public Task<FamilyFormationPartnerResult?> GetPartnerAsync(FamilyFormationPartnerQueryDTO query)
+        public Task<PagedResult<FamilyFormationCandidateResult>> GetPartnerCandidatesAsync(FamilyFormationPartnerCandidateQueryDTO query)
         {
-            return Answer(nameof(GetPartnerAsync), query, Partner);
+            return Answer(nameof(GetPartnerCandidatesAsync), query, PartnerCandidates);
         }
 
         /// <summary>Records GetParishesAsync and returns the configured value.</summary>
