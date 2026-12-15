@@ -54,7 +54,17 @@ export const NEWSLETTER_MESSAGES = Object.freeze({
   coverTooLarge: 'Cover Must Be 5 MB Or Smaller.',
   coverInvalidType: 'Cover Must Be A PNG Or JPEG Image.',
   fileRequiredToPublish: 'Upload The Newsletter File Before Publishing.',
+  categoryNameRequired: 'Newsletter Category Is Required.',
+  categoryNameTooLong: 'Name Is Too Long.',
 } as const)
+
+/** The name of a newsletter category added with the + (`SupportDataLimits`: 100, the column of the publication name). */
+export const NEWSLETTER_CATEGORY_LIMITS = Object.freeze({ name: 100 } as const)
+
+/** Rules of the quick add of a category (a preview of `SupportDataDTOValidator`; the API also refuses a duplicate name). */
+export const newsletterCategorySchema = z.object({
+  name: z.string().trim().min(1, NEWSLETTER_MESSAGES.categoryNameRequired).max(NEWSLETTER_CATEGORY_LIMITS.name, NEWSLETTER_MESSAGES.categoryNameTooLong),
+})
 
 /** An absolute http or https address (the API checks the same with `Uri`). */
 const WEB_ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i

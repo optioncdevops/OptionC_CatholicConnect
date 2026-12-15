@@ -83,7 +83,7 @@ Modules (`Source/Frontend/parish/src/modules/`):
 
 - `administration/data-acquisition/pages/DataAcquisitionListPage.tsx`
 - `administration/general-settings/pages/partials/BannerImagesCard.tsx`
-- `administration/report-settings/pages/partials/CertificateTemplateBannerModal.tsx`
+- `administration/report-settings/pages/partials/CertificateTemplateBannerModal.tsx` (removed on 2026-12-14: the banner moved into the template dialog)
 - `administration/report-settings/pages/partials/CertificateTemplateList.tsx`
 - `administration/user-rights/pages/UserRightPage.tsx`
 - `church-health/surveys/pages/SurveyListPage.tsx`

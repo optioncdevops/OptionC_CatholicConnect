@@ -6,20 +6,23 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea,
+  Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { CircularAttachmentsCard } from '../components/CircularAttachmentsCard'
-import { useCircularItem, useCircularOptions, useCreateCircular, useUpdateCircular, useUploadCircularAttachment, useUploadCircularFile } from '../hooks/useCircular'
+import { useCircularItem, useCircularOptions, useCreateCircular, useCreateCircularSupportData, useUpdateCircular, useUploadCircularAttachment, useUploadCircularFile } from '../hooks/useCircular'
 import type { CircularFormValues } from '../types/Circular.types'
 import {
-  CIRCULARS_PATH, asDraftCircular, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, lookupOptions, publishesAfterUpload,
+  CIRCULARS_PATH, DATA_ACQUISITION_PATH, asDraftCircular, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, lookupOptions, publishesAfterUpload,
   toCircularFormValues, toCircularInput, toCircularUpdateInput,
 } from '../utils/circularUtils'
-import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, circularPublishFileError, circularSchema } from '../validators/Circular.validator'
+import {
+  CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_SUPPORT_FIELD_LIMITS, CIRCULAR_SUPPORT_LIST, circularCategorySchema, circularIssuerSchema, circularPublishFileError, circularSchema,
+} from '../validators/Circular.validator'
 import { CircularFileCard } from './partials/CircularFileCard'
 import { CircularSupersedesSelect } from './partials/CircularSupersedesSelect'
 
@@ -48,12 +51,14 @@ function CircularForm({ id }: { id: number | undefined }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(CIRCULARS_PATH)
+  const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
   const options = useCircularOptions()
   const existing = useCircularItem(id)
   const create = useCreateCircular()
   const update = useUpdateCircular()
   const uploadFile = useUploadCircularFile()
   const uploadAttachment = useUploadCircularAttachment()
+  const createSupportData = useCreateCircularSupportData()
   //#endregion
 
   //#region States
@@ -61,12 +66,14 @@ function CircularForm({ id }: { id: number | undefined }) {
   const [fileError, setFileError] = useState<string>()
   const [queuedFile, setQueuedFile] = useState<File[]>([])
   const [queuedAttachments, setQueuedAttachments] = useState<File[]>([])
+  const [issuerAddOpen, setIssuerAddOpen] = useState(false)
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
   //#endregion
 
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
   // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, reset, setError, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, reset, setError, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
   const isAcknowledgmentRequired = useWatch({ control, name: 'isAcknowledgmentRequired' })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
@@ -75,6 +82,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
+  // The + of Issued By and Category: a person who may write this circular and the Data Acquisition lists.
+  const canAddLookup = canWrite && supportAccess.canWrite
   const item = existing.data?.item
   const supersedes = useMemo(() => (item?.supersedesId ? { id: item.supersedesId, circularNumber: item.supersedesNumber ?? '' } : undefined), [item])
   const files = existing.data?.files ?? []
@@ -159,6 +168,17 @@ function CircularForm({ id }: { id: number | undefined }) {
     setQueuedFile(next)
     if (next.length > 0) setFileError(undefined)
   }
+
+  // A quick-added issuer or category is in the refreshed options already: select it and close its dialog.
+  const issuerAdded = (issuerId: number) => {
+    setValue('issuedById', idToText(issuerId), { shouldValidate: true, shouldDirty: true })
+    setIssuerAddOpen(false)
+  }
+
+  const categoryAdded = (categoryId: number) => {
+    setValue('categoryId', idToText(categoryId), { shouldValidate: true, shouldDirty: true })
+    setCategoryAddOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -178,8 +198,10 @@ function CircularForm({ id }: { id: number | undefined }) {
             <FormTextField control={control} id="dtpCircularIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" disabled={!canWrite} />
             <FormSelect control={control} id="ddlCircularLanguage" name="languageId" label="Language" placeholder="Select language" options={languages} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlCircularIssuedBy" name="issuedById" label="Issued By" required placeholder="Select issued by" options={issuers} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlCircularCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularIssuedBy" name="issuedById" label="Issued By" required placeholder="Select issued by" options={issuers} disabled={!canWrite}
+              actionButton={canAddLookup ? <QuickAddButton id="ibtnAddCircularIssuer" label="Add Circular Issuer" onClick={() => { setIssuerAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
+            <FormSelect control={control} id="ddlCircularCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite}
+              actionButton={canAddLookup ? <QuickAddButton id="ibtnAddCircularCategory" label="Add Circular Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <CircularSupersedesSelect control={control} circularId={id} current={supersedes} disabled={!canWrite} />
           </FormGrid>
         </FormSection>
@@ -242,6 +264,16 @@ function CircularForm({ id }: { id: number | undefined }) {
           <Button startIcon={<Icon as={X} />} id="btnCancelCircular" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={issuerAddOpen}>
+        <QuickAddModal open={issuerAddOpen} id="dlgAddCircularIssuer" title="Add Circular Issuer" pageTitle={PAGE_TITLE} label="Circular Issuer" placeholder="Enter circular issuer"
+          maxLength={CIRCULAR_SUPPORT_FIELD_LIMITS.issuerName} resolver={zodResolver(circularIssuerSchema)} onSave={(name) => createSupportData.mutateAsync({ supportDataId: CIRCULAR_SUPPORT_LIST.issuer, name })}
+          onSaved={issuerAdded} onClose={() => { setIssuerAddOpen(false) }} />
+      </Show>
+      <Show when={categoryAddOpen}>
+        <QuickAddModal open={categoryAddOpen} id="dlgAddCircularCategory" title="Add Circular Category" pageTitle={PAGE_TITLE} label="Circular Category" placeholder="Enter circular category"
+          maxLength={CIRCULAR_SUPPORT_FIELD_LIMITS.categoryName} resolver={zodResolver(circularCategorySchema)} onSave={(name) => createSupportData.mutateAsync({ supportDataId: CIRCULAR_SUPPORT_LIST.category, name })}
+          onSaved={categoryAdded} onClose={() => { setCategoryAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

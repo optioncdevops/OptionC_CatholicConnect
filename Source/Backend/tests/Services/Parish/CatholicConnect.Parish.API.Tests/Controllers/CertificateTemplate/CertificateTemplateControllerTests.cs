@@ -2,8 +2,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
 {
     /// <summary>
     /// Tests for <see cref="CertificateTemplateController"/>: the class needs a token; the Report Settings actions (list, create, save, rename, delete) need the
-    /// Report Settings right and the template choices of the certificate pages need none; each action has its verb, a body is read as JSON, the request carries
-    /// no parish or audit value, and each action calls its service method once and maps the status of the ResultArgs to the HTTP answer.
+    /// Report Settings right and the template choices of the certificate pages need none; each action has its verb, the save body is read as JSON and the create
+    /// and edit (which carry the banner) as a form, the separate banner actions are gone, the request carries no parish or audit value, and each action calls its service method once and maps the status of the ResultArgs to the HTTP answer.
     /// </summary>
     public class CertificateTemplateControllerTests
     {
@@ -28,8 +28,6 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
         [InlineData(nameof(CertificateTemplateController.UpdateCertificateTemplate))]
         [InlineData(nameof(CertificateTemplateController.DeleteCertificateTemplate))]
         [InlineData(nameof(CertificateTemplateController.GetCertificateTemplateBanner))]
-        [InlineData(nameof(CertificateTemplateController.UploadCertificateTemplateBanner))]
-        [InlineData(nameof(CertificateTemplateController.RemoveCertificateTemplateBanner))]
         public void SettingsActions_RequireTheReportSettingsRight(string action)
         {
             var access = typeof(CertificateTemplateController).GetMethod(action)!.GetCustomAttribute<FeatureAccessAttribute>();
@@ -55,22 +53,32 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.UpdateCertificateTemplate)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.DeleteCertificateTemplate)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.GetCertificateTemplateBanner)));
-            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.UploadCertificateTemplateBanner)));
-            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(CertificateTemplateController), nameof(CertificateTemplateController.RemoveCertificateTemplateBanner)));
         }
 
-        [Fact]
-        public void UploadCertificateTemplateBanner_ReadsItsBodyAsAForm()
+        [Theory]
+        [InlineData(nameof(CertificateTemplateController.CreateCertificateTemplate))]
+        [InlineData(nameof(CertificateTemplateController.UpdateCertificateTemplate))]
+        public void BannerActions_ReadTheirBodyAsAForm(string action)
         {
-            var parameter = typeof(CertificateTemplateController).GetMethod(nameof(CertificateTemplateController.UploadCertificateTemplateBanner))!.GetParameters().Single();
+            var parameter = typeof(CertificateTemplateController).GetMethod(action)!.GetParameters().Single();
 
             Assert.NotNull(parameter.GetCustomAttribute<FromFormAttribute>());
         }
 
         [Fact]
-        public void BannerRequest_DoesNotCarryAParishAUserOrAStoredFileName()
+        public void SeparateBannerActions_AreGone()
         {
-            string[] names = [.. typeof(CertificateTemplateBannerDTO).GetProperties().Select(property => property.Name)];
+            Assert.Null(typeof(CertificateTemplateController).GetMethod("UploadCertificateTemplateBanner"));
+            Assert.Null(typeof(CertificateTemplateController).GetMethod("RemoveCertificateTemplateBanner"));
+        }
+
+        [Theory]
+        [InlineData(typeof(CertificateTemplateCreateDTO))]
+        [InlineData(typeof(CertificateTemplateUpdateDTO))]
+        public void BannerRequest_DoesNotCarryAParishAUserOrAStoredFileName(Type dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            string[] names = [.. dto.GetProperties().Select(property => property.Name)];
 
             Assert.DoesNotContain("ParishId", names);
             Assert.DoesNotContain("UpdatedBy", names);
@@ -103,62 +111,9 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.CertificateTemplate
         }
 
         [Fact]
-        public async Task UploadCertificateTemplateBanner_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        public void SaveCertificateTemplate_ReadsItsBodyAsJson()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.UpdatedSuccessfully };
-            var input = new CertificateTemplateBannerDTO { Id = 100001 };
-
-            var result = await Controller().UploadCertificateTemplateBanner(input);
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(ICertificateTemplateService.UploadBannerAsync)], _service.Calls);
-            Assert.Same(input, _service.LastArgument);
-        }
-
-        [Theory]
-        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
-        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
-        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
-        public async Task UploadCertificateTemplateBanner_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
-        {
-            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.SaveFailed };
-
-            var result = await Controller().UploadCertificateTemplateBanner(new CertificateTemplateBannerDTO { Id = 100001 });
-
-            Assert.Equal(http, ActionResults.StatusOf(result));
-        }
-
-        [Fact]
-        public async Task RemoveCertificateTemplateBanner_ServiceSucceeds_ReturnsOkAndPassesTheId()
-        {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DeleteSuccess };
-
-            var result = await Controller().RemoveCertificateTemplateBanner(100001);
-
-            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(ICertificateTemplateService.RemoveBannerAsync)], _service.Calls);
-            Assert.Equal(100001, _service.LastArgument);
-        }
-
-        [Theory]
-        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
-        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
-        public async Task RemoveCertificateTemplateBanner_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
-        {
-            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.DeleteFailed };
-
-            var result = await Controller().RemoveCertificateTemplateBanner(100001);
-
-            Assert.Equal(http, ActionResults.StatusOf(result));
-        }
-
-        [Theory]
-        [InlineData(nameof(CertificateTemplateController.CreateCertificateTemplate))]
-        [InlineData(nameof(CertificateTemplateController.SaveCertificateTemplate))]
-        [InlineData(nameof(CertificateTemplateController.UpdateCertificateTemplate))]
-        public void BodyActions_ReadTheirBodyAsJson(string action)
-        {
-            var parameter = typeof(CertificateTemplateController).GetMethod(action)!.GetParameters().Single();
+            var parameter = typeof(CertificateTemplateController).GetMethod(nameof(CertificateTemplateController.SaveCertificateTemplate))!.GetParameters().Single();
 
             Assert.NotNull(parameter.GetCustomAttribute<FromBodyAttribute>());
         }

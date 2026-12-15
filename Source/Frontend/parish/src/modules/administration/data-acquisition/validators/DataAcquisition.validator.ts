@@ -10,10 +10,16 @@ export const SUPPORT_DATA_MESSAGES = Object.freeze({
   nameRequired: 'Name Is Required.',
   nameTooLong: 'Name Is Too Long.',
   studyLevelRequired: 'Study Level Is Required For A Program.',
+  studyLevelNameRequired: 'Study Level Is Required.',
 } as const)
 
 /** The longest name of a node: a role name 50, any other name 100. */
 export const supportDataNameLimit = (node: SupportDataNodeId): number => (node === USER_ROLE_NODE_ID ? SUPPORT_DATA_FIELD_LIMITS.roleName : SUPPORT_DATA_FIELD_LIMITS.name)
+
+/** Rules of the quick add of a study level from the + of the Add Program dialog (the API also refuses a duplicate name). */
+export const studyLevelQuickAddSchema = z.object({
+  name: z.string().trim().min(1, SUPPORT_DATA_MESSAGES.studyLevelNameRequired).max(SUPPORT_DATA_FIELD_LIMITS.name, SUPPORT_DATA_MESSAGES.nameTooLong),
+})
 
 /**
  * Form rules of the add and edit dialog: a preview of the API validator that shows the same texts. The server stays authoritative: it also

@@ -2,9 +2,10 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { NewsletterCurrentInput, NewsletterDetail, NewsletterInput, NewsletterOptions, NewsletterQuery, NewsletterRow, NewsletterUpdateInput } from '../types/Newsletter.types'
+import type { NewsletterCurrentInput, NewsletterDetail, NewsletterInput, NewsletterOptions, NewsletterQuery, NewsletterRow, NewsletterSupportDataInput, NewsletterUpdateInput } from '../types/Newsletter.types'
 
 const route = (action: string) => apiPath('diocese', 'Newsletter', action)
+const supportDataRoute = (action: string) => apiPath('diocese', 'SupportData', action)
 
 /**
  * Newsletter (Diocese API, `NewsletterController`, the shared DPCommon service; menu feature Newsletter under Communication): the diocese issues of the signed-in
@@ -57,4 +58,8 @@ export const newsletterService = {
 
   removeIssueFile: async (newsletterId: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteIssueFile'), { params: { newsletterId } })),
+
+  /** Adds a newsletter publication to the diocese's list (`SupportData/SaveSupportData`, the Data Acquisition right); the answer's data is the new id. */
+  createSupportData: async (input: NewsletterSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(supportDataRoute('SaveSupportData'), input)),
 }

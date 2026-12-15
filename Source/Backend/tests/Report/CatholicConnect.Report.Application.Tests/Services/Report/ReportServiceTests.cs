@@ -483,6 +483,90 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_DioceseUser_ReadsTheDioceseTemplate()
+        {
+            var query = new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" };
+
+            var result = await Service(DioceseUser()).GetCertificateTemplateLayoutAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.Template, result.ResultData);
+            Assert.Same(query, _repository.ReceivedDioceseLayoutQuery);
+            Assert.Null(_repository.ReceivedLayoutQuery);
+        }
+
+        [Fact]
+        public async Task GetCertificateTemplateLayoutAsync_ParishUserWithDiocese_ReadsTheParishTemplate()
+        {
+            var query = new CertificateLayoutQueryDTO { SacramentType = 1, Code = "Custom100001" };
+
+            await Service(new UserContextData { UserId = 7, RoleId = 3, ParishId = 12, DioceseId = 4 }).GetCertificateTemplateLayoutAsync(query);
+
+            Assert.Same(query, _repository.ReceivedLayoutQuery);
+            Assert.Null(_repository.ReceivedDioceseLayoutQuery);
+        }
+
+        [Fact]
+        public async Task GetCertificateDesignerAccessAsync_DioceseUserWithReadWrite_ReturnsSuccess()
+        {
+            var result = await Service(DioceseUser()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(DioceseFeature.ReportSettings, _repository.ReceivedDioceseFeatureId);
+            Assert.Equal(0, _repository.ReceivedFeatureId);
+        }
+
+        [Theory]
+        [InlineData(DioceseAccessRight.None)]
+        [InlineData(DioceseAccessRight.ReadOnly)]
+        public async Task GetCertificateDesignerAccessAsync_DioceseUserNotReadWrite_ReturnsForbidden(int accessRight)
+        {
+            _repository.DioceseAccessRight = accessRight;
+
+            var result = await Service(DioceseUser()).GetCertificateDesignerAccessAsync();
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_DioceseUserReadWrite_SavesTheDioceseTemplate()
+        {
+            var input = new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1, 2, 3] };
+
+            var result = await Service(DioceseUser()).SaveCertificateTemplateLayoutAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Same(input, _repository.ReceivedDioceseLayout);
+            Assert.Null(_repository.ReceivedLayout);
+        }
+
+        [Theory]
+        [InlineData(DioceseAccessRight.None)]
+        [InlineData(DioceseAccessRight.ReadOnly)]
+        public async Task SaveCertificateTemplateLayoutAsync_DioceseUserNotReadWrite_ReturnsForbiddenWithoutSaving(int accessRight)
+        {
+            _repository.DioceseAccessRight = accessRight;
+
+            var result = await Service(DioceseUser()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom100001", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Null(_repository.ReceivedDioceseLayout);
+        }
+
+        [Fact]
+        public async Task SaveCertificateTemplateLayoutAsync_DioceseTemplateMissing_ReturnsCertificateTemplateNotFound()
+        {
+            _repository.DioceseLayoutSaved = 0;
+
+            var result = await Service(DioceseUser()).SaveCertificateTemplateLayoutAsync(new CertificateLayoutDTO { SacramentType = 1, Code = "Custom999", Layout = [1] });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ReportMessages.CertificateTemplateNotFound, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task SaveCertificateTemplateLayoutAsync_NullInput_Throws()
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service(ParishUser()).SaveCertificateTemplateLayoutAsync(null!));
@@ -645,6 +729,15 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
         }
 
         /// <summary>
+        /// A signed-in user of a diocese (the token the Diocese app sends: a diocese and no parish).
+        /// </summary>
+        /// <returns>The user context.</returns>
+        private static UserContextData DioceseUser()
+        {
+            return new UserContextData { UserId = 7, RoleId = 2, DioceseId = 4 };
+        }
+
+        /// <summary>
         /// Hand-written fake of <see cref="IReportRepository"/>: answers <see cref="AccessRight"/> and the certificate rows, or throws, and records the calls.
         /// </summary>
         private sealed class FakeReportRepository: IReportRepository
@@ -699,6 +792,25 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedFeatureId = featureId;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(AccessRight);
+            }
+
+            /// <summary>Gets or sets the right the diocese access check answers (Read/Write by default).</summary>
+            public int DioceseAccessRight { get; set; } = 1;
+
+            /// <summary>Gets the feature of the last diocese access check.</summary>
+            public int ReceivedDioceseFeatureId { get; private set; }
+
+            /// <summary>
+            /// Records the call and answers <see cref="DioceseAccessRight"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="featureId">The Diocese feature checked.</param>
+            /// <returns>The configured right.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<int> GetDioceseAccessRightAsync(int featureId)
+            {
+                Calls++;
+                ReceivedDioceseFeatureId = featureId;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(DioceseAccessRight);
             }
 
             /// <summary>
@@ -802,6 +914,41 @@ namespace CatholicConnect.Report.Application.Tests.Services.Report
                 Calls++;
                 ReceivedLayout = input;
                 return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(LayoutSaved);
+            }
+
+            /// <summary>Gets the query of the last diocese template read, or null when it was not called.</summary>
+            public CertificateLayoutQueryDTO? ReceivedDioceseLayoutQuery { get; private set; }
+
+            /// <summary>Gets or sets the answer of the diocese layout save (1 saved, 0 no such template).</summary>
+            public int DioceseLayoutSaved { get; set; } = 1;
+
+            /// <summary>Gets the input of the last diocese layout save, or null when it was not called.</summary>
+            public CertificateLayoutDTO? ReceivedDioceseLayout { get; private set; }
+
+            /// <summary>
+            /// Records the call and answers <see cref="Template"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="query">The sacrament and the template code.</param>
+            /// <returns>The configured template.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<CertificateTemplateLayoutResult?> GetDioceseCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query)
+            {
+                Calls++;
+                ReceivedDioceseLayoutQuery = query;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(Template);
+            }
+
+            /// <summary>
+            /// Records the call and answers <see cref="DioceseLayoutSaved"/>, or throws when <see cref="Throws"/> is set.
+            /// </summary>
+            /// <param name="input">The sacrament, the template code and the layout.</param>
+            /// <returns>The configured outcome.</returns>
+            /// <exception cref="InvalidOperationException">Thrown when <see cref="Throws"/> is set.</exception>
+            public Task<int> SaveDioceseCertificateTemplateLayoutAsync(CertificateLayoutDTO input)
+            {
+                Calls++;
+                ReceivedDioceseLayout = input;
+                return Throws ? throw new InvalidOperationException("Database unavailable.") : Task.FromResult(DioceseLayoutSaved);
             }
 
             /// <summary>

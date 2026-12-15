@@ -62,6 +62,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
         /// <summary>Gets the target id of the last call.</summary>
         public int? LastTargetId { get; private set; }
 
+        /// <summary>Gets the user id of the last CreateUserTransferAsync call.</summary>
+        public int? LastUserId { get; private set; }
+
         /// <summary>Records a call of CreateTransferAsync.</summary>
         /// <param name="portal">The portal to open.</param>
         /// <param name="targetId">The id of the diocese or parish.</param>
@@ -71,6 +74,20 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             Calls.Add(nameof(CreateTransferAsync));
             LastPortal = portal;
             LastTargetId = targetId;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records a call of CreateUserTransferAsync.</summary>
+        /// <param name="portal">The portal to open.</param>
+        /// <param name="targetId">The id of the diocese or parish.</param>
+        /// <param name="userId">The id of the user to sign in as.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CreateUserTransferAsync(LoginTransferPortal portal, int targetId, int userId)
+        {
+            Calls.Add(nameof(CreateUserTransferAsync));
+            LastPortal = portal;
+            LastTargetId = targetId;
+            LastUserId = userId;
             return Task.FromResult(Answer);
         }
     }

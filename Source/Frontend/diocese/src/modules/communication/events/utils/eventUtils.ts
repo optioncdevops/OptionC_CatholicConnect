@@ -12,6 +12,9 @@ import { EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_
 
 /** The Events list (menu feature Events) and the Diocese Calendar (menu feature 40): the route paths the access rights are read for. */
 export const EVENTS_PATH = '/events'
+
+/** The Data Acquisition page: its write right lets the person add a category through the + of a select. */
+export const DATA_ACQUISITION_PATH = '/data-acquisition'
 export const DIOCESE_CALENDAR_PATH = '/diocese-calendar'
 
 /** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */

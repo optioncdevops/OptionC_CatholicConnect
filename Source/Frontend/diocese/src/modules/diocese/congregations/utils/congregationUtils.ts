@@ -12,6 +12,7 @@ import type {
   CongregationHouseFields,
   CongregationHouseFormValues,
   CongregationHouseQuery,
+  CongregationHouseQuickAddValues,
   CongregationLookupOption,
   CongregationParishFields,
   CongregationParishFormValues,
@@ -454,6 +455,12 @@ export const toHouseFields = (values: CongregationHouseFormValues, existing?: Co
   notes: emptyToUndefined(values.notes) ?? null,
   isActive: values.isActive,
 })
+
+/** The empty Add House dialog (the quick add of a House select). */
+export const EMPTY_HOUSE_QUICK_ADD: CongregationHouseQuickAddValues = Object.freeze({ name: '', houseTypeId: '' })
+
+/** The fields of a quick-added house: the name and the type, every other field empty and the house active, as a new house of the house dialog. */
+export const toQuickAddHouseFields = (values: CongregationHouseQuickAddValues): CongregationHouseFields => toHouseFields({ ...EMPTY_HOUSE, ...values })
 
 /** The query of the Houses tab. */
 export const toHouseQuery = (presenceId: number, state: TableState, active: string | null): CongregationHouseQuery => ({

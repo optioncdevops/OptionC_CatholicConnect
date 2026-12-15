@@ -2620,6 +2620,57 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CertificateTemplateController (Report Settings, the diocese's certificate templates).
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Report Settings of the signed-in user's diocese: its certificate templates (built-in and its own, with their banners) and the template set for all its parishes.";
+
+            /// <summary>Summary of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesSummary = "Get Certificate Templates";
+
+            /// <summary>Description of GetCertificateTemplates.</summary>
+            public const string GetCertificateTemplatesDescription = "Returns the built-in certificate templates and the diocese's own, with the one set for all parishes of each sacrament marked.";
+
+            /// <summary>Summary of GetCertificateTemplateBanner.</summary>
+            public const string GetCertificateTemplateBannerSummary = "Get Certificate Template Banner";
+
+            /// <summary>Description of GetCertificateTemplateBanner.</summary>
+            public const string GetCertificateTemplateBannerDescription = "Returns the banner image of one of the diocese's own certificate templates as a PNG or JPEG file.";
+
+            /// <summary>Summary of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateSummary = "Create Certificate Template";
+
+            /// <summary>Description of CreateCertificateTemplate.</summary>
+            public const string CreateCertificateTemplateDescription = "Creates a diocese certificate template, blank or as a copy of a template the diocese sees, with an uploaded banner or a copy of the source's banner.";
+
+            /// <summary>Summary of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateSummary = "Update Certificate Template";
+
+            /// <summary>Description of UpdateCertificateTemplate.</summary>
+            public const string UpdateCertificateTemplateDescription = "Changes the name and description of a diocese certificate template and replaces or removes its banner.";
+
+            /// <summary>Summary of SetCertificateTemplateForAllParishes.</summary>
+            public const string SetCertificateTemplateForAllParishesSummary = "Set Certificate Template For All Parishes";
+
+            /// <summary>Description of SetCertificateTemplateForAllParishes.</summary>
+            public const string SetCertificateTemplateForAllParishesDescription = "Makes a template the one every parish of the diocese prints its sacrament's certificate with, until a parish picks another one.";
+
+            /// <summary>Summary of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateSummary = "Delete Certificate Template";
+
+            /// <summary>Description of DeleteCertificateTemplate.</summary>
+            public const string DeleteCertificateTemplateDescription = "Deletes one of the diocese's own certificate templates; the parishes that printed with it print their default layout again.";
+
+            /// <summary>Summary of ClearCertificateTemplateForAllParishes.</summary>
+            public const string ClearCertificateTemplateForAllParishesSummary = "Stop Setting Certificate Template For All Parishes";
+
+            /// <summary>Description of ClearCertificateTemplateForAllParishes.</summary>
+            public const string ClearCertificateTemplateForAllParishesDescription = "Stops setting a template for all the parishes of the diocese; parishes without a choice of their own print the default layout again.";
+        }
+
+        /// <summary>
         /// Swagger text of SeminaryController (Seminaries, the Diocese portal's own seminaries).
         /// </summary>
         public static class Seminary

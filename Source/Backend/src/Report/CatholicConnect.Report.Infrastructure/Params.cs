@@ -88,6 +88,9 @@ namespace CatholicConnect.Report.Infrastructure
 
             /// <summary>The kind of certificate the report URL names (tinyint: 1 Baptism, 2 First Holy Communion, 3 Confirmation, 4 Matrimony); a ticket of another kind is refused.</summary>
             public const string Kind = "@Kind";
+
+            /// <summary>The signed-in user's diocese (UserContextData.DioceseId): the diocese access check and the diocese certificate templates (a diocese token has no parish).</summary>
+            public const string DioceseId = "@DioceseId";
         }
     }
 }

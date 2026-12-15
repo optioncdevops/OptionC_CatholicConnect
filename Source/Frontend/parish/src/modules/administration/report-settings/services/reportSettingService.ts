@@ -10,8 +10,8 @@ import type { CertificateTemplate, CertificateTemplateCreated, CertificateTempla
 const route = (action: string) => apiPath('parish', 'CertificateTemplate', action)
 
 /**
- * Report Settings (Parish API, `CertificateTemplateController`): the certificate templates of each sacrament, the parish's choice, and the parish's own templates
- * created, renamed and deleted here. The parish is never sent: the API takes it from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
+ * Report Settings (Parish API, `CertificateTemplateController`): the certificate templates of each sacrament (built-in, of the diocese and the parish's own), the
+ * parish's choice, and the parish's own templates created, edited (with their banner) and deleted here. The parish is never sent: the API takes it from the token. Every method returns an `ApiResult` with the API's message (rule F-11).
  */
 export const reportSettingService = {
   templates: async (): Promise<ApiResult<CertificateTemplate[]>> =>
@@ -20,25 +20,19 @@ export const reportSettingService = {
   saveTemplate: async (input: CertificateTemplateInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveCertificateTemplate'), input)),
 
-  /** Creates a parish template, blank or as an independent copy; answers its id and code, which the designer opens. */
+  /** Creates a parish template (multipart, with an optional banner), blank or as an independent copy; answers its id and code, which the designer opens. */
   createTemplate: async (input: CertificateTemplateCreateInput): Promise<ApiResult<CertificateTemplateCreated>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<CertificateTemplateCreated>>(route('CreateCertificateTemplate'), input)),
+    unwrapEnvelope(await httpClient.post<ApiResponse<CertificateTemplateCreated>>(route('CreateCertificateTemplate'), toFormData({ ...input }))),
 
+  /** Changes the name, the description and the banner of a parish template (multipart). */
   updateTemplate: async (input: CertificateTemplateUpdateInput): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateCertificateTemplate'), input)),
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateCertificateTemplate'), toFormData({ ...input }))),
 
   deleteTemplate: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteCertificateTemplate'), { params: { id } })),
 
-  /** The banner of a parish template as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a template without one is a 404. */
+  /** The banner of a parish or diocese template as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a template without one is a 404. */
   banner: async (id: number): Promise<Blob> => await httpClient.get<Blob>(route('GetCertificateTemplateBanner'), { params: { id }, responseType: 'blob' }),
-
-  /** Uploads the banner of a parish template (PNG or JPEG, at most 1 MB); the previous one is replaced. */
-  uploadBanner: async (id: number, banner: File): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('UploadCertificateTemplateBanner'), toFormData({ id, banner }))),
-
-  removeBanner: async (id: number): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('RemoveCertificateTemplateBanner'), { params: { id } })),
 }
 
 /**

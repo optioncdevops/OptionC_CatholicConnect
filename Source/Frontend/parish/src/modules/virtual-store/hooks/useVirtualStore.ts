@@ -65,6 +65,15 @@ export const useStoreUnits = (query: StoreUnitQuery) =>
   useQuery({ queryKey: virtualStoreKeys.units(query), queryFn: () => virtualStoreService.units(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 /** An add (no id) or an update answers with the `ApiResult`; everything refetches (the item form lists the units). */
+/** A unit added from the + of the item form: only the unit lists and the item form options refetch, before it answers (the item being edited is not fetched again). */
+export function useCreateStoreUnit() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: StoreUnitInput): Promise<ApiResult<number>> => virtualStoreService.createUnit(input),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: virtualStoreKeys.itemOptions }), client.invalidateQueries({ queryKey: ['virtual-store', 'units'] })]),
+  })
+}
+
 export function useSaveStoreUnit() {
   const client = useQueryClient()
   return useMutation({
@@ -86,6 +95,18 @@ export const useStoreCategories = (query: StoreCategoryQuery) =>
   useQuery({ queryKey: virtualStoreKeys.categories(query), queryFn: () => virtualStoreService.categories(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 /** An add (no id) or an update answers with the `ApiResult`; everything refetches. */
+/**
+ * A category added from the + of the item form: only the category lists and the item form options refetch, before it answers, so the form can select the new category;
+ * the item being edited is not fetched again, which would reset the form and lose what was typed.
+ */
+export function useCreateStoreCategory() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: StoreCategoryInput): Promise<ApiResult<number>> => virtualStoreService.createCategory(input),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: virtualStoreKeys.itemOptions }), client.invalidateQueries({ queryKey: ['virtual-store', 'categories'] })]),
+  })
+}
+
 export function useSaveStoreCategory() {
   const client = useQueryClient()
   return useMutation({

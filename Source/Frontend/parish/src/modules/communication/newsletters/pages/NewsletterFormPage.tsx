@@ -6,21 +6,22 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea,
+  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import {
-  useCreateNewsletter, useNewsletterItem, useNewsletterOptions, useUpdateNewsletter, useUploadNewsletterCover, useUploadNewsletterIssueFile,
+  useCreateNewsletter, useCreateNewsletterCategory, useNewsletterItem, useNewsletterOptions, useUpdateNewsletter, useUploadNewsletterCover, useUploadNewsletterIssueFile,
 } from '../hooks/useNewsletter'
 import type { NewsletterFormValues } from '../types/Newsletter.types'
 import {
-  NEWSLETTERS_PATH, asDraftNewsletter, emptyNewsletter, isPublishedNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
+  NEWSLETTERS_PATH, NEWSLETTER_CATEGORY_LIST, asDraftNewsletter, emptyNewsletter, isPublishedNewsletter, issueFileOf, lookupOptions, newsletterIdFromState, toNewsletterFormValues, toNewsletterInput, toNewsletterUpdateInput,
 } from '../utils/newsletterUtils'
 import {
-  NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS, NEWSLETTER_STATUS_OPTIONS, isFileRequiredToPublish, newsletterSchema,
+  NEWSLETTER_CATEGORY_LIMITS, NEWSLETTER_FIELD_LIMITS, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_SOURCE_TYPE_OPTIONS, NEWSLETTER_STATUS, NEWSLETTER_STATUS_OPTIONS, isFileRequiredToPublish, newsletterCategorySchema, newsletterSchema,
 } from '../validators/Newsletter.validator'
 import { NewsletterCoverCard } from './partials/NewsletterCoverCard'
 import { NewsletterIssueFileCard } from './partials/NewsletterIssueFileCard'
@@ -56,10 +57,13 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   const update = useUpdateNewsletter()
   const uploadCover = useUploadNewsletterCover()
   const uploadIssueFile = useUploadNewsletterIssueFile()
+  const createCategory = useCreateNewsletterCategory()
+  const canWriteCategories = useFeatureAccess('/data-acquisition').canWrite
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [categoryOpen, setCategoryOpen] = useState(false)
   //#endregion
 
   //#region Form
@@ -78,6 +82,12 @@ function NewsletterForm({ id }: { id: number | undefined }) {
 
   //#region Functions
   const goToList = () => { void navigate(NEWSLETTERS_PATH) }
+
+  /** The new category is in the refetched options: select it and close the dialog. */
+  const categorySaved = (categoryId: number) => {
+    setValue('publicationId', idToText(categoryId), { shouldDirty: true, shouldValidate: true })
+    setCategoryOpen(false)
+  }
 
   /** Runs one step after the save (a file, the status); a failure is reported with the API's message and the newsletter stays as saved. */
   const runStep = async <T,>(step: () => Promise<ApiResult<T>>): Promise<ApiResult<T> | undefined> => {
@@ -160,7 +170,8 @@ function NewsletterForm({ id }: { id: number | undefined }) {
           </Show>
           <FormGrid cols={4}>
             <FormTextField control={control} id="txtNewsletterTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWSLETTER_FIELD_LIMITS.title} disabled={!canWrite} />
-            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Category" required placeholder="Select category" hint="Add your own categories under Data Acquisition, Newsletter Category." options={publications} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Category" required placeholder="Select category" hint="Add your own categories under Data Acquisition, Newsletter Category." options={publications} disabled={!canWrite}
+              actionButton={canWrite && canWriteCategories ? <QuickAddButton id="ibtnAddNewsletterCategory" label="Add Newsletter Category" disabled={isSubmitting} onClick={() => { setCategoryOpen(true) }} /> : undefined} />
             <FormTextField control={control} id="txtNewsletterIssuePeriod" name="issuePeriod" label="Issue Period" placeholder="Enter issue period" hint="For example: Summer/Fall 2026 or Week of Nov 23." maxLength={NEWSLETTER_FIELD_LIMITS.issuePeriod} disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
             <FormRadioGroup control={control} id="rdoNewsletterSourceType" name="sourceType" legend="Source Type" options={NEWSLETTER_SOURCE_TYPE_OPTIONS} inline required disabled={!canWrite} />
@@ -216,6 +227,11 @@ function NewsletterForm({ id }: { id: number | undefined }) {
           <Button startIcon={<Icon as={X} />} id="btnCancelNewsletter" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={categoryOpen}>
+        <QuickAddModal open={categoryOpen} id="dlgAddNewsletterCategory" title="Add Newsletter Category" pageTitle={PAGE_TITLE} label="Newsletter Category" placeholder="Enter newsletter category"
+          maxLength={NEWSLETTER_CATEGORY_LIMITS.name} resolver={zodResolver(newsletterCategorySchema)} onSave={(name) => createCategory.mutateAsync({ supportDataId: NEWSLETTER_CATEGORY_LIST, name })}
+          onSaved={categorySaved} onClose={() => { setCategoryOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

@@ -1,7 +1,13 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Post, PostFormValues, PostInput, PostKind, PostLookup, PostQuery, PostRouteState } from '../types/Post.types'
+import type { Post, PostFormValues, PostInput, PostKind, PostLookup, PostQuery, PostQuickAddList, PostRouteState } from '../types/Post.types'
+
+/** The lists a + of the post form adds to: the Data Acquisition list (`SupportData` id of the Parish API: 6 category, 7 tag) and the ids and texts of its button and dialog. */
+export const POST_QUICK_ADDS: Readonly<Record<PostQuickAddList, { supportDataId: number; buttonId: string; dialogId: string; title: string; label: string; placeholder: string }>> = Object.freeze({
+  category: { supportDataId: 6, buttonId: 'ibtnAddPostCategory', dialogId: 'dlgAddPostCategory', title: 'Add Category', label: 'Category', placeholder: 'Enter category' },
+  tag: { supportDataId: 7, buttonId: 'ibtnAddPostTag', dialogId: 'dlgAddPostTag', title: 'Add Tag', label: 'Tag', placeholder: 'Enter tag' },
+})
 
 /** What a kind fixes: the API controllers, the page whose right applies, the words of the titles. */
 export const POST_KINDS: Record<PostKind, { controller: 'Blog' | 'Forum'; interaction: 'BlogInteraction' | 'ForumInteraction'; menuPath: string; plural: string; single: string }> = {

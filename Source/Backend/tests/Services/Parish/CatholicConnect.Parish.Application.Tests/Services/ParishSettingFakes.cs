@@ -114,16 +114,27 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             throw new NotSupportedException();
         }
 
-        /// <summary>Not used by the Parish services.</summary>
+        /// <summary>Stores a copy of the stream under "{folder}/{fileName or copy}-{n}{extension}" (the certificate template copy), or throws when SaveThrows is set.</summary>
         /// <param name="stream">The stream.</param>
         /// <param name="directoryPath">The folder.</param>
         /// <param name="fileName">The name.</param>
         /// <param name="fileExtension">The extension.</param>
         /// <param name="cancellationToken">The token.</param>
-        /// <returns>Nothing: this fake does not support the call.</returns>
-        public Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
+        /// <returns>The path of the stored file, as the real service returns a full path.</returns>
+        public async Task<string> SaveUniqueFileAsync(Stream stream, string directoryPath, string? fileName, string fileExtension, CancellationToken cancellationToken = default)
         {
-            throw new NotSupportedException();
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(fileExtension);
+            if (SaveThrows)
+            {
+                throw new IOException("test");
+            }
+
+            using var copy = new MemoryStream();
+            await stream.CopyToAsync(copy, cancellationToken);
+            string name = $"{fileName ?? "copy"}-{Files.Count + 1}{(fileExtension.StartsWith('.') ? fileExtension : "." + fileExtension)}";
+            Files[$"{directoryPath}/{name}"] = copy.ToArray();
+            return $"{directoryPath}/{name}";
         }
 
         /// <summary>Not used by the Parish services.</summary>

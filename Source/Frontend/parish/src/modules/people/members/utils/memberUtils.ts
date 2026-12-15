@@ -4,9 +4,33 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberQuery, MemberSacramentTab,
-  MemberUpdateInput,
+  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberProgramQuickAddValues, MemberQuery, MemberQuickAddList, MemberSacramentTab,
+  MemberSupportDataInput, MemberUpdateInput,
 } from '../types/Member.types'
+
+/** A list of the member form that a + adds to: its Data Acquisition list (`SupportData` id of the Parish API) and the ids and texts of its button and dialog. */
+export interface MemberQuickAdd {
+  supportDataId: number
+  buttonId: string
+  dialogId: string
+  title: string
+  label: string
+  placeholder: string
+}
+
+/** The three lists of the Education And Work section with a +: Study Level (3), Program (4) and Occupation (5). */
+export const MEMBER_QUICK_ADDS: Readonly<Record<MemberQuickAddList, MemberQuickAdd>> = Object.freeze({
+  studyLevelId: { supportDataId: 3, buttonId: 'ibtnAddStudyLevel', dialogId: 'dlgAddStudyLevel', title: 'Add Study Level', label: 'Study Level', placeholder: 'Enter study level' },
+  programId: { supportDataId: 4, buttonId: 'ibtnAddProgram', dialogId: 'dlgAddProgram', title: 'Add Program', label: 'Program', placeholder: 'Enter program' },
+  occupationId: { supportDataId: 5, buttonId: 'ibtnAddOccupation', dialogId: 'dlgAddOccupation', title: 'Add Occupation', label: 'Occupation', placeholder: 'Enter occupation' },
+})
+
+/** The body of the quick add of a list that takes only a name (Study Level, Occupation). */
+export const toMemberSupportDataInput = (list: MemberQuickAddList, name: string): MemberSupportDataInput => ({ supportDataId: MEMBER_QUICK_ADDS[list].supportDataId, name })
+
+/** The body of Add Program: the name and the study level chosen in the dialog. */
+export const toMemberProgramInput = (values: MemberProgramQuickAddValues): MemberSupportDataInput =>
+  ({ supportDataId: MEMBER_QUICK_ADDS.programId.supportDataId, name: values.name.trim(), studyLevelId: toPositiveInt(values.studyLevelId) })
 
 /** The tabs of the Sacraments section of the member form, in order, with their ids and the start of the names of the fields each one holds. */
 export const MEMBER_SACRAMENT_TABS: readonly { key: MemberSacramentTab; id: string; label: string; fields: readonly string[] }[] = Object.freeze([

@@ -5,14 +5,14 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField, Select } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField, QuickAddButton, Select } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { toPositiveInt } from '@app/utilities/valueConvert'
+import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useRecordWriteAccess } from '../hooks/useCongregationApprovals'
 import { useCongregationAssignmentJobRoles, useCongregationAssignmentOptions, useCongregationMember, useCongregationMembers, useSaveCongregationAssignment } from '../hooks/useCongregationDetails'
 import type { CongregationAssignment, CongregationAssignmentFormValues } from '../types/Congregation.types'
@@ -41,6 +41,7 @@ import {
   type CongregationRecordState,
 } from '../utils/congregationUtils'
 import { CONGREGATION_ASSIGNMENT_LIMITS, congregationAssignmentSchema } from '../validators/Congregation.validator'
+import { HouseQuickAddModal } from './partials/HouseQuickAddModal'
 
 interface AssignmentFormProps {
   kind: CongregationKindConfig
@@ -62,6 +63,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
   //#region Hooks
   const navigate = useNavigate()
   const canWrite = useRecordWriteAccess(kind, target.presenceId, isPortalManagedForm('assignment'))
+  const canWriteHouses = useRecordWriteAccess(kind, target.presenceId, isPortalManagedForm('house'))
   const save = useSaveCongregationAssignment(kind, assignment?.id)
   //#endregion
 
@@ -69,6 +71,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
   const [formError, setFormError] = useState<string>()
   const [targetSearch, setTargetSearch] = useState('')
   const [memberSearch, setMemberSearch] = useState('')
+  const [houseAddOpen, setHouseAddOpen] = useState(false)
   //#endregion
 
   //#region Form
@@ -113,6 +116,12 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
     setValue('targetId', '')
     setValue('roleId', '')
     setTargetSearch('')
+  }
+
+  // The quick-added house is in the refreshed Residence places already: select it and close the dialog.
+  const houseAdded = (houseId: number) => {
+    setValue('targetId', idToText(houseId), { shouldDirty: true, shouldValidate: true })
+    setHouseAddOpen(false)
   }
 
   const handleInstitutionChange = (value: string | null) => {
@@ -178,6 +187,9 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
                 options={targetOptions}
                 onSearch={assignmentKind === ASSIGNMENT_KIND_RESIDENCE ? undefined : setTargetSearch}
                 loading={options.isFetching}
+                actionButton={assignmentKind === ASSIGNMENT_KIND_RESIDENCE && canWrite && canWriteHouses
+                  ? <QuickAddButton id="ibtnAddAssignmentHouse" label="Add House" onClick={() => { setHouseAddOpen(true) }} disabled={isSubmitting} />
+                  : undefined}
               />
             </Show>
             <Show when={isPlaceKind(assignmentKind)}>
@@ -212,6 +224,9 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
           <Button id={`btnCancel${kind.label}Assignment`} variant="outline" startIcon={<Icon as={X} />} onClick={goBack}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={houseAddOpen}>
+        <HouseQuickAddModal kind={kind} presenceId={target.presenceId} pageTitle={pageTitle} onSaved={houseAdded} onClose={() => { setHouseAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

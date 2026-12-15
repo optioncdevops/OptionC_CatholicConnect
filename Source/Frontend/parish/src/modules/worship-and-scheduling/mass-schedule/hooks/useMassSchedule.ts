@@ -69,6 +69,18 @@ export function useSaveMassPlace() {
   })
 }
 
+/**
+ * A place added from the + of the Add Time dialog: only the place lists refetch (the form options and the Places card), before it answers, so the dialog can select the
+ * new place; the schedule being edited is not fetched again, which would reset the form and lose the times not saved yet.
+ */
+export function useCreateMassPlace() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string): Promise<ApiResult<number | null>> => massScheduleService.savePlace(0, name),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: massScheduleKeys.options }), client.invalidateQueries({ queryKey: massScheduleKeys.places })]),
+  })
+}
+
 /** A place delete answers with the `ApiResult`; everything refetches. */
 export function useDeleteMassPlace() {
   const client = useQueryClient()

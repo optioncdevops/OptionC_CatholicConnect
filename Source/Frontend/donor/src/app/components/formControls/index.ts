@@ -80,4 +80,6 @@ export * from "./FormReadOnly";
 export * from "./FormRequiredNote";
 export * from "./FormStatus";
 export * from "./TagInput";
+export { QuickAddButton, type QuickAddButtonProps } from "./QuickAddButton";
+export { QuickAddModal, type QuickAddModalProps, type QuickAddValues } from "./QuickAddModal";
 export * from "./OtpInput";
