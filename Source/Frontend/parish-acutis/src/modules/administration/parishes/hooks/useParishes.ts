@@ -3,7 +3,7 @@ import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { invalidateScopeLists } from '@app/config/crossModuleCache'
 import { parishService } from '../services/parishService'
-import type { ParishCreateInput, ParishListQuery, ParishSummary, ParishUpdateInput, ParishUser } from '../types/Parish.types'
+import type { ParishCreateInput, ParishListQuery, ParishSummary, ParishUpdateInput, ParishUser, UserLoginTransferRequest } from '../types/Parish.types'
 
 /** Query keys of the parish module: one place, so a mutation invalidates exactly what it changed. */
 export const parishKeys = {
@@ -76,6 +76,10 @@ export function useDeleteParish() {
 /** Creates the single-use login transfer of a parish; the page opens the portal address of the answer in a new tab. */
 export const useCreateParishLoginTransfer = () =>
   useMutation({ mutationFn: (id: number) => parishService.createLoginTransfer(id) })
+
+/** Creates the single-use login transfer for one user of a parish; the page opens the portal address of the answer in a new tab. */
+export const useCreateParishUserLoginTransfer = () =>
+  useMutation({ mutationFn: (request: UserLoginTransferRequest) => parishService.createUserLoginTransfer(request) })
 
 /** Every parish that matches the current search, sort and diocese filter, for the export of the whole filtered list (all pages, 100 rows at a time). */
 export const loadAllParishes = (query: ParishListQuery): Promise<ParishSummary[]> =>

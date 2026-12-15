@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Row, Stack, Text } from '@app/components/layout'
-import { Button, Modal, Skeleton } from '@app/components/ui'
-import { SubSection } from '@app/components/workspace'
+import { Stack, Text } from '@app/components/layout'
+import { Button, Icon, Modal, Skeleton } from '@app/components/ui'
+import { InlineEmpty, PortalSection, TextAction } from '@app/components/portal'
+import { BookOpenText } from '@app/components/icons/fontAwesome'
 import { shortenText } from '@app/utilities/valueConvert'
 import type { DashboardLiturgyDay } from '../../types/Dashboard.types'
 import { fullReadingLines, gospelText } from '../../utils/dashboardContentUtils'
@@ -16,9 +17,9 @@ interface DashboardGospelProps {
 }
 
 /**
- * Today's Gospel: the Gospel field of today's row of the liturgy calendar (whatever the calendar holds, a reference or a text), a short preview and Read Full Gospel, which opens the whole day. Nothing
- * is written here: no title, no scripture. While the calendar loads it shows a skeleton, when it fails or the row has no Gospel one short muted line, never an empty box. Shown only to a role whose
- * menu holds the Liturgy Calendar page (the panel decides).
+ * Today's Gospel for a build without the Catholic Content feed: a subsection of the Today in the Church card with the Gospel field of today's row of the liturgy calendar (whatever the calendar holds, a reference or a text), a short
+ * preview and Read Full Gospel, which opens the whole day. Nothing is written here: no title, no scripture. While the calendar loads it shows a skeleton, when it fails or the row has no Gospel one friendly line. Shown only to a
+ * role whose menu holds the Liturgy Calendar page (the card decides).
  */
 export function DashboardGospel({ day, isLoading, error }: DashboardGospelProps) {
   //#region States
@@ -27,20 +28,15 @@ export function DashboardGospel({ day, isLoading, error }: DashboardGospelProps)
 
   //#region Render
   const gospel = gospelText(day)
-  const wrap = (content: ReactNode) => <SubSection id="blockDashboardGospel" title="Today's Gospel">{content}</SubSection>
-  if (isLoading) return wrap(<Skeleton height="lg" />)
-  if (error) return wrap(<Text tone="danger">{errorMessage(error)}</Text>)
-  if (!day || gospel === '') return wrap(<Text id="txtDashboardGospelEmpty" tone="muted">The liturgy calendar lists no Gospel for today.</Text>)
-  const preview = shortenText(gospel, DASHBOARD_LIMITS.gospelPreview)
+  if (isLoading) return <PortalSection id="blockDashboardGospel" title="Today's Gospel"><Skeleton height="lg" /></PortalSection>
+  if (error) return <PortalSection id="blockDashboardGospel" title="Today's Gospel"><Text tone="danger">{errorMessage(error)}</Text></PortalSection>
+  if (!day || gospel === '') return <PortalSection id="blockDashboardGospel" title="Today's Gospel"><InlineEmpty id="txtDashboardGospelEmpty" icon={<Icon as={BookOpenText} size="sm" />}>The liturgy calendar lists no Gospel for today.</InlineEmpty></PortalSection>
   const lines = fullReadingLines(day)
 
   return (
-    <SubSection id="blockDashboardGospel" title="Today's Gospel">
-      <Text id="txtDashboardGospel" size="md">{preview}</Text>
-      <Row gap={3} wrap>
-        <Button id="btnDashboardGospelReadFull" variant="secondary" size="xs" onClick={() => { setOpen(true) }}>Read Full Gospel</Button>
-        <Text tone="muted" size="xs">{day.title}</Text>
-      </Row>
+    <PortalSection id="blockDashboardGospel" title="Today's Gospel" description={day.title}>
+      <Text id="txtDashboardGospel" size="md">{shortenText(gospel, DASHBOARD_LIMITS.gospelPreview)}</Text>
+      <TextAction id="btnDashboardGospelReadFull" onClick={() => { setOpen(true) }}>Read Full Gospel</TextAction>
       <Modal id="dlgDashboardGospel" open={open} onClose={() => { setOpen(false) }} title={day.title} size="lg" footer={<Button id="btnDashboardGospelClose" variant="outline" onClick={() => { setOpen(false) }}>Close</Button>}>
         <Stack gap={3}>
           {lines.map((line) => (
@@ -51,7 +47,7 @@ export function DashboardGospel({ day, isLoading, error }: DashboardGospelProps)
           ))}
         </Stack>
       </Modal>
-    </SubSection>
+    </PortalSection>
   )
   //#endregion
 }

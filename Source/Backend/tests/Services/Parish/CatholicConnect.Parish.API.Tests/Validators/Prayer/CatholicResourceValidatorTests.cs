@@ -75,6 +75,32 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
             Assert.Equal([ParishMessages.ContentDescriptionTooLong, ParishMessages.ContentUrlTooLong, ParishMessages.ContentSortOrderInvalid], new CatholicResourceDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
         }
 
+        /// <summary>An address that is not an http or https web address (a script or a relative address) is refused; an empty one and a web address pass.</summary>
+        [Theory]
+        [InlineData("javascript:alert(1)", false)]
+        [InlineData("JaVaScRiPt:alert(1)", false)]
+        [InlineData("data:text/html,<script>alert(1)</script>", false)]
+        [InlineData("vbscript:msgbox(1)", false)]
+        [InlineData("/relative/path", false)]
+        [InlineData("www.example.org", false)]
+        [InlineData("ftp://example.org/file", false)]
+        [InlineData("https://bible.usccb.org/", true)]
+        [InlineData("http://example.org/a?b=c", true)]
+        [InlineData("", true)]
+        public void Address_AcceptsWebAddressesOnly(string url, bool valid)
+        {
+            var input = Valid();
+            input.Url = url;
+
+            var result = new CatholicResourceDTOValidator().Validate(input);
+
+            Assert.Equal(valid, result.IsValid);
+            if (!valid)
+            {
+                Assert.Equal([ParishMessages.ResourceLinkInvalid], result.Errors.Select(error => error.ErrorMessage));
+            }
+        }
+
         /// <summary>The list sorts by the whitelist or by nothing.</summary>
         [Fact]
         public void Query_SortsByTheWhitelistOnly()

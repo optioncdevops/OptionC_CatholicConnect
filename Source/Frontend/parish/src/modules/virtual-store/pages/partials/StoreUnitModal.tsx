@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useSaveStoreUnit } from '../../hooks/useVirtualStore'
+import { useCreateStoreUnit, useSaveStoreUnit } from '../../hooks/useVirtualStore'
 import type { StoreUnit, StoreUnitFormValues } from '../../types/VirtualStore.types'
 import { emptyStoreUnit, toStoreUnitFormValues, toStoreUnitInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeUnitSchema } from '../../validators/VirtualStore.validator'
@@ -17,19 +17,23 @@ export interface StoreUnitModalProps {
   /** The unit to edit; undefined for an add. */
   unit?: StoreUnit
   pageTitle: string
+  /** Called with the id of a new unit once the lists are fetched again (the + of the item form selects it); given, the dialog only adds and leaves the item being edited as it is. */
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 interface StoreUnitFormProps {
   unit?: StoreUnit
   pageTitle: string
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 /** The field of the dialog: the unit name (a new unit is Active; Change Status in the grid switches it). A refused save stays in the form. */
-function StoreUnitForm({ unit, pageTitle, onClose }: StoreUnitFormProps) {
+function StoreUnitForm({ unit, pageTitle, onSaved, onClose }: StoreUnitFormProps) {
   //#region Hooks
   const save = useSaveStoreUnit()
+  const create = useCreateStoreUnit()
   //#endregion
 
   //#region States
@@ -47,7 +51,10 @@ function StoreUnitForm({ unit, pageTitle, onClose }: StoreUnitFormProps) {
   const onValid = async (values: StoreUnitFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await save.mutateAsync(toStoreUnitInput(values, unit?.id)))
+      const input = toStoreUnitInput(values, unit?.id)
+      const result = onSaved === undefined ? await save.mutateAsync(input) : await create.mutateAsync(input)
+      notify.result(pageTitle, result)
+      if (result.data !== null) onSaved?.(result.data)
       onClose()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -72,11 +79,11 @@ function StoreUnitForm({ unit, pageTitle, onClose }: StoreUnitFormProps) {
 }
 
 /** "Add Unit" / "Edit Unit": a short form, so a dialog on the Unit tab of the Master page (rule F-21). */
-export function StoreUnitModal({ open, unit, pageTitle, onClose }: StoreUnitModalProps) {
+export function StoreUnitModal({ open, unit, pageTitle, onSaved, onClose }: StoreUnitModalProps) {
   //#region Render
   return (
     <Modal id="dlgStoreUnit" open={open} onClose={onClose} title={unit ? 'Edit Unit' : 'Add Unit'}>
-      {open ? <StoreUnitForm key={unit?.id ?? 0} unit={unit} pageTitle={pageTitle} onClose={onClose} /> : null}
+      {open ? <StoreUnitForm key={unit?.id ?? 0} unit={unit} pageTitle={pageTitle} onSaved={onSaved} onClose={onClose} /> : null}
     </Modal>
   )
   //#endregion

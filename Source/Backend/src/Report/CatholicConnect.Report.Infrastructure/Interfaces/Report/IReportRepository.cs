@@ -17,6 +17,13 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         Task<int> GetParishAccessRightAsync(int featureId);
 
         /// <summary>
+        /// Reads the right of the signed-in user's role on a feature of the Diocese menu, in the user's diocese (a diocese token).
+        /// </summary>
+        /// <param name="featureId">The feature (a DioceseFeature constant).</param>
+        /// <returns>0 none, 1 Read/Write, 2 Read Only.</returns>
+        Task<int> GetDioceseAccessRightAsync(int featureId);
+
+        /// <summary>
         /// Reads one baptism entry of the signed-in user's parish with the parish header, as one certificate row.
         /// </summary>
         /// <param name="selection">The baptism entry, and the parish and role it is read for.</param>
@@ -51,6 +58,13 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <returns>The template, or null when the parish has no active template with that code for the sacrament.</returns>
         Task<CertificateTemplateLayoutResult?> GetCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query);
 
+        /// <summary>
+        /// Reads the stored state of an active certificate template of the signed-in user's diocese: its saved layout, or where an unsaved template starts from.
+        /// </summary>
+        /// <param name="query">The sacrament and the template code.</param>
+        /// <returns>The template, or null when the diocese has no active template with that code for the sacrament.</returns>
+        Task<CertificateTemplateLayoutResult?> GetDioceseCertificateTemplateLayoutAsync(CertificateLayoutQueryDTO query);
+
         #endregion GET Methods
 
         #region PUT Methods
@@ -61,6 +75,13 @@ namespace CatholicConnect.Report.Infrastructure.Interfaces.Report
         /// <param name="input">The sacrament, the template code and the layout.</param>
         /// <returns>1 when the layout is saved, 0 when the parish has no active template with that code for the sacrament.</returns>
         Task<int> SaveCertificateTemplateLayoutAsync(CertificateLayoutDTO input);
+
+        /// <summary>
+        /// Saves the layout of an active certificate template of the signed-in user's diocese.
+        /// </summary>
+        /// <param name="input">The sacrament, the template code and the layout.</param>
+        /// <returns>1 when the layout is saved, 0 when the diocese has no active template with that code for the sacrament.</returns>
+        Task<int> SaveDioceseCertificateTemplateLayoutAsync(CertificateLayoutDTO input);
 
         /// <summary>
         /// Claims the single-use view ticket of a certificate a member views once: the certificate goes from Approved to Viewed.

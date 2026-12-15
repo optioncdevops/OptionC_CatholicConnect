@@ -1,10 +1,12 @@
-import { Badge } from '@app/components/ui'
+import { Icon } from '@app/components/ui'
+import { DateTile } from '@app/components/portal'
+import { CalendarDays } from '@app/components/icons/fontAwesome'
 import { CardLink, type RowListItem } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboardEvents } from '../../hooks/useDashboardContent'
 import type { DashboardCalendarEntry } from '../../types/Dashboard.types'
-import { calendarEventDetails, eventDetails, usMonthDay } from '../../utils/dashboardContentUtils'
+import { calendarEventDetails, dateTileParts, eventDetails } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS } from '../../validators/Dashboard.validator'
 import { DashboardBlock } from './DashboardBlock'
 
@@ -32,17 +34,17 @@ export function DashboardUpcomingEvents({ calendar }: { calendar?: CalendarFallb
       id: `${intToText(entry.sourceKind)}-${intToText(entry.sourceId)}-${entry.startDate}`,
       primary: entry.title,
       secondary: calendarEventDetails(entry),
-      leading: <Badge tone="primary">{usMonthDay(entry.startDate)}</Badge>,
+      leading: <DateTile month={dateTileParts(entry.startDate).month} day={dateTileParts(entry.startDate).day} />,
     }))
-    return <DashboardBlock id="blockDashboardEvents" title="Upcoming Parish Events" viewAllPath={DASHBOARD_CONTENT_PATHS.parishCalendar} viewAllLabel="View Calendar" isLoading={calendar.isLoading} error={calendar.error} items={calendarItems} emptyText="No upcoming events." />
+    return <DashboardBlock id="blockDashboardEvents" title="Upcoming Parish Events" viewAllPath={DASHBOARD_CONTENT_PATHS.parishCalendar} viewAllLabel="View Calendar" isLoading={calendar.isLoading} error={calendar.error} items={calendarItems} emptyText="No upcoming parish events." icon={<Icon as={CalendarDays} size="sm" />} />
   }
   const items: RowListItem[] = (events.data ?? []).map((event) => ({
     id: intToText(event.id),
     primary: event.title,
     secondary: eventDetails(event),
-    leading: <Badge tone="primary">{usMonthDay(event.startDate)}</Badge>,
+    leading: <DateTile month={dateTileParts(event.startDate).month} day={dateTileParts(event.startDate).day} />,
     action: <CardLink id={`lnkDashboardEvent${intToText(event.id)}`} to="/view-event" state={{ id: event.id }} description={`View details of ${event.title}`}>View Details</CardLink>,
   }))
-  return <DashboardBlock id="blockDashboardEvents" title="Upcoming Parish Events" viewAllPath={DASHBOARD_CONTENT_PATHS.events} viewAllLabel="View All Events" isLoading={events.isLoading} error={events.error} items={items} emptyText="No upcoming events." />
+  return <DashboardBlock id="blockDashboardEvents" title="Upcoming Parish Events" viewAllPath={DASHBOARD_CONTENT_PATHS.events} viewAllLabel="View All Events" isLoading={events.isLoading} error={events.error} items={items} emptyText="No upcoming parish events." icon={<Icon as={CalendarDays} size="sm" />} />
   //#endregion
 }

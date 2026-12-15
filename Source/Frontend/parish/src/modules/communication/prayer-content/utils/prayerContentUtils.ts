@@ -1,3 +1,4 @@
+import { ApiError } from '@app/config/httpClient'
 import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
 import { isoDatePart, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
@@ -71,12 +72,15 @@ export const toPrayerContentQuery = (state: TableState): PrayerContentQuery => (
 /** A new broadcast form. */
 export const emptyLivestreamEvent = (): LivestreamEventFormValues => ({ title: '', presider: '', startsAt: '', endsAt: '', whenText: '', tag: '', streamUrl: '', replayUrl: '' })
 
+/** The API sends the UTC times without a `Z`; add it so they are read as UTC, as the list does (a text with a `Z` or an offset is kept). */
+const asUtcInstant = (value: string): string => (/(Z|[+-]\d{2}:?\d{2})$/i.test(value.trim()) ? value : `${value}Z`)
+
 /** The broadcast form of a row; the UTC times become the local times of the pickers. */
 export const toLivestreamEventFormValues = (row: LivestreamEventRow): LivestreamEventFormValues => ({
   title: row.title,
   presider: row.presider ?? '',
-  startsAt: utcInstantToLocal(row.startsAt),
-  endsAt: utcInstantToLocal(row.endsAt),
+  startsAt: utcInstantToLocal(asUtcInstant(row.startsAt)),
+  endsAt: utcInstantToLocal(asUtcInstant(row.endsAt)),
   whenText: row.whenText ?? '',
   tag: row.tag ?? '',
   streamUrl: row.streamUrl ?? '',
@@ -381,5 +385,12 @@ export const sortDailyReadingsLiturgical = (rows: readonly DailyReadingRow[]): D
     const dayDiff = dateOrder.indexOf(isoDatePart(a.readingDate)) - dateOrder.indexOf(isoDatePart(b.readingDate))
     return dayDiff !== 0 ? dayDiff : a.kind - b.kind
   })
+}
+//#endregion
+
+//#region Access
+/** True when the API refused a list because the signed-in role has no right to it (403): the page then shows the API's message only, not an empty table that says there are no records. */
+export function isAccessDenied(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403
 }
 //#endregion

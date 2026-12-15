@@ -8,19 +8,24 @@ import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormTextField 
 import { Show } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useInsertCategory } from '../../hooks/useDataRequests'
+import { useInsertCategory, useInsertCategoryForForm } from '../../hooks/useDataRequests'
 import type { CategoryFormValues } from '../../types/DataRequest.types'
 import { DATA_REQUEST_TITLE, emptyCategory, toCategoryInput } from '../../utils/dataRequestUtils'
 import { DATA_REQUEST_FIELD_LIMITS, categorySchema } from '../../validators/DataRequest.validator'
 
 interface CategoryFormProps {
+  /** Called with the saved name (trimmed) after the API added the category. */
+  onSaved?: (name: string) => void
   onClose: () => void
 }
 
 /** The fields of the dialog: the name and the rich-text description. A refused save stays in the form. */
-function CategoryForm({ onClose }: CategoryFormProps) {
+function CategoryForm({ onSaved, onClose }: CategoryFormProps) {
   //#region Hooks
-  const insert = useInsertCategory()
+  const insertFromList = useInsertCategory()
+  const insertFromForm = useInsertCategoryForForm()
+  // Opened from the request form (`onSaved`): the narrow refresh keeps the form's unsaved edits.
+  const insert = onSaved ? insertFromForm : insertFromList
   //#endregion
 
   //#region States
@@ -36,6 +41,7 @@ function CategoryForm({ onClose }: CategoryFormProps) {
     setFormError(undefined)
     try {
       notify.result(DATA_REQUEST_TITLE, await insert.mutateAsync(toCategoryInput(values)))
+      onSaved?.(values.name.trim())
       onClose()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -49,7 +55,7 @@ function CategoryForm({ onClose }: CategoryFormProps) {
 
   //#region Render
   return (
-    <Form id="formCategory" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE}>
+    <Form id="formCategory" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE}>
       <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
       <FormTextField id="txtCategoryName" control={control} name="name" label="Category Name" placeholder="Enter category name" required autoFocus autoComplete="off" maxLength={DATA_REQUEST_FIELD_LIMITS.categoryName} />
       <FormRichTextEditor id="txtaCategoryDescription" control={control} name="description" label="Description" placeholder="Enter description" required minHeight={160} />
@@ -64,16 +70,18 @@ function CategoryForm({ onClose }: CategoryFormProps) {
 
 export interface CategoryFormModalProps {
   open: boolean
+  /** Called with the saved name after the API added the category (the request form selects it); the dialog closes itself. */
+  onSaved?: (name: string) => void
   onClose: () => void
 }
 
 /** "Add Category" (legacy category form, add only: the legacy API has no category update). */
-export function CategoryFormModal({ open, onClose }: CategoryFormModalProps) {
+export function CategoryFormModal({ open, onSaved, onClose }: CategoryFormModalProps) {
   //#region Render
   return (
     <Modal id="dlgAddCategory" open={open} onClose={onClose} title="Add Category" size="lg">
       <Show when={open}>
-        <CategoryForm onClose={onClose} />
+        <CategoryForm onSaved={onSaved} onClose={onClose} />
       </Show>
     </Modal>
   )

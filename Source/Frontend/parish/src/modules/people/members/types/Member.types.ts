@@ -129,6 +129,22 @@ export interface MemberSetting {
   memberCodePrefix: string | null
 }
 
+/** The lists of the member form a + can add to (the form field each one fills): Study Level, Program and Occupation of Data Acquisition. */
+export type MemberQuickAddList = 'studyLevelId' | 'programId' | 'occupationId'
+
+/** The body of a quick add (Parish API `SupportData/SaveSupportData`): the Data Acquisition list, the name and, for a program, its study level. */
+export interface MemberSupportDataInput {
+  supportDataId: number
+  name: string
+  studyLevelId?: number
+}
+
+/** The values of Add Program (the + of Program): the name and the study level the program belongs to. */
+export interface MemberProgramQuickAddValues {
+  name: string
+  studyLevelId: string
+}
+
 /** The answer of `Member/GetMemberOptions`: the lists of the member form in one call. */
 export interface MemberOptions {
   families: MemberFamilyOption[]

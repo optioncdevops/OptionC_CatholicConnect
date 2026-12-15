@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import { Check, HandHeart, Trash2 } from '@app/components/icons/fontAwesome'
+import { useQueryClient } from '@tanstack/react-query'
+import { Check, EyeOff, HandHeart, Trash2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PillButton, PillGroup, WallCard } from '@app/components/prayer'
 import { Alert, Badge, type BadgeTone, Button, ConfirmDialog, EmptyState, Icon, Skeleton } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
-import { useDeleteMyPrayerRequest, usePrayerWall, usePrayerWallSummary, usePrayForRequest } from '../../hooks/usePrayerWall'
+import { useDeletePrayerRequest, useUpdatePrayerRequestStatus } from '../../../prayer-requests/hooks/usePrayerRequests'
+import { PRAYER_STATUS } from '../../../prayer-requests/utils/prayerRequestUtils'
+import { prayerWallKeys, useDeleteMyPrayerRequest, usePrayerWall, usePrayerWallSummary, usePrayForRequest } from '../../hooks/usePrayerWall'
 import type { PrayerWallRow } from '../../types/PrayerWall.types'
 import { PRAYER_CATEGORY, WALL_CHIPS, WALL_PAGE_MAX, WALL_PAGE_STEP, postedLabel, toWallQuery } from '../../utils/prayerWallUtils'
 
@@ -25,6 +29,10 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
   //#region Hooks
   const pray = usePrayForRequest()
   const remove = useDeleteMyPrayerRequest()
+  const moderation = useFeatureAccess('/prayer-requests')
+  const client = useQueryClient()
+  const hide = useUpdatePrayerRequestStatus()
+  const removeAny = useDeletePrayerRequest()
   //#endregion
 
   //#region States
@@ -32,6 +40,8 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
   const [pageSize, setPageSize] = useState(WALL_PAGE_STEP)
   const [prayingId, setPrayingId] = useState<number>()
   const [toDelete, setToDelete] = useState<PrayerWallRow | null>(null)
+  const [toHide, setToHide] = useState<PrayerWallRow | null>(null)
+  const [toRemove, setToRemove] = useState<PrayerWallRow | null>(null)
   const wall = usePrayerWall(toWallQuery(category, pageSize))
   const summary = usePrayerWallSummary()
   //#endregion
@@ -55,6 +65,24 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
     remove.mutate(toDelete.id, {
       onSuccess: (result) => { notify.result(pageTitle, result); setToDelete(null) },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
+    })
+  }
+
+  const refreshWall = () => client.invalidateQueries({ queryKey: prayerWallKeys.all })
+
+  const confirmHide = () => {
+    if (!toHide) return
+    hide.mutate({ id: toHide.id, status: PRAYER_STATUS.hidden }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setToHide(null); void refreshWall() },
+      onError: (e) => { notify.failure(pageTitle, e); setToHide(null) },
+    })
+  }
+
+  const confirmRemove = () => {
+    if (!toRemove) return
+    removeAny.mutate(toRemove.id, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setToRemove(null); void refreshWall() },
+      onError: (e) => { notify.failure(pageTitle, e); setToRemove(null) },
     })
   }
   //#endregion
@@ -94,21 +122,29 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
               text={item.intention !== '' ? item.intention : item.prayFor}
               meta={`${item.postedBy} · ${postedLabel(item.postedAt)}`}
               count={`${intToText(item.prayedCount)} praying`}
-              action={item.isMine ? (
-                canWrite ? (
-                  <Button id={`btnDeletePrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(item) }}>Delete</Button>
-                ) : <Badge tone="neutral">Your request</Badge>
-              ) : (
-                <PillButton
-                  id={`btnPrayed${intToText(item.id)}`}
-                  kind="action"
-                  pressed={item.hasPrayed}
-                  disabled={!canWrite || prayingId === item.id}
-                  icon={<Icon as={item.hasPrayed ? Check : HandHeart} />}
-                  onClick={() => { offerPrayer(item.id) }}
-                >
-                  {item.hasPrayed ? 'Prayed' : 'I Prayed'}
-                </PillButton>
+              action={(
+                <Row gap={2} align="center" wrap>
+                  {item.isMine ? (
+                    canWrite ? (
+                      <Button id={`btnDeletePrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(item) }}>Delete</Button>
+                    ) : <Badge tone="neutral">Your request</Badge>
+                  ) : (
+                    <PillButton
+                      id={`btnPrayed${intToText(item.id)}`}
+                      kind="action"
+                      pressed={item.hasPrayed}
+                      disabled={!canWrite || prayingId === item.id}
+                      icon={<Icon as={item.hasPrayed ? Check : HandHeart} />}
+                      onClick={() => { offerPrayer(item.id) }}
+                    >
+                      {item.hasPrayed ? 'Prayed' : 'I Prayed'}
+                    </PillButton>
+                  )}
+                  <Show when={moderation.canWrite && !item.isMine}>
+                    <Button id={`btnHidePrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={EyeOff} />} onClick={() => { setToHide(item) }}>Hide</Button>
+                    <Button id={`btnRemovePrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToRemove(item) }}>Delete</Button>
+                  </Show>
+                </Row>
               )}
             />
           ))}
@@ -128,6 +164,30 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
+      />
+      <ConfirmDialog
+        id="dlgHidePrayerIntention"
+        open={toHide !== null}
+        title="Hide Prayer Request"
+        message="This hides the prayer request from the prayer wall. Members will no longer see it."
+        recordName={toHide?.prayFor}
+        confirmLabel="Hide"
+        tone="danger"
+        loading={hide.isPending}
+        onConfirm={confirmHide}
+        onCancel={() => { setToHide(null) }}
+      />
+      <ConfirmDialog
+        id="dlgRemovePrayerIntention"
+        open={toRemove !== null}
+        title="Delete Prayer Request"
+        message="Are you sure to delete this prayer request? This cannot be undone."
+        recordName={toRemove?.prayFor}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={removeAny.isPending}
+        onConfirm={confirmRemove}
+        onCancel={() => { setToRemove(null) }}
       />
     </Card>
   )

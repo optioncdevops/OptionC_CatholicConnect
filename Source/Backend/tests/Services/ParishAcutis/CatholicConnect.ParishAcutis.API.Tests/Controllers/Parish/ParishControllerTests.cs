@@ -48,6 +48,40 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Parish
         }
 
         [Fact]
+        public void CreateUserLoginTransfer_IsAPostWithTheCatalogNameAndBothIdsFromTheQuery()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ParishController), nameof(ParishController.CreateUserLoginTransfer)));
+            Assert.Equal(ApiActionName.ParishAcutis.CreateUserLoginTransfer, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(ParishController), nameof(ParishController.CreateUserLoginTransfer))).Name);
+            Assert.All(typeof(ParishController).GetMethod(nameof(ParishController.CreateUserLoginTransfer))!.GetParameters(), parameter => Assert.NotNull(parameter.GetCustomAttribute<FromQueryAttribute>()));
+        }
+
+        [Fact]
+        public async Task CreateUserLoginTransfer_ServiceSucceeds_ReturnsOkAndAsksForTheParishPortalWithBothIds()
+        {
+            var result = await Controller().CreateUserLoginTransfer(12, 345);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ILoginTransferService.CreateUserTransferAsync)], _transfers.Calls);
+            Assert.Equal(LoginTransferPortal.Parish, _transfers.LastPortal);
+            Assert.Equal(12, _transfers.LastTargetId);
+            Assert.Equal(345, _transfers.LastUserId);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task CreateUserLoginTransfer_ServiceRefuses_ReturnsTheMatchingStatus(int code, int http)
+        {
+            _transfers.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().CreateUserLoginTransfer(12, 345);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
         public void Class_RequiresATokenAndTheParishRight()
         {
             Assert.NotNull(typeof(ParishController).GetCustomAttribute<AuthorizeAttribute>());

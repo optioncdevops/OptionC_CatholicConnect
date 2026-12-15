@@ -12,6 +12,9 @@ import {
 /** The Circulars list (menu feature Circulars): the route path the access rights are read for. */
 export const CIRCULARS_PATH = '/circulars'
 
+/** The Data Acquisition page: its write right lets the person add an issuer or a category through the + of a select. */
+export const DATA_ACQUISITION_PATH = '/data-acquisition'
+
 /** The id the edit, view and report screens received in `location.state` (`{ id }`), or `undefined`. */
 export const circularIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined

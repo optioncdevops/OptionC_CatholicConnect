@@ -35,6 +35,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplat
         /// <summary>Gets or sets a value indicating whether the template belongs to the parish (designed in the Report API designer; it may be renamed, designed and deleted).</summary>
         public bool IsCustom { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether the template belongs to the parish's diocese (read only for the parish: it can be used or copied).</summary>
+        public bool IsDiocese { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the parish prints this template because its diocese set it for all its parishes (the parish has no own choice).</summary>
+        public bool IsSetByDiocese { get; set; }
+
+        /// <summary>Gets or sets the built-in code a parish or diocese template started from (its tile shows that picture when it has no banner), or null.</summary>
+        public string? BaseCode { get; set; }
+
         /// <summary>Gets or sets a value indicating whether a parish template has a banner image (its tile shows it; GetCertificateTemplateBanner serves it).</summary>
         public bool HasBanner { get; set; }
 
@@ -71,6 +80,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplat
 
         /// <summary>Gets or sets the code of the new template ("Custom" + Id), the value the Report API designer and the certificate pages send as "template"; null when it was not created.</summary>
         public string? Code { get; set; }
+
+        /// <summary>Gets or sets the banner file of the copied template, or null: the service copies it to a file of the new template.</summary>
+        public string? SourceBannerFileName { get; set; }
     }
 
     /// <summary>

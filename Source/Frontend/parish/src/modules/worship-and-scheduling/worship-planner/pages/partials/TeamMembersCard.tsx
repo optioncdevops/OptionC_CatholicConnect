@@ -5,6 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, SecondaryCard } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { WorshipMemberFormRow, WorshipTeamFormValues, WorshipTeamOptions } from '../../types/WorshipPlanner.types'
 import { WORSHIP_FIELD_LIMITS } from '../../validators/WorshipPlanner.validator'
 import { TeamMemberDialog } from './TeamMemberDialog'
@@ -24,6 +25,8 @@ export interface TeamMembersCardProps {
 export function TeamMembersCard({ control, serviceId, options, canWrite, pageTitle }: TeamMembersCardProps) {
   //#region Hooks
   const { fields, append, update, remove } = useFieldArray({ control, name: 'members', keyName: 'key' })
+  /** Adding a role from Add Member needs the Teams And Roles write right (the role API's feature). */
+  const canWriteRoles = useFeatureAccess('/teams-roles').canWrite
   //#endregion
 
   //#region States
@@ -79,7 +82,7 @@ export function TeamMembersCard({ control, serviceId, options, canWrite, pageTit
         />
       </SecondaryCard>
       <Show when={dialogOpen}>
-        <TeamMemberDialog serviceId={serviceId} row={editing} takenUserIds={takenUserIds} options={options} pageTitle={pageTitle} onSave={save} onClose={close} />
+        <TeamMemberDialog serviceId={serviceId} row={editing} takenUserIds={takenUserIds} options={options} pageTitle={pageTitle} canAddRole={canWrite && canWriteRoles} onSave={save} onClose={close} />
       </Show>
     </Stack>
   )

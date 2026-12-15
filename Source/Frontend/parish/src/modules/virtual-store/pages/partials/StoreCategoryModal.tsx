@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useSaveStoreCategory } from '../../hooks/useVirtualStore'
+import { useCreateStoreCategory, useSaveStoreCategory } from '../../hooks/useVirtualStore'
 import type { StoreCategory, StoreCategoryFormValues } from '../../types/VirtualStore.types'
 import { emptyStoreCategory, toStoreCategoryFormValues, toStoreCategoryInput } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, storeCategorySchema } from '../../validators/VirtualStore.validator'
@@ -17,19 +17,23 @@ export interface StoreCategoryModalProps {
   /** The category to edit; undefined for an add. */
   category?: StoreCategory
   pageTitle: string
+  /** Called with the id of a new category once the lists are fetched again (the + of the item form selects it); given, the dialog only adds and leaves the item being edited as it is. */
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 interface StoreCategoryFormProps {
   category?: StoreCategory
   pageTitle: string
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 /** The fields of the dialog: the name and the description. A refused save stays in the form. */
-function StoreCategoryForm({ category, pageTitle, onClose }: StoreCategoryFormProps) {
+function StoreCategoryForm({ category, pageTitle, onSaved, onClose }: StoreCategoryFormProps) {
   //#region Hooks
   const save = useSaveStoreCategory()
+  const create = useCreateStoreCategory()
   //#endregion
 
   //#region States
@@ -48,7 +52,10 @@ function StoreCategoryForm({ category, pageTitle, onClose }: StoreCategoryFormPr
   const onValid = async (values: StoreCategoryFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await save.mutateAsync(toStoreCategoryInput(values, category?.id)))
+      const input = toStoreCategoryInput(values, category?.id)
+      const result = onSaved === undefined ? await save.mutateAsync(input) : await create.mutateAsync(input)
+      notify.result(pageTitle, result)
+      if (result.data !== null) onSaved?.(result.data)
       onClose()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -74,11 +81,11 @@ function StoreCategoryForm({ category, pageTitle, onClose }: StoreCategoryFormPr
 }
 
 /** "Add Category" / "Edit Category": a short form, so a dialog on the Categories tab (rule F-21). */
-export function StoreCategoryModal({ open, category, pageTitle, onClose }: StoreCategoryModalProps) {
+export function StoreCategoryModal({ open, category, pageTitle, onSaved, onClose }: StoreCategoryModalProps) {
   //#region Render
   return (
     <Modal id="dlgStoreCategory" open={open} onClose={onClose} title={category ? 'Edit Category' : 'Add Category'}>
-      {open ? <StoreCategoryForm key={category?.id ?? 0} category={category} pageTitle={pageTitle} onClose={onClose} /> : null}
+      {open ? <StoreCategoryForm key={category?.id ?? 0} category={category} pageTitle={pageTitle} onSaved={onSaved} onClose={onClose} /> : null}
     </Modal>
   )
   //#endregion

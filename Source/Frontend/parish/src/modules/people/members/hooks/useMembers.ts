@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { memberService } from '../services/memberService'
-import type { MemberInput, MemberQuery, MemberUpdateInput } from '../types/Member.types'
+import type { MemberInput, MemberQuery, MemberSupportDataInput, MemberUpdateInput } from '../types/Member.types'
 
 /** Query keys of the Members module: one place, so a mutation invalidates the lists, the rows and the photos. The list key holds the whole query. */
 export const memberKeys = {
@@ -65,6 +65,15 @@ export function useArchiveMember() {
       void client.invalidateQueries({ queryKey: ['families'] })
       void client.invalidateQueries({ queryKey: ['archived-members'] })
     },
+  })
+}
+
+/** A quick add to a list of the form: it answers once the form options are fetched again, so the page can select the new row at once. */
+export function useCreateMemberSupportData() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: MemberSupportDataInput): Promise<ApiResult<number>> => memberService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: memberKeys.options }),
   })
 }
 

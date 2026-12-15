@@ -45,6 +45,7 @@ export const congregationDetailKeys = {
   formationStages: (kind: CongregationKindConfig) => ['congregations', kind.key, 'formationStages'] as const,
   assignmentList: (kind: CongregationKindConfig, query: CongregationAssignmentQuery) => ['congregations', kind.key, 'assignments', query] as const,
   assignmentOptions: (kind: CongregationKindConfig, presenceId: number, assignmentKind: number, search: string) => ['congregations', kind.key, 'assignmentOptions', presenceId, assignmentKind, search] as const,
+  presenceAssignmentOptions: (kind: CongregationKindConfig, presenceId: number) => ['congregations', kind.key, 'assignmentOptions', presenceId] as const,
   assignmentJobRoles: (kind: CongregationKindConfig, presenceId: number, institutionId: number) => ['congregations', kind.key, 'assignmentJobRoles', presenceId, institutionId] as const,
   absenceList: (kind: CongregationKindConfig, query: CongregationAbsenceQuery) => ['congregations', kind.key, 'absences', query] as const,
   absenceOptions: (kind: CongregationKindConfig) => ['congregations', kind.key, 'absenceOptions'] as const,
@@ -81,6 +82,24 @@ export function useSaveCongregationHouse(kind: CongregationKindConfig, presenceI
     mutationFn: (fields: CongregationHouseFields): Promise<ApiResult<number | null>> =>
       id === undefined ? congregationService.createHouse(kind, presenceId, fields) : congregationService.updateHouse(kind, id, fields),
     onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all(kind) }),
+  })
+}
+
+/**
+ * Adds a house from the + of a House select (Upload Document, Add Assignment): the presence's houses and its assignment places are read again before the call returns, so the
+ * new house can be selected at once; the rest of the kind is only marked stale (not read again), so the open form keeps its unsaved edits.
+ */
+export function useCreateCongregationHouse(kind: CongregationKindConfig, presenceId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fields: CongregationHouseFields): Promise<ApiResult<number>> => congregationService.createHouse(kind, presenceId, fields),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: congregationKeys.all(kind), refetchType: 'none' })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: congregationDetailKeys.houses(kind, presenceId) }),
+        client.invalidateQueries({ queryKey: congregationDetailKeys.presenceAssignmentOptions(kind, presenceId) }),
+      ])
+    },
   })
 }
 

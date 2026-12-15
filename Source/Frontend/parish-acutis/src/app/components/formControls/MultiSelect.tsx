@@ -125,6 +125,8 @@ interface BaseMultiSelectProps
   /** Change handler for uncontrolled/controlled usage outside of react-hook-form */
   onValueChange?: (value: string[]) => void;
   tabIndex?: number;
+  /** Optional action button placed directly to the right of the field (for example the + of a quick add). */
+  actionButton?: React.ReactNode;
 }
 
 export interface MultiSelectProps<
@@ -177,6 +179,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   tabIndex,
+  actionButton,
 }: MultiSelectProps<TFieldValues>) => {
   const generatedId = useId();
   const fieldId = name ?? `multiselect-${generatedId.replace(/:/g, "")}`;
@@ -739,6 +742,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           hideLabel={hideLabel}
           className="mb-1 block"
         />
+        <div className={cn(actionButton && "flex min-w-0 items-stretch [&>[role=combobox]]:rounded-r-none")}>
         <div
           ref={triggerRef}
           id={fieldId}
@@ -758,6 +762,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           }
           className={cn(
             themeMultiSelectTriggerShellClass,
+            actionButton && "min-w-0 flex-1",
             themeMultiSelectFieldBaseClass,
             triggerErrorClasses,
             disabled && themeFieldDisabledClass,
@@ -902,6 +907,8 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
               decorative
             />
           </div>
+        </div>
+          {actionButton}
         </div>
 
         {isOpen &&

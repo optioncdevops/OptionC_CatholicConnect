@@ -8,6 +8,8 @@ export type TriduumDay = '' | 'holyThursday' | 'goodFriday' | 'holySaturday'
 export interface LiturgicalPeriod {
   /** `Week 2 of Advent`, or `Holy Week`; `''` where the season has no numbered week that day (Christmas Time, Ash Wednesday to the first Saturday of Lent, Pentecost Sunday). */
   weekLabel: string
+  /** The number of the week of the season (1 and up), 0 where the day has no numbered week. */
+  week: number
   /** `Year B`: the Lectionary Sunday cycle (A, B or C) of the liturgical year that began on the first Sunday of Advent. */
   yearLabel: string
   /** The Triduum day, `''` on any other day. */
@@ -75,5 +77,5 @@ export const liturgicalPeriodOf = (date: Date): LiturgicalPeriod => {
   const week = weekOfSeason(day, key)
   const startYear = key === 'advent' || (key === 'christmas' && day.getMonth() === 11) ? day.getFullYear() : day.getFullYear() - 1
   const weekLabel = key === 'lent' && week >= 6 ? 'Holy Week' : week > 0 ? `Week ${String(week)} of ${SEASON_NAMES[key]}` : ''
-  return { weekLabel, yearLabel: `Year ${cycleOf(startYear)}`, triduum: triduumOf(day, key) }
+  return { weekLabel, week, yearLabel: `Year ${cycleOf(startYear)}`, triduum: triduumOf(day, key) }
 }

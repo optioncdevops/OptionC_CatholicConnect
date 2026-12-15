@@ -10,7 +10,7 @@ import { Card } from '@app/components/workspace'
 import { formatLongDate, isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useReadingsByDate } from '../hooks/useReadings'
-import { GOSPEL_TEXT_DEFAULT_STEP, GOSPEL_TEXT_SIZES, READING_EMPTY_TEXT, READING_KIND, orderedReadings, readingAnchorId, readingDateFromState, readingKindLabel, readingSectionKind, readingsAsText } from '../utils/readingUtils'
+import { GOSPEL_TEXT_DEFAULT_STEP, GOSPEL_TEXT_SIZES, READING_KIND, orderedReadings, readingAnchorId, readingDateFromState, readingEmptyText, readingKindLabel, readingSectionKind, readingsAsText } from '../utils/readingUtils'
 
 const PAGE_TITLE = 'Daily Readings'
 
@@ -70,7 +70,7 @@ export default function DailyReadingsPage() {
       </Show>
       <Show when={isEmpty}>
         <Card id="cardDailyReadingsEmpty" title={PAGE_TITLE} icon={<Icon as={BookOpen} />} header="band">
-          <EmptyState title="No Readings" description={READING_EMPTY_TEXT} icon={<Icon as={BookOpen} />} />
+          <EmptyState title="No Readings" description={readingEmptyText(shownDate)} icon={<Icon as={BookOpen} />} />
         </Card>
       </Show>
       <Show when={data && readings.length > 0}>

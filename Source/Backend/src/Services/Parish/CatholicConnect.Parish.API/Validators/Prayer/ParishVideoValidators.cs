@@ -32,7 +32,7 @@ namespace CatholicConnect.Parish.API.Validators.Prayer
             RuleFor(input => input.Subtitle).MaximumLength(PrayerContentLimits.SubtitleMaxLength).WithMessage(ParishMessages.ContentSubtitleTooLong);
             RuleFor(input => input.Category).NotEmpty().WithMessage(ParishMessages.VideoCategoryRequired).MaximumLength(PrayerContentLimits.TagMaxLength).WithMessage(ParishMessages.ContentTagTooLong);
             RuleFor(input => input.DurationSeconds).GreaterThanOrEqualTo(0).WithMessage(ParishMessages.VideoDurationInvalid);
-            RuleFor(input => input.VideoUrl).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong);
+            RuleFor(input => input.VideoUrl).Cascade(CascadeMode.Stop).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong).Must(PrayerContentUrlRule.IsEmptyOrWebAddress).WithMessage(ParishMessages.VideoLinkInvalid);
             RuleFor(input => input.PublishedOn).NotNull().WithMessage(ParishMessages.VideoPublishedRequired);
         }
     }

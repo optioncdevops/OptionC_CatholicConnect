@@ -29,7 +29,7 @@ namespace CatholicConnect.Parish.API.Validators.Prayer
             RuleFor(input => input.Kind).InclusiveBetween(1, PrayerContentLimits.ResourceKindMax).WithMessage(ParishMessages.ResourceKindInvalid);
             RuleFor(input => input.Title).NotEmpty().WithMessage(ParishMessages.ContentTitleRequired).MaximumLength(PrayerContentLimits.ShortTitleMaxLength).WithMessage(ParishMessages.ContentShortTitleTooLong);
             RuleFor(input => input.Description).MaximumLength(PrayerContentLimits.DescriptionMaxLength).WithMessage(ParishMessages.ContentDescriptionTooLong);
-            RuleFor(input => input.Url).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong);
+            RuleFor(input => input.Url).Cascade(CascadeMode.Stop).MaximumLength(PrayerContentLimits.UrlMaxLength).WithMessage(ParishMessages.ContentUrlTooLong).Must(PrayerContentUrlRule.IsEmptyOrWebAddress).WithMessage(ParishMessages.ResourceLinkInvalid);
             RuleFor(input => input.SortOrder).InclusiveBetween(short.MinValue, short.MaxValue).WithMessage(ParishMessages.ContentSortOrderInvalid);
         }
     }

@@ -224,7 +224,7 @@ export function FormAddressLines<T extends FieldValues>({ control, name1, name2,
 //#endregion
 
 //#region Choices
-export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true, searchPlaceholder, allowCreate, canCreate, createLabel, onCreate, createOnExactMatch, loading, loadError }: Bind<T> & {
+export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true, searchPlaceholder, allowCreate, canCreate, createLabel, onCreate, createOnExactMatch, loading, loadError, actionButton }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -247,13 +247,15 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   createOnExactMatch?: boolean
   /** The text of a failed options fetch; the menu shows it instead of the empty state. */
   loadError?: string
+  /** A control drawn right of the field, for example the + that opens a quick add (`QuickAddButton`); hidden while the form is read only. */
+  actionButton?: ReactNode
 }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <Dropdown name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
+      <Dropdown actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
         searchPlaceholder={searchPlaceholder} allowCreate={allowCreate} canCreate={canCreate} createLabel={createLabel} onCreate={onCreate} createOnExactMatch={createOnExactMatch} loading={loading} loadError={loadError}
         onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
     )} />
@@ -261,7 +263,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
   )
 }
 
-export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, loading, onSearch, scrollable, createdName, createLabel, createValidate, createMaxLength, createMatches }: Bind<T> & {
+export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, loading, onSearch, scrollable, createdName, createLabel, createValidate, createMaxLength, createMatches, actionButton }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -285,6 +287,8 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
   createMaxLength?: number
   /** Tells that a typed text is the same as an option besides the label comparison (for example the code inside a label). */
   createMatches?: (text: string, optionLabel: string) => boolean
+  /** A control drawn right of the field, for example the + that opens a quick add (`QuickAddButton`); hidden while the form is read only. */
+  actionButton?: ReactNode
 }) {
   const readOnly = useFormReadOnly()
   return (
@@ -292,7 +296,7 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => {
       const select = (created?: { items: string[]; onChange: (items: string[]) => void; error?: string }) => (
-        <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} loading={loading} onSearchChange={onSearch} scrollable={scrollable}
+        <MultiSelect actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} loading={loading} onSearchChange={onSearch} scrollable={scrollable}
           creatable={created !== undefined} createLabel={createLabel} createValidate={createValidate} createMaxLength={createMaxLength} createMatches={createMatches} createdItems={created?.items} onCreatedItemsChange={created?.onChange}
           value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message ?? created?.error} />
       )
@@ -335,13 +339,13 @@ export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, le
   )
 }
 
-export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required, fieldAligned }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean; /** Lines the group up with the text fields beside it in a form grid (label on top, the options centred in an input-height row). */ fieldAligned?: boolean }) {
+export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required, autoFocus, fieldAligned }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean; /** Focuses the group when the form is first shown (the first control of the form, F-21). */ autoFocus?: boolean; /** Lines the group up with the text fields beside it in a form grid (label on top, the options centred in an input-height row). */ fieldAligned?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} fieldAligned={fieldAligned} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+      <RadioGroup name={id ?? field.name} autoFocus={autoFocus} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} fieldAligned={fieldAligned} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
     </>
   )

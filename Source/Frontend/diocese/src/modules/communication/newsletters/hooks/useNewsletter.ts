@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { newsletterService } from '../services/newsletterService'
-import type { NewsletterCurrentInput, NewsletterInput, NewsletterQuery, NewsletterUpdateInput } from '../types/Newsletter.types'
+import type { NewsletterCurrentInput, NewsletterInput, NewsletterQuery, NewsletterSupportDataInput, NewsletterUpdateInput } from '../types/Newsletter.types'
 import { CURRENT_ISSUES_QUERY } from '../utils/newsletterUtils'
 
 /** Query keys of the Newsletter module; the list key holds the whole query. */
@@ -81,4 +81,13 @@ export function useUploadNewsletterIssueFile() {
 export function useRemoveNewsletterIssueFile() {
   const refresh = useRefresh()
   return useMutation({ mutationFn: (newsletterId: number): Promise<ApiResult<null>> => newsletterService.removeIssueFile(newsletterId), onSuccess: refresh })
+}
+
+/** Adds a newsletter publication (quick add of the form): the form options are read again before the call returns, so the new publication can be selected at once. */
+export function useCreateNewsletterPublication() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NewsletterSupportDataInput): Promise<ApiResult<number>> => newsletterService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: newsletterKeys.options }),
+  })
 }

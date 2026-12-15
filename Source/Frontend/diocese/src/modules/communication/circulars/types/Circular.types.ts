@@ -184,6 +184,12 @@ export interface CircularInput {
   roleIds: number[]
 }
 
+/** The JSON body of `SupportData/SaveSupportData` (Data Acquisition): a new circular issuer or category of the diocese, by name (the quick add of Issued By and Category). */
+export interface CircularSupportDataInput {
+  supportDataId: number
+  name: string
+}
+
 /** The JSON body of `UpdateCircular` (`CircularUpdateDTO`). */
 export interface CircularUpdateInput extends CircularInput {
   id: number

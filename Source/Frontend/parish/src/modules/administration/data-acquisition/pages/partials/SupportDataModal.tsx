@@ -4,14 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormRequiredNote, FormSelect, FormTextField, QuickAddButton, QuickAddModal } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Modal, PageSpinner, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { useCreateSupportData, useStudyLevelOptions, useSupportDataRow, useUpdateSupportData } from '../../hooks/useSupportData'
 import type { SupportDataFormValues, SupportDataNode, SupportDataRow } from '../../types/DataAcquisition.types'
-import { PROGRAM_NODE_ID, emptySupportData, toFormValues, toInput, toUpdateInput } from '../../utils/dataAcquisitionUtils'
-import { supportDataNameLimit, supportDataSchema } from '../../validators/DataAcquisition.validator'
+import { PROGRAM_NODE_ID, STUDY_LEVEL_NODE_ID, emptySupportData, toFormValues, toInput, toUpdateInput } from '../../utils/dataAcquisitionUtils'
+import { SUPPORT_DATA_FIELD_LIMITS, studyLevelQuickAddSchema, supportDataNameLimit, supportDataSchema } from '../../validators/DataAcquisition.validator'
 
 interface SupportDataFormProps {
   node: SupportDataNode
@@ -32,11 +33,12 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [studyLevelOpen, setStudyLevelOpen] = useState(false)
   //#endregion
 
   //#region Form
   const schema = useMemo(() => supportDataSchema(node.id), [node.id])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
     resolver: zodResolver(schema),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
@@ -56,6 +58,12 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   const onInvalid = (errors: FieldErrors<SupportDataFormValues>) => {
     notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
+
+  /** The new study level is in the refetched options: select it and close its dialog. */
+  const studyLevelSaved = (studyLevelId: number) => {
+    setValue('studyLevelId', idToText(studyLevelId), { shouldDirty: true, shouldValidate: true })
+    setStudyLevelOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -71,6 +79,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
           placeholder="Select study level"
           loading={studyLevels.isLoading}
           options={(studyLevels.data ?? []).map((level) => ({ value: String(level.id), label: level.name }))}
+          actionButton={<QuickAddButton id="ibtnAddStudyLevel" label="Add Study Level" disabled={isSubmitting} onClick={() => { setStudyLevelOpen(true) }} />}
         />
       </Show>
       <Show when={studyLevels.error}>
@@ -92,6 +101,10 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
         <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <Show when={studyLevelOpen}>
+        <QuickAddModal open={studyLevelOpen} id="dlgAddStudyLevel" title="Add Study Level" pageTitle={pageTitle} label="Study Level" placeholder="Enter study level" maxLength={SUPPORT_DATA_FIELD_LIMITS.name}
+          resolver={zodResolver(studyLevelQuickAddSchema)} onSave={(name) => create.mutateAsync({ supportDataId: STUDY_LEVEL_NODE_ID, name })} onSaved={studyLevelSaved} onClose={() => { setStudyLevelOpen(false) }} />
+      </Show>
     </Form>
   )
   //#endregion

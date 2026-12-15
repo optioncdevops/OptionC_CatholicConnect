@@ -1,3 +1,4 @@
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { GospelVerse, MassReading, ReadingPlan, TodayReadings } from '../types/Reading.types'
 
@@ -9,8 +10,8 @@ const KIND_LABELS: Readonly<Record<number, string>> = Object.freeze({ 1: 'First 
 /** The label of a reading kind. */
 export const readingKindLabel = (kind: number): string => KIND_LABELS[kind] ?? ''
 
-/** Shown when the API has no readings for the day. */
-export const READING_EMPTY_TEXT = 'No readings are loaded for today.'
+/** Shown when the API has no readings for the shown day: it names today only when the shown day is today. */
+export const readingEmptyText = (isoDate: string): string => (isoDate === todayIsoDate() ? 'No readings are loaded for today.' : 'No readings are loaded for this day.')
 
 /** How long one reading plan stays on the card before the next one turns up (milliseconds); the card waits while the pointer or focus is on it. */
 export const READING_PLAN_ROTATE_MS = 5000

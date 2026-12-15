@@ -53,7 +53,8 @@ export const PRAYER_CONTENT_MESSAGES = Object.freeze({
   titleRequired: 'Title Is Required.',
   startsAtRequired: 'Starts At Date And Time Are Required.',
   endsAtRequired: 'Ends At Date And Time Are Required.',
-  endsAtBeforeStart: 'Ends At Cannot Be Before Starts At.',
+  endsAtNotAfterStart: 'Ends At Must Be After Starts At.',
+  webAddressInvalid: (label: string) => `${label} Must Be A Valid Web Address.`,
   kindRequired: 'Kind Is Required.',
   categoryRequired: 'Category Is Required.',
   publishedOnRequired: 'Published On Is Required.',
@@ -81,6 +82,9 @@ const MAX_SECONDS = 59
 
 const optionalText = (label: string, max: number) => z.string().max(max, PRAYER_CONTENT_MESSAGES.tooLong(label, max))
 
+/** An optional address: empty, or an absolute http or https web address (a javascript: or relative address is refused, as the API does). */
+const optionalWebAddress = (label: string, max: number) => optionalText(label, max).refine((value) => value.trim() === '' || /^https?:\/\/[^\s/]+/i.test(value.trim()), PRAYER_CONTENT_MESSAGES.webAddressInvalid(label))
+
 /** The schema of the broadcast form. */
 export const livestreamEventSchema = z.object({
   title: z.string().trim().min(1, PRAYER_CONTENT_MESSAGES.titleRequired).max(PRAYER_CONTENT_FIELD_LIMITS.eventTitle, PRAYER_CONTENT_MESSAGES.tooLong('Title', PRAYER_CONTENT_FIELD_LIMITS.eventTitle)),
@@ -89,10 +93,10 @@ export const livestreamEventSchema = z.object({
   endsAt: z.string().min(1, PRAYER_CONTENT_MESSAGES.endsAtRequired),
   whenText: optionalText('Upcoming List Text', PRAYER_CONTENT_FIELD_LIMITS.whenText),
   tag: optionalText('Tag', PRAYER_CONTENT_FIELD_LIMITS.tag),
-  streamUrl: optionalText('Stream Link', PRAYER_CONTENT_FIELD_LIMITS.url),
-  replayUrl: optionalText('Replay Link', PRAYER_CONTENT_FIELD_LIMITS.url),
+  streamUrl: optionalWebAddress('Stream Link', PRAYER_CONTENT_FIELD_LIMITS.url),
+  replayUrl: optionalWebAddress('Replay Link', PRAYER_CONTENT_FIELD_LIMITS.url),
 }).superRefine((v, ctx) => {
-  if (v.startsAt !== '' && v.endsAt !== '' && v.endsAt < v.startsAt) ctx.addIssue({ code: 'custom', path: ['endsAt'], message: PRAYER_CONTENT_MESSAGES.endsAtBeforeStart })
+  if (v.startsAt !== '' && v.endsAt !== '' && v.endsAt <= v.startsAt) ctx.addIssue({ code: 'custom', path: ['endsAt'], message: PRAYER_CONTENT_MESSAGES.endsAtNotAfterStart })
 })
 
 /** The schema of the video form. */
@@ -103,7 +107,7 @@ export const parishVideoSchema = z.object({
   category: z.string().trim().min(1, PRAYER_CONTENT_MESSAGES.categoryRequired).max(PRAYER_CONTENT_FIELD_LIMITS.category, PRAYER_CONTENT_MESSAGES.tooLong('Category', PRAYER_CONTENT_FIELD_LIMITS.category)),
   minutes: z.string(),
   seconds: z.string().refine((value) => value === '' || (toNumberOrUndefined(value) ?? 0) <= MAX_SECONDS, PRAYER_CONTENT_MESSAGES.durationInvalid),
-  videoUrl: optionalText('Video Link', PRAYER_CONTENT_FIELD_LIMITS.url),
+  videoUrl: optionalWebAddress('Video Link', PRAYER_CONTENT_FIELD_LIMITS.url),
   publishedOn: z.string().min(1, PRAYER_CONTENT_MESSAGES.publishedOnRequired),
   sortOrder: z.string().refine((value) => value === '' || /^-?\d+$/.test(value), PRAYER_CONTENT_MESSAGES.sortOrderInvalid),
 })
@@ -179,7 +183,7 @@ export const resourceSchema = z.object({
   kind: z.string().min(1, PRAYER_CONTENT_MESSAGES.kindRequired),
   title: requiredText(PRAYER_CONTENT_MESSAGES.titleRequired, 'Title', PRAYER_CONTENT_FIELD_LIMITS.resourceTitle),
   description: optionalText('Description', PRAYER_CONTENT_FIELD_LIMITS.resourceDescription),
-  url: optionalText('Link', PRAYER_CONTENT_FIELD_LIMITS.resourceUrl),
+  url: optionalWebAddress('Link', PRAYER_CONTENT_FIELD_LIMITS.resourceUrl),
   sortOrder: z.string()
     .refine((value) => value === '' || /^-?\d+$/.test(value), PRAYER_CONTENT_MESSAGES.sortOrderInvalid)
     .refine((value) => {
