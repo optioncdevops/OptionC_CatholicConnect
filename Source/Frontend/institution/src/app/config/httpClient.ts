@@ -30,7 +30,7 @@ export class ApiError extends Error {
 }
 
 /** `skipAuthRedirect`: a 401 does not sign the user out. `skipRetry`: no retry. */
-export type RequestConfig<D = unknown> = AxiosRequestConfig<D> & { skipAuthRedirect?: boolean; skipRetry?: boolean }
+export type RequestConfig<D = unknown> = AxiosRequestConfig<D> & { skipAuthRedirect?: boolean; skipRetry?: boolean; /** Set by the client: the token this request was sent with (`null` for an anonymous call). */ sentToken?: string | null }
 
 const correlationId = () => (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
 const sleep = (ms: number) => new Promise<void>((resolve) => { globalThis.setTimeout(resolve, ms) })
@@ -66,6 +66,13 @@ const toApiError = async (error: AxiosError): Promise<ApiError> => {
   return new ApiError(response.status, serverMessage(body) ?? statusText(response.status), body, typeof header === 'string' ? header : undefined)
 }
 
+/**
+ * A 401 ends the session only when the request carried the token of the session that is still open. An anonymous call, a late answer that belongs to an earlier
+ * session (after a sign-out or a new sign-in) and the second 401 of a session that has just ended are not a session expiry: the app is signed out once, the
+ * notice is stored once, and a newer session is never signed out by an older request.
+ */
+const endsOpenSession = (sentToken: string | null | undefined) => Boolean(sentToken) && sentToken === useSession.getState().token
+
 const instance: AxiosInstance = axios.create({
   baseURL: env.apiBaseUrl.replace(/\/+$/, ''),
   timeout: REQUEST_TIMEOUT_MS,
@@ -76,6 +83,7 @@ instance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   config.headers.set('X-Correlation-Id', correlationId())
   const token = useSession.getState().token
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
+  ;(config as InternalAxiosRequestConfig & { sentToken?: string | null }).sentToken = token
   // A FormData body (a file upload) sets its own multipart content type with the boundary.
   if (config.data instanceof FormData) config.headers.delete('Content-Type')
   return config
@@ -92,10 +100,10 @@ instance.interceptors.response.use(undefined, async (error: unknown) => {
     return instance.request(config)
   }
   const apiError = await toApiError(error)
-  if (apiError.status === 401 && !config?.skipAuthRedirect) {
-    setSessionNotice(apiError.message)
+  if (apiError.status === 401 && !config?.skipAuthRedirect && endsOpenSession(config?.sentToken)) {
     const cfrLoginUrl = getCfrSignOutTarget()
     useSession.getState().logout()
+    setSessionNotice(apiError.message)
     if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl)
   }
   return Promise.reject(apiError)

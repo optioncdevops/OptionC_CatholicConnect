@@ -91,6 +91,6 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
 .loader-pulse { animation: loader-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .loader-ring, .loader-pulse { animation: none; } }
 
-/* Contextual information icon (the "i" beside a field label, a checkbox option, a section title, an info note or a tip): one size in every app, 0.785em of the surrounding text.
+/* Contextual information icon (the "i" beside a field label, a checkbox option, a section title, an info note or a tip): one size in every app, 0.875em of the surrounding text.
    The element keeps its own click and focus area; only the drawn icon is small. Specificity is above Font Awesome's own svg rule and the `[&>svg]:size-*` of a wrapper. */
-svg.svg-inline--fa.info-icon, svg.info-icon { width: 0.785em; height: 0.785em; flex-shrink: 0; }
+svg.svg-inline--fa.info-icon, svg.info-icon { width: 0.875em; height: 0.875em; flex-shrink: 0; }
