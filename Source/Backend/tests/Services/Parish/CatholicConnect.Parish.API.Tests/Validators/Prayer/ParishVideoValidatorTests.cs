@@ -9,7 +9,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
         /// <returns>The video.</returns>
         private static ParishVideoDTO Valid()
         {
-            return new ParishVideoDTO { Kind = 1, Title = "Homily", PublishedOn = new DateTime(2026, 12, 6) };
+            return new ParishVideoDTO { Kind = 1, Title = "Homily", Category = "Sacraments", PublishedOn = new DateTime(2026, 12, 6) };
         }
 
         /// <summary>A complete video passes, new or changed.</summary>
@@ -23,6 +23,18 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
 
             Assert.True(validator.Validate(Valid()).IsValid);
             Assert.True(validator.Validate(formation).IsValid);
+        }
+
+        /// <summary>A video without a category is refused with the required message.</summary>
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void AMissingCategory_IsRefused(string? category)
+        {
+            var input = Valid();
+            input.Category = category;
+
+            Assert.Equal([ParishMessages.VideoCategoryRequired], new ParishVideoDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
         }
 
         /// <summary>A negative identifier is refused with the not-found message.</summary>

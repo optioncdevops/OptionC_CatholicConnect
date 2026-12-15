@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.FamilyFormation
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormations)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormation)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormationCandidates)));
-            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.FindFamilyFormationPartner)));
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.FindFamilyFormationPartnerCandidates)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormationParishes)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormationHouseholds)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(FamilyFormationController), nameof(FamilyFormationController.GetFamilyFormationOptions)));
@@ -89,15 +89,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.FamilyFormation
         }
 
         [Fact]
-        public async Task FindFamilyFormationPartner_NotFound_Returns404AndPassesTheQuery()
+        public async Task FindFamilyFormationPartnerCandidates_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ParishMessages.FamilyFormationPartnerNotFound };
-            var query = new FamilyFormationPartnerQueryDTO { ParishId = 4, MemberCode = "M-9", DateOfBirth = new DateTime(1990, 1, 1) };
+            var query = new FamilyFormationPartnerCandidateQueryDTO { ParishId = 4, PageNumber = 1, PageSize = 20, Search = "Ann" };
 
-            var result = await CreateController().FindFamilyFormationPartner(query);
+            var result = await CreateController().FindFamilyFormationPartnerCandidates(query);
 
-            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
-            Assert.Equal([nameof(IFamilyFormationService.GetPartnerAsync)], _service.Calls);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IFamilyFormationService.GetPartnerCandidatesAsync)], _service.Calls);
             Assert.Same(query, _service.LastArgument);
         }
 
@@ -105,7 +104,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.FamilyFormation
         public async Task SaveFamilyFormation_ServiceCreates_Returns201AndPassesTheForm()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 4 };
-            var input = new FamilyFormationDTO { FirstMemberId = 1, SecondMemberId = 2, HeadMemberId = 1, DestinationParishId = 12, FamilyName = "Doe" };
+            var input = new FamilyFormationDTO { Members = [new FamilyFormationMemberDTO { MemberId = 1, RelationshipTypeId = 12 }], HeadMemberId = 1, DestinationParishId = 12, FamilyName = "Doe" };
 
             var result = await CreateController().SaveFamilyFormation(input);
 

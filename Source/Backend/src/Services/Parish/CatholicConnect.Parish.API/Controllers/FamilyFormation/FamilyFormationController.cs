@@ -93,29 +93,29 @@ namespace CatholicConnect.Parish.API.Controllers.FamilyFormation
         }
 
         /// <summary>
-        /// Finds the eligible member of another parish with the given Member Reference and date of birth.
+        /// Returns one page of the members of the partner parish who may take part in a formation.
         /// </summary>
         /// <remarks>
-        /// Purpose: Identify the second member when that member is of another parish.
-        /// Request Flow: Client API POST -> FamilyFormationController.FindFamilyFormationPartner() -> IFamilyFormationService.GetPartnerAsync() -> Database.
-        /// Validation Details: FamilyFormationPartnerQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Purpose: Fill the member picker of the other parish on the request form.
+        /// Request Flow: Client API POST -> FamilyFormationController.FindFamilyFormationPartnerCandidates() -> IFamilyFormationService.GetPartnerCandidatesAsync() -> Database.
+        /// Validation Details: FamilyFormationPartnerCandidateQueryDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature (a POST:
+        /// only a role that may request a formation sees another parish's members).
         /// Business Logic: None at the controller level; delegates to the service layer.
-        /// Service Interaction: Calls IFamilyFormationService.GetPartnerAsync().
-        /// Response Details: Standard ResultArgs holding a FamilyFormationPartnerResult with status 200, or 400, 401, 403, 404, 500.
+        /// Service Interaction: Calls IFamilyFormationService.GetPartnerCandidatesAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of FamilyFormationCandidateResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="query">The parish, the reference and the date of birth.</param>
-        /// <returns>The member.</returns>
-        /// <response code="200">The member.</response>
+        /// <param name="query">The partner parish and the paging and search.</param>
+        /// <returns>The page.</returns>
+        /// <response code="200">The page.</response>
         /// <response code="400">The query is invalid.</response>
-        /// <response code="403">No right on the feature (Read/Write for a change), or a Member.</response>
-        /// <response code="404">No eligible member matches.</response>
+        /// <response code="403">No Read/Write right on the feature, or a Member.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
-        [ActionName(ApiActionName.Parish.FindFamilyFormationPartner)]
-        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.FamilyFormation.FindFamilyFormationPartnerSummary, Description = ParishSwaggerOperationDocs.FamilyFormation.FindFamilyFormationPartnerDescription)]
-        public async Task<IActionResult> FindFamilyFormationPartner([FromBody] FamilyFormationPartnerQueryDTO query)
+        [ActionName(ApiActionName.Parish.FindFamilyFormationPartnerCandidates)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.FamilyFormation.FindFamilyFormationPartnerCandidatesSummary, Description = ParishSwaggerOperationDocs.FamilyFormation.FindFamilyFormationPartnerCandidatesDescription)]
+        public async Task<IActionResult> FindFamilyFormationPartnerCandidates([FromBody] FamilyFormationPartnerCandidateQueryDTO query)
         {
-            return ApiResultArgs(await service.GetPartnerAsync(query), APIHttpType.HttpGet);
+            return ApiResultArgs(await service.GetPartnerCandidatesAsync(query), APIHttpType.HttpGet);
         }
 
         /// <summary>

@@ -410,6 +410,15 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest recipient name of a delivery (nvarchar(100)).</summary>
         public const int RecipientNameMaxLength = 100;
 
+        /// <summary>The longest name of the person a gift is for (nvarchar(100)).</summary>
+        public const int GiftRecipientNameMaxLength = 100;
+
+        /// <summary>The longest e-mail address of the person a gift is for (nvarchar(254)).</summary>
+        public const int GiftRecipientEmailMaxLength = 254;
+
+        /// <summary>The longest gift message (nvarchar(300)).</summary>
+        public const int GiftMessageMaxLength = 300;
+
         /// <summary>The shortest phone number of a delivery.</summary>
         public const int PhoneMinLength = 5;
 

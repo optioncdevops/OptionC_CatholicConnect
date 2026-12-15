@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
@@ -19,6 +19,10 @@ export interface SendInvitationFormProps {
   eventId: number
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
+  /** An information or error note drawn inside the first section, above the fields. */
+  note?: ReactNode
+  /** The body of the Already Invited section, drawn in the same panel between the form fields and the Send and Cancel footer. */
+  history?: ReactNode
 }
 
 /**
@@ -26,7 +30,7 @@ export interface SendInvitationFormProps {
  * commas or new lines. A send saves the invitation, the API's message says whether the mails went out, and the form empties. The API refuses an
  * address already invited to the event.
  */
-export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormProps) {
+export function SendInvitationForm({ eventId, pageTitle, note, history }: SendInvitationFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const send = useSendInvitation()
@@ -69,9 +73,9 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
 
   //#region Render
   return (
-    <Form id="formSendInvitation" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formSendInvitation" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} flat note={note}>
       <FormRequiredNote id="txtInvitationRequiredNote" />
-      <FormSection id="sectionInvitation" title="Invitation">
+      <FormSection id="sectionInvitations" title="Send Invitations">
         <FormGrid cols={2}>
           <FormSpan>
             <FormTextField control={control} id="txtInvitationSubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={INVITATION_FIELD_LIMITS.subject} autoComplete="off" />
@@ -98,6 +102,7 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
           </FormSpan>
         </FormGrid>
       </FormSection>
+      {history && <FormSection id="sectionInvitationHistory" title="Already Invited">{history}</FormSection>}
       <FormActions>
         <Button startIcon={<Icon as={Send} />} id="btnSendInvitation" type="submit" variant="primary" loading={isSubmitting}>Send</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelInvitation" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>

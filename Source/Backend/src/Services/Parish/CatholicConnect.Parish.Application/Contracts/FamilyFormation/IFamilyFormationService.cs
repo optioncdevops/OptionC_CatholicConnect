@@ -30,11 +30,11 @@ namespace CatholicConnect.Parish.Application.Contracts.FamilyFormation
         Task<ResultArgs> GetCandidatesAsync(FamilyFormationPickerQueryDTO query);
 
         /// <summary>
-        /// Finds the eligible member of another parish with the given Member Reference and date of birth.
+        /// Returns one page of the members of the partner parish who may take part in a formation.
         /// </summary>
-        /// <param name="query">The parish, the reference and the date of birth.</param>
-        /// <returns>ResultArgs containing the member.</returns>
-        Task<ResultArgs> GetPartnerAsync(FamilyFormationPartnerQueryDTO query);
+        /// <param name="query">The partner parish and the paging and search.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetPartnerCandidatesAsync(FamilyFormationPartnerCandidateQueryDTO query);
 
         /// <summary>
         /// Returns one page of the parishes of every diocese other than the caller's.

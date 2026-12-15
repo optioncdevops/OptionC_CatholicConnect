@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { FamilyBulkUpdateInput, FamilyDetail, FamilyInput, FamilyOptions, FamilyQuery, FamilyRow, FamilyUpdateInput } from '../types/Family.types'
+import type { FamilyBulkUpdateInput, FamilyDetail, FamilyHousehold, FamilyInput, FamilyOptions, FamilyQuery, FamilyRow, FamilyUpdateInput } from '../types/Family.types'
 
 const route = (action: string) => apiPath('parish', 'Family', action)
 
@@ -19,6 +19,10 @@ export const familyService = {
 
   options: async (): Promise<ApiResult<FamilyOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<FamilyOptions>>(route('GetFamilyOptions'))),
+
+  /** One page of the active households of the parish (searched in the code and name, sorted by name): the household picker of the Add Family form. */
+  households: async (query: PageQuery): Promise<ApiResult<PagedResult<FamilyHousehold>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<FamilyHousehold>>>(route('GetFamilyHouseholds'), { params: query })),
 
   /** The answer's data is the new id (201). */
   create: async (input: FamilyInput): Promise<ApiResult<number>> =>

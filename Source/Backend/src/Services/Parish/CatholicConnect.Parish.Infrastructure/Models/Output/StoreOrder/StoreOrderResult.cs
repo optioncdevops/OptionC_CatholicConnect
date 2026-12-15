@@ -123,6 +123,21 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrder
 
         /// <summary>Gets or sets the time the order was last changed (UTC).</summary>
         public DateTime UpdatedAt { get; set; }
+
+        /// <summary>Gets or sets whether the order is a gift for another person.</summary>
+        public bool IsGift { get; set; }
+
+        /// <summary>Gets or sets the name of the person the gift is for, or null.</summary>
+        public string? GiftRecipientName { get; set; }
+
+        /// <summary>Gets or sets the e-mail address of the person the gift is for, or null.</summary>
+        public string? GiftRecipientEmail { get; set; }
+
+        /// <summary>Gets or sets the contact number of the person the gift is for, or null.</summary>
+        public string? GiftRecipientPhone { get; set; }
+
+        /// <summary>Gets or sets the gift message, or null.</summary>
+        public string? GiftMessage { get; set; }
     }
 
     /// <summary>

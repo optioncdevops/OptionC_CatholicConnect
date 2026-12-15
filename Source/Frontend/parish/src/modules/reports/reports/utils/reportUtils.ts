@@ -96,8 +96,8 @@ export const MAILING_LABEL_TARGET_OPTIONS: readonly { value: string; label: stri
   { value: '2', label: 'All Members' },
   { value: '3', label: 'All Staff' },
   { value: '4', label: 'All Clergy' },
-  { value: '5', label: 'All Religious Men' },
-  { value: '6', label: 'All Religious Women' },
+  { value: '5', label: 'All Religious Orders Men' },
+  { value: '6', label: 'All Religious Orders Women' },
 ]
 
 /** The five label formats (`MailingLabelFormat`, the legacy texts); 1, 4 and 5 are family formats. */
@@ -136,8 +136,8 @@ export const mailingLabelItems = (labels: readonly MailingLabel[]): LabelSheetIt
 export const DIRECTORY_TYPE_OPTIONS: readonly { value: string; label: string }[] = [
   { value: '1', label: 'Active Members' },
   { value: '2', label: 'Inactive Members' },
-  { value: '3', label: 'Religious Men' },
-  { value: '4', label: 'Religious Women' },
+  { value: '3', label: 'Religious Orders Men' },
+  { value: '4', label: 'Religious Orders Women' },
   { value: '5', label: 'Clergy' },
   { value: '6', label: 'Families' },
 ]

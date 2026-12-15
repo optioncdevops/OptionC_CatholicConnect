@@ -18,8 +18,8 @@ const PAGE_TITLE = 'Custom Reports'
 
 /**
  * Custom Reports (legacy `Custom-Report-Details`, feature 70; P73): the saved reports of the parish, paged, searched (the prefix of the name or the code) and
- * sorted on the server (`name`, `code`, `reportType`, `createdAt`). Create Report opens the builder of a type (Family, Member, Staff, Religious Men, Religious
- * Women); View runs a report, Edit opens its builder, Delete removes it (its code is never given again).
+ * sorted on the server (`name`, `code`, `reportType`, `createdAt`). Create Report opens the builder of a type (Family, Member, Staff, Religious Orders Men,
+ * Religious Orders Women); View runs a report, Edit opens its builder, Delete removes it (its code is never given again).
  */
 export default function CustomReportListPage() {
   //#region Hooks

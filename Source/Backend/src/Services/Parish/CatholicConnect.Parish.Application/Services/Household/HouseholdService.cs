@@ -496,9 +496,10 @@ namespace CatholicConnect.Parish.Application.Services.Household
         /// Purpose: The Activate and Deactivate actions.
         /// Request Flow: HouseholdController.SetHouseholdStatus() -> HouseholdService.SetStatusAsync() -> IHouseholdRepository.SetStatusAsync().
         /// Validation Details: HouseholdStatusDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role (request section 11).
-        /// Business Logic: Maps the procedure outcome; the families stay with an inactive household (F18).
+        /// Business Logic: Maps the procedure outcome; a household with current families cannot be made inactive (owner request 2026-12-14, script 907:
+        /// result -6), activating is always allowed.
         /// Repository Interaction: Calls IHouseholdRepository.SetStatusAsync().
-        /// Response Details: Success "Updated successfully."; UnAuthorized; Forbidden (role 10); NotFound; InternalServerError (logged).
+        /// Response Details: Success "Updated successfully."; UnAuthorized; Forbidden (role 10); NotFound; Conflict (the household has families); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The household and the new status.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -525,7 +526,8 @@ namespace CatholicConnect.Parish.Application.Services.Household
                     {
                         HouseholdSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         HouseholdSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        HouseholdSaveStatus.AlreadyHead or HouseholdSaveStatus.HeadFamily or HouseholdSaveStatus.HasFamilies or HouseholdSaveStatus.Inactive or HouseholdSaveStatus.StateRequired or HouseholdSaveStatus.StateNotInCountry or HouseholdSaveStatus.HeadNotEligible or HouseholdSaveStatus.FamilyUnavailable => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        HouseholdSaveStatus.HasFamilies => (ErrorCodes.Conflict, ParishMessages.HouseholdHasFamiliesDeactivate),
+                        HouseholdSaveStatus.AlreadyHead or HouseholdSaveStatus.HeadFamily or HouseholdSaveStatus.Inactive or HouseholdSaveStatus.StateRequired or HouseholdSaveStatus.StateNotInCountry or HouseholdSaveStatus.HeadNotEligible or HouseholdSaveStatus.FamilyUnavailable => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

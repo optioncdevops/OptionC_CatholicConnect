@@ -109,7 +109,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
         /// Purpose: Fill the member pickers of the request form.
         /// Request Flow: FamilyFormationController.GetFamilyFormationCandidates() -> FamilyFormationService.GetCandidatesAsync() -> IFamilyFormationRepository.GetCandidatesAsync().
         /// Validation Details: FamilyFormationPickerQueryDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role.
-        /// Business Logic: Live, active, unarchived members aged 18 or above (F1) of the caller's parish.
+        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 895).
         /// Repository Interaction: Calls IFamilyFormationRepository.GetCandidatesAsync().
         /// Response Details: Success with "Data retrieved successfully." and the data; UnAuthorized; Forbidden (role 10); InternalServerError (logged).
         /// </remarks>
@@ -149,19 +149,19 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
         }
 
         /// <summary>
-        /// Finds the eligible member of another parish with the given Member Reference and date of birth.
+        /// Returns one page of the members of the partner parish who may take part in a formation.
         /// </summary>
         /// <remarks>
-        /// Purpose: Identify a second member of another parish without browsing that parish's members.
-        /// Request Flow: FamilyFormationController.FindFamilyFormationPartner() -> FamilyFormationService.GetPartnerAsync() -> IFamilyFormationRepository.GetPartnerAsync().
-        /// Validation Details: FamilyFormationPartnerQueryDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role.
-        /// Business Logic: The parish, the reference and the date of birth must all match; otherwise NotFound with the catalog message.
-        /// Repository Interaction: Calls IFamilyFormationRepository.GetPartnerAsync().
-        /// Response Details: Success with "Data retrieved successfully." and the data; UnAuthorized; Forbidden (role 10); NotFound; InternalServerError (logged).
+        /// Purpose: Fill the member picker of the other parish on the request form.
+        /// Request Flow: FamilyFormationController.FindFamilyFormationPartnerCandidates() -> FamilyFormationService.GetPartnerCandidatesAsync() -> IFamilyFormationRepository.GetPartnerCandidatesAsync().
+        /// Validation Details: FamilyFormationPartnerCandidateQueryDTOValidator ran before the action; the request must carry a user, and a Member (role 10) is refused whatever right the parish gave the role.
+        /// Business Logic: The procedure answers only for a live main parish other than the caller's, without the date of birth, and audits every read (script 895).
+        /// Repository Interaction: Calls IFamilyFormationRepository.GetPartnerCandidatesAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the data (an empty page for a parish that is not valid); UnAuthorized; Forbidden (role 10); InternalServerError (logged).
         /// </remarks>
-        /// <param name="query">The parish, the reference and the date of birth.</param>
-        /// <returns>ResultArgs containing the member.</returns>
-        public async Task<ResultArgs> GetPartnerAsync(FamilyFormationPartnerQueryDTO query)
+        /// <param name="query">The partner parish and the paging and search.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetPartnerCandidatesAsync(FamilyFormationPartnerCandidateQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
@@ -179,15 +179,14 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
                 }
                 else
                 {
-                    var data = await repository.GetPartnerAsync(query);
-                    result.StatusCode = data is null ? ErrorCodes.NotFound : ErrorCodes.Success;
-                    result.StatusMessage = data is null ? ParishMessages.FamilyFormationPartnerNotFound : ErrorMessages.DataRetrievedSuccessfully;
-                    result.ResultData = data;
+                    result.ResultData = await repository.GetPartnerCandidatesAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
             }
             catch (Exception ex)
             {
-                AppLogger.LogError(logger, ex, ParishLogMessages.GetFamilyFormationPartnerFailed, query.ParishId, userContext.UserId);
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetFamilyFormationPartnerCandidatesFailed, query.ParishId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -417,7 +416,6 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
                         FamilyFormationSaveStatus.Done => (ErrorCodes.Created, ErrorMessages.SavedSuccessfully),
                         FamilyFormationSaveStatus.MemberInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationMemberInvalid),
                         FamilyFormationSaveStatus.SameMember => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationSameMember),
-                        FamilyFormationSaveStatus.SameFamily => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationSameFamily),
                         FamilyFormationSaveStatus.RelationshipInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationRelationshipInvalid),
                         FamilyFormationSaveStatus.DestinationInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationDestinationInvalid),
                         FamilyFormationSaveStatus.AlreadyActive => (ErrorCodes.Conflict, ParishMessages.FamilyFormationAlreadyActive),
@@ -480,7 +478,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
                         FamilyFormationSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         FamilyFormationSaveStatus.NotInState => (ErrorCodes.Conflict, ParishMessages.FamilyFormationNotInState),
                         FamilyFormationSaveStatus.NotAllowed => (ErrorCodes.Forbidden, ErrorMessages.Forbidden),
-                        FamilyFormationSaveStatus.FamilyCodeExists or FamilyFormationSaveStatus.FamilyCodeRequired or FamilyFormationSaveStatus.MemberCodeExists or FamilyFormationSaveStatus.StaffAccountLinked or FamilyFormationSaveStatus.AlreadyActive or FamilyFormationSaveStatus.DestinationInvalid or FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.HeadMustChange or FamilyFormationSaveStatus.SameFamily or FamilyFormationSaveStatus.SameMember or FamilyFormationSaveStatus.MemberInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        FamilyFormationSaveStatus.FamilyCodeExists or FamilyFormationSaveStatus.FamilyCodeRequired or FamilyFormationSaveStatus.MemberCodeExists or FamilyFormationSaveStatus.StaffAccountLinked or FamilyFormationSaveStatus.AlreadyActive or FamilyFormationSaveStatus.DestinationInvalid or FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.HeadMustChange or FamilyFormationSaveStatus.SameMember or FamilyFormationSaveStatus.MemberInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -541,7 +539,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
                         FamilyFormationSaveStatus.FamilyCodeExists => (ErrorCodes.Conflict, ParishMessages.TransferCodeExists),
                         FamilyFormationSaveStatus.FamilyCodeRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationFamilyCodeRequired),
                         FamilyFormationSaveStatus.DestinationInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyFormationDestinationInvalid),
-                        FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.SameFamily or FamilyFormationSaveStatus.SameMember => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.SameMember => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -594,7 +592,7 @@ namespace CatholicConnect.Parish.Application.Services.FamilyFormation
                         FamilyFormationSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         FamilyFormationSaveStatus.NotInState => (ErrorCodes.Conflict, ParishMessages.FamilyFormationNotInState),
                         FamilyFormationSaveStatus.NotAllowed => (ErrorCodes.Forbidden, ErrorMessages.Forbidden),
-                        FamilyFormationSaveStatus.FamilyCodeExists or FamilyFormationSaveStatus.FamilyCodeRequired or FamilyFormationSaveStatus.MemberCodeExists or FamilyFormationSaveStatus.StaffAccountLinked or FamilyFormationSaveStatus.AlreadyActive or FamilyFormationSaveStatus.DestinationInvalid or FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.HeadMustChange or FamilyFormationSaveStatus.SameFamily or FamilyFormationSaveStatus.SameMember or FamilyFormationSaveStatus.MemberInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        FamilyFormationSaveStatus.FamilyCodeExists or FamilyFormationSaveStatus.FamilyCodeRequired or FamilyFormationSaveStatus.MemberCodeExists or FamilyFormationSaveStatus.StaffAccountLinked or FamilyFormationSaveStatus.AlreadyActive or FamilyFormationSaveStatus.DestinationInvalid or FamilyFormationSaveStatus.RelationshipInvalid or FamilyFormationSaveStatus.HeadMustChange or FamilyFormationSaveStatus.SameMember or FamilyFormationSaveStatus.MemberInvalid => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

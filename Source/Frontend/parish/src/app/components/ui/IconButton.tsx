@@ -8,7 +8,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   /** The text of the tooltip when it should be shorter than the accessible name (a table row's action shows "Edit", the name says "Edit Fr. John Smith"); defaults to `label`. */
   tip?: string
   icon: ReactNode
-  size?: 'xs' | 'sm' | 'md' | 'lg'
+  size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg'
   tone?: 'neutral' | 'danger' | 'primary' | 'success' | 'warning' | 'info'
   /** A count shown on the corner (an unread count): nothing when it is missing or 0, `99+` above 99. Put the count in `label` too. */
   badge?: number
@@ -29,8 +29,9 @@ const TONE: Record<NonNullable<IconButtonProps['tone']>, string> = {
   info: 'text-info-600 hover:bg-info-50 dark:text-info-400 dark:hover:bg-info-700/20',
 }
 
-/** Square sizes: 24, 28, 36 and 40 px. */
+/** Square sizes: 20, 24, 28, 36 and 40 px. */
 const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
+  xxs: 'size-5',
   xs: 'size-6',
   sm: 'size-7',
   md: 'size-9',

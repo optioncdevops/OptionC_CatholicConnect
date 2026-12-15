@@ -14,7 +14,8 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Registration
             nameof(RegistrationController.GetRegistrationLink),
             nameof(RegistrationController.SearchRegistrationFamilies),
             nameof(RegistrationController.ApproveRegistration),
-            nameof(RegistrationController.RejectRegistration)
+            nameof(RegistrationController.RejectRegistration),
+            nameof(RegistrationController.SetRegistrationLink)
         ];
 
         private readonly FakeRegistrationService _service = new();
@@ -52,11 +53,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Registration
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(RegistrationController), nameof(RegistrationController.SearchRegistrationFamilies)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(RegistrationController), nameof(RegistrationController.ApproveRegistration)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(RegistrationController), nameof(RegistrationController.RejectRegistration)));
+            Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(RegistrationController), nameof(RegistrationController.SetRegistrationLink)));
         }
 
         [Theory]
         [InlineData(nameof(RegistrationController.ApproveRegistration))]
         [InlineData(nameof(RegistrationController.RejectRegistration))]
+        [InlineData(nameof(RegistrationController.SetRegistrationLink))]
         public void Decisions_ReadTheirBodiesAsJson(string action)
         {
             Assert.NotNull(typeof(RegistrationController).GetMethod(action)!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
@@ -128,6 +131,28 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Registration
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IRegistrationService.RejectAsync)], _service.Calls);
             Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SetRegistrationLink_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new RegistrationLinkDTO { IsOpen = true };
+
+            var result = await Controller().SetRegistrationLink(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IRegistrationService.SetLinkAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SetRegistrationLink_ServiceAnswersNotFound_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().SetRegistrationLink(new RegistrationLinkDTO { IsOpen = false });
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
     }
 }

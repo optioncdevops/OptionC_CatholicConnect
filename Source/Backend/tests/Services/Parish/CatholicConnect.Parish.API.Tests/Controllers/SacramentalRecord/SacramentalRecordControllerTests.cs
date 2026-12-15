@@ -25,6 +25,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.SacramentalRecord
         {
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(SacramentalRecordController), nameof(SacramentalRecordController.GetMySacramentalRecordMembers)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(SacramentalRecordController), nameof(SacramentalRecordController.GetMySacramentalRecords)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(SacramentalRecordController), nameof(SacramentalRecordController.GetMySacramentStatus)));
         }
 
         [Fact]
@@ -56,6 +57,29 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.SacramentalRecord
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(ISacramentalRecordService.GetRecordsAsync)], _service.Calls);
             Assert.Same(query, _service.LastArgument);
+        }
+
+        /// <summary>The sacrament status answers 200 and calls its service method once.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetMySacramentStatus_ServiceSucceeds_ReturnsOk()
+        {
+            var result = await Controller().GetMySacramentStatus();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ISacramentalRecordService.GetSacramentStatusAsync)], _service.Calls);
+        }
+
+        /// <summary>An account without a member answers 404.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetMySacramentStatus_NoMember_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ParishMessages.MemberPortalNotAMember };
+
+            var result = await Controller().GetMySacramentStatus();
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
     }
 }

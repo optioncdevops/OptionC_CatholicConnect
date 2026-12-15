@@ -1,0 +1,70 @@
+import { Badge } from '@app/components/ui'
+import type { RowListItem } from '@app/components/workspace'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { todayIsoDate } from '@app/utilities/dateFormat'
+import { joinFilled } from '@app/utilities/valueConvert'
+import { useDashboardMinistries, useDashboardNextMassRequest } from '../../hooks/useDashboardContent'
+import type { DashboardCalendarEntry } from '../../types/Dashboard.types'
+import { isHolyDayOfObligation, nextMass, whenText } from '../../utils/dashboardContentUtils'
+import { DASHBOARD_CONTENT_PATHS } from '../../validators/Dashboard.validator'
+import { DashboardBlock } from './DashboardBlock'
+
+interface DashboardParishWeekProps {
+  /** The dated entries of the parish calendar (the masses are among them); empty for a role without the Parish Calendar page. */
+  entries: readonly DashboardCalendarEntry[]
+  /** The calendar request is still running. */
+  isLoading: boolean
+  error: unknown
+}
+
+/**
+ * Your Parish This Week, the parishioner's own few lines, each shown only when the role's menu holds the page it comes from (no protected request is made otherwise): the next Mass from the
+ * parish calendar (with Holy Day Of Obligation on the fixed dates), the next approved Mass intention the user asked for (a parishioner sees the own requests only), and the user's own
+ * ministries with the roles held. A line with nothing to show is left out; a class schedule for the children is not offered because no such data is kept.
+ */
+export function DashboardParishWeek({ entries, isLoading, error }: DashboardParishWeekProps) {
+  //#region Hooks
+  const calendarAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.parishCalendar)
+  const massAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.massRequests)
+  const ministryAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.ministries)
+  const request = useDashboardNextMassRequest(massAccess.canRead)
+  const ministries = useDashboardMinistries(ministryAccess.canRead)
+  //#endregion
+
+  //#region Render
+  const today = todayIsoDate()
+  const items: RowListItem[] = []
+
+  const mass = calendarAccess.canRead ? nextMass(entries, today) : undefined
+  if (mass) {
+    items.push({
+      id: 'nextMass',
+      primary: 'Your Next Mass',
+      secondary: joinFilled([whenText(mass.startDate, mass.startTime, today), mass.groupName], ' · '),
+      badge: isHolyDayOfObligation(mass.startDate) ? <Badge tone="gold">Holy Day Of Obligation</Badge> : undefined,
+    })
+  }
+
+  const intention = request.data
+  if (intention) {
+    const dedicated = (intention.dedicatedTo ?? '').trim()
+    items.push({
+      id: 'massIntention',
+      primary: 'Mass Intention',
+      secondary: joinFilled([whenText(intention.firstChoiceDate, null, today), dedicated === '' ? intention.intention : `† ${dedicated}`, `requested by ${intention.requesterName}`], ' · '),
+    })
+  }
+
+  const myMinistries = ministries.data ?? []
+  if (myMinistries.length > 0) {
+    items.push({
+      id: 'ministry',
+      primary: 'Your Ministry',
+      secondary: myMinistries.map((ministry) => joinFilled([ministry.name, ministry.myRoles], ' · ')).join(', '),
+    })
+  }
+
+  const loading = isLoading || request.isLoading || ministries.isLoading
+  return <DashboardBlock id="blockDashboardParishWeek" title="Your Parish This Week" isLoading={loading} error={error} items={items} emptyText="Nothing scheduled for you this week." />
+  //#endregion
+}

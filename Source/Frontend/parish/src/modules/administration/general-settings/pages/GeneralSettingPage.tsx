@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -19,8 +19,9 @@ import { BannerImagesCard } from './partials/BannerImagesCard'
 const PAGE_TITLE = 'General Settings'
 
 /**
- * General Settings (legacy `/general-settings`): the Prefix Settings of the parish (automatic ids built from the Family, Member and Staff prefixes and
- * the six register prefixes, or ids typed by hand), the Registration Link switch and the Banner Images. The form saves the settings; the banners are
+ * General Settings (legacy `/general-settings`): the Prefix Settings of the parish (automatic ids built from what the Family, Member, Staff and six register
+ * ids start with, all optional since 2026-12-11, or ids typed by hand), the Member Portal switches (script 885: what the Head of Family and a member
+ * may update themselves; off makes those pages read only) and the Banner Images. The form saves the settings; the banners are
  * uploaded and deleted one by one in their card. A Read Only role sees the values and no Save, upload or delete.
  */
 export default function GeneralSettingPage() {
@@ -75,28 +76,28 @@ export default function GeneralSettingPage() {
         <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
           <FormSection id="sectionPrefixSettings" level="secondary" title="Prefix Settings">
             <Alert tone="info" title="Id Format">
-              Enter the prefix of each id, for example PAR for ids like PAR00001: the number is added when a profile or a register entry is created. Choose Enter Manually to type every id yourself.
+              Enter the letters each id starts with, for example PAR for ids like PAR1, PAR2 and so on: the number is added when a profile or a register entry is created. Leave a field empty for ids that are numbers only. Choose Enter Manually to type every id yourself.
             </Alert>
             <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline options={[...CODE_FORMAT_OPTIONS]} />
             <Show when={automatic}>
-              <FormRequiredNote id="txtRequiredNote" />
               <FormGrid cols={3}>
-                <FormTextField id="txtFamilyPrefix" control={control} name="familyCodePrefix" label="Family Id Prefix" required placeholder="Enter family id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
-                <FormTextField id="txtMemberPrefix" control={control} name="memberCodePrefix" label="Member Id Prefix" required placeholder="Enter member id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
-                <FormTextField id="txtStaffPrefix" control={control} name="staffCodePrefix" label="Staff Id Prefix" required placeholder="Enter staff id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
+                <FormTextField id="txtFamilyPrefix" control={control} name="familyCodePrefix" label="Family Id Starts With" placeholder="Enter what family ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
+                <FormTextField id="txtMemberPrefix" control={control} name="memberCodePrefix" label="Member Id Starts With" placeholder="Enter what member ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
+                <FormTextField id="txtStaffPrefix" control={control} name="staffCodePrefix" label="Staff Id Starts With" placeholder="Enter what staff ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
               </FormGrid>
               <FormGrid cols={3}>
-                <FormTextField id="txtBaptismPrefix" control={control} name="baptismCodePrefix" label="Baptism Prefix" required placeholder="Enter baptism prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtEucharistPrefix" control={control} name="eucharistCodePrefix" label="Eucharist Prefix" required placeholder="Enter eucharist prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtConfirmationPrefix" control={control} name="confirmationCodePrefix" label="Confirmation Prefix" required placeholder="Enter confirmation prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtMatrimonyPrefix" control={control} name="matrimonyCodePrefix" label="Matrimony Prefix" required placeholder="Enter matrimony prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtAnointingPrefix" control={control} name="anointingCodePrefix" label="Anointing Of The Sick Prefix" required placeholder="Enter anointing of the sick prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtBereavementPrefix" control={control} name="bereavementCodePrefix" label="Bereavement Prefix" required placeholder="Enter bereavement prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtBaptismPrefix" control={control} name="baptismCodePrefix" label="Baptism Id Starts With" placeholder="Enter what baptism ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtEucharistPrefix" control={control} name="eucharistCodePrefix" label="Eucharist Id Starts With" placeholder="Enter what eucharist ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtConfirmationPrefix" control={control} name="confirmationCodePrefix" label="Confirmation Id Starts With" placeholder="Enter what confirmation ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtMatrimonyPrefix" control={control} name="matrimonyCodePrefix" label="Matrimony Id Starts With" placeholder="Enter what matrimony ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtAnointingPrefix" control={control} name="anointingCodePrefix" label="Anointing Of The Sick Id Starts With" placeholder="Enter what anointing of the sick ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtBereavementPrefix" control={control} name="bereavementCodePrefix" label="Bereavement Id Starts With" placeholder="Enter what bereavement ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
               </FormGrid>
             </Show>
           </FormSection>
-          <FormSection id="sectionRegistrationLink" level="secondary" title="Registration Link" description="The public member registration page of the parish; its link is shown here once online registration is available.">
-            <FormSwitch id="chkRegistrationLink" control={control} name="isMemberRegistrationEnabled" label="Enable Registration Link" disabled={!access.canWrite} />
+          <FormSection id="sectionMemberPortal" level="secondary" title="Member Portal" description="What members may change themselves in the Member Portal. When a switch is off, the page is read only and changes go through the parish office.">
+            <FormSwitch id="chkAllowFamilyHeadUpdate" control={control} name="allowFamilyHeadUpdate" label="Allow Family Head To Update Family Info" description="The Head of Family may update the family's home phone, e-mail, address and mailing address from Family Profile." disabled={!access.canWrite} />
+            <FormSwitch id="chkAllowMemberContactUpdate" control={control} name="allowMemberContactUpdate" label="Allow Member To Update Contact" description="A member may update their own mobile number, e-mail and photo from My Profile." disabled={!access.canWrite} />
           </FormSection>
           <Show when={access.canWrite}>
             <FormActions variant="footer">

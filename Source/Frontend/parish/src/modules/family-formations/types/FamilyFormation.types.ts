@@ -26,14 +26,10 @@ export interface FamilyFormationBase {
   canCancel: boolean
 }
 
-/** One row of the grid and of the History tab (`GetFamilyFormations`): both members with their previous families and parishes. */
+/** One row of the grid and of the History tab (`GetFamilyFormations`): the members' names in the order of the request ("; " between) and their count. */
 export interface FamilyFormationRow extends FamilyFormationBase {
-  firstMemberName: string
-  firstPreviousFamilyName: string
-  firstPreviousParishName: string
-  secondMemberName: string
-  secondPreviousFamilyName: string
-  secondPreviousParishName: string
+  memberNames: string
+  memberCount: number
 }
 
 /** The request of the details dialog. */
@@ -95,27 +91,21 @@ export interface FamilyFormationDetail {
   history: FamilyFormationAction[]
 }
 
-/** A member of the parish who may take part (`GetFamilyFormationCandidates`): the member, the family and whether the member heads it. */
+/**
+ * A member who may take part, of any age: of this parish (`GetFamilyFormationCandidates`) or of the other parish (`FindFamilyFormationPartnerCandidates`,
+ * without the date of birth); the member, the family, whether the member heads it and whether the member is an adult (only an adult heads the new family).
+ */
 export interface FamilyFormationCandidate {
   id: number
   code: string
   fullName: string
-  dateOfBirth: string
+  dateOfBirth: string | null
   familyId: number
   familyCode: string
   familyName: string
   relationshipName: string
   isHead: boolean
-}
-
-/** The member of another parish the lookup found (`FindFamilyFormationPartner`): only what confirms the person. */
-export interface FamilyFormationPartner {
-  id: number
-  fullName: string
-  familyName: string
-  parishId: number
-  parishName: string
-  dioceseName: string
+  isAdult: boolean
 }
 
 /** A parish of the partner picker (`GetFamilyFormationParishes`). */
@@ -154,21 +144,21 @@ export interface FamilyFormationQuery extends PageQuery {
   status?: FamilyFormationStatus
 }
 
-/** The partner lookup: the parish, the Member Reference and the date of birth together. */
-export interface FamilyFormationPartnerQuery {
+/** The member picker of the other parish: the parish and the paging and search (a POST: only a role that may request sees another parish's members). */
+export interface FamilyFormationPartnerCandidateQuery extends PageQuery {
   parishId: number
-  memberCode: string
-  dateOfBirth: string
 }
 
-/** The body of a new request (`SaveFamilyFormation`). */
+/** A member of a new request and the relationship in the new family. */
+export interface FamilyFormationMemberInput {
+  memberId: number
+  relationshipTypeId: number
+}
+
+/** The body of a new request (`SaveFamilyFormation`): 1 to 20 members of this parish and at most one other parish (`partnerParishId`). */
 export interface FamilyFormationInput {
-  firstMemberId: number
-  secondMemberId: number
-  secondMemberCode?: string
-  secondMemberDateOfBirth?: string
-  firstRelationshipTypeId: number
-  secondRelationshipTypeId: number
+  members: FamilyFormationMemberInput[]
+  partnerParishId?: number
   headMemberId: number
   destinationParishId: number
   familyName: string
@@ -201,21 +191,31 @@ export interface FamilyFormationApprovalInput extends FamilyFormationRejectInput
   householdId?: number
 }
 
-/** Where the second member is: in the caller's parish or in another parish. */
-export type FamilyFormationPartnerPlace = 'same' | 'other'
+/** Where a member is: in the caller's parish or in the other parish. */
+export type FamilyFormationMemberPlace = 'mine' | 'partner'
 
-/** The fields of the request form; ids as text, dates as `yyyy-MM-dd`. */
+/** A member added to the request form, with what the grid and the head picker show. */
+export interface FamilyFormationMemberFormRow {
+  memberId: string
+  relationshipTypeId: string
+  relationshipName: string
+  fullName: string
+  label: string
+  place: FamilyFormationMemberPlace
+  parishId: string
+  parishName: string
+  isAdult: boolean
+}
+
+/** The fields of the request form; ids as text, dates as `yyyy-MM-dd`. The `pick` fields are the add-member row and are not sent. */
 export interface FamilyFormationFormValues {
-  firstMemberId: string
-  partnerPlace: FamilyFormationPartnerPlace
-  secondMemberId: string
   partnerParishId: string
-  partnerCode: string
-  partnerDateOfBirth: string
-  firstRelationshipTypeId: string
-  secondRelationshipTypeId: string
-  head: 'first' | 'second'
-  destination: 'mine' | 'partner'
+  pickPlace: FamilyFormationMemberPlace
+  pickMemberId: string
+  pickRelationshipTypeId: string
+  members: FamilyFormationMemberFormRow[]
+  headMemberId: string
+  destination: FamilyFormationMemberPlace
   familyName: string
   homePhone: string
   email: string

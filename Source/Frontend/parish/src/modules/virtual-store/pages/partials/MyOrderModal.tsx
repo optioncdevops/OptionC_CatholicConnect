@@ -74,6 +74,9 @@ export function MyOrderModal({ orderId, pageTitle, onClose }: MyOrderModalProps)
             <OrderSectionCard id="cardMyOrderItems" icon={ClipboardList} title="Order Items">
               <OrderLinesTable lines={order.lines} currency={header.currency} />
             </OrderSectionCard>
+            <Show when={header.isGift}>
+              <Alert tone="info" title="Gift">{`For ${header.giftRecipientName ?? ''} (${header.giftRecipientEmail ?? ''}, ${header.giftRecipientPhone ?? ''})${header.giftMessage ? `: ${header.giftMessage}` : ''}`}</Alert>
+            </Show>
             <Show when={delivered}>
               <MyDeliveryBlock header={header} delivery={order.delivery} />
             </Show>

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -15,12 +15,15 @@ import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useCreateMember, useMember, useMemberOptions, useMemberPhoto, useUpdateMember } from '../hooks/useMembers'
-import type { MemberFormValues } from '../types/Member.types'
-import { emptyMember, memberIdFromState, toMemberFormValues, toMemberInput, toMemberUpdateInput } from '../utils/memberUtils'
+import type { MemberFormValues, MemberSacramentTab } from '../types/Member.types'
+import { MEMBER_SACRAMENT_TABS, emptyMember, memberIdFromState, sacramentTabWithError, toMemberFormValues, toMemberInput, toMemberUpdateInput } from '../utils/memberUtils'
 import { MEMBER_FIELD_LIMITS, MEMBER_FILE_LIMITS, memberSchema } from '../validators/Member.validator'
 import { NotesCard } from './partials/NotesCard'
 
 const PAGE_TITLE = 'Member Details'
+
+/** The id of the sacrament tabs (its tab and panel ids derive from it). */
+const SACRAMENT_TABS_ID = 'tabsMemberSacraments'
 
 /** The gender values of the API: 0 male, 1 female. */
 const GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
@@ -33,7 +36,7 @@ const MARITAL_OPTIONS = [{ value: '1', label: 'Single' }, { value: '2', label: '
 
 /**
  * Add (`/add-member`) and edit (`/edit-member`, the id in `location.state`) a member of the signed-in user's parish: the profile, the lookups,
- * the photo, the sign-in access and the sacrament summary, saved as one multipart form. The Id is typed on an add only when the parish does not
+ * the photo, the sign-in access and the sacrament summary (one tab per sacrament, 2026-12-11), saved as one multipart form. The Id is typed on an add only when the parish does not
  * generate codes, and never changes afterwards; on an edit of a member with an account an empty password keeps the current one. The Notes card
  * (edit only) saves on its own. Cancel and a saved form return to the list.
  */
@@ -54,6 +57,7 @@ export default function MemberFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [sacramentTab, setSacramentTab] = useState<MemberSacramentTab>('baptism')
   //#endregion
 
   //#region Form
@@ -85,6 +89,7 @@ export default function MemberFormPage() {
   //#endregion
 
   //#region Functions
+  const sacramentTabs: TabItem<MemberSacramentTab>[] = MEMBER_SACRAMENT_TABS.map(({ key, id: tabId, label }) => ({ key, id: tabId, label }))
   const today = todayIsoDate()
   const goToList = () => { void navigate('/members') }
   const clearProgram = useCallback(() => { setValue('programId', '', { shouldDirty: true }) }, [setValue])
@@ -108,6 +113,8 @@ export default function MemberFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<MemberFormValues>) => {
+    const errorTab = sacramentTabWithError(Object.keys(errors))
+    if (errorTab) setSacramentTab(errorTab)
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
@@ -146,7 +153,7 @@ export default function MemberFormPage() {
             <FormGrid cols={4}>
               <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
-              <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
+              <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
               <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
             </FormGrid>
             <Show when={isEdit}>
@@ -186,58 +193,59 @@ export default function MemberFormPage() {
           </Stack>
         </FormSection>
 
-        <FormSection id="sectionBaptism" title="Baptism">
-          <FormGrid>
-            <FormTextField control={control} id="dtpBaptismDate" name="baptismDate" label="Baptism Date" type="date" placeholder="Select baptism date" max={today} />
-            <FormTextField control={control} id="txtBaptismGodfather" name="baptismGodfather" label="Godfather" placeholder="Enter godfather" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtBaptismGodmother" name="baptismGodmother" label="Godmother" placeholder="Enter godmother" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtBaptismParish" name="baptismParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtBaptismPastor" name="baptismPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtBaptismPlace" name="baptismPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionEucharist" title="Holy Eucharist">
-          <FormGrid cols={4}>
-            <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Eucharist Date" type="date" placeholder="Select eucharist date" max={today} />
-            <FormTextField control={control} id="txtEucharistParish" name="eucharistParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtEucharistPastor" name="eucharistPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtEucharistPlace" name="eucharistPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionConfirmation" title="Confirmation">
-          <FormGrid>
-            <FormTextField control={control} id="dtpConfirmationDate" name="confirmationDate" label="Confirmation Date" type="date" placeholder="Select confirmation date" max={today} />
-            <FormTextField control={control} id="txtConfirmationParish" name="confirmationParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtConfirmationPastor" name="confirmationPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtConfirmationPlace" name="confirmationPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtConfirmationSponsor" name="confirmationSponsor" label="Sponsor" placeholder="Enter sponsor" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionMatrimony" title="Matrimony">
-          <FormGrid cols={4}>
-            <FormTextField control={control} id="dtpMatrimonyDate" name="matrimonyDate" label="Matrimony Date" type="date" placeholder="Select matrimony date" max={today} />
-            <FormTextField control={control} id="txtMatrimonyHusband" name="matrimonyHusband" label="Husband" placeholder="Enter husband" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtMatrimonyWife" name="matrimonyWife" label="Wife" placeholder="Enter wife" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtMatrimonyParish" name="matrimonyParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtMatrimonyPastor" name="matrimonyPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtMatrimonyPlace" name="matrimonyPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtMatrimonyWitness1" name="matrimonyWitness1" label="Witness 1" placeholder="Enter witness 1" maxLength={MEMBER_FIELD_LIMITS.witness} />
-            <FormTextField control={control} id="txtMatrimonyWitness2" name="matrimonyWitness2" label="Witness 2" placeholder="Enter witness 2" maxLength={MEMBER_FIELD_LIMITS.witness} />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionAnointing" title="Anointing Of The Sick">
-          <FormGrid>
-            <FormTextField control={control} id="dtpAnointingDate" name="anointingDate" label="Anointing Date" type="date" placeholder="Select anointing date" max={today} />
-            <FormTextField control={control} id="txtAnointingPlace" name="anointingPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
-            <FormTextField control={control} id="txtAnointingParish" name="anointingParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
-            <FormTextField control={control} id="txtAnointingPastor" name="anointingPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
-            <FormTextField control={control} id="txtBurialPlace" name="burialPlace" label="Burial Place" placeholder="Enter burial place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-            <FormTextField control={control} id="txtBurialRites" name="burialRites" label="Burial Rites" placeholder="Enter burial rites" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
-          </FormGrid>
+        <FormSection id="sectionSacraments" title="Sacraments">
+          <Tabs id={SACRAMENT_TABS_ID} variant="underline" items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
+          <TabPanel tabsId={SACRAMENT_TABS_ID} tabKey={sacramentTab} tabId={sacramentTabs.find((item) => item.key === sacramentTab)?.id}>
+            {sacramentTab === 'baptism' ? (
+              <FormGrid>
+                <FormTextField control={control} id="dtpBaptismDate" name="baptismDate" label="Baptism Date" type="date" placeholder="Select baptism date" max={today} />
+                <FormTextField control={control} id="txtBaptismGodfather" name="baptismGodfather" label="Godfather" placeholder="Enter godfather" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtBaptismGodmother" name="baptismGodmother" label="Godmother" placeholder="Enter godmother" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtBaptismParish" name="baptismParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtBaptismPastor" name="baptismPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtBaptismPlace" name="baptismPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+              </FormGrid>
+            ) : null}
+            {sacramentTab === 'eucharist' ? (
+              <FormGrid cols={4}>
+                <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Eucharist Date" type="date" placeholder="Select eucharist date" max={today} />
+                <FormTextField control={control} id="txtEucharistParish" name="eucharistParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtEucharistPastor" name="eucharistPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtEucharistPlace" name="eucharistPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+              </FormGrid>
+            ) : null}
+            {sacramentTab === 'confirmation' ? (
+              <FormGrid>
+                <FormTextField control={control} id="dtpConfirmationDate" name="confirmationDate" label="Confirmation Date" type="date" placeholder="Select confirmation date" max={today} />
+                <FormTextField control={control} id="txtConfirmationParish" name="confirmationParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtConfirmationPastor" name="confirmationPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtConfirmationPlace" name="confirmationPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtConfirmationSponsor" name="confirmationSponsor" label="Sponsor" placeholder="Enter sponsor" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+              </FormGrid>
+            ) : null}
+            {sacramentTab === 'matrimony' ? (
+              <FormGrid cols={4}>
+                <FormTextField control={control} id="dtpMatrimonyDate" name="matrimonyDate" label="Matrimony Date" type="date" placeholder="Select matrimony date" max={today} />
+                <FormTextField control={control} id="txtMatrimonyHusband" name="matrimonyHusband" label="Husband" placeholder="Enter husband" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtMatrimonyWife" name="matrimonyWife" label="Wife" placeholder="Enter wife" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtMatrimonyParish" name="matrimonyParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtMatrimonyPastor" name="matrimonyPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtMatrimonyPlace" name="matrimonyPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtMatrimonyWitness1" name="matrimonyWitness1" label="Witness 1" placeholder="Enter witness 1" maxLength={MEMBER_FIELD_LIMITS.witness} />
+                <FormTextField control={control} id="txtMatrimonyWitness2" name="matrimonyWitness2" label="Witness 2" placeholder="Enter witness 2" maxLength={MEMBER_FIELD_LIMITS.witness} />
+              </FormGrid>
+            ) : null}
+            {sacramentTab === 'anointing' ? (
+              <FormGrid>
+                <FormTextField control={control} id="dtpAnointingDate" name="anointingDate" label="Anointing Date" type="date" placeholder="Select anointing date" max={today} />
+                <FormTextField control={control} id="txtAnointingPlace" name="anointingPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
+                <FormTextField control={control} id="txtAnointingParish" name="anointingParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
+                <FormTextField control={control} id="txtAnointingPastor" name="anointingPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
+                <FormTextField control={control} id="txtBurialPlace" name="burialPlace" label="Burial Place" placeholder="Enter burial place" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+                <FormTextField control={control} id="txtBurialRites" name="burialRites" label="Burial Rites" placeholder="Enter burial rites" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
+              </FormGrid>
+            ) : null}
+          </TabPanel>
         </FormSection>
 
         <FormActions variant="inline">

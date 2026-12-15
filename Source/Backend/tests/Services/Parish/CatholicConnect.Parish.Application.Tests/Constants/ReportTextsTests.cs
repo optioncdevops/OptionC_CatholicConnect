@@ -23,7 +23,7 @@ namespace CatholicConnect.Parish.Application.Tests.Constants
         {
             string[] words = [.. new[] { CustomReportType.Member, CustomReportType.Staff, CustomReportType.Family, CustomReportType.ReligiousMen, CustomReportType.ReligiousWomen }.Select(ReportTexts.CustomReportTypeText)];
 
-            Assert.Equal(["Member", "Staff", "Family", "Religious Men", "Religious Women"], words);
+            Assert.Equal(["Member", "Staff", "Family", "Religious Orders Men", "Religious Orders Women"], words);
             Assert.Throws<ArgumentOutOfRangeException>(() => ReportTexts.CustomReportTypeText((CustomReportType)4));
             Assert.Equal(["Report Type: Family", "The families"], ReportTexts.CustomReportLines(CustomReportType.Family, " The families "));
             Assert.Equal(["Report Type: Staff"], ReportTexts.CustomReportLines(CustomReportType.Staff, null));

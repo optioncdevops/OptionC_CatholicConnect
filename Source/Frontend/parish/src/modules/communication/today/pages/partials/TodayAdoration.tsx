@@ -43,6 +43,8 @@ export function TodayAdoration({ pageTitle, canWrite }: TodayAdorationProps) {
   const hours = data?.hours ?? []
   const planned = !!data?.dayDate && hours.length > 0
   const busy = signUp.isPending || cancel.isPending
+  // Nothing is scheduled: the panel is hidden (a failed load still shows its error).
+  if (!adoration.isLoading && !adoration.error && !planned) return null
   const first = hours[0]
   const last = hours[hours.length - 1]
   return (
@@ -60,9 +62,6 @@ export function TodayAdoration({ pageTitle, canWrite }: TodayAdorationProps) {
         </Show>
         <Show when={adoration.isLoading}>
           <Skeleton height="lg" />
-        </Show>
-        <Show when={!adoration.isLoading && !adoration.error && !planned}>
-          <Text id="txtTodayNoAdoration" tone="muted">No adoration hours are scheduled.</Text>
         </Show>
         <Show when={planned}>
           <HourGrid>

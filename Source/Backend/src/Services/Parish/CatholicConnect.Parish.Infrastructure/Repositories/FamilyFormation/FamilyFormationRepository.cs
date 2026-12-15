@@ -67,7 +67,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         /// Purpose: Fill the member pickers of the request form.
         /// Request Flow: IFamilyFormationService.GetCandidatesAsync() -> IFamilyFormationRepository.GetCandidatesAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Live, active, unarchived members aged 18 or above (F1) of the caller's parish; search on reference and name.
+        /// Business Logic: Live, active, unarchived members of any age of the caller's parish, with whether each is an adult (script 895); search on reference and name.
         /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.Three (candidates) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of FamilyFormationCandidateResult.
         /// </remarks>
@@ -80,27 +80,25 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         }
 
         /// <summary>
-        /// Finds the one eligible member of another parish with the given Member Reference and date of birth.
+        /// Reads one page of the members of the partner parish who may take part in a formation.
         /// </summary>
         /// <remarks>
-        /// Purpose: Identify the second member when that member is of another parish, without browsing that parish's members.
-        /// Request Flow: IFamilyFormationService.GetPartnerAsync() -> IFamilyFormationRepository.GetPartnerAsync() -> SQL Server.
+        /// Purpose: Fill the member picker of the other parish on the request form.
+        /// Request Flow: IFamilyFormationService.GetPartnerCandidatesAsync() -> IFamilyFormationRepository.GetPartnerCandidatesAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: The parish, the reference and the date of birth must all match a live, active, unarchived adult member.
-        /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.Eight (partner lookup) through IDapperHandler.QueryFirstOrDefaultAsync.
-        /// Response Details: The member, or null.
+        /// Business Logic: Staff only, a live main parish other than the caller's; live, active, unarchived members without the date of birth; every read audited
+        /// (script 895).
+        /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.Thirteen (partner candidates) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of FamilyFormationCandidateResult.
         /// </remarks>
-        /// <param name="query">The parish, the reference and the date of birth.</param>
-        /// <returns>The member, or null.</returns>
-        public async Task<FamilyFormationPartnerResult?> GetPartnerAsync(FamilyFormationPartnerQueryDTO query)
+        /// <param name="query">The partner parish and the paging and search.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<FamilyFormationCandidateResult>> GetPartnerCandidatesAsync(FamilyFormationPartnerCandidateQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
-            var parameters = NewParameters(DefaultNumber.Eight);
+            var parameters = NewParameters(DefaultNumber.Thirteen);
             parameters.Add(Params.FamilyFormation.PartnerParishId, query.ParishId, DbType.Int32);
-            parameters.Add(Params.FamilyFormation.MemberCode, query.MemberCode.Trim(), DbType.String, size: FamilyFormationLimits.MemberCodeMaxLength);
-            parameters.Add(Params.FamilyFormation.DateOfBirth, query.DateOfBirth.Date, DbType.Date);
-            var partner = await dapperHandler.QueryFirstOrDefaultAsync<FamilyFormationPartnerResult>(StoredProcedure.FamilyFormationManage, parameters, CommandType.StoredProcedure);
-            return partner;
+            return await ReadPageAsync<FamilyFormationCandidateResult>(parameters, query);
         }
 
         /// <summary>
@@ -198,23 +196,19 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
         /// Purpose: Save the request form of the Family Formations page.
         /// Request Flow: IFamilyFormationService.AddRequestAsync() -> IFamilyFormationRepository.AddRequestAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The procedure checks the members (a second member of another parish must match its reference and date of birth), the families, the
-        /// relationships, the head, the destination and the active requests, generates the reference and notifies the parish that must act.
+        /// Business Logic: The procedure checks the members (of the caller's parish or the partner parish), the relationships, the head (an adult), the destination
+        /// and the active requests, generates the reference and notifies the parish that must act (script 895).
         /// Repository Interaction: Runs StoredProcedure.FamilyFormationManage with ActionId DefaultNumber.One (add) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row and the request identifier.
         /// </remarks>
-        /// <param name="input">The two members, their relationships, the head, the destination and the new family's details.</param>
+        /// <param name="input">The members and their relationships, the partner parish, the head, the destination and the new family's details.</param>
         /// <returns>The outcome and the request identifier.</returns>
         public async Task<FamilyFormationSaveResult> AddRequestAsync(FamilyFormationDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = NewParameters(DefaultNumber.One);
-            parameters.Add(Params.FamilyFormation.FirstMemberId, input.FirstMemberId, DbType.Int32);
-            parameters.Add(Params.FamilyFormation.SecondMemberId, input.SecondMemberId, DbType.Int32);
-            parameters.Add(Params.FamilyFormation.MemberCode, string.IsNullOrWhiteSpace(input.SecondMemberCode) ? null : input.SecondMemberCode.Trim(), DbType.String, size: FamilyFormationLimits.MemberCodeMaxLength);
-            parameters.Add(Params.FamilyFormation.DateOfBirth, input.SecondMemberDateOfBirth?.Date, DbType.Date);
-            parameters.Add(Params.FamilyFormation.FirstRelationshipTypeId, input.FirstRelationshipTypeId, DbType.Int32);
-            parameters.Add(Params.FamilyFormation.SecondRelationshipTypeId, input.SecondRelationshipTypeId, DbType.Int32);
+            parameters.Add(Params.FamilyFormation.Members, ToMemberTable(input.Members).AsTableValuedParameter(StoredProcedure.FamilyFormationMemberType));
+            parameters.Add(Params.FamilyFormation.PartnerParishId, input.PartnerParishId, DbType.Int32);
             parameters.Add(Params.FamilyFormation.HeadMemberId, input.HeadMemberId, DbType.Int32);
             parameters.Add(Params.FamilyFormation.DestinationParishId, input.DestinationParishId, DbType.Int32);
             parameters.Add(Params.FamilyFormation.FamilyName, input.FamilyName.Trim(), DbType.String, size: FamilyLimits.NameMaxLength);
@@ -276,7 +270,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
             ArgumentNullException.ThrowIfNull(input);
             var parameters = NewDecisionParameters(DefaultNumber.Six, input);
             parameters.Add(Params.FamilyFormation.NewFamilyCode, string.IsNullOrWhiteSpace(input.NewFamilyCode) ? null : input.NewFamilyCode.Trim(), DbType.String, size: FamilyLimits.CodeMaxLength);
-            parameters.Add(Params.FamilyFormation.HouseholdId, input.HouseholdId, DbType.Int32);
+            parameters.Add(Params.Common.HouseholdId, input.HouseholdId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<FamilyFormationSaveResult>(StoredProcedure.FamilyFormationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -334,6 +328,28 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.FamilyFormation
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.FamilyFormation.Note, string.IsNullOrWhiteSpace(input.Note) ? null : input.Note.Trim(), DbType.String, size: FamilyFormationLimits.NoteMaxLength);
             return parameters;
+        }
+
+        /// <summary>
+        /// Builds the table-valued parameter of the members of a request (Parish.FamilyFormationMemberType: Seq from 1 in the order of the form, MemberId,
+        /// RelationshipTypeId).
+        /// </summary>
+        /// <param name="members">The members.</param>
+        /// <returns>The table to pass as StoredProcedure.FamilyFormationMemberType.</returns>
+        public static DataTable ToMemberTable(IEnumerable<FamilyFormationMemberDTO> members)
+        {
+            ArgumentNullException.ThrowIfNull(members);
+            var table = new DataTable();
+            table.Columns.Add(nameof(FamilyFormationMemberResult.Seq), typeof(int));
+            table.Columns.Add(nameof(FamilyFormationMemberDTO.MemberId), typeof(int));
+            table.Columns.Add(nameof(FamilyFormationMemberDTO.RelationshipTypeId), typeof(int));
+            int seq = 0;
+            foreach (var member in members)
+            {
+                table.Rows.Add(++seq, member.MemberId, member.RelationshipTypeId);
+            }
+
+            return table;
         }
 
         /// <summary>

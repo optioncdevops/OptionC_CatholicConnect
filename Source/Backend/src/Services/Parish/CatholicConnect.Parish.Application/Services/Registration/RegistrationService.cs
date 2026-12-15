@@ -270,6 +270,47 @@ namespace CatholicConnect.Parish.Application.Services.Registration
             return result;
         }
 
+        /// <summary>
+        /// Turns the public registration link of the parish on or off.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Enable Registration Link switch of New Registrations (owner request 2026-12-11: saved on every toggle, moved from General Settings).
+        /// Request Flow: RegistrationController.SetRegistrationLink() -> RegistrationService.SetLinkAsync() -> IRegistrationRepository.SetLinkAsync().
+        /// Validation Details: RegistrationLinkDTOValidator ran before the action (the value is required); FeatureAccessFilter checked the Read/Write right on New
+        /// Registrations; the request must carry a user.
+        /// Business Logic: Only the switch of the token's parish changes; the registration key stays, so the shared address keeps working when it is turned on again.
+        /// Repository Interaction: Calls IRegistrationRepository.SetLinkAsync().
+        /// Response Details: Success with "Updated successfully."; UnAuthorized; NotFound (the parish is gone or is a mission parish); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The switch value.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SetLinkAsync(RegistrationLinkDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var saved = await repository.SetLinkAsync(input);
+                    (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : (ErrorCodes.NotFound, ErrorMessages.NoRecordFound);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.SetRegistrationLinkFailed, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion PUT Methods
 
         #region Helpers
@@ -291,7 +332,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
                 RegistrationSaveStatus.FamilyInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyInvalid),
                 RegistrationSaveStatus.AddressMissing => (ErrorCodes.UnprocessableEntity, ParishMessages.RegistrationAddressMissing),
                 RegistrationSaveStatus.LookupInvalid or RegistrationSaveStatus.MemberCountInvalid or RegistrationSaveStatus.StateRequired or RegistrationSaveStatus.StateNotInCountry
-                    or RegistrationSaveStatus.Closed or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    or RegistrationSaveStatus.Closed or RegistrationSaveStatus.Done or RegistrationSaveStatus.NotFamilyHead or RegistrationSaveStatus.PersonExists => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
         }

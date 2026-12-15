@@ -10,15 +10,17 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
         #region GET Methods
 
         /// <summary>
-        /// Reads the parish of the signed-in user with its clergy and mission parishes.
+        /// Reads the parish of the signed-in user with its clergy, mission parishes, office timings, mass schedule, active ministries, active staff and pastor message.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the Parish page and the edit form.
         /// Request Flow: IParishProfileService.GetProfileAsync() -> IParishProfileRepository.GetProfileAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Three result sets in one round trip; null when the parish is gone.
+        /// Business Logic: Eight result sets in one round trip (the office periods since script 888, the mass schedule, ministries and staff since 890, the
+        /// pastor message since 893); null when the parish is gone.
         /// Repository Interaction: Runs StoredProcedure.ParishProfileManage with ActionId DefaultNumber.One (get) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: The parish with the clergy and the mission parishes, or null.
+        /// Response Details: The parish with the clergy, the mission parishes, the office periods, the mass schedule, the ministries, the staff and the pastor
+        /// message (null when none), or null.
         /// </remarks>
         /// <returns>The profile or null.</returns>
         public async Task<ParishProfileDetailResult?> GetProfileAsync()
@@ -31,7 +33,22 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
                 var parish = await grid.ReadFirstOrDefaultAsync<ParishProfileResult>();
                 var clergy = await grid.ReadAsync<ParishClergyResult>();
                 var missions = await grid.ReadAsync<MissionParishLinkResult>();
-                return parish is null ? null : new ParishProfileDetailResult { Parish = parish, Clergy = [.. clergy], MissionParishes = [.. missions] };
+                var officeTimings = await grid.ReadAsync<OfficeTimingResult>();
+                var massSchedule = await grid.ReadAsync<ParishProfileMassResult>();
+                var ministries = await grid.ReadAsync<ParishProfileMinistryResult>();
+                var staff = await grid.ReadAsync<ParishProfileStaffResult>();
+                var pastorMessage = await grid.ReadFirstOrDefaultAsync<PastorMessageResult>();
+                return parish is null ? null : new ParishProfileDetailResult
+                {
+                    Parish = parish,
+                    Clergy = [.. clergy],
+                    MissionParishes = [.. missions],
+                    OfficeTimings = [.. officeTimings],
+                    MassSchedule = [.. massSchedule],
+                    Ministries = [.. ministries],
+                    Staff = [.. staff],
+                    PastorMessage = pastorMessage
+                };
             }, CommandType.StoredProcedure);
             return detail;
         }

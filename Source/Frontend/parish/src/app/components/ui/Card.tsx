@@ -48,7 +48,7 @@ function CardShell({ level, id, title, description, actions, footer, flush, high
   const space = CARD_SPACING[level]
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
-    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], printHidden && 'print:hidden', highlighted && 'border-primary-500 ring-2 ring-primary-500/30 dark:border-primary-400 dark:ring-primary-400/30', className)}>
+    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], printHidden && 'print:hidden', highlighted && 'border-primary-500 shadow-lg shadow-primary-500/25 ring-2 ring-primary-500/30 dark:border-primary-400 dark:shadow-primary-400/20 dark:ring-primary-400/30', className)}>
       {hasHeader && (
         <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
           <div className="min-w-0">

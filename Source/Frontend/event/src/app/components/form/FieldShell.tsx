@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { CircleAlert } from '@app/components/icons/fontAwesome'
+import { CircleAlert, Info } from '@app/components/icons/fontAwesome'
+import { Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 import { displayFieldError } from '@app/utilities/formErrors'
 
@@ -17,6 +18,8 @@ export interface FieldShellProps {
   label?: string
   required?: boolean
   hint?: string
+  /** Help text shown in a tooltip from an info icon beside the label, instead of a line under the field. */
+  info?: string
   error?: string
   /** Hide the label visually (still read by a screen reader), for a field inside a table cell. */
   hideLabel?: boolean
@@ -31,7 +34,7 @@ export interface FieldShellProps {
 }
 
 /** Label, control slot, hint and error line of one form field. Every control renders inside it. */
-export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, reserveMessage, className, children }: FieldShellProps) {
+export function FieldShell({ id, label, required, hint, info, error, hideLabel, large, action, reserveMessage, className, children }: FieldShellProps) {
   const reserve = reserveMessage ?? !hideLabel
   const message = error ? (
     <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[13px] leading-4 text-danger-700 dark:text-danger-400">
@@ -44,15 +47,24 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className={cn(large ? 'text-base' : 'text-sm', 'font-medium text-fg', hideLabel && 'sr-only')}>
-          {label}
-          {required && (
-            <>
-              <span className="ml-0.5 text-danger-700 in-data-[readonly=true]:hidden dark:text-danger-400" aria-hidden>*</span>
-              <span className="sr-only in-data-[readonly=true]:hidden"> (required)</span>
-            </>
+        <div className={cn('flex items-center gap-1.5', hideLabel && 'sr-only')}>
+          <label htmlFor={id} className={cn(large ? 'text-base' : 'text-sm', 'font-medium text-fg')}>
+            {label}
+            {required && (
+              <>
+                <span className="ml-0.5 text-danger-700 in-data-[readonly=true]:hidden dark:text-danger-400" aria-hidden>*</span>
+                <span className="sr-only in-data-[readonly=true]:hidden"> (required)</span>
+              </>
+            )}
+          </label>
+          {info && (
+            <Tooltip text={info}>
+              <span tabIndex={0} role="img" aria-label={info} className="inline-flex cursor-help rounded-full text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400">
+                <Info className="size-3.5" aria-hidden />
+              </span>
+            </Tooltip>
           )}
-        </label>
+        </div>
       )}
       {children}
       {(message || action || reserve) && (

@@ -1231,8 +1231,7 @@ GO
 --   2 = toggle a passage (Two)      @Id = plan, @Position. Result: 1 (marked read), 2 (marked unread), 0 (no such visible plan or passage)
 -- Indexes (created with the tables): UX_MassReading_Church, UX_MassReading_Parish (also serve the lookup by date), IX_ReadingPlan_Parish (ParishId, StartDate, EndDate); the passages and the progress are read by
 -- their primary key. Plan check: pending (no development database was reachable when the script was written; Source/Tests/Database/Parish/readings).
--- Seed: the readings of 2026-12-08 (Immaculate Conception, as in the prototype) and of 2026-12-09 (Wednesday of the Second Week of Advent; entered from the lectionary by hand, to be checked against
--- https://bible.usccb.org before go-live; the Alleluia verse of that day is left out), and the church-wide Advent plan of the prototype (14 passages, 2026-11-29 to 2026-12-24).
+-- Seed: none for the Mass readings, the reading plans or the Catholic resources (owner decision 2026-12-14): staff enter them in Prayer Content (Daily Readings come from the Catholic Content widget).
 -- Depends on: 005_dbo_UserDetails.sql, 054_Parish_ModuleFeature.sql, 858_Parish_Prayer.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
@@ -1330,53 +1329,6 @@ GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ReadingPlanProgress_User' AND object_id = OBJECT_ID(N'Parish.ReadingPlanProgress'))
     CREATE INDEX IX_ReadingPlanProgress_User ON Parish.ReadingPlanProgress (UserId) INCLUDE (PlanId, Position);
-GO
-
--- Seed: the readings of the two days (church-wide).
-INSERT INTO Parish.MassReading (ParishId, ReadingDate, Kind, Reference, Summary, [Text], TextNote)
-SELECT NULL, v.ReadingDate, v.Kind, v.Reference, v.Summary, v.[Text], v.TextNote
-FROM (VALUES
-    (CAST('2026-12-08' AS date), CAST(1 AS tinyint), N'Genesis 3:9-15, 20', N'God promises enmity between the serpent and the woman.', N'', N''),
-    (CAST('2026-12-08' AS date), CAST(2 AS tinyint), N'Psalm 98:1, 2-3ab, 3cd-4', N'Sing to the Lord a new song, for he has done marvellous deeds.', N'', N''),
-    (CAST('2026-12-08' AS date), CAST(3 AS tinyint), N'Ephesians 1:3-6, 11-12', N'Chosen in Christ before the foundation of the world.', N'', N''),
-    (CAST('2026-12-08' AS date), CAST(4 AS tinyint), N'Luke 1:28', N'Hail, full of grace.', N'', N''),
-    (CAST('2026-12-08' AS date), CAST(5 AS tinyint), N'Luke 1:26-38', N'The Annunciation.',
-     N'26 And in the sixth month, the angel Gabriel was sent from God into a city of Galilee, called Nazareth, 27 To a virgin espoused to a man whose name was Joseph, of the house of David; and the virgin''s name was Mary. 28 And the angel being come in, said unto her: Hail, full of grace, the Lord is with thee: blessed art thou among women. 29 Who having heard, was troubled at his saying, and thought with herself what manner of salutation this should be. 30 And the angel said to her: Fear not, Mary, for thou hast found grace with God. 31 Behold thou shalt conceive in thy womb, and shalt bring forth a son; and thou shalt call his name Jesus.',
-     N'Douay-Rheims translation (public domain), verses 26-31. The full Gospel as proclaimed at Mass is on the USCCB site.'),
-    (CAST('2026-12-09' AS date), CAST(1 AS tinyint), N'Isaiah 40:25-31', N'The Lord gives strength to the weary.', N'', N''),
-    (CAST('2026-12-09' AS date), CAST(2 AS tinyint), N'Psalm 103:1-2, 3-4, 8, 10', N'The Lord is kind and merciful.', N'', N''),
-    (CAST('2026-12-09' AS date), CAST(5 AS tinyint), N'Matthew 11:28-30', N'Come to me, all you who labour.',
-     N'28 Come to me, all you that labour, and are burdened, and I will refresh you. 29 Take up my yoke upon you, and learn of me, because I am meek, and humble of heart: and you shall find rest to your souls. 30 For my yoke is sweet and my burden light.',
-     N'Douay-Rheims translation (public domain). The readings as proclaimed at Mass are on the USCCB site.')
-) AS v (ReadingDate, Kind, Reference, Summary, [Text], TextNote)
-WHERE NOT EXISTS (SELECT 1 FROM Parish.MassReading AS r WHERE r.ParishId IS NULL AND r.ReadingDate = v.ReadingDate AND r.Kind = v.Kind AND r.IsDeleted = 0);
-GO
-
--- Seed: the church-wide Advent plan of the prototype.
-IF NOT EXISTS (SELECT 1 FROM Parish.ReadingPlan WHERE ParishId IS NULL AND Title = N'Advent with the Infancy Narratives')
-BEGIN
-    INSERT INTO Parish.ReadingPlan (ParishId, Title, Description, StartDate, EndDate)
-    VALUES (NULL, N'Advent with the Infancy Narratives', N'An Advent plan, one short passage a day.', '2026-11-29', '2026-12-24');
-
-    INSERT INTO Parish.ReadingPlanItem (PlanId, Position, Reference, Title)
-    SELECT SCOPE_IDENTITY(), v.Position, v.Reference, v.Title
-    FROM (VALUES
-        (1, N'Luke 1:5-25', N'Zechariah and the promise of John'),
-        (2, N'Luke 1:26-38', N'The Annunciation'),
-        (3, N'Luke 1:39-45', N'The Visitation'),
-        (4, N'Luke 1:46-56', N'Mary''s Magnificat'),
-        (5, N'Luke 1:57-66', N'The birth of John the Baptist'),
-        (6, N'Luke 1:67-80', N'The Benedictus'),
-        (7, N'Matthew 1:1-17', N'The genealogy of Jesus'),
-        (8, N'Matthew 1:18-25', N'Joseph''s dream'),
-        (9, N'Isaiah 7:10-14', N'The sign of Emmanuel'),
-        (10, N'Isaiah 9:1-6', N'A child is born for us'),
-        (11, N'Isaiah 11:1-10', N'A shoot from the stump of Jesse'),
-        (12, N'Micah 5:1-4', N'From Bethlehem shall come a ruler'),
-        (13, N'Luke 2:1-14', N'The birth of Jesus'),
-        (14, N'Luke 2:15-20', N'The shepherds')
-    ) AS v (Position, Reference, Title);
-END
 GO
 
 CREATE OR ALTER PROCEDURE Parish.usp_Reading_Get
@@ -1652,19 +1604,6 @@ BEGIN
     INSERT INTO Parish.DailyPrayer (Code, Title, Body)
     VALUES (N'Angelus', N'The Angelus', @AngelusBody);
 END
-GO
-
--- Seed: the church-wide links of the "Catholic resources" card.
-INSERT INTO Parish.CatholicResource (ParishId, Kind, Title, Description, Url, SortOrder)
-SELECT NULL, 1, v.Title, v.Description, v.Url, v.SortOrder
-FROM (VALUES
-    (N'USCCB Daily Readings', N'Readings for every day of the year', N'https://bible.usccb.org/', 1),
-    (N'Catechism of the Catholic Church', N'The full text on the Vatican website', N'https://www.vatican.va/archive/ENG0015/_INDEX.HTM', 2),
-    (N'The Holy See', N'News and documents from the Vatican', N'https://www.vatican.va/', 3),
-    (N'Liturgy of the Hours', N'Pray the Church''s daily prayer (Universalis)', N'https://universalis.com/', 4),
-    (N'USCCB - Prayers & Devotions', N'Traditional prayers, novenas and devotions', N'https://www.usccb.org/prayer-and-worship', 5)
-) AS v (Title, Description, Url, SortOrder)
-WHERE NOT EXISTS (SELECT 1 FROM Parish.CatholicResource AS r WHERE r.ParishId IS NULL AND r.Kind = 1 AND r.Url = v.Url AND r.IsDeleted = 0);
 GO
 
 CREATE OR ALTER PROCEDURE Parish.usp_PrayerToday_Get

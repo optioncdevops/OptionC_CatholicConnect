@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { FormPanelSection } from '@app/components/form'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { EventBand, useMergedSections, useOpenLastEvent } from '@modules/event-context'
@@ -39,7 +40,7 @@ export default function PhotoLiveStreamPage() {
       ) : (
         <EventBand id="txtPhotoLiveStreamEventName" eventId={eventId} name={undefined}>
           {sections.isPending && <PageSpinner />}
-          {!sections.isPending && sections.paths.length === 0 && <Alert tone="info" title={pageTitle}>Photo gallery & live streaming are not available for this event.</Alert>}
+          {!sections.isPending && sections.paths.length === 0 && <FormPanelSection id="sectionNotice" title="Notice"><Alert tone="info" title={pageTitle}>Photo gallery & live streaming are not available for this event.</Alert></FormPanelSection>}
           {!sections.isPending && sections.paths.includes('/photo-gallery') && <PhotoGalleryPanel eventId={eventId} pageTitle={pageTitle} />}
           {!sections.isPending && sections.paths.includes('/live-streaming') && <LiveStreamsPanel eventId={eventId} pageTitle={pageTitle} />}
         </EventBand>

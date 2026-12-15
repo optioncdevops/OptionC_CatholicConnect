@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate, isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 
 /** The column sizes of Parish.Family and the rules of the API validators (`FamilyLimits`, `FamilyDTOValidator`, `FamilyBulkUpdateDTOValidator`, `FamilyTransferRequestDTOValidator` with `FamilyTransferLimits`); the API is authoritative. */
-export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, transferReason: 500, transferRemarks: 500, transferDestinationPageSize: 20, bulkMaxFamilies: 500, newFamilyMaxMembers: 50 } as const)
+export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, transferReason: 500, transferRemarks: 500, transferDestinationPageSize: 20, bulkMaxFamilies: 500, newFamilyMaxMembers: 50, householdPageSize: 20 } as const)
 
 /** The column sizes of Parish.Member and the sign-in rules of the API validator (`MemberLimits`, `FamilyMemberDTOValidator`); the API is authoritative. */
 export const FAMILY_MEMBER_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, email: 255, phone: 20, passwordMin: 8, passwordMax: 40 } as const)
@@ -41,13 +41,13 @@ export const FAMILY_MESSAGES = Object.freeze({
   relationshipRequired: 'Relationship Is Required.',
   mobileRequired: 'Mobile Number Is Required.',
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
-  bloodGroupRequired: 'Blood Group Is Required.',
   signInDataRequired: 'Sign-In Email And Password Are Required For Sign-In Access.',
   loginEmailInvalid: 'Enter A Valid Sign-In Email Address.',
   loginEmailExists: 'An Account With This Sign-In Email Already Exists.',
   passwordInvalid: 'Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   oneHeadOnly: 'Choose At Most One Head Of The Family.',
   noMember: 'Add At Least One Member To The Family.',
+  householdRequired: 'Household Is Required.',
   tooManyMembers: 'A New Family Can Have At Most 50 Members.',
   bulkNoFamily: 'Select At Least One Family.',
   bulkTooManyFamilies: 'At Most 500 Families Can Be Updated At Once.',
@@ -80,9 +80,10 @@ const validPassword = (value: string): boolean => value.length >= FAMILY_MEMBER_
 /**
  * The schema of the family form: a preview of the API validator with the same texts. `codeRequired` is true on an add when the parish does not
  * generate codes (the field is then shown); `stateRequired(countryId)` says whether the chosen country has states; the mailing fields are checked
- * only when the mailing address differs. The server checks everything again, and also that the code and the e-mail are free.
+ * only when the mailing address differs; `householdRequired` is true on an add, where an unticked Create As Household needs a household. The server
+ * checks everything again, and also that the code and the e-mail are free and the household is active.
  */
-export const familySchema = (codeRequired: boolean, stateRequired: (countryId: string) => boolean) =>
+export const familySchema = (codeRequired: boolean, stateRequired: (countryId: string) => boolean, householdRequired: boolean) =>
   z
     .object({
       code: z.string().trim().max(FAMILY_FIELD_LIMITS.code, FAMILY_MESSAGES.codeTooLong),
@@ -103,9 +104,12 @@ export const familySchema = (codeRequired: boolean, stateRequired: (countryId: s
       mailingStateId: z.string(),
       mailingZipCode: z.string().trim().max(FAMILY_FIELD_LIMITS.zip, FAMILY_MESSAGES.zipTooLong),
       isActive: z.boolean(),
+      createAsHousehold: z.boolean(),
+      householdId: z.string(),
     })
     .superRefine((v, ctx) => {
       if (codeRequired && v.code === '') ctx.addIssue({ code: 'custom', path: ['code'], message: FAMILY_MESSAGES.codeRequired })
+      if (householdRequired && !v.createAsHousehold && v.householdId === '') ctx.addIssue({ code: 'custom', path: ['householdId'], message: FAMILY_MESSAGES.householdRequired })
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: FAMILY_MESSAGES.stateRequired })
       if (v.countryId === FAMILY_UNITED_STATES_ID && v.zipCode.trim() !== '' && !UNITED_STATES_ZIP.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: FAMILY_MESSAGES.zipInvalidUnitedStates })
       if (v.isMailingSameAsPhysical) return
@@ -137,7 +141,7 @@ export const familyMemberSchema = (codeRequired: boolean, headTaken: boolean, us
       relationshipTypeId: z.string().min(1, FAMILY_MESSAGES.relationshipRequired),
       email: z.string().trim().refine((value) => value === '' || (value.length <= FAMILY_MEMBER_FIELD_LIMITS.email && z.email().safeParse(value).success), FAMILY_MESSAGES.emailInvalid),
       mobile: z.string().trim().min(1, FAMILY_MESSAGES.mobileRequired).refine(validPhone, FAMILY_MESSAGES.mobileInvalid),
-      bloodGroupId: z.string().min(1, FAMILY_MESSAGES.bloodGroupRequired),
+      bloodGroupId: z.string(),
       maritalStatus: z.string(),
       isHead: z.boolean(),
       hasPortalAccess: z.boolean(),

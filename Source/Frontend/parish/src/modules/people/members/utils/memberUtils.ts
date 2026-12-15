@@ -4,8 +4,22 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberQuery, MemberUpdateInput,
+  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberQuery, MemberSacramentTab,
+  MemberUpdateInput,
 } from '../types/Member.types'
+
+/** The tabs of the Sacraments section of the member form, in order, with their ids and the start of the names of the fields each one holds. */
+export const MEMBER_SACRAMENT_TABS: readonly { key: MemberSacramentTab; id: string; label: string; fields: readonly string[] }[] = Object.freeze([
+  { key: 'baptism', id: 'tabBaptism', label: 'Baptism', fields: ['baptism'] },
+  { key: 'eucharist', id: 'tabEucharist', label: 'Holy Eucharist', fields: ['eucharist'] },
+  { key: 'confirmation', id: 'tabConfirmation', label: 'Confirmation', fields: ['confirmation'] },
+  { key: 'matrimony', id: 'tabMatrimony', label: 'Matrimony', fields: ['matrimony'] },
+  { key: 'anointing', id: 'tabAnointing', label: 'Anointing Of The Sick', fields: ['anointing', 'burial'] },
+])
+
+/** The first sacrament tab that holds a field with an error (the form opens it when a save is refused), or `undefined` when no sacrament field has one. */
+export const sacramentTabWithError = (fieldNames: readonly string[]): MemberSacramentTab | undefined =>
+  MEMBER_SACRAMENT_TABS.find((tab) => fieldNames.some((name) => tab.fields.some((start) => name.startsWith(start))))?.key
 
 /** The id the edit screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
 export const memberIdFromState = (state: unknown): number | undefined => {
@@ -112,7 +126,7 @@ const toMemberBaseInput = (v: MemberFormValues) => ({
   relationshipTypeId: toPositiveInt(v.relationshipTypeId) ?? 0,
   email: emptyToUndefined(v.email),
   mobile: v.mobile.trim(),
-  bloodGroupId: toPositiveInt(v.bloodGroupId) ?? 0,
+  bloodGroupId: toPositiveInt(v.bloodGroupId),
   maritalStatus: toPositiveInt(v.maritalStatus),
   studyLevelId: toPositiveInt(v.studyLevelId),
   programId: toPositiveInt(v.programId),

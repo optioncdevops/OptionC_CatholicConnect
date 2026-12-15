@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Grid, Show, StatCard } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { BudgetLockNotice } from '../../components/BudgetLockNotice'
 import { useBudgetList, useDeleteBudgets } from '../../hooks/useBudgets'
@@ -14,6 +14,7 @@ import type { Budget, BudgetFormState } from '../../types/Budget.types'
 import { amountText, budgetStatusLabel, toBudgetIds, toBudgetQuery } from '../../utils/budgetUtils'
 import { BUDGET_CODES } from '../../validators/Budget.validator'
 import { useEventCurrency } from '@modules/event-context'
+import { FormPanelSection } from '@app/components/form'
 
 export interface BudgetsPanelProps {
   /** The event whose budgets are shown. */
@@ -96,7 +97,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={3}>
+    <FormPanelSection id="sectionBudgets" title="Budgets">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -113,9 +114,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0, currency)} />
         </Grid>
       </Show>
-      <PrimaryCard
-        id="sectionBudgets"
-        title="Budgets"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Button id="btnAddBudget" startIcon={<Icon as={Plus} />} onClick={addBudget}>Add Budget</Button>
@@ -151,8 +150,8 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete([]) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

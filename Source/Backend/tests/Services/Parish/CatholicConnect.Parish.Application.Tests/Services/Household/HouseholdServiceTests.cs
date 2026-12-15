@@ -563,6 +563,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Household
         [Theory]
         [InlineData(HouseholdSaveStatus.Done, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
         [InlineData(HouseholdSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(HouseholdSaveStatus.HasFamilies, ErrorCodes.Conflict, ParishMessages.HouseholdHasFamiliesDeactivate)]
         public async Task SetStatusAsync_Outcome_ReturnsTheStatusAndMessage(HouseholdSaveStatus status, int code, string message)
         {
             _repository.Outcome = new HouseholdSaveResult { Result = (int)status, Id = 5 };
