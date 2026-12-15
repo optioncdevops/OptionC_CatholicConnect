@@ -4,7 +4,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberQuery, MemberQuickAddList, MemberSacramentTab,
+  MemberDetail, MemberFormValues, MemberInput, MemberNote, MemberNoteFormValues, MemberNoteInput, MemberNoteUpdateInput, MemberProgramQuickAddValues, MemberQuery, MemberQuickAddList, MemberSacramentTab,
   MemberSupportDataInput, MemberUpdateInput,
 } from '../types/Member.types'
 
@@ -25,9 +25,12 @@ export const MEMBER_QUICK_ADDS: Readonly<Record<MemberQuickAddList, MemberQuickA
   occupationId: { supportDataId: 5, buttonId: 'ibtnAddOccupation', dialogId: 'dlgAddOccupation', title: 'Add Occupation', label: 'Occupation', placeholder: 'Enter occupation' },
 })
 
-/** The body of a quick add: a program also takes the study level chosen on the form. */
-export const toMemberSupportDataInput = (list: MemberQuickAddList, name: string, studyLevelId: string): MemberSupportDataInput =>
-  list === 'programId' ? { supportDataId: MEMBER_QUICK_ADDS[list].supportDataId, name, studyLevelId: toPositiveInt(studyLevelId) } : { supportDataId: MEMBER_QUICK_ADDS[list].supportDataId, name }
+/** The body of the quick add of a list that takes only a name (Study Level, Occupation). */
+export const toMemberSupportDataInput = (list: MemberQuickAddList, name: string): MemberSupportDataInput => ({ supportDataId: MEMBER_QUICK_ADDS[list].supportDataId, name })
+
+/** The body of Add Program: the name and the study level chosen in the dialog. */
+export const toMemberProgramInput = (values: MemberProgramQuickAddValues): MemberSupportDataInput =>
+  ({ supportDataId: MEMBER_QUICK_ADDS.programId.supportDataId, name: values.name.trim(), studyLevelId: toPositiveInt(values.studyLevelId) })
 
 /** The tabs of the Sacraments section of the member form, in order, with their ids and the start of the names of the fields each one holds. */
 export const MEMBER_SACRAMENT_TABS: readonly { key: MemberSacramentTab; id: string; label: string; fields: readonly string[] }[] = Object.freeze([

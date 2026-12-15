@@ -19,6 +19,7 @@ import type { MemberFormValues, MemberQuickAddList, MemberSacramentTab } from '.
 import { MEMBER_QUICK_ADDS, MEMBER_SACRAMENT_TABS, emptyMember, memberIdFromState, sacramentTabWithError, toMemberFormValues, toMemberInput, toMemberSupportDataInput, toMemberUpdateInput } from '../utils/memberUtils'
 import { MEMBER_FIELD_LIMITS, MEMBER_FILE_LIMITS, memberQuickAddSchema, memberSchema } from '../validators/Member.validator'
 import { NotesCard } from './partials/NotesCard'
+import { ProgramQuickAddModal } from './partials/ProgramQuickAddModal'
 
 const PAGE_TITLE = 'Member Details'
 
@@ -99,9 +100,9 @@ export default function MemberFormPage() {
   const goToList = () => { void navigate('/members') }
   const clearProgram = useCallback(() => { setValue('programId', '', { shouldDirty: true }) }, [setValue])
 
-  /** The + of a list, for a person who may add to it; a program needs a study level first. */
+  /** The + of a list, for a person who may add to it (Add Program asks for its study level itself). */
   const quickAddButton = (list: MemberQuickAddList) => (canAddToLists
-    ? <QuickAddButton id={MEMBER_QUICK_ADDS[list].buttonId} label={MEMBER_QUICK_ADDS[list].title} disabled={isSubmitting || (list === 'programId' && studyLevelId === '')} onClick={() => { setQuickAdd(list) }} />
+    ? <QuickAddButton id={MEMBER_QUICK_ADDS[list].buttonId} label={MEMBER_QUICK_ADDS[list].title} disabled={isSubmitting} onClick={() => { setQuickAdd(list) }} />
     : undefined)
   //#endregion
 
@@ -131,6 +132,13 @@ export default function MemberFormPage() {
   /** The new row is in the refetched options: select it and close the dialog. */
   const handleQuickAddSaved = (newId: number) => {
     if (quickAdd !== undefined) setValue(quickAdd, idToText(newId), { shouldDirty: true, shouldValidate: true })
+    setQuickAdd(undefined)
+  }
+
+  // The program is in the refreshed lists already: choose its study level (which lists it) and then the program.
+  const handleProgramSaved = (newProgramId: number, newStudyLevelId: string) => {
+    setValue('studyLevelId', newStudyLevelId, { shouldDirty: true, shouldValidate: true })
+    setValue('programId', idToText(newProgramId), { shouldDirty: true, shouldValidate: true })
     setQuickAdd(undefined)
   }
   //#endregion
@@ -271,10 +279,13 @@ export default function MemberFormPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      {quickAdd !== undefined && (
+      {quickAdd !== undefined && quickAdd !== 'programId' && (
         <QuickAddModal open id={MEMBER_QUICK_ADDS[quickAdd].dialogId} title={MEMBER_QUICK_ADDS[quickAdd].title} pageTitle={PAGE_TITLE} label={MEMBER_QUICK_ADDS[quickAdd].label}
           placeholder={MEMBER_QUICK_ADDS[quickAdd].placeholder} maxLength={MEMBER_FIELD_LIMITS.supportDataName} resolver={zodResolver(memberQuickAddSchema(quickAdd))}
-          onSave={(name) => createSupportData.mutateAsync(toMemberSupportDataInput(quickAdd, name, studyLevelId))} onSaved={handleQuickAddSaved} onClose={() => { setQuickAdd(undefined) }} />
+          onSave={(name) => createSupportData.mutateAsync(toMemberSupportDataInput(quickAdd, name))} onSaved={handleQuickAddSaved} onClose={() => { setQuickAdd(undefined) }} />
+      )}
+      {quickAdd === 'programId' && (
+        <ProgramQuickAddModal studyLevels={options.data?.studyLevels ?? []} studyLevelId={studyLevelId} pageTitle={PAGE_TITLE} onSaved={handleProgramSaved} onClose={() => { setQuickAdd(undefined) }} />
       )}
       <Show when={isEdit && id !== undefined}>
         <FormSection id="sectionNotes" title="Notes">

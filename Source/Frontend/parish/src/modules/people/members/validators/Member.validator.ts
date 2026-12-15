@@ -52,6 +52,7 @@ export const MEMBER_MESSAGES = Object.freeze({
   programNameRequired: 'Program Is Required.',
   occupationNameRequired: 'Occupation Is Required.',
   supportDataNameTooLong: 'Name Is Too Long.',
+  programStudyLevelRequired: 'Study Level Is Required.',
 } as const)
 
 /** The required message of the name of each list a + adds to. */
@@ -64,6 +65,12 @@ const QUICK_ADD_REQUIRED: Readonly<Record<MemberQuickAddList, string>> = Object.
 /** Rules of the quick add dialog of one list (a preview of `SupportDataDTOValidator`; the API also refuses a duplicate name). */
 export const memberQuickAddSchema = (list: MemberQuickAddList) => z.object({
   name: z.string().trim().min(1, QUICK_ADD_REQUIRED[list]).max(MEMBER_FIELD_LIMITS.supportDataName, MEMBER_MESSAGES.supportDataNameTooLong),
+})
+
+/** Rules of Add Program (the + of Program): the name and the study level it belongs to (a preview of `SupportDataDTOValidator`, which refuses a program without one). */
+export const memberProgramQuickAddSchema = z.object({
+  name: z.string().trim().min(1, MEMBER_MESSAGES.programNameRequired).max(MEMBER_FIELD_LIMITS.supportDataName, MEMBER_MESSAGES.supportDataNameTooLong),
+  studyLevelId: z.string().min(1, MEMBER_MESSAGES.programStudyLevelRequired),
 })
 
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */

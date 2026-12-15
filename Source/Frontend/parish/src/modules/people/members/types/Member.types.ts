@@ -139,6 +139,12 @@ export interface MemberSupportDataInput {
   studyLevelId?: number
 }
 
+/** The values of Add Program (the + of Program): the name and the study level the program belongs to. */
+export interface MemberProgramQuickAddValues {
+  name: string
+  studyLevelId: string
+}
+
 /** The answer of `Member/GetMemberOptions`: the lists of the member form in one call. */
 export interface MemberOptions {
   families: MemberFamilyOption[]
