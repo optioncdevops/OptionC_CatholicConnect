@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock, LogIn, Mail } from '@app/components/icons/fontAwesome'
 import { useForm } from 'react-hook-form'
@@ -30,8 +30,7 @@ export default function LoginPage() {
   //#endregion
 
   //#region States
-  const [notice] = useState(takeSessionNotice)
-  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   //#endregion
 
   //#region Form

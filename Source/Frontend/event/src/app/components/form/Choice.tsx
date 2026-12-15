@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { Info } from '@app/components/icons/fontAwesome'
-import { Tooltip } from '@app/components/ui/Tooltip'
+import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 import { displayFieldError } from '@app/utilities/formErrors'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -25,9 +25,9 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
           <span className="text-sm text-fg">{label}</span>
         </label>
         {description && (
-          <Tooltip text={description} side="top">
-            <button type="button" aria-label={`About ${typeof label === 'string' ? label : 'this option'}`} className="flex size-4 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
-              <Info className="size-3.5" aria-hidden />
+          <Tooltip text={description} side="top" bubbleClassName={INFO_TIP_CLASS}>
+            <button type="button" aria-label={`About ${typeof label === 'string' ? label : 'this option'}`} className="flex size-4 items-center justify-center rounded-full text-sm text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+              <Info className="info-icon" aria-hidden />
             </button>
           </Tooltip>
         )}

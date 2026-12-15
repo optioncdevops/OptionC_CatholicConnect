@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
@@ -20,8 +20,7 @@ export default function LoginPage() {
   const navigation = useNavigation()
   const location = useLocation()
   const login = useSession((s) => s.login)
-  const [notice] = useState(takeSessionNotice)
-  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<SignInFormValues>({ resolver: zodResolver(signInSchema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
 
   const busy = isSubmitting || navigation.state !== 'idle'

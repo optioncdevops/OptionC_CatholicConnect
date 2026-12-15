@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { CircleAlert, Info } from '@app/components/icons/fontAwesome'
 import { useFilterBarTight } from '@app/components/layout/filterBarFit'
-import { Tooltip } from '@app/components/tooltips/Tooltip'
+import { INFO_TIP_CLASS, Tooltip } from '@app/components/tooltips/Tooltip'
 import { cn } from '@app/utilities/cn'
 
 /** Classes every text-like control shares, so inputs, selects and pickers look alike. The text is 16 px so a phone browser does not zoom in on focus. */
@@ -48,7 +48,7 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {label && (
-        <div className="flex items-center gap-1">
+        <div className={cn('flex items-center gap-1', large ? 'text-base' : 'text-sm')}>
           <label htmlFor={id} className={cn(large ? 'text-base' : 'text-sm', 'font-medium text-fg', hideLabel && 'sr-only')}>
             {label}
             {required && (
@@ -60,9 +60,9 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
           </label>
           {tipHint && hint && (
             <>
-              <Tooltip content={hint} side="top">
-                <button type="button" aria-label={`About ${label}`} className="flex size-5 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-100 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
-                  <Info className="size-3.5" aria-hidden />
+              <Tooltip content={hint} side="top" className={INFO_TIP_CLASS}>
+                <button type="button" aria-label={`About ${label}`} className="flex size-5 items-center justify-center rounded-full text-primary-600 transition hover:bg-primary-100 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+                  <Info className="info-icon" aria-hidden />
                 </button>
               </Tooltip>
               <span id={`${id}-hint`} className="sr-only">{hint}</span>
