@@ -51,6 +51,12 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIVisual
         /// <summary>The tool code of the Parish overview.</summary>
         public const string ParishOverviewTool = "GetParishOverview";
 
+        /// <summary>The tool code of the family statistics of the Parish portal.</summary>
+        public const string FamilyStatisticsTool = "GetFamilyStatistics";
+
+        /// <summary>The tool code of the member statistics of the Parish portal.</summary>
+        public const string MemberStatisticsTool = "GetMemberStatistics";
+
         /// <summary>The tool code of the birthdays of the Diocese portal.</summary>
         public const string DioceseBirthdaysTool = "GetBirthdays";
 
@@ -82,7 +88,23 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIVisual
             ["Councils"] = ("Councils", "Consejos"),
             ["Associations"] = ("Associations", "Asociaciones"),
             ["Communities"] = ("Communities", "Comunidades"),
-            ["Institutions"] = ("Institutions", "Instituciones")
+            ["Institutions"] = ("Institutions", "Instituciones"),
+            ["Active families"] = ("Active Families", "Familias Activas"),
+            ["Inactive families"] = ("Inactive Families", "Familias Inactivas"),
+            ["New families this year"] = ("New Families This Year", "Familias Nuevas Este Año"),
+            ["New families in the last 30 days"] = ("New Families In The Last 30 Days", "Familias Nuevas En Los Últimos 30 Días"),
+            ["Families made inactive this year"] = ("Made Inactive This Year", "Desactivadas Este Año"),
+            ["Families transferred out this year"] = ("Transferred Out This Year", "Trasladadas Este Año"),
+            ["Families deleted this year"] = ("Deleted This Year", "Eliminadas Este Año"),
+            ["Active members"] = ("Active Members", "Miembros Activos"),
+            ["Inactive members"] = ("Inactive Members", "Miembros Inactivos"),
+            ["Men"] = ("Men", "Hombres"),
+            ["Women"] = ("Women", "Mujeres"),
+            ["Children under 18"] = ("Children Under 18", "Menores De 18"),
+            ["Adults 18 to 64"] = ("Adults 18 To 64", "Adultos De 18 A 64"),
+            ["Seniors 65 and over"] = ("Seniors 65 And Over", "Mayores De 65"),
+            ["New members this year"] = ("New Members This Year", "Miembros Nuevos Este Año"),
+            ["New members in the last 30 days"] = ("New Members In The Last 30 Days", "Miembros Nuevos En Los Últimos 30 Días")
         };
 
         /// <summary>How the overview of the Diocese portal is shown.</summary>
@@ -109,6 +131,36 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIVisual
             SourceSpanish = "Tablero De La Parroquia",
             Headline = ["Families", "Members", "Councils", "Associations"],
             Groups = [new AIVisualGroup { English = "Groups", Spanish = "Grupos", Figures = ["Councils", "Associations", "Communities", "Institutions"] }]
+        };
+
+        /// <summary>How the family statistics of the Parish portal are shown.</summary>
+        public static AIVisualOverviewPlan FamilyStatistics { get; } = new()
+        {
+            English = "Family Statistics",
+            Spanish = "Estadísticas De Familias",
+            SourceEnglish = "Family Statistics Page",
+            SourceSpanish = "Página De Estadísticas De Familias",
+            Headline = ["Active families", "Inactive families", "New families this year", "New families in the last 30 days"],
+            Groups =
+            [
+                new AIVisualGroup { English = "Families Now", Spanish = "Familias Hoy", Figures = ["Active families", "Inactive families"] },
+                new AIVisualGroup { English = "Changes This Year", Spanish = "Cambios Este Año", Figures = ["New families this year", "Families made inactive this year", "Families transferred out this year", "Families deleted this year"] }
+            ]
+        };
+
+        /// <summary>How the member statistics of the Parish portal are shown.</summary>
+        public static AIVisualOverviewPlan MemberStatistics { get; } = new()
+        {
+            English = "Member Statistics",
+            Spanish = "Estadísticas De Miembros",
+            SourceEnglish = "Member Statistics Page",
+            SourceSpanish = "Página De Estadísticas De Miembros",
+            Headline = ["Members", "Active members", "Men", "Women"],
+            Groups =
+            [
+                new AIVisualGroup { English = "By Gender", Spanish = "Por Género", Figures = ["Men", "Women"] },
+                new AIVisualGroup { English = "By Age", Spanish = "Por Edad", Figures = ["Children under 18", "Adults 18 to 64", "Seniors 65 and over"] }
+            ]
         };
     }
 }

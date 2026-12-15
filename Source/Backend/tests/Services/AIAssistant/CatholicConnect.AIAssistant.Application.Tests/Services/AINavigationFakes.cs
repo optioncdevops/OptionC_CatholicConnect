@@ -76,5 +76,62 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             FinderAddPageRequests.Add(includeAddPages);
             return FinderThrows ? throw new InvalidOperationException("fake finder failure") : Task.FromResult(FoundCards.Count > 0 ? FoundCards.Dequeue() : FoundCard);
         }
+
+        /// <summary>Gets or sets the routes returned for the related-page lookup; empty (the default) means no related page.</summary>
+        public List<string> RelatedRoutes { get; set; } = [];
+
+        /// <summary>Gets the messages the related-page lookup was asked for, in order.</summary>
+        public List<string> RelatedRequests { get; } = [];
+
+        /// <summary>Gets the current routes the related-page lookup was given, in order.</summary>
+        public List<string?> RelatedCurrentRoutes { get; } = [];
+
+        /// <summary>
+        /// Records the message and the current route and returns the configured routes.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="message">The message.</param>
+        /// <param name="language">The language.</param>
+        /// <param name="currentRoute">The route the user is on.</param>
+        /// <returns>The configured routes.</returns>
+        public Task<IReadOnlyList<string>> FindRelatedRoutesAsync(string portal, string message, string language, string? currentRoute)
+        {
+            RelatedRequests.Add(message);
+            RelatedCurrentRoutes.Add(currentRoute);
+            return Task.FromResult<IReadOnlyList<string>>([.. RelatedRoutes]);
+        }
+
+        /// <summary>Gets the titles the fake gives by route (lower case).</summary>
+        public Dictionary<string, string> Titles { get; } = [];
+
+        /// <summary>Gets or sets the portal map the fake gives; empty for none.</summary>
+        public string PortalMap { get; set; } = string.Empty;
+
+        /// <summary>Gets the languages the portal map was asked for.</summary>
+        public List<string> PortalMapRequests { get; } = [];
+
+        /// <summary>
+        /// Gives the configured titles of the routes asked for.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="routes">The routes.</param>
+        /// <param name="language">The language.</param>
+        /// <returns>The configured titles of those routes.</returns>
+        public Task<IReadOnlyDictionary<string, string>> GetPageTitlesAsync(string portal, IReadOnlyList<string> routes, string language)
+        {
+            return Task.FromResult<IReadOnlyDictionary<string, string>>(routes.Where(Titles.ContainsKey).ToDictionary(route => route, route => Titles[route]));
+        }
+
+        /// <summary>
+        /// Records the request and gives the configured portal map.
+        /// </summary>
+        /// <param name="portal">The portal.</param>
+        /// <param name="language">The language.</param>
+        /// <returns>The configured map.</returns>
+        public Task<string> GetPortalMapAsync(string portal, string language)
+        {
+            PortalMapRequests.Add(language);
+            return Task.FromResult(PortalMap);
+        }
     }
 }

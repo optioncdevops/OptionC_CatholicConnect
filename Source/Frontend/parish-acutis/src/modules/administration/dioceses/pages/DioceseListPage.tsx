@@ -14,7 +14,7 @@ import { toPositiveInt } from '@app/utilities/valueConvert'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { loadAllDioceses, useCreateDioceseLoginTransfer, useDeleteDiocese, useDioceseList } from '../hooks/useDioceses'
 import type { DioceseListQuery, DioceseSummary } from '../types/Diocese.types'
-import { DIOCESE_CUSTOMERS_TYPE_OPTIONS, DIOCESE_PATHS, dioceseAddress, dioceseCustomersTypeLabel, dioceseStatusLabel, toAutoLoginUrl } from '../utils/dioceseUtils'
+import { DIOCESE_CUSTOMERS_TYPE_OPTIONS, DIOCESE_DEFAULT_CUSTOMERS_TYPE, DIOCESE_PATHS, dioceseAddress, dioceseCustomersTypeLabel, dioceseStatusLabel, toAutoLoginUrl } from '../utils/dioceseUtils'
 
 const PAGE_TITLE = 'Diocese Details'
 
@@ -32,7 +32,7 @@ export default function DioceseListPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [customersType, setCustomersType] = useState<string | null>(null)
+  const [customersType, setCustomersType] = useState<string | null>(DIOCESE_DEFAULT_CUSTOMERS_TYPE)
   const [deleteId, setDeleteId] = useState<number | null>(null)
   //#endregion
 
@@ -58,7 +58,7 @@ export default function DioceseListPage() {
     })
   }, [createTransfer])
 
-  /** The Category select: a cleared select shows every category; every change returns to the first page. */
+  /** The Category select starts on Active Diocese (owner request); a cleared select shows every category; every change returns to the first page. */
   const handleCustomersTypeChange = (value: string | null) => {
     setCustomersType(value)
     setState((current) => ({ ...current, pageIndex: 0 }))

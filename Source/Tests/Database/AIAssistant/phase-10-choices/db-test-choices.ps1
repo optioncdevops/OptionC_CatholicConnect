@@ -1,8 +1,8 @@
-# AI chat choices (script 080): behaviour checks of AIAssistant.ConversationMessage.ChoicesJson and AIAssistant.usp_Chat_Manage (ActionId 2 and 4) against a SCRATCH database (default aiactions_scratch).
+# AI chat choices (scripts 006 and 016, earlier script 080): behaviour checks of AIAssistant.ConversationMessage.ChoicesJson and AIAssistant.usp_Chat_Manage (ActionId 2 and 4) against a SCRATCH database (default aiactions_scratch).
 # What it proves: the column exists and is checked as JSON; an assistant message stores its choice and a re-read returns it; a user message never stores one; a message with no choice reads NULL; the owner predicate is
 # unchanged (another user or another account writes nothing and gets NULL); invalid JSON is refused by the constraint; the other actions behave as before (3 reserved, an unknown id throws); the retention job removes
 # the choice with the message (it lives on the message row); the script runs twice without an error.
-# Prepare:  the database holds the AIAssistant scripts 001 to 037 and the phase-8 fixture tables (see phase-9-actions/db-test-actions.ps1); the harness applies 080 TWICE itself (-SkipApply to leave that out).
+# Prepare:  the database holds the AIAssistant scripts 001 to 026 and the phase-8 fixture tables (see phase-9-actions/db-test-actions.ps1); the harness applies 006 and 016 TWICE itself (-SkipApply to leave that out).
 # Run:      powershell -NoProfile -File db-test-choices.ps1 [-Server .\SQLEXPRESS] [-Database aiactions_scratch] [-SkipApply]
 # SAFETY:   it refuses any database whose name does not end in "_scratch"; it empties the rows it seeds (diocese 903, users 9501 and 9502).
 param([string]$Server = '.\SQLEXPRESS', [string]$Database = 'aiactions_scratch', [switch]$SkipApply)
@@ -11,9 +11,9 @@ if ($Database -notlike '*_scratch') { throw "Refusing to run on '$Database': the
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scriptFolder = Join-Path $here '..\..\..\..\Database\AIAssistant'
 if (-not $SkipApply) {
-    $file = Join-Path $scriptFolder '080_AIAssistant_Chat_Choices.sql'
-    foreach ($pass in 1, 2) { & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $file; if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed for $file (pass $pass)" } }
-    Write-Host 'applied script 080 twice without an error'
+    $files = @('006_AIAssistant_Chat.sql', '016_AIAssistant_Chat_Usage_Manage.sql') | ForEach-Object { Join-Path $scriptFolder $_ }
+    foreach ($pass in 1, 2) { foreach ($file in $files) { & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $file; if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed for $file (pass $pass)" } } }
+    Write-Host 'applied scripts 006 and 016 twice without an error'
 }
 $connection = New-Object System.Data.SqlClient.SqlConnection "Server=$Server;Database=$Database;Integrated Security=True;TrustServerCertificate=True;Encrypt=False"
 $connection.Open()
@@ -70,7 +70,7 @@ Test-Check 'read: three messages, oldest first' (@($rows | ForEach-Object { $_['
 Test-Check 'read: a user message never keeps a choice (the procedure drops it)' ($rows[0]['ChoicesJson'] -is [DBNull]) $true
 Test-Check 'read: the assistant message returns its choice unchanged' $rows[1]['ChoicesJson'] $choices
 Test-Check 'read: a message with no choice reads NULL' ($rows[2]['ChoicesJson'] -is [DBNull]) $true
-Test-Check 'read: the old columns are still there' (($rows[1].Table.Columns | ForEach-Object { $_.ColumnName }) -join ',') 'Id,Role,Content,CreatedAt,ChoicesJson'
+Test-Check 'read: the earlier columns are still there (ExtrasJson since old script 082)' (($rows[1].Table.Columns | ForEach-Object { $_.ColumnName }) -join ',') 'Id,Role,Content,CreatedAt,ChoicesJson,ExtrasJson'
 
 $other = Invoke-Chat @{ ActionId = 2; ConversationId = $conversation; AccountId = $account; UserId = 9502; Role = 2; Content = 'x'; ChoicesJson = $choices }
 Test-Check 'owner: another user writes nothing (NULL id)' ($other[0]['Id'] -is [DBNull]) $true

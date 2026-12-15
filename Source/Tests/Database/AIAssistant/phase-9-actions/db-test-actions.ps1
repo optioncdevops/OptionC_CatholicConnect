@@ -1,9 +1,9 @@
-# AI actions (scripts 078 and 079): behaviour checks of the pending-action store and the write-rights proc against a SCRATCH database (default aiactions_scratch).
+# AI actions (scripts 024 and 020, earlier scripts 078 and 079): behaviour checks of the pending-action store and the write-rights proc against a SCRATCH database (default aiactions_scratch).
 # What it proves: a proposal is created only in a conversation of its user and account; one waiting change per conversation; the owner predicate on every action (another user, account or portal gets no row); approve is ONE
 # conditional update (at most once: the second claim and a replay change nothing); an expired row can never be claimed; complete only moves an Executing row; reject only a Pending one; the list is the conversation's own;
 # the write right is the Read/Write right only (Read Only is not enough, a locked user or another parish gets nothing); the retention job removes old proposals with the chat text and keeps recent ones; both scripts apply twice.
-# Prepare:  an empty database whose name ends in _scratch holding the fixture tables of phase-8 (db-fixture-portal-tables.sql) and the AIAssistant scripts 001 to 037 (the menu scripts 013, 027 and 030 may fail there: they are not needed);
-#           the harness applies 075, 078 and 079 TWICE itself (-SkipApply to leave that out).
+# Prepare:  an empty database whose name ends in _scratch holding the fixture tables of phase-8 (db-fixture-portal-tables.sql) and the AIAssistant scripts 001 to 024 (the menu script 025 may fail there: it is not needed);
+#           the harness applies 001 to 007, 009, 010, 020, 021 and 024 TWICE itself (-SkipApply to leave that out).
 # Run:      powershell -NoProfile -File db-test-actions.ps1 [-Server .\SQLEXPRESS] [-Database aiactions_scratch] [-SkipApply]
 # SAFETY:   it refuses any database whose name does not end in "_scratch"; it empties the rows it seeds and leaves its seed in place (run it again: the result is the same).
 param([string]$Server = '.\SQLEXPRESS', [string]$Database = 'aiactions_scratch', [switch]$SkipApply)
@@ -13,9 +13,9 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scriptFolder = Join-Path $here '..\..\..\..\Database\AIAssistant'
 
 if (-not $SkipApply) {
-    $files = @('075_AIAssistant_DataTool_Core.sql', '078_AIAssistant_PendingAction.sql', '079_AIAssistant_Retention_PendingAction.sql') | ForEach-Object { Join-Path $scriptFolder $_ }
+    $files = @('001_AIAssistant_Schema.sql', '002_AIAssistant_ProviderModel.sql', '003_AIAssistant_Tenant.sql', '004_AIAssistant_Credential.sql', '005_AIAssistant_Token.sql', '006_AIAssistant_Chat.sql', '007_AIAssistant_Knowledge.sql', '009_AIAssistant_Faq.sql', '010_AIAssistant_Functions.sql', '020_AIAssistant_Admin_Support.sql', '021_AIAssistant_DataTool_Core.sql', '024_AIAssistant_PendingAction_Manage.sql') | ForEach-Object { Join-Path $scriptFolder $_ }
     foreach ($pass in 1, 2) { foreach ($file in $files) { & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $file; if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed for $file (pass $pass)" } } }
-    Write-Host 'applied scripts 075, 078 and 079 twice without an error'
+    Write-Host 'applied scripts 001 to 007, 009, 010, 020, 021 and 024 twice without an error'
 }
 
 $connection = New-Object System.Data.SqlClient.SqlConnection "Server=$Server;Database=$Database;Integrated Security=True;TrustServerCertificate=True;Encrypt=False"

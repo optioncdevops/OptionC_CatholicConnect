@@ -136,4 +136,52 @@ namespace CatholicConnect.AIAssistant.API.Validators.AIChat
                 .Must(message => !message.Any(character => char.IsControl(character) && character is not ('\n' or '\r' or '\t'))).When(input => input.Message is not null).WithMessage(AIChatMessages.MessageInvalidCharacters);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for AIChatRenameDTO: the conversation id is positive, the title is not blank, at most 200 characters and has no control character.
+    /// </summary>
+    public class AIChatRenameDTOValidator: AbstractValidator<AIChatRenameDTO>
+    {
+        /// <summary>
+        /// Builds the rules of the rename request.
+        /// </summary>
+        public AIChatRenameDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(AIChatMessages.ConversationIdInvalid);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(AIChatMessages.ConversationTitleInvalid)
+                .Must(title => title.Trim().Length > 0 && title.Length <= AIChatLimits.TitleMaxLength && !title.Any(char.IsControl)).WithMessage(AIChatMessages.ConversationTitleInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for AIChatFavoriteDTO: the conversation id is positive.
+    /// </summary>
+    public class AIChatFavoriteDTOValidator: AbstractValidator<AIChatFavoriteDTO>
+    {
+        /// <summary>
+        /// Builds the rules of the favorite request.
+        /// </summary>
+        public AIChatFavoriteDTOValidator()
+        {
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(AIChatMessages.ConversationIdInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for AIChatFeedbackDTO: the answer id is positive, the rating is 0, 1 or 2 and the reason is at most 300 characters with no control character.
+    /// </summary>
+    public class AIChatFeedbackDTOValidator: AbstractValidator<AIChatFeedbackDTO>
+    {
+        /// <summary>
+        /// Builds the rules of the feedback request.
+        /// </summary>
+        public AIChatFeedbackDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.MessageId).GreaterThan(0).WithMessage(AIChatMessages.AnswerIdInvalid);
+            RuleFor(input => input.Rating).InclusiveBetween(0, 2).WithMessage(AIChatMessages.FeedbackRatingInvalid);
+            RuleFor(input => input.Comment).Must(comment => comment is null || (comment.Length <= AIChatLimits.FeedbackCommentMaxLength && !comment.Any(char.IsControl))).WithMessage(AIChatMessages.FeedbackCommentInvalid);
+        }
+    }
 }

@@ -10,7 +10,7 @@ import { emptyAIChatForm } from '../utils/aiAssistantUtils'
 import { AI_CHAT_FIELD_LIMITS, aiChatMessageSchema } from '../validators/AIAssistant.validator'
 
 const MESSAGE_ID = 'txtaAIChatMessage'
-const SEND_HINT = 'Press Ctrl+Enter to send.'
+const SEND_HINT = 'Press Enter to send, Shift+Enter for a new line.'
 
 export interface AIChatComposerProps {
   pageTitle: string
@@ -24,7 +24,7 @@ export interface AIChatComposerProps {
   onSend: (values: AIChatFormValues) => Promise<boolean>
 }
 
-/** The rounded message box with its character counter, the model menu and the round Send button; Ctrl+Enter (or Cmd+Enter) sends too. A refused send keeps the text. */
+/** The rounded message box with its character counter, the model menu and the round Send button; Enter sends (Ctrl+Enter or Cmd+Enter too) and Shift+Enter starts a new line. A refused send keeps the text. */
 export function AIChatComposer({ pageTitle, disabled, focusKey, actions, onSend }: AIChatComposerProps) {
   //#region Form
   const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<AIChatFormValues>({
@@ -53,9 +53,18 @@ export function AIChatComposer({ pageTitle, disabled, focusKey, actions, onSend 
 
   const submit = handleSubmit(onValid, onInvalid)
 
+  /**
+   * Enter in the message box sends and Shift+Enter keeps its new line; Ctrl+Enter or Cmd+Enter sends from anywhere in the box. A key that confirms a word of an input method (IME) is left alone, Enter on a button
+   * (the model menu) keeps its own job, and a blank box sends nothing and shows no error.
+   */
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || disabled) return
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing || disabled) return
+    const target = event.target
+    const inMessageBox = target instanceof HTMLTextAreaElement
+    const withModifier = event.ctrlKey || event.metaKey
+    if (!withModifier && (!inMessageBox || event.shiftKey)) return
     event.preventDefault()
+    if (inMessageBox && target.value.trim() === '') return
     void submit()
   }
   //#endregion

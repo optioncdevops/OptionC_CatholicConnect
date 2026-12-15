@@ -258,6 +258,114 @@ namespace CatholicConnect.AIAssistant.API.Controllers.AIChat
             return ApiResultArgs(await actionService.RejectAIChatActionAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Renames one of the signed-in user's conversations.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Rename a chat in the history of the chat panel.
+        /// Request Flow: Client API POST -> AIChatController.RenameAIChatConversation() -> IAIChatService.RenameAIChatConversationAsync() -> Database.
+        /// Validation Details: AIChatRenameDTOValidator runs before the action; the token must be valid.
+        /// Business Logic: None at the controller level; delegates to the service layer, which takes the user from the token.
+        /// Service Interaction: Calls IAIChatService.RenameAIChatConversationAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The request body.</param>
+        /// <returns>The status and message.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The assistant is not available to the user.</response>
+        /// <response code="404">The conversation or the answer does not exist or is not the user's.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [EnableRateLimiting(AIChatRateLimit.StartPolicyName)]
+        [ActionName(ApiActionName.AIAssistant.RenameAIChatConversation)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.RenameAIChatConversationSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.RenameAIChatConversationDescription)]
+        public async Task<IActionResult> RenameAIChatConversation([FromBody] AIChatRenameDTO input)
+        {
+            return ApiResultArgs(await service.RenameAIChatConversationAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Marks one of the signed-in user's conversations as a favorite or takes the mark away.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Star a chat in the history of the chat panel, or remove the star.
+        /// Request Flow: Client API POST -> AIChatController.SetAIChatConversationFavorite() -> IAIChatService.SetAIChatConversationFavoriteAsync() -> Database.
+        /// Validation Details: AIChatFavoriteDTOValidator runs before the action; the token must be valid.
+        /// Business Logic: None at the controller level; delegates to the service layer, which takes the user from the token.
+        /// Service Interaction: Calls IAIChatService.SetAIChatConversationFavoriteAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The request body.</param>
+        /// <returns>The status and message.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The assistant is not available to the user.</response>
+        /// <response code="404">The conversation or the answer does not exist or is not the user's.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [EnableRateLimiting(AIChatRateLimit.StartPolicyName)]
+        [ActionName(ApiActionName.AIAssistant.SetAIChatConversationFavorite)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.SetAIChatConversationFavoriteSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.SetAIChatConversationFavoriteDescription)]
+        public async Task<IActionResult> SetAIChatConversationFavorite([FromBody] AIChatFavoriteDTO input)
+        {
+            return ApiResultArgs(await service.SetAIChatConversationFavoriteAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Removes one of the signed-in user's conversations from the history.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Delete a chat from the history of the chat panel.
+        /// Request Flow: Client API POST -> AIChatController.ArchiveAIChatConversation() -> IAIChatService.ArchiveAIChatConversationAsync() -> Database.
+        /// Validation Details: AIChatConversationKeyDTOValidator runs before the action; the token must be valid.
+        /// Business Logic: None at the controller level; delegates to the service layer, which takes the user from the token.
+        /// Service Interaction: Calls IAIChatService.ArchiveAIChatConversationAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="key">The request body.</param>
+        /// <returns>The status and message.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The assistant is not available to the user.</response>
+        /// <response code="404">The conversation or the answer does not exist or is not the user's.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [EnableRateLimiting(AIChatRateLimit.StartPolicyName)]
+        [ActionName(ApiActionName.AIAssistant.ArchiveAIChatConversation)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.ArchiveAIChatConversationSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.ArchiveAIChatConversationDescription)]
+        public async Task<IActionResult> ArchiveAIChatConversation([FromBody] AIChatConversationKeyDTO key)
+        {
+            return ApiResultArgs(await service.ArchiveAIChatConversationAsync(key), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Saves the thumbs the signed-in user gives to one answer.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The thumbs up and down buttons under an answer.
+        /// Request Flow: Client API POST -> AIChatController.SaveAIChatFeedback() -> IAIChatService.SaveAIChatFeedbackAsync() -> Database.
+        /// Validation Details: AIChatFeedbackDTOValidator runs before the action; the token must be valid.
+        /// Business Logic: None at the controller level; delegates to the service layer, which takes the user from the token.
+        /// Service Interaction: Calls IAIChatService.SaveAIChatFeedbackAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The request body.</param>
+        /// <returns>The status and message.</returns>
+        /// <response code="200">Done.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">The assistant is not available to the user.</response>
+        /// <response code="404">The conversation or the answer does not exist or is not the user's.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [EnableRateLimiting(AIChatRateLimit.StartPolicyName)]
+        [ActionName(ApiActionName.AIAssistant.SaveAIChatFeedback)]
+        [SwaggerOperation(Summary = AIAssistantSwaggerOperationDocs.AIChat.SaveAIChatFeedbackSummary, Description = AIAssistantSwaggerOperationDocs.AIChat.SaveAIChatFeedbackDescription)]
+        public async Task<IActionResult> SaveAIChatFeedback([FromBody] AIChatFeedbackDTO input)
+        {
+            return ApiResultArgs(await service.SaveAIChatFeedbackAsync(input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
     }
 }

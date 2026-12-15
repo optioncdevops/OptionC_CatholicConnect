@@ -39,6 +39,8 @@ No model-written SQL, ever. The model chooses a tool and gives typed arguments o
 | Parish | `GetUpcomingEvents` | Published events of the parish and the diocese events aimed at it | Events (115) |
 | Parish | `GetMassSchedule` | The live Mass schedule of the parish and its mission parishes | Mass Schedule (57) |
 | Parish | `GetStaffList` | Staff names and roles; an optional name search | Staff (7) |
+| Parish | `GetFamilyStatistics` | The figures of the Family Statistics page for this year, counts only: active and inactive families, new families this year and in the last 30 days, families made inactive, transferred out or deleted this year (since 2026-12-14) | Family Statistics (73) |
+| Parish | `GetMemberStatistics` | The figures of the Member Statistics page, counts only, no name and no date of birth: members, active, inactive, men, women, children under 18, adults 18 to 64, seniors 65 and over, new members this year and in the last 30 days (since 2026-12-14) | Member Statistics (74) |
 
 "Member" on the Diocese portal means the clergy, the diocese staff and the religious people the portal holds (`Diocese.Person`, `dbo.ReligiousPerson`): the parish members belong to the Parish portal. The Diocese chat does **not** read a parish's members or families: it only reads their counts, exactly as the Diocese Dashboard shows them.
 
@@ -65,7 +67,7 @@ At most `DataToolMaxRows` rows (1 to 50, default 20) come back and the result st
 |---|---|
 | The model reads another tenant | The scope is built from `UserContextData` inside `AIDataToolService`; the tool procedures take it as parameters the model cannot reach; each procedure re-checks that the signed-in account belongs to that diocese or parish |
 | A role reads what its page would not show | Tools are offered only for a Read right (`fn_DataTool_Right`, a copy of the portals' access procedures, fail closed) and the procedure checks the right again |
-| The model writes SQL or calls a procedure | Impossible: a closed registry of 13 tools; the repository refuses any procedure name outside its whitelist |
+| The model writes SQL or calls a procedure | Impossible: a closed registry of 15 tools; the repository refuses any procedure name outside its whitelist |
 | Prompt injection through the data | The data is a user-role block between markers with a random token the data cannot guess; everything from the database is cleaned (markup, control characters, markers, links, e-mail) and clipped; a tool request the model then writes is judged like any other; the answer is screened after the model |
 | The assistant claims to have written something | The chat never writes; the rule engine still replaces such a claim. A quoted first-person message (the Bishop's) is not read as the assistant's claim; every other rule applies to the whole answer |
 | Data stored by the statistics | A data answer (a tool ran) is neither counted nor sampled in the question statistics |
@@ -77,9 +79,9 @@ On the AI Settings page of the Acutis app, group **Data Answers** (all apply liv
 
 ## 8. Apply and test
 
-Scripts `075` to `077` of `Source/Database/AIAssistant` (the audit table, the functions and the right check; the six Diocese tools; the seven Parish tools). They are applied to the shared development database (2026-12-10, with 073 to 081; `scripts/Apply-AIAssistantScripts.ps1 -Mode Verify` shows 38 tables, 41 procedures, 3 triggers); another environment applies them with `-Mode Apply -FromNumber 73` and restarts the service. They read `dbo.Diocese.TimeZoneId` (2.Script 159), the Diocese and Parish rights tables, the announcement, event, member, staff and mass schedule tables of the portals.
+Scripts `075` to `077` of the old history, since 2026-12-14 `021` to `023` of `Source/Database/AIAssistant` (with the tables of 001 to 006 and the functions of 010) (the audit table, the functions and the right check; the six Diocese tools; the Parish tools, seven first and nine since 2026-12-14, when the two statistics tools were added to script 023 in place). They are applied to the shared development database (2026-12-10, with 073 to 081; `scripts/Apply-AIAssistantScripts.ps1 -Mode Verify` shows 38 tables, 41 procedures, 3 triggers); another environment applies the baseline with `-Mode Apply` and restarts the service. **The two statistics tools of 2026-12-14 (and the chat history objects) exist only in the edited baseline: a database that holds an earlier version runs the apply script again; `-Mode Verify` then expects 38 tables and 43 procedures.** They read `dbo.Diocese.TimeZoneId` (2.Script 159), the Diocese and Parish rights tables, the announcement, event, member, staff and mass schedule tables of the portals.
 
-Proof on the local scratch database `aidata_scratch` (never the shared database): `Source/Tests/Database/AIAssistant/phase-8-data-tools/db-test-datatools.ps1` (152 checks: forced scope, right denied, minors never named, row cap and total, time zone and period edges, the 29 February birthday, the audit, scripts applied twice), and `db-plan-datatools.ps1` (a plan check at volume, rolled back). Unit tests: `AIAssistant.Application.Tests/Services/AIDataTool` and `Services/AIChat/AIChatServiceDataTests.cs`.
+Proof on the local scratch database `aidata_scratch` (never the shared database): `Source/Tests/Database/AIAssistant/phase-8-data-tools/db-test-datatools.ps1` (158 checks, 152 before the two statistics tools: forced scope, right denied, minors never named, row cap and total, time zone and period edges, the 29 February birthday, the audit, scripts applied twice), and `db-plan-datatools.ps1` (a plan check at volume, rolled back). Unit tests: `AIAssistant.Application.Tests/Services/AIDataTool` and `Services/AIChat/AIChatServiceDataTests.cs`.
 
 ## 9. Not verified, open
 
@@ -90,3 +92,11 @@ Proof on the local scratch database `aidata_scratch` (never the shared database)
 - Tool audit rows are not purged by the retention job (they hold no personal data).
 - English wording only for the standard text of the tools block; the model answers in the user's language.
 - The consent record names the provider the key belongs to; the data of a data answer goes to that provider.
+
+## 10. Chat history and the Parish statistics tools (added 2026-12-14)
+
+**Chat history (three new endpoints, user actions of the chat panel, not assistant actions).** The user can rename a conversation of his own (`RenameAIChatConversation`, `{ id, title }`, 1 to 200 characters), remove it from the history (`ArchiveAIChatConversation`, `{ id }`: the chat is only hidden, `Conversation.IsDeleted`, and its text stays until the retention job removes it after `ChatTextRetentionDays`) and rate an answer (`SaveAIChatFeedback`, `{ messageId, rating, comment? }`: 1 thumbs up, 2 thumbs down with an optional reason of up to 300 characters, 0 clears the rating). The history list takes a `search` (part of the title, searched in SQL) and skips archived chats; the messages carry the user's own `rating`; the reply of a send carries `messageId`, the id of the stored answer (null for a refusal or a block). Each call checks that the chat or answer is the user's own, of the account of the token, and answers 404 otherwise; none of them is sent to the model, and no card or approval is involved. Details: `.claude/architecture/AIAssistant/endpoints.md`, SQL `usp_Chat_Manage` 9, 10 and 11 and `MessageFeedback` in script 006 and 016 of `Source/Database/AIAssistant`.
+
+**Favorites (added later on 2026-12-14).** A fourth user action, `SetAIChatConversationFavorite` (`{ id, isFavorite }`), stars a chat of the user (`Conversation.IsFavorite`). The history list returns `isFavorite` and `messageCount`, shows the favorites first and can show only them (`favoritesOnly`), together with the title search. The History tab shows Open, Favorite, Rename and Remove as icon buttons on each row.
+
+**Two more Parish tools** (15 in all): `GetFamilyStatistics` (Family Statistics page, right 73) and `GetMemberStatistics` (Member Statistics page, right 74); counts only, no name and no date of birth, forced to the parish of the token; the follow-up chips offer them after each other. They are the procedures `usp_DataTool_ParishGetFamilyStatistics` and `usp_DataTool_ParishGetMemberStatistics` of script 023.

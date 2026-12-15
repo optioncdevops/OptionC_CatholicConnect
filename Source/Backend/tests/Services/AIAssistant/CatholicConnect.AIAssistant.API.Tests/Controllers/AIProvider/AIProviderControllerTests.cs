@@ -1,7 +1,7 @@
 namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AIProvider
 {
     /// <summary>
-    /// Tests for <see cref="AIProviderController"/>: the class needs the token and the AI Providers staff right (feature 23), each action has its verb and its name, calls its service method with the
+    /// Tests for <see cref="AIProviderController"/>: the class needs the token and the AI Providers staff right (feature 28), each action has its verb and its name, calls its service method with the
     /// bound argument and maps the status of the ResultArgs to the HTTP answer; nothing is deleted (no DELETE action).
     /// </summary>
     public class AIProviderControllerTests
@@ -14,14 +14,14 @@ namespace CatholicConnect.AIAssistant.API.Tests.Controllers.AIProvider
         }
 
         /// <summary>
-        /// The controller needs a signed-in user and the staff right on the AI Providers and Models page (menu feature 23).
+        /// The controller needs a signed-in user and the staff right on the AI Providers and Models page (menu feature 28).
         /// </summary>
         [Fact]
         public void Class_RequiresATokenAndTheProvidersRight()
         {
             Assert.NotNull(typeof(AIProviderController).GetCustomAttribute<AuthorizeAttribute>());
             Assert.Equal(AIAssistantFeature.Providers, typeof(AIProviderController).GetCustomAttribute<StaffAccessAttribute>()!.Feature);
-            Assert.Equal(23, (int)AIAssistantFeature.Providers);
+            Assert.Equal(28, (int)AIAssistantFeature.Providers);
         }
 
         /// <summary>
