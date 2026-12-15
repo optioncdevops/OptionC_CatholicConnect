@@ -533,6 +533,27 @@ namespace CatholicConnect.Unified
             /// <summary>Action name of DismissAIQuestion (AI FAQ page, top questions).</summary>
             public const string DismissAIQuestion = nameof(DismissAIQuestion);
 
+            /// <summary>Action name of GetAISecurityEventList (AI Security page, blocked chat requests).</summary>
+            public const string GetAISecurityEventList = nameof(GetAISecurityEventList);
+
+            /// <summary>Action name of GetAISecuritySummary (AI Security page, blocked chat requests).</summary>
+            public const string GetAISecuritySummary = nameof(GetAISecuritySummary);
+
+            /// <summary>Action name of ReviewAISecurityEvent (AI Security page, blocked chat requests).</summary>
+            public const string ReviewAISecurityEvent = nameof(ReviewAISecurityEvent);
+
+            /// <summary>Action name of GetAICustomerReport (AI Customer Report page).</summary>
+            public const string GetAICustomerReport = nameof(GetAICustomerReport);
+
+            /// <summary>Action name of GetAIFeedbackSummary (AI Feedback page, the cards).</summary>
+            public const string GetAIFeedbackSummary = nameof(GetAIFeedbackSummary);
+
+            /// <summary>Action name of GetAIFeedbackList (AI Feedback page, the ratings).</summary>
+            public const string GetAIFeedbackList = nameof(GetAIFeedbackList);
+
+            /// <summary>Action name of GetAIFeedbackQuestionList (AI Feedback page, the questions the thumbs touched).</summary>
+            public const string GetAIFeedbackQuestionList = nameof(GetAIFeedbackQuestionList);
+
             /// <summary>Action name of GetAISettingList (AI Settings page).</summary>
             public const string GetAISettingList = nameof(GetAISettingList);
 

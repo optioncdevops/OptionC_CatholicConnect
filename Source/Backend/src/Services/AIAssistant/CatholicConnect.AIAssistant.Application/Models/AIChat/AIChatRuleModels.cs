@@ -97,6 +97,12 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIChat
 
         /// <summary>Gets or sets the standard text to show instead of an answer when the message is stopped.</summary>
         public AIChatText Refusal { get; set; }
+
+        /// <summary>Gets or sets the restricted activity category when the rule is RESTRICTED_ACTIVITY, otherwise null.</summary>
+        public AIRestrictedCategory? RestrictedCategory { get; set; }
+
+        /// <summary>Gets or sets the category of the security event to record for the stopped message, or null when the stop is no incident (a person in danger, a secret or restricted data the user pasted) and nothing is recorded.</summary>
+        public AISecurityCategory? SecurityCategory { get; set; }
     }
 
     /// <summary>

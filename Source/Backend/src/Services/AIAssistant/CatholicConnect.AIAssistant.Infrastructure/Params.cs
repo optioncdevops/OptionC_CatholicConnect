@@ -310,6 +310,12 @@ namespace CatholicConnect.AIAssistant.Infrastructure
 
             /// <summary>Parameter: the model the chat user asked for.</summary>
             public const string RequestedModelId = "@RequestedModelId";
+
+            /// <summary>Parameter: the FAQ entry an assistant message was answered from.</summary>
+            public const string FaqEntryId = "@FaqEntryId";
+
+            /// <summary>Parameter: 1 when the question of the answer was counted in the question statistics.</summary>
+            public const string QuestionTracked = "@QuestionTracked";
         }
 
         /// <summary>
@@ -522,6 +528,18 @@ namespace CatholicConnect.AIAssistant.Infrastructure
 
             /// <summary>The automatic FAQ job read: the most rows it returns.</summary>
             public const string BatchSize = "@BatchSize";
+
+            /// <summary>The automatic FAQ job read: the fewest thumbs up that make a question a candidate on thumbs alone.</summary>
+            public const string MinThumbsUp = "@MinThumbsUp";
+
+            /// <summary>Feedback record: the FAQ entry the rated answer came from.</summary>
+            public const string FeedbackFaqId = "@FeedbackFaqId";
+
+            /// <summary>Feedback record: the rating the user had before (0 none, 1 up, 2 down).</summary>
+            public const string PreviousRating = "@PreviousRating";
+
+            /// <summary>Feedback record: the rating the user has now (0 removed, 1 up, 2 down).</summary>
+            public const string Rating = "@Rating";
         }
 
         /// <summary>
@@ -598,6 +616,72 @@ namespace CatholicConnect.AIAssistant.Infrastructure
 
             /// <summary>The new id the portal API answered.</summary>
             public const string ResultRef = "@ResultRef";
+        }
+
+        /// <summary>
+        /// Parameters of AIAssistant.usp_SecurityEvent_Manage that the AISecurityController and the chat repository use. The portal is Common.PortalCode, the organization, user and account are Common.DioceseId,
+        /// Common.ParishId, Common.UserId and Common.AccountId, the reviewing staff user is Common.UpdatedBy, the event is Common.Id and the paging and search columns are Common.
+        /// </summary>
+        public static class AISecurity
+        {
+            /// <summary>The role of the user who wrote the blocked message (from the token).</summary>
+            public const string RoleId = "@RoleId";
+
+            /// <summary>The category of the event (also a list filter).</summary>
+            public const string Category = "@Category";
+
+            /// <summary>The severity of the event (also a list filter).</summary>
+            public const string Severity = "@Severity";
+
+            /// <summary>The first part of the blocked message.</summary>
+            public const string MessageExcerpt = "@MessageExcerpt";
+
+            /// <summary>The first day of the list and summary range.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day of the list and summary range, included.</summary>
+            public const string ToDate = "@ToDate";
+
+            /// <summary>The review state: 1 reviewed (also a list filter), 0 reopened.</summary>
+            public const string IsReviewed = "@IsReviewed";
+
+            /// <summary>The note of the reviewer.</summary>
+            public const string ReviewNote = "@ReviewNote";
+        }
+
+        /// <summary>
+        /// Parameters of the AICustomerReportController procedure (AIAssistant.usp_CustomerReport_Manage) that no other controller uses. The date range is AIUsage.DateFrom and AIUsage.DateTo; the paging, search and
+        /// sort columns are Common.
+        /// </summary>
+        public static class AICustomerReport
+        {
+            /// <summary>The kind of customer filter: 1 diocese, 2 parish.</summary>
+            public const string TenantType = "@TenantType";
+
+            /// <summary>The filter on the assistant switch of the customer.</summary>
+            public const string IsEnabled = "@IsEnabled";
+
+            /// <summary>The usage filter: 1 with usage in the range, 2 no usage in the range.</summary>
+            public const string UsageFilter = "@UsageFilter";
+        }
+
+        /// <summary>
+        /// Parameters of the AIFeedbackController procedure (AIAssistant.usp_Feedback_Manage) that no other controller uses. The date range is AIUsage.DateFrom and AIUsage.DateTo, the portal is Common.PortalCode;
+        /// the paging, search and sort columns are Common.
+        /// </summary>
+        public static class AIFeedback
+        {
+            /// <summary>The rating filter: 1 thumbs up, 2 thumbs down.</summary>
+            public const string Rating = "@Rating";
+
+            /// <summary>The kind of customer filter: 1 diocese, 2 parish.</summary>
+            public const string TenantType = "@TenantType";
+
+            /// <summary>The filter on the ratings that carry a typed reason.</summary>
+            public const string WithComment = "@WithComment";
+
+            /// <summary>The question list filter: 1 learned, 2 blocked, 3 waiting.</summary>
+            public const string Status = "@Status";
         }
 
         /// <summary>

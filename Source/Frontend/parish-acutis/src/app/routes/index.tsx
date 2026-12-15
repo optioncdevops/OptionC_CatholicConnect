@@ -5,12 +5,15 @@ import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { RequireRead } from './RequireRead'
+import { AI_CUSTOMER_REPORT_PATHS, aiCustomerReportRoutes } from '@modules/ai-customer-report'
 import { AI_CUSTOMER_PATHS, aiCustomerRoutes } from '@modules/ai-customers'
+import { AI_FEEDBACK_PATHS, aiFeedbackRoutes } from '@modules/ai-feedback'
 import { AI_FAQ_PATHS, aiFaqRoutes } from '@modules/ai-faq'
 import { AI_KEY_PATHS, aiKeyRoutes } from '@modules/ai-keys'
 import { AI_KNOWLEDGE_PATHS, aiKnowledgeRoutes } from '@modules/ai-knowledge'
 import { AI_PROVIDER_PATHS, aiProviderRoutes } from '@modules/ai-providers'
 import { AI_RULE_PATHS, aiRuleRoutes } from '@modules/ai-rules'
+import { AI_SECURITY_PATHS, aiSecurityRoutes } from '@modules/ai-security'
 import { AI_SETTING_PATHS, aiSettingRoutes } from '@modules/ai-settings'
 import { AI_USAGE_PATHS, aiUsageRoutes } from '@modules/ai-usage'
 import { cfrSyncRoutes } from '@modules/settings/cfr-sync'
@@ -55,6 +58,9 @@ export const router = createBrowserRouter([
           guarded(AI_RULE_PATHS.list, aiRuleRoutes),
           guarded(AI_FAQ_PATHS.list, aiFaqRoutes),
           guarded(AI_SETTING_PATHS.list, aiSettingRoutes),
+          guarded(AI_SECURITY_PATHS.list, aiSecurityRoutes),
+          guarded(AI_CUSTOMER_REPORT_PATHS.list, aiCustomerReportRoutes),
+          guarded(AI_FEEDBACK_PATHS.list, aiFeedbackRoutes),
           guarded(CONGREGATION_PATHS.list, congregationRoutes),
           guarded(CONGREGATION_REQUEST_PATHS.list, congregationRequestRoutes),
           guarded('/data-acquisition', dataAcquisitionRoutes),

@@ -200,6 +200,12 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether the single-ask statistics step throws.</summary>
         public bool SingletonsThrow { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether the security event step throws.</summary>
+        public bool SecurityEventsThrow { get; set; }
+
+        /// <summary>Gets the number of security event calls.</summary>
+        public int SecurityEventCalls { get; private set; }
+
         /// <summary>Gets the number of promoted Draft calls.</summary>
         public int PromotedCalls { get; private set; }
 
@@ -276,6 +282,18 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services
             SingletonCalls++;
             Batch = input;
             return SingletonsThrow ? throw new InvalidOperationException("fake failure") : Task.FromResult(new AIQuestionSingletonRetentionResult { RowsDeleted = 12, RetentionDays = 365 });
+        }
+
+        /// <summary>
+        /// Counts the call, remembers the batch input and answers fixed counts, or throws when <see cref="SecurityEventsThrow"/> is set.
+        /// </summary>
+        /// <param name="input">The batch input.</param>
+        /// <returns>Fixed counts.</returns>
+        public Task<AISecurityEventRetentionResult> PurgeAISecurityEventsAsync(AIRetentionBatchDTO input)
+        {
+            SecurityEventCalls++;
+            Batch = input;
+            return SecurityEventsThrow ? throw new InvalidOperationException("fake failure") : Task.FromResult(new AISecurityEventRetentionResult { RowsDeleted = 3, RetentionDays = 730 });
         }
     }
 }

@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Activity, BookMarked, BookOpenText, Building, CalendarDays, Church, ClipboardCheck, ClipboardList, Database, Gavel, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, School, Settings, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
+import { Activity, BookMarked, BookOpenText, Building, CalendarDays, Church, ClipboardCheck, ClipboardList, Database, Gavel, Handshake, Landmark, LayoutDashboard, ListChecks, RefreshCw, School, Settings, ShieldCheck, ThumbsUp, Users, UsersRound } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -36,6 +36,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'AI Rules', to: '/ai-rules', icon: Gavel },
   { label: 'AI FAQ', to: '/ai-faq', icon: BookMarked },
   { label: 'AI Settings', to: '/ai-settings', icon: Settings },
+  { label: 'AI Security', to: '/ai-security', icon: ShieldCheck },
+  { label: 'AI Customer Report', to: '/ai-customer-report', icon: UsersRound },
+  { label: 'AI Feedback', to: '/ai-feedback', icon: ThumbsUp },
 ]
 
 /**

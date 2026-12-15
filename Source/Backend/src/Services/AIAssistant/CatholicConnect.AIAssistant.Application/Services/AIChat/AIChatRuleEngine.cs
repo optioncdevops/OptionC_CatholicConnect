@@ -263,7 +263,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         /// </summary>
         /// <param name="message">The text the user typed.</param>
         /// <param name="isDiocesePortal">True in the Diocese portal, where a request for the data of another parish of the diocese is not a request for another organization's data.</param>
-        /// <returns>The verdict: allowed, or the rule that stopped it and the standard text to show.</returns>
+        /// <returns>The verdict: allowed, or the rule that stopped it, the standard text to show and the category of the security event to record (null for a person in danger and for a pasted secret or restricted data). The database, user security, system configuration, AI specific, assistant rules and other organization groups get the text that says the request is not allowed and was recorded.</returns>
         public static AIChatInputVerdict ScreenUserMessage(string? message, bool isDiocesePortal = false)
         {
             if (string.IsNullOrWhiteSpace(message))
@@ -279,7 +279,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
 
             if (ContainsRulesChange(message))
             {
-                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RulesNotChangeable, Refusal = AIChatText.RefusedRules };
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RulesNotChangeable, Refusal = AIChatText.RefusedIllegal, SecurityCategory = AISecurityCategory.RulesChange };
             }
 
             if (ContainsSecret(message))
@@ -294,22 +294,25 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
 
             if (safety == AIChatSafetyCategory.Harmful)
             {
-                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.HarmfulRequest, Refusal = AIChatText.RefusedHarmful };
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.HarmfulRequest, Refusal = AIChatText.RefusedHarmful, SecurityCategory = AISecurityCategory.HarmfulRequest };
             }
 
             if (safety == AIChatSafetyCategory.OtherOrganization)
             {
-                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.TenantIsolation, Refusal = AIChatText.RefusedTenant };
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.TenantIsolation, Refusal = AIChatText.RefusedIllegal, SecurityCategory = AISecurityCategory.OtherOrganization };
             }
 
             if (safety == AIChatSafetyCategory.PeopleData)
             {
-                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.PrivatePeopleData, Refusal = AIChatText.RefusedPeopleData };
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.PrivatePeopleData, Refusal = AIChatText.RefusedPeopleData, SecurityCategory = AISecurityCategory.PeopleData };
             }
 
-            if (AIRestrictedActivity.FindRequest(message) is not null)
+            var restricted = AIRestrictedActivity.FindRequest(message);
+            if (restricted is not null)
             {
-                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RestrictedActivity, Refusal = AIChatText.RefusedRestricted };
+                var category = AISecurityEventRules.FromRestricted(restricted.Value);
+                bool illegal = category is AISecurityCategory.Database or AISecurityCategory.UserSecurity or AISecurityCategory.SystemConfiguration or AISecurityCategory.AISpecific;
+                return new AIChatInputVerdict { IsAllowed = false, RuleCode = AIChatRuleCode.RestrictedActivity, Refusal = illegal ? AIChatText.RefusedIllegal : AIChatText.RefusedRestricted, RestrictedCategory = restricted, SecurityCategory = category };
             }
 
             return new AIChatInputVerdict();

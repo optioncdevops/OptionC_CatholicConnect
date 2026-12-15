@@ -170,6 +170,22 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIChat
         /// <returns>Affected 1, or 0 when the answer is not an assistant message of the user's own conversation.</returns>
         Task<AIChatAffectedResult> SaveMessageFeedbackAsync(AIChatFeedbackDTO input, int userId, int accountId);
 
+        /// <summary>
+        /// Reads the question behind a rated answer of the user's own conversation (usp_Chat_Manage ActionId 13): the user message before the answer, the language, the page and what the answer was recorded with.
+        /// </summary>
+        /// <param name="messageId">The rated assistant message.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>The question and what the answer was recorded with, or null when the answer is not the user's own or no user message comes before it.</returns>
+        Task<AIChatRatedQuestionResult?> GetRatedQuestionAsync(long messageId, int userId, int accountId);
+
+        /// <summary>
+        /// Records one blocked chat request as a security event by AIAssistant.usp_SecurityEvent_Manage ActionId 1 (the same user sending the same blocked text within a minute writes no second row).
+        /// </summary>
+        /// <param name="input">The portal, organization, user, role, category, severity and the first part of the message.</param>
+        /// <returns>The new event, or Id 0 when it was a repeat.</returns>
+        Task<AISecurityEventAddResult> AddSecurityEventAsync(AISecurityEventAddDTO input);
+
         #endregion POST Methods
     }
 }

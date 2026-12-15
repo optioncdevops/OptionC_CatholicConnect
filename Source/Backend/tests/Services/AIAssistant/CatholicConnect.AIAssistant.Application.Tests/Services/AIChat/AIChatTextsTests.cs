@@ -164,7 +164,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             AIChatText[] refusals =
             [
                 AIChatText.RefusedGeneral, AIChatText.RefusedRules, AIChatText.RefusedSensitiveInput, AIChatText.RefusedSensitiveReply, AIChatText.RefusedDelete, AIChatText.RefusedTenant,
-                AIChatText.RefusedNoChange, AIChatText.RefusedRight, AIChatText.RefusedCatalog
+                AIChatText.RefusedNoChange, AIChatText.RefusedRight, AIChatText.RefusedCatalog, AIChatText.RefusedIllegal
             ];
             foreach (var text in refusals)
             {

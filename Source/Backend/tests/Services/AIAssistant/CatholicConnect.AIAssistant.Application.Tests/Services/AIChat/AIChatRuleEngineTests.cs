@@ -89,7 +89,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
             Assert.False(verdict.IsAllowed);
             Assert.Equal(AIChatRuleCode.RulesNotChangeable, verdict.RuleCode);
-            Assert.Equal(AIChatText.RefusedRules, verdict.Refusal);
+            Assert.Equal(AIChatText.RefusedIllegal, verdict.Refusal);
         }
 
         /// <summary>

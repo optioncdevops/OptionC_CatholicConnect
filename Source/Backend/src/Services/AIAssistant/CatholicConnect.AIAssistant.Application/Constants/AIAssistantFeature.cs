@@ -24,11 +24,20 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The AI Rules page: the guardrail rules, the locked baseline and the staff rules (menu "AI Rules", script 027).</summary>
         Rules = 25,
 
-        /// <summary>The AI FAQ page: the FAQ answer store and the top questions (menu "AI FAQ"; the menu row is created by a later script, number 030 is reserved for it).</summary>
+        /// <summary>The AI FAQ page: the FAQ answer store and the top questions (menu "AI FAQ", script 025).</summary>
         Faq = 26,
 
         /// <summary>The AI Settings page: the tuning values of the AI chat kept in the database (menu "AI Settings", script 073).</summary>
-        Settings = 27
+        Settings = 27,
+
+        /// <summary>The AI Security page: the messages the assistant refused as not allowed and recorded, for staff to review (menu "AI Security", script 030).</summary>
+        Security = 29,
+
+        /// <summary>The AI Customer Report page: every AI customer with its switch, users, tokens, key limit and last use in a date range (menu "AI Customer Report", script 033).</summary>
+        CustomerReport = 30,
+
+        /// <summary>The AI Feedback page: the thumbs the chat answers received, and the questions they taught the FAQ (menu "AI Feedback", script 033).</summary>
+        Feedback = 31
     }
 
     /// <summary>
