@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, type BadgeTone } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 
