@@ -64,10 +64,11 @@ export const messageRecipientOptions = (users: readonly MessageRecipientRow[]) =
   users.map((p) => ({ value: String(p.userId), label: `${p.name} (${p.roleName})` }))
 
 /** The To option of a person chosen on another page (the Community Directory): that person only. */
-export const presetRecipientOptions = (preset: MessageRecipientPreset) => [{ value: String(preset.userId), label: preset.name }]
+export const presetRecipientOptions = (preset: MessageRecipientPreset) => (preset.userId === null ? [] : [{ value: String(preset.userId), label: preset.name }])
 
-/** The empty New Message form, addressed to the chosen person when there is one, else with no recipient chosen. */
-export const newMessageDefaults = (preset: MessageRecipientPreset | null): NewMessageFormValues => (preset ? { ...EMPTY_NEW_MESSAGE, to: String(preset.userId) } : EMPTY_NEW_MESSAGE)
+/** The empty New Message form, addressed to the chosen person and with the given subject when there is one, else with no recipient chosen. */
+export const newMessageDefaults = (preset: MessageRecipientPreset | null): NewMessageFormValues =>
+  (preset ? { ...EMPTY_NEW_MESSAGE, to: preset.userId === null ? '' : String(preset.userId), subject: preset.subject ?? '' } : EMPTY_NEW_MESSAGE)
 
 /** The recipient sent to the API: the chosen user's id. */
 export const toRecipientUserId = (to: string): number => Number(to)

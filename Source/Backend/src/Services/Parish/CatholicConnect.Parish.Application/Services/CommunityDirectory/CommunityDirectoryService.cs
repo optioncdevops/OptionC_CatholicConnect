@@ -587,6 +587,57 @@ namespace CatholicConnect.Parish.Application.Services.CommunityDirectory
             return result;
         }
 
+        /// <summary>
+        /// Tells a ministry or group of the signed-in user's parish that the user is interested ("I'm Interested", script 880).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send the interest of the Ministries and Groups tabs of the Community Directory.
+        /// Request Flow: CommunityDirectoryController.ExpressMinistryInterest() -> ICommunityDirectoryService.ExpressInterestAsync() -> ICommunityDirectoryRepository.ExpressInterestAsync().
+        /// Validation Details: MinistryInterestDTOValidator ran before the action; the request must carry a user of a parish.
+        /// Business Logic: The procedure writes the interest and the portal message to the first leader who signs in (or the parish office) in one transaction;
+        /// a second send of the same person, also two at once, and a send by a person who serves in the ministry are refused.
+        /// Repository Interaction: Calls ICommunityDirectoryRepository.ExpressInterestAsync().
+        /// Response Details: Created with "Thank you. The leader will be in touch through portal messages." and the new id; NotFound with "No record found." when the
+        /// ministry is not an active ministry or group of the parish; Conflict with MinistryInterestExists or MinistryInterestAlreadyServing; UnAuthorized;
+        /// InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The ministry and the optional note.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ExpressInterestAsync(MinistryInterestDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.ParishId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    int outcome = await repository.ExpressInterestAsync(input);
+                    result.ResultData = outcome > 0 ? outcome : null;
+                    (result.StatusCode, result.StatusMessage) = outcome switch
+                    {
+                        > 0 => (ErrorCodes.Created, ParishMessages.MinistryInterestSent),
+                        0 => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        -1 => (ErrorCodes.Conflict, ParishMessages.MinistryInterestExists),
+                        -2 => (ErrorCodes.Conflict, ParishMessages.MinistryInterestAlreadyServing),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.ExpressMinistryInterestFailed, input.MinistryId, userContext.ParishId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -600,7 +651,7 @@ namespace CatholicConnect.Parish.Application.Services.CommunityDirectory
         /// Validation Details: CommunityDirectoryListingDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Any member of the family with a sign-in may change it (owner decision 2026-12-11); the family is the token's user's, never the request's.
         /// Repository Interaction: Calls ICommunityDirectoryRepository.SaveMyListingAsync().
-        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only A Member Of A Family Of This Parish Can Change Its Directory Listing." when the
+        /// Response Details: Success with "Updated Successfully."; Forbidden with "Only a member of a family of this parish can change its directory listing." when the
         /// user belongs to no family of the parish; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The seven switches.</param>

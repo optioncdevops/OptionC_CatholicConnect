@@ -5641,6 +5641,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SaveDirectoryContact.</summary>
             public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
 
+            /// <summary>Summary of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestSummary = "Tell a ministry you are interested";
+
+            /// <summary>Description of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestDescription = "Sends the leader of a ministry or group of your parish (or the parish office when no leader signs in) a portal message that you would like to learn more; once per ministry, never for one you serve in.";
+
             /// <summary>Summary of UpdateDirectoryContact.</summary>
             public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
 

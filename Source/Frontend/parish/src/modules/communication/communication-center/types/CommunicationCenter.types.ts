@@ -114,8 +114,11 @@ export interface MessageRecipientRow {
 
 /** A person to write to, chosen on another page (the Community Directory); the API decides whether the person may receive it. */
 export interface MessageRecipientPreset {
-  userId: number
+  /** The person's sign-in account, or null for the parish office (an association whose head does not sign in). */
+  userId: number | null
   name: string
+  /** A subject to start with ("About Music Ministry"), or none. */
+  subject?: string
 }
 
 /** The route state of `/communication-center`: `messageTo` opens New Message addressed to that person. */

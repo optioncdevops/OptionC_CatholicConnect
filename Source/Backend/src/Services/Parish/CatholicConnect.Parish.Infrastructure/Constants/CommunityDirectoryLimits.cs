@@ -22,5 +22,8 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The highest display order (CK_DirectoryContact_SortOrder: 0 to 999).</summary>
         public const int ContactSortOrderMax = 999;
+
+        /// <summary>The longest note of an "I'm Interested" (Parish.MinistryInterest.Note nvarchar(1000), script 880).</summary>
+        public const int InterestNoteMaxLength = 1000;
     }
 }

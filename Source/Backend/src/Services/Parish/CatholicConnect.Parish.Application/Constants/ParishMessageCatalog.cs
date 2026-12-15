@@ -3493,16 +3493,16 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string StoreHoursTimeOrder = "Closing Time Must Be After Opening Time.";
 
         /// <summary>The ministry kind of a Community Directory list is not 1, 2 or 4.</summary>
-        public const string CommunityDirectoryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+        public const string CommunityDirectoryKindInvalid = "The selected ministry type is not valid.";
 
         /// <summary>The letter filter of the Community Directory families list is not one letter A to Z.</summary>
-        public const string CommunityDirectoryLetterInvalid = "The Selected Letter Is Not Valid.";
+        public const string CommunityDirectoryLetterInvalid = "The selected letter is not valid.";
 
         /// <summary>The signed-in user belongs to no family of the parish, so there is no household listing to change (script 866).</summary>
-        public const string CommunityDirectoryListingNoFamily = "Only A Member Of A Family Of This Parish Can Change Its Directory Listing.";
+        public const string CommunityDirectoryListingNoFamily = "Only a member of a family of this parish can change its directory listing.";
 
         /// <summary>The key of a "Who to contact for..." topic is not a positive id (script 868).</summary>
-        public const string DirectoryContactInvalid = "The Selected Topic Is Not Valid.";
+        public const string DirectoryContactInvalid = "The selected topic is not valid.";
 
         /// <summary>The topic of a "Who to contact for..." row is empty.</summary>
         public const string DirectoryContactTopicRequired = "Topic Is Required.";
@@ -3526,13 +3526,31 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string DirectoryContactSortOrderInvalid = "Display Order Must Be Between 0 And 999.";
 
         /// <summary>The message person is not a priest or staff member of the parish with an active sign-in (procedure Result -3, or a non-positive id).</summary>
-        public const string DirectoryContactMessageUserInvalid = "Choose A Priest Or Staff Member Of This Parish Who Can Sign In.";
+        public const string DirectoryContactMessageUserInvalid = "Choose a priest or staff member of this parish who can sign in.";
 
         /// <summary>The topic is already in the parish's list (procedure Result -1).</summary>
-        public const string DirectoryContactTopicExists = "This Topic Is Already In The List.";
+        public const string DirectoryContactTopicExists = "This topic is already in the list.";
 
         /// <summary>The parish's list already has 50 topics (procedure Result -2).</summary>
-        public const string DirectoryContactLimitReached = "The List Already Has 50 Topics.";
+        public const string DirectoryContactLimitReached = "The list already has 50 topics.";
+
+        /// <summary>"I'm Interested" was sent: the leader (or the parish office) got a portal message (script 880, procedure Result above 0).</summary>
+        public const string MinistryInterestSent = "Thank you. The leader will be in touch through portal messages.";
+
+        /// <summary>The person already told this ministry or group of an interest (procedure Result -1).</summary>
+        public const string MinistryInterestExists = "You have already told this ministry that you are interested.";
+
+        /// <summary>The person already serves in this ministry or group (procedure Result -2).</summary>
+        public const string MinistryInterestAlreadyServing = "You already serve in this ministry.";
+
+        /// <summary>The ministry of an "I'm Interested" is not a positive identifier.</summary>
+        public const string MinistryInterestMinistryInvalid = "The selected ministry is not valid.";
+
+        /// <summary>The kind of an "I'm Interested" is not a ministry (1) or a group (4).</summary>
+        public const string MinistryInterestKindInvalid = "Only a ministry or a group can be told of an interest.";
+
+        /// <summary>The note of an "I'm Interested" is longer than CommunityDirectoryLimits.InterestNoteMaxLength.</summary>
+        public const string MinistryInterestNoteTooLong = "Anything To Add Must Be At Most 1000 Characters.";
 
         /// <summary>The date of a readings request is not a valid yyyy-MM-dd date.</summary>
         public const string ReadingDateInvalid = "Enter A Valid Date As Year-Month-Day.";
@@ -4861,6 +4879,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a "Who to contact for..." topic could not be added, updated or deleted.</summary>
         public const string SaveDirectoryContactFailed = "Error while changing a directory contact of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an "I'm Interested" could not be sent.</summary>
+        public const string ExpressMinistryInterestFailed = "Error while sending an interest in ministry {MinistryId} of parish {ParishId} by user {UserId}";
     }
 
     /// <summary>

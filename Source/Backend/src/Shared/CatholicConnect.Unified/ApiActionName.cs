@@ -4561,6 +4561,9 @@ namespace CatholicConnect.Unified
             /// <summary>Adds a "Who to contact for..." topic (CommunityDirectoryController).</summary>
             public const string SaveDirectoryContact = nameof(SaveDirectoryContact);
 
+            /// <summary>Tells a ministry or group of the directory that the signed-in user is interested, through a portal message (CommunityDirectoryController).</summary>
+            public const string ExpressMinistryInterest = nameof(ExpressMinistryInterest);
+
             /// <summary>Updates a "Who to contact for..." topic (CommunityDirectoryController).</summary>
             public const string UpdateDirectoryContact = nameof(UpdateDirectoryContact);
 
