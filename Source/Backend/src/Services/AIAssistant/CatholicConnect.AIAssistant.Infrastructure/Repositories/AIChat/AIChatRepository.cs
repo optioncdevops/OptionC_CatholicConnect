@@ -177,6 +177,8 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
             parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.String, size: AIChatLimits.TitleMaxLength);
+            parameters.Add(Params.AIChat.FavoritesOnly, query.FavoritesOnly, DbType.Boolean);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ChatManage, parameters, async grid => new PagedResult<AIChatConversationResult>
             {
                 Items = [.. await grid.ReadAsync<AIChatConversationResult>()],
@@ -286,6 +288,86 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIChat
             parameters.Add(Params.AIChat.ExtrasJson, input.ExtrasJson, DbType.String, size: -1);
             var added = await dapperHandler.QuerySingleAsync<AIChatIdResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
             return added;
+        }
+
+        /// <summary>
+        /// Marks a conversation of the user as a favorite or takes the mark away by AIAssistant.usp_Chat_Manage ActionId 12.
+        /// </summary>
+        /// <param name="input">The conversation and the new state.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        public async Task<AIChatAffectedResult> SetConversationFavoriteAsync(AIChatFavoriteDTO input, int userId, int accountId)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Twelve, DbType.Int32);
+            parameters.Add(Params.Common.ConversationId, input.Id, DbType.Int64);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
+            parameters.Add(Params.AIChat.IsFavorite, input.IsFavorite, DbType.Boolean);
+            var changed = await dapperHandler.QuerySingleAsync<AIChatAffectedResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
+            return changed;
+        }
+
+        /// <summary>
+        /// Renames a conversation of the user by AIAssistant.usp_Chat_Manage ActionId 9.
+        /// </summary>
+        /// <param name="input">The conversation and its new title.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        public async Task<AIChatAffectedResult> RenameConversationAsync(AIChatRenameDTO input, int userId, int accountId)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
+            parameters.Add(Params.Common.ConversationId, input.Id, DbType.Int64);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
+            parameters.Add(Params.AIChat.Title, input.Title.Trim(), DbType.String, size: AIChatLimits.TitleMaxLength);
+            var renamed = await dapperHandler.QuerySingleAsync<AIChatAffectedResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
+            return renamed;
+        }
+
+        /// <summary>
+        /// Removes a conversation from the history of the user (archives it) by AIAssistant.usp_Chat_Manage ActionId 10.
+        /// </summary>
+        /// <param name="key">The conversation.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        public async Task<AIChatAffectedResult> ArchiveConversationAsync(AIChatConversationKeyDTO key, int userId, int accountId)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Ten, DbType.Int32);
+            parameters.Add(Params.Common.ConversationId, key.Id, DbType.Int64);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
+            var archived = await dapperHandler.QuerySingleAsync<AIChatAffectedResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
+            return archived;
+        }
+
+        /// <summary>
+        /// Saves the thumbs of the user for an answer of the user's own conversation by AIAssistant.usp_Chat_Manage ActionId 11 (rating 0 removes it).
+        /// </summary>
+        /// <param name="input">The answer, the rating and the optional reason.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the answer is not an assistant message of the user's own conversation.</returns>
+        public async Task<AIChatAffectedResult> SaveMessageFeedbackAsync(AIChatFeedbackDTO input, int userId, int accountId)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.AIChat.MessageId, input.MessageId, DbType.Int64);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.AccountId, accountId, DbType.Int32);
+            parameters.Add(Params.AIChat.Rating, input.Rating, DbType.Byte);
+            parameters.Add(Params.AIChat.Title, string.IsNullOrWhiteSpace(input.Comment) ? null : input.Comment.Trim(), DbType.String, size: AIChatLimits.FeedbackCommentMaxLength);
+            var saved = await dapperHandler.QuerySingleAsync<AIChatAffectedResult>(StoredProcedure.ChatManage, parameters, CommandType.StoredProcedure);
+            return saved;
         }
 
         #endregion POST Methods

@@ -310,6 +310,30 @@ namespace CatholicConnect.AIAssistant.API.Constants
 
             /// <summary>Description of GetAIChatConversationById.</summary>
             public const string GetAIChatConversationByIdDescription = "Returns one of the signed-in user's conversations with its latest messages, oldest first; another user's conversation is not found.";
+
+            /// <summary>Summary of RenameAIChatConversation.</summary>
+            public const string RenameAIChatConversationSummary = "Rename a conversation";
+
+            /// <summary>Description of RenameAIChatConversation.</summary>
+            public const string RenameAIChatConversationDescription = "Gives one of the signed-in user's conversations a new title; another user's conversation is not found.";
+
+            /// <summary>Summary of SetAIChatConversationFavorite.</summary>
+            public const string SetAIChatConversationFavoriteSummary = "Mark a conversation as a favorite";
+
+            /// <summary>Description of SetAIChatConversationFavorite.</summary>
+            public const string SetAIChatConversationFavoriteDescription = "Marks one of the signed-in user's conversations as a favorite (isFavorite true) or takes the mark away (false); favorites are listed first. Another user's conversation is not found.";
+
+            /// <summary>Summary of ArchiveAIChatConversation.</summary>
+            public const string ArchiveAIChatConversationSummary = "Remove a conversation from the history";
+
+            /// <summary>Description of ArchiveAIChatConversation.</summary>
+            public const string ArchiveAIChatConversationDescription = "Hides one of the signed-in user's conversations from the history; the text is removed later by the retention job; another user's conversation is not found.";
+
+            /// <summary>Summary of SaveAIChatFeedback.</summary>
+            public const string SaveAIChatFeedbackSummary = "Rate an answer";
+
+            /// <summary>Description of SaveAIChatFeedback.</summary>
+            public const string SaveAIChatFeedbackDescription = "Saves the signed-in user's thumbs up or down (and an optional short reason for a thumbs down) for one answer of their own conversation; a rating of 0 removes it.";
         }
 
         /// <summary>

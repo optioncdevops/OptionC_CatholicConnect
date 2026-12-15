@@ -1,8 +1,10 @@
+import type { InfiniteData } from '@tanstack/react-query'
+import type { ApiResult, PagedResult } from '@app/api/unwrapEnvelope'
 import type { AlertTone, BadgeTone, PillMenuItem } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import {
-  AI_ACTION_STATUS, AI_CHAT_ROLE, AI_FORM_FIELD_TYPE, type AIAssistantLanguage, type AIActionCard, type AIActionStatus, type AIChatBubble, type AIChatConversation, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatMessage, type AIChatModelOption, type AIChatModelSizeTier, type AIChatPrepareInput, type AIChatPrepareResult, type AIChatSendInput, type AIChatSendResult, type AIVisualChart,
+  AI_ACTION_STATUS, AI_CHAT_RATING, AI_CHAT_ROLE, AI_FORM_FIELD_TYPE, type AIAssistantLanguage, type AIActionCard, type AIActionStatus, type AIChatBlock, type AIChatBubble, type AIChatConversation, type AIChatConversationSummary, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatMessage, type AIChatModelOption, type AIChatModelSizeTier, type AIChatPrepareInput, type AIChatPrepareResult, type AIChatRating, type AIChatSendInput, type AIChatSendResult, type AIVisualChart,
 } from '../types/AIAssistant.types'
 import { AI_CHAT_DISPLAY, aiChatFormValueText, isValidModelId, isValidRoutePath } from '../validators/AIAssistant.validator'
 
@@ -81,6 +83,8 @@ export const toBubbles = (messages: readonly AIChatMessage[], outcome: AIChatSen
     visuals: message.role === AI_CHAT_ROLE.assistant && message.visuals?.length ? message.visuals : undefined,
     followUps: message.role === AI_CHAT_ROLE.assistant && message.followUps?.length ? message.followUps.slice(0, AI_CHAT_DISPLAY.maxFollowUps) : undefined,
     modelCaption: index === answerIndex && message.role === AI_CHAT_ROLE.assistant && outcome?.modelName ? aiChatModelLabel(outcome.modelName, outcome.modelSizeTier) : undefined,
+    rating: message.role === AI_CHAT_ROLE.assistant ? message.rating ?? null : undefined,
+    isNew: message.role === AI_CHAT_ROLE.assistant && message.isNew === true,
   }))
 }
 
@@ -89,19 +93,36 @@ export const toBubbles = (messages: readonly AIChatMessage[], outcome: AIChatSen
  * conversation is read again. A new conversation (nothing cached yet) starts from this turn alone.
  */
 export const appendTurn = (conversation: AIChatConversation | undefined, message: string, result: AIChatSendResult): AIChatConversation => {
-  const base: AIChatConversation = conversation ?? { id: result.conversationId, accountId: 0, language: result.language, title: '', createdAt: '', lastMessageAt: '', messages: [], actions: [] }
+  const base: AIChatConversation = conversation ?? { id: result.conversationId, accountId: 0, language: result.language, title: '', createdAt: '', lastMessageAt: '', isFavorite: false, messageCount: 0, messages: [], actions: [] }
   const lowest = base.messages.reduce((least, stored) => Math.min(least, stored.id), 0)
+  // The answer takes the id the API stored it under (so it can be rated at once); an answer that was not stored (a refusal) gets a local negative id and no rating buttons
+  const answerId = result.messageId ?? lowest - 2
   return {
     ...base,
     messages: [
       ...base.messages,
       { id: lowest - 1, role: AI_CHAT_ROLE.user, content: message, createdAt: '' },
-      { id: lowest - 2, role: AI_CHAT_ROLE.assistant, content: result.reply, createdAt: '', choices: result.choices ?? null, navigation: result.navigation ?? null, visuals: result.visuals ?? [], form: result.form ?? null, followUps: result.followUps ?? [] },
+      { id: answerId, role: AI_CHAT_ROLE.assistant, content: result.reply, createdAt: '', choices: result.choices ?? null, navigation: result.navigation ?? null, visuals: result.visuals ?? [], form: result.form ?? null, followUps: result.followUps ?? [], rating: null, isNew: true },
     ],
     // The card of this answer follows the local assistant message until the conversation is read again (then it follows the stored one)
-    actions: result.pendingAction ? [...base.actions, { ...result.pendingAction, messageId: lowest - 2 }] : base.actions,
+    actions: result.pendingAction ? [...base.actions, { ...result.pendingAction, messageId: answerId }] : base.actions,
   }
 }
+
+/** What the cache holds for one history list: every page read so far, as the API answered it. */
+export type AIChatHistoryData = InfiniteData<ApiResult<PagedResult<AIChatConversationSummary>>>
+
+/** One history list with the star of one conversation changed (every page of it); a conversation that is not in the list changes nothing. */
+export const setHistoryFavorite = (data: AIChatHistoryData | undefined, id: number, isFavorite: boolean): AIChatHistoryData | undefined =>
+  data && { ...data, pages: data.pages.map((page) => ({ ...page, data: { ...page.data, items: page.data.items.map((item) => (item.id === id ? { ...item, isFavorite } : item)) } })) }
+
+/** The line under the title of a history row: how long ago the conversation was last used and how many messages it holds. */
+export const aiChatConversationMeta = (lastUsed: string, messageCount: number): string =>
+  `${lastUsed} · ${String(messageCount)} ${messageCount === 1 ? 'message' : 'messages'}`
+
+/** The conversation with the rating of one answer changed (0 takes the rating away); a message that is not in the conversation changes nothing. */
+export const setMessageRating = (conversation: AIChatConversation | undefined, messageId: number, rating: AIChatRating): AIChatConversation | undefined =>
+  conversation ? { ...conversation, messages: conversation.messages.map((message) => (message.id === messageId ? { ...message, rating: rating === AI_CHAT_RATING.none ? null : rating } : message)) } : conversation
 
 /** The conversation with one approval card replaced by its newer state (the answer of an approval or a rejection); a card that is not in the conversation is added at the end. */
 export const replaceCard = (conversation: AIChatConversation | undefined, card: AIActionCard): AIChatConversation | undefined => {
@@ -163,6 +184,56 @@ export const splitBoldText = (text: string): AIChatTextPart[] => {
   return parts
 }
 
+const HEADING_LINE = /^ {0,3}#{1,3}[ \t]+(\S.*?)[ \t]*#*[ \t]*$/
+const BULLET_LINE = /^[ \t]*[-*\u2022][ \t]+(\S.*)$/
+const NUMBERED_LINE = /^[ \t]*(\d{1,3})[.)][ \t]+(\S.*)$/
+const CONTINUATION_LINE = /^[ \t]{2,}\S/
+
+/** The bullet drawn before an item of a bulleted list. */
+export const AI_CHAT_BULLET = '\u2022'
+
+/**
+ * Reads an assistant message as blocks, the small subset of markdown the assistant writes: a heading (`#` to `###`), a bulleted list (`-`, `*` or a bullet character), a numbered list (`1.`) and paragraphs
+ * (a line break inside a paragraph is kept). Nothing else is interpreted and no markup is turned into HTML: the screen draws every block with its own components and every other character as written. A list whose items
+ * are separated by a blank line stays one list; an indented line under an item continues it.
+ */
+export const parseAIChatBlocks = (text: string): AIChatBlock[] => {
+  const blocks: AIChatBlock[] = []
+  let open: 'paragraph' | 'list' | undefined
+  text.split(/\r?\n/).forEach((line, index) => {
+    const last = blocks.at(-1)
+    if (line.trim() === '') {
+      open = undefined
+      return
+    }
+    const heading = HEADING_LINE.exec(line)
+    if (heading) {
+      blocks.push({ kind: 'heading', line: index, text: heading[1] ?? '' })
+      open = undefined
+      return
+    }
+    const bullet = BULLET_LINE.exec(line)
+    const numbered = bullet ? null : NUMBERED_LINE.exec(line)
+    if (bullet || numbered) {
+      const ordered = numbered !== null
+      const item = { line: index, marker: numbered ? `${numbered[1] ?? ''}.` : AI_CHAT_BULLET, text: (bullet ?? numbered)?.at(-1) ?? '' }
+      if (last?.kind === 'list' && last.ordered === ordered) last.items.push(item)
+      else blocks.push({ kind: 'list', line: index, ordered, items: [item] })
+      open = 'list'
+      return
+    }
+    if (open === 'list' && last?.kind === 'list' && CONTINUATION_LINE.test(line)) {
+      const item = last.items.at(-1)
+      if (item) item.text = `${item.text}\n${line.trim()}`
+      return
+    }
+    if (open === 'paragraph' && last?.kind === 'paragraph') last.text = `${last.text}\n${line}`
+    else blocks.push({ kind: 'paragraph', line: index, text: line })
+    open = 'paragraph'
+  })
+  return blocks
+}
+
 /** Whether a route of a navigation card is safe to open. */
 export const isPortalRoute = (route: string): boolean => PORTAL_ROUTE.test(route)
 
@@ -210,5 +281,10 @@ export const toFormTurn = (result: AIChatPrepareResult, language: AIAssistantLan
 /** The share of the longest bar of a chart that one bar fills: the bars of a chart are drawn on one scale, so a bar is as long as its value is large next to the largest. */
 export const aiVisualBarMax = (chart: AIVisualChart): number => Math.max(1, ...chart.bars.map((bar) => bar.value))
 
-/** The text of an assistant message as it is copied: the same words the bubble shows, without the `**` marks of its bold pieces. */
-export const aiChatCopyText = (text: string): string => splitBoldText(text).map((part) => part.text).join('')
+const plainText = (text: string): string => splitBoldText(text).map((part) => part.text).join('')
+
+/** The text of an assistant message as it is copied: the same words the bubble shows, without the `**` marks of its bold pieces, a bullet as "- " and a numbered item with its number, blocks separated by a blank line. */
+export const aiChatCopyText = (text: string): string =>
+  parseAIChatBlocks(text)
+    .map((block) => (block.kind === 'list' ? block.items.map((item) => `${item.marker === AI_CHAT_BULLET ? '-' : item.marker} ${plainText(item.text)}`).join('\n') : plainText(block.text)))
+    .join('\n\n')

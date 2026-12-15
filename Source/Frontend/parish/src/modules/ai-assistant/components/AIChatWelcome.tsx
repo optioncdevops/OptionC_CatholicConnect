@@ -1,12 +1,11 @@
-import { ArrowRight, MessageSquareText, Sparkles } from '@app/components/icons/fontAwesome'
+import { ArrowRight, Sparkles } from '@app/components/icons/fontAwesome'
 import { Grid, Heading, Row, Show, Stack } from '@app/components/layout'
-import { Button, CenterIntro, Icon, IconBadge, PromptCard, RowButton } from '@app/components/ui'
-import { formatUtcDate } from '@app/utilities/dateFormat'
+import { Button, CenterIntro, Icon, IconBadge, PromptCard } from '@app/components/ui'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import type { AIChatConversationSummary } from '../types/AIAssistant.types'
-import { AI_CHAT_UNTITLED } from '../utils/aiAssistantUtils'
 import { AI_PROMPT_CATEGORIES } from '../utils/aiAssistantPrompts'
 import { AI_CHAT_PAGING } from '../validators/AIAssistant.validator'
+import { AIChatConversationRow } from './AIChatConversationRow'
 
 const QUESTION = 'How can I help you today?'
 const DEFAULT_LINE = 'Ask questions, find information and get help with Catholic Connect.'
@@ -22,13 +21,20 @@ export interface AIChatWelcomeProps {
   disabled: boolean
   /** Sends the question of a card at once. */
   onPick: (question: string) => void
+  /** The open conversation (its row is highlighted); none on a new chat. */
+  currentId?: number
+  /** The conversation whose star is being saved, if any. */
+  favoriteBusyId?: number
   onOpenConversation: (id: number) => void
+  onToggleFavorite: (conversation: AIChatConversationSummary) => void
+  onRename: (conversation: AIChatConversationSummary) => void
+  onRemove: (conversation: AIChatConversationSummary) => void
   onViewPrompts: () => void
   onViewHistory: () => void
 }
 
 /** The view of an empty conversation: a greeting, a card for each group of suggested questions (a click sends the first one), and the latest conversations. */
-export function AIChatWelcome({ firstName, greeting, conversations, disabled, onPick, onOpenConversation, onViewPrompts, onViewHistory }: AIChatWelcomeProps) {
+export function AIChatWelcome({ firstName, greeting, conversations, disabled, onPick, currentId, favoriteBusyId, onOpenConversation, onToggleFavorite, onRename, onRemove, onViewPrompts, onViewHistory }: AIChatWelcomeProps) {
   //#region Render
   const recent = conversations.slice(0, AI_CHAT_PAGING.recentCount)
   return (
@@ -68,13 +74,15 @@ export function AIChatWelcome({ firstName, greeting, conversations, disabled, on
             <Button id="btnViewAIChatHistory" size="xs" variant="ghost" endIcon={<Icon as={ArrowRight} size="xs" />} onClick={onViewHistory}>View History</Button>
           </Row>
           {recent.map((conversation) => (
-            <RowButton
+            <AIChatConversationRow
               key={conversation.id}
-              id={`btnRecentAIChat${String(conversation.id)}`}
-              icon={<Icon as={MessageSquareText} size="sm" />}
-              label={conversation.title || AI_CHAT_UNTITLED}
-              trailing={formatUtcDate(conversation.lastMessageAt)}
-              onClick={() => { onOpenConversation(conversation.id) }}
+              conversation={conversation}
+              current={conversation.id === currentId}
+              favoriteBusy={favoriteBusyId === conversation.id}
+              onOpen={onOpenConversation}
+              onToggleFavorite={onToggleFavorite}
+              onRename={onRename}
+              onRemove={onRemove}
             />
           ))}
         </Stack>

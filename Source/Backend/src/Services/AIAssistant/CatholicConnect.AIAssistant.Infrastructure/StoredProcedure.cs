@@ -121,11 +121,18 @@ namespace CatholicConnect.AIAssistant.Infrastructure
         /// <summary>Data tool GetStaffList of the Parish portal (script 077): the staff of the parish by name and role.</summary>
         public const string DataToolParishGetStaffList = "AIAssistant.usp_DataTool_ParishGetStaffList";
 
+        /// <summary>Data tool GetFamilyStatistics of the Parish portal: the figures of the Family Statistics page for this year (counts only).</summary>
+        public const string DataToolParishGetFamilyStatistics = "AIAssistant.usp_DataTool_ParishGetFamilyStatistics";
+
+        /// <summary>Data tool GetMemberStatistics of the Parish portal: the figures of the Member Statistics page (counts only).</summary>
+        public const string DataToolParishGetMemberStatistics = "AIAssistant.usp_DataTool_ParishGetMemberStatistics";
+
         /// <summary>The data tool procedures, the only names the data tool repository will run (a name that is not in this set is refused, so no other procedure can be reached through a tool call).</summary>
         public static readonly IReadOnlySet<string> DataToolProcedures = new HashSet<string>(StringComparer.Ordinal)
         {
             DataToolDioceseGetBishopMessage, DataToolDioceseGetDioceseOverview, DataToolDioceseGetRecentAnnouncements, DataToolDioceseGetBirthdays, DataToolDioceseFindParish, DataToolDioceseGetUpcomingEvents,
-            DataToolParishGetPastorMessage, DataToolParishGetParishOverview, DataToolParishGetMemberBirthdays, DataToolParishGetRecentAnnouncements, DataToolParishGetUpcomingEvents, DataToolParishGetMassSchedule, DataToolParishGetStaffList
+            DataToolParishGetPastorMessage, DataToolParishGetParishOverview, DataToolParishGetMemberBirthdays, DataToolParishGetRecentAnnouncements, DataToolParishGetUpcomingEvents, DataToolParishGetMassSchedule, DataToolParishGetStaffList,
+            DataToolParishGetFamilyStatistics, DataToolParishGetMemberStatistics
         };
 
         /// <summary>The right of an Acutis staff user to one AI Integration page (one row, AccessRight 0, 1 or 2).</summary>

@@ -43,7 +43,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
             var reply = Assert.IsType<AIChatReplyResult>(result.ResultData);
             Assert.Same(_card, reply.Navigation);
-            Assert.Equal([reply.Reply], _navigation.Replies);
+            Assert.Equal(["To add a family open /families and choose Add."], _navigation.Replies);
         }
 
         /// <summary>A FAQ answer gets the card too (its text names routes the same way).</summary>

@@ -1,11 +1,9 @@
--- AIAssistant service, step 5: token budgets and the ledger (owner decisions 2026-12-07, decisions 18 and 19).
---   AIAssistant.TokenBudget  one budget per scope: ScopeType 1 = one API key, 2 = one parish, 3 = one diocese (a pool that includes its parishes).
---                            All models count together. BalanceTokens is a counter kept in the same transaction as the ledger row, reconciled by the ledger sum.
---   AIAssistant.TokenLedger  append only: grants (+), usage (-), adjustments (+/-), expiry, monthly reset and refunds. Rows are never edited or deleted.
--- PeriodType 1 = Prepaid (grants, optional ExpiresOn), 2 = Monthly (MonthlyAllowance, refilled on NextResetOn, no rollover).
--- CountsKeySource decides which keys a parish/diocese budget counts: 1 platform keys only (default for a diocese), 2 client keys only, 3 all.
--- PeriodGrantedTokens is the total granted in the current period; it is the 100 percent of the used-percent shown to staff.
--- Depends on: 700_AIAssistant_Credential.sql. Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish.
+-- AIAssistant script 005: the token limit of a key and the append-only token ledger (owner decision 2026-12-09: only the budget of a key, scope 1, is debited and blocks; scopes 2 and 3 exist in the check constraint but are ignored).
+--   AIAssistant.TokenBudget  one row per scope: ScopeType 1 key (the limit of a key: Total = grant, Monthly = reset row), 2 parish, 3 diocese
+--   AIAssistant.TokenLedger  append only: grants, usage, adjustments, expiry, resets, refunds (the foreign key to AssistantRequest is added in 006)
+-- Depends on: 004.
+-- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish (see README.md). Comments that cite a script number (for example "script 054") mean the numbered scripts
+-- of the history before the rebuild of 2026-12-14; README.md ("Earlier script numbers") maps each of them to a file of this set.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO

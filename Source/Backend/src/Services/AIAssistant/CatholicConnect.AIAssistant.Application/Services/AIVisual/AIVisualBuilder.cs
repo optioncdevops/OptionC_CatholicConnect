@@ -22,6 +22,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIVisual
             {
                 AIVisualCatalog.DioceseOverviewTool => BuildOverview(result, AIVisualCatalog.DioceseOverview, language, question),
                 AIVisualCatalog.ParishOverviewTool => BuildOverview(result, AIVisualCatalog.ParishOverview, language, question),
+                AIVisualCatalog.FamilyStatisticsTool => BuildOverview(result, AIVisualCatalog.FamilyStatistics, language, question),
+                AIVisualCatalog.MemberStatisticsTool => BuildOverview(result, AIVisualCatalog.MemberStatistics, language, question),
                 AIVisualCatalog.DioceseBirthdaysTool or AIVisualCatalog.ParishBirthdaysTool => BuildBirthdays(result, language),
                 AIVisualCatalog.UpcomingEventsTool => BuildEvents(result, language),
                 _ => null
