@@ -18,6 +18,11 @@ export const AI_CHAT_ROLE = Object.freeze({ user: 1, assistant: 2 } as const)
 
 export type AIChatRole = (typeof AI_CHAT_ROLE)[keyof typeof AI_CHAT_ROLE]
 
+/** The rating a person gives an answer (`SaveAIChatFeedback`): 1 helpful, 2 not helpful, 0 takes the rating away. */
+export const AI_CHAT_RATING = Object.freeze({ none: 0, helpful: 1, notHelpful: 2 } as const)
+
+export type AIChatRating = (typeof AI_CHAT_RATING)[keyof typeof AI_CHAT_RATING]
+
 /** One option of a choice the assistant offers (`AIChoiceOptionResult`): a short label (it is sent as the person's next message), a one-line description and whether it is the recommended one (at most one is). Plain text. */
 export interface AIChoiceOption {
   label: string
@@ -106,6 +111,10 @@ export interface AIChatMessage {
   form?: AIChatForm | null
   /** Zero to three questions the person may ask next (an assistant message only; stored with the message, missing in an older one). */
   followUps?: string[]
+  /** The person's own rating of this answer (1 helpful, 2 not helpful); null or missing when it is not rated. */
+  rating?: AIChatRating | null
+  /** Set only by the screen on the answer that has just arrived (never by the API): the answer is revealed in steps once. */
+  isNew?: boolean
 }
 
 /** One row of the conversation history (`GetAIChatConversationList`), newest first. */
@@ -116,6 +125,10 @@ export interface AIChatConversationSummary {
   title: string
   createdAt: string
   lastMessageAt: string
+  /** The person starred this conversation: it is listed first and drawn with a filled star. */
+  isFavorite: boolean
+  /** How many messages the conversation holds (the person's and the assistant's). */
+  messageCount: number
 }
 
 /** The status codes of an approval card (`AIActionLimits`): the change the assistant prepared waits for the person (1), is being saved (2), was saved by the portal (3), was refused by it or could not be sent (4), was rejected (5) or expired (6). */
@@ -165,8 +178,43 @@ export interface AIChatConversation extends AIChatConversationSummary {
   actions: AIActionCard[]
 }
 
-/** The page of the history list: only the paging travels (the list is always newest first and has no search). */
-export type AIChatConversationQuery = Pick<PageQuery, 'pageNumber' | 'pageSize'>
+/** The page of the history list: the paging and an optional search (a part of the conversation title, read on the server); the list is always newest first. */
+export type AIChatConversationQuery = Pick<PageQuery, 'pageNumber' | 'pageSize' | 'search'> & {
+  /** True lists only the starred conversations (the search still applies); left out lists all. */
+  favoritesOnly?: boolean
+}
+
+/** The request of `SetAIChatConversationFavorite`: star (true) or unstar (false) one of the person's conversations. */
+export interface AIChatFavoriteInput {
+  id: number
+  isFavorite: boolean
+}
+
+/** The filter of the History tab: every conversation, or only the starred ones. */
+export type AIChatHistoryFilter = 'all' | 'favorites'
+
+/** The request of `RenameAIChatConversation`: the new title (1 to 200 characters, no control character). */
+export interface AIChatRenameInput {
+  id: number
+  title: string
+}
+
+/** The request of `ArchiveAIChatConversation`: the conversation leaves the person's history (the API keeps it). */
+export interface AIChatArchiveInput {
+  id: number
+}
+
+/** The request of `SaveAIChatFeedback`: the person's rating of one answer and, for a not helpful one, an optional reason (at most 300 characters). */
+export interface AIChatFeedbackInput {
+  messageId: number
+  rating: AIChatRating
+  comment?: string
+}
+
+/** The value of the rename form. */
+export interface AIChatRenameFormValues {
+  title: string
+}
 
 /** The size of a model as the API stores it: 1 Small, 2 Medium, 3 Large (a model that is not classified has none). */
 export type AIChatModelSizeTier = 1 | 2 | 3
@@ -220,11 +268,33 @@ export interface AIChatSendResult {
   form?: AIChatForm | null
   /** Zero to three follow-up questions in the chat language, each about data the person's role may read; empty or missing for any other answer. */
   followUps?: string[]
+  /** The id of the stored answer, so it can be rated at once; null or missing for an answer that was not stored (a refusal). */
+  messageId?: number | null
 }
 
 /** The value of the composer form. */
 export interface AIChatFormValues {
   message: string
+}
+
+/** One item of a list in an assistant message: its marker as written ("•" for a bullet, "1." for a numbered item) and its text (the bold marks are read when it is drawn). */
+export interface AIChatListItem {
+  /** The line of the message the item starts at (a stable key). */
+  line: number
+  marker: string
+  text: string
+}
+
+/** One block of an assistant message: a paragraph, a heading (drawn as a bold line) or a list. `line` is the line the block starts at (a stable key). */
+export type AIChatBlock =
+  | { kind: 'paragraph'; line: number; text: string }
+  | { kind: 'heading'; line: number; text: string }
+  | { kind: 'list'; line: number; ordered: boolean; items: AIChatListItem[] }
+
+/** What a send needs: the request and, when the person may stop the wait, the signal that cancels the call. */
+export interface AIChatSendRequest {
+  input: AIChatSendInput
+  signal?: AbortSignal
 }
 
 /** One bubble of the thread as the screen draws it. */
@@ -248,6 +318,10 @@ export interface AIChatBubble {
   followUps?: string[]
   /** The model that wrote this answer (its name and size), known only for the last answer of this screen; shown beside the assistant's name. */
   modelCaption?: string
+  /** The person's own rating of this answer; absent when it is not rated. */
+  rating?: AIChatRating | null
+  /** The answer has just arrived on this screen (it is revealed in steps once). */
+  isNew?: boolean
 }
 
 /** One group of suggested questions of the portal (a card on the welcome view and a heading on the Prompts tab). The first prompt is the question the card sends. */

@@ -1,9 +1,9 @@
-# AIAssistant phase 4, MANY KEYS PER CUSTOMER (owner decision 2026-12-08): behaviour checks of scripts 047 to 052 against a SCRATCH database:
-#   047 AIAssistant.TenantAiAccountKey and the migration of PlatformCredentialId                 048 fn_AccountKey_Usable and fn_AccountModel_AllowedAll (the usable keys, the allowed models across all keys)
+# AIAssistant phase 4, MANY KEYS PER CUSTOMER (owner decision 2026-12-08): behaviour checks of old scripts 047 to 052 (now in 004, 010, 012, 013, 015 and 016; see the README of Source/Database/AIAssistant) against a SCRATCH database:
+#   047 AIAssistant.TenantAiAccountKey (the data migration of PlatformCredentialId is no longer part of the scripts)              048 fn_AccountKey_Usable and fn_AccountModel_AllowedAll (the usable keys, the allowed models across all keys)
 #   049 usp_Access_Resolve and usp_Access_ResolveAccount (the key follows the model, the reasons 4, 5, 8)   050 usp_ApiCredential_Manage ActionId 1 and 2 and usp_CustomerKey_Add (one active own key PER PROVIDER)
 #   051 usp_TenantAccount_Manage (ActionId 7 key list, 8 link, 9 switch, the ignored KeyMode columns, the models checked against the keys, the StatusReason in the list and the detail)
 #   052 usp_Chat_Manage ActionId 8 (all usable keys, ProviderName) and usp_Model_Manage ActionId 6 (@ProviderIds)      plus the plan checks at 5,000 accounts and 20,000 keys (rolled back).
-# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/001 to 052 with   sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>   (every script twice).
+# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/001 to 026 with   sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>   (every script twice).
 # Run:           powershell -NoProfile -File db-test-account-keys.ps1 [-Server .\SQLEXPRESS] [-Database aiassistant_scratch]   (twice in a row is fine)
 # SAFETY: it refuses any database whose name does not end in "_scratch". It DELETES the AIAssistant account, key and chat rows first (like the other harnesses) and removes every provider, model, account and stub row it created
 #         when it ends. All data it invents is fake (ids 7301 and above, provider and model codes starting with p4-). The 5,000 account plan check runs inside a transaction that is ROLLED BACK.
@@ -105,33 +105,12 @@ try {
     $pkGrok = Add-PlatformKey $grok 'P4 platform grok'
     $pkThird = Add-PlatformKey $third 'P4 platform third'
 
-    # ---- 1. script 047: the table, the indexes and the migration ---------------------------------------------------------------------------------------
+    # ---- 1. script 047 (now in 004): the table and its indexes ---------------------------------------------------------------------------------------
     Test-Check '047: the table exists with its primary key, its two foreign keys and the credential index' "$(Invoke-Sql "SELECT COUNT(1) FROM sys.tables WHERE name = N'TenantAiAccountKey'")/$(Invoke-Sql "SELECT COUNT(1) FROM sys.key_constraints WHERE name = N'PK_TenantAiAccountKey'")/$(Invoke-Sql "SELECT COUNT(1) FROM sys.foreign_keys WHERE parent_object_id = OBJECT_ID(N'AIAssistant.TenantAiAccountKey')")/$(Invoke-Sql "SELECT COUNT(1) FROM sys.indexes WHERE name = N'IX_TenantAiAccountKey_CredentialId'")" '1/1/2/1'
     Test-Check '047: the columns are AccountId, CredentialId, IsActive, CreatedBy, CreatedAt, UpdatedBy, UpdatedAt' ((Invoke-Sql "SELECT STRING_AGG(name, ',') WITHIN GROUP (ORDER BY column_id) FROM sys.columns WHERE object_id = OBJECT_ID(N'AIAssistant.TenantAiAccountKey')")) 'AccountId,CredentialId,IsActive,CreatedBy,CreatedAt,UpdatedBy,UpdatedAt'
-    # a legacy state: four accounts written the way the old single-key model wrote them
-    $mig1 = New-Account 7301   # platform key only (KeyMode 1)
-    $mig2 = New-Account 7302   # platform key and an active own key
-    $mig3 = New-Account 7303   # no platform key, an active own key
-    $mig4 = New-Account 7304   # a platform key and a DISABLED own key only
-    $mig5 = New-Account 7305   # nothing
-    $ck2 = (Add-OwnKey $mig2 $gem 'mig2 own').Id
-    $ck3 = (Add-OwnKey $mig3 $gem 'mig3 own').Id
-    $ck4 = (Add-OwnKey $mig4 $gem 'mig4 own').Id
-    [void](Invoke-Sql "UPDATE AIAssistant.ApiCredential SET Status = 3 WHERE Id = $ck4")
-    [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = $pkGem, KeyMode = 1 WHERE Id IN ($mig1, $mig4); UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = $pkGrok, KeyMode = 1 WHERE Id = $mig2; UPDATE AIAssistant.TenantAiAccount SET KeyMode = 1 WHERE Id IN ($mig3, $mig5)")
-    [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET KeyMode = 2 WHERE Id = $mig4")
-    [void](Invoke-Sql "DELETE FROM AIAssistant.TenantAiAccountKey")
-    $script047 = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\047_AIAssistant_TenantAccountKey.sql'
-    $batches = [regex]::Split((Get-Content -Raw -Encoding UTF8 $script047), '(?m)^GO\s*$') | Where-Object { $_.Trim() -ne '' }
-    foreach ($b in $batches) { [void](Invoke-Sql $b) }
-    Test-Check '047: every PlatformCredentialId became an ACTIVE link row (three accounts)' (Invoke-Sql "SELECT STRING_AGG(CONCAT(AccountId, '-', CredentialId, '-', IsActive), ',') WITHIN GROUP (ORDER BY AccountId) FROM AIAssistant.TenantAiAccountKey") "$mig1-$pkGem-1,$mig2-$pkGrok-1,$mig4-$pkGem-1"
-    Test-Check '047: KeyMode is 2 only for an account with an ACTIVE own key (mig2 and mig3), else 1 (mig1, mig4 whose own key is disabled, mig5)' (Invoke-Sql "SELECT STRING_AGG(CONCAT(Id, ':', KeyMode), ',') WITHIN GROUP (ORDER BY Id) FROM AIAssistant.TenantAiAccount WHERE Id IN ($mig1, $mig2, $mig3, $mig4, $mig5)") "$mig1`:1,$mig2`:2,$mig3`:2,$mig4`:1,$mig5`:1"
-    foreach ($b in $batches) { [void](Invoke-Sql $b) }
-    Test-Check '047: the migration is idempotent (run again: the same three rows, nothing duplicated)' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TenantAiAccountKey") 3
-    [void](Invoke-Sql "UPDATE AIAssistant.TenantAiAccount SET PlatformCredentialId = $ck3 WHERE Id = $mig5")
-    foreach ($b in $batches) { [void](Invoke-Sql $b) }
-    Test-Check '047: a client key named as PlatformCredentialId is never linked' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TenantAiAccountKey WHERE AccountId = $mig5") 0
-    Test-Check '047: the migration left the old columns in place' (Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.TenantAiAccount WHERE Id = $mig1 AND PlatformCredentialId = $pkGem") 1
+    # the data migration of old script 047 (PlatformCredentialId into link rows) is not part of the baseline (scripts 001 to 026): only the constraints are proved
+    $mig1 = New-Account 7301
+    [void](Invoke-Sql "INSERT INTO AIAssistant.TenantAiAccountKey (AccountId, CredentialId) VALUES ($mig1, $pkGem)")
     Test-Throws '047: a link row cannot point at a credential that does not exist (foreign key)' { Invoke-Sql "INSERT INTO AIAssistant.TenantAiAccountKey (AccountId, CredentialId) VALUES ($mig5, 99999999)" }
     Test-Throws '047: one link row per account and credential (primary key)' { Invoke-Sql "INSERT INTO AIAssistant.TenantAiAccountKey (AccountId, CredentialId) VALUES ($mig1, $pkGem)" }
     # leave the migration accounts: the link rows and the keys are removed so the scenarios below start clean

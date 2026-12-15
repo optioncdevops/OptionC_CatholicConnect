@@ -12,7 +12,7 @@
       - Instruction text, the concise-answer line, the rules and page lead lines and the characters-per-token constant are READ FROM THE C# SOURCE (AIChatPrompt.cs, AIPromptSizeEstimator.cs) by a
         simple extraction: a `public const string Name = "..." + "...";` declaration is read literal by literal, `\"` `\\` `\n` unescaped. If a constant is renamed or no longer a plain
         string constant the script stops with exit 1 and says which one, instead of printing a wrong number; Test-MeasureAITokens.ps1 also checks that the extracted text is sane.
-      - The rules pack and its legend are READ FROM Source/Database/AIAssistant/018_AIAssistant_Guardrail.sql (the seeded LOCKED rules, rendered like usp_Guardrail_Manage ActionId 7). Staff rules added
+      - The rules pack and its legend are READ FROM Source/Database/AIAssistant/008_AIAssistant_Guardrail.sql (the seeded LOCKED rules) and 018_AIAssistant_Guardrail_Manage.sql (the legend; rendered like usp_Guardrail_Manage ActionId 7). Staff rules added
         in the Acutis portal are not known offline and make the real pack larger. If the seed cannot be read the rules size is skipped with a note (and counted as 0).
       - The page packs come from the extractor: Build-AIKnowledge.ps1 -DryRun -PackReport renders every menu page pack in PowerShell exactly like usp_Knowledge_RenderPacks (the largest Parish pack it
         gives, 1077 tokens, equals the largest pack the extractor test reads back from a scratch database). Staff edits on the AI Knowledge page change a pack and are not known offline.
@@ -109,18 +109,20 @@ $instructions = if ($NoConcise) { $body } else { "$body $conciseLead$wordLimit$c
 
 function Get-Tokens([string]$Text) { if ([string]::IsNullOrEmpty($Text)) { return 0 }; return [int][math]::Floor(($Text.Length + $charsPerToken - 1) / $charsPerToken) }
 
-# ---- the rules pack (seed of script 018) ----------------------------------------------------------------------------------------------------------------------------------------
+# ---- the rules pack (seed of script 008, the legend of script 018) ----------------------------------------------------------------------------------------------------------------------------------------
 $rulesNote = $null
 $rulesBlock = ''
 $ruleCount = 0
-$guardrailFile = Join-Path $root 'Source\Database\AIAssistant\018_AIAssistant_Guardrail.sql'
-if (-not (Test-Path -LiteralPath $guardrailFile)) { $rulesNote = 'script 018 not found: the rules block is skipped (counted as 0).' }
+$guardrailFile = Join-Path $root 'Source\Database\AIAssistant\008_AIAssistant_Guardrail.sql'
+$guardrailProcFile = Join-Path $root 'Source\Database\AIAssistant\018_AIAssistant_Guardrail_Manage.sql'
+if (-not ((Test-Path -LiteralPath $guardrailFile) -and (Test-Path -LiteralPath $guardrailProcFile))) { $rulesNote = 'script 008 or 018 not found: the rules block is skipped (counted as 0).' }
 else {
     $sql = [System.IO.File]::ReadAllText($guardrailFile, [System.Text.Encoding]::UTF8)
-    $legendMatch = [regex]::Match($sql, "CAST\(N'(Format: [^']*)'\s*\+\s*N'([^']*)'\s*\+\s*N'(L\|[^']*)'\s+AS nvarchar")
+    $legendSql = [System.IO.File]::ReadAllText($guardrailProcFile, [System.Text.Encoding]::UTF8)
+    $legendMatch = [regex]::Match($legendSql, "CAST\(N'(Format: [^']*)'\s*\+\s*N'([^']*)'\s*\+\s*N'(L\|[^']*)'\s+AS nvarchar")
     $valuesStart = $sql.IndexOf('USING (VALUES', [System.StringComparison]::Ordinal)
     $valuesEnd = if ($valuesStart -ge 0) { $sql.IndexOf(') AS source', $valuesStart, [System.StringComparison]::Ordinal) } else { -1 }
-    if (-not $legendMatch.Success -or $valuesStart -lt 0 -or $valuesEnd -lt 0) { $rulesNote = 'the seed of script 018 could not be read: the rules block is skipped (counted as 0).' }
+    if (-not $legendMatch.Success -or $valuesStart -lt 0 -or $valuesEnd -lt 0) { $rulesNote = 'the seed of script 008 or the legend of script 018 could not be read: the rules block is skipped (counted as 0).' }
     else {
         $legend = $legendMatch.Groups[1].Value + $legendMatch.Groups[2].Value + $legendMatch.Groups[3].Value
         $seed = $sql.Substring($valuesStart, $valuesEnd - $valuesStart)
@@ -135,7 +137,7 @@ else {
             $lines.Add('R|L|' + $m.Groups[1].Value + '|' + $effect + '|' + $m.Groups[3].Value.ToLowerInvariant() + '|' + $(if ($when.Count -gt 0) { $when -join ',' } else { '-' }) + '|' + $m.Groups[7].Value.Replace("''", "'"))
         }
         $ruleCount = $lines.Count
-        if ($ruleCount -eq 0) { $rulesNote = 'no seeded rule could be read from script 018: the rules block is skipped (counted as 0).' }
+        if ($ruleCount -eq 0) { $rulesNote = 'no seeded rule could be read from script 008: the rules block is skipped (counted as 0).' }
         else { $rulesBlock = $rulesLead + $legend + "`n" + ($lines -join "`n") }
     }
 }

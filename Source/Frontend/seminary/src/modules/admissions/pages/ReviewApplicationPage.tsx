@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
-import { Check, History, Undo2, UserPlus } from '@app/components/icons/fontAwesome'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Check, History, Pencil, Undo2, UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, IdentityCard, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard, TertiaryCard, Tooltip } from '@app/components/ui'
 import { formatDate, formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useApplication } from '../hooks/useAdmissions'
-import { ADMISSIONS_PATHS, asksOtherStage, isSentFromSponsor, pathLabel, sponsorTypeLabel, stageLabel, statusLabel, statusTone } from '../utils/admissionsUtils'
+import { ADMISSIONS_PATHS, asksOtherStage, isSentFromSponsor, pathLabel, sponsorTypeLabel, stageLabel, statusLabel, statusTone, yesNoLabel } from '../utils/admissionsUtils'
 import { APPLICATION_STATUS } from '../validators/Admissions.validator'
 import { ChecklistCard } from './partials/ChecklistCard'
 import { AcceptModal, ReturnModal } from './partials/DecisionModals'
@@ -20,6 +20,7 @@ const PAGE_TITLE = 'Review Application'
  */
 export default function ReviewApplicationPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const id = (useLocation().state as { id?: number } | null)?.id
   const { data: detail, isLoading, error } = useApplication(id)
   //#endregion
@@ -44,6 +45,10 @@ export default function ReviewApplicationPage() {
         title={application ? `${PAGE_TITLE} · ${applicant}` : PAGE_TITLE}
         breadcrumbs={[{ label: 'Admissions', to: ADMISSIONS_PATHS.list }, { label: PAGE_TITLE }]}
         actions={application ? (
+          <Row gap={2}>
+          <Show when={!closed}>
+            <Button id="btnEditApplication" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(ADMISSIONS_PATHS.edit, { state: { id: application.id } }) }}>Edit Application</Button>
+          </Show>
           <Show when={application.canDecide} fallback={<Badge tone="neutral">View Only · Accept And Return Need Formation Decisions</Badge>}>
             <Row gap={2}>
               <Tooltip content={ready || closed ? '' : 'Accept opens when every required item is received or waived.'}>
@@ -52,6 +57,7 @@ export default function ReviewApplicationPage() {
               <Button id="btnReturnApplication" variant="outline" startIcon={<Icon as={Undo2} />} disabled={closed} onClick={() => { setReturning(true) }}>Return With Reason</Button>
             </Row>
           </Show>
+          </Row>
         ) : undefined}
       />
       <Show when={error}>
@@ -86,7 +92,6 @@ export default function ReviewApplicationPage() {
                       <Fact id="txtEmail" label="Email" value={application.email} />
                       <Fact id="txtPhone" label="Phone" value={application.mobile} />
                       <Fact id="txtAddress" label="Address" value={address} />
-                      <Fact id="txtParish" label="Home Parish" value={application.homeParish} />
                       <Fact id="txtReceivedOn" label="Received Date" value={formatDate(application.applicationDate)} />
                       <Fact id="txtSponsorContact" label="Sponsor Contact" value={application.sponsorContact} />
                     </Grid>
@@ -99,6 +104,41 @@ export default function ReviewApplicationPage() {
                         </Grid>
                       </TertiaryCard>
                     </Show>
+                    <TertiaryCard id="cardParishDetails" title="Parish Details">
+                      <Grid cols={3}>
+                        <Fact id="txtParishName" label="Parish Name" value={application.homeParish} />
+                        <Fact id="txtParishCity" label="Parish City" value={application.parishCity} />
+                        <Fact id="txtParishPastor" label="Pastor" value={application.parishPastor} />
+                        <Fact id="txtParishPhone" label="Parish Phone" value={application.parishPhone} />
+                      </Grid>
+                    </TertiaryCard>
+                    <TertiaryCard id="cardFamilyDetails" title="Family Details">
+                      <Grid cols={2}>
+                        <Stack gap={2}>
+                          <Text weight="semibold">Father</Text>
+                          <Fact id="txtFatherName" label="Name" value={application.fatherName} />
+                          <Fact id="txtFatherOccupation" label="Occupation" value={application.fatherOccupation} />
+                          <Fact id="txtFatherPhone" label="Phone" value={application.fatherPhone} />
+                          <Fact id="txtFatherEmail" label="Email" value={application.fatherEmail} />
+                        </Stack>
+                        <Stack gap={2}>
+                          <Text weight="semibold">Mother</Text>
+                          <Fact id="txtMotherName" label="Name" value={application.motherName} />
+                          <Fact id="txtMotherOccupation" label="Occupation" value={application.motherOccupation} />
+                          <Fact id="txtMotherPhone" label="Phone" value={application.motherPhone} />
+                          <Fact id="txtMotherEmail" label="Email" value={application.motherEmail} />
+                        </Stack>
+                      </Grid>
+                    </TertiaryCard>
+                    <TertiaryCard id="cardCitizenship" title="Citizenship And Ethnicity">
+                      <Grid cols={3}>
+                        <Fact id="txtUsCitizen" label="United States Citizen" value={yesNoLabel(application.isUsCitizen)} />
+                        <Show when={application.isUsCitizen === false}>
+                          <Fact id="txtOriginCountry" label="Country Of Origin" value={application.originCountryName} />
+                        </Show>
+                        <Fact id="txtEthnicity" label="Ethnicity" value={application.ethnicity} />
+                      </Grid>
+                    </TertiaryCard>
                     <TertiaryCard id="cardEducation" title="Education History">
                       <Stack gap={1}>
                         {application.education.map((row, index) => <Text key={`${row.school}${String(index)}`}>{[row.school, row.program, row.years].filter(Boolean).join(' · ')}</Text>)}

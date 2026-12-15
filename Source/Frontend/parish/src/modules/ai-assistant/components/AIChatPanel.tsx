@@ -1,21 +1,24 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { ApiError } from '@app/config/httpClient'
 import { History, ListChecks, MessageSquareText, Plus } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Icon, IconButton, PinnedPanel, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Alert, ConfirmDialog, Icon, IconButton, PinnedPanel, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { useDebounce } from '@app/hooks/useDebounce'
 import { useSession } from '@app/stores/sessionStore'
 import { firstNameOf } from '@app/utilities/valueConvert'
-import { useAIChatConversation, useAIChatHistory, useAIChatModels, useDecideAIChatAction, usePrepareAIChatAction, useSendAIChatMessage } from '../hooks/useAIAssistant'
-import { AI_CHAT_ROLE, type AIActionCard, type AIActionDecision, type AIAssistantStatus, type AIChatFieldError, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatSendResult } from '../types/AIAssistant.types'
-import { AI_CHAT_AUTO_MODEL, resolveChatModelKey, toBubbles, toPrepareInput, toSendInput } from '../utils/aiAssistantUtils'
+import { useAIChatConversation, useAIChatHistory, useAIChatModels, useArchiveAIChatConversation, useDecideAIChatAction, usePrepareAIChatAction, useSendAIChatMessage, useSetAIChatFavorite } from '../hooks/useAIAssistant'
+import { AI_CHAT_ROLE, type AIActionCard, type AIActionDecision, type AIAssistantStatus, type AIChatConversationSummary, type AIChatFieldError, type AIChatHistoryFilter, type AIChatForm, type AIChatFormFieldValues, type AIChatFormValues, type AIChatSendResult } from '../types/AIAssistant.types'
+import { AI_CHAT_AUTO_MODEL, AI_CHAT_UNTITLED, cardsAfter, resolveChatModelKey, toBubbles, toPrepareInput, toSendInput } from '../utils/aiAssistantUtils'
+import { AI_CHAT_PAGING } from '../validators/AIAssistant.validator'
 import { AIChatActionForm } from './AIChatActionForm'
 import { AIChatComposer } from './AIChatComposer'
 import { AIChatHistory } from './AIChatHistory'
 import { AIChatModelMenu } from './AIChatModelMenu'
 import { AIChatPrompts } from './AIChatPrompts'
+import { AIChatRenameDialog } from './AIChatRenameDialog'
 import { AIChatThread } from './AIChatThread'
 import { AIChatWelcome } from './AIChatWelcome'
 
@@ -51,6 +54,8 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const location = useLocation()
   const user = useSession((state) => state.user)
   const history = useAIChatHistory()
+  const archive = useArchiveAIChatConversation()
+  const favorite = useSetAIChatFavorite()
   const send = useSendAIChatMessage()
   const models = useAIChatModels()
   const prepare = usePrepareAIChatAction(status.language)
@@ -68,9 +73,21 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const [chosenModel, setChosenModel] = useState(AI_CHAT_AUTO_MODEL)
   /** How many messages the conversation had when the person closed the form under the last answer: the form stays hidden until the conversation grows. */
   const [formClosedAt, setFormClosedAt] = useState<number>()
+  /** The controller of the send that is running: Stop cancels the call through it. */
+  const sending = useRef<AbortController | undefined>(undefined)
+  /** What is typed in the history search box; the server is asked for it after a short pause. */
+  const [historyText, setHistoryText] = useState('')
+  /** All conversations or only the favorites, on the History tab. */
+  const [historyFilter, setHistoryFilter] = useState<AIChatHistoryFilter>('all')
+  /** The conversation whose rename dialog is open, and the one whose removal waits for the answer of the confirmation. */
+  const [renaming, setRenaming] = useState<AIChatConversationSummary | null>(null)
+  const [removing, setRemoving] = useState<AIChatConversationSummary | null>(null)
   //#endregion
 
   //#region Functions
+  const historySearch = useDebounce(historyText.trim(), AI_CHAT_PAGING.searchDebounceMs)
+  // The History tab reads its own (searched) list; with no search it is the same list as the welcome view and the latest conversation use, so nothing is read twice
+  const historyView = useAIChatHistory(historySearch, historyFilter === 'favorites')
   const conversationId = chosen === 'new' ? undefined : (chosen ?? history.data?.[0]?.id)
   const conversation = useAIChatConversation(conversationId)
   const decide = useDecideAIChatAction(conversationId)
@@ -89,6 +106,10 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   const messageCount = messageList.length
   const lastMessage = messageList.at(-1)
   const threadForm = lastMessage?.role === AI_CHAT_ROLE.assistant && formClosedAt !== messageCount ? lastMessage.form ?? undefined : undefined
+  // Try Again repeats the question of the last answer, but only when a second try makes sense: the answer is an ordinary one (no refusal, no choice, no approval card) and the person's question stands right before it
+  const lastBubble = bubbles.at(-1)
+  const lastQuestion = bubbles.at(-2)
+  const retryText = lastBubble?.role === AI_CHAT_ROLE.assistant && !lastBubble.isNotice && !lastBubble.choices && cardsAfter(cards, lastBubble.messageId).length === 0 && lastQuestion?.role === AI_CHAT_ROLE.user ? lastQuestion.text : undefined
 
   const choose = (next: number | 'new') => {
     setChosen(next)
@@ -101,18 +122,32 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
 
   //#region Handlers
   const onSend = async (values: AIChatFormValues): Promise<boolean> => {
+    const request = new AbortController()
+    sending.current = request
     try {
-      const result = await send.mutateAsync(toSendInput(conversationId, values, location.pathname, canChooseModel && selectedModel !== AI_CHAT_AUTO_MODEL ? selectedModel : undefined))
+      const result = await send.mutateAsync({ input: toSendInput(conversationId, values, location.pathname, canChooseModel && selectedModel !== AI_CHAT_AUTO_MODEL ? selectedModel : undefined), signal: request.signal })
       setChosen(result.data.conversationId)
       setOutcome(result.data)
       if (result.data.isBlocked) setLocked(true)
       return true
     } catch (e) {
+      // The person pressed Stop: nothing is shown as an error, and the typed text stays in the box to be edited
+      if (request.signal.aborted) {
+        send.reset()
+        return false
+      }
       if (e instanceof ApiError && e.status === FORBIDDEN) setLocked(true)
       // The conversation is gone: the next message starts a new one, and the typed text stays.
       if (e instanceof ApiError && e.status === NOT_FOUND) setChosen('new')
       return false
+    } finally {
+      if (sending.current === request) sending.current = undefined
     }
+  }
+
+  /** The Stop button of the waiting bubble: cancels the call in the browser (the server may still finish the answer). */
+  const onStop = () => {
+    sending.current?.abort()
   }
 
   /** The Approve and Reject buttons of an approval card. The answer carries the portal's own status and message (the toast shows them unchanged, titled with the panel); a refused or failed call shows the API's text. */
@@ -129,6 +164,32 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
     if (composerOff) return
     setTab('chat')
     void onSend({ message: question })
+  }
+
+  /** The star of a conversation: it is turned on or off at once and goes back when the API refuses; the API's message shows in a toast (rule F-11). */
+  const onToggleFavorite = async (conversation: AIChatConversationSummary) => {
+    try {
+      notify.result(pageTitle, await favorite.mutateAsync({ id: conversation.id, isFavorite: !conversation.isFavorite }))
+    } catch (e) {
+      notify.failure(pageTitle, e)
+    }
+  }
+
+  /** The Yes button of the removal confirmation: the conversation leaves the history; when it is the open one the panel goes back to a new chat. The API's message shows in a toast (rule F-11). */
+  const onConfirmRemove = async () => {
+    if (!removing) return
+    try {
+      notify.result(pageTitle, await archive.mutateAsync({ id: removing.id }))
+      if (removing.id === conversationId) choose('new')
+      setRemoving(null)
+    } catch (e) {
+      notify.failure(pageTitle, e)
+    }
+  }
+
+  /** The Try Again button under the last answer: the last question is sent again, like a typed one. */
+  const onRetry = () => {
+    if (retryText) onPick(retryText)
   }
 
   /**
@@ -193,7 +254,10 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
             onDecide={(card, decision) => { void onDecide(card, decision) }}
             onChoose={onPick}
             choicesDisabled={composerOff}
-            pendingText={send.isPending ? send.variables.message : undefined}
+            pendingText={send.isPending ? send.variables.input.message : undefined}
+            onStop={onStop}
+            onRetry={retryText && !composerOff ? onRetry : undefined}
+            conversationId={conversationId}
             assistantName={status.assistantName}
             empty={
               <AIChatWelcome
@@ -202,7 +266,12 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
                 conversations={history.data ?? []}
                 disabled={composerOff}
                 onPick={onPick}
+                currentId={conversationId}
+                favoriteBusyId={favorite.isPending ? favorite.variables.id : undefined}
                 onOpenConversation={choose}
+                onToggleFavorite={(conversation) => { void onToggleFavorite(conversation) }}
+                onRename={setRenaming}
+                onRemove={setRemoving}
                 onViewPrompts={() => { setTab('prompts') }}
                 onViewHistory={() => { setTab('history') }}
               />
@@ -218,15 +287,24 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
       <Show when={tab === 'history'}>
         <TabPanel tabsId={TABS_ID} tabKey="history" tabId="tabAIChatHistory" fill>
           <AIChatHistory
-            conversations={history.data ?? []}
+            conversations={historyView.data ?? []}
             currentId={conversationId}
-            loading={history.isLoading}
-            error={history.error ? errorMessage(history.error) : undefined}
+            loading={historyView.isLoading}
+            error={historyView.error ? errorMessage(historyView.error) : undefined}
             pageTitle={pageTitle}
-            hasMore={history.hasNextPage}
-            loadingMore={history.isFetchingNextPage}
-            onLoadMore={() => { void history.fetchNextPage() }}
+            hasMore={historyView.hasNextPage}
+            loadingMore={historyView.isFetchingNextPage}
+            onLoadMore={() => { void historyView.fetchNextPage() }}
             onOpen={choose}
+            search={historyText}
+            searched={historySearch !== ''}
+            onSearchChange={setHistoryText}
+            filter={historyFilter}
+            onFilterChange={setHistoryFilter}
+            favoriteBusyId={favorite.isPending ? favorite.variables.id : undefined}
+            onToggleFavorite={(conversation) => { void onToggleFavorite(conversation) }}
+            onRename={setRenaming}
+            onRemove={setRemoving}
           />
         </TabPanel>
       </Show>
@@ -236,6 +314,19 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
           <AIChatPrompts disabled={composerOff} onPick={onPick} />
         </TabPanel>
       </Show>
+      <AIChatRenameDialog conversation={renaming} pageTitle={pageTitle} onClose={() => { setRenaming(null) }} />
+      <ConfirmDialog
+        id="dlgRemoveAIChat"
+        open={removing !== null}
+        title="Remove This Conversation?"
+        message="It will no longer be listed in your history."
+        recordName={removing ? removing.title || AI_CHAT_UNTITLED : undefined}
+        confirmLabel="Remove"
+        tone="danger"
+        loading={archive.isPending}
+        onConfirm={() => { void onConfirmRemove() }}
+        onCancel={() => { setRemoving(null) }}
+      />
     </PinnedPanel>
   )
   //#endregion

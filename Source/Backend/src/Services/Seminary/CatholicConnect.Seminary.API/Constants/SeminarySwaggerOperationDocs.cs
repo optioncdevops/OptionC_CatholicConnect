@@ -282,6 +282,12 @@ namespace CatholicConnect.Seminary.API.Constants
             /// <summary>Description of UpdateChecklistItem.</summary>
             public const string UpdateChecklistItemDescription = "Marks one checklist row Missing, Received or Waived with a note and an expiry date; the application status follows.";
 
+            /// <summary>Summary of UpdateApplication.</summary>
+            public const string UpdateApplicationSummary = "Update Application";
+
+            /// <summary>Description of UpdateApplication.</summary>
+            public const string UpdateApplicationDescription = "Changes the details of an open application (New, Missing Items or Ready); the checklist, status and number stay as they are.";
+
             /// <summary>Summary of AcceptApplication.</summary>
             public const string AcceptApplicationSummary = "Accept Application";
 

@@ -18,6 +18,9 @@ namespace CatholicConnect.Seminary.Infrastructure.Constants
         /// <summary>Maximum length of the sponsor contact and the guardian name.</summary>
         public const int ContactMaxLength = 150;
 
+        /// <summary>Maximum length of a parent's occupation and of the ethnicity (script 866).</summary>
+        public const int OccupationMaxLength = 100;
+
         /// <summary>Maximum length of the intended academic year ("2027-2028").</summary>
         public const int StartYearMaxLength = 20;
 

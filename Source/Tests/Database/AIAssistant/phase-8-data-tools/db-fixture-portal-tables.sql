@@ -57,6 +57,13 @@ BEGIN
     ALTER TABLE Parish.Member ADD BirthMonthDay AS CAST(MONTH(DateOfBirth) * 100 + DAY(DateOfBirth) AS smallint) PERSISTED;
     CREATE INDEX IX_Member_BirthMonthDay ON Parish.Member (ParishId, BirthMonthDay) INCLUDE (FamilyId, LastName, FirstName, IsActive, IsArchived) WHERE IsDeleted = 0;
 END
+-- the columns the two statistics tools (Family Statistics 73, Member Statistics 74) read: types as in 064_Parish_People.sql (for a fixture that was created before they were added)
+IF COL_LENGTH(N'Parish.Family', N'RegisteredOn') IS NULL ALTER TABLE Parish.Family ADD RegisteredOn date NOT NULL CONSTRAINT DF_FixFamily_RegisteredOn DEFAULT (CAST(SYSUTCDATETIME() AS date));
+IF COL_LENGTH(N'Parish.Family', N'InactiveOn') IS NULL ALTER TABLE Parish.Family ADD InactiveOn date NULL;
+IF COL_LENGTH(N'Parish.Family', N'DeletedAt') IS NULL ALTER TABLE Parish.Family ADD DeletedAt datetime2(3) NULL;
+IF COL_LENGTH(N'Parish.Member', N'Gender') IS NULL ALTER TABLE Parish.Member ADD Gender tinyint NOT NULL CONSTRAINT DF_FixMember_Gender DEFAULT 0;
+IF COL_LENGTH(N'Parish.Member', N'CreatedAt') IS NULL ALTER TABLE Parish.Member ADD CreatedAt datetime2(3) NOT NULL CONSTRAINT DF_FixMember_CreatedAt DEFAULT (SYSUTCDATETIME());
+IF OBJECT_ID(N'Parish.FamilyTransfer', N'U') IS NULL CREATE TABLE Parish.FamilyTransfer (Id int IDENTITY (1, 1) NOT NULL PRIMARY KEY, FamilyId int NOT NULL, FromParishId int NOT NULL, ToParishId int NOT NULL, TransferredAt datetime2(3) NOT NULL DEFAULT SYSUTCDATETIME());
 IF OBJECT_ID(N'Parish.Council', N'U') IS NULL CREATE TABLE Parish.Council (Id int IDENTITY (1, 1) NOT NULL PRIMARY KEY, ParishId int NOT NULL, IsDeleted bit NOT NULL DEFAULT 0);
 IF OBJECT_ID(N'Parish.Association', N'U') IS NULL CREATE TABLE Parish.Association (Id int IDENTITY (1, 1) NOT NULL PRIMARY KEY, ParishId int NOT NULL, IsDeleted bit NOT NULL DEFAULT 0);
 IF OBJECT_ID(N'Parish.Community', N'U') IS NULL CREATE TABLE Parish.Community (Id int IDENTITY (1, 1) NOT NULL PRIMARY KEY, ParishId int NOT NULL, IsDeleted bit NOT NULL DEFAULT 0);

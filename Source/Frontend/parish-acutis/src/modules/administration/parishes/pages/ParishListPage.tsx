@@ -14,7 +14,7 @@ import { openInNewTab } from '@app/utilities/openInNewTab'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { loadAllParishes, useCreateParishLoginTransfer, useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
 import type { ParishListQuery, ParishSummary } from '../types/Parish.types'
-import { PARISH_CUSTOMERS_TYPE_OPTIONS, PARISH_PATHS, parishAddress, isParishInactive, parishCustomersTypeLabel, parishStatusLabel, toAutoLoginUrl } from '../utils/parishUtils'
+import { PARISH_CUSTOMERS_TYPE_OPTIONS, PARISH_DEFAULT_CUSTOMERS_TYPE, PARISH_PATHS, parishAddress, isParishInactive, parishCustomersTypeLabel, parishStatusLabel, toAutoLoginUrl } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Details'
 
@@ -35,7 +35,8 @@ export default function ParishListPage() {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [dioceseId, setDioceseId] = useState<string | null>(null)
-  const [customersType, setCustomersType] = useState<string | null>(null)
+  // The Category filter starts on Active Parish (owner request); a cleared select shows every category.
+  const [customersType, setCustomersType] = useState<string | null>(PARISH_DEFAULT_CUSTOMERS_TYPE)
   const [deleteId, setDeleteId] = useState<number | null>(null)
   // The server data follows the table state and the diocese and Customers Type filters (the query key holds the whole query).
   const query: ParishListQuery = {

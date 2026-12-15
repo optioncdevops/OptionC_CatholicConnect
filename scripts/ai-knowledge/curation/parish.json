@@ -860,6 +860,33 @@
       "purposeEs": "Una bandeja personal para cualquier usuario con sesión, sin necesitar un derecho de menú: conversaciones con la oficina parroquial, las notificaciones del usuario, preferencias de SMS, correo y notificaciones con categorías de noticias, peticiones de oración y el muro de oración, y suscripciones a boletines. Su pestaña Párroco y Boletín muestra por ahora solo texto de ejemplo.",
       "related": ["/notifications", "/prayer", "/newsletters"]
     },
+    "/communication-center/:tab?": {
+      "titleEn": "Communication Center Tabs",
+      "titleEs": "Pestañas del Centro de Comunicación",
+      "purposeEn": "One address for each tab of the Communication Center: messages, notifications, sms-email-notifications, pastor-bulletin, prayer-requests and newsletters. A link or a reload opens the same tab; with no tab it opens Messages.",
+      "purposeEs": "Una dirección para cada pestaña del Centro de Comunicación: mensajes, notificaciones, sms-email-notifications, pastor-bulletin, prayer-requests y boletines. Un enlace o una recarga abre la misma pestaña; sin pestaña abre Mensajes.",
+      "owner": "/communication-center"
+    },
+    "/community-directory": {
+      "titleEs": "Directorio de la Comunidad",
+      "purposeEn": "The read-only directory of the signed-in user's parish: a banner with the counts, a search across the whole directory, and tabs for the Parish, Members, Ministries, Parish Staff, Parish Council, School and Groups. Only the open tab is loaded, in cards of 24. A message icon opens a new message for a person who can sign in; the household's listing choices are in Account And Security, Privacy Settings.",
+      "purposeEs": "El directorio de solo lectura de la parroquia del usuario con sesión: un banner con los totales, una búsqueda en todo el directorio y pestañas de Parroquia, Miembros, Ministerios, Personal Parroquial, Consejo Parroquial, Escuela y Grupos. Solo se carga la pestaña abierta, en tarjetas de 24. Un icono de mensaje abre un mensaje nuevo para una persona que puede iniciar sesión; las opciones de listado del hogar están en Cuenta y Seguridad, Configuración de Privacidad.",
+      "related": ["/directory-contacts", "/account-security"]
+    },
+    "/directory-contacts": {
+      "titleEn": "Who To Contact For",
+      "titleEs": "A Quién Contactar",
+      "purposeEn": "The parish's topics and who to contact for each (at most 50 rows). A Read/Write role on the directory adds, edits and deletes a row; a Read Only role sees the list only.",
+      "purposeEs": "Los temas de la parroquia y a quién contactar para cada uno (50 filas como máximo). Un rol de Lectura/Escritura en el directorio agrega, edita y elimina una fila; un rol de Solo Lectura solo ve la lista.",
+      "owner": "/community-directory"
+    },
+    "/account-security": {
+      "titleEn": "Account And Security",
+      "titleEs": "Cuenta y Seguridad",
+      "purposeEn": "The signed-in user's own settings, opened from My Profile, with no menu right needed. Built now: Change Password and Privacy Settings (whether the household appears in the Community Directory). User Preferences, Multi-Factor Authentication, Communication Preferences, Language Settings, Login History and Device Management show Coming Soon.",
+      "purposeEs": "Los ajustes propios del usuario con sesión, abiertos desde Mi Perfil, sin necesitar un derecho de menú. Disponibles ahora: Cambiar Contraseña y Configuración de Privacidad (si el hogar aparece en el Directorio de la Comunidad). Preferencias de Usuario, Autenticación de Múltiples Factores, Preferencias de Comunicación, Configuración de Idioma, Historial de Inicio de Sesión y Administración de Dispositivos muestran Coming Soon (Próximamente).",
+      "related": ["/community-directory"]
+    },
     "/cluster-dashboard": {
       "titleEs": "Panel del Clúster",
       "purposeEn": "For a parish that belongs to a cluster: the combined figures of the parishes of the cluster (or one chosen parish) for a period, with consolidated reports to print. A role with Read/Write access can also switch to work in another parish of the cluster; Read Only only looks. It is available only while the user's own parish is in a cluster.",

@@ -181,5 +181,47 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Profile
         {
             Assert.Equal([ParishMessages.PhotoInvalidType], PhotoMessages(File([0x3C, 0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0x3E], "photo.png")));
         }
+
+        [Fact]
+        public void SendEmailChangeCode_ValidEmail_IsValid()
+        {
+            Assert.True(new SendEmailChangeCodeDTOValidator().Validate(new SendEmailChangeCodeDTO { Email = "new@example.org" }).IsValid);
+        }
+
+        [Theory]
+        [InlineData("", ParishMessages.EmailRequired)]
+        [InlineData("not-an-email", ParishMessages.EmailInvalid)]
+        public void SendEmailChangeCode_EmailMissingOrInvalid_FailsWithItsMessage(string email, string message)
+        {
+            string[] messages = [.. new SendEmailChangeCodeDTOValidator().Validate(new SendEmailChangeCodeDTO { Email = email }).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Equal([message], messages);
+        }
+
+        [Fact]
+        public void ChangeEmail_EmailAndSixDigitCode_IsValid()
+        {
+            Assert.True(new ChangeEmailDTOValidator().Validate(new ChangeEmailDTO { Email = "new@example.org", Code = "012345" }).IsValid);
+        }
+
+        [Theory]
+        [InlineData("", ParishMessages.EmailCodeRequired)]
+        [InlineData("12345", ParishMessages.EmailCodeInvalid)]
+        [InlineData("1234567", ParishMessages.EmailCodeInvalid)]
+        [InlineData("12a456", ParishMessages.EmailCodeInvalid)]
+        public void ChangeEmail_CodeMissingOrNotSixDigits_FailsWithItsMessage(string code, string message)
+        {
+            string[] messages = [.. new ChangeEmailDTOValidator().Validate(new ChangeEmailDTO { Email = "new@example.org", Code = code }).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Equal([message], messages);
+        }
+
+        [Fact]
+        public void ChangeEmail_InvalidEmail_FailsWithTheEmailRuleOfTheBase()
+        {
+            string[] messages = [.. new ChangeEmailDTOValidator().Validate(new ChangeEmailDTO { Email = "x", Code = "123456" }).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Equal([ParishMessages.EmailInvalid], messages);
+        }
     }
 }

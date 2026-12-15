@@ -47,8 +47,24 @@ namespace CatholicConnect.Parish.API.Validators.Profile
     }
 
     /// <summary>
-    /// FluentValidation validator for ChangeEmailDTO (the Change Email dialog): an e-mail address of at most 255 characters and the current password.
-    /// Whether the password is right and the e-mail is free are business rules of the procedure.
+    /// FluentValidation validator for SendEmailChangeCodeDTO (the Send OTP button of the Change Email dialog): an e-mail address of at most 255 characters.
+    /// Whether the e-mail is free is a business rule of the procedure. ChangeEmailDTOValidator includes these rules.
+    /// </summary>
+    public class SendEmailChangeCodeDTOValidator: AbstractValidator<SendEmailChangeCodeDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the button.
+        /// </summary>
+        public SendEmailChangeCodeDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishMessages.EmailTooLong).EmailAddress().WithMessage(ParishMessages.EmailInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for ChangeEmailDTO (the Save button of the Change Email dialog): the e-mail rules of SendEmailChangeCodeDTOValidator and a code
+    /// of exactly six digits. Whether the code is right, live and not exhausted is a business rule of the procedure.
     /// </summary>
     public class ChangeEmailDTOValidator: AbstractValidator<ChangeEmailDTO>
     {
@@ -58,8 +74,8 @@ namespace CatholicConnect.Parish.API.Validators.Profile
         public ChangeEmailDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishMessages.EmailTooLong).EmailAddress().WithMessage(ParishMessages.EmailInvalid);
-            RuleFor(input => input.CurrentPassword).NotEmpty().WithMessage(ParishMessages.CurrentPasswordRequired).MaximumLength(AuthenticationLimits.PasswordMaxLength).WithMessage(ParishMessages.PasswordTooLong);
+            Include(new SendEmailChangeCodeDTOValidator());
+            RuleFor(input => input.Code).NotEmpty().WithMessage(ParishMessages.EmailCodeRequired).Matches(ProfileLimits.EmailCodePattern).WithMessage(ParishMessages.EmailCodeInvalid);
         }
     }
 

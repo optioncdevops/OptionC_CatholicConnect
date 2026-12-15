@@ -24,6 +24,8 @@ The card is built by the server, with no model call and no tokens, from the head
 |---|---|
 | `GetDioceseOverview` | Title "Diocese Overview". Headline figures (the ones the role may read): Parishes, Pastors, Families In The Parishes, Members In The Parishes. Charts: **People** (Pastors, Staff, Religious Men, Religious Women, Seminarians) and **Organizations** (Parishes, Mission Parishes, Vicariates, Institutes, Ministry Bodies, Programs) |
 | `GetParishOverview` | Title "Parish Overview". Headline figures: Families, Members, Councils, Associations. Chart **Groups** (Councils, Associations, Communities, Institutions) |
+| `GetFamilyStatistics` | Title "Family Statistics" (added 2026-12-14). Headline figures: Active Families, Inactive Families, New Families This Year, New Families In The Last 30 Days. Charts **Families Now** (active, inactive) and **Changes This Year** (new, made inactive, transferred out, deleted) |
+| `GetMemberStatistics` | Title "Member Statistics" (added 2026-12-14). Headline figures: Members, Active Members, Men, Women. Charts **By Gender** and **By Age** (children under 18, adults 18 to 64, seniors 65 and over). A question that names one figure ("How many women...?") shows only that figure |
 | `GetBirthdays` (Diocese), `GetMemberBirthdays` (Parish) | Title "Birthdays". Figure **Birthdays** = the exact total of the header, with the period as the note; when some people are only counted (under 18 or an implausible date of birth, `WithheldCount` above 0) also **Named** and **Counted Only**. No card for 0 |
 | `GetUpcomingEvents` | Title "Upcoming Events". Figure **Events** = the exact total of the header, with the period. No card for 0 |
 

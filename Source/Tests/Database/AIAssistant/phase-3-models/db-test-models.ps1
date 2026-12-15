@@ -1,11 +1,11 @@
 # AIAssistant phase 3, any provider and the models of a customer (owner decisions 2026-12-08): behaviour checks of scripts 039 to 046 against a SCRATCH database:
 #   039 the providers xai and groq and HasAdapter 1 for the kinds 2, 3 and 4          040 usp_Provider_Manage ActionId 1 (staff add an OpenAI compatible provider)
 #   041 Model.SizeTier, usp_Model_Manage (SizeTier on add, update and list; ActionId 6, the model picker)
-#   042 AIAssistant.TenantAiAccountModel and AIAssistant.fn_AccountModel_Allowed (the allowed-model rule: all / subset / default / other provider / key restriction / inactive)
+#   042 AIAssistant.TenantAiAccountModel and the allowed-model rule (all / subset / default / other provider / key restriction / inactive); the rule lives in AIAssistant.fn_AccountModel_AllowedAll since the keys redesign (the single-key function fn_AccountModel_Allowed was dropped), read here for the one key of an account
 #   043 usp_TenantAccount_Manage with @ModelIds and @DefaultModelId (insert, update, get: the new refusals, the atomic save, the stale flag)
 #   044 usp_Access_Resolve (@RequestedModelId) and usp_Access_ResolveAccount (AllowedModelCount, RequestedModelAllowed, the model name and size)
 #   045 usp_Chat_Manage ActionId 8 (the models a chat user can pick)                    046 the platform key with cipher text (CK_ApiCredential_Value, usp_ApiCredential_Manage ActionId 7)
-# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/001 to 072 with   sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>
+# Prepare once:  create the database, run ..\phase-1\db-stub-prerequisites.sql, then apply Source/Database/AIAssistant/001 to 026 with   sqlcmd -S .\SQLEXPRESS -E -C -I -b -f 65001 -d aiassistant_scratch -i <script>
 #                (every script twice; on aiadmin_scratch the scripts 001 to 015, 019 to 025, 029, 035, 036 and 039 to 046 are enough: this harness needs 002 to 012, 015, 020 to 022 and 039 to 046).
 # Run:           powershell -NoProfile -File db-test-models.ps1 [-Server .\SQLEXPRESS] [-Database aiassistant_scratch]   (twice in a row is fine; run db-test-chat.ps1 FIRST on a fresh database, as the README says)
 # SAFETY: it refuses any database whose name does not end in "_scratch". It DELETES the AIAssistant account, key and chat rows first (like db-test-chat.ps1) and removes every provider, model, account and stub row it
@@ -63,7 +63,7 @@ function Test-Throws([string]$Name, [scriptblock]$Block) {
 
 # the ids of the allowed models of an account and key, in the order of the rule's default flag then size: "id*" marks the default
 function Get-Allowed([int]$account, [int]$credential) {
-    $rows = (Invoke-Rows "SELECT ModelId, IsDefault, SizeTier FROM AIAssistant.fn_AccountModel_Allowed($account, $credential) ORDER BY CASE WHEN SizeTier IS NULL THEN 255 ELSE SizeTier END, ModelId").Rows
+    $rows = (Invoke-Rows "SELECT ModelId, IsDefault, SizeTier FROM AIAssistant.fn_AccountModel_AllowedAll($account) WHERE CredentialId = $credential ORDER BY CASE WHEN SizeTier IS NULL THEN 255 ELSE SizeTier END, ModelId").Rows
     return (($rows | ForEach-Object { if ($_.IsDefault) { "$($_.ModelId)*" } else { "$($_.ModelId)" } }) -join ',')
 }
 
@@ -105,7 +105,7 @@ try {
     Test-Check '072: the limits obey CK_Model_Limits and no seeded model is marked as a default (the default is the setting DefaultModelCode)' "$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.Model WHERE ModelCode IN (N'gpt-4o', N'openai/gpt-oss-120b', N'gemini-2.5-pro') AND ContextWindow > 0 AND MaxOutputTokens <= ContextWindow")/$(Invoke-Sql "SELECT SettingValue FROM AIAssistant.Setting WHERE SettingKey = N'DefaultModelCode'")" '3/claude-haiku-5-5'
     $gptOssId = Invoke-Sql "SELECT m.Id FROM AIAssistant.Model AS m INNER JOIN AIAssistant.Provider AS p ON p.Id = m.ProviderId WHERE p.Code = N'groq' AND m.ModelCode = N'openai/gpt-oss-120b'"
     [void](Invoke-Sql "UPDATE AIAssistant.Model SET DisplayName = N'Staff renamed', SizeTier = 1, ContextWindow = 4242, MaxOutputTokens = 1000, IsActive = 0 WHERE Id = $gptOssId")
-    $seedFile = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\072_AIAssistant_Model_Seed.sql'
+    $seedFile = Join-Path $PSScriptRoot '..\..\..\..\Database\AIAssistant\002_AIAssistant_ProviderModel.sql'
     $modelsBefore072 = Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.Model"
     & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $seedFile | Out-Null
     Test-Check '072: running the seed again inserts nothing and never overwrites a row staff edited (name, size, limit, inactive)' "$(Invoke-Sql "SELECT COUNT(1) FROM AIAssistant.Model")/$(Invoke-Sql "SELECT CONCAT(DisplayName, '/', SizeTier, '/', ContextWindow, '/', IsActive) FROM AIAssistant.Model WHERE Id = $gptOssId")" "$modelsBefore072/Staff renamed/1/4242/0"
@@ -180,7 +180,7 @@ try {
     # accounts: A (diocese 7001, client key of provider P3 Main), B (diocese 7002, platform key of Anthropic)
     $accA = (Invoke-Proc 'AIAssistant.usp_TenantAccount_Manage' @{ ActionId = 1; TenantType = 1; DioceseId = 7001; IsEnabled = 1; ApplyToChildParishes = 1; DefaultLanguage = 'en'; AssistantName = 'Ana'; KeyMode = 2; AllowAllUsers = 1; CreatedBy = 900 })[0].Rows[0].Id
     $keyA = (Invoke-Proc 'AIAssistant.usp_CustomerKey_Add' @{ AccountId = $accA; ProviderId = $pMain; Label = 'P3 client'; CipherText = [byte[]](1..40); MasterKeyId = 'k1'; Last4 = 'abcd'; CreatedBy = 900 })[0].Rows[0].Id
-    Test-Check '042: the table and the function exist' "$(Invoke-Sql "SELECT COUNT(1) FROM sys.tables WHERE name = N'TenantAiAccountModel'")/$(Invoke-Sql "SELECT COUNT(1) FROM sys.objects WHERE name = N'fn_AccountModel_Allowed' AND type = 'IF'")" '1/1'
+    Test-Check '042: the table and the function exist' "$(Invoke-Sql "SELECT COUNT(1) FROM sys.tables WHERE name = N'TenantAiAccountModel'")/$(Invoke-Sql "SELECT COUNT(1) FROM sys.objects WHERE name = N'fn_AccountModel_AllowedAll' AND type = 'IF'")" '1/1'
     Test-Check '042: the indexes exist (PK, the model index and the unique default)' (Invoke-Sql "SELECT COUNT(1) FROM sys.indexes WHERE object_id = OBJECT_ID(N'AIAssistant.TenantAiAccountModel') AND name IN (N'PK_TenantAiAccountModel', N'IX_TenantAiAccountModel_ModelId', N'UX_TenantAiAccountModel_Default')") 3
     # "none" is classified as NULL: the rule picks the smallest size, unclassified last
     Test-Check '042: no stored rows = ALL active models of the key provider; the default is the smallest size (the setting names a Claude model, not in this provider)' (Get-Allowed $accA $keyA) "$($m['small'])*,$($m['medium']),$($m['large']),$($m['none'])"

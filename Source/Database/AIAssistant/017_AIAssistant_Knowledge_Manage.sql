@@ -1,3 +1,16 @@
+-- AIAssistant script 017: the knowledge catalog procedures (create, fill, diff, publish, read, edit, freshness).
+-- usp_Knowledge_RenderPacks (internal), usp_Knowledge_Manage, usp_Knowledge_Freshness.
+-- Depends on: 007; usp_Knowledge_Freshness also needs SELECT on Diocese.ModuleFeature and Parish.ModuleFeature.
+-- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish (see README.md). Comments that cite a script number (for example "script 054") mean the numbered scripts
+-- of the history before the rebuild of 2026-12-14; README.md ("Earlier script numbers") maps each of them to a file of this set.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+GO
+
+-- ======================================================================================================================================================
+-- usp_Knowledge_RenderPacks
+-- ======================================================================================================================================================
+
 -- AIAssistant.usp_Knowledge_Manage: build, review, publish and read the KNOWLEDGE CATALOG (tables of script 016). Safe to run more than once. Depends on 001 and 016.
 -- Also in this script: AIAssistant.usp_Knowledge_RenderPacks, the internal helper that turns the normalized rows of a Draft into the compact pack text (format in the
 -- header of script 016). The runtime calls only ActionId 9 (and, for glossary lookups, 13); the extractor calls 1, 2, 4, 5, 6; Acutis staff review with 7, 10, 11, 14,
@@ -51,7 +64,6 @@
 -- UX_KnowledgePage_Version_Code, IX_KnowledgePage_Version_Sort, IX_KnowledgePage_Version_Title, IX_KnowledgePage_ParentId, UX_KnowledgeEndpoint_Version_Code,
 -- UX_KnowledgeTerm_Version_TermEn, IX_KnowledgeTerm_Version_TermEs, the PageId indexes of the child tables.
 -- Plan and timing at 100,000 pages: Source/Tests/Database/AIAssistant/phase-1/db-plan-knowledge.sql.
-SET NOCOUNT ON;
 GO
 
 CREATE OR ALTER PROCEDURE AIAssistant.usp_Knowledge_RenderPacks
@@ -155,6 +167,39 @@ BEGIN
 END
 GO
 
+-- ======================================================================================================================================================
+-- usp_Knowledge_Manage
+-- ======================================================================================================================================================
+
+-- AIAssistant.usp_Knowledge_Manage, second version (staff screens "AI Knowledge", feature 24): four new ActionIds appended in order, and two earlier ones widened with an
+-- OPTIONAL filter. Every earlier ActionId (1 to 14) behaves as in script 017 when the new parameters are not passed; the procedure keeps the same name and the same first
+-- parameters, the new parameters are appended at the end with a default, so the chat (ActionId 9) and the extractor (1, 2, 4, 5, 6) are untouched. Script 017 is not edited.
+-- Depends on 016 and 017 (the helper AIAssistant.usp_Knowledge_RenderPacks stays as it is). Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish.
+--
+-- New or widened (the rest of the ActionId list is in the header of script 017):
+--   10 = list versions: the new optional @VersionId returns that one version (the staff screens read one version by id to answer 404 and to show its status).
+--   13 = glossary: the new optional @VersionId reads the glossary of THAT version (a Draft under review); with no @VersionId it is still the glossary of the Published
+--        version of @PortalCode, the way the runtime reads it.
+--   15 = create a Draft as a COPY of the Published version of a portal (Fifteen): @PortalCode, @BuildLabel, @UserId. Copies pages (with their packs and hashes, so an
+--        untouched copy is "identical" to the Published version), fields, actions, file rules, relations, endpoints and glossary terms, in one transaction. One row: Id =
+--        the new version id, VersionNumber, ExistingDraftId. Id -1 = the portal does not exist or is not active, -2 = the portal already has an open Draft (ExistingDraftId),
+--        -3 = the portal has no Published version to copy (create an empty Draft with ActionId 1). Writes the ConfigAuditLog row DraftCreated (CopiedFromVersionId).
+--   16 = get one page of a version with everything under it (Sixteen): @VersionId, @PageCode. A Draft page is rendered first, so PackText is current. Five result
+--        sets, always all five (empty when the page does not exist): 1 the page (one row), 2 its fields, 3 its actions with their endpoint (HttpMethod, route, summary,
+--        procedure and its ActionId), 4 its file rules (ActionCode NULL = the page itself), 5 its related pages (code, route, title).
+--   17 = edit the staff text of ONE page of a Draft (Seventeen): @VersionId, @PageCode, @TitleEs (NULL or empty keeps the current Spanish title), @PurposeEn and @PurposeEs
+--        (the values given; NULL or empty clears). Text that goes into a pack has | and line breaks replaced as in ActionId 2. The pack and hash of the page are rendered
+--        again. One row RowsAffected: 1 saved, -1 the version is not a Draft, -2 the page does not exist. Writes ConfigAuditLog KnowledgePageEdited (before and after).
+--        The English title, the route, the code, the menu link and the structure are NOT editable here: they come from the portal menu and the extractor.
+--   18 = change the sensitivity of ONE field of a Draft page (Eighteen): @VersionId, @PageCode, @FieldCode, @Sensitivity 0 to 3 (0 none, 1 personal, 2 sensitive, 3 restricted).
+--        One row RowsAffected: 1 saved, 0 already that value (nothing written), -1 the version is not a Draft, -2 the page or field does not exist, -3 the value is not 0 to 3.
+--        The pack of the page is rendered again. Writes ConfigAuditLog KnowledgeFieldSensitivity (before and after).
+-- A re-run of the extractor (ActionId 2) replaces the children of a page it writes and overwrites its text: staff edits of a Draft are kept only until the extractor loads
+-- that page again, so the extractor must not be run on a Draft that staff are editing (create the Draft with ActionId 15 from the Published version instead).
+-- Indexes used by the new actions: UX_KnowledgeVersion_OnePublished, UX_KnowledgeVersion_OneDraft, UX_KnowledgeVersion_Portal_Number, UX_KnowledgePage_Version_Code,
+-- UX_KnowledgeField_Page_Code, UX_KnowledgeAction_Page_Code, UX_KnowledgeEndpoint_Version_Code, UX_KnowledgeTerm_Version_TermEn, the PageId indexes of the child tables.
+GO
+
 CREATE OR ALTER PROCEDURE AIAssistant.usp_Knowledge_Manage
     @ActionId       int,
     @VersionId      int            = NULL,
@@ -171,7 +216,12 @@ CREATE OR ALTER PROCEDURE AIAssistant.usp_Knowledge_Manage
     @PageSize       int            = 10,
     @Search         nvarchar(100)  = NULL,
     @SortBy         nvarchar(50)   = NULL,
-    @SortDescending bit            = 0
+    @SortDescending bit            = 0,
+    @TitleEs        nvarchar(200)  = NULL,   -- ActionId 17
+    @PurposeEn      nvarchar(1000) = NULL,   -- ActionId 17
+    @PurposeEs      nvarchar(1000) = NULL,   -- ActionId 17
+    @FieldCode      nvarchar(100)  = NULL,   -- ActionId 18
+    @Sensitivity    tinyint        = NULL    -- ActionId 18
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -592,7 +642,7 @@ BEGIN
     BEGIN
         SELECT v.Id, v.PortalCode, v.VersionNumber, v.Status, v.BuildLabel, v.PageCount, v.TermCount, v.CreatedBy, v.CreatedAt, v.PublishedBy, v.PublishedAt, v.ClosedAt
         FROM AIAssistant.KnowledgeVersion AS v
-        WHERE (@PortalCode IS NULL OR v.PortalCode = @PortalCode) AND (@Status IS NULL OR v.Status = @Status) AND (@Search IS NULL OR v.BuildLabel LIKE @Search + N'%')
+        WHERE (@VersionId IS NULL OR v.Id = @VersionId) AND (@PortalCode IS NULL OR v.PortalCode = @PortalCode) AND (@Status IS NULL OR v.Status = @Status) AND (@Search IS NULL OR v.BuildLabel LIKE @Search + N'%')
         ORDER BY CASE WHEN @SortBy IS NULL THEN v.PortalCode END ASC,
                  CASE WHEN @SortBy IS NULL THEN v.VersionNumber END DESC,
                  CASE WHEN @SortBy = N'VersionNumber' AND @SortDescending = 0 THEN v.VersionNumber END ASC,
@@ -606,7 +656,7 @@ BEGIN
         OPTION (RECOMPILE);
 
         SELECT COUNT(1) AS TotalCount FROM AIAssistant.KnowledgeVersion AS v
-        WHERE (@PortalCode IS NULL OR v.PortalCode = @PortalCode) AND (@Status IS NULL OR v.Status = @Status) AND (@Search IS NULL OR v.BuildLabel LIKE @Search + N'%')
+        WHERE (@VersionId IS NULL OR v.Id = @VersionId) AND (@PortalCode IS NULL OR v.PortalCode = @PortalCode) AND (@Status IS NULL OR v.Status = @Status) AND (@Search IS NULL OR v.BuildLabel LIKE @Search + N'%')
         OPTION (RECOMPILE);
     END
     ELSE IF @ActionId = 11  -- list the pages of a version
@@ -661,7 +711,7 @@ BEGIN
         SELECT t.TermEn, t.TermEs, t.MeaningEn, t.MeaningEs, t.Synonyms
         FROM AIAssistant.KnowledgeVersion AS v
         INNER JOIN AIAssistant.KnowledgeTerm AS t ON t.VersionId = v.Id
-        WHERE v.PortalCode = @PortalCode AND v.Status = 2 AND (@Search IS NULL OR t.TermEn LIKE @TermSearch + N'%' OR t.TermEs LIKE @TermSearch + N'%')
+        WHERE ((@VersionId IS NULL AND v.PortalCode = @PortalCode AND v.Status = 2) OR (@VersionId IS NOT NULL AND v.Id = @VersionId)) AND (@Search IS NULL OR t.TermEn LIKE @TermSearch + N'%' OR t.TermEs LIKE @TermSearch + N'%')
         ORDER BY t.TermEn, t.Id
         OFFSET (@PageNumber - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY
         OPTION (RECOMPILE);
@@ -669,7 +719,7 @@ BEGIN
         SELECT COUNT(1) AS TotalCount
         FROM AIAssistant.KnowledgeVersion AS v
         INNER JOIN AIAssistant.KnowledgeTerm AS t ON t.VersionId = v.Id
-        WHERE v.PortalCode = @PortalCode AND v.Status = 2 AND (@Search IS NULL OR t.TermEn LIKE @TermSearch + N'%' OR t.TermEs LIKE @TermSearch + N'%')
+        WHERE ((@VersionId IS NULL AND v.PortalCode = @PortalCode AND v.Status = 2) OR (@VersionId IS NOT NULL AND v.Id = @VersionId)) AND (@Search IS NULL OR t.TermEn LIKE @TermSearch + N'%' OR t.TermEs LIKE @TermSearch + N'%')
         OPTION (RECOMPILE);
     END
     ELSE IF @ActionId = 14  -- the changed pack lines of one page against the Published page
@@ -688,7 +738,431 @@ BEGIN
         SELECT 'Removed', s.[value] FROM STRING_SPLIT(ISNULL(@LinePublished, N''), NCHAR(10)) AS s
         WHERE s.[value] <> N'' AND s.[value] NOT IN (SELECT [value] FROM STRING_SPLIT(ISNULL(@LineDraft, N''), NCHAR(10)));
     END
+    ELSE IF @ActionId = 15  -- create a Draft as a copy of the Published version
+    BEGIN
+        BEGIN TRY
+            BEGIN TRANSACTION;
+            DECLARE @CopyExisting int, @CopyNumber int, @CopyVersion int, @CopySource int;
+
+            IF NOT EXISTS (SELECT 1 FROM AIAssistant.KnowledgePortal WHERE Code = @PortalCode AND IsActive = 1)
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -1 AS Id, CAST(NULL AS int) AS VersionNumber, CAST(NULL AS int) AS ExistingDraftId;
+                RETURN;
+            END;
+
+            SELECT @CopyExisting = Id FROM AIAssistant.KnowledgeVersion WITH (UPDLOCK, HOLDLOCK) WHERE PortalCode = @PortalCode AND Status = 1;
+            IF @CopyExisting IS NOT NULL
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -2 AS Id, CAST(NULL AS int) AS VersionNumber, @CopyExisting AS ExistingDraftId;
+                RETURN;
+            END;
+
+            SELECT @CopySource = Id FROM AIAssistant.KnowledgeVersion WITH (UPDLOCK, HOLDLOCK) WHERE PortalCode = @PortalCode AND Status = 2;
+            IF @CopySource IS NULL
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -3 AS Id, CAST(NULL AS int) AS VersionNumber, CAST(NULL AS int) AS ExistingDraftId;
+                RETURN;
+            END;
+
+            SELECT @CopyNumber = ISNULL(MAX(VersionNumber), 0) + 1 FROM AIAssistant.KnowledgeVersion WITH (UPDLOCK, HOLDLOCK) WHERE PortalCode = @PortalCode;
+            INSERT INTO AIAssistant.KnowledgeVersion (PortalCode, VersionNumber, Status, BuildLabel, CreatedBy) VALUES (@PortalCode, @CopyNumber, 1, @BuildLabel, @UserId);
+            SET @CopyVersion = CAST(SCOPE_IDENTITY() AS int);
+
+            -- Pages keep their packs and hashes, so a Draft nobody edited is identical to the Published version; the parents are resolved again by code.
+            INSERT INTO AIAssistant.KnowledgePage (VersionId, ParentCode, Code, Kind, RoutePath, TitleEn, TitleEs, PurposeEn, PurposeEs, SourceFeatureId, SortOrder, ContentHash, PackText, PackTokenEstimate)
+            SELECT @CopyVersion, p.ParentCode, p.Code, p.Kind, p.RoutePath, p.TitleEn, p.TitleEs, p.PurposeEn, p.PurposeEs, p.SourceFeatureId, p.SortOrder, p.ContentHash, p.PackText, p.PackTokenEstimate
+            FROM AIAssistant.KnowledgePage AS p WHERE p.VersionId = @CopySource;
+
+            UPDATE c SET ParentId = pp.Id
+            FROM AIAssistant.KnowledgePage AS c
+            INNER JOIN AIAssistant.KnowledgePage AS pp ON pp.VersionId = c.VersionId AND pp.Code = c.ParentCode
+            WHERE c.VersionId = @CopyVersion AND c.ParentCode IS NOT NULL;
+
+            INSERT INTO AIAssistant.KnowledgeField (PageId, Code, LabelEn, LabelEs, DataType, IsRequired, MaxLength, PatternText, Sensitivity, SortOrder)
+            SELECT np.Id, f.Code, f.LabelEn, f.LabelEs, f.DataType, f.IsRequired, f.MaxLength, f.PatternText, f.Sensitivity, f.SortOrder
+            FROM AIAssistant.KnowledgeField AS f
+            INNER JOIN AIAssistant.KnowledgePage AS op ON op.Id = f.PageId AND op.VersionId = @CopySource
+            INNER JOIN AIAssistant.KnowledgePage AS np ON np.VersionId = @CopyVersion AND np.Code = op.Code;
+
+            INSERT INTO AIAssistant.KnowledgeAction (PageId, Code, TitleEn, TitleEs, DescriptionEn, Verb, RequiredRight, RiskLevel, RequiresConfirmation, IsDestructive, EndpointCode, SortOrder)
+            SELECT np.Id, a.Code, a.TitleEn, a.TitleEs, a.DescriptionEn, a.Verb, a.RequiredRight, a.RiskLevel, a.RequiresConfirmation, a.IsDestructive, a.EndpointCode, a.SortOrder
+            FROM AIAssistant.KnowledgeAction AS a
+            INNER JOIN AIAssistant.KnowledgePage AS op ON op.Id = a.PageId AND op.VersionId = @CopySource
+            INNER JOIN AIAssistant.KnowledgePage AS np ON np.VersionId = @CopyVersion AND np.Code = op.Code;
+
+            INSERT INTO AIAssistant.KnowledgeFileRule (PageId, ActionId, Code, FileKind, AllowedExtensions, MaxSizeMb, IsRequired, MaxCount)
+            SELECT np.Id, na.Id, fr.Code, fr.FileKind, fr.AllowedExtensions, fr.MaxSizeMb, fr.IsRequired, fr.MaxCount
+            FROM AIAssistant.KnowledgeFileRule AS fr
+            INNER JOIN AIAssistant.KnowledgePage AS op ON op.Id = fr.PageId AND op.VersionId = @CopySource
+            INNER JOIN AIAssistant.KnowledgePage AS np ON np.VersionId = @CopyVersion AND np.Code = op.Code
+            LEFT JOIN AIAssistant.KnowledgeAction AS oa ON oa.Id = fr.ActionId
+            LEFT JOIN AIAssistant.KnowledgeAction AS na ON na.PageId = np.Id AND na.Code = oa.Code;
+
+            INSERT INTO AIAssistant.KnowledgeRelation (PageId, RelatedPageCode, SortOrder)
+            SELECT np.Id, r.RelatedPageCode, r.SortOrder
+            FROM AIAssistant.KnowledgeRelation AS r
+            INNER JOIN AIAssistant.KnowledgePage AS op ON op.Id = r.PageId AND op.VersionId = @CopySource
+            INNER JOIN AIAssistant.KnowledgePage AS np ON np.VersionId = @CopyVersion AND np.Code = op.Code;
+
+            INSERT INTO AIAssistant.KnowledgeEndpoint (VersionId, Code, ServiceName, ControllerName, ActionName, HttpMethod, Route, Summary, ProcedureName, ProcedureActionId)
+            SELECT @CopyVersion, e.Code, e.ServiceName, e.ControllerName, e.ActionName, e.HttpMethod, e.Route, e.Summary, e.ProcedureName, e.ProcedureActionId
+            FROM AIAssistant.KnowledgeEndpoint AS e WHERE e.VersionId = @CopySource;
+
+            INSERT INTO AIAssistant.KnowledgeTerm (VersionId, TermEn, TermEs, MeaningEn, MeaningEs, Synonyms, ContentHash)
+            SELECT @CopyVersion, t.TermEn, t.TermEs, t.MeaningEn, t.MeaningEs, t.Synonyms, t.ContentHash
+            FROM AIAssistant.KnowledgeTerm AS t WHERE t.VersionId = @CopySource;
+
+            INSERT INTO AIAssistant.ConfigAuditLog (TableName, RecordId, ActionName, BeforeJson, AfterJson, ChangedBy)
+            VALUES (N'KnowledgeVersion', CONVERT(nvarchar(50), @CopyVersion), N'DraftCreated', NULL,
+                    (SELECT @PortalCode AS PortalCode, @CopyNumber AS VersionNumber, @BuildLabel AS BuildLabel, @CopySource AS CopiedFromVersionId FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), @UserId);
+            COMMIT TRANSACTION;
+            SELECT @CopyVersion AS Id, @CopyNumber AS VersionNumber, CAST(NULL AS int) AS ExistingDraftId;
+        END TRY
+        BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH
+    END
+    ELSE IF @ActionId = 16  -- one page of a version with its fields, actions, files and related pages
+    BEGIN
+        DECLARE @GetStatus tinyint, @GetRendered int = 0, @GetPage int;
+        SELECT @GetStatus = Status FROM AIAssistant.KnowledgeVersion WHERE Id = @VersionId;
+        IF @GetStatus = 1 EXEC AIAssistant.usp_Knowledge_RenderPacks @VersionId = @VersionId, @PageCode = @PageCode, @RowsRendered = @GetRendered OUTPUT;
+        SELECT @GetPage = Id FROM AIAssistant.KnowledgePage WHERE VersionId = @VersionId AND Code = @PageCode;
+
+        SELECT p.Id, p.VersionId, v.PortalCode, v.Status AS VersionStatus, p.ParentId, p.ParentCode, p.Code, p.Kind, p.RoutePath, p.TitleEn, p.TitleEs, p.PurposeEn, p.PurposeEs,
+               p.SourceFeatureId, p.SortOrder, p.PackText, p.PackTokenEstimate, p.UpdatedAt
+        FROM AIAssistant.KnowledgePage AS p INNER JOIN AIAssistant.KnowledgeVersion AS v ON v.Id = p.VersionId
+        WHERE p.Id = @GetPage;
+
+        SELECT f.Code, f.LabelEn, f.LabelEs, f.DataType, f.IsRequired, f.MaxLength, f.PatternText, f.Sensitivity, f.SortOrder
+        FROM AIAssistant.KnowledgeField AS f WHERE f.PageId = @GetPage ORDER BY f.SortOrder, f.Code;
+
+        SELECT a.Code, a.TitleEn, a.TitleEs, a.DescriptionEn, a.Verb, a.RequiredRight, a.RiskLevel, a.RequiresConfirmation, a.IsDestructive, a.EndpointCode,
+               e.HttpMethod, e.Route AS EndpointRoute, e.Summary AS EndpointSummary, e.ProcedureName, e.ProcedureActionId, a.SortOrder
+        FROM AIAssistant.KnowledgeAction AS a
+        LEFT JOIN AIAssistant.KnowledgeEndpoint AS e ON e.VersionId = @VersionId AND e.Code = a.EndpointCode
+        WHERE a.PageId = @GetPage ORDER BY a.SortOrder, a.Code;
+
+        SELECT fr.Code, ac.Code AS ActionCode, fr.FileKind, fr.AllowedExtensions, fr.MaxSizeMb, fr.IsRequired, fr.MaxCount
+        FROM AIAssistant.KnowledgeFileRule AS fr LEFT JOIN AIAssistant.KnowledgeAction AS ac ON ac.Id = fr.ActionId
+        WHERE fr.PageId = @GetPage ORDER BY fr.Code;
+
+        SELECT r.RelatedPageCode, tp.RoutePath, tp.TitleEn
+        FROM AIAssistant.KnowledgeRelation AS r LEFT JOIN AIAssistant.KnowledgePage AS tp ON tp.VersionId = @VersionId AND tp.Code = r.RelatedPageCode
+        WHERE r.PageId = @GetPage ORDER BY r.SortOrder, r.RelatedPageCode;
+    END
+    ELSE IF @ActionId = 17  -- edit the staff text of one page of a Draft
+    BEGIN
+        BEGIN TRY
+            BEGIN TRANSACTION;
+            DECLARE @EditPage int, @EditBefore nvarchar(max), @EditRendered int = 0;
+
+            IF NOT EXISTS (SELECT 1 FROM AIAssistant.KnowledgeVersion WITH (UPDLOCK, HOLDLOCK) WHERE Id = @VersionId AND Status = 1)
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -1 AS RowsAffected;
+                RETURN;
+            END;
+
+            SELECT @EditPage = p.Id, @EditBefore = (SELECT p.TitleEs, p.PurposeEn, p.PurposeEs FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+            FROM AIAssistant.KnowledgePage AS p WHERE p.VersionId = @VersionId AND p.Code = @PageCode;
+            IF @EditPage IS NULL
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -2 AS RowsAffected;
+                RETURN;
+            END;
+
+            UPDATE AIAssistant.KnowledgePage
+            SET TitleEs = ISNULL(TRANSLATE(NULLIF(@TitleEs, N''), @From, @To), TitleEs), PurposeEn = TRANSLATE(NULLIF(@PurposeEn, N''), @From, @To), PurposeEs = TRANSLATE(NULLIF(@PurposeEs, N''), @From, @To),
+                PackText = NULL, PackTokenEstimate = NULL, ContentHash = NULL, UpdatedAt = SYSUTCDATETIME()
+            WHERE Id = @EditPage;
+            EXEC AIAssistant.usp_Knowledge_RenderPacks @VersionId = @VersionId, @PageCode = @PageCode, @RowsRendered = @EditRendered OUTPUT;
+
+            INSERT INTO AIAssistant.ConfigAuditLog (TableName, RecordId, ActionName, BeforeJson, AfterJson, ChangedBy)
+            VALUES (N'KnowledgePage', CONVERT(nvarchar(50), @EditPage), N'KnowledgePageEdited', @EditBefore,
+                    (SELECT p.TitleEs, p.PurposeEn, p.PurposeEs FROM AIAssistant.KnowledgePage AS p WHERE p.Id = @EditPage FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), @UserId);
+            COMMIT TRANSACTION;
+            SELECT 1 AS RowsAffected;
+        END TRY
+        BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH
+    END
+    ELSE IF @ActionId = 18  -- change the sensitivity of one field of a Draft page
+    BEGIN
+        BEGIN TRY
+            BEGIN TRANSACTION;
+            DECLARE @SensField int, @SensOld tinyint, @SensRendered int = 0;
+
+            IF NOT EXISTS (SELECT 1 FROM AIAssistant.KnowledgeVersion WITH (UPDLOCK, HOLDLOCK) WHERE Id = @VersionId AND Status = 1)
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -1 AS RowsAffected;
+                RETURN;
+            END;
+
+            SELECT @SensField = f.Id, @SensOld = f.Sensitivity
+            FROM AIAssistant.KnowledgeField AS f INNER JOIN AIAssistant.KnowledgePage AS p ON p.Id = f.PageId
+            WHERE p.VersionId = @VersionId AND p.Code = @PageCode AND f.Code = @FieldCode;
+            IF @SensField IS NULL
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -2 AS RowsAffected;
+                RETURN;
+            END;
+            IF @Sensitivity IS NULL OR @Sensitivity > 3
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT -3 AS RowsAffected;
+                RETURN;
+            END;
+            IF @SensOld = @Sensitivity
+            BEGIN
+                ROLLBACK TRANSACTION;
+                SELECT 0 AS RowsAffected;
+                RETURN;
+            END;
+
+            UPDATE AIAssistant.KnowledgeField SET Sensitivity = @Sensitivity WHERE Id = @SensField;
+            UPDATE AIAssistant.KnowledgePage SET PackText = NULL, PackTokenEstimate = NULL, ContentHash = NULL, UpdatedAt = SYSUTCDATETIME() WHERE VersionId = @VersionId AND Code = @PageCode;
+            EXEC AIAssistant.usp_Knowledge_RenderPacks @VersionId = @VersionId, @PageCode = @PageCode, @RowsRendered = @SensRendered OUTPUT;
+
+            INSERT INTO AIAssistant.ConfigAuditLog (TableName, RecordId, ActionName, BeforeJson, AfterJson, ChangedBy)
+            VALUES (N'KnowledgeField', CONVERT(nvarchar(50), @SensField), N'KnowledgeFieldSensitivity',
+                    (SELECT @PageCode AS PageCode, @FieldCode AS FieldCode, @SensOld AS Sensitivity FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                    (SELECT @PageCode AS PageCode, @FieldCode AS FieldCode, @Sensitivity AS Sensitivity FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), @UserId);
+            COMMIT TRANSACTION;
+            SELECT 1 AS RowsAffected;
+        END TRY
+        BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH
+    END
     ELSE
         THROW 50001, 'Unknown ActionId.', 1;
+END
+GO
+
+-- ======================================================================================================================================================
+-- usp_Knowledge_Freshness
+-- ======================================================================================================================================================
+
+-- AIAssistant, token savings stage 3: KNOWLEDGE FRESHNESS. The chat answers from the PUBLISHED knowledge catalog; when a menu page of the Diocese or Parish portal is added, removed or moved, the catalog is
+-- stale and the chat answers from old knowledge. This read-only procedure compares the LIVE menu table of each active portal (KnowledgePortal.MenuTable: Diocese.ModuleFeature, Parish.ModuleFeature) with the
+-- Published version of that portal and reports what staff must work on. It changes nothing. Safe to run more than once (CREATE OR ALTER). Depends on 016 (catalog tables) and 029 (FaqEntry).
+-- (The offline check that needs no database is scripts/ai-knowledge/Test-AIKnowledgeDrift.ps1; Doc/Backend/AIKnowledgeExtractor.md, "Keeping the catalog current".)
+--
+-- AIAssistant.usp_Knowledge_Freshness  @ActionId (first parameter, in order with no gap; an unknown value ends in THROW):
+--   1 = summary (One): one row per ACTIVE portal (or the one named by @PortalCode): PortalCode, PortalName, MenuAvailable (0 when the menu table named in KnowledgePortal.MenuTable does not exist or lacks
+--       Id, Title, RoutePath or IsActive: nothing is then compared), MenuPageCount (active menu rows with a route), PublishedVersionId / PublishedVersionNumber / PublishedAt / PublishedPageCount (NULL / 0 when the
+--       portal has no Published version), HasOpenDraft, DraftVersionId, DraftCreatedAt, DraftAgeDays, UncoveredCount, OrphanedCount, ThinCount, FaqNeedsReviewCount and IsUpToDate (1 only when the menu is
+--       readable, a version is Published and all four counts are 0).
+--   2 = detail list (Two): one page of the findings, then TotalCount. Filters @PortalCode and @Kind (1 uncovered, 2 orphaned, 3 thin; NULL = all). Columns: RowKey, PortalCode, PortalName, Kind, KindName,
+--       PageTitle, RoutePath, Reason, SourceFeatureId. Sort whitelist @SortBy: Portal (default), Kind, Page, Route, Reason; @SortDescending; the unique tie-breaker is (PortalCode, Kind, ItemId).
+--
+-- The three kinds (the rules reuse what the extractor counts as a page: an ACTIVE menu row with a non-blank RoutePath; a row without a route is a module, not a page):
+--   1 UNCOVERED  an active menu row with a route that no Published PAGE covers: matched first on KnowledgePage.SourceFeatureId = menu Id, then on RoutePath. (A menu row whose route moved still has its page by Id:
+--                that page is reported as ORPHANED "the menu route changed", so the route change is one finding, not two.)
+--   2 ORPHANED   a Published page whose menu row was removed, is switched off, or now has another route; a page with no SourceFeatureId is orphaned when no active menu row has its route.
+--   3 THIN       a Published page with no purpose text (PurposeEn empty) or with no action (the extractor writes one action per endpoint of the page's menu feature, so no action = no endpoint).
+-- FaqNeedsReviewCount is the same flag the FAQ list computes (script 031): an Active entry (Status 2) of the portal whose KnowledgeVersionNumber is NULL or lower than the Published version number (0 when the
+-- portal has no Published version).
+-- A portal's menu table name comes only from KnowledgePortal.MenuTable (staff-seeded, one name per portal); it is checked with OBJECT_ID and quoted with QUOTENAME before it reaches the one dynamic statement,
+-- which only reads Id, Title, RoutePath and IsActive. PERMISSION: because that statement is dynamic SQL it runs as the CALLER and ownership chaining does not apply to it, so the login that calls this procedure (the API login) needs SELECT on the menu tables of every active portal (Diocese.ModuleFeature, Parish.ModuleFeature) as well as EXECUTE on this procedure; without it the read of that table fails with a permission error, or the menu reads as not available (MenuAvailable = 0) and nothing is compared. PAGING: the procedure applies @PageNumber and @PageSize exactly as given (it does not clamp them): the validator of the staff page is authoritative (page size 1 to 100).
+-- The work is set based: the menu rows (a few hundred) and the Published pages (a few hundred) go into temp tables once, every finding is one INSERT.
+-- Indexes used: UX_KnowledgeVersion_OnePublished, UX_KnowledgeVersion_OneDraft (one row per portal), UX_KnowledgePage_Version_Code (the Published pages by VersionId), UX_KnowledgeAction_Page_Code (the
+-- EXISTS of an action), IX_FaqEntry_PortalStatus (the FAQ count). Run with sqlcmd -C -I -b -f 65001 -d optionccom_parish.
+
+-- AIAssistant, knowledge catalog alignment (2026-12-09, owner requirement: "all the knowledge base needs to be properly aligned"). Two changes, safe to run more than once. Depends on 016, 018 and 034.
+--
+-- 1. AIAssistant.usp_Knowledge_Freshness (CREATE OR ALTER of script 034, same parameters and result sets). The extractor now also publishes the SUB-PAGES of each portal: the routes that are not menu rows
+--    (the add and edit forms, details, print and import pages). A sub-page has SourceFeatureId NULL and a page (Kind 1) as its parent, and is NOT an orphan when no menu row has its route.
+--    THIN is stricter: a Published page is thin when it has no purpose text, or has fields but none states a required flag, a maximum length or a pattern, or has an action whose endpoint has no
+--    summary. (A page with no action is no longer thin: print pages, Coming Soon pages and detail pages legitimately call nothing.) Reason lists every cause.
+-- 2. Two staff rules, one per portal (Scope, Advise, Topic; not locked, editable on the AI Rules page): the assistant serves ONLY the portal it is on, and who may open or change a page. Each is in the
+--    rules pack of its portal only (PortalScope), so the shared text is written once in the rules pack and never repeated in a page pack. Added through usp_Guardrail_Manage ActionId 1 (event row,
+--    audit row and ConfigVersion bump), only when the code does not exist yet.
+GO
+
+CREATE OR ALTER PROCEDURE AIAssistant.usp_Knowledge_Freshness
+    @ActionId       int,
+    @PortalCode     varchar(30) = NULL,
+    @Kind           tinyint     = NULL,
+    @PageNumber     int         = 1,
+    @PageSize       int         = 10,
+    @SortBy         nvarchar(50) = NULL,
+    @SortDescending bit         = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @ActionId NOT IN (1, 2)
+        THROW 50001, 'Unknown ActionId.', 1;
+
+    SET @PageNumber = CASE WHEN @PageNumber < 1 THEN 1 ELSE @PageNumber END;
+
+    CREATE TABLE #Portal
+    (
+        Code           varchar(30)   NOT NULL PRIMARY KEY,
+        Name           nvarchar(100) NOT NULL,
+        MenuTable      nvarchar(100) NULL,
+        MenuAvailable  bit           NOT NULL,
+        PublishedId    int           NULL,
+        PublishedNo    int           NULL,
+        PublishedAt    datetime2     NULL,
+        DraftId        int           NULL,
+        DraftCreatedAt datetime2     NULL
+    );
+    INSERT INTO #Portal (Code, Name, MenuTable, MenuAvailable, PublishedId, PublishedNo, PublishedAt, DraftId, DraftCreatedAt)
+    SELECT p.Code, p.Name, p.MenuTable,
+           CASE WHEN p.MenuTable IS NOT NULL AND OBJECT_ID(p.MenuTable, N'U') IS NOT NULL
+                     AND (SELECT COUNT(1) FROM sys.columns AS c WHERE c.object_id = OBJECT_ID(p.MenuTable, N'U') AND c.name IN (N'Id', N'Title', N'RoutePath', N'IsActive')) = 4 THEN 1 ELSE 0 END,
+           pub.Id, pub.VersionNumber, pub.PublishedAt, dr.Id, dr.CreatedAt
+    FROM AIAssistant.KnowledgePortal AS p
+    LEFT JOIN AIAssistant.KnowledgeVersion AS pub ON pub.PortalCode = p.Code AND pub.Status = 2
+    LEFT JOIN AIAssistant.KnowledgeVersion AS dr ON dr.PortalCode = p.Code AND dr.Status = 1
+    WHERE p.IsActive = 1 AND (@PortalCode IS NULL OR p.Code = @PortalCode);
+
+    CREATE TABLE #Menu
+    (
+        PortalCode varchar(30)   NOT NULL,
+        Id         int           NOT NULL,
+        Title      nvarchar(200) NOT NULL,
+        RoutePath  nvarchar(200) NULL,
+        IsActive   bit           NOT NULL,
+        PRIMARY KEY (PortalCode, Id)
+    );
+    DECLARE @MenuSql nvarchar(max) =
+    (
+        SELECT STRING_AGG(CAST(N'SELECT ' + QUOTENAME(p.Code, N'''') + N' AS PortalCode, f.Id, f.Title, f.RoutePath, f.IsActive FROM '
+                              + QUOTENAME(PARSENAME(p.MenuTable, 2)) + N'.' + QUOTENAME(PARSENAME(p.MenuTable, 1)) + N' AS f' AS nvarchar(max)), N' UNION ALL ')
+        FROM #Portal AS p
+        WHERE p.MenuAvailable = 1
+    );
+    IF @MenuSql IS NOT NULL
+    BEGIN
+        SET @MenuSql = N'INSERT INTO #Menu (PortalCode, Id, Title, RoutePath, IsActive) ' + @MenuSql + N';';
+        EXEC sys.sp_executesql @MenuSql;
+    END;
+
+    -- the Published pages (Kind 1), with the facts the findings need
+    CREATE TABLE #Pub
+    (
+        PageId          int           NOT NULL PRIMARY KEY,
+        PortalCode      varchar(30)   NOT NULL,
+        Title           nvarchar(200) NOT NULL,
+        RoutePath       nvarchar(200) NULL,
+        SourceFeatureId int           NULL,
+        IsSubPage       bit           NOT NULL,
+        HasPurpose      bit           NOT NULL,
+        FieldsNoRule    bit           NOT NULL,
+        EndpointNoText  bit           NOT NULL
+    );
+    INSERT INTO #Pub (PageId, PortalCode, Title, RoutePath, SourceFeatureId, IsSubPage, HasPurpose, FieldsNoRule, EndpointNoText)
+    SELECT kp.Id, pt.Code, kp.TitleEn, kp.RoutePath, kp.SourceFeatureId,
+           CASE WHEN kp.SourceFeatureId IS NULL AND EXISTS (SELECT 1 FROM AIAssistant.KnowledgePage AS par WHERE par.Id = kp.ParentId AND par.Kind = 1) THEN 1 ELSE 0 END,
+           CASE WHEN NULLIF(LTRIM(RTRIM(kp.PurposeEn)), N'') IS NULL THEN 0 ELSE 1 END,
+           CASE WHEN EXISTS (SELECT 1 FROM AIAssistant.KnowledgeField AS f WHERE f.PageId = kp.Id)
+                     AND NOT EXISTS (SELECT 1 FROM AIAssistant.KnowledgeField AS f WHERE f.PageId = kp.Id AND (f.IsRequired = 1 OR f.MaxLength IS NOT NULL OR NULLIF(f.PatternText, N'') IS NOT NULL)) THEN 1 ELSE 0 END,
+           CASE WHEN EXISTS (SELECT 1 FROM AIAssistant.KnowledgeAction AS a
+                             WHERE a.PageId = kp.Id AND a.EndpointCode IS NOT NULL
+                               AND NOT EXISTS (SELECT 1 FROM AIAssistant.KnowledgeEndpoint AS e WHERE e.VersionId = kp.VersionId AND e.Code = a.EndpointCode AND NULLIF(LTRIM(RTRIM(e.Summary)), N'') IS NOT NULL)) THEN 1 ELSE 0 END
+    FROM #Portal AS pt
+    INNER JOIN AIAssistant.KnowledgePage AS kp ON kp.VersionId = pt.PublishedId AND kp.Kind = 1;
+
+    CREATE TABLE #Finding
+    (
+        PortalCode      varchar(30)   NOT NULL,
+        Kind            tinyint       NOT NULL,
+        ItemId          int           NOT NULL,
+        PageTitle       nvarchar(200) NOT NULL,
+        RoutePath       nvarchar(200) NULL,
+        Reason          nvarchar(200) NOT NULL,
+        SourceFeatureId int           NULL,
+        PRIMARY KEY (PortalCode, Kind, ItemId)
+    );
+
+    -- 1 uncovered: an active menu page that no Published page covers by menu id or by route
+    INSERT INTO #Finding (PortalCode, Kind, ItemId, PageTitle, RoutePath, Reason, SourceFeatureId)
+    SELECT m.PortalCode, 1, m.Id, m.Title, m.RoutePath, N'No published page covers this menu page.', m.Id
+    FROM #Menu AS m
+    WHERE m.IsActive = 1 AND NULLIF(LTRIM(RTRIM(m.RoutePath)), N'') IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM #Pub AS u WHERE u.PortalCode = m.PortalCode AND u.SourceFeatureId = m.Id)
+      AND NOT EXISTS (SELECT 1 FROM #Pub AS u WHERE u.PortalCode = m.PortalCode AND u.RoutePath = m.RoutePath);
+
+    -- 2 orphaned: a Published menu page whose menu row is gone, switched off or on another route (a sub-page, which the menu does not list, is never an orphan)
+    INSERT INTO #Finding (PortalCode, Kind, ItemId, PageTitle, RoutePath, Reason, SourceFeatureId)
+    SELECT u.PortalCode, 2, u.PageId, u.Title, u.RoutePath,
+           CASE WHEN u.SourceFeatureId IS NULL THEN N'No active menu row has this route.'
+                WHEN m.Id IS NULL THEN N'The menu row was removed.'
+                WHEN m.IsActive = 0 THEN N'The menu row is switched off.'
+                ELSE N'The menu route changed.' END,
+           u.SourceFeatureId
+    FROM #Pub AS u
+    INNER JOIN #Portal AS pt ON pt.Code = u.PortalCode AND pt.MenuAvailable = 1
+    LEFT JOIN #Menu AS m ON m.PortalCode = u.PortalCode AND m.Id = u.SourceFeatureId
+    WHERE (u.SourceFeatureId IS NOT NULL AND (m.Id IS NULL OR m.IsActive = 0 OR m.RoutePath IS NULL OR m.RoutePath <> u.RoutePath))
+       OR (u.SourceFeatureId IS NULL AND u.IsSubPage = 0 AND NOT EXISTS (SELECT 1 FROM #Menu AS x WHERE x.PortalCode = u.PortalCode AND x.IsActive = 1 AND x.RoutePath = u.RoutePath));
+
+    -- 3 thin (strict): no purpose text, fields that state no required flag, maximum length or pattern, or an action whose endpoint has no summary
+    INSERT INTO #Finding (PortalCode, Kind, ItemId, PageTitle, RoutePath, Reason, SourceFeatureId)
+    SELECT u.PortalCode, 3, u.PageId, u.Title, u.RoutePath,
+           CONCAT_WS(N' ', CASE WHEN u.HasPurpose = 0 THEN N'No purpose text.' END,
+                           CASE WHEN u.FieldsNoRule = 1 THEN N'No field states a required flag or a limit.' END,
+                           CASE WHEN u.EndpointNoText = 1 THEN N'An endpoint has no description.' END),
+           u.SourceFeatureId
+    FROM #Pub AS u
+    WHERE u.HasPurpose = 0 OR u.FieldsNoRule = 1 OR u.EndpointNoText = 1;
+
+    IF @ActionId = 1        -- summary: one row per active portal
+    BEGIN
+        SELECT pt.Code AS PortalCode, pt.Name AS PortalName, pt.MenuAvailable,
+               (SELECT COUNT(1) FROM #Menu AS m WHERE m.PortalCode = pt.Code AND m.IsActive = 1 AND NULLIF(LTRIM(RTRIM(m.RoutePath)), N'') IS NOT NULL) AS MenuPageCount,
+               pt.PublishedId AS PublishedVersionId, pt.PublishedNo AS PublishedVersionNumber, pt.PublishedAt,
+               (SELECT COUNT(1) FROM #Pub AS u WHERE u.PortalCode = pt.Code) AS PublishedPageCount,
+               CAST(CASE WHEN pt.DraftId IS NULL THEN 0 ELSE 1 END AS bit) AS HasOpenDraft,
+               pt.DraftId AS DraftVersionId, pt.DraftCreatedAt,
+               CASE WHEN pt.DraftCreatedAt IS NULL THEN NULL ELSE DATEDIFF(DAY, pt.DraftCreatedAt, SYSUTCDATETIME()) END AS DraftAgeDays,
+               c.UncoveredCount, c.OrphanedCount, c.ThinCount, q.FaqNeedsReviewCount,
+               CAST(CASE WHEN pt.MenuAvailable = 1 AND pt.PublishedId IS NOT NULL AND c.UncoveredCount + c.OrphanedCount + c.ThinCount + q.FaqNeedsReviewCount = 0 THEN 1 ELSE 0 END AS bit) AS IsUpToDate
+        FROM #Portal AS pt
+        CROSS APPLY (SELECT COUNT(CASE WHEN f.Kind = 1 THEN 1 END) AS UncoveredCount, COUNT(CASE WHEN f.Kind = 2 THEN 1 END) AS OrphanedCount, COUNT(CASE WHEN f.Kind = 3 THEN 1 END) AS ThinCount
+                     FROM #Finding AS f WHERE f.PortalCode = pt.Code) AS c
+        CROSS APPLY (SELECT COUNT(1) AS FaqNeedsReviewCount
+                     FROM AIAssistant.FaqEntry AS e
+                     WHERE pt.PublishedNo IS NOT NULL AND e.PortalCode = pt.Code AND e.Status = 2 AND ISNULL(e.KnowledgeVersionNumber, 0) < pt.PublishedNo) AS q
+        ORDER BY pt.Code;
+    END
+    ELSE IF @ActionId = 2   -- detail list: one page of the findings, then the total count
+    BEGIN
+        SELECT CONCAT(f.PortalCode, N':', f.Kind, N':', f.ItemId) AS RowKey, f.PortalCode, pt.Name AS PortalName, f.Kind,
+               CASE f.Kind WHEN 1 THEN 'Uncovered' WHEN 2 THEN 'Orphaned' ELSE 'Thin' END AS KindName,
+               f.PageTitle, f.RoutePath, f.Reason, f.SourceFeatureId
+        FROM #Finding AS f
+        INNER JOIN #Portal AS pt ON pt.Code = f.PortalCode
+        WHERE @Kind IS NULL OR f.Kind = @Kind
+        ORDER BY CASE WHEN @SortBy = N'Kind' AND @SortDescending = 0 THEN f.Kind END ASC,
+                 CASE WHEN @SortBy = N'Kind' AND @SortDescending = 1 THEN f.Kind END DESC,
+                 CASE WHEN @SortBy = N'Page' AND @SortDescending = 0 THEN f.PageTitle END ASC,
+                 CASE WHEN @SortBy = N'Page' AND @SortDescending = 1 THEN f.PageTitle END DESC,
+                 CASE WHEN @SortBy = N'Route' AND @SortDescending = 0 THEN f.RoutePath END ASC,
+                 CASE WHEN @SortBy = N'Route' AND @SortDescending = 1 THEN f.RoutePath END DESC,
+                 CASE WHEN @SortBy = N'Reason' AND @SortDescending = 0 THEN f.Reason END ASC,
+                 CASE WHEN @SortBy = N'Reason' AND @SortDescending = 1 THEN f.Reason END DESC,
+                 CASE WHEN ISNULL(@SortBy, N'Portal') = N'Portal' AND @SortDescending = 0 THEN f.PortalCode END ASC,
+                 CASE WHEN ISNULL(@SortBy, N'Portal') = N'Portal' AND @SortDescending = 1 THEN f.PortalCode END DESC,
+                 f.PortalCode, f.Kind, f.ItemId
+        OFFSET (@PageNumber - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY
+        OPTION (RECOMPILE);
+
+        SELECT COUNT(1) AS TotalCount FROM #Finding AS f WHERE @Kind IS NULL OR f.Kind = @Kind;
+    END;
 END
 GO

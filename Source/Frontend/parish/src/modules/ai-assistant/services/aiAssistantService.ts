@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { ApiError, httpClient } from '@app/config/httpClient'
-import type { AIActionCard, AIActionDecision, AIAssistantStatus, AIChatConversation, AIChatConversationQuery, AIChatConversationSummary, AIChatModelOption, AIChatPrepareInput, AIChatPrepareResult, AIChatSendInput, AIChatSendResult } from '../types/AIAssistant.types'
+import type { AIActionCard, AIActionDecision, AIAssistantStatus, AIChatConversation, AIChatConversationQuery, AIChatConversationSummary, AIChatModelOption, AIChatArchiveInput, AIChatFavoriteInput, AIChatFeedbackInput, AIChatPrepareInput, AIChatRenameInput, AIChatSendRequest, AIChatPrepareResult, AIChatSendResult } from '../types/AIAssistant.types'
 
 const route = (action: string) => apiPath('aiAssistant', 'AIAssistant', action)
 const chatRoute = (action: string) => apiPath('aiAssistant', 'AIChat', action)
@@ -28,9 +28,12 @@ export const aiAssistantService = {
  * (503 the provider cannot answer, 403 not available, 404 conversation not found, 400 invalid, 422 the chosen model is not available) throws an `ApiError` whose message is the API's text.
  */
 export const aiChatService = {
-  /** Sends one message; without `conversationId` the API starts a new conversation. A blocked or refused message answers 200 (flags in the data). */
-  send: async (input: AIChatSendInput): Promise<ApiResult<AIChatSendResult>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<AIChatSendResult>>(chatRoute('SendAIChatMessage'), input, { timeout: SEND_TIMEOUT_MS, skipRetry: true })),
+  /**
+   * Sends one message; without `conversationId` the API starts a new conversation. A blocked or refused message answers 200 (flags in the data). The `signal` lets the person stop waiting: the call is canceled
+   * in the browser (the server may still finish the answer, which then shows when the conversation is read again).
+   */
+  send: async ({ input, signal }: AIChatSendRequest): Promise<ApiResult<AIChatSendResult>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<AIChatSendResult>>(chatRoute('SendAIChatMessage'), input, { timeout: SEND_TIMEOUT_MS, skipRetry: true, signal })),
 
   /** The models the person may chat with (one entry when the diocese or parish allows one). Optional for the panel, so a failure stays silent: no sign-out and no retry. */
   models: async (): Promise<ApiResult<AIChatModelOption[]>> =>
@@ -43,9 +46,25 @@ export const aiChatService = {
   prepare: async (input: AIChatPrepareInput): Promise<ApiResult<AIChatPrepareResult>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<AIChatPrepareResult>>(chatRoute('PrepareAIChatAction'), input, { skipRetry: true })),
 
-  /** One page of the history of the signed-in user, newest first (paged on the server, rule F-14). */
+  /** One page of the history of the signed-in user, newest first; paged and searched (a part of the title) on the server (rule F-14). */
   list: async (query: AIChatConversationQuery): Promise<ApiResult<PagedResult<AIChatConversationSummary>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<AIChatConversationSummary>>>(chatRoute('GetAIChatConversationList'), { params: query })),
+
+  /** Renames one of the person's conversations (404 when it is not theirs). Never retried. */
+  rename: async (input: AIChatRenameInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(chatRoute('RenameAIChatConversation'), input, { skipRetry: true })),
+
+  /** Removes one of the person's conversations from their history (404 when it is not theirs). Never retried. */
+  archive: async (input: AIChatArchiveInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(chatRoute('ArchiveAIChatConversation'), input, { skipRetry: true })),
+
+  /** Stars or unstars one of the person's conversations (404 when it is not theirs). Never retried. */
+  favorite: async (input: AIChatFavoriteInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(chatRoute('SetAIChatConversationFavorite'), input, { skipRetry: true })),
+
+  /** Saves the person's rating of one answer (1 helpful, 2 not helpful, 0 takes it away) with an optional reason; 404 when the answer is not theirs. Never retried. */
+  feedback: async (input: AIChatFeedbackInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(chatRoute('SaveAIChatFeedback'), input, { skipRetry: true })),
 
   /** One conversation with its latest 50 messages, oldest first. */
   get: async (id: number): Promise<ApiResult<AIChatConversation>> =>

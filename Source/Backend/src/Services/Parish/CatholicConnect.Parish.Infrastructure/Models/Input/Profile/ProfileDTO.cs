@@ -101,19 +101,26 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Profile
     }
 
     /// <summary>
-    /// Input DTO of the Change Email dialog: the new sign-in e-mail and the current password that proves it is the account's owner.
-    /// The user is never part of the request (it is the signed-in user). Bound from the JSON body of ProfileController.ChangeEmail.
+    /// Input DTO of the Send OTP button of the Change Email dialog: the new sign-in e-mail the code is mailed to.
+    /// The user is never part of the request (it is the signed-in user). Bound from the JSON body of ProfileController.SendEmailChangeCode; the base of ChangeEmailDTO.
     /// </summary>
-    public class ChangeEmailDTO
+    public class SendEmailChangeCodeDTO
     {
         /// <summary>
         /// Gets or sets the new sign-in e-mail (required, an e-mail address, at most 255 characters).
         /// </summary>
         public string Email { get; set; } = string.Empty;
+    }
 
+    /// <summary>
+    /// Input DTO of the Save button of the Change Email dialog: the new sign-in e-mail and the code mailed to it, which proves the address is the user's.
+    /// The user is never part of the request (it is the signed-in user). Bound from the JSON body of ProfileController.ChangeEmail.
+    /// </summary>
+    public class ChangeEmailDTO: SendEmailChangeCodeDTO
+    {
         /// <summary>
-        /// Gets or sets the current password (required); the procedure checks it and never returns it.
+        /// Gets or sets the six-digit code mailed to the new e-mail (required); the procedure compares its hash and never stores the code.
         /// </summary>
-        public string CurrentPassword { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
     }
 }
