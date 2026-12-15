@@ -5,7 +5,7 @@ import { cn } from '@app/utilities/cn'
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 
 const TONE: Record<AlertTone, { box: string; icon: ReactNode }> = {
-  info: { box: 'border-info-500/40 bg-info-50 text-info-700 dark:bg-info-700/15 dark:text-info-400', icon: <Info className="size-5" aria-hidden /> },
+  info: { box: 'border-info-500/40 bg-info-50 text-info-700 dark:bg-info-700/15 dark:text-info-400', icon: <Info className="info-icon" aria-hidden /> },
   success: { box: 'border-success-500/40 bg-success-50 text-success-700 dark:bg-success-700/15 dark:text-success-400', icon: <CheckCircle2 className="size-5" aria-hidden /> },
   warning: { box: 'border-warning-500/40 bg-warning-50 text-warning-700 dark:bg-warning-700/15 dark:text-warning-400', icon: <AlertTriangle className="size-5" aria-hidden /> },
   danger: { box: 'border-danger-500/40 bg-danger-50 text-danger-700 dark:bg-danger-700/15 dark:text-danger-400', icon: <AlertCircle className="size-5" aria-hidden /> },
@@ -37,7 +37,7 @@ export function Alert({ id, tone = 'info', title, children, className }: AlertPr
   const inline = typeof children === 'string' || typeof children === 'number'
   return (
     <div id={id} role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-2 rounded-md border border-l-4 px-3 py-1.5 text-sm', box, ACCENT[tone], className)}>
-      <span className="mt-0.5 shrink-0 [&>svg]:size-4">{icon}</span>
+      <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center [&>svg:not(.info-icon)]:size-4">{icon}</span>
       <div className="min-w-0">
         {title && <span className="font-semibold">{title}{children && inline ? <span className="mx-1.5 opacity-60" aria-hidden>·</span> : null}</span>}
         {children && (inline ? <span className="whitespace-pre-line opacity-90">{children}</span> : <div className={cn('whitespace-pre-line opacity-90', title && 'mt-0.5')}>{children}</div>)}
