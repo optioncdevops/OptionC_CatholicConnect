@@ -99,7 +99,7 @@ namespace CatholicConnect.Institution.Application.Tests.Services.StaffImport
         [Fact]
         public async Task ValidateImport_ValidRows_SendsThemToTheDatabaseAndAnswersValidated()
         {
-            var result = await Service().ValidateImportAsync(Upload(["Ada", "Lee", "ada@example.org", "555", "Teacher", "2026-09-01", "Yes"], ["Bo", "Ray", null, null, "Nurse", "2026-09-02", null]));
+            var result = await Service().ValidateImportAsync(Upload(["Ada", "Lee", "ada@example.org", "(555) 123-4567", "Teacher", "2026-09-01", "Yes"], ["Bo", "Ray", null, null, "Nurse", "2026-09-02", null]));
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(DPCommonMessages.ImportValidated, result.StatusMessage);
@@ -127,9 +127,23 @@ namespace CatholicConnect.Institution.Application.Tests.Services.StaffImport
             Assert.Empty(_repository.LastRows);
         }
 
+        /// <summary>A phone with letters or with fewer than 10 digits marks its row with the phone message of Add Staff; the rows are not sent to the database.</summary>
+        [Fact]
+        public async Task ValidateImport_PhoneNotValid_MarksTheRow()
+        {
+            var result = await Service().ValidateImportAsync(Upload(["Ada", "Lee", null, "call me", "Teacher", "2026-09-01", null], ["Bo", "Ray", null, "555-1234", "Nurse", "2026-09-02", null]));
+
+            var check = Assert.IsType<StaffImportValidationResult>(result.ResultData);
+            Assert.Equal(2, check.ErrorRows);
+            Assert.Contains(check.Messages, message => message.RowNumber == 2 && message.Message == InstitutionProfileMessages.PhoneInvalid);
+            Assert.Contains(check.Messages, message => message.RowNumber == 3 && message.Message == InstitutionProfileMessages.PhoneInvalid);
+            Assert.Empty(_repository.LastRows);
+        }
+
         [Theory]
         [InlineData(-4, StaffMessages.ImportRoleUnknown)]
         [InlineData(-7, StaffMessages.Duplicate)]
+        [InlineData(-22, StaffMessages.ImportHeadRoleTaken)]
         [InlineData(-1, StaffMessages.AdminOnly)]
         public async Task ValidateImport_DatabaseFinding_MarksTheRow(int code, string message)
         {

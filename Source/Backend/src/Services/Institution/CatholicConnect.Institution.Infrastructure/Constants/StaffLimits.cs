@@ -87,10 +87,13 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     }
 
     /// <summary>
-    /// The Result of the writes of Institution.usp_Staff_Manage (script 827; a positive result is a staff id or 1). Fixed by the procedure.
+    /// The Result of the writes of Institution.usp_Staff_Manage (script 827, re-created by 925; a positive result is a staff id or 1). Fixed by the procedure.
     /// </summary>
     public enum StaffOutcome
     {
+        /// <summary>Another person currently holds this Head role here (-22, script 925): one current holder per Head role (script 924).</summary>
+        HeadRoleTaken = -22,
+
         /// <summary>Another staff person here already has the new e-mail or names of an entered person (-21).</summary>
         PersonExists = -21,
 
@@ -282,6 +285,9 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     /// </summary>
     public enum StaffImportCode
     {
+        /// <summary>The Head role already has a current holder here, or an earlier row of the file gives it to another person (-22, script 926).</summary>
+        HeadRoleTaken = -22,
+
         /// <summary>Can Sign In without an e-mail (-10).</summary>
         EmailMissing = -10,
 

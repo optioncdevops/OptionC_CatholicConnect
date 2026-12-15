@@ -1,5 +1,7 @@
 global using System.ComponentModel.DataAnnotations;
 global using System.Globalization;
+global using System.Text;
+global using System.Text.RegularExpressions;
 
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;

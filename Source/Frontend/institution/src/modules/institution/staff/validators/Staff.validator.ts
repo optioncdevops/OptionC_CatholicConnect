@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { digitsOnly } from '@app/utilities/inputFormat'
 
 /** The column sizes of dbo.InstitutionStaff (`StaffLimits` of the Institution API); the API validator is authoritative. */
 export const STAFF_FIELD_LIMITS = Object.freeze({ name: 100, email: 255, phone: 20, addressLine: 255, city: 100, zipCode: 10, notes: 1000, personSearchMin: 3 } as const)
@@ -18,9 +19,11 @@ export const STAFF_MESSAGES = Object.freeze({
   emailInvalid: 'Enter A Valid Email Address.',
   emailTooLong: 'Email Must Be At Most 255 Characters.',
   phoneTooLong: 'Phone Must Be At Most 20 Characters.',
+  phoneInvalid: 'Enter A Valid Phone Number Of At Least 10 Digits.',
   addressLineTooLong: 'Address Line Must Be At Most 255 Characters.',
   cityTooLong: 'City Must Be At Most 100 Characters.',
   zipCodeTooLong: 'Zip Code Must Be At Most 10 Characters.',
+  zipCodeInvalid: 'Enter A Valid Zip Code (12345 Or 12345-6789).',
   notesTooLong: 'Notes Must Be At Most 1000 Characters.',
   jobRoleRequired: 'Job Role Is Required.',
   dateFromRequired: 'Date From Is Required.',
@@ -31,6 +34,13 @@ export const STAFF_MESSAGES = Object.freeze({
   fileTooLarge: 'File Must Be At Most 2 MB.',
   fileType: 'File Must Be An Excel Workbook (.xlsx).',
 } as const)
+
+/** A phone: digits, spaces and + ( ) - . only, with at least 10 digits (`InstitutionProfileLimits.PhonePattern` / `PhoneMinDigits` of the API, the institution profile's rule). */
+const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+const PHONE_MIN_DIGITS = 10
+
+/** A US zip code: 12345 or 12345-6789 (`InstitutionProfileLimits.UnitedStatesZipPattern`; the staff address is a US address). */
+const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
 /** The kind of person of an entered person (`StaffSource.Entered`). */
 export const ENTERED_PERSON_SOURCE = '1'
@@ -61,7 +71,9 @@ export const staffSchema = (isNew: boolean) =>
       if (isNew && !entered && v.personSource !== '' && v.personId === '') ctx.addIssue({ code: 'custom', path: ['personId'], message: STAFF_MESSAGES.personRequired })
       if ((entered || !isNew) && v.firstName === '') ctx.addIssue({ code: 'custom', path: ['firstName'], message: STAFF_MESSAGES.firstNameRequired })
       if ((entered || !isNew) && v.lastName === '') ctx.addIssue({ code: 'custom', path: ['lastName'], message: STAFF_MESSAGES.lastNameRequired })
-      if (v.email !== '' && !z.email().safeParse(v.email).success) ctx.addIssue({ code: 'custom', path: ['email'], message: STAFF_MESSAGES.emailInvalid })
+      if (entered && v.email !== '' && !z.email().safeParse(v.email).success) ctx.addIssue({ code: 'custom', path: ['email'], message: STAFF_MESSAGES.emailInvalid })
+      if (entered && v.phone !== '' && v.phone.length <= STAFF_FIELD_LIMITS.phone && (!PHONE_PATTERN.test(v.phone) || digitsOnly(v.phone).length < PHONE_MIN_DIGITS)) ctx.addIssue({ code: 'custom', path: ['phone'], message: STAFF_MESSAGES.phoneInvalid })
+      if (entered && v.zipCode !== '' && v.zipCode.length <= STAFF_FIELD_LIMITS.zipCode && !ZIP_PATTERN.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: STAFF_MESSAGES.zipCodeInvalid })
     })
 
 /** The schema of the End dialog: a last day not in the future and not before the row's Date From. */

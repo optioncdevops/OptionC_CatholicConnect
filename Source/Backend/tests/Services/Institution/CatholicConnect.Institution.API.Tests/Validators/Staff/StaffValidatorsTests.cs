@@ -88,6 +88,62 @@ namespace CatholicConnect.Institution.API.Tests.Validators.Staff
             Assert.Contains(StaffMessages.AddressLineTooLong, messages);
         }
 
+        /// <summary>A phone with letters, or with fewer than 10 digits, is refused with the phone message of the institution profile.</summary>
+        /// <param name="phone">The phone sent.</param>
+        [Theory]
+        [InlineData("abcdefghij")]
+        [InlineData("555-1234")]
+        [InlineData("(555) 123-45x7")]
+        public void StaffBaseDTOValidator_PhoneNotValid_IsRefused(string phone)
+        {
+            var input = Entered();
+            input.Phone = phone;
+
+            Assert.Equal([InstitutionProfileMessages.PhoneInvalid], Messages(new StaffDTOValidator(), input));
+        }
+
+        /// <summary>A phone of at least 10 digits with the usual separators is accepted.</summary>
+        /// <param name="phone">The phone sent.</param>
+        [Theory]
+        [InlineData("(555) 123-4567")]
+        [InlineData("555.123.4567")]
+        [InlineData("+1 555 123 4567")]
+        public void StaffBaseDTOValidator_PhoneValid_IsAccepted(string phone)
+        {
+            var input = Entered();
+            input.Phone = phone;
+
+            Assert.Empty(Messages(new StaffDTOValidator(), input));
+        }
+
+        /// <summary>A zip code that is not 12345 or 12345-6789 is refused for a US (or no) country and accepted for another country.</summary>
+        [Fact]
+        public void StaffBaseDTOValidator_ZipCode_FollowsTheUnitedStatesFormat()
+        {
+            var input = Entered();
+            input.ZipCode = "ABC12";
+            Assert.Equal([InstitutionProfileMessages.ZipInvalidUnitedStates], Messages(new StaffDTOValidator(), input));
+
+            input.CountryId = InstitutionProfileLimits.UnitedStatesCountryId;
+            Assert.Equal([InstitutionProfileMessages.ZipInvalidUnitedStates], Messages(new StaffDTOValidator(), input));
+
+            input.CountryId = InstitutionProfileLimits.UnitedStatesCountryId + 1;
+            Assert.Empty(Messages(new StaffDTOValidator(), input));
+
+            input.CountryId = null;
+            input.ZipCode = "12345-6789";
+            Assert.Empty(Messages(new StaffDTOValidator(), input));
+        }
+
+        /// <summary>Edit Staff refuses a phone that is not valid too (the shared rules).</summary>
+        [Fact]
+        public void StaffUpdateDTOValidator_PhoneNotValid_IsRefused()
+        {
+            var input = new StaffUpdateDTO { Id = 4, FirstName = "Ada", LastName = "Lee", JobRoleId = 3, DateFrom = DateTime.UtcNow.Date, Phone = "call me" };
+
+            Assert.Contains(InstitutionProfileMessages.PhoneInvalid, Messages(new StaffUpdateDTOValidator(), input));
+        }
+
         [Fact]
         public void StaffUpdateDTOValidator_RowAndNamesMissing_IsRefused()
         {

@@ -206,6 +206,7 @@ namespace CatholicConnect.Institution.Application.Services.JobRole
                         JobRoleOutcome.NameExists => (ErrorCodes.Conflict, JobRoleMessages.NameExists),
                         JobRoleOutcome.CategoryInvalid => (ErrorCodes.UnprocessableEntity, JobRoleMessages.CategoryInvalid),
                         JobRoleOutcome.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        JobRoleOutcome.HeadRoleShared => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         JobRoleOutcome.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -258,6 +259,7 @@ namespace CatholicConnect.Institution.Application.Services.JobRole
                         JobRoleOutcome.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         JobRoleOutcome.NameExists => (ErrorCodes.Conflict, JobRoleMessages.NameExists),
                         JobRoleOutcome.CategoryInvalid => (ErrorCodes.UnprocessableEntity, JobRoleMessages.CategoryInvalid),
+                        JobRoleOutcome.HeadRoleShared => (ErrorCodes.Conflict, JobRoleMessages.HeadRoleShared),
                         JobRoleOutcome.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -309,6 +311,7 @@ namespace CatholicConnect.Institution.Application.Services.JobRole
                         JobRoleOutcome.InUse => (ErrorCodes.Conflict, JobRoleMessages.InUse),
                         JobRoleOutcome.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         JobRoleOutcome.CategoryInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        JobRoleOutcome.HeadRoleShared => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

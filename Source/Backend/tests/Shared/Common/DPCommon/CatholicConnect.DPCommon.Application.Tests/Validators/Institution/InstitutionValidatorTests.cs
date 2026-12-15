@@ -126,6 +126,23 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Institution
             Assert.All(messages, message => Assert.Equal(DPCommonMessages.InstitutionAdminNameRequired, message));
         }
 
+        /// <summary>An Admin name without the Admin's e-mail is refused, so the first Admin is never dropped without a word.</summary>
+        /// <param name="firstName">The first name sent.</param>
+        /// <param name="lastName">The last name sent.</param>
+        [Theory]
+        [InlineData("Anna", null)]
+        [InlineData(null, "Lee")]
+        [InlineData("Anna", "Lee")]
+        public void Add_AdminNameWithoutEmail_Fails(string? firstName, string? lastName)
+        {
+            var input = ValidAdd();
+            input.AdminFirstName = firstName;
+            input.AdminLastName = lastName;
+            input.AdminEmail = null;
+
+            Assert.Equal(DPCommonMessages.InstitutionAdminEmailRequired, Assert.Single(new InstitutionDTOValidator().Validate(input).Errors).ErrorMessage);
+        }
+
         [Fact]
         public void Add_InvalidAdminEmail_Fails()
         {

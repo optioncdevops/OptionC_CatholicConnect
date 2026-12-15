@@ -27,7 +27,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.Institution
     }
 
     /// <summary>
-    /// FluentValidation validator for InstitutionDTO (the Add Institution page): the owner fields and the optional first Admin (both names when an e-mail is given, a valid
+    /// FluentValidation validator for InstitutionDTO (the Add Institution page): the owner fields and the optional first Admin (both names when an e-mail is given, an e-mail when a name is given, a valid
     /// e-mail, names that fit their columns).
     /// </summary>
     public class InstitutionDTOValidator: AbstractValidator<InstitutionDTO>
@@ -44,6 +44,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.Institution
             RuleFor(input => input.AdminEmail).MaximumLength(InstitutionRegisterLimits.EmailMaxLength).WithMessage(DPCommonMessages.EmailInvalid).EmailAddress().WithMessage(DPCommonMessages.EmailInvalid).When(input => !string.IsNullOrEmpty(input.AdminEmail));
             RuleFor(input => input.AdminFirstName).Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage(DPCommonMessages.InstitutionAdminNameRequired).When(input => !string.IsNullOrEmpty(input.AdminEmail));
             RuleFor(input => input.AdminLastName).Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage(DPCommonMessages.InstitutionAdminNameRequired).When(input => !string.IsNullOrEmpty(input.AdminEmail));
+            RuleFor(input => input.AdminEmail).Must(email => !string.IsNullOrWhiteSpace(email)).WithMessage(DPCommonMessages.InstitutionAdminEmailRequired).When(input => !string.IsNullOrWhiteSpace(input.AdminFirstName) || !string.IsNullOrWhiteSpace(input.AdminLastName));
         }
     }
 

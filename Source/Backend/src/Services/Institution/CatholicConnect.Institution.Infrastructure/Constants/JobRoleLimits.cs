@@ -30,6 +30,9 @@ namespace CatholicConnect.Institution.Infrastructure.Constants
     /// </summary>
     public enum JobRoleOutcome
     {
+        /// <summary>The category Head was asked for a role that more than one person currently holds (-8, script 927).</summary>
+        HeadRoleShared = -8,
+
         /// <summary>The role is held by a current staff row or an open congregation assignment: deactivate it instead (-7).</summary>
         InUse = -7,
 

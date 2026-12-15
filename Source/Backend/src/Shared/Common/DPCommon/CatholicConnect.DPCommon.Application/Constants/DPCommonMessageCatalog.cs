@@ -1060,6 +1060,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Institutions: an Admin e-mail without the Admin's names (validator, institution -10, import -10).</summary>
         public const string InstitutionAdminNameRequired = "Admin First Name And Last Name Are Required When An Admin Email Is Given.";
 
+        /// <summary>Institutions: an Admin name without the Admin's e-mail (validator; without it the first Admin would be dropped without a word).</summary>
+        public const string InstitutionAdminEmailRequired = "Admin Email Is Required When An Admin Name Is Given.";
+
         /// <summary>Institutions: an Admin name is longer than the column.</summary>
         public const string InstitutionAdminNameTooLong = "Admin Name Must Be 100 Characters Or Fewer.";
 

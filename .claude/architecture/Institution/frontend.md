@@ -1,6 +1,6 @@
 # Institution Service - Frontend
 
-> **Scope:** The Institution frontend app (Source/Frontend/institution, dev port 5189) - its own copy of the Catholic Connect React app, wired to the Institution API (gateway prefix /institution): what it contains, how it is run and what is still open. Read it before building a page, hook or service for the Institution portal; update it in the same change.
+> **Scope:** The Institution frontend app (Source/Frontend/institution, dev port 5191) - its own copy of the Catholic Connect React app, wired to the Institution API (gateway prefix /institution): what it contains, how it is run and what is still open. Read it before building a page, hook or service for the Institution portal; update it in the same change.
 
 The notes of **this one app**. How the shared app code is built (stack, layout, data layer, components, rules F-1 to F-30) is `.claude/architecture/Platform/frontend.md` and `.claude/skills/frontend-standards/SKILL.md`; the API it calls is `backend.md` and `endpoints.md` next to this file.
 
@@ -10,11 +10,11 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 |---|---|
 | App folder | `Source/Frontend/institution` (one of the API apps: the shared app code plus this API's own modules) |
 | Package | `catholic-connect-institution-web` |
-| Dev server | `http://localhost:5189` (`npm run dev`, strict port; API port 5089 + 100). **Settled 5189:** the design (`Doc/Migration/Institution/README.md` section 7) said 5188, which would break the API + 100 rule (5188 is the Report API's port + 100, and Report has no app); decision D14 of IN2 |
+| Dev server | `http://localhost:5191` (`npm run dev`, strict port; API port 5091 + 100; was 5189 before the renumbering of 2026-12-08, Seminary now has 5189). **Settled 5189 (2026-12-02, superseded by 5191 on 2026-12-08):** the design (`Doc/Migration/Institution/README.md` section 7) said 5188, which would break the API + 100 rule (5188 is the Report API's port + 100, and Report has no app); decision D14 of IN2 |
 | Tab title | "Institution Portal" (`index.html`) |
 | API | `Institution` through the gateway: `API_PREFIX.institution = 'institution'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('institution', '{Controller}', '{Action}')` -> `/institution/api/v1/{Controller}/{Action}` |
 | Sign-in | `app.config.ts` `authApi: 'institution'` (the shared `authService` calls `Authentication/SignIn`), `profilePath: '/profile'`, `accountPhoto: null` (initials), `navLayout: 'side'`, `moduleTitle: 'Institution'`, `pagePreview: null` |
-| Backend | `Source/Backend/src/Services/Institution`, port 5089 |
+| Backend | `Source/Backend/src/Services/Institution`, port 5091 |
 | History | created 2026-12-02 in Institutions IN2 (item IN2-10); the per-app files and the portal pattern from `congregation`, the shared files from the reference `parish`, `package.json` / `package-lock.json` from `diocese` (= `parish` without the DevExpress packages) with the app name |
 
 ## 2. What the app contains
@@ -35,7 +35,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 ```powershell
 cd Source/Frontend/institution
 npm install
-npm run dev         # http://localhost:5189 (run the Institution API :5089 and the gateway :5080)
+npm run dev         # http://localhost:5191 (run the Institution API :5091 and the gateway :5080)
 npm run dev:pilot   # the pilot environment (`.env.pilot`); `npm run build:pilot` builds it
 npm run check       # tsc -b + eslint + vite build, zero warnings (the frontend has no tests); passes 2026-12-02
 ```

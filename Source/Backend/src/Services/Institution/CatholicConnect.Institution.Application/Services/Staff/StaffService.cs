@@ -144,7 +144,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
         /// Purpose: The Save button of Add Staff.
         /// Request Flow: StaffController.SaveStaff() -> StaffService.AddStaffAsync() -> IStaffRepository.AddStaffAsync().
         /// Validation Details: StaffDTOValidator ran before the action.
-        /// Business Logic: The procedure checks the job role, the picked person, the congregation rule (IN25) and duplicates.
+        /// Business Logic: The procedure checks the job role, the picked person, the congregation rule (IN25), duplicates and the one current holder of a Head role (script 925: "This Role Is Already Held By {name}. End Their Role First.").
         /// Repository Interaction: Calls IStaffRepository.AddStaffAsync().
         /// Response Details: Created with "Saved Successfully." and the new id; the refusals of the procedure; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -163,9 +163,11 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                 }
                 else
                 {
-                    int id = await repository.AddStaffAsync(input);
+                    var saved = await repository.AddStaffAsync(input);
+                    int id = saved.Result;
                     (result.StatusCode, result.StatusMessage) = id > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (StaffOutcome)id switch
                     {
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.Conflict, string.IsNullOrWhiteSpace(saved.HolderName) ? StaffMessages.HeadRoleTakenNoName : string.Format(CultureInfo.InvariantCulture, StaffMessages.HeadRoleTaken, saved.HolderName)),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.UnprocessableEntity, StaffMessages.JobRoleInvalid),
                         StaffOutcome.PersonNotFound => (ErrorCodes.UnprocessableEntity, StaffMessages.PersonNotFound),
                         StaffOutcome.AssignedByCongregation => (ErrorCodes.Conflict, StaffMessages.AssignedByCongregation),
@@ -208,7 +210,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
         /// Purpose: The Save button of Edit Staff.
         /// Request Flow: StaffController.UpdateStaff() -> StaffService.UpdateStaffAsync() -> IStaffRepository.UpdateStaffAsync().
         /// Validation Details: StaffUpdateDTOValidator ran before the action.
-        /// Business Logic: A role change keeps the history (IN29); a congregation row is refused (IN25); a role change of an Admin row is the Admin's.
+        /// Business Logic: A role change keeps the history (IN29); a congregation row is refused (IN25); a role change of an Admin row is the Admin's; a new Head role must have no other current holder (script 925).
         /// Repository Interaction: Calls IStaffRepository.UpdateStaffAsync().
         /// Response Details: Success with "Updated Successfully." and the id of the current row; the refusals of the procedure; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -227,9 +229,11 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                 }
                 else
                 {
-                    int id = await repository.UpdateStaffAsync(input);
+                    var saved = await repository.UpdateStaffAsync(input);
+                    int id = saved.Result;
                     (result.StatusCode, result.StatusMessage) = id > 0 ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : (StaffOutcome)id switch
                     {
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.Conflict, string.IsNullOrWhiteSpace(saved.HolderName) ? StaffMessages.HeadRoleTakenNoName : string.Format(CultureInfo.InvariantCulture, StaffMessages.HeadRoleTaken, saved.HolderName)),
                         StaffOutcome.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         StaffOutcome.AdminOnly => (ErrorCodes.Forbidden, StaffMessages.AdminOnly),
                         StaffOutcome.CongregationRow => (ErrorCodes.Conflict, StaffMessages.CongregationRow),
@@ -306,6 +310,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                         StaffOutcome.AssignedByCongregation => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.PersonNotFound => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                 }
@@ -373,6 +378,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                         StaffOutcome.PersonNotFound => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.CongregationRow => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                 }
@@ -399,6 +405,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                         StaffOutcome.PersonNotFound => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.CongregationRow => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     }
                         : invitation is InstitutionInvitationOutcome.Invited or InstitutionInvitationOutcome.AccessGranted ? (ErrorCodes.Success, StaffMessages.SignInGiven)
@@ -466,6 +473,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                         StaffOutcome.PersonNotFound => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.CongregationRow => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                 }
@@ -528,6 +536,7 @@ namespace CatholicConnect.Institution.Application.Services.Staff
                         StaffOutcome.AssignedByCongregation => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.PersonNotFound => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         StaffOutcome.JobRoleInvalid => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        StaffOutcome.HeadRoleTaken => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                 }

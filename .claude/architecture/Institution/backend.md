@@ -1,6 +1,6 @@
 # Institution Service - Backend
 
-> **Scope:** How the Institution microservice (CatholicConnect.Institution, port 5089, gateway prefix /institution) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Institution API; update it in the same change.
+> **Scope:** How the Institution microservice (CatholicConnect.Institution, port 5091, gateway prefix /institution) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Institution API; update it in the same change.
 
 The notes of **this one service**. How the whole backend works (gateway, shared projects, request flow, `ResultArgs`, JWT, logging, settings) is `.claude/architecture/Platform/backend.md`; the coding rules are `.claude/skills/backend-api-standards/SKILL.md`; the SQL side of this service is `database.md` next to this file; the frontend side is `frontend.md`.
 
@@ -11,9 +11,9 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 | Item | Value |
 |---|---|
 | Service `{S}` | `Institution` (display name "Institution") |
-| Port | **5089** (`http://localhost:5089`; `http` and `https` launch profiles on the same number plus IIS Express) |
-| Gateway prefix | `/institution` -> `http://localhost:5080/institution/api/v1/{Controller}/{Action}` (the prefix is stripped before forwarding; in all four gateway settings files: Development upstream `https://localhost:5089` like the other Development entries, Pilot / Staging / Live `http://localhost:5089`) |
-| Swagger document / `SwaggerModuleDoc` | `Institution` (`GET http://localhost:5089/swagger/docs.json` returns `["Institution"]`; checked 2026-12-02 with the host started without a database: the document lists the 11 endpoints and an anonymous `Menu/GetMenu` answers 401) |
+| Port | **5091** (renumbered from 5089 on 2026-12-08, Seminary has 5089; `http://localhost:5091`; `http` and `https` launch profiles on the same number plus IIS Express) |
+| Gateway prefix | `/institution` -> `http://localhost:5080/institution/api/v1/{Controller}/{Action}` (the prefix is stripped before forwarding; in all four gateway settings files: Development upstream `https://localhost:5091` like the other Development entries, Pilot / Staging / Live `http://localhost:5091`) |
+| Swagger document / `SwaggerModuleDoc` | `Institution` (`GET http://localhost:5091/swagger/docs.json` returns `["Institution"]`; checked 2026-12-02 with the host started without a database: the document lists the 11 endpoints and an anonymous `Menu/GetMenu` answers 401) |
 | Log name / `LogName` | `Institution` -> `serilogs/Institution_.log` and the audit tables in `AuditLogDB` (see `database.md`) |
 | Action names | `ApiActionName.Institution` in `CatholicConnect.Unified/ApiActionName.cs` (68 names since IN5, 2026-12-04: the actions of `endpoints.md`; 11 in IN2) |
 | SQL schema | `Institution` (created by `621_Institution_JobRole.sql` in phase IN0, before the service existed), in the database `optionccom_parish` (see `database.md`) |
@@ -67,6 +67,10 @@ Every other action needs a token: `GetInstitutions`, `SelectInstitution`, `GetSe
 
 **Invitation on the owner side (decisions D9, D10, D17; the code is in DPCommon, not here).** When the Diocese, Parish or Congregation portal creates an institution with a first Admin, DPCommon `InstitutionService.AddAsync` calls `IInstitutionInvitationService.InviteAsync` after the save: `Institution.usp_Invitation_Manage` action 1 creates or reuses the account (one e-mail is one account, IN19), adds the `InstitutionUser` row and, for a new account, a 7-day set-password token; the mail goes out through `ISmtpMailService` with `MailContents.InstitutionInvitation` (new account, the set-password link) or `MailContents.InstitutionAccessGranted` (existing account, the sign-in link; its password is not touched). A failed invitation is logged and never undoes the institution. The owner portals can also revoke and replace the Admin (`RevokeInstitutionAdministrator`, `ReplaceInstitutionAdministrator` on their own `InstitutionController`: `../Diocese/endpoints.md`, `../Parish/endpoints.md`, `../Congregation/endpoints.md`); the owner scope is checked inside the procedure. Detail: `../Platform/backend.md` section 1.1.
 
+**Validation fixes (2026-12-15, QC: "validation is not working in staff add").** `StaffBaseDTOValidator` (Add and Edit Staff) now applies the institution profile's rules: a phone, when given, has only digits, spaces and + ( ) - . and at least 10 digits (`InstitutionProfileLimits.PhonePattern` / `PhoneMinDigits`, `InstitutionProfileMessages.PhoneInvalid`); a zip code, when given, is 12345 or 12345-6789 unless a country other than the United States is sent (`UnitedStatesZipPattern`, `ZipInvalidUnitedStates`). `StaffImportService` marks a row whose phone breaks the same rule. On the owner side, DPCommon `InstitutionDTOValidator` (Add Institution in the Diocese, Parish and Congregation portals) refuses an Admin name without the Admin e-mail (`DPCommonMessages.InstitutionAdminEmailRequired`), so the first Admin is no longer dropped without a word. The frontend validators mirror both (institution app `Staff.validator.ts`, the zip field shaped as typed; `Institution.validator.ts` of the diocese, parish and congregation apps). Tests: `StaffValidatorsTests`, `StaffImportServiceTests`, DPCommon `InstitutionValidatorTests`.
+
+**Head role, one current holder (2026-12-15, QC: "able to select two or more Principal roles"; owner decision).** A job role of category 1 Head (`dbo.InstitutionRoleCategory`: the Principal, President, Director and Administrator templates and any role filed under Head) has at most one current holder per institution; different Head roles may coexist, and the first Admin of `dbo.usp_Institution_Manage` keeps the first Head role under the same rule. The database guard is `UX_StaffHeadRole` on `Institution.vw_StaffHeadRole` (script 924, `database.md`). `StaffService` maps `StaffOutcome.HeadRoleTaken` (-22, from 925) to 409 with `StaffMessages.HeadRoleTaken` (the holder named, from `StaffSaveResult.HolderName`; `AddStaffAsync` / `UpdateStaffAsync` return `StaffSaveResult`) or `HeadRoleTakenNoName`; `StaffImportService` shows `StaffImportCode.HeadRoleTaken` (-22, from 926) as `StaffMessages.ImportHeadRoleTaken` on the Role column; `JobRoleService` update maps `JobRoleOutcome.HeadRoleShared` (-8, from 927) to 409 `JobRoleMessages.HeadRoleShared`. Tests: `StaffServiceTests`, `StaffImportServiceTests`, `JobRoleServiceTests`.
+
 ## 4. Endpoints
 
 **The endpoint table of this service is in `endpoints.md` next to this file (68 routes on 15 controllers on 2026-12-04: 11 of IN2, 33 of IN3, 24 of IN5). Open it when you add, change or look for an endpoint; every endpoint change is made there.**
@@ -77,7 +81,7 @@ Every other action needs a token: `GetInstitutions`, `SelectInstitution`, `GetSe
 
 ## 6. Tests
 
-`Source/Backend/tests/Services/Institution/` (no `tests.md` yet): **API 309, Application 267** (2026-12-04, after the IN4 / IN5 review fixes; 309 / 265 in the lead run before them; `.claude/phases/Institution/phase-5-staff-tracking/TEST.md`); API 71, Application 55 after IN2 (2026-12-02).
+`Source/Backend/tests/Services/Institution/` (no `tests.md` yet): **API 317, Application 274** (2026-12-15, after the QC validation fixes and the Head-role rule); API 309, Application 267 on 2026-12-04 (after the IN4 / IN5 review fixes; 309 / 265 in the lead run before them; `.claude/phases/Institution/phase-5-staff-tracking/TEST.md`); API 71, Application 55 after IN2 (2026-12-02).
 
 | Project | Files |
 |---|---|
@@ -90,15 +94,16 @@ The invitation, revoke and replace are tested in DPCommon (`Services/Institution
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/Institution/CatholicConnect.Institution.API --launch-profile http   # http://localhost:5089 (start page: /swagger or /scalar)
+dotnet run --project src/Services/Institution/CatholicConnect.Institution.API --launch-profile http   # http://localhost:5091 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                            # then http://localhost:5080/institution/swagger/docs.json
 ```
 
-Behind the Development gateway, run the API with `--launch-profile https` (the gateway upstream is `https://localhost:5089`).
+Behind the Development gateway, run the API with `--launch-profile https` (the gateway upstream is `https://localhost:5091`).
 
 ## 8. Open items
 
 - **Scripts 815 to 830 and 837 to 847 are written, NOT applied** (no database in the session; `database.md`): nothing of the portal has run against a database; the check scripts are not run; no plan check. The gaps 673 to 676, 680, 681 and 693 to 695 are closed by renumbering just before the merge to `dev`.
+- **Head role (2026-12-15):** scripts 924 to 927 are written, NOT applied, so the -22 / -8 answers have run only in unit tests. The congregation paths and the invitation show their own "already holds" message for a Head-role clash, not the named holder (open, `database.md` section 5).
 - **IN5, owner check:** Compliance Renewals (feature 6) lists the Safe Environment and credential items (person, item, due date) to anyone with feature 6, whether or not that person has feature 11 or 12; the reminder mail of a feature 6 holder also lists every item. Confirm this is intended (`.claude/phases/Institution/phase-5-staff-tracking/TEST.md` case A8).
 - **IN5:** features 11 Safe Environment and 12 Licences And Certifications have no route (grantable only, Kind 2 under Staff, script 840): they never show in the sidebar and exist only for the Access tab and the Staff Details tabs.
 - **IN3 / IN5 notes:** IN3 is still In Progress; its endpoints are summarised in `endpoints.md` until its own close writes the detail.

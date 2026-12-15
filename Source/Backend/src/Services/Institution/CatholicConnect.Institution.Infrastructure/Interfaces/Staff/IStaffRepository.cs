@@ -37,8 +37,8 @@ namespace CatholicConnect.Institution.Infrastructure.Interfaces.Staff
         /// Adds a staff row (ActionId 1).
         /// </summary>
         /// <param name="input">The person and the row's fields.</param>
-        /// <returns>The new staff id, or a StaffOutcome.</returns>
-        Task<int> AddStaffAsync(StaffDTO input);
+        /// <returns>The new staff id or a StaffOutcome, with the holder's name for StaffOutcome.HeadRoleTaken.</returns>
+        Task<StaffSaveResult> AddStaffAsync(StaffDTO input);
 
         #endregion POST Methods
 
@@ -48,8 +48,8 @@ namespace CatholicConnect.Institution.Infrastructure.Interfaces.Staff
         /// Updates a current staff row; a different job role ends it and adds a new one (ActionId 2).
         /// </summary>
         /// <param name="input">The row and its fields.</param>
-        /// <returns>The id of the current row, or a StaffOutcome.</returns>
-        Task<int> UpdateStaffAsync(StaffUpdateDTO input);
+        /// <returns>The id of the current row or a StaffOutcome, with the holder's name for StaffOutcome.HeadRoleTaken.</returns>
+        Task<StaffSaveResult> UpdateStaffAsync(StaffUpdateDTO input);
 
         /// <summary>
         /// Ends a current staff row (ActionId 6).

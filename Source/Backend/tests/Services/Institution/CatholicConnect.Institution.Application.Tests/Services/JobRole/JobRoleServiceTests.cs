@@ -78,6 +78,7 @@ namespace CatholicConnect.Institution.Application.Tests.Services.JobRole
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-2, ErrorCodes.Conflict, JobRoleMessages.NameExists)]
         [InlineData(-3, ErrorCodes.UnprocessableEntity, JobRoleMessages.CategoryInvalid)]
+        [InlineData(-8, ErrorCodes.Conflict, JobRoleMessages.HeadRoleShared)]
         [InlineData(-99, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task Update_AnswersTheOutcome(int outcome, int status, string message)
         {

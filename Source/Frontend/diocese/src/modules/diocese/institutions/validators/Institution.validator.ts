@@ -29,6 +29,7 @@ export const INSTITUTION_MESSAGES = Object.freeze({
   establishedOnInFuture: 'Established On Cannot Be In The Future.',
   recognitionOnInFuture: 'Catholic Recognition On Cannot Be In The Future.',
   adminNameRequired: 'Admin First Name And Last Name Are Required When An Admin Email Is Given.',
+  adminEmailRequired: 'Admin Email Is Required When An Admin Name Is Given.',
   adminNameTooLong: 'Admin Name Must Be 100 Characters Or Fewer.',
   emailInvalid: 'Enter A Valid Email Address.',
   closedOnRequired: 'Closed On Is Required.',
@@ -69,6 +70,9 @@ export const institutionSchema = (isNew: boolean) => z
     if (isNew && values.adminEmail.trim() !== '') {
       if (values.adminFirstName.trim() === '') ctx.addIssue({ code: 'custom', path: ['adminFirstName'], message: INSTITUTION_MESSAGES.adminNameRequired })
       if (values.adminLastName.trim() === '') ctx.addIssue({ code: 'custom', path: ['adminLastName'], message: INSTITUTION_MESSAGES.adminNameRequired })
+    }
+    if (isNew && values.adminEmail.trim() === '' && (values.adminFirstName.trim() !== '' || values.adminLastName.trim() !== '')) {
+      ctx.addIssue({ code: 'custom', path: ['adminEmail'], message: INSTITUTION_MESSAGES.adminEmailRequired })
     }
   })
 

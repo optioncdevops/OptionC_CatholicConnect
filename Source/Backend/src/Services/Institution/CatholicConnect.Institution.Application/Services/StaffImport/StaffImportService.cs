@@ -181,7 +181,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffImport
                     messages.Add(new StaffImportMessageResult { RowNumber = rowNumber, Column = columnNames[StaffImportLimits.LastNameColumn], Message = texts[StaffImportLimits.LastNameColumn].Length == 0 ? InstitutionMessages.LastNameRequired : InstitutionMessages.LastNameTooLong });
                 }
 
-                // Email and Phone: lengths and the e-mail format when given.
+                // Email and Phone: lengths, the e-mail format and the phone rule of Add Staff when given.
                 if (texts[StaffImportLimits.EmailColumn].Length > 0 && (texts[StaffImportLimits.EmailColumn].Length > StaffLimits.EmailMaxLength || !new EmailAddressAttribute().IsValid(texts[StaffImportLimits.EmailColumn])))
                 {
                     messages.Add(new StaffImportMessageResult { RowNumber = rowNumber, Column = columnNames[StaffImportLimits.EmailColumn], Message = texts[StaffImportLimits.EmailColumn].Length > StaffLimits.EmailMaxLength ? StaffMessages.EmailTooLong : InstitutionMessages.EmailInvalid });
@@ -190,6 +190,10 @@ namespace CatholicConnect.Institution.Application.Services.StaffImport
                 if (texts[StaffImportLimits.PhoneColumn].Length > StaffLimits.PhoneMaxLength)
                 {
                     messages.Add(new StaffImportMessageResult { RowNumber = rowNumber, Column = columnNames[StaffImportLimits.PhoneColumn], Message = StaffMessages.PhoneTooLong });
+                }
+                else if (texts[StaffImportLimits.PhoneColumn].Length > 0 && (!Regex.IsMatch(texts[StaffImportLimits.PhoneColumn], InstitutionProfileLimits.PhonePattern, RegexOptions.None, TimeSpan.FromSeconds(1)) || texts[StaffImportLimits.PhoneColumn].Count(char.IsDigit) < InstitutionProfileLimits.PhoneMinDigits))
+                {
+                    messages.Add(new StaffImportMessageResult { RowNumber = rowNumber, Column = columnNames[StaffImportLimits.PhoneColumn], Message = InstitutionProfileMessages.PhoneInvalid });
                 }
 
                 // Role (required), Date From (required, yyyy-MM-dd).
@@ -255,6 +259,7 @@ namespace CatholicConnect.Institution.Application.Services.StaffImport
                     {
                         StaffImportCode.RoleUnknown => (columnNames[StaffImportLimits.RoleColumn], StaffMessages.ImportRoleUnknown),
                         StaffImportCode.Duplicate => (columnNames[StaffImportLimits.RoleColumn], StaffMessages.Duplicate),
+                        StaffImportCode.HeadRoleTaken => (columnNames[StaffImportLimits.RoleColumn], StaffMessages.ImportHeadRoleTaken),
                         StaffImportCode.EmailMissing => (columnNames[StaffImportLimits.CanSignInColumn], StaffMessages.EmailMissing),
                         StaffImportCode.AdminOnly => (columnNames[StaffImportLimits.CanSignInColumn], StaffMessages.AdminOnly),
                         _ => (string.Empty, ErrorMessages.InternalServerError)

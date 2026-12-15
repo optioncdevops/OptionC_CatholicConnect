@@ -1,7 +1,9 @@
 namespace CatholicConnect.Institution.API.Validators.Staff
 {
     /// <summary>
-    /// FluentValidation validator for StaffBaseDTO: the shared fields of the add and edit forms (lengths equal dbo.InstitutionStaff, StaffLimits).
+    /// FluentValidation validator for StaffBaseDTO: the shared fields of the add and edit forms (lengths equal dbo.InstitutionStaff, StaffLimits). A phone, when given,
+    /// follows the rule of the institution profile (digits, spaces and + ( ) - . only, at least 10 digits); a zip code, when given, is 12345 or 12345-6789 unless another
+    /// country than the United States is sent (the staff form sends none: a US address).
     /// </summary>
     public class StaffBaseDTOValidator: AbstractValidator<StaffBaseDTO>
     {
@@ -17,11 +19,11 @@ namespace CatholicConnect.Institution.API.Validators.Staff
             RuleFor(input => input.FirstName).MaximumLength(StaffLimits.NameMaxLength).WithMessage(InstitutionMessages.FirstNameTooLong);
             RuleFor(input => input.LastName).MaximumLength(StaffLimits.NameMaxLength).WithMessage(InstitutionMessages.LastNameTooLong);
             RuleFor(input => input.Email).MaximumLength(StaffLimits.EmailMaxLength).WithMessage(StaffMessages.EmailTooLong).EmailAddress().WithMessage(InstitutionMessages.EmailInvalid).When(input => !string.IsNullOrWhiteSpace(input.Email));
-            RuleFor(input => input.Phone).MaximumLength(StaffLimits.PhoneMaxLength).WithMessage(StaffMessages.PhoneTooLong);
+            RuleFor(input => input.Phone).MaximumLength(StaffLimits.PhoneMaxLength).WithMessage(StaffMessages.PhoneTooLong).Matches(InstitutionProfileLimits.PhonePattern).WithMessage(InstitutionProfileMessages.PhoneInvalid).Must(phone => phone is not null && phone.Count(char.IsDigit) >= InstitutionProfileLimits.PhoneMinDigits).WithMessage(InstitutionProfileMessages.PhoneInvalid).When(input => !string.IsNullOrWhiteSpace(input.Phone));
             RuleFor(input => input.AddressLine1).MaximumLength(StaffLimits.AddressLineMaxLength).WithMessage(StaffMessages.AddressLineTooLong);
             RuleFor(input => input.AddressLine2).MaximumLength(StaffLimits.AddressLineMaxLength).WithMessage(StaffMessages.AddressLineTooLong);
             RuleFor(input => input.City).MaximumLength(StaffLimits.CityMaxLength).WithMessage(StaffMessages.CityTooLong);
-            RuleFor(input => input.ZipCode).MaximumLength(StaffLimits.ZipCodeMaxLength).WithMessage(StaffMessages.ZipCodeTooLong);
+            RuleFor(input => input.ZipCode).MaximumLength(StaffLimits.ZipCodeMaxLength).WithMessage(StaffMessages.ZipCodeTooLong).Matches(InstitutionProfileLimits.UnitedStatesZipPattern).WithMessage(InstitutionProfileMessages.ZipInvalidUnitedStates).When(input => !string.IsNullOrWhiteSpace(input.ZipCode) && (input.CountryId is null || input.CountryId == InstitutionProfileLimits.UnitedStatesCountryId));
         }
     }
 

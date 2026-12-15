@@ -96,14 +96,14 @@ function StaffForm({ row }: StaffFormProps) {
               <FormTextField id="txtStaffFirstName" control={control} name="firstName" label="First Name" required autoFocus={!row || entered} placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={STAFF_FIELD_LIMITS.name} disabled={!entered} />
               <FormTextField id="txtStaffEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} disabled={!entered} hint="Needed when the person may sign in." />
-              <FormTextField id="txtStaffPhone" control={control} name="phone" label="Phone" placeholder="Enter phone" maxLength={STAFF_FIELD_LIMITS.phone} disabled={!entered} />
+              <FormTextField id="txtStaffPhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" maxLength={STAFF_FIELD_LIMITS.phone} disabled={!entered} />
             </FormGrid>
           </Show>
           <Show when={entered}>
             <FormAddressLines control={control} id="txtStaffAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={STAFF_FIELD_LIMITS.addressLine} />
             <FormGrid cols={3}>
               <FormTextField id="txtStaffCity" control={control} name="city" label="City" placeholder="Enter city" maxLength={STAFF_FIELD_LIMITS.city} />
-              <FormTextField id="txtStaffZipCode" control={control} name="zipCode" label="Zip Code" placeholder="Enter zip code" maxLength={STAFF_FIELD_LIMITS.zipCode} />
+              <FormTextField id="txtStaffZipCode" control={control} name="zipCode" label="Zip Code" inputFormat="zip" placeholder="Enter zip code" maxLength={STAFF_FIELD_LIMITS.zipCode} />
             </FormGrid>
           </Show>
         </FormSection>

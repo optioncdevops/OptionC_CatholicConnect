@@ -107,6 +107,46 @@ namespace CatholicConnect.Institution.Application.Tests.Services.Staff
         }
 
         [Fact]
+        public async Task AddStaffAsync_HeadRoleTaken_NamesTheHolder()
+        {
+            _repository.Outcome = (int)StaffOutcome.HeadRoleTaken;
+            _repository.HolderName = "Mary Joseph";
+
+            var result = await Service(2).AddStaffAsync(new StaffDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal("This Role Is Already Held By Mary Joseph. End Their Role First.", result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(" ")]
+        public async Task UpdateStaffAsync_HeadRoleTakenWithoutName_AnswersTheGeneralText(string? holder)
+        {
+            _repository.Outcome = (int)StaffOutcome.HeadRoleTaken;
+            _repository.HolderName = holder;
+
+            var result = await Service().UpdateStaffAsync(new StaffUpdateDTO { Id = 5 });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(StaffMessages.HeadRoleTakenNoName, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task UpdateStaffAsync_HeadRoleTaken_NamesTheHolder()
+        {
+            _repository.Outcome = (int)StaffOutcome.HeadRoleTaken;
+            _repository.HolderName = "Mary Joseph";
+
+            var result = await Service().UpdateStaffAsync(new StaffUpdateDTO { Id = 5 });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal("This Role Is Already Held By Mary Joseph. End Their Role First.", result.StatusMessage);
+        }
+
+        [Fact]
         public async Task UpdateStaffAsync_RoleChange_AnswersTheNewRowId()
         {
             _repository.Outcome = 77;

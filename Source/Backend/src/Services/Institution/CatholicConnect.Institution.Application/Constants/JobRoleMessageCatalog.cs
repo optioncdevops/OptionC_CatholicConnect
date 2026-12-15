@@ -14,6 +14,9 @@ namespace CatholicConnect.Institution.Application.Constants
         /// <summary>The role is held by current staff: it can only be deactivated.</summary>
         public const string InUse = "This Job Role Is Held By Current Staff. Deactivate It Instead.";
 
+        /// <summary>The category Head for a role more than one person holds now (one current holder per Head role).</summary>
+        public const string HeadRoleShared = "More Than One Person Holds This Role Now. End All But One Before Making It A Head Role.";
+
         /// <summary>Validation: the role identifier is not positive.</summary>
         public const string JobRoleRequired = "Job Role Is Required.";
 

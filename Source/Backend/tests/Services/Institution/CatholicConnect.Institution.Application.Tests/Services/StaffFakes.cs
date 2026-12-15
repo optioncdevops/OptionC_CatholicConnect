@@ -8,6 +8,9 @@ namespace CatholicConnect.Institution.Application.Tests.Services
         /// <summary>Gets or sets the answer of every write.</summary>
         public int Outcome { get; set; } = 1;
 
+        /// <summary>Gets or sets the holder's name AddStaffAsync and UpdateStaffAsync answer with Outcome (a Head role held by another person).</summary>
+        public string? HolderName { get; set; }
+
         /// <summary>Gets or sets the answer of PrepareSignInAsync.</summary>
         public int PrepareOutcome { get; set; } = 7;
 
@@ -58,22 +61,22 @@ namespace CatholicConnect.Institution.Application.Tests.Services
             return Task.FromResult(new PagedResult<StaffPersonResult>());
         }
 
-        /// <summary>Answers Outcome.</summary>
+        /// <summary>Answers Outcome with HolderName.</summary>
         /// <param name="input">The body.</param>
-        /// <returns>Outcome.</returns>
-        public Task<int> AddStaffAsync(StaffDTO input)
+        /// <returns>Outcome with HolderName.</returns>
+        public Task<StaffSaveResult> AddStaffAsync(StaffDTO input)
         {
             Record(nameof(AddStaffAsync));
-            return Task.FromResult(Outcome);
+            return Task.FromResult(new StaffSaveResult { Result = Outcome, HolderName = HolderName });
         }
 
-        /// <summary>Answers Outcome.</summary>
+        /// <summary>Answers Outcome with HolderName.</summary>
         /// <param name="input">The body.</param>
-        /// <returns>Outcome.</returns>
-        public Task<int> UpdateStaffAsync(StaffUpdateDTO input)
+        /// <returns>Outcome with HolderName.</returns>
+        public Task<StaffSaveResult> UpdateStaffAsync(StaffUpdateDTO input)
         {
             Record(nameof(UpdateStaffAsync));
-            return Task.FromResult(Outcome);
+            return Task.FromResult(new StaffSaveResult { Result = Outcome, HolderName = HolderName });
         }
 
         /// <summary>Answers Outcome.</summary>

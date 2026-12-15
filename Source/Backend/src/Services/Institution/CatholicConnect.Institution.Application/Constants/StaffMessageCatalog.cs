@@ -21,6 +21,12 @@ namespace CatholicConnect.Institution.Application.Constants
         /// <summary>A second current row for a person assigned here by the congregation (IN25).</summary>
         public const string AssignedByCongregation = "This Person Is Already Assigned Here By The Congregation.";
 
+        /// <summary>Another person currently holds the Head role; {0} is the holder's name (script 925).</summary>
+        public static readonly CompositeFormat HeadRoleTaken = CompositeFormat.Parse("This Role Is Already Held By {0}. End Their Role First.");
+
+        /// <summary>Another person currently holds the Head role and the name is not known (a race caught by the database).</summary>
+        public const string HeadRoleTakenNoName = "This Role Is Already Held By Another Person. End Their Role First.";
+
         /// <summary>The person already holds the job role here.</summary>
         public const string Duplicate = "This Person Already Holds This Job Role Here.";
 
@@ -35,6 +41,9 @@ namespace CatholicConnect.Institution.Application.Constants
 
         /// <summary>Another staff person here already has the new e-mail or names.</summary>
         public const string PersonExists = "Another Staff Person Here Already Has This Email Or Name.";
+
+        /// <summary>An import row gives a Head role that someone else holds, here or in an earlier row of the file.</summary>
+        public const string ImportHeadRoleTaken = "This Role Already Has A Current Holder. End Their Role First.";
 
         /// <summary>Too many import rows with Can Sign In Yes.</summary>
         public const string ImportTooManySignIns = "At Most 50 Rows Of One File Can Have Can Sign In Set To Yes.";
