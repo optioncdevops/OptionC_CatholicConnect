@@ -63,6 +63,24 @@ export interface CommunityDirectoryMinistry {
   isActive: boolean
   leaderNames: string | null
   memberCount: number
+  /** The signed-in user serves in it (the card shows "You Serve Here" instead of "I'm Interested"). */
+  isMine: boolean
+  /** The signed-in user has already told its leader of an interest. */
+  interestSent: boolean
+  /** The sign-in account of the head a Message goes to (the first director who signs in, never the viewer), or null when there is none. */
+  leaderUserId: number | null
+}
+
+/** The body of `ExpressMinistryInterest`: the ministry or group and the optional note for its leader. */
+export interface MinistryInterestInput {
+  kind: CommunityDirectoryMinistryKind
+  ministryId: number
+  note?: string
+}
+
+/** The values of the "I'm Interested" dialog. */
+export interface MinistryInterestFormValues {
+  note: string
 }
 
 /** The parish card of the Parish tab. */
@@ -92,22 +110,10 @@ export interface CommunityDirectoryPerson {
   messageUserId: number | null
 }
 
-/** One recurring Mass time. */
-export interface CommunityDirectoryMassTime {
-  id: number
-  typeName: string
-  days: string | null
-  startsAt: string
-  placeName: string
-  languageName: string
-  note: string | null
-}
-
 /** The Parish tab (`GetCommunityDirectoryParish`). */
 export interface CommunityDirectoryParish {
   parish: CommunityDirectoryParishInfo | null
   clergy: CommunityDirectoryPerson[]
-  massTimes: CommunityDirectoryMassTime[]
 }
 
 /** One active member of a council. */

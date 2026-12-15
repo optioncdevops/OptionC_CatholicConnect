@@ -1,4 +1,4 @@
--- Database test of script 864 (the Today and Catholic resources tabs of the member Prayer page): the seeded liturgical days, Angelus and links, Parish.usp_PrayerToday_Get, Parish.usp_Candle_Manage
+-- Database test of script 864 (the Today and Catholic resources tabs of the member Prayer page): the seeded liturgical days and Angelus, Parish.usp_PrayerToday_Get, Parish.usp_Candle_Manage
 -- (light 1, already burning -1, a candle that went out lets the user light another), Parish.usp_PrayerJournal_Manage actions 1 to 3 (add returns the new id, an empty entry returns 0, delete returns
 -- 1 or 0, the list is only the caller's own and newest first) and Parish.usp_Resource_Get; the unknown-action THROWs. Fictional data (a temporary diocese, two parishes, two users); the procedures read
 -- the server's UTC date. Nothing is left behind: one transaction that is rolled back (the real liturgical row of today is removed inside it and comes back with the rollback). The results are kept in a
@@ -20,7 +20,6 @@ BEGIN TRANSACTION;
 -- Seed.
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'864 seed: liturgical days of 2026-12-08 and 2026-12-09 (church-wide)', N'2', CAST(COUNT(1) AS nvarchar(10)) FROM Parish.LiturgicalDay WHERE ParishId IS NULL AND DayDate IN ('2026-12-08', '2026-12-09') AND IsDeleted = 0;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'864 seed: the Angelus has a title and a multi-line body', N'The Angelus | 1', CONCAT(Title, N' | ', CASE WHEN Body LIKE N'%' + NCHAR(10) + N'%' THEN 1 ELSE 0 END) FROM Parish.DailyPrayer WHERE Code = N'Angelus';
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'864 seed: five church-wide links of Kind 1', N'5', CAST(COUNT(1) AS nvarchar(10)) FROM Parish.CatholicResource WHERE ParishId IS NULL AND Kind = 1 AND IsDeleted = 0;
 
 INSERT INTO dbo.Diocese (Name) VALUES (N'ZZ Today Test Diocese'); SET @d = SCOPE_IDENTITY();
 INSERT INTO dbo.Parish (DioceseId, Code, Name, Patron, StartedOn, EstablishedOn, AddressLine1, City, ZipCode, CountryId, Mobile, IsMemberRegistrationEnabled)
@@ -98,12 +97,12 @@ END TRY
 BEGIN CATCH
     INSERT INTO @r (CaseName, Expected, Actual) VALUES (N'resource: a parish item without a parish is refused', N'refused', N'refused');
 END CATCH
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'resource: the parish sees 6 links and 1 item, the other parish 5 links and 0 items', N'6 | 1 | 5 | 0', CONCAT(
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'resource: the parish sees its 1 link and 1 item, the other parish no link and 0 items', N'1 | 1 | 0 | 0', CONCAT(
        (SELECT COUNT(1) FROM Parish.CatholicResource WHERE Kind = 1 AND IsDeleted = 0 AND (ParishId IS NULL OR ParishId = @p)), N' | ',
        (SELECT COUNT(1) FROM Parish.CatholicResource WHERE Kind = 2 AND IsDeleted = 0 AND ParishId = @p), N' | ',
        (SELECT COUNT(1) FROM Parish.CatholicResource WHERE Kind = 1 AND IsDeleted = 0 AND (ParishId IS NULL OR ParishId = @p2)), N' | ',
        (SELECT COUNT(1) FROM Parish.CatholicResource WHERE Kind = 2 AND IsDeleted = 0 AND ParishId = @p2));
--- Printed for inspection: the parish gets 6 links (ZZ Parish Link last) and the item ZZ Parish Item (the deleted one is absent); the other parish gets the 5 church-wide links and no items.
+-- Printed for inspection: the parish gets its link ZZ Parish Link and the item ZZ Parish Item (the deleted one is absent); the other parish gets no links and no items (no church-wide link is seeded).
 EXEC Parish.usp_Resource_Get @ParishId = @p;
 EXEC Parish.usp_Resource_Get @ParishId = @p2;
 

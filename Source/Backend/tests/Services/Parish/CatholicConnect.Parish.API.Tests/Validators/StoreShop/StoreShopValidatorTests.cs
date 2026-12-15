@@ -137,6 +137,22 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreShop
             Assert.Equal([ParishMessages.StoreZipInvalid], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", FulfilmentType = StoreLimits.FulfilmentDelivery, Address = address })));
         }
 
+        /// <summary>A gift order needs the name and a valid e-mail address of the person it is for, and the message is optional and within its column.</summary>
+        [Fact]
+        public void PlaceOrder_Gift_NeedsARecipient()
+        {
+            var validator = new StoreOrderPlaceDTOValidator();
+
+            Assert.True(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1" }).IsValid);
+            Assert.True(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = "Test Friend", RecipientEmail = "friend@example.test", RecipientPhone = "(555) 123-4567", Message = "Happy Advent" } }).IsValid);
+            Assert.Equal([ParishMessages.StoreGiftRecipientNameRequired], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientEmail = "friend@example.test", RecipientPhone = "(555) 123-4567" } })));
+            Assert.Equal([ParishMessages.StoreGiftRecipientNameTooLong], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = new string('n', StoreLimits.GiftRecipientNameMaxLength + 1), RecipientEmail = "friend@example.test", RecipientPhone = "(555) 123-4567" } })));
+            Assert.Equal([ParishMessages.StoreGiftRecipientEmailRequired], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = "Test Friend", RecipientPhone = "(555) 123-4567" } })));
+            Assert.Equal([ParishMessages.EmailInvalid], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = "Test Friend", RecipientEmail = "not-an-email", RecipientPhone = "(555) 123-4567" } })));
+            Assert.Equal([ParishMessages.StoreGiftRecipientPhoneInvalid], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = "Test Friend", RecipientEmail = "friend@example.test", RecipientPhone = "abc" } })));
+            Assert.Equal([ParishMessages.StoreGiftMessageTooLong], Messages(validator.Validate(new StoreOrderPlaceDTO { IdempotencyKey = "k1", Gift = new StoreOrderGiftDTO { RecipientName = "Test Friend", RecipientEmail = "friend@example.test", RecipientPhone = "(555) 123-4567", Message = new string('m', StoreLimits.GiftMessageMaxLength + 1) } })));
+        }
+
         /// <summary>The My Orders query accepts the delivery statuses 7 to 11.</summary>
         [Fact]
         public void MyOrderQuery_DeliveryStatuses_Pass()

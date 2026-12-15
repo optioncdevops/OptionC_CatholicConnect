@@ -5,12 +5,15 @@ import type { Novena, NovenaJoinFormValues, NovenaJoinInput, NovenaQuery } from 
 /** The status codes of the API (`NovenaStatus`). */
 export const NOVENA_STATUS = Object.freeze({ upcoming: 1, inProgress: 2, completed: 3 } as const)
 
+/** A novena of more days than this (a 25-day Advent devotion) shows a progress bar instead of one button per day until it is joined. */
+export const NOVENA_STANDARD_DAYS = 9
+
 /** The first page size of the list and how much "Show More" adds; the API maximum is 100, so the list stops at the largest multiple below it. */
 export const NOVENA_PAGE_STEP = 12
 export const NOVENA_PAGE_MAX = 96
 
 /** The line under the page title of the tab, as the demo writes it. */
-export const NOVENA_INTRO = 'A novena is nine days of prayer for a special intention. Join one to get a daily reminder and tick each day as you pray.'
+export const NOVENA_INTRO = 'A novena is nine days of prayer for a special intention. Join one and tick each day as you pray.'
 
 /** Shown on a completed novena whose every day was ticked. */
 export const NOVENA_ALL_DAYS_TEXT = 'Well done - all days completed.'

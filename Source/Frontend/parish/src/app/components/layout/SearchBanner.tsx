@@ -59,7 +59,7 @@ export function SearchBanner({ id, title, description, stats, searchId, searchLa
           placeholder={searchPlaceholder}
           value={searchValue}
           onChange={(event) => { onSearchChange(event.target.value) }}
-          className="h-12 w-full rounded-lg border border-transparent bg-surface pr-12 pl-11 text-base text-fg shadow-sm placeholder:text-fg-subtle focus:border-primary-300 focus:ring-4 focus:ring-white/30 focus:outline-none dark:bg-surface-raised"
+          className="h-12 w-full rounded-lg border border-transparent bg-surface pr-12 pl-11 text-base text-fg shadow-sm placeholder:text-fg-subtle focus:border-primary-300 focus:ring-4 focus:ring-white/30 focus:outline-none dark:bg-surface-raised [&::-webkit-search-cancel-button]:appearance-none"
         />
         {searchValue && (
           <button

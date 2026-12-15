@@ -179,6 +179,69 @@ export interface DashboardNewsQuery {
   source: number
 }
 
+/** One dated entry of the parish calendar (`ParishCalendar/GetParishCalendar`, feature 58) as the dashboard reads it: a Member holds the Parish Calendar page but not the Events or Liturgy Calendar pages. `sourceKind`: 1 calendar item, 2 activity, 7 liturgy reading; `categoryId` 1 Parish Events, 3 Liturgical Celebrations. For a reading, `notes` is the special day. */
+export interface DashboardCalendarEntry {
+  sourceKind: number
+  sourceId: number
+  categoryId: number
+  title: string
+  startDate: string
+  startTime: string | null
+  location: string | null
+  /** The group of the entry; for a mass (`sourceKind` 6) the church. */
+  groupName: string | null
+  notes: string | null
+}
+
+/** One row of the announcements grid (`Announcement/GetAnnouncements`) as the dashboard reads it: the title and the date; the text comes from `GetAnnouncement`. */
+export interface DashboardAnnouncementRow {
+  id: number
+  title: string
+  dateFrom: string
+}
+
+/** One announcement (`Announcement/GetAnnouncement`) as the dashboard shows it: the title and the plain-text content. */
+export interface DashboardAnnouncement {
+  id: number
+  title: string
+  content: string
+}
+
+/** The page request of the announcements the dashboard lists: the newest current ones (the grid's own default). */
+export interface DashboardAnnouncementQuery {
+  pageNumber: number
+  pageSize: number
+  sortBy: string
+  sortDescending: boolean
+}
+
+/** One of the signed-in user's Mass requests (`MassRequest/GetMassRequests`, a parishioner sees only the own ones) as the week block reads it. */
+export interface DashboardMassRequest {
+  id: number
+  requesterName: string
+  dedicatedTo?: string | null
+  intention: string
+  firstChoiceDate: string
+}
+
+/** The page request of the next approved Mass request: the status 2 (Approved) from today, the nearest date first. */
+export interface DashboardMassRequestQuery {
+  pageNumber: number
+  pageSize: number
+  status: number
+  fromDate: string
+  sortBy: string
+  sortDescending: boolean
+}
+
+/** One of the signed-in user's ministries (`MyMinistry/GetMyMinistries`) as the week block reads it: the name and the roles held. */
+export interface DashboardMinistry {
+  id: number
+  name: string
+  myRoles: string | null
+  isActive: boolean
+}
+
 /** The pastor message of the parish (`PastorMessage/GetPastorMessage`): the plain text and the time it was last saved (null when none). */
 export interface DashboardPastorMessage {
   message: string

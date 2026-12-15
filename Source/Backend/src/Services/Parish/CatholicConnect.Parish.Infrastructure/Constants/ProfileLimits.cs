@@ -36,5 +36,20 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The longest stored photo file name (Parish.UserProfile.PhotoFileName nvarchar(255)).</summary>
         public const int PhotoFileNameMaxLength = 255;
+
+        /// <summary>The digits of the e-mail change code (Parish.usp_Profile_EmailChange_Manage @Code nvarchar(6), script 883).</summary>
+        public const int EmailCodeLength = 6;
+
+        /// <summary>The e-mail change code is exactly six digits.</summary>
+        public const string EmailCodePattern = @"^\d{6}$";
+
+        /// <summary>The minutes an e-mail change code stays valid.</summary>
+        public const int EmailCodeMinutes = 10;
+
+        /// <summary>The wrong codes allowed per user in one hour; the next try is refused until the hour has passed.</summary>
+        public const int EmailCodeMaxAttempts = 5;
+
+        /// <summary>The seconds a user waits before another code is mailed.</summary>
+        public const int EmailCodeResendSeconds = 60;
     }
 }

@@ -131,7 +131,7 @@ export function NewReturnForm({ pageTitle, onReturned }: NewReturnFormProps) {
     <Stack gap={4}>
       <Form id="formFindReturnSale" onSubmit={(e) => { void handleSubmit(onFind, onInvalid)(e) }}>
         <FormSection id="sectionReturnSale" title="Sale" description="Enter the receipt number printed on the customer's receipt.">
-          <Row gap={3} wrap align="start">
+          <Row gap={3} wrap align="end">
             <FormTextField control={control} id="txtReturnReceiptNumber" name="receiptNumber" label="Receipt Number" required autoFocus placeholder="Enter receipt number" maxLength={STORE_SALES_FIELD_LIMITS.receiptNumber} autoComplete="off" />
             <Button id="btnFindReturnSale" type="submit" variant="primary" startIcon={<Icon as={Search} />} loading={isSubmitting || sale.isFetching}>Find Sale</Button>
             <Show when={receiptNumber !== undefined}>

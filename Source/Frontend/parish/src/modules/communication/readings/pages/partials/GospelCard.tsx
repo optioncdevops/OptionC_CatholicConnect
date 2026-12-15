@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BookOpen, ExternalLink, ZoomOut } from '@app/components/icons/fontAwesome'
+import { BookOpen, ExternalLink } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { ScripturePassage } from '@app/components/prayer'
 import { Button, Icon } from '@app/components/ui'
@@ -33,7 +33,7 @@ export function GospelCard({ gospel, sourceUrl }: GospelCardProps) {
       header="band"
       actions={hasText ? (
         <Row gap={2}>
-          <Button id="btnGospelSmaller" size="sm" variant="outline" aria-label="Smaller Text" disabled={step <= 0} startIcon={<Icon as={ZoomOut} />} onClick={() => { setStep(Math.max(step - 1, 0)) }}>A-</Button>
+          <Button id="btnGospelSmaller" size="sm" variant="outline" aria-label="Smaller Text" disabled={step <= 0} onClick={() => { setStep(Math.max(step - 1, 0)) }}>A-</Button>
           <Button id="btnGospelLarger" size="sm" variant="outline" aria-label="Larger Text" disabled={step >= lastStep} onClick={() => { setStep(Math.min(step + 1, lastStep)) }}>A+</Button>
         </Row>
       ) : undefined}
@@ -55,7 +55,7 @@ export function GospelCard({ gospel, sourceUrl }: GospelCardProps) {
               <Icon as={ExternalLink} />
             </Row>
           </Show>
-          <Button id="btnLectioDivina" variant="outline" startIcon={<Icon as={BookOpen} />} onClick={() => { setLectioOpen(true) }}>Pray With Lectio Divina</Button>
+          <Button id="btnLectioDivina" size="sm" variant="ghost" onClick={() => { setLectioOpen(true) }}>Pray With Lectio Divina</Button>
         </Row>
       </Stack>
       <Show when={lectioOpen}>

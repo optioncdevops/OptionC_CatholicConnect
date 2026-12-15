@@ -4,6 +4,9 @@ import { isWholeNumberBetween } from './StoreSales.validator'
 /** The column sizes of the Phase C tables (script 583) and the limits of the order procedures; the API validators are authoritative. */
 export const STORE_ORDER_FIELD_LIMITS = Object.freeze({
   orderNotes: 500,
+  giftRecipientName: 100,
+  giftRecipientEmail: 254,
+  giftMessage: 300,
   completeNotes: 250,
   orderReason: 250,
   pickupInstructions: 500,
@@ -44,6 +47,13 @@ export const STORE_ORDER_MESSAGES = Object.freeze({
   quantityRequired: 'Quantity Is Required.',
   quantityInvalid: 'Quantity Must Be A Whole Number From 1 To 99999.',
   notesTooLong: 'Notes Must Be 500 Characters Or Fewer.',
+  giftRecipientNameRequired: 'Gift Recipient Name Is Required.',
+  giftRecipientNameTooLong: 'Gift Recipient Name Must Be 100 Characters Or Fewer.',
+  giftRecipientPhoneRequired: 'Gift Recipient Phone Is Required.',
+  giftRecipientPhoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
+  giftRecipientEmailRequired: 'Gift Recipient Email Is Required.',
+  giftRecipientEmailInvalid: 'Enter A Valid Gift Recipient Email.',
+  giftMessageTooLong: 'Gift Message Must Be 300 Characters Or Fewer.',
   completeNotesTooLong: 'Notes Must Be 250 Characters Or Fewer.',
   reasonRequired: 'Reason Is Required.',
   reasonTooLong: 'Reason Must Be 250 Characters Or Fewer.',

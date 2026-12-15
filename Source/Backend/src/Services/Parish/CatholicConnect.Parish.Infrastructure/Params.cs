@@ -344,6 +344,15 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The zip code of the physical address.</summary>
             public const string PhysicalZipCode = "@PhysicalZipCode";
+
+            /// <summary>The minutes an e-mail change code stays valid (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string CodeMinutes = "@CodeMinutes";
+
+            /// <summary>The wrong e-mail change codes allowed in one hour (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string MaxAttempts = "@MaxAttempts";
+
+            /// <summary>The seconds before another e-mail change code may be sent (Parish.usp_Profile_EmailChange_Manage).</summary>
+            public const string ResendSeconds = "@ResendSeconds";
         }
 
         /// <summary>
@@ -2171,6 +2180,21 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The name of the person who receives a delivery (nvarchar(100)).</summary>
             public const string RecipientName = "@RecipientName";
 
+            /// <summary>Whether the order is a gift for another person (bit).</summary>
+            public const string IsGift = "@IsGift";
+
+            /// <summary>The name of the person a gift is for (nvarchar(100)).</summary>
+            public const string GiftRecipientName = "@GiftRecipientName";
+
+            /// <summary>The e-mail address of the person a gift is for (nvarchar(254)).</summary>
+            public const string GiftRecipientEmail = "@GiftRecipientEmail";
+
+            /// <summary>The gift message (nvarchar(300)).</summary>
+            public const string GiftMessage = "@GiftMessage";
+
+            /// <summary>The contact number of the person a gift is for (nvarchar(30)).</summary>
+            public const string GiftRecipientPhone = "@GiftRecipientPhone";
+
             /// <summary>The phone number of a delivery (nvarchar(30)).</summary>
             public const string Phone = "@Phone";
 
@@ -2391,6 +2415,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The display order of the topic (0 to 999).</summary>
             public const string SortOrder = "@SortOrder";
+
+            /// <summary>The ministry or group an "I'm Interested" is for (Parish.usp_MinistryInterest_Manage, script 880).</summary>
+            public const string MinistryId = "@MinistryId";
+
+            /// <summary>The optional note of an "I'm Interested" (nvarchar(1000)).</summary>
+            public const string Note = "@Note";
         }
 
         /// <summary>

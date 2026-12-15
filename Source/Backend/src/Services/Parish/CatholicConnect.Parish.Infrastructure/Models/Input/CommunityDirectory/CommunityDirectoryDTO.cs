@@ -122,6 +122,28 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.CommunityDirectory
     }
 
     /// <summary>
+    /// The body of an "I'm Interested" of the Community Directory (Parish.usp_MinistryInterest_Manage action 1, script 880); the parish and the person come
+    /// from the token. Bound from the JSON body of CommunityDirectoryController.ExpressMinistryInterest.
+    /// </summary>
+    public class MinistryInterestDTO
+    {
+        /// <summary>
+        /// Gets or sets the kind of the ministry: 1 a ministry (association) or 4 a group (community); councils take no interest.
+        /// </summary>
+        public MinistryKind Kind { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the ministry or group.
+        /// </summary>
+        public int MinistryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the optional note to the leader ("I'm free on weekday mornings"), at most 1000 characters, or null.
+        /// </summary>
+        public string? Note { get; set; }
+    }
+
+    /// <summary>
     /// The key of one "Who to contact for..." topic (actions 3 and 4).
     /// </summary>
     public class DirectoryContactKeyDTO

@@ -656,6 +656,9 @@ namespace CatholicConnect.Unified
             /// <summary>Sets the status, note and expiry of one checklist row (ApplicationController).</summary>
             public const string UpdateChecklistItem = nameof(UpdateChecklistItem);
 
+            /// <summary>Changes the details of an open application (Edit Application, ApplicationController).</summary>
+            public const string UpdateApplication = nameof(UpdateApplication);
+
             /// <summary>Accepts a Ready application (ApplicationController).</summary>
             public const string AcceptApplication = nameof(AcceptApplication);
 
@@ -2225,8 +2228,11 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
-            /// <summary>Changes the sign-in e-mail of the signed-in user, with the current password (ProfileController).</summary>
+            /// <summary>Changes the sign-in e-mail of the signed-in user, with the code mailed to the new address (ProfileController).</summary>
             public const string ChangeEmail = nameof(ChangeEmail);
+
+            /// <summary>Mails a one-time code to the new sign-in e-mail of the signed-in user (ProfileController).</summary>
+            public const string SendEmailChangeCode = nameof(SendEmailChangeCode);
 
             /// <summary>Saves only the mobile number of the signed-in user (ProfileController).</summary>
             public const string UpdateMobile = nameof(UpdateMobile);
@@ -4572,6 +4578,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Adds a "Who to contact for..." topic (CommunityDirectoryController).</summary>
             public const string SaveDirectoryContact = nameof(SaveDirectoryContact);
+
+            /// <summary>Tells a ministry or group of the directory that the signed-in user is interested, through a portal message (CommunityDirectoryController).</summary>
+            public const string ExpressMinistryInterest = nameof(ExpressMinistryInterest);
 
             /// <summary>Updates a "Who to contact for..." topic (CommunityDirectoryController).</summary>
             public const string UpdateDirectoryContact = nameof(UpdateDirectoryContact);

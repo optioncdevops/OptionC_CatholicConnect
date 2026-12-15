@@ -273,7 +273,13 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ChangeEmailSummary = "Change my sign-in email";
 
             /// <summary>Description of ChangeEmail.</summary>
-            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user after checking the current password; an e-mail used by another account is refused (409). The CFR user worker pushes the new e-mail on its next round.";
+            public const string ChangeEmailDescription = "Changes the sign-in e-mail of the signed-in user when the code mailed to that new address is right; a wrong, expired or exhausted code is refused (422) and an e-mail used by another account (409). The CFR user worker pushes the new e-mail on its next round.";
+
+            /// <summary>Summary of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeSummary = "Send a code to my new email";
+
+            /// <summary>Description of SendEmailChangeCode.</summary>
+            public const string SendEmailChangeCodeDescription = "Mails a six-digit code, valid for 10 minutes, to the new sign-in e-mail of the signed-in user; an e-mail used by another account is refused (409) and a second request within a minute (422).";
 
             /// <summary>Summary of RemovePhoto.</summary>
             public const string RemovePhotoSummary = "Remove my photo";
@@ -5623,6 +5629,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of SaveDirectoryContact.</summary>
             public const string SaveDirectoryContactDescription = "Adds a topic; the topic is unique in the parish, the list holds at most 50 topics and the message person must be a priest or staff member who signs in.";
 
+            /// <summary>Summary of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestSummary = "Tell a ministry you are interested";
+
+            /// <summary>Description of ExpressMinistryInterest.</summary>
+            public const string ExpressMinistryInterestDescription = "Sends the leader of a ministry or group of your parish (or the parish office when no leader signs in) a portal message that you would like to learn more; once per ministry, never for one you serve in.";
+
             /// <summary>Summary of UpdateDirectoryContact.</summary>
             public const string UpdateDirectoryContactSummary = "Update a who-to-contact topic";
 
@@ -5771,10 +5783,10 @@ namespace CatholicConnect.Parish.API.Constants
             public const string ControllerDescription = "The reading plan of the member Prayer page: the plan that runs today and the passages the caller has read (menu Prayer).";
 
             /// <summary>Summary of GetReadingPlan.</summary>
-            public const string GetReadingPlanSummary = "Get the reading plan";
+            public const string GetReadingPlanSummary = "Get the reading plans";
 
             /// <summary>Description of GetReadingPlan.</summary>
-            public const string GetReadingPlanDescription = "Returns the reading plan that runs today with its passages and which of them the caller has read; the plan has no passages when none runs.";
+            public const string GetReadingPlanDescription = "Returns every reading plan that runs today with its passages and which of them the caller has read (the parish's plans first, oldest first); the list is empty when none runs.";
 
             /// <summary>Summary of CheckPlanItem.</summary>
             public const string CheckPlanItemSummary = "Mark a passage read";

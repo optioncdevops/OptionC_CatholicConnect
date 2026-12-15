@@ -83,6 +83,16 @@ export interface StoreOrderPlaceInput {
   paymentMode: number
   /** Sent for a delivery only. */
   address?: StoreDeliveryAddressInput
+  /** Sent only when the order is a gift for another person. */
+  gift?: StoreOrderGiftInput
+}
+
+/** The gift part of `PlaceOrder`: who the gift is for and an optional message. */
+export interface StoreOrderGiftInput {
+  recipientName: string
+  recipientEmail: string
+  recipientPhone: string
+  message?: string
 }
 
 /** The outcome of `PlaceOrder`. */
@@ -102,6 +112,12 @@ export interface StoreCartFormValues extends StoreDeliveryAddressFormValues {
   fulfilmentType: string
   /** 1 or 2 as text: pay at pickup or on delivery, or pay online now. */
   paymentMode: string
+  /** `self` (the order is for the member) or `other` (a gift for another person). */
+  giftMode: string
+  giftRecipientName: string
+  giftRecipientEmail: string
+  giftRecipientPhone: string
+  giftMessage: string
 }
 
 /** The quantity of one cart line as typed (a text, so an empty box is allowed while the member types). */
@@ -166,6 +182,12 @@ export interface StoreOrderHeader extends StoreOrderBase {
   saleId: number | null
   receiptNumber: string | null
   updatedAt: string
+  /** True when the order is a gift for another person. */
+  isGift: boolean
+  giftRecipientName: string | null
+  giftRecipientEmail: string | null
+  giftRecipientPhone: string | null
+  giftMessage: string | null
 }
 
 /** The header of My Order (`GetMyOrder`). */

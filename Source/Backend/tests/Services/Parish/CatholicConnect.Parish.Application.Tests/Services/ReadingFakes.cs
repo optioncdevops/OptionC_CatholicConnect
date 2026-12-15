@@ -96,11 +96,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public List<string> Calls { get; } = [];
 
         /// <summary>Records GetPlanAsync.</summary>
-        /// <returns>A plan with one passage.</returns>
-        public Task<ReadingPlanResult> GetPlanAsync()
+        /// <returns>Two plans with one passage each.</returns>
+        public Task<List<ReadingPlanResult>> GetPlanAsync()
         {
             Calls.Add(nameof(GetPlanAsync));
-            return Throws ? throw new InvalidOperationException("boom") : Task.FromResult(new ReadingPlanResult { Id = 1, TotalCount = 1, Items = [new ReadingPlanItemResult { Position = 1 }] });
+            return Throws ? throw new InvalidOperationException("boom") : Task.FromResult(new List<ReadingPlanResult> { new() { Id = 1, TotalCount = 1, Items = [new ReadingPlanItemResult { PlanId = 1, Position = 1 }] }, new() { Id = 2, TotalCount = 1, Items = [new ReadingPlanItemResult { PlanId = 2, Position = 1 }] } });
         }
 
         /// <summary>Records CheckItemAsync.</summary>
