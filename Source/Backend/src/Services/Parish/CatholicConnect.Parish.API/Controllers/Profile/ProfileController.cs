@@ -161,6 +161,33 @@ namespace CatholicConnect.Parish.API.Controllers.Profile
             return ApiResultArgs(await signatureService.SaveSignatureAsync(UserSignatureScope.Own, (int)DefaultNumber.Zero, input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Mails a one-time code to the new sign-in e-mail of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send OTP button of the Change Email dialog (Communication Center and My Profile).
+        /// Request Flow: Client API POST -> ProfileController.SendEmailChangeCode() -> IProfileService.SendEmailChangeCodeAsync() -> Database and mail.
+        /// Validation Details: SendEmailChangeCodeDTOValidator runs before the action; the token must carry a user.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IProfileService.SendEmailChangeCodeAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 409, 422, 500.
+        /// </remarks>
+        /// <param name="input">The new e-mail.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">The code was mailed (or the mail service could not send it; the message says which).</response>
+        /// <response code="400">The e-mail is invalid.</response>
+        /// <response code="404">The user no longer exists.</response>
+        /// <response code="409">Another account uses the e-mail.</response>
+        /// <response code="422">The e-mail is already the user's, or a code was sent less than a minute ago.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Parish.SendEmailChangeCode)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Profile.SendEmailChangeCodeSummary, Description = ParishSwaggerOperationDocs.Profile.SendEmailChangeCodeDescription)]
+        public async Task<IActionResult> SendEmailChangeCode([FromBody] SendEmailChangeCodeDTO input)
+        {
+            return ApiResultArgs(await service.SendEmailChangeCodeAsync(input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -227,13 +254,13 @@ namespace CatholicConnect.Parish.API.Controllers.Profile
         /// Service Interaction: Calls IProfileService.ChangeEmailAsync().
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 409, 422, 500.
         /// </remarks>
-        /// <param name="input">The new e-mail and the current password.</param>
+        /// <param name="input">The new e-mail and the code mailed to it.</param>
         /// <returns>The outcome.</returns>
-        /// <response code="200">Changed (or unchanged).</response>
+        /// <response code="200">Changed.</response>
         /// <response code="400">The form is invalid.</response>
         /// <response code="404">The user no longer exists.</response>
         /// <response code="409">Another account uses the e-mail.</response>
-        /// <response code="422">The current password is incorrect.</response>
+        /// <response code="422">The code is expired, wrong, or too many wrong codes were tried.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Parish.ChangeEmail)]

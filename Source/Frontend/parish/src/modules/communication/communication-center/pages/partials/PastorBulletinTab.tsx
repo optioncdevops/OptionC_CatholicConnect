@@ -5,8 +5,8 @@ import { BookOpenText, Eye, Mail, Plus, Send, Trash2, X } from '@app/components/
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
-import { Row, Stack, Text } from '@app/components/layout'
-import { Badge, Button, ConfirmDialog, EmptyState, Icon, Modal, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Grid, Row, Stack, Text } from '@app/components/layout'
+import { Button, ConfirmDialog, EmptyState, Icon, Modal, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -20,7 +20,7 @@ const LETTERS = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, postType: 1 
 const BULLETINS = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, postType: 2 } as const
 
 /**
- * Pastor letters and parish bulletins (Parish API `GetPastorPosts`, script 861), opened in a dialog. Parish office staff (`canPublish`) also publish and remove
+ * Pastor letters and parish newsletters (post type 2, called bulletins in the API; Parish API `GetPastorPosts`, script 861) in two cards (owner request 2026-12-14), opened in a dialog. Parish office staff (`canPublish`) also publish and remove
  * them; members only read them and can reply to a letter through a new message to the parish office.
  */
 export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: string; onReply: () => void }) {
@@ -38,10 +38,16 @@ export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: s
   const [publishing, setPublishing] = useState(false)
   const [formError, setFormError] = useState<string>()
   const canPublish = summary.data?.canPublish ?? false
-  const loading = letters.isLoading || bulletins.isLoading
-  // Letters and bulletins in one list, newest first.
-  const posts = [...(letters.data?.items ?? []), ...(bulletins.data?.items ?? [])].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)
   //#endregion
+
+  /** The rows of one card: title, author, date, summary and a Read / View button. */
+  const postItems = (posts: readonly PastorPostRow[]) => posts.map((post) => ({
+    id: String(post.id),
+    primary: post.title,
+    secondary: [`By ${post.authorName}`, formatDate(post.publishedAt), post.summary].filter(Boolean).join(' · '),
+    leading: <Icon as={post.postType === 2 ? BookOpenText : Mail} />,
+    action: <Button id={`btnViewPost${String(post.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setOpen(post) }}>{post.postType === 2 ? 'View' : 'Read'}</Button>,
+  }))
 
   //#region Form
   const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<PastorPostFormValues>({ resolver: zodResolver(pastorPostSchema), defaultValues: EMPTY_PASTOR_POST })
@@ -82,29 +88,25 @@ export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: s
           <Button id="btnPublishPost" startIcon={<Icon as={Plus} />} onClick={openPublish}>Publish</Button>
         </Row>
       )}
-      <PrimaryCard id="cardPastorBulletin" title="Pastor Messages And Parish Bulletins" description="Letters and bulletins published for the parish, newest first">
-        {loading && <Skeleton height="lg" />}
-        {!loading && posts.length === 0 && <EmptyState compact title="Nothing Published Yet" description="Pastor letters and parish bulletins will appear here." icon={<Icon as={BookOpenText} />} />}
-        {posts.length > 0 && (
-          <RowList
-            id="rowPastorPost"
-            items={posts.map((post) => ({
-              id: String(post.id),
-              primary: post.title,
-              secondary: [`By ${post.authorName}`, formatDate(post.publishedAt), post.summary].filter(Boolean).join(' · '),
-              leading: <Icon as={post.postType === 2 ? BookOpenText : Mail} />,
-              badge: <Badge tone={post.postType === 2 ? 'info' : 'primary'}>{post.postType === 2 ? 'Bulletin' : 'Pastor Letter'}</Badge>,
-              action: <Button id={`btnViewPost${String(post.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setOpen(post) }}>{post.postType === 2 ? 'View' : 'Read'}</Button>,
-            }))}
-          />
-        )}
+      <Grid cols={2} align="start">
+      <PrimaryCard id="cardPastorMessages" title="Pastor Messages" description="Letters of the pastor to the parish, newest first">
+        {letters.isLoading && <Skeleton height="lg" />}
+        {!letters.isLoading && (letters.data?.items.length ?? 0) === 0 && <EmptyState compact title="No Pastor Messages Yet" description="Letters of the pastor will appear here." icon={<Icon as={Mail} />} />}
+        {(letters.data?.items.length ?? 0) > 0 && <RowList id="rowPastorMessage" items={postItems(letters.data?.items ?? [])} />}
       </PrimaryCard>
+
+      <PrimaryCard id="cardParishNewsletters" title="Parish Newsletters" description="Newsletters published for the parish, newest first">
+        {bulletins.isLoading && <Skeleton height="lg" />}
+        {!bulletins.isLoading && (bulletins.data?.items.length ?? 0) === 0 && <EmptyState compact title="No Newsletters Yet" description="Parish newsletters will appear here." icon={<Icon as={BookOpenText} />} />}
+        {(bulletins.data?.items.length ?? 0) > 0 && <RowList id="rowParishNewsletter" items={postItems(bulletins.data?.items ?? [])} />}
+      </PrimaryCard>
+      </Grid>
 
       <Modal
         id="dlgPastorPost"
         open={open !== null}
         onClose={() => { setOpen(null) }}
-        title={open ? (open.postType === 2 ? `Bulletin: ${open.title}` : open.title) : ''}
+        title={open ? (open.postType === 2 ? `Newsletter: ${open.title}` : open.title) : ''}
         description={open ? `${open.authorName}, ${formatLongDate(open.publishedAt)}` : undefined}
         size="lg"
         footer={(
@@ -120,7 +122,7 @@ export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: s
         </Stack>
       </Modal>
 
-      <Modal id="dlgPublishPost" open={publishing} onClose={() => { setPublishing(false) }} title="Publish" description="A pastor letter or a parish bulletin for everyone in the parish" size="lg">
+      <Modal id="dlgPublishPost" open={publishing} onClose={() => { setPublishing(false) }} title="Publish" description="A pastor letter or a parish newsletter for everyone in the parish" size="lg">
         <Form id="formPastorPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
           <FormSelect control={control} id="ddlPostType" name="postType" label="Type" required options={[...PASTOR_POST_TYPE_OPTIONS]} />
           <FormTextField control={control} id="txtPostTitle" name="title" label="Title" required placeholder="Enter title" maxLength={PASTOR_POST_LIMITS.title} />
@@ -136,8 +138,8 @@ export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: s
       <ConfirmDialog
         id="dlgDeletePost"
         open={toDelete !== null}
-        title={toDelete?.postType === 2 ? 'Delete Bulletin' : 'Delete Letter'}
-        message={`Are you sure to delete this ${toDelete?.postType === 2 ? 'bulletin' : 'letter'}? It will no longer be shown to the parish.`}
+        title={toDelete?.postType === 2 ? 'Delete Newsletter' : 'Delete Letter'}
+        message={`Are you sure to delete this ${toDelete?.postType === 2 ? 'newsletter' : 'letter'}? It will no longer be shown to the parish.`}
         recordName={toDelete?.title}
         confirmLabel="Delete"
         tone="danger"

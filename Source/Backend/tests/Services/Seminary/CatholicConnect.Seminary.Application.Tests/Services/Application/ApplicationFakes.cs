@@ -98,6 +98,15 @@ namespace CatholicConnect.Seminary.Application.Tests.Services.Application
         }
 
         /// <summary>Answers Outcome.</summary>
+        /// <param name="input">The application (ignored).</param>
+        /// <returns>The outcome.</returns>
+        public Task<int> UpdateAsync(ApplicationUpdateDTO input)
+        {
+            Calls.Add(nameof(UpdateAsync));
+            return Throw ? throw new InvalidOperationException("Test failure.") : Task.FromResult(Outcome);
+        }
+
+        /// <summary>Answers Outcome.</summary>
         /// <param name="input">The row (ignored).</param>
         /// <returns>The outcome.</returns>
         public Task<int> UpdateItemAsync(ChecklistItemDTO input)

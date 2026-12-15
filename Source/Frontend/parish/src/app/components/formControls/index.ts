@@ -79,3 +79,4 @@ export * from "./FormRequiredNote";
 export * from "./FormStatus";
 export * from "./TagInput";
 export * from "./ImageChoiceGroup";
+export * from "./OtpInput";

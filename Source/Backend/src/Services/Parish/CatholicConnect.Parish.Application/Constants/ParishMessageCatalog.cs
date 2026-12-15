@@ -792,6 +792,33 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The sign-in e-mail was changed; it is also the address the next sign-in uses.</summary>
         public const string EmailChanged = "Email Changed Successfully. Use The New Email The Next Time You Sign In.";
 
+        /// <summary>The e-mail change code was mailed to the new address.</summary>
+        public const string EmailCodeSent = "A Verification Code Has Been Sent To Your New Email.";
+
+        /// <summary>The e-mail change code could not be mailed (mail is off or failed).</summary>
+        public const string EmailCodeNotSent = "The Verification Code Could Not Be Sent. Please Try Again Later.";
+
+        /// <summary>The new e-mail is the one the account already uses.</summary>
+        public const string EmailUnchanged = "This Is Already Your Sign-In Email.";
+
+        /// <summary>A code was asked for again before the wait was over.</summary>
+        public const string EmailCodeResendTooSoon = "Please Wait A Minute Before Asking For Another Code.";
+
+        /// <summary>There is no live code for this e-mail (none, expired or sent to another address).</summary>
+        public const string EmailCodeExpired = "The Verification Code Has Expired. Please Ask For A New Code.";
+
+        /// <summary>The code is wrong.</summary>
+        public const string EmailCodeWrong = "The Verification Code Is Incorrect.";
+
+        /// <summary>Too many wrong codes in the last hour.</summary>
+        public const string EmailCodeTooManyTries = "Too Many Wrong Codes. Please Try Again In An Hour.";
+
+        /// <summary>The verification code is required.</summary>
+        public const string EmailCodeRequired = "Verification Code Is Required.";
+
+        /// <summary>The verification code is not six digits.</summary>
+        public const string EmailCodeInvalid = "Verification Code Must Be 6 Digits.";
+
         /// <summary>The password does not meet the policy.</summary>
         public const string PasswordInvalid = "Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
 
@@ -1282,7 +1309,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string ConversationAttachmentLimit = "A Message Can Have At Most 5 Files.";
 
         /// <summary>The kind of a pastor post is not a letter or a bulletin.</summary>
-        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Bulletin.";
+        public const string PastorPostTypeInvalid = "Choose A Pastor Letter Or A Parish Newsletter.";
 
         /// <summary>A pastor post has no title.</summary>
         public const string PastorPostTitleRequired = "Enter A Title.";
@@ -3681,6 +3708,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Changing the sign-in e-mail failed with an exception.</summary>
         public const string ChangeEmailFailed = "Error while changing the sign-in email of user {UserId}";
 
+        /// <summary>Sending the e-mail change code failed with an exception.</summary>
+        public const string SendEmailChangeCodeFailed = "Error while sending the email change code of user {UserId}";
+
+        /// <summary>The mail service did not send the e-mail change code (the address is never logged).</summary>
+        public const string EmailChangeCodeNotSent = "The email change code of user {UserId} was not sent by the mail service";
+
         /// <summary>Saving the mobile number failed with an exception.</summary>
         public const string UpdateMobileFailed = "Error while saving the mobile number of user {UserId}";
 
@@ -4870,6 +4903,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The body of the mail of a rejected mass request: {0} the encoded name, {1} the encoded intention, {2} the first choice date, {3} the encoded
         /// church name, {4} the encoded reason.</summary>
         public static readonly System.Text.CompositeFormat MassRequestRejectedBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your mass request for the intention \"{1}\" on {2} at {3} is rejected. Reason: {4}</p>");
+
+        /// <summary>The subject of the mail that carries the e-mail change code.</summary>
+        public const string EmailChangeCodeSubject = "Your Catholic Connect Email Verification Code";
+
+        /// <summary>The body of the mail that carries the e-mail change code: {0} the encoded first name, {1} the code, {2} the minutes it stays valid.</summary>
+        public static readonly System.Text.CompositeFormat EmailChangeCodeBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your verification code to change your sign-in email is <strong>{1}</strong>. It is valid for {2} minutes.</p><p>If you did not ask to change your email, ignore this message and your account stays as it is.</p>");
     }
 
     /// <summary>

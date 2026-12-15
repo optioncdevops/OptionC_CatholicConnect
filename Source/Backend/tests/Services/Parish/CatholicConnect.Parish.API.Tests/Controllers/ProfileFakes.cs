@@ -40,6 +40,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(ChangeEmailAsync), input);
         }
 
+        /// <summary>Records SendEmailChangeCodeAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SendEmailChangeCodeAsync(SendEmailChangeCodeDTO input)
+        {
+            return Record(nameof(SendEmailChangeCodeAsync), input);
+        }
+
         /// <summary>Records UpdateMobileAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>

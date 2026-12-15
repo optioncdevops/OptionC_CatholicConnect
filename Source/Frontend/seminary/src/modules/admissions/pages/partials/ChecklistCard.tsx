@@ -119,8 +119,8 @@ export function ChecklistCard({ detail }: { detail: ApplicationDetail }) {
         id="dlgUploadDocument"
         open={toUpload !== null}
         onClose={() => { setToUpload(null) }}
-        title={`Upload · ${toUpload?.label ?? ''}`}
-        description="A PDF, PNG or JPEG file; the item becomes Received."
+        title="Upload Document"
+        description={toUpload ? `Checklist item: ${toUpload.label}. Once the file is saved, the item is marked Received.` : undefined}
         footer={(
           <>
             <Button id="btnSaveUpload" type="submit" form="formUpload" startIcon={<Icon as={Save} />} loading={uploading}>Save</Button>

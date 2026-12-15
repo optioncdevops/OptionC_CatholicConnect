@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Eye, FileText, List, Plus, Send, Undo2, UserCheck, UserPlus } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ClipboardCheck, FileText, List, Plus, Send, Undo2, UserCheck, UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
@@ -63,15 +63,14 @@ export default function AdmissionsListPage() {
         </Stack>
       ),
     },
-    { id: 'sponsor', header: 'Sponsor', accessorFn: (row) => row.sponsorName ?? '', enableSorting: false },
-    { id: 'sponsorType', header: 'Sponsor Type', accessorFn: (row) => sponsorTypeLabel(row.sponsorType), enableSorting: false, cell: ({ row }) => <Badge tone={sponsorTypeTone(row.original.sponsorType)}>{sponsorTypeLabel(row.original.sponsorType)}</Badge> },
-    { id: 'path', header: 'Path', accessorFn: (row) => pathLabel(row.path), enableSorting: false },
-    { id: 'startYear', header: 'Start Year', accessorKey: 'startYear', enableSorting: false },
+    { id: 'sponsor', header: 'Sponsor', accessorFn: (row) => row.sponsorName ?? '' },
+    { id: 'sponsorType', header: 'Sponsor Type', accessorFn: (row) => sponsorTypeLabel(row.sponsorType), cell: ({ row }) => <Badge tone={sponsorTypeTone(row.original.sponsorType)}>{sponsorTypeLabel(row.original.sponsorType)}</Badge> },
+    { id: 'path', header: 'Path', accessorFn: (row) => pathLabel(row.path) },
+    { id: 'startYear', header: 'Start Year', accessorKey: 'startYear' },
     {
       id: 'source',
       header: 'Source',
       accessorFn: (row) => sourceLabel(row.source),
-      enableSorting: false,
       cell: ({ row }) => <Row gap={1}><Icon as={isSentFromSponsor(row.original.source) ? Send : FileText} /><Text>{sourceLabel(row.original.source)}</Text></Row>,
     },
     { id: 'receivedOn', header: 'Received Date', accessorKey: 'receivedOn', cell: ({ row }) => formatDate(row.original.receivedOn) },
@@ -79,13 +78,12 @@ export default function AdmissionsListPage() {
       id: 'missingCount',
       header: 'Missing Items',
       accessorKey: 'missingCount',
-      enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) => (row.original.missingCount > 0 ? <Badge tone="warning">{intToText(row.original.missingCount)}</Badge> : <Text tone="muted">0</Text>),
     },
     { id: 'status', header: 'Status', accessorFn: (row) => statusLabel(row.status), cell: ({ row }) => <Badge tone={statusTone(row.original.status)} dot>{statusLabel(row.original.status)}</Badge> },
     actionsColumn<ApplicationRow>((application) => [
-      { key: 'review', id: 'menuItemReviewApplication', label: 'Review', icon: <Icon as={Eye} />, onSelect: () => { void navigate(ADMISSIONS_PATHS.review, { state: { id: application.id } }) } },
+      { key: 'review', id: 'menuItemReviewApplication', label: 'Review', icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate(ADMISSIONS_PATHS.review, { state: { id: application.id } }) } },
       {
         key: 'accept', id: 'menuItemAcceptApplication', label: 'Accept', icon: <Icon as={Check} />, disabled: application.status !== APPLICATION_STATUS.ready,
         disabledReason: application.status === APPLICATION_STATUS.accepted ? 'The Application Is Already Accepted.' : 'Accept Opens When Every Required Item Is Received Or Waived.', onSelect: () => { setDeciding({ id: application.id, kind: 'accept' }) },

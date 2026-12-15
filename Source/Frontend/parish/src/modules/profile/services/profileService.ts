@@ -3,7 +3,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions } from '../types/Profile.types'
+import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions, SendEmailChangeCodeInput } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const memberProfileRoute = (action: string) => apiPath('parish', 'MemberProfile', action)
@@ -32,7 +32,11 @@ export const profileService = {
   updateMobile: async (input: MobileInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('UpdateMobile'), input)),
 
-  /** Changes the sign-in email; a wrong current password is a 422, an email another account uses a 409, each with the API's text. */
+  /** Mails a six-digit code to the new sign-in email; an email another account uses is a 409, the current email or a resend within a minute a 422, each with the API's text. */
+  sendEmailChangeCode: async (input: SendEmailChangeCodeInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(profileRoute('SendEmailChangeCode'), input)),
+
+  /** Changes the sign-in email with the code mailed to it; a wrong, expired or exhausted code is a 422, an email another account uses a 409, each with the API's text. */
   changeEmail: async (input: ChangeEmailInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(profileRoute('ChangeEmail'), input)),
 

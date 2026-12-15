@@ -13,7 +13,7 @@ import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useAssignFormator, useFormation, useFormationLookups, useProposals } from '../hooks/useFormation'
 import type { FormationFilters, FormationRow } from '../types/Formation.types'
 import {
-  EMPTY_FORMATION_FILTERS, FORMATION_TABS, PENDING_OPTIONS, RECOMMENDATION_LABEL, RECOMMENDATION_TONE, SEMINARIAN_STATUS, STAGE_ID, formatorOptions, stageOptions, stageTone,
+  EMPTY_FORMATION_FILTERS, FORMATION_TABS, PENDING_OPTIONS, RECOMMENDATION_LABEL, RECOMMENDATION_TONE, SEMINARIAN_STATUS, STAGE_ID, formatorOptions, ppfOptions, stageOptions, stageTone,
   timeInStage, toFormationQuery, toProposalQuery, yearLevelOptions,
 } from '../utils/formationUtils'
 import { NewYearModal } from './partials/NewYearModal'
@@ -129,9 +129,9 @@ export default function FormationPage() {
       { key: 'propose', id: 'menuItemProposeStage', label: 'Propose Next Stage', icon: <Icon as={ArrowRight} />, disabled: row.proposeBlock !== 0, disabledReason: row.proposeReason ?? undefined, onSelect: () => { setProposing(row) } },
       ...(admin ? [
         { key: 'director', id: 'menuItemSpiritualDirector', label: 'Record Spiritual Director', icon: <Icon as={HeartHandshake} />, onSelect: () => { setDirecting(row) } },
-        { key: 'level', id: 'menuItemSetYearLevel', label: 'Set Year Level', icon: <Icon as={Layers} />, onSelect: () => { setLeveling(row) } },
       ] : []),
-      ...(canDecide ? [{ key: 'skip', id: 'menuItemSkipStage', label: 'Skip A Stage Or Start In Another Stage', icon: <Icon as={Repeat} />, onSelect: () => { setSkipping(row) } }] : []),
+      ...(admin && yearLevelOptions(lookups, row.stageId ?? -1).length > 0 ? [{ key: 'level', id: 'menuItemSetYearLevel', label: 'Set Year Level', icon: <Icon as={Layers} />, onSelect: () => { setLeveling(row) } }] : []),
+      ...(canDecide && ppfOptions(lookups, row.stageId).length > 0 ? [{ key: 'skip', id: 'menuItemSkipStage', label: 'Skip A Stage Or Start In Another Stage', icon: <Icon as={Repeat} />, onSelect: () => { setSkipping(row) } }] : []),
     ], (row) => row.name),
   ]
   //#endregion

@@ -42,6 +42,52 @@ namespace CatholicConnect.Seminary.API.Tests.Validators.Application
         }
 
         [Fact]
+        public void Application_NotACitizenWithoutCountryOfOrigin_IsRefused()
+        {
+            var input = Application();
+            input.IsUsCitizen = false;
+
+            Assert.Contains(SeminaryMessages.OriginCountryRequired, Messages(new ApplicationDTOValidator(), input));
+        }
+
+        [Fact]
+        public void Application_FamilyAndParishDetails_Pass()
+        {
+            var input = Application();
+            input.IsUsCitizen = false;
+            input.OriginCountryId = 5;
+            input.Ethnicity = "Hispanic";
+            input.ParishCity = "Atlanta";
+            input.ParishPastor = "Fr. Joe";
+            input.ParishPhone = "4045550100";
+            input.FatherName = "Mark Paul";
+            input.FatherEmail = "mark@example.org";
+            input.MotherName = "Anne Paul";
+            input.MotherPhone = "4045550101";
+
+            Assert.Empty(Messages(new ApplicationDTOValidator(), input));
+        }
+
+        [Fact]
+        public void Application_InvalidParentEmail_IsRefused()
+        {
+            var input = Application();
+            input.MotherEmail = "not-an-email";
+
+            Assert.Contains(SeminaryMessages.EmailInvalid, Messages(new ApplicationDTOValidator(), input));
+        }
+
+        [Fact]
+        public void ApplicationUpdate_WithoutId_IsRefused()
+        {
+            var input = new ApplicationUpdateDTO { FirstName = "John", LastName = "Paul", DateOfBirth = YearsAgo(22), CountryId = 1, StateId = 36, ZipCode = "44101", SponsorType = 1, SponsorId = 4, Path = 2, StartYear = "2027-2028" };
+
+            Assert.Equal([SeminaryMessages.ApplicationRequired], Messages(new ApplicationUpdateDTOValidator(), input));
+            input.Id = 8;
+            Assert.Empty(Messages(new ApplicationUpdateDTOValidator(), input));
+        }
+
+        [Fact]
         public void Application_YoungerThan12_IsRefused()
         {
             var input = Application();

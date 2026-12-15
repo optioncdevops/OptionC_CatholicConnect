@@ -98,6 +98,57 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Input.Application
 
         /// <summary>Gets or sets the phone of the parent or guardian, or null.</summary>
         public string? GuardianPhone { get; set; }
+
+        /// <summary>Gets or sets the city of the home parish, or null.</summary>
+        public string? ParishCity { get; set; }
+
+        /// <summary>Gets or sets the pastor of the home parish, or null.</summary>
+        public string? ParishPastor { get; set; }
+
+        /// <summary>Gets or sets the phone of the home parish, or null.</summary>
+        public string? ParishPhone { get; set; }
+
+        /// <summary>Gets or sets the father's name, or null.</summary>
+        public string? FatherName { get; set; }
+
+        /// <summary>Gets or sets the father's occupation, or null.</summary>
+        public string? FatherOccupation { get; set; }
+
+        /// <summary>Gets or sets the father's phone, or null.</summary>
+        public string? FatherPhone { get; set; }
+
+        /// <summary>Gets or sets the father's e-mail, or null.</summary>
+        public string? FatherEmail { get; set; }
+
+        /// <summary>Gets or sets the mother's name, or null.</summary>
+        public string? MotherName { get; set; }
+
+        /// <summary>Gets or sets the mother's occupation, or null.</summary>
+        public string? MotherOccupation { get; set; }
+
+        /// <summary>Gets or sets the mother's phone, or null.</summary>
+        public string? MotherPhone { get; set; }
+
+        /// <summary>Gets or sets the mother's e-mail, or null.</summary>
+        public string? MotherEmail { get; set; }
+
+        /// <summary>Gets or sets whether the applicant is a United States citizen, or null when not answered.</summary>
+        public bool? IsUsCitizen { get; set; }
+
+        /// <summary>Gets or sets the country of origin (dbo.Country) of an applicant who is not a United States citizen, or null.</summary>
+        public int? OriginCountryId { get; set; }
+
+        /// <summary>Gets or sets the ethnicity, or null.</summary>
+        public string? Ethnicity { get; set; }
+    }
+
+    /// <summary>
+    /// Edit Application: every field of the Add Paper Application form and the application being changed (an open application of the caller's seminary).
+    /// </summary>
+    public class ApplicationUpdateDTO: ApplicationDTO
+    {
+        /// <summary>Gets or sets the application.</summary>
+        public int Id { get; set; }
     }
 
     /// <summary>

@@ -57,6 +57,34 @@ namespace CatholicConnect.Seminary.API.Validators.Application
             RuleFor(input => input.GuardianName).MaximumLength(AdmissionLimits.ContactMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
             RuleFor(input => input.GuardianEmail).EmailAddress().WithMessage(SeminaryMessages.EmailInvalid).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(SeminaryMessages.EmailTooLong).When(input => !string.IsNullOrWhiteSpace(input.GuardianEmail));
             RuleFor(input => input.GuardianPhone).MaximumLength(SetupLimits.PhoneMaxLength).WithMessage(SeminaryMessages.FieldTooLong).Matches(SetupLimits.PhonePattern).WithMessage(SeminaryMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.GuardianPhone));
+            RuleFor(input => input.ParishCity).MaximumLength(AdmissionLimits.CityMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.ParishPastor).MaximumLength(AdmissionLimits.ContactMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.ParishPhone).MaximumLength(SetupLimits.PhoneMaxLength).WithMessage(SeminaryMessages.FieldTooLong).Matches(SetupLimits.PhonePattern).WithMessage(SeminaryMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.ParishPhone));
+            RuleFor(input => input.FatherName).MaximumLength(AdmissionLimits.ContactMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.FatherOccupation).MaximumLength(AdmissionLimits.OccupationMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.FatherPhone).MaximumLength(SetupLimits.PhoneMaxLength).WithMessage(SeminaryMessages.FieldTooLong).Matches(SetupLimits.PhonePattern).WithMessage(SeminaryMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.FatherPhone));
+            RuleFor(input => input.FatherEmail).EmailAddress().WithMessage(SeminaryMessages.EmailInvalid).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(SeminaryMessages.EmailTooLong).When(input => !string.IsNullOrWhiteSpace(input.FatherEmail));
+            RuleFor(input => input.MotherName).MaximumLength(AdmissionLimits.ContactMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.MotherOccupation).MaximumLength(AdmissionLimits.OccupationMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.MotherPhone).MaximumLength(SetupLimits.PhoneMaxLength).WithMessage(SeminaryMessages.FieldTooLong).Matches(SetupLimits.PhonePattern).WithMessage(SeminaryMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.MotherPhone));
+            RuleFor(input => input.MotherEmail).EmailAddress().WithMessage(SeminaryMessages.EmailInvalid).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(SeminaryMessages.EmailTooLong).When(input => !string.IsNullOrWhiteSpace(input.MotherEmail));
+            RuleFor(input => input.OriginCountryId).Must(country => country is > 0).WithMessage(SeminaryMessages.OriginCountryRequired).When(input => input.IsUsCitizen == false);
+            RuleFor(input => input.Ethnicity).MaximumLength(AdmissionLimits.OccupationMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for ApplicationUpdateDTO (Edit Application): every rule of the Add Paper Application form and the application being changed.
+    /// </summary>
+    public class ApplicationUpdateDTOValidator: AbstractValidator<ApplicationUpdateDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the edit form.
+        /// </summary>
+        public ApplicationUpdateDTOValidator()
+        {
+            Include(new ApplicationDTOValidator());
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(SeminaryMessages.ApplicationRequired);
         }
     }
 
