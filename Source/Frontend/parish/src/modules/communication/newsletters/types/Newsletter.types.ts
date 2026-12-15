@@ -71,6 +71,17 @@ export interface NewsletterDetail {
   files: NewsletterFile[]
 }
 
+/** The body of the quick add of a newsletter category (Parish API `SupportData/SaveSupportData`, Data Acquisition list 8). */
+export interface NewsletterCategoryInput {
+  supportDataId: number
+  name: string
+}
+
+/** The value of the quick add dialog: the name of the new category. */
+export interface NewsletterCategoryFormValues {
+  name: string
+}
+
 /** The lists of the form and the filters (`NewsletterOptionsResult`); the parishes are empty in the Parish portal. */
 export interface NewsletterOptions {
   publications: NewsletterPublication[]

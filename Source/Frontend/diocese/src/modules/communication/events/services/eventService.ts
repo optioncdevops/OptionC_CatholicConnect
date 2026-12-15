@@ -3,11 +3,12 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  EventCalendarQuery, EventConvertToNewsInput, EventDetail, EventInput, EventNewsOptions, EventOccurrence, EventOptions, EventQuery, EventRow, EventUpdateInput,
+  EventCalendarQuery, EventConvertToNewsInput, EventDetail, EventInput, EventNewsOptions, EventOccurrence, EventOptions, EventQuery, EventRow, EventSupportDataInput, EventUpdateInput,
 } from '../types/Event.types'
 
 const route = (action: string) => apiPath('diocese', 'ChurchEvent', action)
 const newsRoute = (action: string) => apiPath('diocese', 'News', action)
+const supportDataRoute = (action: string) => apiPath('diocese', 'SupportData', action)
 
 /**
  * Events (Diocese API, `ChurchEventController`, the shared DPCommon service; menu feature Events, a top-level item after News): the diocese events of the signed-in
@@ -64,6 +65,10 @@ export const eventService = {
   /** The news categories a converted event may get (`News/GetNewsOptions`, read with the News right). */
   newsOptions: async (): Promise<ApiResult<EventNewsOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<EventNewsOptions>>(newsRoute('GetNewsOptions'))),
+
+  /** Adds a row to a support list of the diocese (`SupportData/SaveSupportData`, the Data Acquisition right): an event or a news category; the answer's data is the new id. */
+  createSupportData: async (input: EventSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(supportDataRoute('SaveSupportData'), input)),
 
   /** Converts a finished, published event into a draft news item (`News/ConvertEventToNews`); the answer's data is the news id (201); a 409 carries the id of the news item made from the event earlier. */
   convertToNews: async (input: EventConvertToNewsInput): Promise<ApiResult<number>> =>

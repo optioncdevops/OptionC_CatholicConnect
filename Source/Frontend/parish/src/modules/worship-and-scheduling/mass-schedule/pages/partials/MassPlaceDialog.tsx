@@ -5,7 +5,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useSaveMassPlace } from '../../hooks/useMassSchedule'
+import { useCreateMassPlace, useSaveMassPlace } from '../../hooks/useMassSchedule'
 import type { MassPlace, MassPlaceFormValues } from '../../types/MassSchedule.types'
 import { MASS_SCHEDULE_FIELD_LIMITS, massPlaceSchema } from '../../validators/MassSchedule.validator'
 
@@ -14,13 +14,16 @@ export interface MassPlaceDialogProps {
   /** The place to rename; undefined for an add. */
   place?: MassPlace
   pageTitle: string
+  /** Called with the id of a new place once the place lists are fetched again (the + of the Add Time dialog selects it); given, the dialog only adds and leaves the schedule being edited as it is. */
+  onSaved?: (id: number) => void
   onClose: () => void
 }
 
 /** "Add Place" / "Edit Place" (legacy place dialog of the schedule page): the name, unique in the parish, saved at once. */
-export function MassPlaceDialog({ open, place, pageTitle, onClose }: MassPlaceDialogProps) {
+export function MassPlaceDialog({ open, place, pageTitle, onSaved, onClose }: MassPlaceDialogProps) {
   //#region Hooks
   const save = useSaveMassPlace()
+  const create = useCreateMassPlace()
   //#endregion
 
   //#region Form
@@ -30,7 +33,10 @@ export function MassPlaceDialog({ open, place, pageTitle, onClose }: MassPlaceDi
   //#region Handlers
   const onValid = async (values: MassPlaceFormValues) => {
     try {
-      notify.result(pageTitle, await save.mutateAsync({ id: place?.id ?? 0, name: values.name.trim() }))
+      const name = values.name.trim()
+      const result = onSaved === undefined ? await save.mutateAsync({ id: place?.id ?? 0, name }) : await create.mutateAsync(name)
+      notify.result(pageTitle, result)
+      if (result.data !== null) onSaved?.(result.data)
       onClose()
     } catch (e) {
       notify.failure(pageTitle, e)

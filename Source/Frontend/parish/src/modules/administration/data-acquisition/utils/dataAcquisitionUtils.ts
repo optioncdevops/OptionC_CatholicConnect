@@ -9,6 +9,9 @@ export const USER_ROLE_NODE_ID: SupportDataNodeId = 2
 /** The Program node: the only one with a study level. */
 export const PROGRAM_NODE_ID: SupportDataNodeId = 4
 
+/** The Study Level list (its rows are the study levels a program belongs to; the + of the Add Program dialog adds to it). */
+export const STUDY_LEVEL_NODE_ID: SupportDataNodeId = 3
+
 /** The node an unknown id or tab key falls back to: User Role, the first node every role can see. */
 export const DEFAULT_NODE: SupportDataNode = { id: USER_ROLE_NODE_ID, label: 'User Role', namePlaceholder: 'Enter user role' }
 
@@ -19,7 +22,7 @@ export const DEFAULT_NODE: SupportDataNode = { id: USER_ROLE_NODE_ID, label: 'Us
 export const SUPPORT_NODES: readonly SupportDataNode[] = [
   { id: 1, label: 'Song Category', namePlaceholder: 'Enter song category', menuRoute: '/song-library' },
   DEFAULT_NODE,
-  { id: 3, label: 'Study Level', namePlaceholder: 'Enter study level' },
+  { id: STUDY_LEVEL_NODE_ID, label: 'Study Level', namePlaceholder: 'Enter study level' },
   { id: PROGRAM_NODE_ID, label: 'Program', namePlaceholder: 'Enter program' },
   { id: 5, label: 'Occupation', namePlaceholder: 'Enter occupation' },
   { id: 6, label: 'Blogs & Forums Category', namePlaceholder: 'Enter category', menuRoute: '/blogs' },

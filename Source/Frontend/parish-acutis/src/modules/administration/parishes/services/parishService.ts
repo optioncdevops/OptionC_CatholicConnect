@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData, type FormValue } from '@app/utilities/multipart'
-import type { Parish, ParishCreateInput, ParishInput, ParishListQuery, ParishOptions, ParishSummary, ParishUpdateInput, ParishUsersPage, LoginTransfer } from '../types/Parish.types'
+import type { Parish, ParishCreateInput, ParishInput, ParishListQuery, ParishOptions, ParishSummary, ParishUpdateInput, ParishUsersPage, LoginTransfer, UserLoginTransferRequest } from '../types/Parish.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'Parish', action)
 
@@ -94,4 +94,8 @@ export const parishService = {
   /** Asks for a single-use transfer so a Read/Write user can sign in to the Parish portal as the administrator of a parish ("sign in as"); the tab that opens is the feedback. */
   createLoginTransfer: async (id: number): Promise<ApiResult<LoginTransfer>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<LoginTransfer>>(route('CreateLoginTransfer'), null, { params: { id } })),
+
+  /** Asks for a single-use transfer so a Read/Write user can sign in to the Parish portal as one user of a parish (the Sign In action of the Parish Users page). */
+  createUserLoginTransfer: async (request: UserLoginTransferRequest): Promise<ApiResult<LoginTransfer>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<LoginTransfer>>(route('CreateUserLoginTransfer'), null, { params: { id: request.id, userId: request.userId } })),
 }

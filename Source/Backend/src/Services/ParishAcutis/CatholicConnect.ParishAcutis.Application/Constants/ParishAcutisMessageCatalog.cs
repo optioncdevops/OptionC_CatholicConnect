@@ -559,6 +559,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Sign in as: the administrator account cannot sign in now.</summary>
         public const string LoginTransferAdministratorBlocked = "The Administrator Account Cannot Sign In Now.";
 
+        /// <summary>Sign in as a chosen user: the account is inactive, locked or has no access to the portal.</summary>
+        public const string LoginTransferUserBlocked = "This User Account Cannot Sign In Now.";
+
         /// <summary>Reset password: the token is missing.</summary>
         public const string ResetTokenRequired = "Reset Token Is Required.";
 
@@ -1118,6 +1121,15 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>The auto-login address of a portal is not configured.</summary>
         public const string LoginTransferUrlMissing = "LoginTransfer URL of portal {Portal} is not set, so no transfer was made";
+
+        /// <summary>Creating a sign-in-as transfer for a chosen user failed with an exception.</summary>
+        public const string CreateUserLoginTransferFailed = "Error while creating a sign-in transfer to portal {Portal} id {Id} for user {TargetUserId} by user {UserId}";
+
+        /// <summary>A sign-in-as transfer for a chosen user was created (the audit line; the transfer id is never logged).</summary>
+        public const string UserLoginTransferCreated = "User {UserId} created a sign-in transfer to portal {Portal} id {Id} as user {TargetUserId}";
+
+        /// <summary>A sign-in-as transfer for a chosen user was refused.</summary>
+        public const string UserLoginTransferRefused = "User {UserId} was refused a sign-in transfer to portal {Portal} id {Id} as user {TargetUserId} (status {Status})";
 
         /// <summary>Reading the congregation list failed with an exception.</summary>
         public const string GetCongregationsFailed = "Error while reading the congregations for user {UserId}";

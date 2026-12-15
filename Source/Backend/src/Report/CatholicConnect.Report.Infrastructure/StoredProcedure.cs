@@ -59,6 +59,18 @@ namespace CatholicConnect.Report.Infrastructure
         public const string CertificateTemplateManage = "Parish.usp_CertificateTemplate_Manage";
 
         /// <summary>
+        /// The Diocese access check (owned by the Diocese service, reused as it is): the right of a role on a feature of the Diocese menu (0 none, 1 Read/Write,
+        /// 2 Read Only) for an active, unlocked user of that diocese holding that role. Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.
+        /// </summary>
+        public const string DioceseModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
+
+        /// <summary>
+        /// The Diocese certificate template procedure of the diocese Report Settings (owned by the Diocese service, script 910). The Report API uses ActionId 3
+        /// (DefaultNumber.Three, the layout of an active template of the diocese by sacrament and code) and ActionId 4 (DefaultNumber.Four, save that layout).
+        /// </summary>
+        public const string DioceseCertificateTemplateManage = "Diocese.usp_CertificateTemplate_Manage";
+
+        /// <summary>
         /// The Parish certificate request procedure (owned by the Parish service, script 853). The Report API uses ActionId 11 (DefaultNumber.Eleven, claim a
         /// single-use view ticket: the certificate goes from Approved to Viewed) and ActionId 12 (DefaultNumber.Twelve, release it after a failed render).
         /// </summary>

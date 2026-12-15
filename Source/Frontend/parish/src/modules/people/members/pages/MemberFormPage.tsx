@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, QuickAddButton, QuickAddModal } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -14,10 +14,10 @@ import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
-import { useCreateMember, useMember, useMemberOptions, useMemberPhoto, useUpdateMember } from '../hooks/useMembers'
-import type { MemberFormValues, MemberSacramentTab } from '../types/Member.types'
-import { MEMBER_SACRAMENT_TABS, emptyMember, memberIdFromState, sacramentTabWithError, toMemberFormValues, toMemberInput, toMemberUpdateInput } from '../utils/memberUtils'
-import { MEMBER_FIELD_LIMITS, MEMBER_FILE_LIMITS, memberSchema } from '../validators/Member.validator'
+import { useCreateMember, useCreateMemberSupportData, useMember, useMemberOptions, useMemberPhoto, useUpdateMember } from '../hooks/useMembers'
+import type { MemberFormValues, MemberQuickAddList, MemberSacramentTab } from '../types/Member.types'
+import { MEMBER_QUICK_ADDS, MEMBER_SACRAMENT_TABS, emptyMember, memberIdFromState, sacramentTabWithError, toMemberFormValues, toMemberInput, toMemberSupportDataInput, toMemberUpdateInput } from '../utils/memberUtils'
+import { MEMBER_FIELD_LIMITS, MEMBER_FILE_LIMITS, memberQuickAddSchema, memberSchema } from '../validators/Member.validator'
 import { NotesCard } from './partials/NotesCard'
 
 const PAGE_TITLE = 'Member Details'
@@ -53,11 +53,16 @@ export default function MemberFormPage() {
   const savedPhotoUrl = useObjectUrl(savedPhoto.data)
   const create = useCreateMember()
   const update = useUpdateMember()
+  const createSupportData = useCreateMemberSupportData()
+  /** The + of Study Level, Program and Occupation: the Data Acquisition lists, so the person needs its write right as well as the member form's. */
+  const canAddToLists = useFeatureAccess('/data-acquisition').canWrite && access.canWrite
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
   const [sacramentTab, setSacramentTab] = useState<MemberSacramentTab>('baptism')
+  /** The list whose quick add dialog is open. */
+  const [quickAdd, setQuickAdd] = useState<MemberQuickAddList>()
   //#endregion
 
   //#region Form
@@ -93,6 +98,11 @@ export default function MemberFormPage() {
   const today = todayIsoDate()
   const goToList = () => { void navigate('/members') }
   const clearProgram = useCallback(() => { setValue('programId', '', { shouldDirty: true }) }, [setValue])
+
+  /** The + of a list, for a person who may add to it; a program needs a study level first. */
+  const quickAddButton = (list: MemberQuickAddList) => (canAddToLists
+    ? <QuickAddButton id={MEMBER_QUICK_ADDS[list].buttonId} label={MEMBER_QUICK_ADDS[list].title} disabled={isSubmitting || (list === 'programId' && studyLevelId === '')} onClick={() => { setQuickAdd(list) }} />
+    : undefined)
   //#endregion
 
   //#region Effects
@@ -116,6 +126,12 @@ export default function MemberFormPage() {
     const errorTab = sacramentTabWithError(Object.keys(errors))
     if (errorTab) setSacramentTab(errorTab)
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
+  }
+
+  /** The new row is in the refetched options: select it and close the dialog. */
+  const handleQuickAddSaved = (newId: number) => {
+    if (quickAdd !== undefined) setValue(quickAdd, idToText(newId), { shouldDirty: true, shouldValidate: true })
+    setQuickAdd(undefined)
   }
   //#endregion
 
@@ -164,9 +180,9 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionEducationAndWork" title="Education And Work">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlStudyLevel" name="studyLevelId" label="Study Level" placeholder="Select study level" options={options.data.studyLevels.map((item) => ({ value: idToText(item.id), label: item.name }))} />
-            <FormSelect control={control} id="ddlProgram" name="programId" label="Program" placeholder="Select program" options={levelPrograms.map((item) => ({ value: idToText(item.id), label: item.name }))} />
-            <FormSelect control={control} id="ddlOccupation" name="occupationId" label="Occupation" placeholder="Select occupation" options={options.data.occupations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
+            <FormSelect control={control} id="ddlStudyLevel" name="studyLevelId" label="Study Level" placeholder="Select study level" options={options.data.studyLevels.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('studyLevelId')} />
+            <FormSelect control={control} id="ddlProgram" name="programId" label="Program" placeholder="Select program" options={levelPrograms.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('programId')} />
+            <FormSelect control={control} id="ddlOccupation" name="occupationId" label="Occupation" placeholder="Select occupation" options={options.data.occupations.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('occupationId')} />
             <FormTextField control={control} id="txtAnnualIncome" name="annualIncome" label="Annual Income" type="number" placeholder="Enter annual income" />
           </FormGrid>
         </FormSection>
@@ -255,6 +271,11 @@ export default function MemberFormPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      {quickAdd !== undefined && (
+        <QuickAddModal open id={MEMBER_QUICK_ADDS[quickAdd].dialogId} title={MEMBER_QUICK_ADDS[quickAdd].title} pageTitle={PAGE_TITLE} label={MEMBER_QUICK_ADDS[quickAdd].label}
+          placeholder={MEMBER_QUICK_ADDS[quickAdd].placeholder} maxLength={MEMBER_FIELD_LIMITS.supportDataName} resolver={zodResolver(memberQuickAddSchema(quickAdd))}
+          onSave={(name) => createSupportData.mutateAsync(toMemberSupportDataInput(quickAdd, name, studyLevelId))} onSaved={handleQuickAddSaved} onClose={() => { setQuickAdd(undefined) }} />
+      )}
       <Show when={isEdit && id !== undefined}>
         <FormSection id="sectionNotes" title="Notes">
           <NotesCard memberId={id ?? 0} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />

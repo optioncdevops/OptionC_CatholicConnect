@@ -51,6 +51,18 @@ const useDataRequestMutation = <TInput>(call: (input: TInput) => ReturnType<type
 /** Adds a category. */
 export const useInsertCategory = () => useDataRequestMutation((input: CategoryInput) => dataRequestService.insertCategory(input))
 
+/**
+ * Adds a category from the + of the request form: only the category lists are read again (not the requests, which the open form was filled from, so its unsaved
+ * edits stay), and the call returns once they are loaded.
+ */
+export const useInsertCategoryForForm = () => {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CategoryInput) => dataRequestService.insertCategory(input),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: dataRequestKeys.categories() }), client.invalidateQueries({ queryKey: dataRequestKeys.formOptions() })]),
+  })
+}
+
 /** Deletes a category. */
 export const useDeleteCategory = () => useDataRequestMutation((categoryId: number) => dataRequestService.deleteCategory(categoryId))
 

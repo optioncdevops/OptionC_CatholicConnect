@@ -1,10 +1,13 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import type { MemberQuickAddList } from '../types/Member.types'
 
 /** The column sizes of Parish.Member and Parish.MemberSacrament and the rules of the API validators (`MemberLimits`, `MemberDTOValidator`, `MemberUpdateDTOValidator`); the API is authoritative. */
 export const MEMBER_FIELD_LIMITS = Object.freeze({
   code: 20, name: 100, email: 255, phone: 20, phoneMinDigits: 10, passwordMin: 8, passwordMax: 40, annualIncomeMax: 999_999_999_999.99,
   sacramentName: 50, sacramentPlace: 150, anointingPlace: 100, witness: 30,
+  /** The name of a study level, program or occupation added with a + (`SupportDataLimits`: any list but User Role). */
+  supportDataName: 100,
 } as const)
 
 /** The photo rules of the API validator (PNG or JPEG, at most 1 MB); the API checks the file signature again. */
@@ -45,7 +48,23 @@ export const MEMBER_MESSAGES = Object.freeze({
   noteRequired: 'Note Is Required.',
   noteTitleTooLong: 'Title Must Be 100 Characters Or Fewer.',
   noteTooLong: 'Note Must Be 4000 Characters Or Fewer.',
+  studyLevelNameRequired: 'Study Level Is Required.',
+  programNameRequired: 'Program Is Required.',
+  occupationNameRequired: 'Occupation Is Required.',
+  supportDataNameTooLong: 'Name Is Too Long.',
 } as const)
+
+/** The required message of the name of each list a + adds to. */
+const QUICK_ADD_REQUIRED: Readonly<Record<MemberQuickAddList, string>> = Object.freeze({
+  studyLevelId: MEMBER_MESSAGES.studyLevelNameRequired,
+  programId: MEMBER_MESSAGES.programNameRequired,
+  occupationId: MEMBER_MESSAGES.occupationNameRequired,
+})
+
+/** Rules of the quick add dialog of one list (a preview of `SupportDataDTOValidator`; the API also refuses a duplicate name). */
+export const memberQuickAddSchema = (list: MemberQuickAddList) => z.object({
+  name: z.string().trim().min(1, QUICK_ADD_REQUIRED[list]).max(MEMBER_FIELD_LIMITS.supportDataName, MEMBER_MESSAGES.supportDataNameTooLong),
+})
 
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/

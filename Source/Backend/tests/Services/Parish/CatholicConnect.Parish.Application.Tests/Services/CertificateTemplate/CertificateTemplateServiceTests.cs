@@ -2,7 +2,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CertificateTemplate
 {
     /// <summary>
     /// Tests for <see cref="CertificateTemplateService"/>: the list and the template choices for a signed-in user, the unauthenticated refusal, every save,
-    /// create, rename and delete outcome with its exact status code and message, the input passed to the repository and the exception path.
+    /// create, edit and delete outcome with its exact status code and message, the input passed to the repository, the exception path, and the banner of the
+    /// create (a new image, or a copy of the source's file) and of the edit (replaced or removed, the stale file removed).
     /// </summary>
     public class CertificateTemplateServiceTests
     {
@@ -400,161 +401,160 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CertificateTemplate
         }
 
         [Fact]
-        public async Task UploadBannerAsync_FirstBanner_StoresTheFileUnderAServerNameAndReturnsSuccess()
+        public async Task CreateTemplateAsync_WithABanner_StoresItUnderAServerNameOnTheNewTemplate()
         {
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("Church Front.PNG") });
+            _repository.SourceBannerFileName = "source.png";
+            _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/source.png"] = _png;
 
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", SourceTemplateId = 100002, Banner = Banner("Church Front.PNG") });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(100001, _repository.ReceivedBannerId);
             Assert.NotNull(_repository.ReceivedBannerFileName);
             Assert.EndsWith(".png", _repository.ReceivedBannerFileName, StringComparison.Ordinal);
             Assert.DoesNotContain("Church Front", _repository.ReceivedBannerFileName, StringComparison.Ordinal);
-            Assert.Single(_files.Files, pair => pair.Key == $"{ParishFilePaths.CertificateBannerFolder}/{_repository.ReceivedBannerFileName}");
+            Assert.Equal(2, _files.Files.Count);
             Assert.Empty(_files.Deleted);
         }
 
         [Fact]
-        public async Task UploadBannerAsync_ReplacingABanner_RemovesThePreviousFile()
+        public async Task CreateTemplateAsync_CopyOfATemplateWithABanner_CopiesTheFileToANewFile()
+        {
+            _repository.SourceBannerFileName = "source.jpg";
+            _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/source.jpg"] = _png;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", SourceTemplateId = 100002 });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(100001, _repository.ReceivedBannerId);
+            Assert.NotNull(_repository.ReceivedBannerFileName);
+            Assert.NotEqual("source.jpg", _repository.ReceivedBannerFileName);
+            Assert.EndsWith(".jpg", _repository.ReceivedBannerFileName, StringComparison.Ordinal);
+            Assert.Equal(_png, _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/{_repository.ReceivedBannerFileName}"]);
+            Assert.True(_files.Files.ContainsKey($"{ParishFilePaths.CertificateBannerFolder}/source.jpg"));
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_CopyWhoseBannerFileIsMissing_CreatesTheTemplateWithoutABanner()
+        {
+            _repository.SourceBannerFileName = "missing.png";
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", SourceTemplateId = 100002 });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Null(_repository.ReceivedBannerFileName);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_Created_NeverReturnsAFileName()
+        {
+            _repository.SourceBannerFileName = "source.png";
+            _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/source.png"] = _png;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", SourceTemplateId = 100002 });
+
+            var created = Assert.IsType<CertificateTemplateCreateResult>(result.ResultData);
+            Assert.Null(created.SourceBannerFileName);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_Refused_StoresNoBanner()
+        {
+            _repository.SaveOutcome = (int)CertificateTemplateSaveStatus.NameExists;
+
+            await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", Banner = Banner("banner.png") });
+
+            Assert.Empty(_files.Files);
+            Assert.Null(_repository.ReceivedBannerFileName);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_BannerSaveFails_ReturnsInternalServerErrorWithoutData()
+        {
+            _files.SaveThrows = true;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Parish Baptism", Banner = Banner("banner.png") });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Null(result.ResultData);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task UpdateTemplateAsync_WithABanner_StoresItAndRemovesThePreviousFile()
         {
             _repository.PreviousBannerFileName = "old.jpg";
             _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/old.jpg"] = _png;
 
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("banner.png") });
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism", Banner = Banner("Church Front.png") });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal(100001, _repository.ReceivedBannerId);
+            Assert.DoesNotContain("Church Front", _repository.ReceivedBannerFileName, StringComparison.Ordinal);
             Assert.Equal([$"{ParishFilePaths.CertificateBannerFolder}/old.jpg"], _files.Deleted);
             Assert.Single(_files.Files);
         }
 
-        [Theory]
-        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
-        [InlineData(-1, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
-        [InlineData(-2, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
-        [InlineData(9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
-        public async Task UploadBannerAsync_Refused_AnswersItsStatusAndRemovesTheNewFile(int outcome, int statusCode, string message)
-        {
-            _repository.SaveOutcome = outcome;
-
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("banner.png") });
-
-            Assert.Equal(statusCode, result.StatusCode);
-            Assert.Equal(message, result.StatusMessage);
-            Assert.Empty(_files.Files);
-            Assert.Single(_files.Deleted);
-        }
-
         [Fact]
-        public async Task UploadBannerAsync_NoImage_ReturnsBadRequestWithoutWriting()
-        {
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001 });
-
-            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
-            Assert.Equal(ParishMessages.CertificateBannerRequired, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
-            Assert.Empty(_files.Files);
-        }
-
-        [Fact]
-        public async Task UploadBannerAsync_Anonymous_ReturnsUnauthorizedWithoutWriting()
-        {
-            var result = await Service(TestUsers.Anonymous()).UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("banner.png") });
-
-            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
-            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
-            Assert.Empty(_files.Files);
-        }
-
-        [Fact]
-        public async Task UploadBannerAsync_RepositoryFails_ReturnsInternalServerErrorAndRemovesTheNewFile()
-        {
-            _repository.Fail = true;
-
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("banner.png") });
-
-            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
-            Assert.Empty(_files.Files);
-        }
-
-        [Fact]
-        public async Task UploadBannerAsync_CleanupFails_StillAnswersSuccess()
-        {
-            _repository.PreviousBannerFileName = "old.jpg";
-            _files.DeleteThrows = true;
-
-            var result = await Service().UploadBannerAsync(new CertificateTemplateBannerDTO { Id = 100001, Banner = Banner("banner.png") });
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-        }
-
-        [Fact]
-        public async Task UploadBannerAsync_NullInput_Throws()
-        {
-            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().UploadBannerAsync(null!));
-        }
-
-        [Fact]
-        public async Task RemoveBannerAsync_Removed_ReturnsSuccessAndRemovesTheFile()
+        public async Task UpdateTemplateAsync_RemoveBanner_ClearsItAndRemovesTheFile()
         {
             _repository.PreviousBannerFileName = "old.png";
             _files.Files[$"{ParishFilePaths.CertificateBannerFolder}/old.png"] = _png;
 
-            var result = await Service().RemoveBannerAsync(100001);
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism", RemoveBanner = true });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
             Assert.Equal(100001, _repository.ReceivedBannerId);
             Assert.Equal([$"{ParishFilePaths.CertificateBannerFolder}/old.png"], _files.Deleted);
             Assert.Empty(_files.Files);
         }
 
-        [Theory]
-        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
-        [InlineData(-1, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
-        [InlineData(-2, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
-        [InlineData(9, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
-        public async Task RemoveBannerAsync_Refused_AnswersItsStatusAndRemovesNoFile(int outcome, int statusCode, string message)
+        [Fact]
+        public async Task UpdateTemplateAsync_NoBannerChange_TouchesNoBanner()
         {
-            _repository.SaveOutcome = outcome;
             _repository.PreviousBannerFileName = "old.png";
 
-            var result = await Service().RemoveBannerAsync(100001);
+            await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism" });
 
-            Assert.Equal(statusCode, result.StatusCode);
-            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
+            Assert.Null(_repository.ReceivedBannerId);
             Assert.Empty(_files.Deleted);
         }
 
-        [Fact]
-        public async Task RemoveBannerAsync_Anonymous_ReturnsUnauthorizedWithoutRemoving()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public async Task UpdateTemplateAsync_Refused_StoresNoBanner(int outcome)
         {
-            var result = await Service(TestUsers.Anonymous()).RemoveBannerAsync(100001);
+            _repository.SaveOutcome = outcome;
 
-            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
-            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
+            await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism", Banner = Banner("banner.png"), RemoveBanner = true });
+
+            Assert.Empty(_files.Files);
+            Assert.Null(_repository.ReceivedBannerId);
         }
 
         [Fact]
-        public async Task RemoveBannerAsync_RepositoryFails_ReturnsInternalServerError()
+        public async Task UpdateTemplateAsync_BannerSaveFails_ReturnsInternalServerError()
         {
-            _repository.Fail = true;
+            _files.SaveThrows = true;
 
-            var result = await Service().RemoveBannerAsync(100001);
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism", Banner = Banner("banner.png") });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
-            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Empty(_files.Files);
         }
 
         [Fact]
-        public async Task RemoveBannerAsync_CleanupFails_StillAnswersSuccess()
+        public async Task UpdateTemplateAsync_CleanupFails_StillAnswersSuccess()
         {
-            _repository.PreviousBannerFileName = "old.png";
+            _repository.PreviousBannerFileName = "old.jpg";
             _files.DeleteThrows = true;
 
-            var result = await Service().RemoveBannerAsync(100001);
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100001, Name = "Parish Baptism", Banner = Banner("banner.png") });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
         }
@@ -591,6 +591,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CertificateTemplate
 
         /// <summary>Gets or sets the banner file name GetBannerFileNameAsync answers (null: none).</summary>
         public string? BannerFileName { get; set; }
+
+        /// <summary>Gets or sets the SourceBannerFileName a successful create answers (the banner of the copied template).</summary>
+        public string? SourceBannerFileName { get; set; }
 
         /// <summary>Gets or sets the PreviousBannerFileName a delete or banner change answers.</summary>
         public string? PreviousBannerFileName { get; set; }
@@ -641,7 +644,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CertificateTemplate
             return Fail ? throw new InvalidOperationException("Test failure.") : Task.FromResult(Templates);
         }
 
-        /// <summary>Records the input and answers SaveOutcome with the identifier 100001 and the code "Custom100001" when it is Done, or throws when Fail is set.</summary>
+        /// <summary>Records the input and answers SaveOutcome with the identifier 100001, the code "Custom100001" and SourceBannerFileName when it is Done, or throws when Fail is set.</summary>
         /// <param name="input">The input.</param>
         /// <returns>The outcome.</returns>
         public Task<CertificateTemplateCreateResult> CreateTemplateAsync(CertificateTemplateCreateDTO input)
@@ -649,7 +652,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.CertificateTemplate
             Calls++;
             ReceivedCreate = input;
             bool done = SaveOutcome == (int)CertificateTemplateSaveStatus.Done;
-            return Fail ? throw new InvalidOperationException("Test failure.") : Task.FromResult(new CertificateTemplateCreateResult { Result = SaveOutcome, Id = done ? 100001 : null, Code = done ? "Custom100001" : null });
+            return Fail ? throw new InvalidOperationException("Test failure.") : Task.FromResult(new CertificateTemplateCreateResult { Result = SaveOutcome, Id = done ? 100001 : null, Code = done ? "Custom100001" : null, SourceBannerFileName = done ? SourceBannerFileName : null });
         }
 
         /// <summary>Records the input and answers SaveOutcome, or throws when Fail is set.</summary>

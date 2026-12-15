@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// The StatusCode column of the answer of dbo.usp_LoginTransfer_Manage ActionId 1 and 2 (script 076). The values never change.
+    /// The StatusCode column of the answer of dbo.usp_LoginTransfer_Manage ActionId 1, 2, 4 and 5 (scripts 076 and 909). The values never change.
     /// </summary>
     public enum LoginTransferStatus
     {
@@ -18,6 +18,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         NoAdministrator = 3,
 
         /// <summary>The administrator account cannot sign in (deleted, disabled, locked, without portal access, or not of this diocese or parish).</summary>
-        AdministratorBlocked = 4
+        AdministratorBlocked = 4,
+
+        /// <summary>The chosen user is not a user of this diocese or parish (unknown, deleted, of another diocese or parish, or, for a diocese, without Diocese portal access).</summary>
+        UserNotFound = 5,
+
+        /// <summary>The chosen user cannot sign in (inactive, locked, or, for a parish, without Parish portal access and not its administrator).</summary>
+        UserBlocked = 6
     }
 }

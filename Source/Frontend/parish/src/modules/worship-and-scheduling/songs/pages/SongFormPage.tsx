@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Plus, Save, X } from '@app/components/icons/fontAwesome'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, QuickAddButton } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -70,7 +70,7 @@ export default function SongFormPage() {
   }
 
   const categorySaved = (categoryId: number) => {
-    setValue('categoryId', idToText(categoryId), { shouldValidate: true })
+    setValue('categoryId', idToText(categoryId), { shouldDirty: true, shouldValidate: true })
     setCategoryOpen(false)
   }
   //#endregion
@@ -88,7 +88,8 @@ export default function SongFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSong" title="Song Details">
           <FormGrid>
-            <FormSelect control={control} id="ddlSongCategory" name="categoryId" label="Category" required placeholder="Select category" options={songCategoryOptions(categories.data ?? [])} />
+            <FormSelect control={control} id="ddlSongCategory" name="categoryId" label="Category" required placeholder="Select category" options={songCategoryOptions(categories.data ?? [])}
+              actionButton={access.canWrite ? <QuickAddButton id="ibtnAddSongCategory" label="Add Category" disabled={isSubmitting} onClick={() => { setCategoryOpen(true) }} /> : undefined} />
             <FormTextField control={control} id="txtSongName" name="title" label="Song Name" required autoFocus placeholder="Enter song name" maxLength={SONG_FIELD_LIMITS.title} />
             <FormSpan>
               <FormTextField control={control} id="txtSongLink" name="link" label="Song Link" required placeholder="Enter song link" maxLength={SONG_FIELD_LIMITS.link} />
@@ -102,7 +103,6 @@ export default function SongFormPage() {
         <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveSong" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-            <Button startIcon={<Icon as={Plus} />} id="btnAddSongCategory" variant="outline" onClick={() => { setCategoryOpen(true) }} disabled={isSubmitting}>Add Category</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelSong" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>

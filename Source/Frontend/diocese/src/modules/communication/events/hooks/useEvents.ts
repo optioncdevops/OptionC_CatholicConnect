@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { eventService } from '../services/eventService'
-import type { EventCalendarQuery, EventConvertToNewsInput, EventInput, EventQuery, EventUpdateInput } from '../types/Event.types'
+import type { EventCalendarQuery, EventConvertToNewsInput, EventInput, EventQuery, EventSupportDataInput, EventUpdateInput } from '../types/Event.types'
 
 /** Query keys of the Events module; the list and calendar keys hold the whole query. */
 export const eventKeys = {
@@ -96,6 +96,24 @@ export function useRemoveEventFile() {
 /** The news categories of the Convert To News dialog, read only while the dialog is open. */
 export const useEventNewsOptions = (enabled: boolean) =>
   useQuery({ queryKey: eventKeys.newsOptions, queryFn: () => eventService.newsOptions(), select: (result) => result.data, enabled })
+
+/** Adds an event category (quick add of the form): the form options are read again before the call returns, so the new category can be selected at once. */
+export function useCreateEventCategory() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: EventSupportDataInput): Promise<ApiResult<number>> => eventService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: eventKeys.options }),
+  })
+}
+
+/** Adds a news category (quick add of Convert To News): the dialog's categories are read again before the call returns. */
+export function useCreateEventNewsCategory() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: EventSupportDataInput): Promise<ApiResult<number>> => eventService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: eventKeys.newsOptions }),
+  })
+}
 
 /** Converts a finished, published event into a draft news item; the answer's data is the news id. */
 export function useConvertEventToNews() {

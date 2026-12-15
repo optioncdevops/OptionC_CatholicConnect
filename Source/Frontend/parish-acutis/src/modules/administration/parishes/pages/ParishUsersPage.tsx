@@ -1,28 +1,33 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { useCallback, useMemo, useState } from 'react'
+import { ArrowLeft, LogIn } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { openInNewTab } from '@app/utilities/openInNewTab'
 import { joinFilled } from '@app/utilities/valueConvert'
-import { loadAllParishUsers, useParishUsers } from '../hooks/useParishes'
+import { loadAllParishUsers, useCreateParishUserLoginTransfer, useParishUsers } from '../hooks/useParishes'
 import type { ParishUser } from '../types/Parish.types'
-import { PARISH_PATHS, parishIdFromState } from '../utils/parishUtils'
+import { PARISH_PATHS, parishIdFromState, toAutoLoginUrl } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Users'
 
 /**
  * The users of one parish (`/parish-users`, the parish id in `location.state`), read only: paged, sorted and searched on the server. The
- * column ids are the sort keys the API whitelists (`name`, `email`, `role`, `status`). There is no password column and no sign-in button (deferred).
+ * column ids are the sort keys the API whitelists (`name`, `email`, `role`, `status`). There is no password column. A Read/Write user signs in
+ * to the Parish portal as any user of the row (Sign In, script 909); an inactive or locked user cannot be chosen.
  */
 export default function ParishUsersPage() {
   //#region Hooks
   const navigate = useNavigate()
   const location = useLocation()
   const id = parishIdFromState(location.state)
+  const access = useFeatureAccess(PARISH_PATHS.list)
+  const signIn = useCreateParishUserLoginTransfer()
   //#endregion
 
   //#region States
@@ -37,8 +42,24 @@ export default function ParishUsersPage() {
   const { data, isLoading, isFetching, error } = useParishUsers(id ?? 0, query)
   //#endregion
 
+  //#region Handlers
+  /** Sign in as one user of the parish: the API makes a single-use transfer and the Parish portal opens in a new tab (no toast: the tab is the feedback). */
+  const createTransfer = signIn.mutate
+  const handleSignIn = useCallback((parishId: number, userId: number) => {
+    createTransfer({ id: parishId, userId }, {
+      onSuccess: (result) => { openInNewTab(toAutoLoginUrl(result.data)) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+    })
+  }, [createTransfer])
+  //#endregion
+
   //#region Columns
   const columns = useMemo<ColumnDef<ParishUser>[]>(() => [
+    ...(access.canWrite && id !== undefined
+      ? [actionsColumn<ParishUser>((user) => [
+          { key: 'signIn', id: 'menuItemSignInParishUser', label: 'Sign In', icon: <Icon as={LogIn} />, disabled: signIn.isPending || !user.isActive || user.isLocked, onSelect: () => { handleSignIn(id, user.userId) } },
+        ])]
+      : []),
     { id: 'name', header: 'Name', accessorFn: (user) => `${user.lastName}, ${user.firstName}` },
     { id: 'role', header: 'Role', accessorFn: (user) => user.roleName },
     { id: 'email', header: 'Email', accessorKey: 'email' },
@@ -56,7 +77,7 @@ export default function ParishUsersPage() {
       enableSorting: false,
     },
     { id: 'isAdministrator', header: 'Administrator', accessorFn: (user) => (user.isAdministrator ? 'Yes' : 'No'), enableSorting: false },
-  ], [])
+  ], [access.canWrite, id, handleSignIn, signIn.isPending])
   //#endregion
 
   //#region Render

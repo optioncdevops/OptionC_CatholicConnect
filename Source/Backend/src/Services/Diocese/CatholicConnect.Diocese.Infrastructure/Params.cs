@@ -690,5 +690,23 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The last day the notification is meant for (date only, never before the start date).</summary>
             public const string EndDate = "@EndDate";
         }
+
+        /// <summary>
+        /// Parameters of the CertificateTemplateController procedure (Diocese.usp_CertificateTemplate_Manage, script 910).
+        /// </summary>
+        public static class CertificateTemplate
+        {
+            /// <summary>The sacrament of a template (a CertificateSacrament value).</summary>
+            public const string SacramentType = "@SacramentType";
+
+            /// <summary>A certificate template (Parish.CertificateTemplate.Id).</summary>
+            public const string TemplateId = "@TemplateId";
+
+            /// <summary>The template a new diocese template is copied from, or NULL for a blank one.</summary>
+            public const string SourceTemplateId = "@SourceTemplateId";
+
+            /// <summary>The stored banner file name of a template (a GUID and .png or .jpg).</summary>
+            public const string BannerFileName = "@BannerFileName";
+        }
     }
 }

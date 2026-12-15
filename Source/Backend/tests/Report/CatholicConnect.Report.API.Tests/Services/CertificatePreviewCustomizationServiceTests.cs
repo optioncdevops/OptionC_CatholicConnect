@@ -2,7 +2,7 @@ namespace CatholicConnect.Report.API.Tests.Services
 {
     /// <summary>
     /// Tests for <see cref="CertificatePreviewCustomizationService"/>: a design bound to a certificate's data that meets the rules is previewed; a design that breaks a
-    /// rule, or is not bound to one of the four certificates, is refused with its message before it is rendered. Both DevExpress entry points are covered, with a copy
+    /// rule, or is not bound to one of the four certificates, is refused with its message before it is rendered; an accepted design is filled with its sample row. Both DevExpress entry points are covered, with a copy
     /// of a built-in layout as the designer sends it (the asynchronous entry once called itself through the base class until the stack overflowed).
     /// </summary>
     public class CertificatePreviewCustomizationServiceTests
@@ -37,6 +37,27 @@ namespace CatholicConnect.Report.API.Tests.Services
             var error = Record.Exception(() => _service.CustomizeReport(report));
 
             Assert.Null(error);
+        }
+
+        [Fact]
+        public void CustomizeReport_AcceptedDesign_IsFilledWithTheSampleRowOfItsDataType()
+        {
+            using var report = RoundTrip("BaptismCertificate?template=Classic");
+
+            _service.CustomizeReport(report);
+
+            var rows = Assert.IsType<List<BaptismCertificateReportResult>>(report.DataSource);
+            var row = Assert.Single(rows);
+            Assert.False(string.IsNullOrEmpty(row.FirstName));
+        }
+
+        [Fact]
+        public void CustomizeReport_RefusedDesign_KeepsItsDataSource()
+        {
+            using var report = new XtraReport();
+
+            Assert.Throws<FaultException>(() => _service.CustomizeReport(report));
+            Assert.Null(report.DataSource);
         }
 
         [Fact]

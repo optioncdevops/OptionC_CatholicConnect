@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { circularService } from '../services/circularService'
-import type { CircularInput, CircularQuery, CircularStatusInput, CircularSupersedeQuery, CircularUpdateInput } from '../types/Circular.types'
+import type { CircularInput, CircularQuery, CircularStatusInput, CircularSupersedeQuery, CircularSupportDataInput, CircularUpdateInput } from '../types/Circular.types'
 
 /** Query keys of the Circulars module; the list key holds the whole query. */
 export const circularKeys = {
@@ -82,4 +82,13 @@ export function useUploadCircularAttachment() {
 export function useRemoveCircularAttachment() {
   const refresh = useCircularRefresh()
   return useMutation({ mutationFn: ({ circularId, fileId }: { circularId: number; fileId: number }): Promise<ApiResult<null>> => circularService.removeAttachment(circularId, fileId), onSuccess: refresh })
+}
+
+/** Adds a circular issuer or category (quick add of the form): the form options are read again before the call returns, so the new row can be selected at once. */
+export function useCreateCircularSupportData() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CircularSupportDataInput): Promise<ApiResult<number>> => circularService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: circularKeys.options }),
+  })
 }

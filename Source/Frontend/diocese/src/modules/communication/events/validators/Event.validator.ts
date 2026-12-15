@@ -192,5 +192,29 @@ export const EVENT_WHEN_PAST = '2'
 /** The texts of the Convert To News dialog (the server's `NewsCategoryRequired` text). */
 export const EVENT_CONVERT_MESSAGES = Object.freeze({ categoryRequired: 'Category Is Required.' } as const)
 
+/** The support lists a category is quick-added to (`SupportData/SaveSupportData` `supportDataId`): 6 News Category, 7 Event Category. */
+export const EVENT_SUPPORT_LIST = Object.freeze({ newsCategory: 6, eventCategory: 7 } as const)
+
+/** The column sizes of a quick-added category (`dbo.ChurchEventCategory.Name`, `dbo.NewsCategory.Name`, the Diocese Data Acquisition limits); the API is authoritative. */
+export const EVENT_CATEGORY_FIELD_LIMITS = Object.freeze({ eventCategoryName: 100, newsCategoryName: 100 } as const)
+
+/** The texts of the quick add of a category. */
+export const EVENT_CATEGORY_MESSAGES = Object.freeze({
+  eventCategoryRequired: 'Event Category Is Required.',
+  eventCategoryTooLong: 'Event Category Must Be 100 Characters Or Fewer.',
+  newsCategoryRequired: 'News Category Is Required.',
+  newsCategoryTooLong: 'News Category Must Be 100 Characters Or Fewer.',
+} as const)
+
+/** Add Event Category (the + beside Category): the name only; the server also refuses a name the diocese already has. */
+export const eventCategorySchema = z.object({
+  name: z.string().trim().min(1, EVENT_CATEGORY_MESSAGES.eventCategoryRequired).max(EVENT_CATEGORY_FIELD_LIMITS.eventCategoryName, EVENT_CATEGORY_MESSAGES.eventCategoryTooLong),
+})
+
+/** Add News Category (the + beside News Category of Convert To News): the name only. */
+export const eventNewsCategorySchema = z.object({
+  name: z.string().trim().min(1, EVENT_CATEGORY_MESSAGES.newsCategoryRequired).max(EVENT_CATEGORY_FIELD_LIMITS.newsCategoryName, EVENT_CATEGORY_MESSAGES.newsCategoryTooLong),
+})
+
 /** The Convert To News dialog: a news category is chosen; whether the event may be converted (published, finished, not converted yet) is decided by the server. */
 export const eventConvertToNewsSchema = z.object({ categoryId: z.string().min(1, EVENT_CONVERT_MESSAGES.categoryRequired) })

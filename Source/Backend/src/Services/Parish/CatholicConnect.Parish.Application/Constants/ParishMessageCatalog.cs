@@ -3594,12 +3594,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Reading the banner of a certificate template failed.</summary>
         public const string GetCertificateBannerFailed = "Error while reading the banner of certificate template {TemplateId} of parish {ParishId}";
 
-        /// <summary>Uploading the banner of a certificate template failed.</summary>
-        public const string UploadCertificateBannerFailed = "Error while uploading the banner of certificate template {TemplateId} of parish {ParishId} by user {UserId}";
-
-        /// <summary>Removing the banner of a certificate template failed.</summary>
-        public const string RemoveCertificateBannerFailed = "Error while removing the banner of certificate template {TemplateId} of parish {ParishId} by user {UserId}";
-
         /// <summary>A certificate template names a banner file that is not in the file folder.</summary>
         public const string CertificateBannerFileMissing = "The banner file of certificate template {TemplateId} is missing from the file folder";
 
