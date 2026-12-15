@@ -339,3 +339,6 @@ Script 871 (2026-12-11, `871_Parish_CatholicResource_File.sql`, written, **not y
 `882_Parish_StoreOrder_Gift.sql` adds `IsGift`, `GiftRecipientName`, `GiftRecipientEmail`, `GiftMessage` and `CK_StoreOrder_Gift` to `Parish.StoreOrder`, and replaces `usp_StoreShop_Manage` (ActionId 5 saves the gift, ActionId 7 returns it) and `usp_StoreOrder_Manage` (ActionId 2 returns it). Re-run 882 after any run of 596.
 
 Gift phone (2026-12-14): script 883 adds Parish.StoreOrder.GiftRecipientPhone; the Gift Recipient dialog asks for a required recipient phone; run 882 then 883 after 596.
+
+- 880 `880_Parish_MemberPastorMessage_ReadOnly.sql` (2026-12-14): Member Read Only on Pastor Message (feature 91), rights rows only.
+- 881 `881_Parish_MemberAnnouncements_ReadOnly.sql` (2026-12-14): Member Read Only on Announcements (feature 21), rights rows only; applied to the development database.

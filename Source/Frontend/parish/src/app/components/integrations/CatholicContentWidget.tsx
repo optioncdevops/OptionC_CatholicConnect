@@ -3,7 +3,7 @@ import { env } from '@app/config/env'
 import { useTheme } from '@app/stores/themeStore'
 
 /** A part of the Catholic Content daily widget. */
-export type CatholicContentSection = 'saint' | 'reading' | 'prayer' | 'gospel' | 'massreadings'
+export type CatholicContentSection = 'gospel' | 'saint' | 'massreadings' | 'prayer'
 
 /** The options `window.CatholicContentWidget.mount` takes (the widget's own names). */
 interface WidgetMountOptions {
@@ -14,6 +14,10 @@ interface WidgetMountOptions {
   headingLevel: 2 | 3 | 4
   showImages: boolean
   showDate: boolean
+  /** The widget's `data-show-credit` option: the "Daily content from Catholic Content" line. */
+  showCredit: boolean
+  /** The widget's `data-show-attribution` option: the provider's source line under the readings (USCCB). */
+  showAttribution: boolean
   /** The widget's documented accent option: a hex colour (`#5a33a3`) for its links and marks; the widget keeps its own default when absent. */
   accent?: string
 }
@@ -64,16 +68,20 @@ export interface CatholicContentWidgetProps {
   headingLevel?: 2 | 3 | 4
   showImages?: boolean
   showDate?: boolean
+  /** Whether the widget draws its "Daily content from Catholic Content" credit line (default false). */
+  showCredit?: boolean
+  /** Whether the widget draws the provider's source line under the readings (default false). */
+  showAttribution?: boolean
   /** A hex colour for the widget's accent (the widget's documented `data-accent` option); the widget's own default when absent. */
   accent?: string
 }
 
 /**
- * The Catholic Content daily widget (Saint of the Day, daily readings, prayer of the day) for the parts given in `sections`. The widget draws in its own sealed area and calls the
+ * The Catholic Content daily widget (Today's Gospel, Saint of the Day, daily readings, prayer of the day) for the parts given in `sections`. The widget draws in its own sealed area and calls the
  * Catholic Content API itself with the public widget key of this build; it follows the app's light or dark theme. Renders nothing when the build has no script or key
  * (`catholicContentWidgetEnabled`). The widget shows its own "not available" text when the key is refused or there is no content for today.
  */
-export function CatholicContentWidget({ id, sections, layout = 'card', headingLevel = 2, showImages = true, showDate = true, accent }: CatholicContentWidgetProps) {
+export function CatholicContentWidget({ id, sections, layout = 'card', headingLevel = 2, showImages = true, showDate = true, showCredit = false, showAttribution = false, accent }: CatholicContentWidgetProps) {
   const boxRef = useRef<HTMLDivElement>(null)
   const theme = useTheme((state) => state.mode)
   const sectionList = sections.join(',')
@@ -86,13 +94,13 @@ export function CatholicContentWidget({ id, sections, layout = 'card', headingLe
     void loadWidget().then((widget) => {
       if (!active || !widget) return
       api = widget
-      void widget.mount(box, { key: env.catholicContentWidgetKey, sections: sectionList, theme, layout, headingLevel, showImages, showDate, accent })
+      void widget.mount(box, { key: env.catholicContentWidgetKey, sections: sectionList, theme, layout, headingLevel, showImages, showDate, showCredit, showAttribution, accent })
     })
     return () => {
       active = false
       api?.unmount(box)
     }
-  }, [sectionList, theme, layout, headingLevel, showImages, showDate, accent])
+  }, [sectionList, theme, layout, headingLevel, showImages, showDate, showCredit, showAttribution, accent])
 
   if (!catholicContentWidgetEnabled) return null
   return <div id={id} ref={boxRef} className="min-w-0" />
