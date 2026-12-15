@@ -3,7 +3,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentLibrary
     /// <summary>
     /// Tests for <see cref="PdfWatermarker"/> and <see cref="PdfFallbackFontResolver"/> (phase DC4): a generated two-page PDF keeps its two pages and every
     /// page carries the watermark text (diagonal and footer) in a content stream with a transparency state; a tiny generated PNG becomes a valid one-page
-    /// PDF of the image's size with the text; without the footer the text is drawn once per page; a media type that is not a PDF or an image, or bytes that
+    /// PDF of the image's size with the text; without the footer the text is drawn once per page; a faint watermark keeps a readable footer; a turned page (/Rotate) is drawn in the viewer's coordinates; a media type that is not a PDF or an image, or bytes that
     /// are not a PDF, throw; the fallback resolver answers the Segoe WP faces of the PDFsharp package.
     /// </summary>
     public class PdfWatermarkerTests
@@ -145,6 +145,59 @@ namespace CatholicConnect.Parish.Application.Tests.Services.DocumentLibrary
                 Assert.Contains(" cm", content, StringComparison.Ordinal);
             });
             Assert.Contains("/ca", Encoding.Latin1.GetString(result), StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A page shown turned (/Rotate 90, 180, 270 or -90) keeps its turn and its text, and the drawing is turned with it: the content carries the
+        /// quarter-turn or half-turn matrix that puts the watermark in the coordinates the viewer sees (PDFsharp may write a zero as -0); an upright page carries none.
+        /// </summary>
+        /// <param name="rotate">The /Rotate value of the page.</param>
+        /// <param name="turnMatrix">The start of the turn matrix expected in the content, or empty when none is expected.</param>
+        [Theory]
+        [InlineData(0, "")]
+        [InlineData(90, "0 1 -1 0 ")]
+        [InlineData(180, "-1 0 0 -1 ")]
+        [InlineData(270, "0 -1 1 0 ")]
+        [InlineData(-90, "0 -1 1 0 ")]
+        public void Watermark_RotatedPage_DrawsInTheViewersCoordinates(int rotate, string turnMatrix)
+        {
+            ArgumentNullException.ThrowIfNull(turnMatrix);
+            byte[] pdf;
+            using (var source = new PdfDocument())
+            {
+                source.AddPage().Rotate = rotate;
+                using var buffer = new MemoryStream();
+                source.Save(buffer);
+                pdf = buffer.ToArray();
+            }
+
+            byte[] result = _watermarker.Watermark(pdf, DocumentLimits.PdfContentType, Watermark());
+
+            using var document = PdfReader.Open(new MemoryStream(result), PdfDocumentOpenMode.Import);
+            var page = document.Pages[0];
+            Assert.Equal(rotate, page.Rotate);
+            string content = ContentOf(page);
+            Assert.Equal(2, CountOf(content, "Viewed by Mary Thomas"));
+            string[] turns = ["0 1 -1 0 ", "-1 0 0 -1 ", "0 -1 1 0 "];
+            string[] found = [.. content.Split('\n').Select(line => (" " + line.Trim()).Replace(" -0 ", " 0 ", StringComparison.Ordinal).Replace(" -0 ", " 0 ", StringComparison.Ordinal).TrimStart()).Where(line => line.EndsWith(" cm", StringComparison.Ordinal) && turns.Any(turn => line.StartsWith(turn, StringComparison.Ordinal)))];
+            if (turnMatrix.Length == 0)
+            {
+                Assert.Empty(found);
+            }
+            else
+            {
+                Assert.Contains(found, line => line.StartsWith(turnMatrix, StringComparison.Ordinal));
+            }
+        }
+
+        /// <summary>At a faint opacity (0.25) the footer is drawn at least at 0.6 so it stays readable: the PDF carries both transparency values.</summary>
+        [Fact]
+        public void Watermark_FaintOpacity_KeepsTheFooterReadable()
+        {
+            string pdf = Encoding.Latin1.GetString(_watermarker.Watermark(BuildPdf(1), DocumentLimits.PdfContentType, Watermark()));
+
+            Assert.Matches(@"/ca 0\.2\d*", pdf);
+            Assert.Matches(@"/ca 0\.6\d*", pdf);
         }
 
         /// <summary>Without the footer the text is drawn once per page.</summary>

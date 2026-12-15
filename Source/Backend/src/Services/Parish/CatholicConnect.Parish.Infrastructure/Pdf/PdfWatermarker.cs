@@ -38,6 +38,21 @@ namespace CatholicConnect.Parish.Infrastructure.Pdf
         /// <summary>Degrees in half a turn (radians to degrees).</summary>
         private const double HalfTurnDegrees = 180;
 
+        /// <summary>The smallest opacity of the footer line, so the small text stays readable when the diagonal text is set faint.</summary>
+        private const double FooterMinOpacity = 0.6;
+
+        /// <summary>Degrees in a full turn (normalises the /Rotate value of a page).</summary>
+        private const int FullTurnDegrees = 360;
+
+        /// <summary>A page shown turned a quarter turn clockwise (/Rotate 90).</summary>
+        private const int QuarterTurnDegrees = 90;
+
+        /// <summary>A page shown upside down (/Rotate 180).</summary>
+        private const int UpsideDownDegrees = 180;
+
+        /// <summary>A page shown turned three quarters clockwise (/Rotate 270).</summary>
+        private const int ThreeQuarterTurnDegrees = 270;
+
         /// <summary>Guards the one-time font set-up.</summary>
         private static readonly Lock _fontLock = new();
 
@@ -77,7 +92,7 @@ namespace CatholicConnect.Parish.Infrastructure.Pdf
         /// Business Logic: A JPEG or PNG is drawn on a new page of the image's size in points; a PDF is opened for change. On each page the text is drawn
         /// centred, rotated along the diagonal from the lower left to the upper right, at the size that spans DiagonalShare of the diagonal (within
         /// MinDiagonalFontSize to MaxDiagonalFontSize), in bold grey with the given opacity; with IncludeFooter the same text is written small and centred
-        /// above the foot of the page. The text uses the automatic font encoding (WinAnsi for Latin text, Unicode otherwise).
+        /// above the foot of the page, at least FooterMinOpacity so it stays readable. A page with a /Rotate of 90, 180 or 270 is drawn in the coordinates the viewer sees (PDFsharp does not turn them), so the diagonal and the footer sit the same way on every page. The text uses the automatic font encoding (WinAnsi for Latin text, Unicode otherwise).
         /// Response Details: The watermarked PDF. Throws when the bytes are not a readable file of the media type, or the media type is not a PDF, JPEG or PNG.
         /// </remarks>
         /// <param name="content">The file: a PDF, a JPEG or a PNG.</param>
@@ -107,6 +122,7 @@ namespace CatholicConnect.Parish.Infrastructure.Pdf
             }
 
             var brush = new XSolidBrush(XColor.FromArgb((int)Math.Round(watermark.Opacity * OpaqueAlpha), GreyLevel, GreyLevel, GreyLevel));
+            var footerBrush = new XSolidBrush(XColor.FromArgb((int)Math.Round(Math.Max(watermark.Opacity, FooterMinOpacity) * OpaqueAlpha), GreyLevel, GreyLevel, GreyLevel));
             var fontOptions = new XPdfFontOptions(PdfFontEncoding.Automatic);
             var footerFont = new XFont(FontFamily, FooterFontSize, XFontStyleEx.Regular, fontOptions);
             var probeFont = new XFont(FontFamily, MeasureFontSize, XFontStyleEx.Bold, fontOptions);
@@ -115,6 +131,22 @@ namespace CatholicConnect.Parish.Infrastructure.Pdf
                 using var graphics = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
                 double width = graphics.PageSize.Width;
                 double height = graphics.PageSize.Height;
+                int rotate = ((page.Rotate % FullTurnDegrees) + FullTurnDegrees) % FullTurnDegrees;
+                if (rotate == QuarterTurnDegrees)
+                {
+                    graphics.MultiplyTransform(new XMatrix(0, -1, 1, 0, 0, height));
+                    (width, height) = (height, width);
+                }
+                else if (rotate == UpsideDownDegrees)
+                {
+                    graphics.MultiplyTransform(new XMatrix(-1, 0, 0, -1, width, height));
+                }
+                else if (rotate == ThreeQuarterTurnDegrees)
+                {
+                    graphics.MultiplyTransform(new XMatrix(0, 1, -1, 0, width, 0));
+                    (width, height) = (height, width);
+                }
+
                 double diagonal = Math.Sqrt((width * width) + (height * height));
                 double textWidth = Math.Max(graphics.MeasureString(watermark.Text, probeFont).Width, 1);
                 double fontSize = Math.Clamp(MeasureFontSize * diagonal * DiagonalShare / textWidth, MinDiagonalFontSize, MaxDiagonalFontSize);
@@ -126,7 +158,7 @@ namespace CatholicConnect.Parish.Infrastructure.Pdf
                 graphics.Restore(state);
                 if (watermark.IncludeFooter)
                 {
-                    graphics.DrawString(watermark.Text, footerFont, brush, new XPoint(width / 2, height - FooterMargin), XStringFormats.BottomCenter);
+                    graphics.DrawString(watermark.Text, footerFont, footerBrush, new XPoint(width / 2, height - FooterMargin), XStringFormats.BottomCenter);
                 }
             }
 
