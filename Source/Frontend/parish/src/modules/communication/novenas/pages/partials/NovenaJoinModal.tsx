@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormTextarea } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useJoinNovena, useUpdateNovenaJoin } from '../../hooks/useNovenas'
@@ -18,7 +18,7 @@ interface NovenaJoinModalProps {
   onClose: () => void
 }
 
-/** The Join Novena dialog (and Edit for a novena already joined): the daily reminder time and the intention. A refused save stays in the dialog. */
+/** The Join Novena dialog (and Edit for a novena already joined): the intention. A refused save stays in the dialog. */
 export function NovenaJoinModal({ pageTitle, novena, onClose }: NovenaJoinModalProps) {
   //#region Hooks
   const join = useJoinNovena()
@@ -54,7 +54,6 @@ export function NovenaJoinModal({ pageTitle, novena, onClose }: NovenaJoinModalP
   return (
     <Modal id="dlgNovenaJoin" open onClose={onClose} title={novena.isJoined ? 'Edit Novena' : 'Join Novena'} description={novena.title} size="md">
       <Form id="formNovenaJoin" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
-        <FormTextField control={control} id="txtNovenaReminderTime" name="reminderTime" label="Daily Reminder Time" type="time" placeholder="Select reminder time" autoFocus />
         <FormTextarea control={control} id="txtaNovenaIntention" name="intention" label="Your Intention" rows={3} placeholder="Share your intention if you like." maxLength={NOVENA_FIELD_LIMITS.intention} showCount />
         <FormActions>
           <Button startIcon={<Icon as={Save} />} id="btnSaveNovenaJoin" type="submit" variant="primary" loading={isSubmitting}>{novena.isJoined ? 'Save' : 'Join'}</Button>

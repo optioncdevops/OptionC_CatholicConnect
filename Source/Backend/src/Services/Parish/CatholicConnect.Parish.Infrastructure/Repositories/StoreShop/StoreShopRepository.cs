@@ -318,6 +318,11 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreShop
             parameters.Add(Params.StoreShop.State, input.Address?.State, DbType.String, size: StoreLimits.DeliveryStateMaxLength);
             parameters.Add(Params.StoreShop.Zip, input.Address?.Zip, DbType.String, size: StoreLimits.ZipMaxLength);
             parameters.Add(Params.StoreShop.Instructions, input.Address?.Instructions, DbType.String, size: StoreLimits.DeliveryInstructionsMaxLength);
+            parameters.Add(Params.StoreShop.IsGift, input.Gift is not null, DbType.Boolean);
+            parameters.Add(Params.StoreShop.GiftRecipientName, input.Gift?.RecipientName, DbType.String, size: StoreLimits.GiftRecipientNameMaxLength);
+            parameters.Add(Params.StoreShop.GiftRecipientEmail, input.Gift?.RecipientEmail, DbType.String, size: StoreLimits.GiftRecipientEmailMaxLength);
+            parameters.Add(Params.StoreShop.GiftRecipientPhone, input.Gift?.RecipientPhone, DbType.String, size: StoreLimits.PhoneMaxLength);
+            parameters.Add(Params.StoreShop.GiftMessage, input.Gift?.Message, DbType.String, size: StoreLimits.GiftMessageMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<StoreOrderPlaceOutcomeResult>(StoredProcedure.StoreShopManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

@@ -41,7 +41,6 @@ export function AdorationHoursSection({ pageTitle, canWrite }: AdorationHoursSec
 
   //#region Functions
   const rowActions = useCallback((row: AdorationHourRow): RowActionItem[] => [
-    { key: 'adorers', id: 'menuItemAdorationAdorers', label: 'View Adorers', icon: <Icon as={Users} />, menuOnly: true, onSelect: () => { setAdorersOf(row) } },
     ...(canWrite
       ? [
           { key: 'edit', id: 'menuItemEditAdorationHour', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },

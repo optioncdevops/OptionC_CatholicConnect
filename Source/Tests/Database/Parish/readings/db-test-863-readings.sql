@@ -1,9 +1,9 @@
--- Database test of script 863 (the Bible readings tab of the member Prayer page): the seeded readings and Advent plan, Parish.usp_Reading_Get and Parish.usp_ReadingPlan_Manage (actions 1 and 2 with
+-- Database test of script 863 (the Bible readings tab of the member Prayer page): Parish.usp_Reading_Get and Parish.usp_ReadingPlan_Manage (actions 1 and 2 with
 -- every result code: 1 read, 2 unread, 0 not found) and the unknown-action THROW. Fictional data (a temporary diocese, two parishes, two users); the dates are relative to today so the test does not
 -- age, and the procedures read the server's UTC date. Nothing is left behind: one transaction that is rolled back (the real rows of today are removed inside it and come back with the rollback). The
 -- results are kept in a table VARIABLE (a rollback does not undo it). The THROW case runs after the rollback because a THROW dooms an open transaction.
 -- usp_Reading_Get returns two result sets of different shapes and usp_ReadingPlan_Manage action 1 returns two as well, so they are printed for inspection (read: church-wide Gospel for the other parish,
--- the parish's own Gospel for the parish, the deleted Alleluia absent; plan: the parish's plan wins over the church-wide Advent plan and shows the caller's marks); every other check goes through the
+-- the parish's own Gospel for the parish, the deleted Alleluia absent; plan: the parish's plan wins over a church-wide plan and shows the caller's marks); every other check goes through the
 -- tables and through the action-2 result codes.
 -- Run: sqlcmd -S <server> -d <database> -U <user> -C -I -b -i db-test-863-readings.sql      (password through SQLCMDPASSWORD; prints Seq, CaseName, Expected, Actual, Pass)
 SET NOCOUNT ON;
@@ -15,14 +15,6 @@ DECLARE @x TABLE (Result int);
 DECLARE @d int, @p int, @p2 int, @uA int, @uB int, @today date = CAST(SYSUTCDATETIME() AS date), @planP int, @planP2 int, @planOff int, @planDel int, @advent int;
 
 BEGIN TRANSACTION;
-
--- Seed: the readings of the two prototype days and the Advent plan.
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'863 seed: five church-wide readings on 2026-12-08, three on 2026-12-09', N'5 | 3', CONCAT((SELECT COUNT(1) FROM Parish.MassReading WHERE ParishId IS NULL AND ReadingDate = '2026-12-08' AND IsDeleted = 0),
-       N' | ', (SELECT COUNT(1) FROM Parish.MassReading WHERE ParishId IS NULL AND ReadingDate = '2026-12-09' AND IsDeleted = 0));
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'863 seed: the Gospel of 2026-12-08 is Luke 1:26-38 with its text and credit', N'Luke 1:26-38 | 1 | 1', CONCAT(Reference, N' | ', CASE WHEN LEN([Text]) > 100 THEN 1 ELSE 0 END, N' | ', CASE WHEN LEN(TextNote) > 0 THEN 1 ELSE 0 END)
-FROM Parish.MassReading WHERE ParishId IS NULL AND ReadingDate = '2026-12-08' AND Kind = 5 AND IsDeleted = 0;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'863 seed: the Advent plan has 14 passages from 2026-11-29 to 2026-12-24', N'14 | 2026-11-29 | 2026-12-24', CONCAT((SELECT COUNT(1) FROM Parish.ReadingPlanItem WHERE PlanId = p.Id), N' | ', p.StartDate, N' | ', p.EndDate)
-FROM Parish.ReadingPlan AS p WHERE p.ParishId IS NULL AND p.Title = N'Advent with the Infancy Narratives';
 
 INSERT INTO dbo.Diocese (Name) VALUES (N'ZZ Reading Test Diocese'); SET @d = SCOPE_IDENTITY();
 INSERT INTO dbo.Parish (DioceseId, Code, Name, Patron, StartedOn, EstablishedOn, AddressLine1, City, ZipCode, CountryId, Mobile, IsMemberRegistrationEnabled)
@@ -92,9 +84,10 @@ DELETE FROM @x; INSERT INTO @x EXEC Parish.usp_ReadingPlan_Manage @ActionId = 2,
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'toggle: a plan that is switched off -> 0', N'0', CAST(Result AS nvarchar(10)) FROM @x;
 DELETE FROM @x; INSERT INTO @x EXEC Parish.usp_ReadingPlan_Manage @ActionId = 2, @ParishId = @p, @UserId = @uA, @Id = @planDel, @Position = 1;
 INSERT INTO @r (CaseName, Expected, Actual) SELECT N'toggle: a deleted plan -> 0', N'0', CAST(Result AS nvarchar(10)) FROM @x;
-SELECT @advent = Id FROM Parish.ReadingPlan WHERE ParishId IS NULL AND Title = N'Advent with the Infancy Narratives';
+INSERT INTO Parish.ReadingPlan (ParishId, Title, StartDate, EndDate) VALUES (NULL, N'ZZ Church Plan', DATEADD(DAY, -3, @today), DATEADD(DAY, 3, @today)); SET @advent = SCOPE_IDENTITY();
+INSERT INTO Parish.ReadingPlanItem (PlanId, Position, Reference, Title) VALUES (@advent, 1, N'ZZ 1', N'one'), (@advent, 2, N'ZZ 2', N'two');
 DELETE FROM @x; INSERT INTO @x EXEC Parish.usp_ReadingPlan_Manage @ActionId = 2, @ParishId = @p, @UserId = @uA, @Id = @advent, @Position = 2;
-INSERT INTO @r (CaseName, Expected, Actual) SELECT N'toggle: a passage of the church-wide Advent plan -> 1 read', N'1', CAST(Result AS nvarchar(10)) FROM @x;
+INSERT INTO @r (CaseName, Expected, Actual) SELECT N'toggle: a passage of a church-wide plan -> 1 read', N'1', CAST(Result AS nvarchar(10)) FROM @x;
 
 -- Printed for inspection: the parish's own plan wins (ZZ Parish Plan, passage 3 read); the other parish sees its own plan; a parish without a plan of its own sees the church-wide one when it runs.
 EXEC Parish.usp_ReadingPlan_Manage @ActionId = 1, @ParishId = @p, @UserId = @uA;

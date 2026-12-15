@@ -59,16 +59,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
             Assert.Single(_logger.Entries);
         }
 
-        /// <summary>The plan is returned with the standard message.</summary>
+        /// <summary>Every running plan is returned with the standard message.</summary>
         /// <returns>A task.</returns>
         [Fact]
-        public async Task GetPlan_ReturnsThePlan()
+        public async Task GetPlan_ReturnsEveryRunningPlan()
         {
             var result = await Service().GetPlanAsync();
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
-            Assert.Equal(1, Assert.IsType<ReadingPlanResult>(result.ResultData).TotalCount);
+            Assert.Equal([1, 2], Assert.IsType<List<ReadingPlanResult>>(result.ResultData).Select(plan => plan.Id));
         }
 
         /// <summary>The toggle maps its outcomes: read and unread 200, otherwise 404.</summary>

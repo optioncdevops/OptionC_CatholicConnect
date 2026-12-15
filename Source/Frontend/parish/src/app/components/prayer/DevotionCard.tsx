@@ -25,7 +25,8 @@ export function DevotionCard({ id, title, badge, footer, children }: DevotionCar
   )
 }
 
-export type DayState = 'open' | 'done' | 'today'
+/** `past` is a day that has gone by without being prayed (a soft tint); `today` has the gold ring. */
+export type DayState = 'open' | 'done' | 'today' | 'past'
 
 export interface DayButtonProps {
   id?: string
@@ -49,7 +50,7 @@ export function DayButton({ id, label, state = 'open', done, disabled, onClick }
       onClick={onClick}
       className={cn(
         'aspect-square rounded-md border p-0 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-60',
-        done ? 'border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-primary-950' : 'border-line bg-surface text-fg-muted dark:bg-surface-raised',
+        done ? 'border-primary-600 bg-primary-600 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-primary-950' : state === 'past' ? 'border-primary-400 bg-primary-200 text-primary-800 dark:border-primary-500 dark:bg-primary-900 dark:text-primary-200' : 'border-line bg-surface text-fg-muted dark:bg-surface-raised',
         state === 'today' && 'ring-2 ring-[#d4a017]',
       )}
     >

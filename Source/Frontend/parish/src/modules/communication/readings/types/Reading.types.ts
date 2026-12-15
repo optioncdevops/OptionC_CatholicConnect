@@ -33,7 +33,7 @@ export interface ReadingPlanItem {
   isRead: boolean
 }
 
-/** The active reading plan; `id` is 0 when there is no plan. */
+/** One reading plan that runs today (the API returns a list of them, empty when none runs). */
 export interface ReadingPlan {
   id: number
   title: string

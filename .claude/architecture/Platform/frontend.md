@@ -595,3 +595,7 @@ The member tabs of `PrayerPage` were rebuilt to match the demo `https://demo.opt
 **Parish System branding (2026-12-09, `parish` only):** new logo `logo-full.png` / `logo-icon.png` and `public/favicon.png` (replaces `favicon.svg`); `BrandLogo` (`lg` = full image, no `tagline` prop), `AuthShell`, `ui/Spinner.tsx` and `index.html` changed in `parish` alone, so these shared files differ from the other apps like the EventGive files do. Details: `Parish/frontend.md`.
 
 **Parish Virtual Store defect fixes (2026-12-12):** screen-only fixes in `parish/src/modules/virtual-store` (confirmations, Back and Cancel on Store Settings, date and time columns, stock adjustment grid, stock history types). No shared file changed, so no other app was touched. Detail: `Parish/frontend.md`.
+
+- 2026-12-14 (all 8 apps): new shared layout components `ScrollArea` (fixed-height inner scroll) and `HoverArea` (reports pointer or focus inside; both exported from `layout/index.ts`), `Card` `highlighted` gets a shadow, `CatholicContentWidget` section type gains `gospel`. Parish only: rotating Reading Plan card, Today / Rosary / Novena changes; see `Parish/frontend.md`.
+
+Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift Sharing section and Gift Recipient dialog in My Cart; see Parish/{database,backend,frontend}.md.

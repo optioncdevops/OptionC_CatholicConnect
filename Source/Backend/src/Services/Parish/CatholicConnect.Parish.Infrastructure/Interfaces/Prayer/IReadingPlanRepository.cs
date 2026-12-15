@@ -8,10 +8,10 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
         #region GET Methods
 
         /// <summary>
-        /// Reads the reading plan that runs today with the caller's progress.
+        /// Reads every reading plan that runs today with the caller's progress.
         /// </summary>
-        /// <returns>The plan with its passages (Id 0 when none runs).</returns>
-        Task<ReadingPlanResult> GetPlanAsync();
+        /// <returns>The plans with their passages, the parish's plans first and each group oldest first (an empty list when none runs).</returns>
+        Task<List<ReadingPlanResult>> GetPlanAsync();
 
         #endregion GET Methods
 

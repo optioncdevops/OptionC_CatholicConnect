@@ -10,17 +10,17 @@ namespace CatholicConnect.Parish.Application.Services.Prayer
         #region GET Methods
 
         /// <summary>
-        /// Returns the reading plan that runs today with the caller's progress.
+        /// Returns every reading plan that runs today with the caller's progress.
         /// </summary>
         /// <remarks>
         /// Purpose: The reading plan card of the Bible readings tab.
         /// Request Flow: ReadingPlanController.GetReadingPlan() -> IReadingPlanService.GetPlanAsync() -> IReadingPlanRepository.GetPlanAsync().
         /// Validation Details: None.
-        /// Business Logic: A caller without a user is refused; the plan has no passages when none runs.
+        /// Business Logic: A caller without a user is refused; the list is empty when none runs.
         /// Repository Interaction: Calls IReadingPlanRepository.GetPlanAsync().
-        /// Response Details: Status 200 with the ReadingPlanResult, 401 or 500.
+        /// Response Details: Status 200 with the list of ReadingPlanResult, 401 or 500.
         /// </remarks>
-        /// <returns>A ResultArgs holding a ReadingPlanResult.</returns>
+        /// <returns>A ResultArgs holding a list of ReadingPlanResult.</returns>
         public async Task<ResultArgs> GetPlanAsync()
         {
             var result = new ResultArgs();
