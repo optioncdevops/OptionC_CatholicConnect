@@ -166,6 +166,10 @@ function Invoke-AiVerify {
     $menuBad = @(); foreach ($id in ($menuExpected.Keys | Sort-Object)) { $hit = $menu | Where-Object { $_ -like ("$id|*") }; if (-not $hit -or ($hit.Split('|')[1] -ne $menuExpected[$id])) { $menuBad += $id } }
     if ($menuBad.Count -eq 0) { Write-AiResult 'PASS' 'Acutis menu rows 19 (AI Integration group), 20 to 22 and 24 to 28 exist with the right routes' } else { Write-AiResult 'FAIL' ('menu rows wrong or missing: ' + ($menuBad -join ', ')) }
 
+    # script 027: every ACTIVE-CUSTOMER diocese and parish (CustomersType 1) is an AI customer (active by default); one made or changed to active later is added by running 027 again
+    $noAccount = (Get-AiScalar "SELECT (SELECT COUNT(1) FROM dbo.Diocese AS d WHERE d.IsDeleted = 0 AND d.CustomersType = 1 AND NOT EXISTS (SELECT 1 FROM AIAssistant.TenantAiAccount AS a WHERE a.TenantType = 1 AND a.DioceseId = d.Id)) + (SELECT COUNT(1) FROM dbo.Parish AS p INNER JOIN dbo.Diocese AS dd ON dd.Id = p.DioceseId AND dd.IsDeleted = 0 WHERE p.IsDeleted = 0 AND p.CustomersType = 1 AND NOT EXISTS (SELECT 1 FROM AIAssistant.TenantAiAccount AS a WHERE a.TenantType = 2 AND a.ParishId = p.Id))")
+    if ([int]$noAccount -eq 0) { Write-AiResult 'PASS' 'every active-customer diocese and parish has an AI customer account (script 027)' } else { Write-AiResult 'FAIL' ('{0} active-customer diocese(s) or parish(es) have no AI customer account: run script 027 (-FromNumber 27)' -f $noAccount) }
+
     Write-AiLine ''
     if ($script:failed -eq 0) { Write-AiLine 'CONFIRMATION: PASS - the AIAssistant installation is complete.' } else { Write-AiLine ('CONFIRMATION: FAIL - {0} check(s) failed, see above.' -f $script:failed) }
 }
