@@ -1,11 +1,12 @@
-﻿-- Communication Center, New Message (owner request 2026-12-14): the To list no longer offers the Parish Office; it lists every active user of the parish with a
+-- Communication Center, New Message (owner request 2026-12-14): the To list no longer offers the Parish Office; it lists every active user of the parish with a
 -- staff role, as "Name (Role)": Admin 1, Pastor 6, Staff 7, Associate Pastor 11, Assistant Pastor 12 (dbo.UserDetails.ParishId and PrimaryRoleId), together with the
 -- pastor of dbo.Parish.PastorId and the clergy of dbo.ParishClergy as before. Members (10) are not listed. The caller is never listed.
--- Parish.usp_Conversation_Manage (replaces the one of script 860; same parameters and ActionIds):
---   1 = start (One)          @RecipientUserId must be one of the users of ActionId 6 (else Result -1); NULL (the parish office) is still accepted for older clients
+-- Parish.usp_Conversation_Manage (replaces the one of script 879, which it restates unchanged except for the list below; same parameters and ActionIds):
+--   1 = start (One)          @RecipientUserId must be one of the users of ActionId 6 or a person of Parish.fn_DirectoryMessageUser (879), not the sender (else Result -1);
+--                            NULL (the parish office) is still accepted for older clients
 --   6 = recipients (Six)     UserId, Name, RoleName of those users, ordered Pastor, Associate Pastor, Assistant Pastor, Admin, Staff, then by name
 -- No new list paging (the staff of one parish is a short list), no new index: the lookups use PK_UserDetails and the ParishId filter of dbo.UserDetails.
--- Depends on: 860_Parish_ConversationAttachment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 879_Parish_Conversation_DirectoryAndAttachments.sql. Safe to run more than once. Run with sqlcmd -C -I -b. Run 882 again after every run of 860, 865 or 879.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO
@@ -29,7 +30,7 @@ BEGIN
     DECLARE @MemberRoleId int = 10, @PastorRoleId int = 6, @AssociatePastorRoleId int = 11, @AssistantPastorRoleId int = 12, @AdminRoleId int = 1, @StaffRoleId int = 7, @Now datetime2(3) = SYSUTCDATETIME();
     DECLARE @IsOffice bit = CASE WHEN @RoleId IS NOT NULL AND @RoleId <> @MemberRoleId THEN 1 ELSE 0 END;
 
-    -- The users of the parish a message may go to: the priests (as before) and every user of the parish with a staff role.
+    -- The users of the parish a message may go to: the priests (as before) and, from script 882, every user of the parish with a staff role.
     DECLARE @Priests TABLE (UserId int NOT NULL PRIMARY KEY, RoleId int NOT NULL);
     IF @ActionId IN (1, 6)
     BEGIN
@@ -67,7 +68,10 @@ BEGIN
 
     IF @ActionId = 1
     BEGIN
-        IF @RecipientUserId IS NOT NULL AND (@RecipientUserId = @UserId OR NOT EXISTS (SELECT 1 FROM @Priests WHERE UserId = @RecipientUserId))
+        -- Script 879 (from 865): a priest of the parish, or any person of the Community Directory with an active account (Parish.fn_DirectoryMessageUser).
+        IF @RecipientUserId IS NOT NULL AND (@RecipientUserId = @UserId
+                                             OR (NOT EXISTS (SELECT 1 FROM @Priests WHERE UserId = @RecipientUserId)
+                                                 AND NOT EXISTS (SELECT 1 FROM Parish.fn_DirectoryMessageUser(@ParishId) AS d WHERE d.UserId = @RecipientUserId)))
         BEGIN
             SELECT -1 AS Result;
             RETURN;
@@ -213,4 +217,3 @@ BEGIN
     ;THROW 50001, N'Parish.usp_Conversation_Manage: unknown @ActionId.', 1;
 END
 GO
-
