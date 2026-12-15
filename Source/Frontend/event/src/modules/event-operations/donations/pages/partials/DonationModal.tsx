@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField, FormSelect } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -91,7 +91,7 @@ function DonationFormBody({ eventId, form, canChange, pageTitle, onClose }: Dona
           step={DONATION_FIELD_LIMITS.amountStep}
           disabled={!canChange}
         />
-        <FormNativeSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" options={paymentTypeOptions} disabled={!canChange} />
+        <FormSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" options={paymentTypeOptions} disabled={!canChange} clearable={false} />
         <FormTextField control={control} id="dtpDonationDate" name="donationDate" label="Donation Date" type="date" required placeholder="Select donation date" max={form.today} disabled={!canChange} />
       </FormGrid>
       <FormActions variant="inline">

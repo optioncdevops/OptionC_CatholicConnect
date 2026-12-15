@@ -8,8 +8,8 @@ import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormFileDropzone, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextarea,
 } from '@app/components/formControls'
-import { Show, Stack, Text } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useApply } from '../../hooks/useApplications'
 import type { ApplyForm, ApplyFormValues } from '../../types/Application.types'
@@ -83,7 +83,7 @@ export function ApplyFormSection({ form, pageTitle }: ApplyFormSectionProps) {
             <Show when={resumeSource === RESUME_SOURCE.upload}>
               <Stack gap={1}>
                 <FormFileDropzone control={control} id="fileApplyResume" name="resumeFiles" label="Résumé File" hint={APPLY_HINTS.file} required extensions={APPLY_FILE_LIMITS.extensions} maxSizeMb={APPLY_FILE_LIMITS.maxSizeMb} />
-                <Text id="txtApplyUploadHint" tone="muted">{APPLY_HINTS.upload}</Text>
+                <Alert id="txtApplyUploadHint" tone="info">{APPLY_HINTS.upload}</Alert>
               </Stack>
             </Show>
           </Stack>

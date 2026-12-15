@@ -5,14 +5,15 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Show } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SponsorAvatar } from '../../components/SponsorLogo'
 import { SponsorLockNotice } from '../../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../../hooks/useSponsors'
 import type { Sponsor, SponsorFormState } from '../../types/Sponsor.types'
 import { donationLabel, donationText, sponsorshipLabel, toSponsorQuery } from '../../utils/sponsorUtils'
+import { FormPanelSection } from '@app/components/form'
 
 export interface SponsorsPanelProps {
   /** The event whose sponsors are shown. */
@@ -84,16 +85,14 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <FormPanelSection id="sectionSponsors" title="Sponsors">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
         <SponsorLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>
-      <PrimaryCard
-        id="sectionSponsors"
-        title="Sponsors"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Button id="btnAddSponsor" startIcon={<Icon as={Plus} />} onClick={addSponsor}>Add Sponsor</Button>
@@ -125,8 +124,8 @@ export function SponsorsPanel({ eventId, pageTitle }: SponsorsPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

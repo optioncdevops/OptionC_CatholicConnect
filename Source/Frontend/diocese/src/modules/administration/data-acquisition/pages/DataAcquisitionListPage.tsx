@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -125,7 +125,7 @@ export default function DataAcquisitionListPage() {
       />
       <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={tabs} value={String(nodeId)} onChange={selectNode} />
       <Show when={!node.editable}>
-        <Text id="txtReadOnlyNote" size="xs" tone="muted">This list is shared by every diocese, so it is shown here for reference and cannot be changed.</Text>
+        <Alert id="txtReadOnlyNote" tone="info">This list is shared by every diocese, so it is shown here for reference and cannot be changed.</Alert>
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Controllers.Registration
 {
     /// <summary>
     /// API controller for the online registrations of the parish on New Registrations: the list, the detail, the approval (the family or the member is created),
-    /// the rejection, the registration link and the family picker of a member registration.
+    /// the rejection, the registration link and its switch, and the family picker of a member registration.
     /// Service Responsibility:
     /// - IRegistrationService applies the business rules and returns ResultArgs; the parish and the decider are the token's (the legacy staff endpoints were
     ///   anonymous and took the approver from the request).
@@ -172,6 +172,33 @@ namespace CatholicConnect.Parish.API.Controllers.Registration
         public async Task<IActionResult> RejectRegistration([FromBody] RegistrationRejectDTO input)
         {
             return ApiResultArgs(await service.RejectAsync(input), APIHttpType.HttpPut);
+        }
+
+        /// <summary>
+        /// Turns the public registration link of the parish on or off.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Enable Registration Link switch of New Registrations, saved on every toggle (owner request 2026-12-11; it was on General Settings).
+        /// Request Flow: Client API PUT -> RegistrationController.SetRegistrationLink() -> IRegistrationService.SetLinkAsync() -> Database.
+        /// Validation Details: RegistrationLinkDTOValidator runs before the action (the value is required); FeatureAccessFilter checks the Read/Write right on New
+        /// Registrations.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IRegistrationService.SetLinkAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The switch value.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Saved.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="403">No Read/Write right on New Registrations.</response>
+        /// <response code="404">The parish is gone or is a mission parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPut]
+        [ActionName(ApiActionName.Parish.SetRegistrationLink)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Registration.SetRegistrationLinkSummary, Description = ParishSwaggerOperationDocs.Registration.SetRegistrationLinkDescription)]
+        public async Task<IActionResult> SetRegistrationLink([FromBody] RegistrationLinkDTO input)
+        {
+            return ApiResultArgs(await service.SetLinkAsync(input), APIHttpType.HttpPut);
         }
 
         #endregion PUT Methods

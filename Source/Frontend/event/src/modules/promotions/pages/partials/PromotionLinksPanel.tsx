@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Copy, Share2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { TextField } from '@app/components/form'
+import { TextField, FormPanelSection } from '@app/components/form'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, SecondaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useShareLinks } from '../../hooks/usePromotions'
 import { COPIED_RESET_MS, copyText } from '../../utils/promotionUtils'
@@ -46,7 +46,7 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
 
   //#region Render
   return (
-    <Stack id="sectionPromotionLinks" gap={4}>
+    <FormPanelSection id="sectionPromotionLinks" title="Promotion Links">
       <Show when={links.isLoading}>
         <PageSpinner />
       </Show>
@@ -58,7 +58,7 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
           <Show when={links.data.isCompleted}>
             <Alert tone="warning" title={pageTitle}>This event is completed: its links are shown for reference.</Alert>
           </Show>
-          <PrimaryCard title="Links">
+          <SecondaryCard title="Links">
             <Grid cols={2}>
               <TextField
                 id="txtRegistrationLink"
@@ -75,16 +75,16 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
                 endAdornment={<Button id="btnCopyInvitationLink" variant="ghost" size="sm" startIcon={<Icon as={Copy} />} onClick={() => { copy('invitation', links.data?.invitationUrl ?? '') }}>{copied === 'invitation' ? 'Copied' : 'Copy'}</Button>}
               />
             </Grid>
-          </PrimaryCard>
-          <PrimaryCard title="Share">
+          </SecondaryCard>
+          <SecondaryCard title="Share">
             <Row wrap>
               <Button id="btnShareFacebook" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.facebookUrl ?? '') }}>Share On Facebook</Button>
               <Button id="btnShareTwitter" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.twitterUrl ?? '') }}>Share On X</Button>
             </Row>
-          </PrimaryCard>
+          </SecondaryCard>
         </Stack>
       )}
-    </Stack>
+    </FormPanelSection>
   )
   //#endregion
 }

@@ -53,8 +53,7 @@ export default function FamilyHistoryPage() {
   const formationColumns = useMemo<ColumnDef<FamilyFormationRecord>[]>(() => [
     { id: 'code', header: 'Formation Ref', accessorKey: 'code' },
     { id: 'newFamily', header: 'New Family', accessorFn: (row) => (row.newFamilyCode ? `${row.familyName} (${row.newFamilyCode})` : row.familyName) },
-    { id: 'firstMember', header: 'First Member', accessorFn: (row) => `${row.firstMemberName} · ${row.firstPreviousFamilyName} · ${row.firstPreviousParishName}` },
-    { id: 'secondMember', header: 'Second Member', accessorFn: (row) => `${row.secondMemberName} · ${row.secondPreviousFamilyName} · ${row.secondPreviousParishName}` },
+    { id: 'members', header: 'Members', accessorKey: 'memberNames' },
     { id: 'destination', header: 'Parish Of The New Family', accessorFn: (row) => `${row.destinationParishName} (${row.destinationDioceseName})` },
     { id: 'effectiveOn', header: 'Effective Date', accessorFn: (row) => formatDate(row.effectiveOn) },
     { id: 'approvals', header: 'Approved By', accessorFn: (row) => [row.partnerDecidedByName, row.destinationDecidedByName].filter(Boolean).join(', ') || '-' },
@@ -118,7 +117,7 @@ export default function FamilyHistoryPage() {
           searchable={false}
           exportFileName="family-formation-history"
           emptyTitle="No Family Formations Found"
-          emptyDescription="No member of this family has formed a new family, and the family was not formed from two members."
+          emptyDescription="No member of this family has formed a new family, and the family was not formed from other members."
         />
       </PrimaryCard>
     </Stack>

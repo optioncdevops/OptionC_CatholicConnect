@@ -77,15 +77,20 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.WorshipPlanner
             Assert.NotNull(typeof(WorshipSettingController).GetMethod(nameof(WorshipSettingController.SaveWorshipSetting))!.GetParameters().Single().GetCustomAttribute<FromBodyAttribute>());
         }
 
-        /// <summary>The settings carry only the twelve times: no parish, user or audit value.</summary>
+        /// <summary>The settings carry only the twelve times and the office periods (a day and two times each): no parish, user or audit value.</summary>
         [Fact]
         public void Requests_DoNotCarryAParishOrAnAuditValue()
         {
             var properties = typeof(WorshipSettingDTO).GetProperties();
+            var times = properties.Where(property => property.Name != nameof(WorshipSettingDTO.OfficeTimings)).ToArray();
+            var timing = typeof(OfficeTimingDTO).GetProperties();
 
-            Assert.Equal(12, properties.Length);
-            Assert.All(properties, property => Assert.Equal(typeof(TimeSpan?), property.PropertyType));
-            Assert.DoesNotContain(properties, property => property.Name is "ParishId" or "UserId" or "CreatedBy" or "UpdatedBy");
+            Assert.Equal(13, properties.Length);
+            Assert.Equal(12, times.Length);
+            Assert.All(times, property => Assert.Equal(typeof(TimeSpan?), property.PropertyType));
+            Assert.Equal(typeof(List<OfficeTimingDTO>), typeof(WorshipSettingDTO).GetProperty(nameof(WorshipSettingDTO.OfficeTimings))!.PropertyType);
+            Assert.Equal([nameof(OfficeTimingDTO.DayId), nameof(OfficeTimingDTO.OpensAt), nameof(OfficeTimingDTO.ClosesAt)], timing.Select(property => property.Name));
+            Assert.DoesNotContain(properties.Concat(timing), property => property.Name is "ParishId" or "UserId" or "CreatedBy" or "UpdatedBy");
         }
 
         /// <summary>Every action passes the request value to its service method, once and in order.</summary>

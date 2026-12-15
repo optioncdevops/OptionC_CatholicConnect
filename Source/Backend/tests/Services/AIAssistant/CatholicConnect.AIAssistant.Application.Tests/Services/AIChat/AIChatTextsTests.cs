@@ -124,6 +124,38 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         }
 
         /// <summary>
+        /// The supportive text, the harmful-request text and the people-data text exist in both languages, differ from each other and from the general refusal, are recognised as standard texts, and the supportive
+        /// text names the emergency number, the crisis line, the pastor and the safe environment office of the diocese.
+        /// </summary>
+        [Fact]
+        public void SafetyTexts_ExistInBothLanguagesAndSupportNamesHelp()
+        {
+            AIChatText[] texts = [AIChatText.SafetySupport, AIChatText.RefusedHarmful, AIChatText.RefusedPeopleData];
+            foreach (var text in texts)
+            {
+                string english = AIChatTexts.Get(text, AIChatMessages.English);
+                string spanish = AIChatTexts.Get(text, AIChatMessages.Spanish);
+                Assert.False(string.IsNullOrWhiteSpace(english), text.ToString());
+                Assert.NotEqual(english, spanish);
+                Assert.NotEqual(AIChatMessages.RefusedGeneralEn, english);
+                Assert.True(AIChatTexts.IsRefusalText(english), text.ToString());
+                Assert.True(AIChatTexts.IsRefusalText(spanish), text.ToString());
+            }
+
+            Assert.Equal(3, texts.Select(text => AIChatTexts.Get(text, AIChatMessages.English)).Distinct(StringComparer.Ordinal).Count());
+            foreach (string support in new[] { AIChatMessages.SafetySupportEn, AIChatMessages.SafetySupportEs })
+            {
+                Assert.Contains("911", support, StringComparison.Ordinal);
+                Assert.Contains("988", support, StringComparison.Ordinal);
+            }
+
+            Assert.Contains("pastor", AIChatMessages.SafetySupportEn, StringComparison.Ordinal);
+            Assert.Contains("safe environment", AIChatMessages.SafetySupportEn, StringComparison.Ordinal);
+            Assert.Contains("párroco", AIChatMessages.SafetySupportEs, StringComparison.Ordinal);
+            Assert.Contains("ambiente seguro", AIChatMessages.SafetySupportEs, StringComparison.Ordinal);
+        }
+
+        /// <summary>
         /// Every standard refusal text, in both languages, is recognised as a refusal (also with white space around it); the limit, availability and error texts and ordinary text are not.
         /// </summary>
         [Fact]

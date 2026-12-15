@@ -24,7 +24,7 @@ namespace CatholicConnect.Parish.API.Validators.Member
             RuleFor(input => input.RelationshipTypeId).GreaterThan(0).WithMessage(ParishMessages.RelationshipRequired);
             RuleFor(input => input.Email).MaximumLength(MemberLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid).When(input => !string.IsNullOrEmpty(input.Email));
             RuleFor(input => input.Mobile).NotEmpty().WithMessage(ParishMessages.MobileRequired).MaximumLength(MemberLimits.PhoneMaxLength).WithMessage(ParishMessages.MobileInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.MobileInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.MobileInvalid);
-            RuleFor(input => input.BloodGroupId).GreaterThan(0).WithMessage(ParishMessages.BloodGroupRequired);
+            RuleFor(input => input.BloodGroupId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.BloodGroupId is not null);
             RuleFor(input => input.MaritalStatus).InclusiveBetween((byte)1, MemberLimits.MaritalStatusMax).WithMessage(ParishMessages.MaritalStatusInvalid).When(input => input.MaritalStatus is not null);
             RuleFor(input => input.StudyLevelId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.StudyLevelId is not null);
             RuleFor(input => input.ProgramId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.ProgramId is not null);

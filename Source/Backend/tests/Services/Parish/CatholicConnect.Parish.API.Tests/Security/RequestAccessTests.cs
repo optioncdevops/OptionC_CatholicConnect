@@ -2,9 +2,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
     /// End-to-end tests of the server-side rights of the phase 6 request controllers: the real FeatureAccessFilter and AuthenticationService run against the attributes
-    /// of the real SacramentRequestController and NotificationController. Listing, approving and rejecting need the right on New Registrations (Read Only lists, only
-    /// Read/Write decides); a request about an entry needs the right on its own register and Read Only is enough (ReadIsEnough), the right on New Registrations not
-    /// being asked; the notifications need no right; no action is anonymous.
+    /// of the real SacramentRequestController and NotificationController. Listing, approving and rejecting need the right on Certificate Approvals (Read Only lists, only
+    /// Read/Write decides; New Registrations until script 901); a request about an entry needs the right on its own register and Read Only is enough (ReadIsEnough), the
+    /// right on Certificate Approvals not being asked; the notifications need no right; no action is anonymous.
     /// </summary>
     public class RequestAccessTests
     {
@@ -81,11 +81,11 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         [Theory]
         [MemberData(nameof(RequestActions))]
-        public async Task RequestAction_RightOnNewRegistrationsOnly_Gets403(string action, ParishFeature feature)
+        public async Task RequestAction_RightOnCertificateApprovalsOnly_Gets403(string action, ParishFeature feature)
         {
-            Assert.NotEqual(ParishFeature.NewRegistrations, feature);
+            Assert.NotEqual(ParishFeature.CertificateApprovals, feature);
 
-            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.NewRegistrations, (int)AccessRight.ReadWrite);
+            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.CertificateApprovals, (int)AccessRight.ReadWrite);
 
             Assert.False(ran);
             Assert.Equal(StatusCodes.Status403Forbidden, refusal!.StatusCode);
@@ -102,13 +102,13 @@ namespace CatholicConnect.Parish.API.Tests.Security
         }
 
         [Fact]
-        public async Task GetSacramentRequests_ReadOnlyOnNewRegistrations_Runs()
+        public async Task GetSacramentRequests_ReadOnlyOnCertificateApprovals_Runs()
         {
-            var (ran, refusal, checkedFeature) = await Run(typeof(SacramentRequestController), nameof(SacramentRequestController.GetSacramentRequests), ParishFeature.NewRegistrations, (int)AccessRight.ReadOnly);
+            var (ran, refusal, checkedFeature) = await Run(typeof(SacramentRequestController), nameof(SacramentRequestController.GetSacramentRequests), ParishFeature.CertificateApprovals, (int)AccessRight.ReadOnly);
 
             Assert.True(ran);
             Assert.Null(refusal);
-            Assert.Equal((int)ParishFeature.NewRegistrations, checkedFeature);
+            Assert.Equal((int)ParishFeature.CertificateApprovals, checkedFeature);
         }
 
         [Fact]
@@ -122,9 +122,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         [Theory]
         [MemberData(nameof(DecisionActions))]
-        public async Task DecisionAction_ReadOnlyOnNewRegistrations_Gets403(string action)
+        public async Task DecisionAction_ReadOnlyOnCertificateApprovals_Gets403(string action)
         {
-            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.NewRegistrations, (int)AccessRight.ReadOnly);
+            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.CertificateApprovals, (int)AccessRight.ReadOnly);
 
             Assert.False(ran);
             Assert.Equal(StatusCodes.Status403Forbidden, refusal!.StatusCode);
@@ -132,9 +132,9 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
         [Theory]
         [MemberData(nameof(DecisionActions))]
-        public async Task DecisionAction_ReadWriteOnNewRegistrations_Runs(string action)
+        public async Task DecisionAction_ReadWriteOnCertificateApprovals_Runs(string action)
         {
-            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.NewRegistrations, (int)AccessRight.ReadWrite);
+            var (ran, refusal, _) = await Run(typeof(SacramentRequestController), action, ParishFeature.CertificateApprovals, (int)AccessRight.ReadWrite);
 
             Assert.True(ran);
             Assert.Null(refusal);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, Flag, RefreshCw, X } from '@app/components/icons/fontAwesome'
+import { Check, Flag, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -61,7 +61,6 @@ export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventS
       open={event !== null}
       onClose={close}
       title="Change Status"
-      icon={<Icon as={RefreshCw} />}
       size="sm"
     >
       <Stack gap={3}>
@@ -84,8 +83,8 @@ export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventS
           ))}
         </Stack>
         <Row gap={2} justify="center">
-          <Button id="btnCancelEventStatusList" variant="outline" startIcon={<Icon as={X} />} onClick={close}>Cancel</Button>
           <Button id="btnUpdateEventStatusList" startIcon={<Icon as={Check} />} loading={update.isPending} disabled={moves.length === 0 || chosen === current} onClick={save}>Update</Button>
+          <Button id="btnCancelEventStatusList" variant="outline" startIcon={<Icon as={X} />} onClick={close}>Cancel</Button>
         </Row>
       </Stack>
     </Modal>

@@ -15,6 +15,22 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
             "buscar", "busca", "busque", "buscame", "encontrar", "encuentra", "encuentro", "abrir", "abre", "abra", "donde", "llevame", "lleveme", "llevar", "ir", "ve", "enlace", "vinculo", "muestrame", "muestreme", "mostrar", "muestra", "dame", "deme", "necesito", "quiero", "ver", "acceder", "ruta"
         };
 
+        /// <summary>
+        /// The words (comparable form) that ask to open or run a report: with a report word ("How do I open the Parish Details report?", "How do I print the Pastor Transfer report?") they make a find request, and they are
+        /// optional search terms (a page does not have to name them, but a title that holds one, "Custom Report Print", still ranks higher). A report is a page of the portal, so the question is answered with its card.
+        /// </summary>
+        public static readonly IReadOnlySet<string> ReportActionWords = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "find", "locate", "open", "go", "goto", "take", "navigate", "visit", "link", "run", "print", "generate", "export", "download", "access",
+            "buscar", "busca", "encontrar", "encuentra", "abrir", "abre", "abra", "llevame", "ir", "imprimir", "imprime", "ejecutar", "ejecuta", "generar", "genera", "exportar", "descargar", "acceder"
+        };
+
+        /// <summary>The words (comparable form) that name a report: the one page word that is also a word of the titles, so it stays a search term.</summary>
+        public static readonly IReadOnlySet<string> ReportWords = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "report", "reports", "informe", "informes", "reporte", "reportes"
+        };
+
         /// <summary>The words (comparable form) that name a page: a find request needs one of them unless it is a "where is" question, and they are never search terms.</summary>
         public static readonly IReadOnlySet<string> PageWords = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -63,7 +79,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
             }
 
             bool whereQuestion = words.Length > 1 && (words[0] == "where" || words[0] == "donde") && WhereQuestionWords.Contains(words[1]);
-            return whereQuestion || (words.Any(LocateWords.Contains) && words.Any(PageWords.Contains));
+            bool reportQuestion = words.Any(ReportActionWords.Contains) && words.Any(ReportWords.Contains);
+            return whereQuestion || reportQuestion || (words.Any(LocateWords.Contains) && words.Any(PageWords.Contains));
         }
 
         /// <summary>
@@ -190,7 +207,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
                 string[] titleEs = GetWords(page.TitleEs);
                 string[][] titles = spanish ? [titleEs, titleEn] : [titleEn, titleEs];
                 var poolWords = GetWords(page.RoutePath).Concat(GetWords(page.ParentTitleEn)).Concat(GetWords(page.ParentTitleEs)).Concat(titleEn).Concat(titleEs).ToList();
-                if (!terms.All(term => poolWords.Any(word => IsSameWord(term, word))))
+                if (!terms.Where(term => !ReportActionWords.Contains(term)).All(term => poolWords.Any(word => IsSameWord(term, word))))
                 {
                     continue;
                 }

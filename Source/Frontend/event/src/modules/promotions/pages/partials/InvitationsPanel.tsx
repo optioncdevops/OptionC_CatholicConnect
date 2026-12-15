@@ -2,14 +2,15 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, PrimaryCard } from '@app/components/ui'
+import { Show } from '@app/components/layout'
+import { Alert, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useInvitationList } from '../../hooks/usePromotions'
 import type { Invitation } from '../../types/Promotion.types'
 import { statusText, toInvitationQuery } from '../../utils/promotionUtils'
 import { SendInvitationForm } from './SendInvitationForm'
+import { FormPanelSection } from '@app/components/form'
 
 export interface InvitationsPanelProps {
   /** The event whose invitations are shown and sent. */
@@ -48,32 +49,38 @@ export function InvitationsPanel({ eventId, pageTitle }: InvitationsPanelProps) 
   //#endregion
 
   //#region Render
+  const table = (
+    <DataTable
+      id="tblInvitations"
+      embedded
+      columns={columns}
+      data={data?.items ?? []}
+      getRowId={(row) => String(row.id)}
+      loading={isLoading || isFetching}
+      exportFileName="invitations"
+      emptyTitle="No Invitations Found"
+      emptyDescription={canSend ? 'Try a different search, or send the first invitation.' : 'Try a different search.'}
+      server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+    />
+  )
+  const history = (
+    <SecondaryCard flush>
+      {table}
+    </SecondaryCard>
+  )
+  const errorAlert = error ? <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert> : undefined
+  // With the form, the form fields, the history and the Send and Cancel footer are the sections of one panel; without it (a completed event or a read-only role) the history stands in a section of its own.
+  if (canSend) return <SendInvitationForm eventId={eventId} pageTitle={pageTitle} note={errorAlert} history={history} />
   return (
-    <Stack id="sectionInvitations" gap={4}>
-      <Show when={error}>
-        <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
-      </Show>
+    <FormPanelSection id="sectionInvitations" title="Send Invitations">
+      {errorAlert}
       <Show when={data?.isCompleted}>
         <Alert tone="warning" title={pageTitle}>This event is completed: its invitations can be viewed but no new one can be sent.</Alert>
       </Show>
-      <Show when={canSend}>
-        <SendInvitationForm eventId={eventId} pageTitle={pageTitle} />
-      </Show>
-      <PrimaryCard id="sectionInvitationHistory" title="Already Invited" flush>
-        <DataTable
-          id="tblInvitations"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="invitations"
-          emptyTitle="No Invitations Found"
-          emptyDescription={canSend ? 'Try a different search, or send the first invitation.' : 'Try a different search.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
-      </PrimaryCard>
-    </Stack>
+      <SecondaryCard id="sectionInvitationHistory" title="Already Invited" flush>
+        {table}
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

@@ -9,7 +9,7 @@ import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useRegistrations } from '../../hooks/useRegistrations'
 import type { RegistrationKind, RegistrationRow } from '../../types/Registration.types'
-import { REGISTRATION_STATUS_OPTIONS, registrationStatus, toRegistrationQuery } from '../../utils/registrationUtils'
+import { REGISTRATION_STATUS_OPTIONS, registrationSource, registrationStatus, toRegistrationQuery } from '../../utils/registrationUtils'
 import { RegistrationViewDialog } from './RegistrationViewDialog'
 
 export interface RegistrationsTableProps {
@@ -22,7 +22,8 @@ export interface RegistrationsTableProps {
 
 /**
  * The Family Requests and Member Requests tabs of Registrations (legacy tabs of `registers`): the online registrations of the parish, waiting ones first by
- * default filter, paged, searched (prefix of the name or the e-mail) and sorted (`name`, `submittedAt`) on the server. View opens the registration with its people
+ * default filter, paged, searched (the text anywhere in a shown column) and sorted (`name`, `submittedAt`) on the server. The Source column says whether a
+ * registration came from the public link or from inside the application (a Head of Family's request, script 908; the search also matches the two words). View opens the registration with its people
  * and, while it waits, the Approve and Reject actions for a Read/Write role.
  */
 export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsTableProps) {
@@ -48,6 +49,10 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
     {
       id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => registrationStatus(row.status).label,
       cell: ({ row }) => <Badge tone={registrationStatus(row.original.status).tone}>{registrationStatus(row.original.status).label}</Badge>,
+    },
+    {
+      id: 'source', header: 'Source', enableSorting: false, accessorFn: (row) => registrationSource(row.isFromApplication).label,
+      cell: ({ row }) => <Badge tone={registrationSource(row.original.isFromApplication).tone}>{registrationSource(row.original.isFromApplication).label}</Badge>,
     },
     { id: 'familyCode', header: 'Family Id', accessorFn: (row) => row.familyCode ?? '-', enableSorting: false },
     actionsColumn<RegistrationRow>((row) => [

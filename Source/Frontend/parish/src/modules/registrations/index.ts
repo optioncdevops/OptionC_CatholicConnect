@@ -1,6 +1,7 @@
 export { registrationRoutes } from './routes'
 export * from './types/Registration.types'
 export * from './services/sacramentRequestService'
+export * from './services/sacramentApplicationService'
 export * from './services/registrationService'
 export * from './utils/registrationUtils'
 export * from './validators/Registration.validator'

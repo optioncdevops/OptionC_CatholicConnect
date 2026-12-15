@@ -64,6 +64,30 @@ namespace CatholicConnect.Parish.API.Controllers.SacramentalRecord
             return ApiResultArgs(await service.GetRecordsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns whether each viewable member has received Baptism, First Communion, Confirmation and Marriage.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Sacrament Status card of the Sacramental Records page and the Family Sacramental Status grid of the Family Profile.
+        /// Request Flow: Client API GET -> SacramentalRecordController.GetMySacramentStatus() -> ISacramentalRecordService.GetSacramentStatusAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ISacramentalRecordService.GetSacramentStatusAsync().
+        /// Response Details: Standard ResultArgs holding a list of SacramentStatusResult with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <returns>The status per viewable member.</returns>
+        /// <response code="200">The status per viewable member.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="404">The account is not linked to a member of the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetMySacramentStatus)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.SacramentalRecord.GetMySacramentStatusSummary, Description = ParishSwaggerOperationDocs.SacramentalRecord.GetMySacramentStatusDescription)]
+        public async Task<IActionResult> GetMySacramentStatus()
+        {
+            return ApiResultArgs(await service.GetSacramentStatusAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
     }
 }

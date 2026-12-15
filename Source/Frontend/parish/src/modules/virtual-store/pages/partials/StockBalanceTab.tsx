@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { Select } from '@app/components/formControls'
 import { FilterBar, Grid, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Icon } from '@app/components/ui'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatUsDateTime } from '@app/utilities/dateFormat'
 
 import { useStockBalance, useStockSummary, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreInventoryTab, StoreStockBalanceRow } from '../../types/VirtualStore.types'
@@ -19,7 +19,7 @@ export interface StockBalanceTabProps {
   pageTitle: string
   canWrite: boolean
   /** Opens a posting tab for an item (Stock In, Stock Out or Adjustments). */
-  onOpen: (tab: StoreInventoryTab, itemId?: number) => void
+  onOpen: (tab: StoreInventoryTab, itemId?: number, search?: string) => void
 }
 
 /**
@@ -56,11 +56,11 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
     { id: 'quantity', header: 'Available Quantity', accessorFn: (row) => quantityText(row.quantity, row.unitName) },
     { id: 'lowStockLevel', header: 'Low Stock Level', accessorFn: (row) => row.lowStockLevel ?? '-', enableSorting: false },
     { id: 'status', header: 'Status', accessorFn: (row) => row.availabilityId, cell: ({ row }) => <StoreAvailabilityBadge availabilityId={row.original.availabilityId} />, enableSorting: false },
-    { id: 'updated', header: 'Last Updated', accessorFn: (row) => formatDate(row.lastUpdated), enableSorting: false },
+    { id: 'updated', header: 'Last Updated', accessorFn: (row) => formatUsDateTime(row.lastUpdated), enableSorting: false },
     actionsColumn<StoreStockBalanceRow>((row) => (canWrite
       ? [
-          { key: 'stockIn', id: 'menuItemStockInItem', label: 'Stock In', icon: <Icon as={Download} />, onSelect: () => { onOpen('stockIn', row.id) } },
-          { key: 'adjust', id: 'menuItemAdjustItem', label: 'Adjust Stock', icon: <Icon as={ClipboardList} />, onSelect: () => { onOpen('adjustments', row.id) } },
+          { key: 'stockIn', id: 'menuItemStockInItem', label: 'Stock In', icon: <Icon as={Download} />, onSelect: () => { onOpen('stockIn', row.id, row.name) } },
+          { key: 'adjust', id: 'menuItemAdjustItem', label: 'Adjust Stock', icon: <Icon as={ClipboardList} />, onSelect: () => { onOpen('adjustments', row.id, row.name) } },
         ]
       : []), (row) => row.name),
   ], [canWrite, onOpen])

@@ -7,6 +7,9 @@ export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 1
 /** The seconds before another email change code may be asked for (`ProfileLimits.EmailCodeResendSeconds`; the API refuses an earlier one). */
 export const PROFILE_EMAIL_CODE_RESEND_SECONDS = 60
 
+/** The column sizes of Parish.Member the member's own contact update checks (the API's `MemberLimits`); the API is authoritative. */
+export const MEMBER_CONTACT_LIMITS = Object.freeze({ phone: 20, email: 255 } as const)
+
 /** The photo rules of the API (`ProfilePhotoDTOValidator`): PNG or JPEG, at most 1 MB. */
 export const PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] } as const)
 
@@ -112,6 +115,12 @@ export const contactSchema = (stateRequired: (countryId: string) => boolean) =>
       if (v.physicalZipCode === '') ctx.addIssue({ code: 'custom', path: ['physicalZipCode'], message: PROFILE_MESSAGES.zipRequired })
       else if (v.physicalCountryId === PROFILE_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.physicalZipCode)) ctx.addIssue({ code: 'custom', path: ['physicalZipCode'], message: PROFILE_MESSAGES.zipInvalidUnitedStates })
     })
+
+/** The schema of the member's Edit Contact dialog: the mobile number as (999) 999-9999 and an optional e-mail; the server checks both again. */
+export const memberContactSchema = z.object({
+  mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid),
+  email: z.string().trim().refine((value) => value === '' || (value.length <= MEMBER_CONTACT_LIMITS.email && z.email().safeParse(value).success), PROFILE_MESSAGES.emailInvalid),
+})
 
 /** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
 export const changePasswordSchema = z

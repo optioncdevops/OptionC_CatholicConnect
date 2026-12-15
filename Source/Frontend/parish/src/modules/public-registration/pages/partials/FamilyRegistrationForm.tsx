@@ -119,14 +119,14 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
       <Form id="formFamilyRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtFamilyRequiredNote" placement="inline" />
         <FormSection id="sectionFamily" title="Family">
-          <FormGrid cols={1}>
+          <FormGrid>
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={REGISTRATION_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionPhysicalAddress" title="Physical Address">
-          <FormGrid cols={1}>
+          <FormGrid>
             <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={REGISTRATION_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={REGISTRATION_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
@@ -140,7 +140,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
           <Stack gap={4}>
             <FormCheckbox control={control} id="chkMailingSameAsPhysical" name="isMailingSameAsPhysical" label="Mailing Address Is The Same As The Physical Address" />
             <Show when={!isMailingSameAsPhysical}>
-              <FormGrid cols={1}>
+              <FormGrid>
                 <FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={REGISTRATION_FIELD_LIMITS.address} />
                 <FormTextField control={control} id="txtMailingCity" name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={REGISTRATION_FIELD_LIMITS.city} />
                 <FormSelect control={control} id="ddlMailingCountry" name="mailingCountryId" label="Mailing Country" required clearable={false} placeholder="Select mailing country" options={countryOptions} />
@@ -169,7 +169,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
             />
           </SecondaryCard>
         </FormSection>
-        <FormActions variant="inline">
+        <FormActions>
           <Button startIcon={<Icon as={Send} />} id="btnSendFamilyRegistration" type="submit" variant="primary" loading={isSubmitting}>Send Registration</Button>
         </FormActions>
       </Form>

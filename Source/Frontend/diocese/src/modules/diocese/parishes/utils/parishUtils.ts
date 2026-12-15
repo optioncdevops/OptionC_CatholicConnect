@@ -3,7 +3,7 @@ import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
+import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishOptions, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
 
 /** Digits of a US phone number: a stored phone is shaped as `(999) 999-9999` only when it has exactly ten. */
 const US_PHONE_DIGITS = 10
@@ -84,6 +84,79 @@ export const emptyParish = (): ParishFormValues => ({
   mobile: '', landline: '', email: '', website: '', history: '', notes: '', vicariateId: '', landmark: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [],
   adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '', adminPassword: '', adminConfirmPassword: '',
 })
+
+/** The new-parish form made from the values the chat read, and the names the lists did not know (left empty in the form). */
+export interface ParishPrefill {
+  values: ParishFormValues
+  unmatched: string[]
+}
+
+/** The values the AI chat read from a table the person pasted (`navigate(path, { state: { aiPrefill } })`), by form field name, text only; `undefined` when the state holds none. */
+export const parishPrefillFromState = (state: unknown): Record<string, string> | undefined => {
+  if (typeof state !== 'object' || state === null || !('aiPrefill' in state)) return undefined
+  const { aiPrefill } = state
+  if (typeof aiPrefill !== 'object' || aiPrefill === null) return undefined
+  const entries = Object.entries(aiPrefill).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+  return entries.length === 0 ? undefined : Object.fromEntries(entries)
+}
+
+/** The entry of a list whose name is the given name (case and surrounding spaces ignored), or `undefined`. */
+const findByName = <T extends ParishLookup>(list: readonly T[], name: string | undefined): T | undefined => {
+  const wanted = (name ?? '').trim().toLowerCase()
+  return wanted === '' ? undefined : list.find((item) => item.name.trim().toLowerCase() === wanted)
+}
+
+/** The gender word of a pasted table as the form's radio value (`'0'` male, `'1'` female), or empty when it is neither. */
+const prefillGender = (text: string | undefined): string => {
+  const word = (text ?? '').trim().toLowerCase()
+  if (word === 'male' || word === 'm') return '0'
+  return word === 'female' || word === 'f' ? '1' : ''
+}
+
+/**
+ * The new-parish form filled from the values the chat read: text fields as given (the phones masked, the dates as `yyyy-MM-dd`), the deanery, the parish priest, the state and the country found in the lists by their
+ * names (the country follows the state, because a state belongs to one country). A name the lists do not know is left empty and returned in `unmatched`, so the person chooses it. The password is never part of it.
+ */
+export const toPrefilledFormValues = (prefill: Record<string, string>, options: ParishOptions): ParishPrefill => {
+  const vicariate = findByName(options.vicariates, prefill.vicariateName)
+  const pastor = findByName(options.freePastors, prefill.pastorName)
+  const state = findByName(options.states, prefill.stateName)
+  const country = findByName(options.countries, prefill.countryName)
+  const unmatched = [
+    prefill.vicariateName && !vicariate ? `Deanery Name: ${prefill.vicariateName}` : '',
+    prefill.pastorName && !pastor ? `Parish Priest: ${prefill.pastorName}` : '',
+    prefill.stateName && !state ? `State: ${prefill.stateName}` : '',
+    prefill.countryName && !country ? `Country: ${prefill.countryName}` : '',
+  ].filter((text) => text !== '')
+  const base = emptyParish()
+  return {
+    unmatched,
+    values: {
+      ...base,
+      code: prefill.code ?? '',
+      name: prefill.name ?? '',
+      patron: prefill.patron ?? '',
+      startedOn: prefill.startedOn ?? base.startedOn,
+      establishedOn: prefill.establishedOn ?? '',
+      addressLine1: prefill.addressLine1 ?? '',
+      addressLine2: prefill.addressLine2 ?? '',
+      city: prefill.city ?? '',
+      countryId: idToText(state?.countryId ?? country?.id),
+      stateId: idToText(state?.id),
+      zipCode: prefill.zipCode ?? '',
+      mobile: formatUsPhone(prefill.mobile),
+      landline: formatUsPhone(prefill.landline),
+      email: prefill.email ?? '',
+      website: prefill.website ?? '',
+      vicariateId: idToText(vicariate?.id),
+      pastorId: idToText(pastor?.id),
+      adminFirstName: prefill.adminFirstName ?? '',
+      adminLastName: prefill.adminLastName ?? '',
+      adminGender: prefillGender(prefill.adminGender),
+      adminEmail: prefill.adminEmail ?? '',
+    },
+  }
+}
 
 /** The edit form of an existing parish; the administrator fields stay empty (an edit neither shows nor sends the account). */
 export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({

@@ -4,7 +4,7 @@ import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Family, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
-  FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, TransferDestination,
+  FamilyHousehold, FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, TransferDestination,
   FamilyHeadChangeFormValues, FamilyHeadChangeInput, FamilyHeadChangeSource, FamilyHeadIssueQuery, FamilyHeadIssueType,
 } from '../types/Family.types'
 
@@ -65,15 +65,15 @@ export const toFamilyQuery = (state: TableState): FamilyQuery => ({
 /** The tone of the status badge: green when active, grey when inactive. */
 export const familyStatusTone = (isActive: boolean): BadgeTone => (isActive ? 'success' : 'neutral')
 
-/** A new family form: nothing typed, the country and state of the parish chosen (the legacy showed the parish's), the mailing address the physical one, active. */
+/** A new family form: nothing typed, the country and state of the parish chosen (the legacy showed the parish's), the mailing address the physical one, active, a household of its own. */
 export const emptyFamily = (setting?: FamilySetting): FamilyFormValues => ({
   code: '', name: '', homePhone: '', email: '',
   addressLine1: '', addressLine2: '', city: '', countryId: idToText(setting?.parishCountryId), stateId: idToText(setting?.parishStateId), zipCode: '',
   isMailingSameAsPhysical: true, mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '',
-  isActive: true,
+  isActive: true, createAsHousehold: true, householdId: '',
 })
 
-/** Fills the edit form from the API row: a missing text is an empty field, the ids become text for the selects. */
+/** Fills the edit form from the API row: a missing text is an empty field, the ids become text for the selects (the household fields belong to an add only). */
 export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   code: family.code,
   name: family.name,
@@ -93,6 +93,8 @@ export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   mailingStateId: idToText(family.mailingStateId),
   mailingZipCode: formatUsZip(family.mailingZipCode),
   isActive: family.isActive,
+  createAsHousehold: false,
+  householdId: '',
 })
 
 /** The family fields both calls send: the trimmed texts, the ids as numbers (a blank select is left out), the mailing fields only when they differ. */
@@ -137,7 +139,7 @@ export const toFamilyMemberInput = (v: FamilyMemberFormValues): FamilyMemberInpu
   relationshipTypeId: toPositiveInt(v.relationshipTypeId) ?? 0,
   email: emptyToUndefined(v.email),
   mobile: v.mobile.trim(),
-  bloodGroupId: toPositiveInt(v.bloodGroupId) ?? 0,
+  bloodGroupId: toPositiveInt(v.bloodGroupId),
   maritalStatus: toPositiveInt(v.maritalStatus),
   isHead: v.isHead,
   hasPortalAccess: v.hasPortalAccess,
@@ -145,12 +147,20 @@ export const toFamilyMemberInput = (v: FamilyMemberFormValues): FamilyMemberInpu
   password: v.hasPortalAccess ? emptyToUndefined(v.password) : undefined,
 })
 
-/** The body of an add: the family fields, the typed code (left out when blank; the API generates one when the parish does) and the members of the dialog. */
+/**
+ * The body of an add: the family fields, the typed code (left out when blank; the API generates one when the parish does), the members of the dialog and
+ * the household: a household of its own, or the chosen one.
+ */
 export const toFamilyInput = (v: FamilyFormValues, members: FamilyMemberFormValues[]): FamilyInput => ({
   ...toFamilyBaseInput(v),
   code: emptyToUndefined(v.code),
   members: members.map(toFamilyMemberInput),
+  createAsHousehold: v.createAsHousehold,
+  householdId: v.createAsHousehold ? undefined : toPositiveInt(v.householdId),
 })
+
+/** The label of a household in the picker of the Add Family form: the name with the code. */
+export const familyHouseholdLabel = (household: FamilyHousehold): string => `${household.name} (${household.code})`
 
 /** The body of an update: the family fields plus the id (the code never changes; the head is changed in the Change Head Of Family dialog). */
 export const toFamilyUpdateInput = (id: number, v: FamilyFormValues): FamilyUpdateInput => ({ ...toFamilyBaseInput(v), id })
@@ -187,3 +197,13 @@ export const toFamilyTransferInput = (familyId: number, v: FamilyTransferFormVal
 /** The label of a destination in the picker of the Request Transfer dialog. */
 export const transferDestinationLabel = (destination: TransferDestination): string =>
   destination.city ? `${destination.name}, ${destination.city} (${destination.dioceseName})` : `${destination.name} (${destination.dioceseName})`
+
+/** The tabs of the Families page: the families, and the transfer requests (feature 307, since 2026-12-10 a tab instead of its own menu page). */
+export type FamilyListTab = 'families' | 'transfers'
+
+/** The tab the Families page opens with (`location.state`: `{ tab: 'transfers' }`, set by the `/family-transfers` route the notifications link to). */
+export const familyListTabFrom = (state: unknown): FamilyListTab | undefined => {
+  if (typeof state !== 'object' || state === null || !('tab' in state)) return undefined
+  const { tab } = state
+  return tab === 'families' || tab === 'transfers' ? tab : undefined
+}

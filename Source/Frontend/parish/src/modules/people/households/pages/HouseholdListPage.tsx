@@ -11,15 +11,15 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteHousehold, useHouseholdList, useSetHouseholdStatus } from '../hooks/useHouseholds'
 import type { HouseholdRow } from '../types/Household.types'
-import { HOUSEHOLD_STATUS_FILTERS, householdStatusLabel, householdStatusTone, toHouseholdQuery } from '../utils/householdUtils'
+import { canRetireHousehold, HOUSEHOLD_STATUS_FILTERS, householdStatusLabel, householdStatusTone, toHouseholdQuery } from '../utils/householdUtils'
 
 const PAGE_TITLE = 'Households'
 
 /**
  * Households (`/households`, menu "Households" under People, feature 303, phase 16 step D): the households of the signed-in user's parish, paged, searched
  * (anywhere in the reference, name, head, address, city and state) and sorted on the server (the column ids are the sort keys the API
- * whitelists), with a status filter. A household with families cannot be deleted and an inactive one cannot be changed until it is activated again (the
- * API refuses both with its message).
+ * whitelists), with a status filter. A household with families cannot be deleted or deactivated (Delete and Deactivate show only without families, owner
+ * request 2026-12-14) and an inactive one cannot be changed until it is activated again (the API refuses both with its message).
  */
 export default function HouseholdListPage() {
   //#region Hooks
@@ -81,8 +81,8 @@ export default function HouseholdListPage() {
       ...(access.canWrite
         ? [
             ...(row.isActive ? [{ key: 'edit', id: 'menuItemEditHousehold', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-household', { state: { id: row.id } }) } }] : []),
-            { key: 'status', id: row.isActive ? 'menuItemDeactivateHousehold' : 'menuItemActivateHousehold', label: row.isActive ? 'Deactivate' : 'Activate', icon: <Icon as={Power} />, onSelect: () => { setToToggle(row) } },
-            { key: 'delete', id: 'menuItemDeleteHousehold', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+            ...(!row.isActive || canRetireHousehold(row.familyCount) ? [{ key: 'status', id: row.isActive ? 'menuItemDeactivateHousehold' : 'menuItemActivateHousehold', label: row.isActive ? 'Deactivate' : 'Activate', icon: <Icon as={Power} />, onSelect: () => { setToToggle(row) } }] : []),
+            ...(canRetireHousehold(row.familyCount) ? [{ key: 'delete', id: 'menuItemDeleteHousehold', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }] : []),
           ]
         : []),
     ]),
@@ -134,7 +134,7 @@ export default function HouseholdListPage() {
         id="dlgToggleHousehold"
         open={toToggle !== null}
         title={toToggle?.isActive === false ? 'Activate Household' : 'Deactivate Household'}
-        message={toToggle ? (toToggle.isActive ? `${toToggle.name} will be deactivated. Its families stay, but it cannot be changed until it is activated again.` : `${toToggle.name} will be activated again.`) : ''}
+        message={toToggle ? (toToggle.isActive ? `${toToggle.name} will be deactivated. It cannot be changed until it is activated again.` : `${toToggle.name} will be activated again.`) : ''}
         confirmLabel={toToggle?.isActive === false ? 'Activate' : 'Deactivate'}
         tone={toToggle?.isActive === false ? 'primary' : 'warning'}
         loading={setStatus.isPending}

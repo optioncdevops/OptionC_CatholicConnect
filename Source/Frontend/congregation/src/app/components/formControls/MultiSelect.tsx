@@ -774,6 +774,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
             {chipCount === 0 && (
               <span
                 className={cn(
+                  "min-w-0 max-w-full truncate",
                   !mergedError && "text-slate-400 dark:text-slate-500",
                   mergedError && "text-danger-500",
                 )}

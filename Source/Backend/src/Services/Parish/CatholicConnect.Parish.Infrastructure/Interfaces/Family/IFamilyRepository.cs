@@ -27,6 +27,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Family
         Task<FamilyOptionsResult> GetOptionsAsync();
 
         /// <summary>
+        /// Reads one page of the active households of the signed-in user's parish (the Household select of the Add Family form).
+        /// </summary>
+        /// <param name="query">The paging and search.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<FamilyHouseholdResult>> GetHouseholdsAsync(FamilyHouseholdQueryDTO query);
+
+        /// <summary>
         /// Adds a family with its first members in one transaction.
         /// </summary>
         /// <param name="input">The form.</param>

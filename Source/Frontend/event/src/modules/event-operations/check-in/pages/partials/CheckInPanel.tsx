@@ -5,9 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect } from '@app/components/form'
+import { NativeSelect, FormPanelSection } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { answerColumns } from '@modules/event-context'
 import { useCheckInAttendee, useCheckInExport, useCheckInList, useUndoCheckIn } from '../../hooks/useCheckIn'
@@ -116,7 +116,7 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={3}>
+    <FormPanelSection id="sectionCheckIn" title="Check-In">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -128,7 +128,7 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           <Alert tone="info" title={pageTitle}>Your role has read-only access, so the scan box and the check-in actions are hidden.</Alert>
         </Show>
       </Show>
-      <PrimaryCard id="sectionCheckIn" title="Check-In">
+      <SecondaryCard>
         <Stack gap={3}>
           <Show when={canChange}>
             <CheckInScanBox pageTitle={pageTitle} eventId={eventId} onCheckedIn={setLastCheckedIn} />
@@ -161,8 +161,8 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           onConfirm={confirmUndo}
           onCancel={() => { setToUndo(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

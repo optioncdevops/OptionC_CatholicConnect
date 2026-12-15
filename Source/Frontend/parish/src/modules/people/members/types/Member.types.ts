@@ -37,8 +37,8 @@ export interface Member {
   relationshipName: string
   email: string | null
   mobile: string
-  bloodGroupId: number
-  bloodGroupName: string
+  bloodGroupId: number | null
+  bloodGroupName: string | null
   maritalStatus: number | null
   studyLevelId: number | null
   studyLevelName: string | null
@@ -159,7 +159,8 @@ export interface MemberBaseInput {
   relationshipTypeId: number
   email?: string
   mobile: string
-  bloodGroupId: number
+  /** Optional since script 894. */
+  bloodGroupId?: number
   maritalStatus?: number
   studyLevelId?: number
   programId?: number
@@ -214,6 +215,9 @@ export interface MemberUpdateInput extends MemberBaseInput {
 }
 
 /** The values of the add and edit member form: every text as text, the selects as id text (empty when none), the photo as the file list of the upload control. */
+/** A tab of the Sacraments section of the member form (2026-12-11): one tab per sacrament, the burial fields on the Anointing Of The Sick tab. */
+export type MemberSacramentTab = 'baptism' | 'eucharist' | 'confirmation' | 'matrimony' | 'anointing'
+
 export interface MemberFormValues {
   code: string
   familyId: string

@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/formControls'
-import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -150,7 +150,7 @@ export default function StaffImportPage() {
       >
         <Stepper steps={[...STAFF_IMPORT_STEPS]} current={step} />
         <Show when={step === STEP_DOWNLOAD}>
-          <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one staff member per row and keep the columns marked with * filled. The list worksheets show the roles, blood groups, parishes, countries and states you can choose from. The file has no password column.</Text>
+          <Alert id="txtImportDownloadHint" tone="info">Download the template, fill one staff member per row and keep the columns marked with * filled. The list worksheets show the roles, blood groups, parishes, countries and states you can choose from. The file has no password column.</Alert>
           <Row>
             <Button id="btnDownloadTemplate" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={handleDownload}>Download Template</Button>
           </Row>
@@ -183,7 +183,7 @@ export default function StaffImportPage() {
         </Show>
         <Show when={step === STEP_SAVE}>
           <Fact id="txtImportRowsToSave" label="Rows To Save" value={result?.validRows} />
-          <Text id="txtImportSaveHint" tone="muted">Every row is saved together, or none if any row fails.</Text>
+          <Alert id="txtImportSaveHint" tone="info">Every row is saved together, or none if any row fails.</Alert>
           <Alert tone="warning" title="Default Password">Every imported person signs in with this one password. Share it only with them and ask them to change it after they first sign in. It is never stored in the file or shown again.</Alert>
           <FormGrid>
             <FormTextField id="txtDefaultPassword" control={control} name="defaultPassword" label="Default Password" type="password" required autoFocus placeholder="Enter default password" maxLength={STAFF_FIELD_LIMITS.passwordMax} autoComplete="new-password" />

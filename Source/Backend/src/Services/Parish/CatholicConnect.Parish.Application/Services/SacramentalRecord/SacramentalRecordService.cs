@@ -100,6 +100,55 @@ namespace CatholicConnect.Parish.Application.Services.SacramentalRecord
             return result;
         }
 
+        /// <summary>
+        /// Returns whether each member the signed-in member may see has received Baptism, First Communion, Confirmation and Marriage.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Sacrament Status card of the Sacramental Records page and the Family Sacramental Status grid of the Family Profile.
+        /// Request Flow: SacramentalRecordController.GetMySacramentStatus() -> SacramentalRecordService.GetSacramentStatusAsync() -> ISacramentalRecordRepository.GetSacramentStatusAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A linked account always sees at least itself, so an empty answer means the account is not linked to a member: NotFound with
+        /// ParishMessages.MemberPortalNotAMember.
+        /// Repository Interaction: Calls ISacramentalRecordRepository.GetSacramentStatusAsync().
+        /// Response Details: Success with "Data retrieved successfully." and the status per member; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the status per member.</returns>
+        public async Task<ResultArgs> GetSacramentStatusAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var status = await repository.GetSacramentStatusAsync();
+                    if (status.Count == 0)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ParishMessages.MemberPortalNotAMember;
+                    }
+                    else
+                    {
+                        result.ResultData = status;
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetSacramentStatusFailed, userContext.UserId, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
     }
 }

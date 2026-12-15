@@ -43,6 +43,15 @@ export interface AINavigationPage {
   path: string[]
   route: string
   links: AINavigationLink[]
+  /** The values the chat read from a table the person pasted, to open an add page with its form already filled (`AINavigationPrefillResult`); missing or null on every other page. */
+  prefill?: AINavigationPrefill | null
+}
+
+/** One pasted record for an add form: the name shown on the card, the values by form field name (never a password) and the labels of the required fields the table left empty. */
+export interface AINavigationPrefill {
+  subject: string
+  values: Record<string, string>
+  missing: string[]
 }
 
 /** The pages of the portal menu a reply names and the role may open (`AINavigationCardResult`). It is stored with the message, so a refresh shows it again. */

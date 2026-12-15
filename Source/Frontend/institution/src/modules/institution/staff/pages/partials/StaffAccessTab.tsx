@@ -3,7 +3,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormActions, Select } from '@app/components/formControls'
-import { Grid, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, TertiaryCard, Skeleton } from '@app/components/ui'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { useSaveStaffAccess, useStaffAccess } from '../../hooks/useStaff'
@@ -63,7 +63,7 @@ export function StaffAccessTab({ staffId, pageTitle }: StaffAccessTabProps) {
       <Show when={access.data && !isAdmin}>
         <TertiaryCard>
           <Stack gap={3}>
-            <Text id="txtAccessHint" tone="muted">View lets the person open a module; Manage also lets the person change it. The menu follows on the next sign-in.</Text>
+            <Alert id="txtAccessHint" tone="info">View lets the person open a module; Manage also lets the person change it. The menu follows on the next sign-in.</Alert>
             <Grid cols={2}>
               {features.map((feature) => (
                 <Select

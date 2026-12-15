@@ -1,7 +1,7 @@
 import type { FieldOption } from '@app/components/formControls'
 import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import type {
-  CommunicationPreferences, CommunicationTab, MessageRecipientRow, NewMessageFormValues, PastorPostFormValues, PastorPostInput, PrayerRequestFormValues, PrayerRequestInput, PrayerVisibility,
+  CommunicationPreferences, CommunicationTab, MessageRecipientPreset, MessageRecipientRow, NewMessageFormValues, PastorPostFormValues, PastorPostInput, PrayerRequestFormValues, PrayerRequestInput, PrayerVisibility,
   QuietHoursFormValues,
 } from '../types/CommunicationCenter.types'
 
@@ -62,6 +62,12 @@ export const EMPTY_NEW_MESSAGE: NewMessageFormValues = { to: '', subject: '', me
 /** The To options of a new message, "Name (Role)": the priests and the admin and staff users of the parish, in the API's order (owner request 2026-12-14: no Parish Office). */
 export const messageRecipientOptions = (users: readonly MessageRecipientRow[]) =>
   users.map((p) => ({ value: String(p.userId), label: `${p.name} (${p.roleName})` }))
+
+/** The To option of a person chosen on another page (the Community Directory): that person only. */
+export const presetRecipientOptions = (preset: MessageRecipientPreset) => [{ value: String(preset.userId), label: preset.name }]
+
+/** The empty New Message form, addressed to the chosen person when there is one, else with no recipient chosen. */
+export const newMessageDefaults = (preset: MessageRecipientPreset | null): NewMessageFormValues => (preset ? { ...EMPTY_NEW_MESSAGE, to: String(preset.userId) } : EMPTY_NEW_MESSAGE)
 
 /** The recipient sent to the API: the chosen user's id. */
 export const toRecipientUserId = (to: string): number => Number(to)

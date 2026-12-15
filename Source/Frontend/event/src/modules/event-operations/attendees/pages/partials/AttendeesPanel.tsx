@@ -5,9 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
-import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { Select, FormPanelSection } from '@app/components/form'
+import { Row, Show } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { answerColumns } from '@modules/event-context'
 import { AttendeeLockNotice } from '../../components/AttendeeLockNotice'
@@ -117,7 +117,7 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <FormPanelSection id="sectionAttendees" title="Attendees">
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -127,9 +127,7 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
       <Show when={tickets.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(tickets.error)}</Alert>
       </Show>
-      <PrimaryCard
-        id="sectionAttendees"
-        title="Attendees"
+      <SecondaryCard
         actions={
           <Show when={canChange}>
             <Row gap={2}>
@@ -185,8 +183,8 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
           onConfirm={confirmDelete}
           onCancel={() => { setToDelete(null) }}
         />
-      </PrimaryCard>
-    </Stack>
+      </SecondaryCard>
+    </FormPanelSection>
   )
   //#endregion
 }

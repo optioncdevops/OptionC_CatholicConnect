@@ -26,11 +26,13 @@ import { familyRoutes } from '@modules/people/families'
 import { householdRoutes } from '@modules/people/households'
 import { familyImportRoutes } from '@modules/people/family-import'
 import { familyProfileRoutes } from '@modules/my-family/family-profile'
+import { myParishProfileRoutes } from '@modules/my-family/my-parish-profile'
 import { sacramentalRecordRoutes } from '@modules/my-family/sacramental-records'
 import { certificateRequestRoutes } from '@modules/my-family/certificate-requests'
+import { sacramentApplicationRoutes } from '@modules/my-family/sacrament-applications'
+import { myHouseholdRoutes } from '@modules/my-family/my-household'
 import { certificateApprovalRoutes } from '@modules/certificate-approvals'
 import { myFamilyTransferRoutes } from '@modules/my-family/family-transfer'
-import { familyTransferRoutes } from '@modules/family-transfers'
 import { familyFormationRoutes } from '@modules/family-formations'
 import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
@@ -60,9 +62,10 @@ import { readingRoutes } from '@modules/communication/readings'
 import { prayerContentRoutes } from '@modules/communication/prayer-content'
 import { profileRoutes } from '@modules/profile'
 import { programRoutes } from '@modules/ministries/programs'
-import { publicRegistrationRoute } from '@modules/public-registration'
+import { publicRegistrationRoutes } from '@modules/public-registration'
 import { registrationRoutes } from '@modules/registrations'
 import { religiousCongregationRoutes } from '@modules/parish/religious-congregations'
+import { communityDirectoryRoutes } from '@modules/parish/community-directory'
 import { religiousPeopleRoutes } from '@modules/people/religious-people'
 import { reportRoutes } from '@modules/reports/reports'
 import { customReportRoutes } from '@modules/reports/custom-reports'
@@ -80,7 +83,7 @@ import { worshipPlannerRoutes } from '@modules/worship-and-scheduling/worship-pl
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
-  { ...publicRegistrationRoute, HydrateFallback: PageSpinner },
+  ...publicRegistrationRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...cfrLaunchRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
@@ -104,11 +107,13 @@ export const router = createBrowserRouter([
           ...familyRoutes,
           ...householdRoutes,
           ...familyProfileRoutes,
+          ...myParishProfileRoutes,
           ...sacramentalRecordRoutes,
           ...certificateRequestRoutes,
+          ...sacramentApplicationRoutes,
+          ...myHouseholdRoutes,
           ...certificateApprovalRoutes,
           ...myFamilyTransferRoutes,
-          ...familyTransferRoutes,
           ...familyFormationRoutes,
           ...memberRoutes,
           ...archivedMemberRoutes,
@@ -118,6 +123,7 @@ export const router = createBrowserRouter([
           ...religiousPeopleRoutes,
           ...institutionRoutes,
           ...religiousCongregationRoutes,
+          ...communityDirectoryRoutes,
           ...ministryRoutes,
           ...programRoutes,
           ...activityRoutes,

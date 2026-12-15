@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Grid, Stack } from '@app/components/layout'
-import { Alert, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useRoleRightRoles } from '../hooks/useRoleRights'
@@ -41,14 +41,15 @@ export default function RoleRightPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(roles.error)}</Alert>
       </Show>
       <Show when={roleId !== undefined}>
-        <PrimaryCard>
-          <Stack gap={3}>
-            <Grid cols={3}>
-              <Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} searchable={false} />
-            </Grid>
-            {roleId !== undefined && <RoleRightGrid key={roleId} roleId={roleId} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
-          </Stack>
-        </PrimaryCard>
+        {roleId !== undefined && (
+          <RoleRightGrid
+            key={roleId}
+            roleId={roleId}
+            canWrite={access.canWrite}
+            pageTitle={PAGE_TITLE}
+            roleSelect={<Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} searchable={false} />}
+          />
+        )}
       </Show>
     </Stack>
   )

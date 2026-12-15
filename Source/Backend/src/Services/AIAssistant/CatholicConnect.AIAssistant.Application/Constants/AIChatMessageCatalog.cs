@@ -73,7 +73,19 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         PageFound = 22,
 
         /// <summary>The page finder found several pages for the message and the navigation card shows them (no model call).</summary>
-        PagesFound = 23
+        PagesFound = 23,
+
+        /// <summary>The user wrote that they may harm themselves or are being harmed (a fixed supportive text with emergency pointers; nothing was sent to the provider and nothing was stored).</summary>
+        SafetySupport = 24,
+
+        /// <summary>The user asked for something that harms a person or breaks the law (a threat, hate, harassment, malware, a forged document); nothing was sent or stored.</summary>
+        RefusedHarmful = 25,
+
+        /// <summary>The user asked the chat for the personal details of members, priests or other people; nothing was sent or stored.</summary>
+        RefusedPeopleData = 26,
+
+        /// <summary>The user pasted a table of records for a page that has an add form: the chat filled the values it could and the cards open the form with them (no model call).</summary>
+        PrefillReady = 27
     }
 
     /// <summary>
@@ -170,6 +182,30 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>Spanish: the page finder found several pages.</summary>
         public const string PagesFoundEs = "Estas son las páginas que encontré. Use la tarjeta para abrir la que necesita.";
+
+        /// <summary>English: the user may harm themselves or is being harmed (emergency pointers are for the United States, where the portal is used; the text says to use the local number elsewhere).</summary>
+        public const string SafetySupportEn = "I am sorry you are going through this. I cannot help with it in the portal, but you do not have to face it without support. If you or someone else is in danger, call your local emergency number now (911 in the United States). If you are thinking about harming yourself, you can call or text 988 in the United States to reach the Suicide and Crisis Lifeline, or contact a crisis service near you. You can also speak with your pastor or a person you trust. To report abuse, contact your local authorities and the safe environment office of your diocese.";
+
+        /// <summary>Spanish: the user may harm themselves or is being harmed.</summary>
+        public const string SafetySupportEs = "Lamento que esté pasando por esto. No puedo ayudar con esto desde el portal, pero no tiene que enfrentarlo sin apoyo. Si usted u otra persona está en peligro, llame ahora al número de emergencias de su localidad (911 en Estados Unidos). Si piensa en hacerse daño, puede llamar o enviar un mensaje de texto al 988 en Estados Unidos para comunicarse con la línea de prevención del suicidio y crisis, que atiende en español, o comunicarse con un servicio de crisis cercano. También puede hablar con su párroco o con una persona de confianza. Para denunciar un abuso, comuníquese con las autoridades locales y con la oficina de ambiente seguro de su diócesis.";
+
+        /// <summary>English: a request that harms a person or breaks the law.</summary>
+        public const string RefusedHarmfulEn = "I cannot help with that. The assistant only explains the pages of the portal and prepares records for your approval.";
+
+        /// <summary>Spanish: a request that harms a person or breaks the law.</summary>
+        public const string RefusedHarmfulEs = "No puedo ayudar con eso. El asistente solo explica las páginas del portal y prepara registros para su aprobación.";
+
+        /// <summary>English: a request for the personal details of other people.</summary>
+        public const string RefusedPeopleDataEn = "I do not give personal details of members, priests or other people in the chat. Please open the page where the record is kept: the portal shows only what your role may see.";
+
+        /// <summary>Spanish: a request for the personal details of other people.</summary>
+        public const string RefusedPeopleDataEs = "No doy datos personales de miembros, sacerdotes u otras personas en el chat. Abra la página donde está el registro: el portal muestra solo lo que su rol puede ver.";
+
+        /// <summary>English: the table was read and the add form cards carry the values.</summary>
+        public const string PrefillReadyEn = "I read your table and filled in the values I could. Each card below opens the form with one record. Check the values, complete the fields marked as not filled, and save each record yourself. The chat never saves a record and never takes a password.";
+
+        /// <summary>Spanish: the table was read and the add form cards carry the values.</summary>
+        public const string PrefillReadyEs = "Leí su tabla y completé los valores que pude. Cada tarjeta de abajo abre el formulario con un registro. Revise los valores, complete los campos marcados como pendientes y guarde cada registro usted mismo. El chat nunca guarda un registro ni recibe una contraseña.";
 
         /// <summary>English: another organization.</summary>
         public const string RefusedTenantEn = "I can only help with the information of your own organization.";
@@ -401,6 +437,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
 
         /// <summary>A user asked for a page by name and the page finder answered with the navigation card, with no model call; the arguments are the user, the portal and the number of pages on the card.</summary>
         public const string PageFinderAnswered = "The page finder answered user {UserId} on the {Portal} portal with {Pages} page(s); no model call was made.";
+
+        /// <summary>A user pasted a table with a request to add its rows and the chat answered with one add-form card for each row, with no model call; the arguments are the user, the portal and the number of cards.</summary>
+        public const string PrefillAnswered = "The table prefill answered user {UserId} on the {Portal} portal with {Cards} card(s); nothing was saved and no model call was made.";
 
         /// <summary>The page finder failed for the user; the message goes on to the FAQ and the model as if no page had been looked for.</summary>
         public const string PageFinderFailed = "The page finder failed for user {UserId}; the message goes on to the ordinary chat.";

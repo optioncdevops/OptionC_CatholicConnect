@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote } from '@app/components/formControls'
+import { Form, FormActions, FormRequiredNote, FormSection } from '@app/components/formControls'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
@@ -12,7 +12,7 @@ import { useRegisterMember } from '../../hooks/usePublicRegistration'
 import type { PersonFormValues, RegistrationForm } from '../../types/PublicRegistration.types'
 import { emptyPerson, toMemberRegistrationInput } from '../../utils/publicRegistrationUtils'
 import { personSchema } from '../../validators/PublicRegistration.validator'
-import { MemberDetailsFields } from './MemberDetailsFields'
+import { MemberAddressFields, MemberProfileFields } from './MemberDetailsFields'
 import { PersonFields, type PersonFieldOptions } from './PersonFields'
 
 export interface MemberRegistrationFormProps {
@@ -65,9 +65,16 @@ export function MemberRegistrationForm({ registrationKey, form, options, pageTit
   return (
     <Form id="formMemberRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
-      <PersonFields control={control} options={options} emailRequired />
-      <MemberDetailsFields control={control} setValue={setValue} form={form} options={options} stateRequired={stateRequired} />
-      <FormActions variant="inline">
+      <FormSection id="sectionPersonalDetails" title="Personal Details">
+        <PersonFields control={control} options={options} emailRequired cols={3} />
+      </FormSection>
+      <FormSection id="sectionMemberAddress" title="Address">
+        <MemberAddressFields control={control} setValue={setValue} form={form} stateRequired={stateRequired} />
+      </FormSection>
+      <FormSection id="sectionMemberProfile" title="Education And Work">
+        <MemberProfileFields control={control} setValue={setValue} options={options} />
+      </FormSection>
+      <FormActions>
         <Button startIcon={<Icon as={Send} />} id="btnSendMemberRegistration" type="submit" variant="primary" loading={isSubmitting}>Send Registration</Button>
       </FormActions>
     </Form>

@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Controllers.ReligiousPerson
 {
     /// <summary>
-    /// API controller for the Religious Women screens of the Diocese microservice (menu feature "Religious Women"): the religious women of the signed-in user's diocese with their sacraments,
+    /// API controller for the Religious Women screens of the Diocese microservice (menu feature "Religious Orders Women"): the religious women of the signed-in user's diocese with their sacraments,
     /// education, formation, contact details, sign-in account and photo. Every action needs a signed-in user with the right on the feature: Read Only may read,
     /// Read/Write may also change. The type (Women) is fixed by this controller and passed to the shared DPCommon service.
     /// Service Responsibility:

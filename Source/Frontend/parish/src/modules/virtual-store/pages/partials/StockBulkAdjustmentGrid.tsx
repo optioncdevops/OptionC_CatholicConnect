@@ -5,16 +5,31 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { digitsOnly } from '@app/utilities/inputFormat'
 import { useAdjustStockBulk, useStockBalance, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreBulkAdjustmentGridRow } from '../../types/VirtualStore.types'
 import { STORE_ADJUSTMENT_PAGE_SIZE, adjustmentDifference, adjustmentDifferenceText, adjustmentGridValues, newSubmissionKey, toBulkAdjustmentInput, toStockBalanceQuery } from '../../utils/storeInventoryUtils'
 import { lookupOptions } from '../../utils/virtualStoreUtils'
 import { STORE_FIELD_LIMITS, STORE_MESSAGES, storeBulkAdjustmentSchema } from '../../validators/VirtualStore.validator'
 
+/** The errors of the grid without the one of the row at `position`. */
+const omitKey = (errors: Record<number, string>, position: number): Record<number, string> => {
+  if (!(position in errors)) return errors
+  return Object.fromEntries(Object.entries(errors).filter(([key]) => key !== String(position)))
+}
+
+/** True when the Adjusted Stock is entered and differs from the Current Stock: only then the Reason is entered. */
+const isAdjusted = (adjusted: string, current: number): boolean => {
+  const difference = adjustmentDifference(adjusted, current)
+  return difference !== undefined && difference !== 0
+}
+
 export interface StockBulkAdjustmentGridProps {
   pageTitle: string
+  /** The search text the grid opens with (the name of the item chosen on another tab). */
+  initialSearch: string
 }
 
 /**
@@ -23,14 +38,14 @@ export interface StockBulkAdjustmentGridProps {
  * from the current stock are posted (each needs a reason), together in one operation with one submission key, so a double press cannot post them twice; the API keeps every adjustment
  * with its reason, date and user in the stock history. A change of page, search, sort or filter drops the entries not yet saved; Cancel starts again.
  */
-export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridProps) {
+export function StockBulkAdjustmentGrid({ pageTitle, initialSearch }: StockBulkAdjustmentGridProps) {
   //#region Hooks
   const options = useStoreItemOptions()
   const adjustBulk = useAdjustStockBulk()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE })
+  const [state, setState] = useState<TableState>({ ...INITIAL_TABLE_STATE, pageSize: STORE_ADJUSTMENT_PAGE_SIZE, search: initialSearch })
   const [categoryId, setCategoryId] = useState('')
   const [counts, setCounts] = useState<Record<number, string>>({})
   const [reasons, setReasons] = useState<Record<number, string>>({})
@@ -62,13 +77,19 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
     dropEntries()
   }
 
+  /** Keeps only digits in the Adjusted Stock and removes the errors of that row as soon as it is edited. */
   const changeCount = useCallback((itemId: number, counted: string) => {
-    setCounts((current) => ({ ...current, [itemId]: counted }))
-  }, [])
+    setCounts((current) => ({ ...current, [itemId]: digitsOnly(counted) }))
+    const position = items.findIndex((row) => row.id === itemId)
+    setErrors((current) => omitKey(current, position))
+    setReasonErrors((current) => omitKey(current, position))
+  }, [items])
 
   const changeReason = useCallback((itemId: number, text: string) => {
     setReasons((current) => ({ ...current, [itemId]: text }))
-  }, [])
+    const position = items.findIndex((row) => row.id === itemId)
+    setReasonErrors((current) => omitKey(current, position))
+  }, [items])
 
   const cancel = () => { dropEntries() }
 
@@ -127,6 +148,7 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
           value={row.original.counted}
           error={row.original.error}
           inputMode="numeric"
+          maxLength={STORE_FIELD_LIMITS.quantityDigits}
           autoComplete="off"
           onChange={(e) => { changeCount(row.original.itemId, e.target.value) }}
         />
@@ -155,6 +177,7 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
           placeholder="Enter reason"
           value={row.original.reason}
           error={row.original.reasonError}
+          disabled={!isAdjusted(row.original.counted, row.original.current)}
           maxLength={STORE_FIELD_LIMITS.stockReason}
           autoComplete="off"
           onChange={(e) => { changeReason(row.original.itemId, e.target.value) }}
@@ -176,7 +199,7 @@ export function StockBulkAdjustmentGrid({ pageTitle }: StockBulkAdjustmentGridPr
       <FilterBar>
         <Select id="filterBulkAdjustmentCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
       </FilterBar>
-      <Text id="txtBulkAdjustmentHint" tone="muted">{`${String(data?.totalCount ?? 0)} Items. Enter the adjusted stock and the reason of each item you are correcting, then save them together.`}</Text>
+      <Alert id="txtBulkAdjustmentHint" tone="info">{`${String(data?.totalCount ?? 0)} Items. Enter the adjusted stock and the reason of each item you are correcting, then save them together.`}</Alert>
       <DataTable
         id="tblBulkAdjustment"
         columns={columns}

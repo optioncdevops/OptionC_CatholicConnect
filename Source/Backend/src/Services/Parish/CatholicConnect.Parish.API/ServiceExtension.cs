@@ -37,6 +37,7 @@
             services.AddScoped<IFamilyTransferRequestRepository, FamilyTransferRequestRepository>();
             services.AddScoped<IFamilyFormationRepository, FamilyFormationRepository>();
             services.AddScoped<IFamilyProfileRepository, FamilyProfileRepository>();
+            services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
             services.AddScoped<IMemberRepository, MemberRepository>();
             services.AddScoped<IMemberNoteRepository, MemberNoteRepository>();
             services.AddScoped<IStaffRepository, StaffRepository>();
@@ -54,9 +55,13 @@
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<ICommunicationCenterRepository, CommunicationCenterRepository>();
             services.AddScoped<ISacramentalRecordRepository, SacramentalRecordRepository>();
+            services.AddScoped<ISacramentApplicationRepository, SacramentApplicationRepository>();
+            services.AddScoped<IMyHouseholdRepository, MyHouseholdRepository>();
             services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+            services.AddScoped<IFamilyMemberRequestRepository, FamilyMemberRequestRepository>();
             services.AddScoped<IMinistryRepository, MinistryRepository>();
+            services.AddScoped<ICommunityDirectoryRepository, CommunityDirectoryRepository>();
             services.AddScoped<IParishProgramRepository, ParishProgramRepository>();
             services.AddScoped<IActivityRepository, ActivityRepository>();
             services.AddScoped<IMeetingRepository, MeetingRepository>();
@@ -154,6 +159,7 @@
             services.AddScoped<IFamilyTransferRequestService, FamilyTransferRequestService>();
             services.AddScoped<IFamilyFormationService, FamilyFormationService>();
             services.AddScoped<IFamilyProfileService, FamilyProfileService>();
+            services.AddScoped<IMemberProfileService, MemberProfileService>();
             services.AddScoped<IMemberService, MemberService>();
             services.AddScoped<IMemberNoteService, MemberNoteService>();
             services.AddScoped<IStaffService, StaffService>();
@@ -170,10 +176,14 @@
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<ICommunicationCenterService, CommunicationCenterService>();
             services.AddScoped<ISacramentalRecordService, SacramentalRecordService>();
+            services.AddScoped<ISacramentApplicationService, SacramentApplicationService>();
+            services.AddScoped<IMyHouseholdService, MyHouseholdService>();
             services.AddScoped<ISacramentRequestService, SacramentRequestService>();
             services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();
             services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<IFamilyMemberRequestService, FamilyMemberRequestService>();
             services.AddScoped<IMinistryService, MinistryService>();
+            services.AddScoped<ICommunityDirectoryService, CommunityDirectoryService>();
             services.AddScoped<IParishProgramService, ParishProgramService>();
             services.AddScoped<IActivityService, ActivityService>();
             services.AddScoped<IMeetingService, MeetingService>();
