@@ -12,7 +12,7 @@ import { openInNewTab } from '@app/utilities/openInNewTab'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteParishVideo, useParishVideos } from '../../hooks/usePrayerContent'
 import type { ParishVideoRow } from '../../types/PrayerContent.types'
-import { VIDEO_KIND, durationLabel, toPrayerContentQuery, videoKindLabel } from '../../utils/prayerContentUtils'
+import { isAccessDenied, VIDEO_KIND, durationLabel, toPrayerContentQuery, videoKindLabel } from '../../utils/prayerContentUtils'
 import { ParishVideoModal } from './ParishVideoModal'
 
 interface ParishVideosSectionProps {
@@ -98,44 +98,46 @@ export function ParishVideosSection({ pageTitle, canWrite }: ParishVideosSection
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardParishVideos"
-        title="Videos"
-        description="Recorded homilies and faith formation videos displayed on Livestream & Videos."
-        icon={<Icon as={Play} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddParishVideo" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblParishVideos"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="parish-videos"
-          emptyTitle="No Videos"
-          emptyDescription="Add the recorded homilies and faith formation videos members see."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Text weight="semibold">{row.title}</Text>
-                <Badge tone={row.kind === VIDEO_KIND.homily ? 'primary' : 'info'}>{videoKindLabel(row.kind)}</Badge>
-              </Row>
-              <Row justify="between" align="center" gap={2}>
-                <Text size="xs" tone="muted">{`${durationLabel(row.durationSeconds)} · ${formatDate(row.publishedOn)}`}</Text>
-                <RowActionsMenu
-                  rowDomId={`tblParishVideosRow${intToText(row.id)}`}
-                  suffix={intToText(row.id)}
-                  rowLabel={row.title}
-                  items={rowActions(row)}
-                />
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardParishVideos"
+          title="Videos"
+          description="Recorded homilies and faith formation videos displayed on Livestream & Videos."
+          icon={<Icon as={Play} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddParishVideo" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblParishVideos"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            exportFileName="parish-videos"
+            emptyTitle="No Videos"
+            emptyDescription="Add the recorded homilies and faith formation videos members see."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Text weight="semibold">{row.title}</Text>
+                  <Badge tone={row.kind === VIDEO_KIND.homily ? 'primary' : 'info'}>{videoKindLabel(row.kind)}</Badge>
+                </Row>
+                <Row justify="between" align="center" gap={2}>
+                  <Text size="xs" tone="muted">{`${durationLabel(row.durationSeconds)} · ${formatDate(row.publishedOn)}`}</Text>
+                  <RowActionsMenu
+                    rowDomId={`tblParishVideosRow${intToText(row.id)}`}
+                    suffix={intToText(row.id)}
+                    rowLabel={row.title}
+                    items={rowActions(row)}
+                  />
+                </Row>
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {adding ? <ParishVideoModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <ParishVideoModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
       <ConfirmDialog

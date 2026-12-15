@@ -10,7 +10,7 @@ import { formatLongDate, isoDatePart, shiftIsoDate, todayIsoDate } from '@app/ut
 import { intToText } from '@app/utilities/valueConvert'
 import { useReadingsByDate } from '../../hooks/useReadings'
 import type { DailyReadingsState } from '../../types/Reading.types'
-import { DAILY_READINGS_PATH, GOSPEL_TEXT_DEFAULT_STEP, GOSPEL_TEXT_SIZES, READING_EMPTY_TEXT, READING_KIND, READING_PREVIEW_LINES, orderedReadings, readingAnchorId, readingKindLabel, readingSectionKind, readingTextLines } from '../../utils/readingUtils'
+import { DAILY_READINGS_PATH, GOSPEL_TEXT_DEFAULT_STEP, GOSPEL_TEXT_SIZES, READING_KIND, READING_PREVIEW_LINES, orderedReadings, readingAnchorId, readingEmptyText, readingKindLabel, readingSectionKind, readingTextLines } from '../../utils/readingUtils'
 
 const CARD_TITLE = 'Today’s Mass Readings'
 
@@ -73,7 +73,7 @@ export function DailyReadingsCard() {
           <Skeleton height="lg" />
         </Show>
         <Show when={isEmpty}>
-          <EmptyState title="No Readings" description={READING_EMPTY_TEXT} icon={<Icon as={BookOpen} />} />
+          <EmptyState title="No Readings" description={readingEmptyText(shownDate)} icon={<Icon as={BookOpen} />} />
         </Show>
         <Show when={data && chosen}>
           {data && chosen ? (

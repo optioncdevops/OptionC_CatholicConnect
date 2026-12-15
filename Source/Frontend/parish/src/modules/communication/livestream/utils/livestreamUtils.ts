@@ -20,6 +20,9 @@ export const VIDEO_CATEGORY_ALL = 'All'
 /** Fixed texts of the Livestream & Videos tab. */
 export const LIVESTREAM_TEXT = Object.freeze({
   noFeatured: 'No broadcast is scheduled.',
+  reminderUpcoming: "You'll get a notification when we go live.",
+  reminderWhileLive: 'We are live now. This reminder is for the next broadcast.',
+  liveNoLink: 'We are live now. Join us in the church.',
   noHomilies: 'No recorded homilies yet.',
   noVideos: 'No videos have been added yet.',
   noAdoration: 'No adoration hours are planned yet.',

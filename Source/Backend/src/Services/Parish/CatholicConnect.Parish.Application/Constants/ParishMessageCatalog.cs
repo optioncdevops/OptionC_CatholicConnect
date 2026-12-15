@@ -2052,6 +2052,18 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: a web address is longer than PrayerContentLimits.UrlMaxLength.</summary>
         public const string ContentUrlTooLong = "Address must be at most 500 characters.";
 
+        /// <summary>Validation: the resource link is not an http or https web address.</summary>
+        public const string ResourceLinkInvalid = "Resource Link Must Be A Valid Web Address.";
+
+        /// <summary>Validation: the livestream stream link is not an http or https web address.</summary>
+        public const string StreamLinkInvalid = "Stream Link Must Be A Valid Web Address.";
+
+        /// <summary>Validation: the livestream replay link is not an http or https web address.</summary>
+        public const string ReplayLinkInvalid = "Replay Link Must Be A Valid Web Address.";
+
+        /// <summary>Validation: the video link is not an http or https web address.</summary>
+        public const string VideoLinkInvalid = "Video Link Must Be A Valid Web Address.";
+
         /// <summary>Validation: the subtitle is longer than PrayerContentLimits.SubtitleMaxLength.</summary>
         public const string ContentSubtitleTooLong = "Subtitle must be at most 200 characters.";
 
@@ -2062,7 +2074,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string LivestreamEndRequired = "End time is required.";
 
         /// <summary>Validation: the end time is before the start time.</summary>
-        public const string LivestreamEndBeforeStart = "End time must not be before the start time.";
+        public const string LivestreamEndNotAfterStart = "End time must be after the start time.";
 
         /// <summary>Validation: the category of a video is missing.</summary>
         public const string VideoCategoryRequired = "Category is required.";

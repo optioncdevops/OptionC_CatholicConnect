@@ -4,7 +4,7 @@ export interface ResourceLinkProps {
   id?: string
   title: string
   description?: string
-  /** The outside address; it opens in a new tab. Not used with `onOpen`. */
+  /** The outside address; it opens in a new tab. Only an http or https address becomes a link: any other (a `javascript:` or relative address from data) leaves the card as plain text. Not used with `onOpen`. */
   href?: string
   /** A resource with a file: the card is a button that opens the file in a window instead of a link. */
   onOpen?: () => void
@@ -26,6 +26,8 @@ export function ResourceLink({ id, title, description, href, onOpen, icon }: Res
   )
   return onOpen ? (
     <button id={id} type="button" onClick={onOpen} className={className}>{body}</button>
+  ) : !href || !/^https?:\/\//i.test(href) ? (
+    <div id={id} className={className}>{body}</div>
   ) : (
     <a id={id} href={href} target="_blank" rel="noopener noreferrer" className={className}>{body}</a>
   )
