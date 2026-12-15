@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormFileDropzone, FormRequiredNote, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
-import { Button, Icon, Modal } from '@app/components/ui'
+import { Button, Icon, ImagePreview, Modal } from '@app/components/ui'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useCreateCertificateTemplate, useUpdateCertificateTemplate } from '../../hooks/useReportSettings'
+import { useCertificateTemplateBanner, useCreateCertificateTemplate, useUpdateCertificateTemplate } from '../../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateDetailsFormValues, CertificateTemplateDialogMode } from '../../types/ReportSetting.types'
-import { SACRAMENT_OPTIONS, sourceTemplateOptions, toTemplateCreateInput, toTemplateDetailsFormValues, toTemplateUpdateInput } from '../../utils/reportSettingUtils'
-import { CERTIFICATE_TEMPLATE_FIELD_LIMITS, certificateTemplateDetailsSchema } from '../../validators/ReportSetting.validator'
+import { dialogPictureTemplate, SACRAMENT_OPTIONS, showsBanner, sourceTemplateOptions, templatePreview, toTemplateCreateInput, toTemplateDetailsFormValues, toTemplateUpdateInput } from '../../utils/reportSettingUtils'
+import { CERTIFICATE_BANNER_FILE_LIMITS, CERTIFICATE_TEMPLATE_FIELD_LIMITS, certificateTemplateDetailsSchema } from '../../validators/ReportSetting.validator'
 
 /** The props of the template dialog: what it does, every template the parish can use (the "Template To Copy" choices), the page title and what follows a save. */
 export interface CertificateTemplateDialogProps {
@@ -28,8 +29,9 @@ const DIALOG_TITLES = Object.freeze({ create: 'New Template', copy: 'Copy Templa
 
 /**
  * The New Template, Copy Template and Edit Template dialog of Report Settings. A new template takes a sacrament and starts from a blank certificate or from any template
- * of that sacrament (a built-in layout or one of the parish's own), and is an independent copy: designing it never changes its source. Copy Template starts from the row's
- * template. Edit changes only the name and description of a parish template (its layout is changed in the designer). A refused save stays in the dialog.
+ * of that sacrament (a built-in layout, one of the diocese or one of the parish's own), and is an independent copy: designing it never changes its source. Copy Template
+ * starts from the row's template. A copy keeps the source's picture (its banner is copied on the server) unless another banner image is chosen here. Edit changes the
+ * name, the description and the banner (a new image, or Remove Banner) of a parish template; its layout is changed in the designer. A refused save stays in the dialog.
  */
 export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose, onCreated }: CertificateTemplateDialogProps) {
   //#region Hooks
@@ -47,8 +49,15 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
     resolver: zodResolver(certificateTemplateDetailsSchema),
     defaultValues: toTemplateDetailsFormValues(mode),
   })
-  const sacramentType = useWatch({ control, name: 'sacramentType' })
+  const [sacramentType, sourceTemplateId, banner, removeBanner] = useWatch({ control, name: ['sacramentType', 'sourceTemplateId', 'banner', 'removeBanner'] })
   const sources = useMemo(() => sourceTemplateOptions(templates, sacramentType), [templates, sacramentType])
+  const pictureTemplate = dialogPictureTemplate(mode, templates, sourceTemplateId)
+  const savedBanner = useCertificateTemplateBanner(pictureTemplate)
+  const savedBannerUrl = useObjectUrl(savedBanner.data)
+  const newBannerUrl = useObjectUrl(banner[0])
+  const currentPicture = pictureTemplate && showsBanner(pictureTemplate) ? savedBannerUrl : pictureTemplate && templatePreview(pictureTemplate)
+  const shownPicture = newBannerUrl ?? (removeBanner ? undefined : currentPicture)
+  const canRemoveBanner = mode.kind === 'edit' && mode.template.hasBanner && banner.length === 0
   //#endregion
 
   //#region Effects
@@ -91,6 +100,12 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
             hint="A copy belongs to the parish: designing it never changes the template it was copied from." />
         </Show>
         <FormTextarea control={control} id="txtaTemplateDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={CERTIFICATE_TEMPLATE_FIELD_LIMITS.description} />
+        <ImagePreview id="imgTemplatePicture" src={shownPicture} alt={pictureTemplate?.name ?? 'Template'} caption={banner[0]?.name ?? (shownPicture ? 'Current Picture' : 'No Picture')} fit="contain" loading={savedBanner.isLoading} />
+        <FormFileDropzone control={control} id="fileTemplateBanner" name="banner" label="Banner Image" extensions={CERTIFICATE_BANNER_FILE_LIMITS.extensions} maxSizeMb={CERTIFICATE_BANNER_FILE_LIMITS.maxSizeMb}
+          hint={mode.kind === 'edit' ? 'A PNG or JPEG image of at most 1 MB replaces the current picture of the template.' : 'A PNG or JPEG image of at most 1 MB; without one, a copy keeps the picture of the template it is copied from.'} />
+        <Show when={canRemoveBanner}>
+          <Button startIcon={<Icon as={removeBanner ? Undo2 : Trash2} />} id="btnRemoveTemplateBanner" variant="outline" onClick={() => { setValue('removeBanner', !removeBanner, { shouldDirty: true }) }}>{removeBanner ? 'Keep Banner' : 'Remove Banner'}</Button>
+        </Show>
         <FormRequiredNote id="txtTemplateRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveCertificateTemplate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

@@ -3,7 +3,7 @@ import { Stack } from '@app/components/layout'
 import { Badge, ContactCard, Icon, LetterFilter } from '@app/components/ui'
 import { HeartHandshake, Mail, MapPin, Phone } from '@app/components/icons/fontAwesome'
 import { useCommunityDirectoryFamilies, useCommunityDirectoryLetters } from '../../hooks/useCommunityDirectory'
-import { addressText, familyTitle, memberCountText } from '../../utils/communityDirectoryUtils'
+import { addressText, familyTitle } from '../../utils/communityDirectoryUtils'
 import DirectoryCardGrid from './DirectoryCardGrid'
 import DirectoryMessageButton from './DirectoryMessageButton'
 
@@ -47,16 +47,15 @@ export default function DirectoryMembersTab() {
               avatarName={family.name}
               subtitle={family.headName ?? undefined}
               description={family.childrenNames ?? undefined}
-              badge={family.isMine ? <Badge tone="primary">You</Badge> : <Badge tone="neutral">{memberCountText(family.memberCount)}</Badge>}
+              badge={family.isMine ? <Badge tone="primary">You</Badge> : undefined}
               highlighted={family.isMine}
               lines={[
                 ...(family.homePhone ? [{ id: `txtFamilyPhone${key}`, icon: <Icon as={Phone} />, text: family.homePhone }] : []),
                 ...(family.email ? [{ id: `txtFamilyEmail${key}`, icon: <Icon as={Mail} />, text: family.email }] : []),
-                ...(family.city || family.streetAddress ? [{ id: `txtFamilyAddress${key}`, icon: <Icon as={MapPin} />, text: addressText([family.streetAddress, family.city, family.stateName]) }] : []),
+                ...(family.streetAddress ? [{ id: `txtFamilyAddress${key}`, icon: <Icon as={MapPin} />, text: addressText([family.streetAddress, family.city, family.stateName]) }] : []),
                 ...(family.ministryNames ? [{ id: `txtFamilyMinistries${key}`, icon: <Icon as={HeartHandshake} />, text: family.ministryNames }] : []),
               ]}
               emptyText="No contact details shared."
-              meta={family.isMine ? memberCountText(family.memberCount) : undefined}
               actions={family.messageUserId === null ? undefined : <DirectoryMessageButton id={`ibtnMessageFamily${key}`} userId={family.messageUserId} name={familyTitle(family.name)} />}
             />
           )

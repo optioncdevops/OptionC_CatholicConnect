@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { NewsletterCurrentInput, NewsletterDetail, NewsletterInput, NewsletterOptions, NewsletterQuery, NewsletterRow, NewsletterUpdateInput } from '../types/Newsletter.types'
+import type { NewsletterCategoryInput, NewsletterCurrentInput, NewsletterDetail, NewsletterInput, NewsletterOptions, NewsletterQuery, NewsletterRow, NewsletterUpdateInput } from '../types/Newsletter.types'
 
 const route = (action: string) => apiPath('parish', 'Newsletter', action)
 
@@ -21,6 +21,10 @@ export const newsletterService = {
   /** The publications and the roles the parish may choose (the parishes are empty in the Parish portal). */
   options: async (): Promise<ApiResult<NewsletterOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<NewsletterOptions>>(route('GetNewsletterOptions'))),
+
+  /** Adds a newsletter category from the + of the form (`SupportData/SaveSupportData`, Data Acquisition write right); answers the new id. */
+  createCategory: async (input: NewsletterCategoryInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(apiPath('parish', 'SupportData', 'SaveSupportData'), input)),
 
   /** Adds a newsletter; the answer's data is the new id (201). */
   create: async (input: NewsletterInput): Promise<ApiResult<number>> =>

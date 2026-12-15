@@ -120,6 +120,9 @@ export function OrderDetailModal({ orderId, pageTitle, canWrite, onClose }: Orde
               heldUntil={open && header.expiresAt !== null ? formatUtcDateTime(header.expiresAt) : undefined}
               receiptNumber={header.receiptNumber}
             />
+            <Show when={header.isGift}>
+              <Alert tone="info" title="Gift">{`For ${header.giftRecipientName ?? ''} (${header.giftRecipientEmail ?? ''}, ${header.giftRecipientPhone ?? ''})${header.giftMessage ? `: ${header.giftMessage}` : ''}`}</Alert>
+            </Show>
             <Show when={delivered}>
               <Alert tone="info" title={STORE_FULFILMENT_LABEL[header.fulfilmentType]}>{`This order is delivered to ${deliveryPlaceText(header.city, header.zip)}. Open it from the Receipts grid to pack, ship and hand it over.`}</Alert>
             </Show>

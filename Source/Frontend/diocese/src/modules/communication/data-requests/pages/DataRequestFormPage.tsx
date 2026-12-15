@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, QuickAddButton } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -13,8 +13,9 @@ import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDataRequestFormOptions, useDataRequestList, useSaveDataRequest } from '../hooks/useDataRequests'
 import type { DataRequestFormValues } from '../types/DataRequest.types'
-import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, categoryIdFromState, emptyDataRequest, requestIdFromState, toDataRequestFormValues, toDataRequestInput } from '../utils/dataRequestUtils'
+import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, categoryIdFromState, categoryOptionByName, emptyDataRequest, requestIdFromState, toDataRequestFormValues, toDataRequestInput } from '../utils/dataRequestUtils'
 import { DATA_REQUEST_FIELD_LIMITS, dataRequestSchema } from '../validators/DataRequest.validator'
+import { CategoryFormModal } from './partials/CategoryFormModal'
 
 /**
  * Add and edit one data request to the Catholic schools (legacy `/request`): the name, the category, the type of data asked for, the type of
@@ -36,13 +37,14 @@ export default function DataRequestFormPage() {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [today] = useState(todayIsoDate)
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
   //#endregion
 
   //#region Form
   const existing = useMemo(() => (id === undefined ? undefined : requests.data?.find((request) => request.id === id)), [id, requests.data])
   const savedDueDate = isEdit ? existing?.dueDate ?? '' : ''
   const schema = useMemo(() => dataRequestSchema(today, savedDueDate), [today, savedDueDate])
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<DataRequestFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<DataRequestFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyDataRequest(categoryIdFromState(location.state)),
     values: existing ? toDataRequestFormValues(existing) : undefined,
@@ -65,6 +67,13 @@ export default function DataRequestFormPage() {
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
+
+  // The legacy save answers no id: read the options again and select the category with the saved name.
+  const categoryAdded = async (name: string) => {
+    const fresh = await options.refetch()
+    const added = categoryOptionByName(fresh.data?.categories ?? [], name)
+    if (added) setValue('categoryId', added.value, { shouldValidate: true, shouldDirty: true })
+  }
   //#endregion
 
   //#region Render
@@ -98,7 +107,8 @@ export default function DataRequestFormPage() {
         <FormSection id="sectionDataRequestDetails" title="Data Request Details">
           <FormGrid cols={3}>
             <FormTextField id="txtDataRequestName" control={control} name="name" label="Request Name" required autoFocus placeholder="Enter request name" maxLength={DATA_REQUEST_FIELD_LIMITS.name} />
-            <FormSelect id="ddlDataRequestCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={options.data?.categories ?? []} loading={options.isLoading} />
+            <FormSelect id="ddlDataRequestCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={options.data?.categories ?? []} loading={options.isLoading}
+              actionButton={access.canWrite ? <QuickAddButton id="ibtnAddDataRequestCategory" label="Add Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormSelect id="ddlDataRequestType" control={control} name="typeId" label="Type Of Data Requested" required placeholder="Select type of data requested" options={options.data?.types ?? []} loading={options.isLoading} />
             <FormSelect id="ddlDataRequestSchoolType" control={control} name="schoolType" label="Type Of Schools" required placeholder="Select type of schools" options={options.data?.schoolTypes ?? []} loading={options.isLoading} />
             <FormTextField id="dtpDataRequestDueDate" control={control} name="dueDate" label="Due Date" type="date" required placeholder="Select due date" min={savedDueDate !== '' && savedDueDate < today ? savedDueDate : today} />
@@ -116,6 +126,7 @@ export default function DataRequestFormPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelDataRequest" variant="outline" onClick={() => { void navigate(DATA_REQUEST_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
+      <CategoryFormModal open={categoryAddOpen} onSaved={(name) => { void categoryAdded(name) }} onClose={() => { setCategoryAddOpen(false) }} />
     </Stack>
   )
   //#endregion

@@ -11,7 +11,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useAdorationAdorers, useAdorationHours, useDeleteAdorationHour } from '../../hooks/usePrayerContent'
 import type { AdorationHourRow } from '../../types/PrayerContent.types'
-import { hourLabel, sortAdorationHoursGrouped, toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, hourLabel, sortAdorationHoursGrouped, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { AdorationHourModal } from './AdorationHourModal'
 import { ContentPeopleModal } from './ContentPeopleModal'
 
@@ -41,7 +41,6 @@ export function AdorationHoursSection({ pageTitle, canWrite }: AdorationHoursSec
 
   //#region Functions
   const rowActions = useCallback((row: AdorationHourRow): RowActionItem[] => [
-    { key: 'adorers', id: 'menuItemAdorationAdorers', label: 'View Adorers', icon: <Icon as={Users} />, menuOnly: true, onSelect: () => { setAdorersOf(row) } },
     ...(canWrite
       ? [
           { key: 'edit', id: 'menuItemEditAdorationHour', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },
@@ -96,57 +95,59 @@ export function AdorationHoursSection({ pageTitle, canWrite }: AdorationHoursSec
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardAdorationHours"
-        title="Adoration Hours"
-        description="Scheduled adoration hours grouped by date and location. Click an adorer count to view sign-ups."
-        icon={<Icon as={Clock} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddAdorationHour" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Hours</Button> : undefined}
-      >
-        <DataTable
-          id="tblAdorationHours"
-          embedded
-          columns={columns}
-          data={groupedItems}
-          getRowId={(row) => String(row.id)}
-          groupBy={(row) => `${formatDate(row.dayDate)} · ${row.location?.trim() || 'Parish Chapel'}`}
-          loading={isLoading || isFetching}
-          exportFileName="adoration-hours"
-          emptyTitle="No Adoration Hours"
-          emptyDescription="Add the hours of Eucharistic Adoration members can sign up for."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="center" gap={2}>
-                <Stack gap={0}>
-                  <Text weight="semibold">{hourLabel(row.startHour)}</Text>
-                  <Text size="xs" tone="muted">{row.location ?? 'Parish Chapel'}</Text>
-                </Stack>
-                <Button
-                  id={`btnMobileAdorersCount${intToText(row.id)}`}
-                  size="xs"
-                  variant="secondary"
-                  startIcon={<Icon as={Users} size="xs" />}
-                  onClick={() => { setAdorersOf(row) }}
-                >
-                  {`${intToText(row.adorers)} adorers`}
-                </Button>
-              </Row>
-              {canWrite ? (
-                <Row justify="end">
-                  <RowActionsMenu
-                    rowDomId={`tblAdorationHoursRow${intToText(row.id)}`}
-                    suffix={intToText(row.id)}
-                    rowLabel={`${formatDate(row.dayDate)} ${hourLabel(row.startHour)}`}
-                    items={rowActions(row)}
-                  />
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardAdorationHours"
+          title="Adoration Hours"
+          description="Scheduled adoration hours grouped by date and location. Click an adorer count to view sign-ups."
+          icon={<Icon as={Clock} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddAdorationHour" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Hours</Button> : undefined}
+        >
+          <DataTable
+            id="tblAdorationHours"
+            embedded
+            columns={columns}
+            data={groupedItems}
+            getRowId={(row) => String(row.id)}
+            groupBy={(row) => `${formatDate(row.dayDate)} · ${row.location?.trim() || 'Parish Chapel'}`}
+            loading={isLoading || isFetching}
+            exportFileName="adoration-hours"
+            emptyTitle="No Adoration Hours"
+            emptyDescription="Add the hours of Eucharistic Adoration members can sign up for."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="center" gap={2}>
+                  <Stack gap={0}>
+                    <Text weight="semibold">{hourLabel(row.startHour)}</Text>
+                    <Text size="xs" tone="muted">{row.location ?? 'Parish Chapel'}</Text>
+                  </Stack>
+                  <Button
+                    id={`btnMobileAdorersCount${intToText(row.id)}`}
+                    size="xs"
+                    variant="secondary"
+                    startIcon={<Icon as={Users} size="xs" />}
+                    onClick={() => { setAdorersOf(row) }}
+                  >
+                    {`${intToText(row.adorers)} adorers`}
+                  </Button>
                 </Row>
-              ) : null}
-            </Stack>
-          )}
-        />
-      </Card>
+                {canWrite ? (
+                  <Row justify="end">
+                    <RowActionsMenu
+                      rowDomId={`tblAdorationHoursRow${intToText(row.id)}`}
+                      suffix={intToText(row.id)}
+                      rowLabel={`${formatDate(row.dayDate)} ${hourLabel(row.startHour)}`}
+                      items={rowActions(row)}
+                    />
+                  </Row>
+                ) : null}
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {adding ? <AdorationHourModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <AdorationHourModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
       {adorersOf ? <ContentPeopleModal pageTitle={pageTitle} title="Adorers" recordId={adorersOf.id} usePeople={useAdorationAdorers} onClose={() => { setAdorersOf(null) }} /> : null}

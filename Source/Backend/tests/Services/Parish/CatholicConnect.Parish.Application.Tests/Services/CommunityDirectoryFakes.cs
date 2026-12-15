@@ -50,7 +50,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the answer of GetContactOptionListAsync.</summary>
         public List<DirectoryContactOptionResult> ContactOptions { get; set; } = [];
 
-        /// <summary>Gets or sets the result code answered by AddContactAsync, UpdateContactAsync and DeleteContactAsync.</summary>
+        /// <summary>Gets or sets the result code answered by AddContactAsync, UpdateContactAsync, DeleteContactAsync and ExpressInterestAsync.</summary>
         public int ContactResult { get; set; } = 1;
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
@@ -224,6 +224,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public Task<int> DeleteContactAsync(int id)
         {
             Touch(id);
+            return Task.FromResult(ContactResult);
+        }
+
+        /// <summary>Records the interest and returns the configured result code.</summary>
+        /// <param name="input">The ministry and the note.</param>
+        /// <returns>The configured result code.</returns>
+        public Task<int> ExpressInterestAsync(MinistryInterestDTO input)
+        {
+            Touch(input);
             return Task.FromResult(ContactResult);
         }
     }

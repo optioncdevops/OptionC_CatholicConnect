@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextarea } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, ScrollArea, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, EmptyState, IconButton, Icon, Skeleton, TertiaryCard } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -67,7 +67,7 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
   const total = entries.data?.totalCount ?? 0
   return (
     <Card id="cardPrayerJournal" title="My Prayer Journal" description={TODAY_TEXT.journalSubtitle} icon={<Icon as={BookOpen} />} header="band">
-      <Stack gap={4}>
+      <Grid cols={canWrite ? 2 : 1} gap={4} align="stretch">
         <Show when={canWrite}>
           <Form id="formPrayerJournal" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
             <FormTextarea control={control} id="txtaJournalEntry" name="entry" label="Journal Entry" rows={3} placeholder="Private - only you can see this." maxLength={TODAY_FIELD_LIMITS.entry} showCount required />
@@ -76,6 +76,7 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
             </FormActions>
           </Form>
         </Show>
+        <Stack gap={3}>
         <Show when={entries.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(entries.error)}</Alert>
         </Show>
@@ -85,6 +86,8 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
         <Show when={!entries.isLoading && !entries.error && items.length === 0}>
           <EmptyState title="No Entries Yet" description={TODAY_TEXT.noJournalEntries} icon={<Icon as={BookOpen} />} />
         </Show>
+        <ScrollArea id="areaJournalEntries" label="Journal Entries" height={canWrite ? 'fill' : 'sm'}>
+        <Stack gap={3}>
         {items.map((item) => (
           <TertiaryCard key={item.id} id={`cardJournalEntry${intToText(item.id)}`}>
             <Row justify="between" align="start" gap={2}>
@@ -98,12 +101,15 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
             </Row>
           </TertiaryCard>
         ))}
+        </Stack>
+        </ScrollArea>
         <Show when={items.length < total && pageSize < JOURNAL_PAGE_MAX}>
           <Row justify="center">
             <Button id="btnShowMoreJournal" variant="outline" loading={entries.isFetching} onClick={() => { setPageSize((current) => current + JOURNAL_PAGE_STEP) }}>Show More</Button>
           </Row>
         </Show>
-      </Stack>
+        </Stack>
+      </Grid>
       <ConfirmDialog
         id="dlgDeleteJournalEntry"
         open={toDelete !== null}

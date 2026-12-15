@@ -39,6 +39,8 @@ interface BaseRadioGroupProps extends FormFieldInfoTooltipProp {
   /** Change handler for uncontrolled/controlled usage outside of react-hook-form */
   onValueChange?: (value: string) => void;
   tabIndex?: number;
+  /** Focuses the checked option (else the first one) when the group is first shown: the first control of a form (F-21). */
+  autoFocus?: boolean;
 }
 
 export interface RadioGroupProps<
@@ -71,6 +73,7 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   tabIndex,
+  autoFocus = false,
 }: RadioGroupProps<TFieldValues>) => {
   const [internalValue, setInternalValue] = React.useState<string | undefined>(
     defaultValue,
@@ -119,7 +122,7 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
           role="radiogroup"
           aria-invalid={!!mergedError}
         >
-          {options.map((opt) => {
+          {options.map((opt, index) => {
             const id = String(opt.id);
             const isChecked = currentSelected === id;
             const optionInputId = name ? `${name}-${id}` : `radio-${id}`;
@@ -144,6 +147,7 @@ const RadioGroupInner = <TFieldValues extends FieldValues = FieldValues>({
                   checked={isChecked}
                   disabled={disabled}
                   tabIndex={tabIndex}
+                  autoFocus={autoFocus && (isChecked || (!currentSelected && index === 0))}
                   onChange={() => { setSelected(id, fieldOnChange); }}
                 />
                 <span>{opt.value}</span>

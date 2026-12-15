@@ -161,11 +161,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             await Assert.ThrowsAsync<InvalidOperationException>(() => repository.RunDataToolAsync(new AIDataToolRunDTO { Procedure = StoredProcedure.DataToolDioceseGetBishopMessage, DioceseId = 1, UserId = 1, RoleId = 1, Limit = 5 }));
         }
 
-        /// <summary>The whitelist holds exactly the 13 tool procedures, all in the AIAssistant schema with the usp_DataTool_ prefix.</summary>
+        /// <summary>The whitelist holds exactly the 15 tool procedures, all in the AIAssistant schema with the usp_DataTool_ prefix.</summary>
         [Fact]
-        public void DataToolProcedures_AreTheThirteenToolProcedures()
+        public void DataToolProcedures_AreTheFifteenToolProcedures()
         {
-            Assert.Equal(13, StoredProcedure.DataToolProcedures.Count);
+            Assert.Equal(15, StoredProcedure.DataToolProcedures.Count);
             Assert.All(StoredProcedure.DataToolProcedures, name => Assert.StartsWith("AIAssistant.usp_DataTool_", name, StringComparison.Ordinal));
             Assert.DoesNotContain(StoredProcedure.DataToolRights, StoredProcedure.DataToolProcedures);
             Assert.DoesNotContain(StoredProcedure.DataToolAuditManage, StoredProcedure.DataToolProcedures);

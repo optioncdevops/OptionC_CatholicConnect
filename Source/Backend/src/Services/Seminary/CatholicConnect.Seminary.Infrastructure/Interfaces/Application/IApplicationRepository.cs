@@ -134,6 +134,21 @@ namespace CatholicConnect.Seminary.Infrastructure.Interfaces.Application
         #region PUT Methods
 
         /// <summary>
+        /// Changes the details of an open application of the entered seminary.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Application.
+        /// Request Flow: ApplicationService.UpdateAsync() -> IApplicationRepository.UpdateAsync() -> SQL Server.
+        /// Validation Details: ApplicationUpdateDTOValidator ran before the action.
+        /// Business Logic: In SQL Server: every field of the add form is replaced; the checklist, status and number stay; an Edit audit row.
+        /// Repository Interaction: StoredProcedure.ApplicationManage, ActionId DefaultNumber.Eleven.
+        /// Response Details: 1, or a negative result code.
+        /// </remarks>
+        /// <param name="input">The application and its new details.</param>
+        /// <returns>1, or a negative result code.</returns>
+        Task<int> UpdateAsync(ApplicationUpdateDTO input);
+
+        /// <summary>
         /// Sets the status, note and expiry of one checklist row.
         /// </summary>
         /// <remarks>

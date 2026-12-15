@@ -9,6 +9,9 @@ import { NEWSLETTER_FILE_KIND, NEWSLETTER_SOURCE_TYPE, NEWSLETTER_STATUS, NEWSLE
 /** The Newsletter list (menu feature Newsletters): the route path the access rights are read for. */
 export const NEWSLETTERS_PATH = '/newsletters'
 
+/** The Data Acquisition list (`SupportData` id of the Parish API) the + of the Category field adds to: Newsletter Category. */
+export const NEWSLETTER_CATEGORY_LIST = 8
+
 /** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */
 export const newsletterIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined

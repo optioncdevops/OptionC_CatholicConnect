@@ -167,10 +167,10 @@ export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeC
             )}
           </Stack>
         </PrimaryCard>
-        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
-          {composeOpen && <NewMessagePanel key={preset?.userId ?? 'office'} pageTitle={pageTitle} preset={preset} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
-          {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
-          {!composeOpen && openId === null && !conversations.isLoading && (
+        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
+          {composeOpen && <NewMessagePanel key={preset?.userId ?? 'office'} pageTitle={pageTitle} preset={preset} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
+          {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
+          {!composeOpen && openId === null && !conversations.isLoading && (
             <EmptyState
               title="Select A Conversation"
               description="Or start a new message to the parish office or one of the parish priests."
@@ -216,7 +216,7 @@ export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeC
           )}
         </PrimaryCard>
       </Grid>
-      <Text size="sm" tone="muted">Messages go to the parish office and are answered during office hours. For urgent pastoral care, call the parish office.</Text>
+      <Text size="sm" tone="muted">Messages are answered during office hours. For urgent pastoral care, call the parish office.</Text>
     </Stack>
   )
   //#endregion

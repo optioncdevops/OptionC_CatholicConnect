@@ -1,50 +1,58 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
-import { BookOpen, Church, GraduationCap, Plus, Save, ShieldCheck, Trash2, UserRound, Users, X } from '@app/components/icons/fontAwesome'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { BookOpen, Church, Flag, GraduationCap, House, Plus, Save, ShieldCheck, Trash2, UserRound, Users, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { FilterAction, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, IconButton } from '@app/components/ui'
+import { Alert, Button, Icon, IconButton, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useAdmissionLookups, useCreateApplication, useFindDuplicates } from '../hooks/useAdmissions'
+import { useAdmissionLookups, useApplication, useCreateApplication, useFindDuplicates, useUpdateApplication } from '../hooks/useAdmissions'
 import type { ApplicationFormValues, ApplicationInput, DuplicateMatch } from '../types/Admissions.types'
 import {
-  ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, countryOptions, ownerSponsorValue, sponsorContactOf, sponsorOptions, startYearOptions, statesOfCountry,
-  toApplicationInput,
+  ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, US_CITIZEN_OPTIONS, countryOptions, ownerSponsorValue, sponsorContactOf, sponsorOptions, startYearOptions,
+  statesOfCountry, toApplicationFormValues, toApplicationInput,
 } from '../utils/admissionsUtils'
-import { ADMISSIONS_FIELD_LIMITS, PATH_MINOR, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
+import { ADMISSIONS_FIELD_LIMITS, APPLICATION_STATUS, PATH_MINOR, US_CITIZEN_NO, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
 import { DuplicateModal } from './partials/DuplicateModal'
 
-const PAGE_TITLE = 'Add Application'
+const ADD_TITLE = 'Add Application'
+const EDIT_TITLE = 'Edit Application'
 
 /**
- * Add Application (a paper application): the man, his sponsor, the path and start year, his schools and any prior formation. An applicant under 18 needs
- * a parent or guardian (Safe Environment). Before saving, a person with the same name and date of birth or e-mail is shown as a possible existing record.
+ * Add Application (a paper application) and Edit Application (the same form for an open application, its id in `location.state`): the man, his parish and
+ * family, citizenship and ethnicity, his sponsor, the path and start year, his schools and any prior formation. An applicant under 18 needs a parent or
+ * guardian (Safe Environment). Before a new application is saved, a person with the same name and date of birth or e-mail is shown as a possible existing
+ * record; an edit keeps the checklist, status and number.
  */
 export default function ApplicationFormPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const editId = (useLocation().state as { id?: number } | null)?.id
   const { data: lookups } = useAdmissionLookups()
+  const { data: detail, isLoading: loadingDetail, error: detailError } = useApplication(editId)
   const findDuplicates = useFindDuplicates()
   const create = useCreateApplication()
+  const update = useUpdateApplication()
   //#endregion
 
   //#region States
   const [saveError, setSaveError] = useState<string>()
   const [pending, setPending] = useState<{ input: ApplicationInput; matches: DuplicateMatch[] } | null>(null)
   const sponsorDefaulted = useRef(false)
+  const editLoaded = useRef(false)
   const lastSponsorContact = useRef('')
   //#endregion
 
   //#region Form
+  const pageTitle = editId ? EDIT_TITLE : ADD_TITLE
   const today = todayIsoDate()
   const schema = useMemo(() => applicationSchema(today), [today])
-  const { control, handleSubmit, setValue, getValues, resetField, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const { control, handleSubmit, setValue, getValues, reset, resetField, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
   const countries = useMemo(() => countryOptions(lookups), [lookups])
   const states = useMemo(() => statesOfCountry(lookups, countryId), [lookups, countryId])
@@ -55,25 +63,38 @@ export default function ApplicationFormPage() {
   const path = useWatch({ control, name: 'path' })
   const priorFormation = useWatch({ control, name: 'priorFormation' })
   const startingStageOther = useWatch({ control, name: 'startingStageOther' })
+  const usCitizen = useWatch({ control, name: 'usCitizen' })
   const minor = isUnder18(dateOfBirth, today)
   const sponsors = useMemo(() => sponsorOptions(lookups), [lookups])
   const ownerSponsor = useMemo(() => ownerSponsorValue(lookups), [lookups])
   const sponsorId = useWatch({ control, name: 'sponsorId' })
   const startYears = useMemo(() => startYearOptions(lookups?.currentAcademicYear), [lookups])
   const canAskOtherStage = priorFormation.trim() !== '' && path !== String(PATH_MINOR)
+  const application = detail?.application
+  const closed = application?.status === APPLICATION_STATUS.accepted || application?.status === APPLICATION_STATUS.returned
+  const saving = findDuplicates.isPending || create.isPending || update.isPending
   //#endregion
 
   //#region Effects
   // A state belongs to one country: when the country changes, a state of another country is cleared.
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
 
-  // The sponsor starts as the diocese or congregation that owns this seminary, with its contact; both stay editable and the form is not dirty.
+  // Edit: the form starts from the saved application once, and is not dirty.
   useEffect(() => {
-    if (sponsorDefaulted.current || ownerSponsor === undefined) return
+    if (!editId || editLoaded.current || !application) return
+    editLoaded.current = true
+    const values = toApplicationFormValues(application)
+    lastSponsorContact.current = values.sponsorContact
+    reset(values)
+  }, [editId, application, reset])
+
+  // Add: the sponsor starts as the diocese or congregation that owns this seminary, with its contact; both stay editable and the form is not dirty.
+  useEffect(() => {
+    if (editId || sponsorDefaulted.current || ownerSponsor === undefined) return
     sponsorDefaulted.current = true
     resetField('sponsorId', { defaultValue: ownerSponsor })
     if (getValues('sponsorContact') === '') resetField('sponsorContact', { defaultValue: sponsorContactOf(lookups, ownerSponsor) })
-  }, [ownerSponsor, lookups, getValues, resetField])
+  }, [editId, ownerSponsor, lookups, getValues, resetField])
 
   // The contact follows the sponsor: choosing another one fills in its contact, unless a contact of one's own was typed.
   useEffect(() => {
@@ -85,10 +106,10 @@ export default function ApplicationFormPage() {
   //#endregion
 
   //#region Handlers
-  const save =(input: ApplicationInput) => {
+  const save = (input: ApplicationInput) => {
     create.mutate(input, {
       onSuccess: (result) => {
-        notify.result(PAGE_TITLE, result)
+        notify.result(pageTitle, result)
         setPending(null)
         void navigate(ADMISSIONS_PATHS.review, { state: { id: result.data }, replace: true })
       },
@@ -99,19 +120,41 @@ export default function ApplicationFormPage() {
   const submit = handleSubmit((values) => {
     setSaveError(undefined)
     const input = toApplicationInput(values, minor)
+    if (editId) {
+      update.mutate({ ...input, id: editId }, {
+        onSuccess: (result) => {
+          notify.result(pageTitle, result)
+          void navigate(ADMISSIONS_PATHS.review, { state: { id: editId }, replace: true })
+        },
+        onError: (e) => { setSaveError(errorMessage(e)) },
+      })
+      return
+    }
     findDuplicates.mutate({ firstName: input.firstName, lastName: input.lastName, dateOfBirth: input.dateOfBirth, email: input.email }, {
       onSuccess: (result) => { if (result.data.length > 0) setPending({ input, matches: result.data }); else save(input) },
       onError: (e) => { setSaveError(errorMessage(e)) },
     })
-  }, (errors) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) })
+  }, (errors) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) })
+
+  const cancel = () => {
+    if (editId) void navigate(ADMISSIONS_PATHS.review, { state: { id: editId } })
+    else void navigate(ADMISSIONS_PATHS.list)
+  }
   //#endregion
 
   //#region Render
+  if (editId && loadingDetail) return <PageSpinner />
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} breadcrumbs={[{ label: 'Admissions', to: ADMISSIONS_PATHS.list }, { label: PAGE_TITLE }]} />
+      <PageHeader id="txtPageTitle" title={pageTitle} breadcrumbs={[{ label: 'Admissions', to: ADMISSIONS_PATHS.list }, { label: pageTitle }]} />
+      <Show when={detailError}>
+        <Alert tone="danger" title={pageTitle}>{errorMessage(detailError)}</Alert>
+      </Show>
+      <Show when={closed}>
+        <Alert tone="warning" title={pageTitle}>This application is closed (accepted or returned) and can no longer be edited.</Alert>
+      </Show>
       <FormRequiredNote id="txtRequiredNote" />
-      <Form id="formApplication" onSubmit={(e) => { void submit(e) }} error={saveError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={findDuplicates.isPending || create.isPending}>
+      <Form id="formApplication" onSubmit={(e) => { void submit(e) }} error={saveError} errorTitle={pageTitle} dirty={isDirty} submitting={saving}>
         <FormSection id="sectionPersonal" title="Personal" icon={<Icon as={UserRound} />}>
           <FormGrid cols={3}>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" placeholder="Enter first name" maxLength={ADMISSIONS_FIELD_LIMITS.name} autoFocus required />
@@ -119,12 +162,40 @@ export default function ApplicationFormPage() {
             <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} required />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={ADMISSIONS_FIELD_LIMITS.email} required />
             <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" />
-            <FormTextField control={control} id="txtParish" name="parish" label="Home Parish" placeholder="Enter home parish" maxLength={ADMISSIONS_FIELD_LIMITS.parish} />
             <FormTextField control={control} id="txtAddress" name="address" label="Address" placeholder="Enter address" maxLength={ADMISSIONS_FIELD_LIMITS.address} required />
             <FormTextField control={control} id="txtCity" name="city" label="City" placeholder="Enter city" maxLength={ADMISSIONS_FIELD_LIMITS.city} required />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" placeholder="Select country" options={countries} clearable={false} required />
             <FormSelect control={control} id="ddlState" name="stateId" label="State" placeholder="Select state" options={states} disabled={countryId === ''} required />
             <FormTextField control={control} id="txtZipCode" name="zipCode" label="Zip Code" inputFormat="zip" placeholder="Enter zip code" maxLength={ADMISSIONS_FIELD_LIMITS.zip} required />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionCitizenship" title="Citizenship And Ethnicity" icon={<Icon as={Flag} />}>
+          <FormGrid cols={3}>
+            <FormSelect control={control} id="ddlUsCitizen" name="usCitizen" label="Are You A United States Citizen?" placeholder="Select an answer" options={US_CITIZEN_OPTIONS} searchable={false} />
+            <Show when={usCitizen === US_CITIZEN_NO}>
+              <FormSelect control={control} id="ddlOriginCountry" name="originCountryId" label="Country Of Origin" placeholder="Select country of origin" options={countries} required />
+            </Show>
+            <FormTextField control={control} id="txtEthnicity" name="ethnicity" label="Ethnicity" placeholder="Enter ethnicity" maxLength={ADMISSIONS_FIELD_LIMITS.ethnicity} />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionParish" title="Parish Details" icon={<Icon as={Church} />} description="The applicant's home parish.">
+          <FormGrid cols={3}>
+            <FormTextField control={control} id="txtParish" name="parish" label="Parish Name" placeholder="Enter parish name" maxLength={ADMISSIONS_FIELD_LIMITS.parish} />
+            <FormTextField control={control} id="txtParishCity" name="parishCity" label="Parish City" placeholder="Enter parish city" maxLength={ADMISSIONS_FIELD_LIMITS.city} />
+            <FormTextField control={control} id="txtParishPastor" name="parishPastor" label="Pastor" placeholder="Enter pastor" maxLength={ADMISSIONS_FIELD_LIMITS.contact} />
+            <FormTextField control={control} id="txtParishPhone" name="parishPhone" label="Parish Phone" type="tel" inputFormat="phone" placeholder="Enter parish phone" />
+          </FormGrid>
+        </FormSection>
+        <FormSection id="sectionFamily" title="Family Details" icon={<Icon as={House} />}>
+          <FormGrid cols={4}>
+            <FormTextField control={control} id="txtFatherName" name="fatherName" label="Father Name" placeholder="Enter father name" maxLength={ADMISSIONS_FIELD_LIMITS.contact} />
+            <FormTextField control={control} id="txtFatherOccupation" name="fatherOccupation" label="Father Occupation" placeholder="Enter father occupation" maxLength={ADMISSIONS_FIELD_LIMITS.occupation} />
+            <FormTextField control={control} id="txtFatherPhone" name="fatherPhone" label="Father Phone" type="tel" inputFormat="phone" placeholder="Enter father phone" />
+            <FormTextField control={control} id="txtFatherEmail" name="fatherEmail" label="Father Email" type="email" placeholder="Enter father email" maxLength={ADMISSIONS_FIELD_LIMITS.email} />
+            <FormTextField control={control} id="txtMotherName" name="motherName" label="Mother Name" placeholder="Enter mother name" maxLength={ADMISSIONS_FIELD_LIMITS.contact} />
+            <FormTextField control={control} id="txtMotherOccupation" name="motherOccupation" label="Mother Occupation" placeholder="Enter mother occupation" maxLength={ADMISSIONS_FIELD_LIMITS.occupation} />
+            <FormTextField control={control} id="txtMotherPhone" name="motherPhone" label="Mother Phone" type="tel" inputFormat="phone" placeholder="Enter mother phone" />
+            <FormTextField control={control} id="txtMotherEmail" name="motherEmail" label="Mother Email" type="email" placeholder="Enter mother email" maxLength={ADMISSIONS_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
         <Show when={minor}>
@@ -187,8 +258,8 @@ export default function ApplicationFormPage() {
           </FormGrid>
         </FormSection>
         <FormActions>
-          <Button id="btnSaveApplication" type="submit" startIcon={<Icon as={Save} />} loading={findDuplicates.isPending || create.isPending}>Save</Button>
-          <Button id="btnCancelApplication" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(ADMISSIONS_PATHS.list) }}>Cancel</Button>
+          <Button id="btnSaveApplication" type="submit" startIcon={<Icon as={Save} />} loading={saving} disabled={closed}>Save</Button>
+          <Button id="btnCancelApplication" variant="outline" startIcon={<Icon as={X} />} onClick={cancel}>Cancel</Button>
         </FormActions>
       </Form>
       <DuplicateModal matches={pending?.matches ?? []} saving={create.isPending} onCreate={() => { if (pending) save(pending.input) }} onCancel={() => { setPending(null) }} />

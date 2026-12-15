@@ -14,9 +14,10 @@ import { CertificateTemplateList } from './partials/CertificateTemplateList'
 const PAGE_TITLE = 'Report Settings'
 
 /**
- * Report Settings (menu "Report Settings" under Administration, feature 127): one tab per sacrament certificate, each listing the built-in layouts and the parish's
- * own templates as small tiles with the one the parish prints marked. New Template creates a parish template blank or as a copy of any template, then the certificate
- * designer opens it. The certificate pages of the Reports menu print the chosen template by default and let the user pick another. A Read Only role sees the tiles
+ * Report Settings (menu "Report Settings" under Administration, feature 127): one tab per sacrament certificate, each listing the built-in layouts, the designs of
+ * the parish's diocese (read only) and the parish's own templates as small tiles with the one the parish prints marked (its own choice, else the one its diocese
+ * set for all parishes, badge Set By Diocese). New Template creates a parish template blank or as a copy of any template (with its banner, or a new one), then
+ * the certificate designer opens it. The certificate pages of the Reports menu print the chosen template by default and let the user pick another. A Read Only role sees the tiles
  * and no action.
  */
 export default function ReportSettingsPage() {

@@ -89,6 +89,23 @@ const queuedFiles = (kind: NewsletterUploadKind) =>
     if (message) ctx.addIssue({ code: 'custom', message })
   })
 
+/** The support list a publication is quick-added to (`SupportData/SaveSupportData` `supportDataId`): 8 Newsletter Publication. */
+export const NEWSLETTER_SUPPORT_LIST = Object.freeze({ publication: 8 } as const)
+
+/** The column size of a quick-added publication (`dbo.NewsletterPublication.Name`, the Diocese Data Acquisition limit); the API is authoritative. */
+export const NEWSLETTER_PUBLICATION_FIELD_LIMITS = Object.freeze({ name: 100 } as const)
+
+/** The texts of the quick add of a publication. */
+export const NEWSLETTER_PUBLICATION_MESSAGES = Object.freeze({
+  nameRequired: 'Publication Is Required.',
+  nameTooLong: 'Publication Must Be 100 Characters Or Fewer.',
+} as const)
+
+/** Add Publication (the + beside Publication): the name only; the server also refuses a name the diocese already has. */
+export const newsletterPublicationSchema = z.object({
+  name: z.string().trim().min(1, NEWSLETTER_PUBLICATION_MESSAGES.nameRequired).max(NEWSLETTER_PUBLICATION_FIELD_LIMITS.name, NEWSLETTER_PUBLICATION_MESSAGES.nameTooLong),
+})
+
 /**
  * The schema of the form: a preview of the API validators with the same texts. The external link counts only for an External Link newsletter (the form hides it
  * otherwise and the mapping sends null); the parishes are required when All Parishes is off (the Diocese controller's rule, as News). A Published File newsletter

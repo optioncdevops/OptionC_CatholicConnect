@@ -1,7 +1,7 @@
-# AI data answers (scripts 075 to 077): behaviour checks of the data tools against a SCRATCH database that holds the stand-in portal tables (db-fixture-portal-tables.sql).
+# AI data answers (scripts 021 to 023 with the tables of 001 to 006 and the functions of 010; earlier scripts 075 to 077): behaviour checks of the data tools against a SCRATCH database that holds the stand-in portal tables (db-fixture-portal-tables.sql).
 # What it proves: the scope is forced (another diocese's or parish's rows are never returned), a role without the Read right gets Outcome 2 and no data, a person who is not an adult is counted and never named, the row cap and the real
 # total, the time zone and period edges (Honolulu, the 29 February birthday, the week and the year wrap), the audit holds no free text, and every script can be applied twice with the same result.
-# Prepare:  create an empty database whose name ends in _scratch (default aidata_scratch);  the harness applies the fixture and scripts 075, 076 and 077 TWICE itself (-SkipApply to leave that out).
+# Prepare:  create an empty database whose name ends in _scratch (default aidata_scratch);  the harness applies the fixture and scripts 001 to 006, 010 and 021 to 023 TWICE itself (-SkipApply to leave that out).
 # Run:      powershell -NoProfile -File db-test-datatools.ps1 [-Server .\SQLEXPRESS] [-Database aidata_scratch] [-SkipApply]
 # SAFETY:   it refuses any database whose name does not end in "_scratch"; it empties the fixture tables and AIAssistant.DataToolExecution before it seeds, and leaves its seed in place afterwards (run it again: the result is the same).
 param([string]$Server = '.\SQLEXPRESS', [string]$Database = 'aidata_scratch', [switch]$SkipApply)
@@ -11,9 +11,9 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scriptFolder = Join-Path $here '..\..\..\..\Database\AIAssistant'
 
 if (-not $SkipApply) {
-    $files = @((Join-Path $here 'db-fixture-portal-tables.sql'), (Join-Path $scriptFolder '075_AIAssistant_DataTool_Core.sql'), (Join-Path $scriptFolder '076_AIAssistant_DataTool_Diocese.sql'), (Join-Path $scriptFolder '077_AIAssistant_DataTool_Parish.sql'))
+    $files = @((Join-Path $here 'db-fixture-portal-tables.sql')) + @('001_AIAssistant_Schema.sql', '002_AIAssistant_ProviderModel.sql', '003_AIAssistant_Tenant.sql', '004_AIAssistant_Credential.sql', '005_AIAssistant_Token.sql', '006_AIAssistant_Chat.sql', '010_AIAssistant_Functions.sql', '021_AIAssistant_DataTool_Core.sql', '022_AIAssistant_DataTool_Diocese.sql', '023_AIAssistant_DataTool_Parish.sql' | ForEach-Object { Join-Path $scriptFolder $_ })
     foreach ($pass in 1, 2) { foreach ($file in $files) { & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $file; if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed for $file (pass $pass)" } } }
-    Write-Host 'applied the fixture and scripts 075 to 077 twice without an error'
+    Write-Host 'applied the fixture and the AIAssistant tables and scripts 010 and 021 to 023 twice without an error'
 }
 
 $connection = New-Object System.Data.SqlClient.SqlConnection "Server=$Server;Database=$Database;Integrated Security=True;TrustServerCertificate=True;Encrypt=False"
@@ -49,11 +49,12 @@ function Get-Labels($Result) { return (@($Result.Rows | ForEach-Object { $_['Lab
 function Get-AllText($Result) { return (@($Result.Rows | ForEach-Object { "$($_['Label']) $($_['Detail']) $($_['OnDate'])" }) -join ' || ') }
 
 # ---- seed ----------------------------------------------------------------------------------------------------------------------------------------------------
-foreach ($table in 'dbo.ChurchEventRole', 'dbo.ChurchEventParish', 'dbo.ChurchEvent', 'dbo.AnnouncementAudience', 'dbo.Announcement', 'Parish.MassScheduleTime', 'Parish.MassScheduleDay', 'Parish.MassSchedule', 'Parish.MassPlace',
+foreach ($table in 'Parish.FamilyTransfer', 'dbo.ChurchEventRole', 'dbo.ChurchEventParish', 'dbo.ChurchEvent', 'dbo.AnnouncementAudience', 'dbo.Announcement', 'Parish.MassScheduleTime', 'Parish.MassScheduleDay', 'Parish.MassSchedule', 'Parish.MassPlace',
                'Parish.MassDay', 'Parish.MassType', 'dbo.Language', 'Parish.PastorMessage', 'Parish.Staff', 'Parish.Institution', 'Parish.Community', 'Parish.Association', 'Parish.Council', 'Parish.Member', 'Parish.Family',
                'Diocese.Program', 'Diocese.Ministry', 'Diocese.Institute', 'dbo.ReligiousPerson', 'Diocese.Staff', 'Diocese.Person', 'Diocese.BishopMessage', 'Parish.ModuleRight', 'Parish.ModuleFeature', 'Diocese.ModuleRight',
                'dbo.Vicariate', 'dbo.UserRole', 'dbo.UserDetails', 'dbo.Parish', 'dbo.Role', 'dbo.State', 'dbo.Diocese', 'AIAssistant.DataToolExecution') {
-    Invoke-Batch "TRUNCATE TABLE $table"
+    # a table that an AIAssistant foreign key points at (the three below) cannot be truncated: it is emptied with DELETE (the seed gives these tables explicit ids)
+    if ($table -in 'dbo.UserDetails', 'dbo.Parish', 'dbo.Diocese') { Invoke-Batch "DELETE FROM $table" } else { Invoke-Batch "TRUNCATE TABLE $table" }
 }
 Invoke-Batch @"
 SET IDENTITY_INSERT dbo.Diocese ON;
@@ -94,10 +95,14 @@ INSERT INTO Diocese.Ministry (DioceseId, IsDeleted, IsActive) VALUES (1, 0, 1), 
 INSERT INTO Diocese.Program (DioceseId, IsDeleted) VALUES (1, 0), (2, 0), (2, 0);
 -- Parish features and rights: role 1 everything by the default row; role 10 (member) reads the dashboard, families and announcements; P1 overrides institutions (100) to deny for role 1
 INSERT INTO Parish.ModuleFeature (Id, Title, IsActive) VALUES (1, N'Dashboard', 1), (5, N'Families', 1), (6, N'Members', 1), (7, N'Staff', 1), (21, N'Announcements', 1), (34, N'Mission Parishes', 1), (40, N'Councils', 1), (42, N'Associations', 1),
- (43, N'Communities', 1), (57, N'Mass Schedule', 1), (72, N'Birthday Report', 1), (91, N'Pastor Message', 1), (100, N'Institutions', 1), (115, N'Events', 1);
+ (43, N'Communities', 1), (57, N'Mass Schedule', 1), (72, N'Birthday Report', 1), (73, N'Family Statistics', 1), (74, N'Member Statistics', 1), (91, N'Pastor Message', 1), (100, N'Institutions', 1), (115, N'Events', 1);
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) SELECT NULL, 1, f.Id, 1 FROM Parish.ModuleFeature AS f;
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) VALUES (NULL, 10, 1, 2), (NULL, 10, 5, 2), (NULL, 10, 21, 2), (1, 1, 100, 0);
 INSERT INTO Parish.Family (ParishId, Name, IsActive, IsDeleted) VALUES (1, N'F1', 1, 0), (1, N'F2', 1, 0), (1, N'F3', 1, 0), (1, N'F4', 0, 0), (1, N'F5', 1, 1), (2, N'G1', 1, 0), (2, N'G2', 1, 0), (3, N'H1', 1, 0);
+-- the dates the Family Statistics tool reads (today of the tests is 2026-12-10): F1 new in the last 30 days, F2 new this year, F3 old, F4 old and made inactive this year, F5 old and deleted this year
+UPDATE Parish.Family SET RegisteredOn = '2026-12-05' WHERE Name = N'F1'; UPDATE Parish.Family SET RegisteredOn = '2026-03-01' WHERE Name = N'F2'; UPDATE Parish.Family SET RegisteredOn = '2020-01-01' WHERE Name IN (N'F3', N'G1', N'G2', N'H1');
+UPDATE Parish.Family SET RegisteredOn = '2019-01-01', InactiveOn = '2026-06-01' WHERE Name = N'F4'; UPDATE Parish.Family SET RegisteredOn = '2018-01-01', DeletedAt = '2026-05-01T10:00:00' WHERE Name = N'F5';
+INSERT INTO Parish.FamilyTransfer (FamilyId, FromParishId, ToParishId, TransferredAt) VALUES (1, 1, 2, '2026-08-01T10:00:00'), (2, 1, 2, '2025-08-01T10:00:00'), (6, 2, 1, '2026-08-01T10:00:00');
 INSERT INTO Parish.Council (ParishId, IsDeleted) VALUES (1, 0), (1, 0), (2, 0); INSERT INTO Parish.Association (ParishId, IsDeleted) VALUES (1, 0); INSERT INTO Parish.Community (ParishId, IsDeleted) VALUES (1, 0), (1, 1);
 INSERT INTO Parish.Institution (ParishId, IsDeleted) VALUES (1, 0), (1, 0);
 -- P1 members (Dec 2026 world: today 2026-12-10): Adam 12-12 adult, Beth 12-31 adult, Carl 2015 child, Dan 2009 (17), Eve 2008-12-20 (turns 18 on the 20th: still 17 today), Fay 2008-12-10 (18 today); archived, inactive, deleted and another parish are not counted
@@ -105,6 +110,8 @@ INSERT INTO Parish.Member (ParishId, FamilyId, FirstName, LastName, DateOfBirth,
  (1, 1, N'Adam', N'Adult', '1980-12-12', 1, 0, 0), (1, 1, N'Beth', N'Adult', '1990-12-31', 1, 0, 0), (1, 2, N'Carl', N'Child', '2015-12-15', 1, 0, 0), (1, 2, N'Dan', N'Teen', '2009-12-10', 1, 0, 0),
  (1, 3, N'Eve', N'Eighteen', '2008-12-20', 1, 0, 0), (1, 3, N'Fay', N'Fresh', '2008-12-10', 1, 0, 0), (1, 1, N'Gus', N'Archived', '1970-12-11', 1, 1, 0), (1, 1, N'Hal', N'Inactive', '1970-12-12', 0, 0, 0),
  (1, 1, N'Ivy', N'Deleted', '1970-12-13', 1, 0, 1), (2, 6, N'Zed', N'Other', '1970-12-12', 1, 0, 0), (1, 1, N'Kay', N'January', '1970-01-05', 1, 0, 0), (1, 1, N'Lee', N'Leap', '2000-02-29', 1, 0, 0);
+-- the columns the Member Statistics tool reads: women Beth, Carl and Eve; every member created in 2020 except Adam (2026-12-05, new in the last 30 days) and Beth (2026-06-01, new this year)
+UPDATE Parish.Member SET Gender = 1 WHERE FirstName IN (N'Beth', N'Carl', N'Eve'); UPDATE Parish.Member SET CreatedAt = '2020-01-01'; UPDATE Parish.Member SET CreatedAt = '2026-12-05' WHERE FirstName = N'Adam'; UPDATE Parish.Member SET CreatedAt = '2026-06-01' WHERE FirstName = N'Beth';
 INSERT INTO Parish.Staff (UserId, ParishId, Code, DateOfBirth, IsArchived, IsDeleted) VALUES (401, 1, N'A', '1980-01-01', 0, 0), (402, 1, N'B', '2012-06-01', 0, 0), (403, 2, N'C', '1980-01-01', 0, 0), (404, 1, N'D', '1980-01-01', 1, 0);
 INSERT INTO Parish.PastorMessage (ParishId, Message, UpdatedAt) VALUES (1, N'<p>Welcome to <em>St Mary</em>.</p>', '2026-11-30T09:00:00'), (2, N'<p>Message of ANOTHER parish.</p>', '2026-11-30T09:00:00');
 INSERT INTO dbo.Language (Id, Name) VALUES (1, N'English'), (2, N'Spanish');
@@ -425,10 +432,22 @@ Test-Check 'staff list: the member role has no Staff right: denied' $r.Header['O
 $r = Invoke-Tool 'usp_DataTool_ParishGetStaffList' (Parish 1 202 1)
 Test-Check 'staff list: a user of parish 2 asking for parish 1 is denied' "$($r.Header['Outcome']) $($r.Rows.Count)" '2 0'
 
+$r = Invoke-Tool 'usp_DataTool_ParishGetFamilyStatistics' (Parish 1 201 1 @{ Today = '2026-12-10' })
+Test-Check 'family statistics: the year of the parish (active 3, inactive 1, new 2, last 30 days 1, made inactive 1, transferred out 1, deleted 1)' ((@($r.Rows | ForEach-Object { $_['Number'] }) -join ' ') + ' | ' + $r.Header['TotalCount']) '3 1 2 1 1 1 1 | 7'
+$r = Invoke-Tool 'usp_DataTool_ParishGetFamilyStatistics' (Parish 1 204 10 @{ Today = '2026-12-10' })
+Test-Check 'family statistics: the member role has no right: denied' "$($r.Header['Outcome']) $($r.Rows.Count)" '2 0'
+$r = Invoke-Tool 'usp_DataTool_ParishGetFamilyStatistics' (Parish 1 202 1 @{ Today = '2026-12-10' })
+Test-Check 'family statistics: a user of parish 2 asking for parish 1 is denied' "$($r.Header['Outcome']) $($r.Rows.Count)"  '2 0'
+$r = Invoke-Tool 'usp_DataTool_ParishGetMemberStatistics' (Parish 1 201 1 @{ Today = '2026-12-10' })
+Test-Check 'member statistics: counts only (members 9, active 8, inactive 1, men 6, women 3, children 3, adults 6, seniors 0, new this year 2, last 30 days 1)' ((@($r.Rows | ForEach-Object { $_['Number'] }) -join ' ') + ' | ' + $r.Header['TotalCount']) '9 8 1 6 3 3 6 0 2 1 | 10'
+Test-Check 'member statistics: no name and no date of birth in the answer' ((Get-AllText $r) -match 'Adam|Beth|Carl|1980|2015') 'False'
+$r = Invoke-Tool 'usp_DataTool_ParishGetMemberStatistics' (Parish 1 204 10 @{ Today = '2026-12-10' })
+Test-Check 'member statistics: the member role has no right: denied' "$($r.Header['Outcome']) $($r.Rows.Count)" '2 0'
+
 # ---- idempotent scripts -----------------------------------------------------------------------------------------------------------------------------------------
 Write-Host '--- objects'
-Test-Check 'objects: 15 procedures in the schema AIAssistant (13 tools, Rights and Audit)' (Invoke-Sql "SELECT COUNT(1) FROM sys.procedures WHERE schema_id = SCHEMA_ID('AIAssistant')") 15
-Test-Check 'objects: 3 functions (Today, Period, Right)' (Invoke-Sql "SELECT COUNT(1) FROM sys.objects WHERE schema_id = SCHEMA_ID('AIAssistant') AND type IN ('FN', 'IF', 'TF')") 3
+Test-Check 'objects: 17 procedures in the schema AIAssistant (15 tools, Rights and Audit)' (Invoke-Sql "SELECT COUNT(1) FROM sys.procedures WHERE schema_id = SCHEMA_ID('AIAssistant')") 17
+Test-Check 'objects: 3 functions (Today, Period, Right)' (Invoke-Sql "SELECT COUNT(1) FROM sys.objects WHERE schema_id = SCHEMA_ID('AIAssistant') AND type IN ('FN', 'IF', 'TF') AND name LIKE N'fn[_]DataTool[_]%'") 3
 Test-Check 'objects: every tool procedure has the same parameters' (Invoke-Sql "SELECT COUNT(DISTINCT x.sig) FROM (SELECT p.object_id, STRING_AGG(CASE WHEN a.name = '@DioceseId' THEN '@DioceseId' ELSE a.name END, ',') WITHIN GROUP (ORDER BY a.parameter_id) AS sig FROM sys.procedures AS p INNER JOIN sys.parameters AS a ON a.object_id = p.object_id WHERE p.name LIKE 'usp_DataTool[_]%' AND p.name NOT IN ('usp_DataTool_Rights') GROUP BY p.object_id) AS x") 1
 
 $connection.Close()

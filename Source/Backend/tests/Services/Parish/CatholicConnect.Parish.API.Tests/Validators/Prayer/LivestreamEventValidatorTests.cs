@@ -67,7 +67,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
                 validator.Validate(input).Errors.Select(error => error.ErrorMessage));
         }
 
-        /// <summary>Both times are required and the end is not before the start; an equal end passes.</summary>
+        /// <summary>Both times are required and the end is after the start; an equal end is refused too.</summary>
         [Fact]
         public void Times_AreRequiredAndOrdered()
         {
@@ -83,8 +83,24 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
 
             Assert.Equal([ParishMessages.LivestreamStartRequired], validator.Validate(noStart).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([ParishMessages.LivestreamEndRequired], validator.Validate(noEnd).Errors.Select(error => error.ErrorMessage));
-            Assert.Equal([ParishMessages.LivestreamEndBeforeStart], validator.Validate(backwards).Errors.Select(error => error.ErrorMessage));
-            Assert.True(validator.Validate(equal).IsValid);
+            Assert.Equal([ParishMessages.LivestreamEndNotAfterStart], validator.Validate(backwards).Errors.Select(error => error.ErrorMessage));
+            Assert.Equal([ParishMessages.LivestreamEndNotAfterStart], validator.Validate(equal).Errors.Select(error => error.ErrorMessage));
+        }
+
+        /// <summary>The stream and replay addresses must be http or https web addresses.</summary>
+        [Fact]
+        public void StreamAndReplayAddresses_AcceptWebAddressesOnly()
+        {
+            var validator = new LivestreamEventDTOValidator();
+            var script = Valid();
+            script.StreamUrl = "javascript:alert(1)";
+            script.ReplayUrl = "data:text/html,x";
+            var web = Valid();
+            web.StreamUrl = "https://youtu.be/abc";
+            web.ReplayUrl = "http://example.org/replay";
+
+            Assert.Equal([ParishMessages.StreamLinkInvalid, ParishMessages.ReplayLinkInvalid], validator.Validate(script).Errors.Select(error => error.ErrorMessage));
+            Assert.True(validator.Validate(web).IsValid);
         }
 
         /// <summary>The list sorts by the whitelist or by nothing.</summary>

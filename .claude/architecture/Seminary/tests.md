@@ -4,7 +4,7 @@
 
 ## 6. Tests
 
-**Counts (after the application address, script 645, Seminary test run):** `CatholicConnect.Seminary.API.Tests` 299, `CatholicConnect.Seminary.Application.Tests` 508, all passing. Earlier: 293 + 507 after `GetApplicationCounts`, 282 + 500 after module 9 (2026-12-01, full solution run; build 0 errors, 0 warnings; the only failures of the solution run were the four pre-existing Core tests, `../Platform/backend.md` section 7 item 16), 36 + 25 after module 1, 72 + 68 after module 2, 104 + 93 after module 3, 118 + 109 after module 4, 154 + 133 after module 5, 199 + 266 after module 6, 235 + 349 after module 7, 256 + 425 after module 8.
+**Counts (2026-12-12, after the application family fields and `UpdateApplication`, script 866):** `CatholicConnect.Seminary.API.Tests` 329, `CatholicConnect.Seminary.Application.Tests` 538, all passing. Earlier: Counts (after the application address, script 645, Seminary test run):** `CatholicConnect.Seminary.API.Tests` 299, `CatholicConnect.Seminary.Application.Tests` 508, all passing. Earlier: 293 + 507 after `GetApplicationCounts`, 282 + 500 after module 9 (2026-12-01, full solution run; build 0 errors, 0 warnings; the only failures of the solution run were the four pre-existing Core tests, `../Platform/backend.md` section 7 item 16), 36 + 25 after module 1, 72 + 68 after module 2, 104 + 93 after module 3, 118 + 109 after module 4, 154 + 133 after module 5, 199 + 266 after module 6, 235 + 349 after module 7, 256 + 425 after module 8.
 
 **Layout** (`Source/Backend/tests/Services/Seminary/`, folders that mirror the source, rule 0.23):
 

@@ -113,7 +113,7 @@ function AlertsForm({ pageTitle, stored }: { pageTitle: string; stored: Communic
       />
       {profile.error && <Alert tone="danger" title={pageTitle}>{errorMessage(profile.error)}</Alert>}
       {profile.data && <ChangeMobileModal currentMobile={profile.data.mobile} open={editing === 'mobile'} pageTitle={pageTitle} onClose={() => { setEditing(null) }} />}
-      {profile.data && <ChangeEmailModal currentEmail={profile.data.email} open={editing === 'email'} pageTitle={pageTitle} onClose={() => { setEditing(null) }} />}
+      {profile.data && <ChangeEmailModal open={editing === 'email'} pageTitle={pageTitle} onClose={() => { setEditing(null) }} />}
 
     </Stack>
   )

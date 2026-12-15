@@ -1,13 +1,13 @@
--- AIAssistant service, step 3: the diocese / parish accounts, the users allowed to use the assistant and the consent record.
---   AIAssistant.TenantAiAccount       one row per diocese or parish that has the "AI Integration" module (IsEnabled is the switch)
+-- AIAssistant script 003: the diocese / parish accounts, the users allowed to use the assistant and the consent record.
+--   AIAssistant.TenantAiAccount       one row per diocese or parish that has the "AI Integration" module (IsEnabled is the switch); the portal decides the account: the parish portal uses only the parish account, the diocese portal only the diocese account
 --   AIAssistant.TenantAiAccountEvent  history of every change of an account (append only)
 --   AIAssistant.TenantAiUserAccess    the users Acutis staff allow (or no longer allow) to use the assistant
 --   AIAssistant.TenantConsent         the data-policy acceptance entered by staff, naming the provider
--- ApplyToChildParishes (diocese rows only): 1 = the diocese account also covers all its parishes, 0 = diocese level only.
--- A parish's own enabled row wins; its own row set to disabled opts the parish out; no parish row = it inherits when the diocese flag is 1.
--- Depends on: 697_AIAssistant_Schema.sql, 698_AIAssistant_ProviderModel.sql and the tables dbo.Diocese, dbo.Parish, dbo.UserDetails.
--- PlatformCredentialId points at AIAssistant.ApiCredential (script 004): the foreign key is added there, after that table exists.
--- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish.
+-- KeyMode, PlatformCredentialId, FallbackToPlatform and ApplyToChildParishes are RETIRED: the stored procedures still accept and return them (the service DTOs carry them) but nothing reads them to decide anything.
+-- PlatformCredentialId points at AIAssistant.ApiCredential: the foreign key is added in 004, after that table exists.
+-- Depends on: 001, 002 and the tables dbo.Diocese, dbo.Parish, dbo.UserDetails.
+-- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish (see README.md). Comments that cite a script number (for example "script 054") mean the numbered scripts
+-- of the history before the rebuild of 2026-12-14; README.md ("Earlier script numbers") maps each of them to a file of this set.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO

@@ -22,7 +22,7 @@ export const COMMUNICATION_MESSAGES = Object.freeze({
 
 /** The New Message form. */
 export const newMessageSchema = z.object({
-  to: z.string().regex(/^(office|[1-9]\d*)$/, COMMUNICATION_MESSAGES.recipientRequired),
+  to: z.string().regex(/^[1-9]\d*$/, COMMUNICATION_MESSAGES.recipientRequired),
   subject: z.string().trim().min(1, COMMUNICATION_MESSAGES.subjectRequired).max(COMMUNICATION_FIELD_LIMITS.subject, COMMUNICATION_MESSAGES.subjectTooLong),
   message: z.string().trim().min(1, COMMUNICATION_MESSAGES.messageRequired).max(COMMUNICATION_FIELD_LIMITS.message, COMMUNICATION_MESSAGES.messageTooLong),
 })
@@ -32,7 +32,7 @@ export const prayerRequestSchema = z.object({
   prayFor: z.string().trim().max(COMMUNICATION_FIELD_LIMITS.prayFor, COMMUNICATION_MESSAGES.prayForTooLong),
   category: z.string().min(1, COMMUNICATION_MESSAGES.categoryRequired),
   intention: z.string().trim().min(1, COMMUNICATION_MESSAGES.intentionRequired).max(COMMUNICATION_FIELD_LIMITS.intention, COMMUNICATION_MESSAGES.intentionTooLong),
-  visibility: z.enum(['all', 'wall', 'chain', 'clergy']),
+  visibility: z.enum(['wall', 'clergy']),
   validUntil: z.string().min(1, COMMUNICATION_MESSAGES.validUntilRequired).refine((value) => value >= todayIsoDate(), COMMUNICATION_MESSAGES.validUntilPast),
   includeAtMass: z.boolean(),
   priestContact: z.boolean(),
@@ -47,7 +47,7 @@ export const PASTOR_POST_LIMITS = Object.freeze({ title: 150, summary: 300, body
 
 /** The Publish form of the Pastor And Bulletin tab (the same texts as the API, ParishMessages). */
 export const pastorPostSchema = z.object({
-  postType: z.enum(['1', '2'], { message: 'Choose A Pastor Letter Or A Parish Bulletin.' }),
+  postType: z.enum(['1', '2'], { message: 'Choose A Pastor Letter Or A Parish Newsletter.' }),
   title: z.string().trim().min(1, 'Enter A Title.').max(PASTOR_POST_LIMITS.title, 'The Title Must Be At Most 150 Characters.'),
   summary: z.string().trim().max(PASTOR_POST_LIMITS.summary, 'The Summary Must Be At Most 300 Characters.'),
   body: z.string().trim().min(1, 'Enter The Text.').max(PASTOR_POST_LIMITS.body, 'The Text Must Be At Most 4000 Characters.'),

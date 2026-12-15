@@ -117,17 +117,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
 
             try
             {
-                int? version = await chatRepository.GetPublishedVersionAsync(portal);
-                if (version is null)
+                var pages = await GetCatalogPagesAsync(portal);
+                if (pages is null)
                 {
                     return null;
-                }
-
-                string key = $"{AINavigationLimits.FinderCacheKeyPrefix}{portal}.{version.Value.ToString(CultureInfo.InvariantCulture)}";
-                if (!cache.TryGetValue(key, out List<AIChatFinderPageResult>? pages) || pages is null)
-                {
-                    pages = await chatRepository.GetFinderPagesAsync(new AIChatFinderDTO { PortalCode = portal });
-                    cache.Set(key, pages, TimeSpan.FromMinutes(AINavigationLimits.FinderCacheMinutes));
                 }
 
                 var routes = AIPageFinder.Rank(pages, terms, language);
@@ -140,6 +133,137 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
             }
         }
 
+        /// <summary>
+        /// Finds the pages whose help the model should also see for a question.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The model only sees the help of the page the user is on, so "How do I add a parish?" asked on the dashboard got "I do not have a page for that"; this adds the help of the pages the question names.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AINavigationService.FindRelatedRoutesAsync() -> IAIChatRepository (version, pages), AIPageFinder.RankRelated().
+        /// Validation Details: The token must carry a user and the portal must be diocese or parish; a blank message reads nothing.
+        /// Business Logic: The pages of the Published version are the ones the finder keeps in memory (one read per version and cache period); AIPageFinder.RankRelated() scores them against the subject words of the message and
+        /// skips the page the user is on. Only help text is added to the prompt: the card at the end of the reply still shows only the pages the role may open.
+        /// Repository Interaction: QueryText.AIChatPublishedVersion, QueryText.AIChatFinderPages (once per version and cache period).
+        /// Response Details: At most AINavigationLimits.RelatedMaxPages routes; empty when none applies or anything fails (logged as a warning).
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="message">The user's message.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <param name="currentRoute">The route the user is on, whose help is already in the prompt; null or empty for none.</param>
+        /// <returns>The routes, best first.</returns>
+        public async Task<IReadOnlyList<string>> FindRelatedRoutesAsync(string portal, string message, string language, string? currentRoute)
+        {
+            if (string.IsNullOrWhiteSpace(message) || userContext.UserId <= 0 || (portal != AIChatLimits.DiocesePortal && portal != AIChatLimits.ParishPortal))
+            {
+                return [];
+            }
+
+            try
+            {
+                var pages = await GetCatalogPagesAsync(portal);
+                return pages is null ? [] : AIPageFinder.RankRelated(pages, message, language, portal, currentRoute, AINavigationLimits.RelatedMaxPages);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogWarning(logger, ex, AIChatLogMessages.RelatedPagesFailed, userContext.UserId);
+                return [];
+            }
+        }
+
+        /// <summary>
+        /// Gives the titles of pages of the Published catalog by their routes.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The model names pages by their routes so the server can build the card; the user must read page names, so the chat replaces each route with the title of its page.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AINavigationService.GetPageTitlesAsync() -> IAIChatRepository (version, pages from the cache).
+        /// Validation Details: The token must carry a user and the portal must be diocese or parish; no route reads nothing.
+        /// Business Logic: A route is found as it is in the catalog, or by the catalog route without its last parameter segment ("/communication-center/:tab?" for "/communication-center").
+        /// Repository Interaction: QueryText.AIChatPublishedVersion, QueryText.AIChatFinderPages (once per version and cache period).
+        /// Response Details: The title in the chat language (the English one when the other is empty), by route; empty when anything fails (logged as a warning).
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="routes">The routes (lower case) whose titles are wanted.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <returns>The titles by route.</returns>
+        public async Task<IReadOnlyDictionary<string, string>> GetPageTitlesAsync(string portal, IReadOnlyList<string> routes, string language)
+        {
+            ArgumentNullException.ThrowIfNull(routes);
+            if (routes.Count == 0 || userContext.UserId <= 0 || (portal != AIChatLimits.DiocesePortal && portal != AIChatLimits.ParishPortal))
+            {
+                return new Dictionary<string, string>();
+            }
+
+            try
+            {
+                var pages = await GetCatalogPagesAsync(portal);
+                return pages is null ? new Dictionary<string, string>() : AIPageFinder.TitlesOf(pages, routes, language);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogWarning(logger, ex, AIChatLogMessages.RelatedPagesFailed, userContext.UserId);
+                return new Dictionary<string, string>();
+            }
+        }
+
+        /// <summary>
+        /// Builds the map of the portal menu for an overview answer.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: "Give me an overview of the system" is not about the page the user is on; the model needs the menu of the portal to explain what the system is for, so it is added to the prompt for that question only.
+        /// Request Flow: AIChatService.SendAIChatMessageAsync() -> AINavigationService.GetPortalMapAsync() -> IAIChatRepository (version, pages from the cache), AIPageFinder.BuildPortalMap().
+        /// Validation Details: The token must carry a user and the portal must be diocese or parish.
+        /// Business Logic: The menu groups and page names of the Published version; forms, views and pages not available yet are left out. Names only, so the block stays small; the card still shows only the pages the role may open.
+        /// Repository Interaction: QueryText.AIChatPublishedVersion, QueryText.AIChatFinderPages (once per version and cache period).
+        /// Response Details: One line per group; empty when none applies or anything fails (logged as a warning).
+        /// </remarks>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <returns>The map lines.</returns>
+        public async Task<string> GetPortalMapAsync(string portal, string language)
+        {
+            if (userContext.UserId <= 0 || (portal != AIChatLimits.DiocesePortal && portal != AIChatLimits.ParishPortal))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var pages = await GetCatalogPagesAsync(portal);
+                return pages is null ? string.Empty : AIPageFinder.BuildPortalMap(pages, language);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogWarning(logger, ex, AIChatLogMessages.RelatedPagesFailed, userContext.UserId);
+                return string.Empty;
+            }
+        }
+
         #endregion GET Methods
+
+        #region Private Methods
+
+        /// <summary>
+        /// Reads the pages of the Published catalog of a portal, kept in memory per portal and Published version.
+        /// </summary>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <returns>The pages; null when the portal has no Published version.</returns>
+        private async Task<List<AIChatFinderPageResult>?> GetCatalogPagesAsync(string portal)
+        {
+            int? version = await chatRepository.GetPublishedVersionAsync(portal);
+            if (version is null)
+            {
+                return null;
+            }
+
+            string key = $"{AINavigationLimits.FinderCacheKeyPrefix}{portal}.{version.Value.ToString(CultureInfo.InvariantCulture)}";
+            if (!cache.TryGetValue(key, out List<AIChatFinderPageResult>? pages) || pages is null)
+            {
+                pages = await chatRepository.GetFinderPagesAsync(new AIChatFinderDTO { PortalCode = portal });
+                cache.Set(key, pages, TimeSpan.FromMinutes(AINavigationLimits.FinderCacheMinutes));
+            }
+
+            return pages;
+        }
+
+        #endregion Private Methods
     }
 }

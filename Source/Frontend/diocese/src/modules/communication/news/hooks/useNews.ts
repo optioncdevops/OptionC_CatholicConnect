@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { newsService } from '../services/newsService'
-import type { NewsInput, NewsQuery, NewsUpdateInput } from '../types/News.types'
+import type { NewsInput, NewsQuery, NewsSupportDataInput, NewsUpdateInput } from '../types/News.types'
 
 /** Query keys of the News module; the list key holds the whole query. */
 export const newsKeys = {
@@ -79,4 +79,13 @@ export function useUploadNewsFile() {
 export function useRemoveNewsFile() {
   const refresh = useRefresh()
   return useMutation({ mutationFn: ({ newsId, fileId }: { newsId: number; fileId: number }): Promise<ApiResult<null>> => newsService.removeFile(newsId, fileId), onSuccess: refresh })
+}
+
+/** Adds a news category (quick add of the form): the form options are read again before the call returns, so the new category can be selected at once. */
+export function useCreateNewsCategory() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NewsSupportDataInput): Promise<ApiResult<number>> => newsService.createSupportData(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: newsKeys.options }),
+  })
 }

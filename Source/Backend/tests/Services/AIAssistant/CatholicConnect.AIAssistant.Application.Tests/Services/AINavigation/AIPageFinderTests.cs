@@ -310,5 +310,149 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AINavigation
             Assert.Throws<ArgumentNullException>(() => AIPageFinder.Rank([], null!, "en"));
             Assert.Throws<ArgumentNullException>(() => AIPageFinder.IsAvailable(null!));
         }
+
+        private static List<AIChatFinderPageResult> RelatedCatalog()
+        {
+            return
+            [
+                Page("/", "Dashboard", "Panel Principal", null, null, "The home page."),
+                Page("/diocese", "Diocese", "Diócesis", "Directory", "Directorio", "The diocese profile."),
+                Page("/diocese-calendar", "Diocese Calendar", "Calendario De La Diócesis", "Administration", "Administración", "The calendar of the events of the diocese, read-only."),
+                Page("/diocese-directory", "Diocese Directory", "Directorio De La Diócesis", "Directory", "Directorio", "The diocese directory."),
+                Page("/parishes", "Parish", "Parroquias", "Directory", "Directorio", "The parishes of the diocese."),
+                Page("/add-parish", "Add Parish", "Agregar Parroquia", "Parish", "Parroquias", "The form to add a parish."),
+                Page("/parish-profile", "Parish Profile", "Perfil De La Parroquia", "Parish", "Parroquias", "The profile of a parish."),
+                Page("/vicariates", "Vicariates", "Vicariatos", "Directory", "Directorio", "The vicariates."),
+                Page("/announcements", "Announcements", "Anuncios", "Communication", "Comunicación", "The announcements."),
+                Page("/events", "Events", "Eventos", "Communication", "Comunicación", "The events."),
+                Page("/communication-center/:tab?", "Communication Center Tabs", "Pestañas", null, null, "One address per tab."),
+                Page("/hidden-calendar", "Hidden Calendar", "Calendario Oculto", null, null, "This page is listed in the menu but is not available in the portal yet: it has no screen, form or action.")
+            ];
+        }
+
+        /// <summary>A question that names a page the user is not on ranks that page first: the Diocese Calendar from the dashboard, with the portal word "diocese" counting less than "calendar".</summary>
+        [Fact]
+        public void RankRelated_AViewQuestionNamingAPage_GivesThatPageFirst()
+        {
+            var routes = AIPageFinder.RankRelated(RelatedCatalog(), "How do I view the diocese calendar?", "en", AIChatLimits.DiocesePortal, "/", AINavigationLimits.RelatedMaxPages);
+
+            Assert.Equal("/diocese-calendar", routes[0]);
+            Assert.True(routes.Count <= AINavigationLimits.RelatedMaxPages);
+        }
+
+        /// <summary>"How do I add a new parish to the diocese?": the add, new and portal words do not decide, the topic is the parish; the Add Parish page comes before the Parish list, and the Diocese pages stay out.</summary>
+        [Fact]
+        public void RankRelated_AnAddQuestion_PrefersTheAddPageThenTheList()
+        {
+            var routes = AIPageFinder.RankRelated(RelatedCatalog(), "How do I add a new parish to the diocese?", "en", AIChatLimits.DiocesePortal, "/", AINavigationLimits.RelatedMaxPages);
+
+            Assert.Equal(["/add-parish", "/parishes"], routes);
+        }
+
+        /// <summary>The page the user is on is never returned (its help is already in the prompt).</summary>
+        [Fact]
+        public void RankRelated_TheCurrentPage_IsSkipped()
+        {
+            var routes = AIPageFinder.RankRelated(RelatedCatalog(), "How do I view the diocese calendar?", "en", AIChatLimits.DiocesePortal, "/diocese-calendar", AINavigationLimits.RelatedMaxPages);
+
+            Assert.DoesNotContain("/diocese-calendar", routes);
+        }
+
+        /// <summary>A message with no topic word, a page that is not available and a route with a parameter never give a page.</summary>
+        [Theory]
+        [InlineData("How do I add one?")]
+        [InlineData("hello")]
+        [InlineData("")]
+        public void RankRelated_NoSubjectWord_GivesNothing(string message)
+        {
+            Assert.Empty(AIPageFinder.RankRelated(RelatedCatalog(), message, "en", AIChatLimits.DiocesePortal, "/", AINavigationLimits.RelatedMaxPages));
+        }
+
+        /// <summary>An unavailable page and a route with a ":" parameter are never returned, even when the question names them.</summary>
+        [Fact]
+        public void RankRelated_UnavailableAndParameterRoutes_AreNeverReturned()
+        {
+            var routes = AIPageFinder.RankRelated(RelatedCatalog(), "hidden calendar tabs communication", "en", AIChatLimits.DiocesePortal, "/", AINavigationLimits.RelatedMaxPages);
+
+            Assert.DoesNotContain("/hidden-calendar", routes);
+            Assert.DoesNotContain("/communication-center/:tab?", routes);
+        }
+
+        /// <summary>A Spanish question ranks the page by its Spanish title and the how-to word "agregar" does not decide.</summary>
+        [Fact]
+        public void RankRelated_ASpanishQuestion_FindsThePageByItsSpanishTitle()
+        {
+            var routes = AIPageFinder.RankRelated(RelatedCatalog(), "¿Cómo agrego una parroquia?", "es", AIChatLimits.DiocesePortal, "/", AINavigationLimits.RelatedMaxPages);
+
+            Assert.Equal("/add-parish", routes[0]);
+        }
+
+        /// <summary>The number of pages returned never exceeds the maximum, and a maximum of zero gives none.</summary>
+        [Fact]
+        public void RankRelated_Maximum_IsHonored()
+        {
+            Assert.Single(AIPageFinder.RankRelated(RelatedCatalog(), "parish profile", "en", AIChatLimits.DiocesePortal, null, 1));
+            Assert.Empty(AIPageFinder.RankRelated(RelatedCatalog(), "parish profile", "en", AIChatLimits.DiocesePortal, null, 0));
+        }
+
+        /// <summary>
+        /// Questions about the whole system are overview requests (English and Spanish); questions about a page, a change or a long text are not.
+        /// </summary>
+        /// <param name="message">The user's message.</param>
+        /// <param name="expected">True when it is an overview request.</param>
+        [Theory]
+        [InlineData("Give me an overview of the system", true)]
+        [InlineData("Explain the portal", true)]
+        [InlineData("What can I do?", true)]
+        [InlineData("Getting started", true)]
+        [InlineData("Dame un resumen del sistema", true)]
+        [InlineData("¿Qué puedo hacer?", true)]
+        [InlineData("Summarize what I can do on the Parish page", false)]
+        [InlineData("Give me an overview of this page", false)]
+        [InlineData("How do I add a parish?", false)]
+        [InlineData("Add a new announcement to the system", false)]
+        [InlineData("", false)]
+        public void IsOverviewRequest_DecidesByTheWordsOfTheMessage(string message, bool expected)
+        {
+            Assert.Equal(expected, AIPageFinder.IsOverviewRequest(message));
+        }
+
+        /// <summary>
+        /// The portal map groups the menu pages by their parent, leaves out forms, pages with parameters and pages not available, uses the Spanish titles for a Spanish chat, and gives no map for an empty catalog.
+        /// </summary>
+        [Fact]
+        public void BuildPortalMap_GroupsTheMenuPages_AndSkipsFormsAndUnavailablePages()
+        {
+            var pages = new List<AIChatFinderPageResult>
+            {
+                Page("/parishes", "Parish", "Parroquias", "Directory", "Directorio", "The parishes."),
+                Page("/vicariates", "Vicariates", "Vicariatos", "Directory", "Directorio", "The vicariates."),
+                Page("/add-parish", "Add Parish", "Agregar Parroquia", "Directory", "Directorio", "The form."),
+                Page("/communication-center/:tab?", "Communication Center", "Centro De Comunicacion", "Directory", "Directorio", "Messages."),
+                Page("/institute", "Institute", "Instituto", "Directory", "Directorio", "The Institute menu entry, which is not built yet: the page only shows Coming Soon."),
+                Page("/announcements", "Announcements", "Anuncios", null, null, "The announcements.")
+            };
+
+            Assert.Equal("Directory: Parish, Vicariates\nAnnouncements", AIPageFinder.BuildPortalMap(pages, "en"));
+            Assert.Equal("Directorio: Parroquias, Vicariatos\nAnuncios", AIPageFinder.BuildPortalMap(pages, "es"));
+            Assert.Equal(string.Empty, AIPageFinder.BuildPortalMap([], "en"));
+        }
+
+        /// <summary>
+        /// The titles of routes come in the chat language, a route with a parameter is also found by its base route, and a route not in the catalog has none.
+        /// </summary>
+        [Fact]
+        public void TitlesOf_GivesTheTitleByRoute_AlsoByTheBaseRoute()
+        {
+            var pages = new List<AIChatFinderPageResult> { Page("/parishes", "Parish", "Parroquias"), Page("/communication-center/:tab?", "Communication Center", "Centro De Comunicacion") };
+
+            var english = AIPageFinder.TitlesOf(pages, ["/parishes", "/communication-center", "/unknown"], "en");
+            var spanish = AIPageFinder.TitlesOf(pages, ["/parishes"], "es");
+
+            Assert.Equal("Parish", english["/parishes"]);
+            Assert.Equal("Communication Center", english["/communication-center"]);
+            Assert.False(english.ContainsKey("/unknown"));
+            Assert.Equal("Parroquias", spanish["/parishes"]);
+        }
     }
 }

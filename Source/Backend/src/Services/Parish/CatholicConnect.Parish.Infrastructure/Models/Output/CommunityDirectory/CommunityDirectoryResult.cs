@@ -208,6 +208,22 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
         /// Gets or sets the number of active members.
         /// </summary>
         public int MemberCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the signed-in user serves in the ministry (an active member row; script 880). "I'm Interested" is not offered then.
+        /// </summary>
+        public bool IsMine { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the signed-in user has already told the ministry of an interest (Parish.MinistryInterest; script 880).
+        /// </summary>
+        public bool InterestSent { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sign-in account of the head to message (the first active director with an active sign-in other than the viewer), or null when
+        /// there is none (script 881; the Message button of "Who To Contact For" and of the card).
+        /// </summary>
+        public int? LeaderUserId { get; set; }
     }
 
     /// <summary>
@@ -716,6 +732,17 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.CommunityDirectory
     {
         /// <summary>
         /// Gets or sets the procedure's result code (the new id, 1, 0, -1, -2 or -3; see StoredProcedure.DirectoryContactManage).
+        /// </summary>
+        public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome row of an "I'm Interested" (Parish.usp_MinistryInterest_Manage action 1, script 880).
+    /// </summary>
+    public class MinistryInterestSaveResult
+    {
+        /// <summary>
+        /// Gets or sets the procedure's result code (the new id, 0, -1 or -2; see StoredProcedure.MinistryInterestManage).
         /// </summary>
         public int Result { get; set; }
     }

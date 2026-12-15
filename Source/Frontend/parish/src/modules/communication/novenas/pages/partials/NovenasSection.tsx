@@ -68,7 +68,7 @@ export function NovenasSection({ pageTitle, canWrite, focusedNovenaId }: Novenas
 
   return (
     <Stack gap={4}>
-      <Text id="txtNovenasIntro" tone="muted">A novena is nine days of prayer for a special intention. Join one and check off each day — we&apos;ll send a gentle reminder at the time you choose.</Text>
+      <Text id="txtNovenasIntro" tone="muted">A novena is nine days of prayer for a special intention. Join one and check off each day as you pray.</Text>
       <Show when={novenas.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(novenas.error)}</Alert>
       </Show>
@@ -91,7 +91,6 @@ export function NovenasSection({ pageTitle, canWrite, focusedNovenaId }: Novenas
             togglingDay={toggling?.id === item.id ? toggling.day : undefined}
             onToggleDay={toggleDay}
             onJoin={(novena) => { setDialogNovenaId(novena.id) }}
-            onEdit={(novena) => { setDialogNovenaId(novena.id) }}
             onLeave={setToLeave}
           />
         ))}
@@ -107,13 +106,13 @@ export function NovenasSection({ pageTitle, canWrite, focusedNovenaId }: Novenas
       ) : null}
 
       <ConfirmDialog
-        id="dlgLeaveNovena"
+        id="dlgDeleteNovenaJoin"
         open={toLeave !== null}
-        title="Leave Novena"
-        message="Are you sure to leave this novena? Your ticked days are removed."
+        title="Delete Novena"
+        message="Are you sure you want to delete this novena from your list? Your ticked days are removed."
         recordName={toLeave?.title}
-        confirmLabel="Leave"
-        tone="warning"
+        confirmLabel="Delete"
+        tone="danger"
         loading={leave.isPending}
         onConfirm={confirmLeave}
         onCancel={() => { setToLeave(null) }}

@@ -142,6 +142,12 @@ export interface NewsInput {
   tags: string[]
 }
 
+/** The JSON body of `SupportData/SaveSupportData` (Data Acquisition): a new news category of the diocese, by name (the quick add of Category). */
+export interface NewsSupportDataInput {
+  supportDataId: number
+  name: string
+}
+
 /** The JSON body of `UpdateNews` (`NewsUpdateDTO`). */
 export interface NewsUpdateInput extends NewsInput {
   id: number

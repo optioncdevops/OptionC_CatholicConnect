@@ -8,7 +8,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     public class DioceseAccessTests
     {
         private static readonly string[] _readActions = [nameof(DioceseController.GetDioceses), nameof(DioceseController.GetDiocese), nameof(DioceseController.GetDioceseOptions), nameof(DioceseController.GetDioceseUsers), nameof(DioceseController.GetLogo)];
-        private static readonly string[] _writeActions = [nameof(DioceseController.SaveDiocese), nameof(DioceseController.UpdateDiocese), nameof(DioceseController.DeleteDiocese), nameof(DioceseController.CreateLoginTransfer)];
+        private static readonly string[] _writeActions = [nameof(DioceseController.SaveDiocese), nameof(DioceseController.UpdateDiocese), nameof(DioceseController.DeleteDiocese), nameof(DioceseController.CreateLoginTransfer), nameof(DioceseController.CreateUserLoginTransfer)];
 
         /// <summary>Gets every read action of the DioceseController.</summary>
         public static TheoryData<string> ReadActions { get; } = [.. _readActions];

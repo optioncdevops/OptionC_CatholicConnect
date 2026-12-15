@@ -10,7 +10,7 @@ import { Card } from '@app/components/workspace'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteRosaryGathering, useRosaryGatherings } from '../../hooks/usePrayerContent'
 import type { RosaryGatheringRow } from '../../types/PrayerContent.types'
-import { toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { RosaryGatheringModal } from './RosaryGatheringModal'
 
 interface RosaryGatheringsSectionProps {
@@ -76,46 +76,48 @@ export function RosaryGatheringsSection({ pageTitle, canWrite }: RosaryGathering
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardRosaryGatherings"
-        title="Rosary Gatherings"
-        description="Parish Rosary gatherings shown alongside the member Rosary guide."
-        icon={<Icon as={Cross} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddRosaryGathering" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblRosaryGatherings"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          exportFileName="rosary-gatherings"
-          emptyTitle="No Rosary Gatherings"
-          emptyDescription="Add the rosary gatherings members see on the Rosary tab."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Text weight="semibold">{row.title}</Text>
-                {row.tag ? <Badge tone="primary">{row.tag}</Badge> : null}
-              </Row>
-              <Row justify="between" align="center" gap={2}>
-                <Text size="xs" tone="muted">{row.whenText ?? 'No schedule set'}</Text>
-                {canWrite ? (
-                  <RowActionsMenu
-                    rowDomId={`tblRosaryGatheringsRow${intToText(row.id)}`}
-                    suffix={intToText(row.id)}
-                    rowLabel={row.title}
-                    items={rowActions(row)}
-                  />
-                ) : null}
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardRosaryGatherings"
+          title="Rosary Gatherings"
+          description="Parish Rosary gatherings shown alongside the member Rosary guide."
+          icon={<Icon as={Cross} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddRosaryGathering" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblRosaryGatherings"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            exportFileName="rosary-gatherings"
+            emptyTitle="No Rosary Gatherings"
+            emptyDescription="Add the rosary gatherings members see on the Rosary tab."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Text weight="semibold">{row.title}</Text>
+                  {row.tag ? <Badge tone="primary">{row.tag}</Badge> : null}
+                </Row>
+                <Row justify="between" align="center" gap={2}>
+                  <Text size="xs" tone="muted">{row.whenText ?? 'No schedule set'}</Text>
+                  {canWrite ? (
+                    <RowActionsMenu
+                      rowDomId={`tblRosaryGatheringsRow${intToText(row.id)}`}
+                      suffix={intToText(row.id)}
+                      rowLabel={row.title}
+                      items={rowActions(row)}
+                    />
+                  ) : null}
+                </Row>
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {adding ? <RosaryGatheringModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <RosaryGatheringModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
       <ConfirmDialog

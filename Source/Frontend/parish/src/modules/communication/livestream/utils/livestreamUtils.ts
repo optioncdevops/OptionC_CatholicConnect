@@ -11,13 +11,18 @@ export const VIDEO_PROGRESS = Object.freeze({ none: 0, watched: 1, continueWatch
 /** An hour with fewer adorers than this is flagged as needing more. */
 export const ADORATION_MIN_ADORERS = 2
 
+/** The categories of the faith formation videos: the filter pills always show them (the admin chooses one when adding a video). */
+export const VIDEO_CATEGORIES: readonly string[] = Object.freeze(['Sacraments', 'The Mass', 'For Kids', 'Adult Faith', 'Prayer', 'Scripture', 'Church History'])
+
 /** The filter value that shows every category. */
 export const VIDEO_CATEGORY_ALL = 'All'
 
 /** Fixed texts of the Livestream & Videos tab. */
 export const LIVESTREAM_TEXT = Object.freeze({
   noFeatured: 'No broadcast is scheduled.',
-  noUpcoming: 'No upcoming broadcasts.',
+  reminderUpcoming: "You'll get a notification when we go live.",
+  reminderWhileLive: 'We are live now. This reminder is for the next broadcast.',
+  liveNoLink: 'We are live now. Join us in the church.',
   noHomilies: 'No recorded homilies yet.',
   noVideos: 'No videos have been added yet.',
   noAdoration: 'No adoration hours are planned yet.',
@@ -68,7 +73,7 @@ export const formatDuration = (seconds: number): string => {
 
 /** The category chips: All plus each distinct category in the order of first appearance. */
 export const videoCategories = (videos: readonly LivestreamVideo[]): string[] =>
-  [VIDEO_CATEGORY_ALL, ...Array.from(new Set(videos.map((video) => video.category).filter((category) => category !== '')))]
+  [VIDEO_CATEGORY_ALL, ...Array.from(new Set([...VIDEO_CATEGORIES, ...videos.map((video) => video.category).filter((category) => category !== '')]))]
 
 /** The videos of one category chip (every video for All). */
 export const videosOfCategory = (videos: readonly LivestreamVideo[], category: string): LivestreamVideo[] =>

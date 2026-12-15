@@ -146,6 +146,12 @@ export interface NewsletterInput {
   roleIds: number[]
 }
 
+/** The JSON body of `SupportData/SaveSupportData` (Data Acquisition): a new newsletter publication of the diocese, by name (the quick add of Publication). */
+export interface NewsletterSupportDataInput {
+  supportDataId: number
+  name: string
+}
+
 /** The JSON body of `UpdateNewsletter` (`NewsletterUpdateDTO`). */
 export interface NewsletterUpdateInput extends NewsletterInput {
   id: number

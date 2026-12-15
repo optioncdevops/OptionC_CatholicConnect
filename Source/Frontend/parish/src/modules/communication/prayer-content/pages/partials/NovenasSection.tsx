@@ -11,7 +11,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteNovena, useNovenaMembers, useNovenas } from '../../hooks/usePrayerContent'
 import type { NovenaRow } from '../../types/PrayerContent.types'
-import { toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, toPrayerContentQuery } from '../../utils/prayerContentUtils'
 import { ContentDetailModal } from './ContentDetailModal'
 import { ContentPeopleModal } from './ContentPeopleModal'
 import { NovenaModal } from './NovenaModal'
@@ -40,7 +40,6 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
   //#region Functions
   const rowActions = useCallback((row: NovenaRow): RowActionItem[] => [
     { key: 'view', id: 'menuItemViewNovena', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewing(row) } },
-    { key: 'members', id: 'menuItemNovenaMembers', label: 'View Members', icon: <Icon as={Users} />, menuOnly: true, onSelect: () => { setMembersOf(row) } },
     ...(canWrite
       ? [
           { key: 'edit', id: 'menuItemEditNovena', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },
@@ -103,56 +102,58 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Card
-        id="cardNovenas"
-        title="Novenas"
-        description="Create and manage parish novenas shown to members alongside church-wide novenas."
-        icon={<Icon as={Flame} />}
-        header="band"
-        actions={canWrite ? <Button id="btnAddNovena" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
-      >
-        <DataTable
-          id="tblNovenas"
-          embedded
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          onRowClick={(row) => { setViewing(row) }}
-          loading={isLoading || isFetching}
-          exportFileName="novenas"
-          emptyTitle="No Novenas"
-          emptyDescription="Add the novenas your parish prays together."
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-          mobileCard={(row) => (
-            <Stack gap={2}>
-              <Row justify="between" align="start" gap={2}>
-                <Stack gap={0}>
-                  <Text weight="semibold">{row.title}</Text>
-                  <Text size="xs" tone="muted">{`${formatDate(row.startDate)} – ${formatDate(row.endDate)}`}</Text>
-                </Stack>
-                <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge>
-              </Row>
-              <Row justify="between" align="center" gap={2}>
-                <Button
-                  id={`btnMobileNovenaMembersCount${intToText(row.id)}`}
-                  size="xs"
-                  variant="secondary"
-                  startIcon={<Icon as={Users} size="xs" />}
-                  onClick={() => { setMembersOf(row) }}
-                >
-                  {`${intToText(row.memberCount)} members`}
-                </Button>
-                <RowActionsMenu
-                  rowDomId={`tblNovenasRow${intToText(row.id)}`}
-                  suffix={intToText(row.id)}
-                  rowLabel={row.title}
-                  items={rowActions(row)}
-                />
-              </Row>
-            </Stack>
-          )}
-        />
-      </Card>
+      <Show when={!isAccessDenied(error)}>
+        <Card
+          id="cardNovenas"
+          title="Novenas"
+          description="Create and manage parish novenas shown to members alongside church-wide novenas."
+          icon={<Icon as={Flame} />}
+          header="band"
+          actions={canWrite ? <Button id="btnAddNovena" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+        >
+          <DataTable
+            id="tblNovenas"
+            embedded
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            onRowClick={(row) => { setViewing(row) }}
+            loading={isLoading || isFetching}
+            exportFileName="novenas"
+            emptyTitle="No Novenas"
+            emptyDescription="Add the novenas your parish prays together."
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            mobileCard={(row) => (
+              <Stack gap={2}>
+                <Row justify="between" align="start" gap={2}>
+                  <Stack gap={0}>
+                    <Text weight="semibold">{row.title}</Text>
+                    <Text size="xs" tone="muted">{`${formatDate(row.startDate)} – ${formatDate(row.endDate)}`}</Text>
+                  </Stack>
+                  <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge>
+                </Row>
+                <Row justify="between" align="center" gap={2}>
+                  <Button
+                    id={`btnMobileNovenaMembersCount${intToText(row.id)}`}
+                    size="xs"
+                    variant="secondary"
+                    startIcon={<Icon as={Users} size="xs" />}
+                    onClick={() => { setMembersOf(row) }}
+                  >
+                    {`${intToText(row.memberCount)} members`}
+                  </Button>
+                  <RowActionsMenu
+                    rowDomId={`tblNovenasRow${intToText(row.id)}`}
+                    suffix={intToText(row.id)}
+                    rowLabel={row.title}
+                    items={rowActions(row)}
+                  />
+                </Row>
+              </Stack>
+            )}
+          />
+        </Card>
+      </Show>
       {viewing ? (
         <ContentDetailModal
           id="dlgViewNovena"

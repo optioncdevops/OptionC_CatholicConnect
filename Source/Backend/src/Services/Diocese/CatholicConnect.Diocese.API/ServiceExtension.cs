@@ -36,6 +36,7 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IClusterRepository, ClusterRepository>();
             services.AddScoped<IDioceseSettingRepository, DioceseSettingRepository>();
+            services.AddScoped<ICertificateTemplateRepository, CertificateTemplateRepository>();
             services.AddScoped<IVicariateImportRepository, VicariateImportRepository>();
             services.AddScoped<IParishImportRepository, ParishImportRepository>();
             services.AddScoped<IStaffImportRepository, StaffImportRepository>();
@@ -69,6 +70,7 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IClusterService, ClusterService>();
             services.AddScoped<IDioceseSettingService, DioceseSettingService>();
+            services.AddScoped<ICertificateTemplateService, CertificateTemplateService>();
             services.AddScoped<IVicariateImportService, VicariateImportService>();
             services.AddScoped<IParishImportService, ParishImportService>();
             services.AddScoped<IStaffImportService, StaffImportService>();

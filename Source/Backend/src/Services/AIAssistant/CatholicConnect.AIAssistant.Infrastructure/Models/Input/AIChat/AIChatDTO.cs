@@ -17,6 +17,9 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
         /// <summary>The longest conversation title (the column of AIAssistant.Conversation.Title).</summary>
         public const int TitleMaxLength = 200;
 
+        /// <summary>The longest reason a user may type with a thumbs down (the column of AIAssistant.MessageFeedback.Comment).</summary>
+        public const int FeedbackCommentMaxLength = 300;
+
         /// <summary>The longest language text of a conversation (the column of AIAssistant.Conversation.Language).</summary>
         public const int LanguageMaxLength = 10;
 
@@ -75,10 +78,67 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
     }
 
     /// <summary>
-    /// Query DTO of the conversation list of the signed-in user: the paging columns; the list is always the newest conversation first and has no search.
+    /// Query DTO of the conversation list of the signed-in user: the paging columns and an optional search (a part of the conversation title); the list is always the newest conversation first.
     /// </summary>
     public class AIChatConversationQueryDTO: PagedQueryDTO
     {
+        /// <summary>
+        /// Gets or sets a value indicating whether only the favorite conversations are listed.
+        /// </summary>
+        public bool FavoritesOnly { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to mark one conversation of the signed-in user as a favorite or to take the mark away. The user is never part of it: it comes from the verified token.
+    /// </summary>
+    public class AIChatFavoriteDTO
+    {
+        /// <summary>
+        /// Gets or sets the conversation identifier.
+        /// </summary>
+        public long Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the conversation is a favorite.
+        /// </summary>
+        public bool IsFavorite { get; set; }
+    }
+
+    /// <summary>
+    /// Input DTO to rename one conversation of the signed-in user. The user is never part of it: it comes from the verified token.
+    /// </summary>
+    public class AIChatRenameDTO
+    {
+        /// <summary>
+        /// Gets or sets the conversation identifier.
+        /// </summary>
+        public long Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the new title (plain text, at most <see cref="AIChatLimits.TitleMaxLength"/> characters).
+        /// </summary>
+        public string Title { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Input DTO of the thumbs a user gives to one answer of the assistant. The user is never part of it: it comes from the verified token.
+    /// </summary>
+    public class AIChatFeedbackDTO
+    {
+        /// <summary>
+        /// Gets or sets the answer (the assistant message) that is rated.
+        /// </summary>
+        public long MessageId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the rating: 1 helpful, 2 not helpful, 0 removes the rating.
+        /// </summary>
+        public int Rating { get; set; }
+
+        /// <summary>
+        /// Gets or sets the optional reason typed with a thumbs down (plain text, at most <see cref="AIChatLimits.FeedbackCommentMaxLength"/> characters); ignored for any other rating.
+        /// </summary>
+        public string? Comment { get; set; }
     }
 
     /// <summary>

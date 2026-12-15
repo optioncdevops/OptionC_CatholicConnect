@@ -62,6 +62,30 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   circularFileRequiredToPublish: 'Upload The Circular File Before Publishing.',
 } as const)
 
+/** The support lists a row is quick-added to (`SupportData/SaveSupportData` `supportDataId`): 9 Circular Issuer, 10 Circular Category. */
+export const CIRCULAR_SUPPORT_LIST = Object.freeze({ issuer: 9, category: 10 } as const)
+
+/** The column sizes of a quick-added row (`dbo.CircularIssuer.Name`, `dbo.CircularCategory.Name`, the Diocese Data Acquisition limits); the API is authoritative. */
+export const CIRCULAR_SUPPORT_FIELD_LIMITS = Object.freeze({ issuerName: 100, categoryName: 100 } as const)
+
+/** The texts of the quick add of an issuer or a category. */
+export const CIRCULAR_SUPPORT_MESSAGES = Object.freeze({
+  issuerRequired: 'Circular Issuer Is Required.',
+  issuerTooLong: 'Circular Issuer Must Be 100 Characters Or Fewer.',
+  categoryRequired: 'Circular Category Is Required.',
+  categoryTooLong: 'Circular Category Must Be 100 Characters Or Fewer.',
+} as const)
+
+/** Add Circular Issuer (the + beside Issued By): the name only; the server also refuses a name the diocese already has. */
+export const circularIssuerSchema = z.object({
+  name: z.string().trim().min(1, CIRCULAR_SUPPORT_MESSAGES.issuerRequired).max(CIRCULAR_SUPPORT_FIELD_LIMITS.issuerName, CIRCULAR_SUPPORT_MESSAGES.issuerTooLong),
+})
+
+/** Add Circular Category (the + beside Category): the name only. */
+export const circularCategorySchema = z.object({
+  name: z.string().trim().min(1, CIRCULAR_SUPPORT_MESSAGES.categoryRequired).max(CIRCULAR_SUPPORT_FIELD_LIMITS.categoryName, CIRCULAR_SUPPORT_MESSAGES.categoryTooLong),
+})
+
 /**
  * The schema of the form of a diocese circular: a preview of the API validators with the same texts; the acknowledgment due date is required (and not before the issue
  * date) when acknowledgment is required, and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before

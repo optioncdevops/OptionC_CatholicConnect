@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
-/** The column sizes and rules of the API validators (`ProfileLimits`, `ChangePasswordDTOValidator`). */
-export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40, email: 255 } as const)
+/** The column sizes and rules of the API validators (`ProfileLimits`, `ChangePasswordDTOValidator`); `emailCode` is `ProfileLimits.EmailCodeLength`. */
+export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40, email: 255, emailCode: 6 } as const)
+
+/** The seconds before another email change code may be asked for (`ProfileLimits.EmailCodeResendSeconds`; the API refuses an earlier one). */
+export const PROFILE_EMAIL_CODE_RESEND_SECONDS = 60
 
 /** The column sizes of Parish.Member the member's own contact update checks (the API's `MemberLimits`); the API is authoritative. */
 export const MEMBER_CONTACT_LIMITS = Object.freeze({ phone: 20, email: 255 } as const)
@@ -44,6 +47,8 @@ export const PROFILE_MESSAGES = Object.freeze({
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   emailTooLong: 'Email Is Too Long.',
+  emailCodeRequired: 'Verification Code Is Required.',
+  emailCodeInvalid: 'Verification Code Must Be 6 Digits.',
 } as const)
 
 /** The hint of the change password card. */
@@ -56,6 +61,7 @@ const PASSWORD_UPPER = /[A-Z]/
 const PASSWORD_LOWER = /[a-z]/
 const PASSWORD_DIGIT = /\d/
 const PASSWORD_SPECIAL = /[^A-Za-z\d]/
+const EMAIL_CODE_PATTERN = /^\d{6}$/
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
@@ -132,10 +138,14 @@ export const changePasswordSchema = z
     if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })
   })
 
-/** The schema of the Change Email dialog (the API's `ChangeEmailDTOValidator`): the new sign-in email and the current password. */
-export const changeEmailSchema = z.object({
+/** The new sign-in email rule (the API's `SendEmailChangeCodeDTOValidator`), checked before Send OTP and again on Save. */
+export const changeEmailAddressSchema = z.object({
   email: z.string().trim().min(1, PROFILE_MESSAGES.emailRequired).max(PROFILE_FIELD_LIMITS.email, PROFILE_MESSAGES.emailTooLong).email(PROFILE_MESSAGES.emailInvalid),
-  currentPassword: z.string().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
+})
+
+/** The schema of the Change Email dialog (the API's `ChangeEmailDTOValidator`): the new sign-in email and the six-digit code mailed to it. */
+export const changeEmailSchema = changeEmailAddressSchema.extend({
+  code: z.string().trim().min(1, PROFILE_MESSAGES.emailCodeRequired).regex(EMAIL_CODE_PATTERN, PROFILE_MESSAGES.emailCodeInvalid),
 })
 
 /** The schema of the Change Number dialog (the API's `MobileDTOValidator`): only the mobile number, with the Contact Details rule. */

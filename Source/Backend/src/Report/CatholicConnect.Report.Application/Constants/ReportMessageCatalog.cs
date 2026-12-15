@@ -105,8 +105,8 @@ namespace CatholicConnect.Report.Application.Constants
         /// <summary>Checking the right to design certificate templates failed.</summary>
         public const string GetCertificateDesignerAccessFailed = "Checking the certificate designer right failed for user {UserId} of parish {ParishId}.";
 
-        /// <summary>A token without a parish, or a role without Read/Write on the Parish "Report Settings" feature, asked to design or save a certificate template.</summary>
-        public const string CertificateDesignerDenied = "User {UserId} with role {RoleId} of parish {ParishId} was refused the certificate designer.";
+        /// <summary>A token without a parish or diocese, or a role without Read/Write on the Parish or Diocese "Report Settings" feature, asked to design or save a certificate template.</summary>
+        public const string CertificateDesignerDenied = "User {UserId} with role {RoleId} of parish {ParishId} or diocese {DioceseId} was refused the certificate designer.";
 
         /// <summary>Saving the layout of a parish certificate template failed.</summary>
         public const string SaveCertificateTemplateLayoutFailed = "Saving certificate template {Code} of sacrament {SacramentType} failed for user {UserId} of parish {ParishId}.";

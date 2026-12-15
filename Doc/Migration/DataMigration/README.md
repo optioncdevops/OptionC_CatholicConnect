@@ -145,7 +145,7 @@ Checks:
 
 ## Administrators for "Sign In As" (2026-11-19)
 
-The Acutis portal's "Sign In As" signs in with the administrator of the diocese or parish (`Diocese.AdminUserId`, `Parish.AdminUserId`). Since decision 10, `004` creates them for every migrated diocese and parish (see "Column mapping"). `Source/Database/1.GoLiveScript/005_dbo_CreateAdministrator.sql` creates one administrator per run, as the Acutis add screens do: use it to replace one with a real person's account.
+The Acutis portal's "Sign In As" signs in with the administrator of the diocese or parish (`Diocese.AdminUserId`, `Parish.AdminUserId`). (The Sign In row action of the Diocese and Parish lists; since 2026-12-14 the Diocese Users and Parish Users pages also sign in as the user of the row, script `924_dbo_LoginTransfer_UserSignIn.sql`, which needs no administrator.) Since decision 10, `004` creates them for every migrated diocese and parish (see "Column mapping"). `Source/Database/1.GoLiveScript/005_dbo_CreateAdministrator.sql` creates one administrator per run, as the Acutis add screens do: use it to replace one with a real person's account.
 
 - **Diocese administrator:** `@ParishId` left NULL. Role Admin, Diocese portal access, linked as `Diocese.AdminUserId`. The diocese's settings row and default rights are added if they are missing.
 - **Parish administrator:** a main parish's id in `@ParishId`. Role Admin, linked as `Parish.AdminUserId`.

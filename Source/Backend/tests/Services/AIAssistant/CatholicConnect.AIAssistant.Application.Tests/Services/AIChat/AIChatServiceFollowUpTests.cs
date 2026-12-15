@@ -106,15 +106,15 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             Assert.Empty(reply.FollowUps);
         }
 
-        /// <summary>An ordinary model answer (no tool ran) carries no follow-up.</summary>
+        /// <summary>An ordinary model answer (no tool ran) carries the page follow-ups: what can be done on this page and the system overview (first turn).</summary>
         [Fact]
-        public async Task Send_OrdinaryAnswer_HasNoFollowUps()
+        public async Task Send_OrdinaryAnswer_HasThePageFollowUps()
         {
             Script("The commissions are under Group Ministries.");
 
             var reply = Assert.IsType<AIChatReplyResult>((await Service().SendAIChatMessageAsync(Message("Where are the commissions?"))).ResultData);
 
-            Assert.Empty(reply.FollowUps);
+            Assert.Equal(["What can I do on this page?", "Give me an overview of the system"], reply.FollowUps);
         }
     }
 }

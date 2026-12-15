@@ -17,12 +17,14 @@ import { newSubmissionKey } from '../../utils/storeInventoryUtils'
 import {
   STORE_PAYMENT_METHOD_OPTIONS, calculateSale, emptySale, moneyText, saleItemOptionLabel, saleLineFromOption, toSaleInput,
 } from '../../utils/storeSalesUtils'
-import { STORE_SALES_FIELD_LIMITS, storeSaleSchema } from '../../validators/StoreSales.validator'
+import { STORE_PAYMENT_METHOD, STORE_SALES_FIELD_LIMITS, storeSaleSchema } from '../../validators/StoreSales.validator'
 
 export interface NewSaleFormProps {
   pageTitle: string
   /** Called with the id of the sale that was just recorded, so the receipt can open. */
   onSold: (saleId: number) => void
+  /** Called after Cancel cleared the form, so the dialog that holds it can close. */
+  onCancel: () => void
 }
 
 /** The attempt to record a sale: the body it was sent with and the key it carried, so a retry of the same body carries the same key and a changed body gets a new one. */
@@ -35,7 +37,7 @@ interface SaleAttempt {
  * The New Sale tab (feature 120): a walk-in customer, the items (searched on the server; the price is the item's current price), the tax of the store, and one or more payments (Cash, Card, Check, Other) with the change for cash.
  * The figures on the screen are a preview; the receipt shows the server's. A retry of the same sale carries the same key, so it cannot be recorded twice.
  */
-export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
+export function NewSaleForm({ pageTitle, onSold, onCancel }: NewSaleFormProps) {
   //#region Hooks
   const options = useSaleOptions()
   const saveSale = useSaveSale()
@@ -60,6 +62,7 @@ export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
   const lines = useFieldArray({ control, name: 'lines' })
   const payments = useFieldArray({ control, name: 'payments' })
   const watchedLines = useWatch({ control, name: 'lines' })
+  const watchedPayments = useWatch({ control, name: 'payments' })
   //#endregion
 
   //#region Handlers
@@ -89,21 +92,18 @@ export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
 
   const onInvalid = (errors: FieldErrors<StoreSaleFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
-  const cancel = () => { setFormError(undefined); setAttempt(undefined); reset(emptySale()) }
+  const cancel = () => { setFormError(undefined); setAttempt(undefined); reset(emptySale()); onCancel() }
   //#endregion
 
   //#region Render
   return (
     <Form id="formNewSale" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError ?? (options.error ? errorMessage(options.error) : undefined)} errorTitle={pageTitle}>
-      <FormSection id="sectionSaleCustomer" title="Customer" description="Leave the name empty for a walk-in customer.">
-        <FormGrid cols={2}>
-          <FormTextField control={control} id="txtSaleCustomerName" name="customerName" label="Customer Name" autoFocus placeholder="Enter customer name" maxLength={STORE_SALES_FIELD_LIMITS.customerName} autoComplete="off" />
-        </FormGrid>
-      </FormSection>
-
-      <FormSection id="sectionSaleItems" title="Items" description="Search the item by name or code. The price is the current price of the item.">
+      <FormSection id="sectionSaleItems" title="Customer And Items" description="Leave the name empty for a walk-in customer. Search the item by name or code. The price is the current price of the item.">
         <Stack gap={4}>
-          <Select id="ddlSaleAddItem" label="Add Item" placeholder="Search item by name or code" value="" onChange={addItem} onSearch={setItemSearchText} options={(items.data ?? []).map((option) => ({ value: String(option.itemId), label: saleItemOptionLabel(option, currency) }))} />
+          <FormGrid cols={2}>
+            <FormTextField control={control} id="txtSaleCustomerName" name="customerName" label="Customer Name" autoFocus placeholder="Enter customer name" maxLength={STORE_SALES_FIELD_LIMITS.customerName} autoComplete="off" />
+            <Select id="ddlSaleAddItem" label="Add Item" placeholder="Search item by name or code" value="" onChange={addItem} onSearch={setItemSearchText} options={(items.data ?? []).map((option) => ({ value: String(option.itemId), label: saleItemOptionLabel(option, currency) }))} />
+          </FormGrid>
           <Show when={lines.fields.length === 0}>
             <Text id="txtSaleNoItems" tone="muted">No items added yet. Search for an item above.</Text>
           </Show>
@@ -143,7 +143,7 @@ export function NewSaleForm({ pageTitle, onSold }: NewSaleFormProps) {
             <SecondaryCard key={field.id}>
               <FormGrid cols={3}>
                 <FormSelect control={control} id={`ddlSalePaymentMethod${index}`} name={`payments.${index}.method`} label="Payment Method" required placeholder="Select payment method" options={STORE_PAYMENT_METHOD_OPTIONS} clearable={false} />
-                <FormTextField control={control} id={`txtSalePaymentAmount${index}`} name={`payments.${index}.amount`} label="Cash Tendered" required placeholder="Enter cash tendered" inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.amountText} autoComplete="off" />
+                <FormTextField control={control} id={`txtSalePaymentAmount${index}`} name={`payments.${index}.amount`} label={watchedPayments[index]?.method === String(STORE_PAYMENT_METHOD.cash) ? 'Cash Tendered' : 'Amount Paid'} required placeholder={watchedPayments[index]?.method === String(STORE_PAYMENT_METHOD.cash) ? 'Enter cash tendered' : 'Enter amount paid'} inputMode="decimal" maxLength={STORE_SALES_FIELD_LIMITS.amountText} autoComplete="off" />
                 <FormTextField control={control} id={`txtSalePaymentReference${index}`} name={`payments.${index}.reference`} label="Reference" placeholder="Enter check number or approval code" maxLength={STORE_SALES_FIELD_LIMITS.paymentReference} autoComplete="off" />
               </FormGrid>
             </SecondaryCard>

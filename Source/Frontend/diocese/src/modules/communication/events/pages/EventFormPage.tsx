@@ -6,18 +6,21 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea,
+  Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { EventFlyerCard } from '../components/EventFlyerCard'
 import { EventGalleryCard } from '../components/EventGalleryCard'
-import { useCreateEvent, useEventItem, useEventOptions, useUpdateEvent, useUploadEventBanner, useUploadEventFile } from '../hooks/useEvents'
+import { useCreateEvent, useCreateEventCategory, useEventItem, useEventOptions, useUpdateEvent, useUploadEventBanner, useUploadEventFile } from '../hooks/useEvents'
 import type { EventFormValues } from '../types/Event.types'
-import { EVENTS_PATH, emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
-import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, eventSchema } from '../validators/Event.validator'
+import { DATA_ACQUISITION_PATH, EVENTS_PATH, emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
+import {
+  EVENT_CATEGORY_FIELD_LIMITS, EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, EVENT_SUPPORT_LIST, eventCategorySchema, eventSchema,
+} from '../validators/Event.validator'
 import { EventBannerCard } from './partials/EventBannerCard'
 
 const PAGE_TITLE = 'Events'
@@ -44,12 +47,14 @@ function EventForm({ id }: { id: number | undefined }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(EVENTS_PATH)
+  const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
   const options = useEventOptions()
   const existing = useEventItem(id)
   const create = useCreateEvent()
   const update = useUpdateEvent()
   const uploadBanner = useUploadEventBanner()
   const uploadFile = useUploadEventFile()
+  const createCategory = useCreateEventCategory()
   //#endregion
 
   //#region States
@@ -57,12 +62,13 @@ function EventForm({ id }: { id: number | undefined }) {
   const [bannerQueue, setBannerQueue] = useState<File[]>([])
   const [imageQueue, setImageQueue] = useState<File[]>([])
   const [flyerQueue, setFlyerQueue] = useState<File[]>([])
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
   //#endregion
 
   //#region Form
   const values = useMemo(() => (existing.data ? toEventFormValues(existing.data) : undefined), [existing.data])
   // A removed banner, image or flyer refetches the event; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const status = useWatch({ control, name: 'status' })
   const isAllDay = useWatch({ control, name: 'isAllDay' })
@@ -73,6 +79,8 @@ function EventForm({ id }: { id: number | undefined }) {
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
   const hasQueuedFiles = bannerQueue.length + imageQueue.length + flyerQueue.length > 0
+  // The + of Category: a person who may write this event and the Data Acquisition lists.
+  const canAddCategory = canWrite && supportAccess.canWrite
   //#endregion
 
   //#region Functions
@@ -130,6 +138,12 @@ function EventForm({ id }: { id: number | undefined }) {
   const handleInvalid = (errors: FieldErrors<EventFormValues>) => {
     notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
+
+  // The quick-added category is in the refreshed options already: select it and close the dialog.
+  const categoryAdded = (categoryId: number) => {
+    setValue('categoryId', idToText(categoryId), { shouldValidate: true, shouldDirty: true })
+    setCategoryAddOpen(false)
+  }
   //#endregion
 
   //#region Render
@@ -150,7 +164,8 @@ function EventForm({ id }: { id: number | undefined }) {
             </FormGrid>
           </Show>
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite}
+              actionButton={canAddCategory ? <QuickAddButton id="ibtnAddEventCategory" label="Add Event Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormTextField control={control} id="txtEventTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={EVENT_FIELD_LIMITS.title} disabled={!canWrite} />
             <FormSpan>
               <FormTextarea control={control} id="txtaEventShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={EVENT_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
@@ -234,6 +249,11 @@ function EventForm({ id }: { id: number | undefined }) {
           <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
+      <Show when={categoryAddOpen}>
+        <QuickAddModal open={categoryAddOpen} id="dlgAddEventCategory" title="Add Event Category" pageTitle={PAGE_TITLE} label="Event Category" placeholder="Enter event category"
+          maxLength={EVENT_CATEGORY_FIELD_LIMITS.eventCategoryName} resolver={zodResolver(eventCategorySchema)} onSave={(name) => createCategory.mutateAsync({ supportDataId: EVENT_SUPPORT_LIST.eventCategory, name })}
+          onSaved={categoryAdded} onClose={() => { setCategoryAddOpen(false) }} />
+      </Show>
     </Stack>
   )
   //#endregion

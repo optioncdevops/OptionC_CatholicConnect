@@ -83,6 +83,11 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ProfileChangeEmail = "Parish.usp_Profile_ChangeEmail";
 
         /// <summary>
+        /// The signed-in user's change of their own sign-in e-mail, proved by a code mailed to the new address (script 883). ActionId 1 send code, 2 verify and change.
+        /// </summary>
+        public const string ProfileEmailChangeManage = "Parish.usp_Profile_EmailChange_Manage";
+
+        /// <summary>
         /// The signed-in user's change of their own mobile number only (script 700).
         /// </summary>
         public const string ProfileUpdateMobile = "Parish.usp_Profile_UpdateMobile";
@@ -1056,5 +1061,12 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @ParishId, @UserId, @Id, @Topic, @ContactName, @Phone, @Email, @MessageUserId, @SortOrder.
         /// </summary>
         public const string DirectoryContactManage = "Parish.usp_DirectoryContact_Manage";
+
+        /// <summary>
+        /// "I'm Interested" of the Community Directory (script 880), selected by @ActionId (1 send: the new id; 0 the ministry is not an active ministry or
+        /// group of the parish; -1 the person already told this ministry; -2 the person already serves in it; on success a portal message to the first
+        /// leader who signs in, or to the parish office, with a notification). Parameters: @ActionId, @ParishId, @UserId, @Kind, @MinistryId, @Note.
+        /// </summary>
+        public const string MinistryInterestManage = "Parish.usp_MinistryInterest_Manage";
     }
 }

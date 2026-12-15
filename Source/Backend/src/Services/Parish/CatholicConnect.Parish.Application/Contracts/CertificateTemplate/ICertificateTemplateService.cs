@@ -1,8 +1,8 @@
 namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
 {
     /// <summary>
-    /// Business logic of the Report Settings page: the certificate templates of each sacrament (built-in and the parish's own), the one the parish prints,
-    /// and the parish templates created, renamed and deleted there (their layouts are designed in the Report API designer).
+    /// Business logic of the Report Settings page: the certificate templates of each sacrament (built-in, of the parish's diocese and the parish's own), the one
+    /// the parish prints, and the parish templates created, edited with their banner and deleted there (their layouts are designed in the Report API designer).
     /// </summary>
     public interface ICertificateTemplateService
     {
@@ -21,9 +21,9 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         Task<ResultArgs> GetTemplateOptionsAsync();
 
         /// <summary>
-        /// Returns the banner image of a parish template as a file (Report Settings, the template's tile).
+        /// Returns the banner image of a template of the parish or of its diocese as a file (Report Settings, the template's tile).
         /// </summary>
-        /// <param name="id">The parish template.</param>
+        /// <param name="id">The template.</param>
         /// <returns>The result with a FileDownloadResult, or NotFound when the template has no banner.</returns>
         Task<ResultArgs> GetBannerAsync(int id);
 
@@ -32,18 +32,11 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         #region POST Methods
 
         /// <summary>
-        /// Creates a parish template, blank or as an independent copy of a template the parish sees.
+        /// Creates a parish template, blank or as an independent copy of a template the parish sees with a copy of its banner, or with a new banner.
         /// </summary>
-        /// <param name="input">The sacrament, the name, the description and the template to copy (or none).</param>
+        /// <param name="input">The sacrament, the name, the description, the template to copy (or none) and a new banner (or none).</param>
         /// <returns>The result with the API's message and the new template's identifier and code.</returns>
         Task<ResultArgs> CreateTemplateAsync(CertificateTemplateCreateDTO input);
-
-        /// <summary>
-        /// Stores the banner image of a parish template, replacing the previous one.
-        /// </summary>
-        /// <param name="input">The parish template and the image.</param>
-        /// <returns>The result with the API's message.</returns>
-        Task<ResultArgs> UploadBannerAsync(CertificateTemplateBannerDTO input);
 
         #endregion POST Methods
 
@@ -57,9 +50,9 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         Task<ResultArgs> SaveTemplateAsync(CertificateTemplateDTO input);
 
         /// <summary>
-        /// Renames a parish template and changes its description.
+        /// Changes the name, the description and the banner (replaced or removed) of a parish template.
         /// </summary>
-        /// <param name="input">The parish template, its name and description.</param>
+        /// <param name="input">The parish template, its name and description, a new banner (or none) and whether the banner is removed.</param>
         /// <returns>The result with the API's message.</returns>
         Task<ResultArgs> UpdateTemplateAsync(CertificateTemplateUpdateDTO input);
 
@@ -73,13 +66,6 @@ namespace CatholicConnect.Parish.Application.Contracts.CertificateTemplate
         /// <param name="id">The parish template.</param>
         /// <returns>The result with the API's message.</returns>
         Task<ResultArgs> DeleteTemplateAsync(int id);
-
-        /// <summary>
-        /// Removes the banner image of a parish template and its file.
-        /// </summary>
-        /// <param name="id">The parish template.</param>
-        /// <returns>The result with the API's message.</returns>
-        Task<ResultArgs> RemoveBannerAsync(int id);
 
         #endregion DELETE Methods
     }

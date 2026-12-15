@@ -438,6 +438,46 @@ namespace CatholicConnect.Seminary.Application.Services.Application
         #region PUT Methods
 
         /// <summary>
+        /// Changes the details of an open application.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit Application.
+        /// Request Flow: ApplicationController.UpdateApplication() -> ApplicationService.UpdateAsync() -> IApplicationRepository.UpdateAsync().
+        /// Validation Details: ApplicationUpdateDTOValidator ran before the action; the caller must have entered a seminary.
+        /// Business Logic: Only an application of the caller's seminary that is still open (New, Missing Items or Ready) changes; -6, -10 and -12 are refusals.
+        /// Repository Interaction: Calls IApplicationRepository.UpdateAsync().
+        /// Response Details: Success with "Updated Successfully." and the id; NotFound; UnprocessableEntity; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The application and its new details.</param>
+        /// <returns>ResultArgs containing the application id.</returns>
+        public async Task<ResultArgs> UpdateAsync(ApplicationUpdateDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0 || userContext.SeminaryId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                    return result;
+                }
+
+                int outcome = await repository.UpdateAsync(input);
+                (result.StatusCode, result.StatusMessage) = AdmissionStatusMap.Describe(outcome, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully);
+                result.ResultData = outcome > 0 ? input.Id : null;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, SeminaryLogMessages.AdmissionsFailed, nameof(UpdateAsync), userContext.UserId, userContext.SeminaryId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Sets the status, note and expiry of one checklist row.
         /// </summary>
         /// <remarks>

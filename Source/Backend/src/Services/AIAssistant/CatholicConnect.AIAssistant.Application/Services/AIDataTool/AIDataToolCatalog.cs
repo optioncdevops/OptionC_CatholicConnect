@@ -61,6 +61,12 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
             /// <summary>The Pastor Message page.</summary>
             public const int PastorMessage = 91;
 
+            /// <summary>The Family Statistics page.</summary>
+            public const int FamilyStatistics = 73;
+
+            /// <summary>The Member Statistics page.</summary>
+            public const int MemberStatistics = 74;
+
             /// <summary>The Events page.</summary>
             public const int Events = 115;
         }
@@ -89,7 +95,9 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIDataTool
             new() { Code = "GetRecentAnnouncements", Portal = AIChatLimits.ParishPortal, PageRoute = "/announcements", Description = "The current announcements this user may see, of the parish and of the diocese (title, text and dates), newest first.", Procedure = StoredProcedure.DataToolParishGetRecentAnnouncements, FeatureIds = [AIDataToolFeatureIds.Parish.Announcements], AcceptsLimit = true },
             new() { Code = "GetUpcomingEvents", Portal = AIChatLimits.ParishPortal, PageRoute = "/events", Description = "Published events of the parish and of the diocese for this parish that fall in a period: title, time, venue and dates.", Procedure = StoredProcedure.DataToolParishGetUpcomingEvents, FeatureIds = [AIDataToolFeatureIds.Parish.Events], DefaultPeriod = AIDataToolRequestLimits.PeriodNext30, AcceptsLimit = true },
             new() { Code = "GetMassSchedule", Portal = AIChatLimits.ParishPortal, PageRoute = "/mass-schedule", Description = "The Mass schedule of this parish and its mission parishes: type, days, times, place and language.", Procedure = StoredProcedure.DataToolParishGetMassSchedule, FeatureIds = [AIDataToolFeatureIds.Parish.MassSchedule], AcceptsLimit = true },
-            new() { Code = "GetStaffList", Portal = AIChatLimits.ParishPortal, PageRoute = "/staff", Description = "The staff of this parish by name and role; names and roles only; an optional search by the start of a first or last name.", Procedure = StoredProcedure.DataToolParishGetStaffList, FeatureIds = [AIDataToolFeatureIds.Parish.Staff], Search = AIDataToolSearchMode.Optional, AcceptsLimit = true }
+            new() { Code = "GetStaffList", Portal = AIChatLimits.ParishPortal, PageRoute = "/staff", Description = "The staff of this parish by name and role; names and roles only; an optional search by the start of a first or last name.", Procedure = StoredProcedure.DataToolParishGetStaffList, FeatureIds = [AIDataToolFeatureIds.Parish.Staff], Search = AIDataToolSearchMode.Optional, AcceptsLimit = true },
+            new() { Code = "GetFamilyStatistics", Portal = AIChatLimits.ParishPortal, PageRoute = "/family-statistics", Description = "The family figures of this parish for this year: active and inactive families now, new families this year and in the last 30 days, families made inactive, transferred out or deleted this year (counts only).", Procedure = StoredProcedure.DataToolParishGetFamilyStatistics, FeatureIds = [AIDataToolFeatureIds.Parish.FamilyStatistics] },
+            new() { Code = "GetMemberStatistics", Portal = AIChatLimits.ParishPortal, PageRoute = "/member-statistics", Description = "The member figures of this parish: members in total, active and inactive, men and women, children under 18, adults and seniors, new members this year and in the last 30 days (counts only, no names).", Procedure = StoredProcedure.DataToolParishGetMemberStatistics, FeatureIds = [AIDataToolFeatureIds.Parish.MemberStatistics] },
         ];
 
         /// <summary>

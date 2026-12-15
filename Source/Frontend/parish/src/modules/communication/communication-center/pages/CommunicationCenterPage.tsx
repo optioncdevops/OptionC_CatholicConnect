@@ -11,6 +11,7 @@ import MessagesTab from './partials/MessagesTab'
 import NewslettersTab from './partials/NewslettersTab'
 import NotificationsTab from './partials/NotificationsTab'
 import PastorBulletinTab from './partials/PastorBulletinTab'
+import { PrayerRequestModal } from './partials/PrayerRequestModal'
 import PrayerRequestsTab from './partials/PrayerRequestsTab'
 
 const PAGE_TITLE = 'Communication Center'
@@ -47,6 +48,7 @@ export default function CommunicationCenterPage() {
   const setTab = (next: CommunicationTab) => { if (next !== tab) void navigate(tabPath(next)) }
   const [preset, setPreset] = useState<MessageRecipientPreset | null>(routeState?.messageTo ?? null)
   const [composeOpen, setComposeOpen] = useState(preset !== null)
+  const [prayerOpen, setPrayerOpen] = useState(false)
   const unreadMessages = conversations.data?.items.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0
   const unreadNotifications = summary.data?.unreadCount ?? 0
   const subscribed = newsletters.data?.filter((n) => n.isSubscribed).length ?? 0
@@ -71,7 +73,7 @@ export default function CommunicationCenterPage() {
         title={PAGE_TITLE}
         actions={(
           <Row gap={2}>
-            {tab !== 'prayer' && <Button id="btnPrayerRequest" variant="outline" startIcon={<Icon as={HandHeart} />} onClick={() => { setTab('prayer') }}>Prayer Request</Button>}
+            <Button id="btnPrayerRequest" variant="outline" startIcon={<Icon as={HandHeart} />} onClick={() => { setPrayerOpen(true) }}>Prayer Request</Button>
             {tab !== 'messages' && <Button id="btnNewMessage" startIcon={<Icon as={Pencil} />} onClick={openCompose}>New Message</Button>}
           </Row>
         )}
@@ -97,6 +99,7 @@ export default function CommunicationCenterPage() {
       {tab === 'pastor' && <PastorBulletinTab pageTitle={PAGE_TITLE} onReply={openCompose} />}
       {tab === 'prayer' && <PrayerRequestsTab pageTitle={PAGE_TITLE} />}
       {tab === 'newsletters' && <NewslettersTab pageTitle={PAGE_TITLE} />}
+      <PrayerRequestModal open={prayerOpen} pageTitle={PAGE_TITLE} onClose={() => { setPrayerOpen(false) }} />
     </Stack>
   )
   //#endregion

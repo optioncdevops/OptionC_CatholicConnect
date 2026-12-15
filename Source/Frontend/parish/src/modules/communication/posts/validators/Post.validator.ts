@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { hasRichText } from '@app/utilities/hasRichText'
+import type { PostQuickAddList } from '../types/Post.types'
 
 /** The column sizes of Parish.Post and Parish.PostComment (script 095) and the rules of the API validators; the API is authoritative. */
 export const POST_FIELD_LIMITS = Object.freeze({ title: 100, content: 5000, mediaLink: 250, comment: 500, tagsMax: 20 } as const)
@@ -25,7 +26,18 @@ export const POST_MESSAGES = Object.freeze({
   statusRequired: 'Status Is Required.',
   commentRequired: 'Comment Is Required.',
   commentTooLong: 'Comment Must Be 500 Characters Or Fewer.',
+  categoryNameRequired: 'Category Is Required.',
+  tagNameRequired: 'Tag Is Required.',
+  listNameTooLong: 'Name Is Too Long.',
 } as const)
+
+/** The name of a category or tag added with a + (`SupportDataLimits`: 100, the columns of Parish.PostCategory and Parish.PostTag). */
+export const POST_LIST_LIMITS = Object.freeze({ name: 100 } as const)
+
+/** Rules of the quick add of a category or a tag (a preview of `SupportDataDTOValidator`; the API also refuses a duplicate name). */
+export const postQuickAddSchema = (list: PostQuickAddList) => z.object({
+  name: z.string().trim().min(1, list === 'category' ? POST_MESSAGES.categoryNameRequired : POST_MESSAGES.tagNameRequired).max(POST_LIST_LIMITS.name, POST_MESSAGES.listNameTooLong),
+})
 
 /** An absolute http or https address (the API checks the same with `Uri`). */
 const WEB_ADDRESS = /^https?:\/\/[^\s/$.?#].[^\s]*$/i

@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { Post, PostInput, PostKind, PostOptions, PostQuery, PostRow } from '../types/Post.types'
+import type { Post, PostInput, PostKind, PostOptions, PostQuery, PostRow, PostSupportDataInput } from '../types/Post.types'
 import { POST_KINDS } from '../utils/postUtils'
 
 const route = (kind: PostKind, action: string) => apiPath('parish', POST_KINDS[kind].controller, action)
@@ -22,6 +22,10 @@ export const postService = {
 
   options: async (kind: PostKind): Promise<ApiResult<PostOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PostOptions>>(route(kind, 'GetPostOptions'))),
+
+  /** Adds a category or a tag from a + of the form (`SupportData/SaveSupportData`, Data Acquisition write right); answers the new id. */
+  createSupportData: async (input: PostSupportDataInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(apiPath('parish', 'SupportData', 'SaveSupportData'), input)),
 
   image: async (kind: PostKind, id: number): Promise<Blob> =>
     await httpClient.get<Blob>(route(kind, 'GetPostImage'), { params: { id }, responseType: 'blob' }),

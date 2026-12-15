@@ -57,7 +57,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.Equal(["GetMassSchedule", "GetStaffList"], offered.Select(tool => tool.Code));
             var asked = Assert.Single(_repository.RightsRequests);
             Assert.Equal(ChatTestData.ParishId, asked.ParishId);
-            Assert.Equal("1,7,21,57,72,91,115", asked.FeatureIds);
+            Assert.Equal("1,7,21,57,72,73,74,91,115", asked.FeatureIds);
         }
 
         /// <summary>A role with no Read right is offered nothing.</summary>

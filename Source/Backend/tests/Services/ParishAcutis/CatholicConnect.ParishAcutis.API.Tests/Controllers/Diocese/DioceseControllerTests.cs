@@ -47,6 +47,40 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Diocese
         }
 
         [Fact]
+        public void CreateUserLoginTransfer_IsAPostWithTheCatalogNameAndBothIdsFromTheQuery()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(DioceseController), nameof(DioceseController.CreateUserLoginTransfer)));
+            Assert.Equal(ApiActionName.ParishAcutis.CreateUserLoginTransfer, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(DioceseController), nameof(DioceseController.CreateUserLoginTransfer))).Name);
+            Assert.All(typeof(DioceseController).GetMethod(nameof(DioceseController.CreateUserLoginTransfer))!.GetParameters(), parameter => Assert.NotNull(parameter.GetCustomAttribute<FromQueryAttribute>()));
+        }
+
+        [Fact]
+        public async Task CreateUserLoginTransfer_ServiceSucceeds_ReturnsOkAndAsksForTheDiocesePortalWithBothIds()
+        {
+            var result = await Controller().CreateUserLoginTransfer(12, 345);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ILoginTransferService.CreateUserTransferAsync)], _transfers.Calls);
+            Assert.Equal(LoginTransferPortal.Diocese, _transfers.LastPortal);
+            Assert.Equal(12, _transfers.LastTargetId);
+            Assert.Equal(345, _transfers.LastUserId);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest, StatusCodes.Status400BadRequest)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task CreateUserLoginTransfer_ServiceRefuses_ReturnsTheMatchingStatus(int code, int http)
+        {
+            _transfers.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().CreateUserLoginTransfer(12, 345);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
         public void Class_RequiresATokenAndTheDioceseRight()
         {
             Assert.NotNull(typeof(DioceseController).GetCustomAttribute<AuthorizeAttribute>());

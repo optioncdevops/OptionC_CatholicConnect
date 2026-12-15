@@ -1,10 +1,11 @@
--- AIAssistant service, step 1 (owner decisions 2026-12-07): the schema and the platform tables every other AIAssistant script uses.
+-- AIAssistant script 001: the schema and the platform tables every other AIAssistant script uses (owner decisions 2026-12-07 and 2026-12-10).
 --   AIAssistant.Setting          platform-wide settings (token reserve, grace, warn percent, retention); one row per key
 --   AIAssistant.ConfigVersion    one-row counter, bumped on every configuration change so the service re-reads its cached configuration
 --   AIAssistant.ConfigAuditLog   before/after record of every configuration change (append only, never edited)
---   AIAssistant.Message          the texts the assistant shows, one row per code and locale (English and Spanish)
--- The Spanish texts are a first draft: a native speaker reviews them before the pilot (open item M of the decision sheet).
--- Depends on: nothing. Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish.
+--   AIAssistant.SettingOverride  the settings a staff user changed on the AI Settings page; only changed settings have a row (precedence: database, appsettings, code default)
+-- Depends on: nothing.
+-- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish (see README.md). Comments that cite a script number (for example "script 054") mean the numbered scripts
+-- of the history before the rebuild of 2026-12-14; README.md ("Earlier script numbers") maps each of them to a file of this set.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO
@@ -42,6 +43,12 @@ WHEN NOT MATCHED BY TARGET THEN
     INSERT (SettingKey, SettingValue, Description) VALUES (source.SettingKey, source.SettingValue, source.Description);
 GO
 
+-- the period of the single-ask purge of the question statistics (a row of Setting, like ChatTextRetentionDays); existing rows are never overwritten
+IF NOT EXISTS (SELECT 1 FROM AIAssistant.Setting WHERE SettingKey = N'QuestionStatSingletonPurgeDays')
+    INSERT INTO AIAssistant.Setting (SettingKey, SettingValue, Description)
+    VALUES (N'QuestionStatSingletonPurgeDays', N'365', N'Days a question that was asked once, holds no sample and was never promoted or dismissed is kept in the question statistics (30 to 3650).');
+GO
+
 IF OBJECT_ID(N'AIAssistant.ConfigVersion', N'U') IS NULL
 BEGIN
     CREATE TABLE AIAssistant.ConfigVersion
@@ -77,41 +84,16 @@ BEGIN
 END;
 GO
 
-IF OBJECT_ID(N'AIAssistant.Message', N'U') IS NULL
+-- AI Settings: only the settings a staff user changed have a row. A new table, not Setting: Setting is read by the stored procedures and is unchanged by the page.
+IF OBJECT_ID(N'AIAssistant.SettingOverride', N'U') IS NULL
 BEGIN
-    CREATE TABLE AIAssistant.Message
+    CREATE TABLE AIAssistant.SettingOverride
     (
-        Id          int           IDENTITY(1, 1) NOT NULL,
-        Code        nvarchar(100) NOT NULL,
-        Locale      nvarchar(10)  NOT NULL,
-        MessageText nvarchar(1000) NOT NULL,
-        UpdatedBy   int           NULL,
-        UpdatedAt   datetime2     NOT NULL CONSTRAINT DF_Message_UpdatedAt DEFAULT SYSUTCDATETIME(),
-        CONSTRAINT PK_Message PRIMARY KEY (Id),
-        CONSTRAINT UX_Message_Code_Locale UNIQUE (Code, Locale),
-        CONSTRAINT CK_Message_Locale CHECK (Locale IN (N'en', N'es'))
+        Code      varchar(60)    NOT NULL,
+        Value     nvarchar(1000) NOT NULL,
+        UpdatedBy int            NULL,
+        UpdatedAt datetime2      NOT NULL CONSTRAINT DF_SettingOverride_UpdatedAt DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_SettingOverride PRIMARY KEY (Code)
     );
 END;
-GO
-
-MERGE AIAssistant.Message AS target
-USING (VALUES
-    (N'LimitReached',    N'en', N'The token limit of your organization is reached. Please contact OptionC to add more tokens.'),
-    (N'LimitReached',    N'es', N'Se alcanzó el límite de tokens de su organización. Comuníquese con OptionC para agregar más tokens.'),
-    (N'LimitWarning',    N'en', N'Your organization has used most of its tokens. Please contact OptionC to add more.'),
-    (N'LimitWarning',    N'es', N'Su organización ha usado la mayor parte de sus tokens. Comuníquese con OptionC para agregar más.'),
-    (N'NotAvailable',    N'en', N'The assistant is not available for you right now.'),
-    (N'NotAvailable',    N'es', N'El asistente no está disponible para usted en este momento.'),
-    (N'NotEnabled',      N'en', N'The assistant is not enabled for your organization.'),
-    (N'NotEnabled',      N'es', N'El asistente no está habilitado para su organización.'),
-    (N'UserNotAllowed',  N'en', N'You do not have access to the assistant. Please contact your administrator.'),
-    (N'UserNotAllowed',  N'es', N'Usted no tiene acceso al asistente. Comuníquese con su administrador.'),
-    (N'KeyUnavailable',  N'en', N'The assistant is not available because its connection needs attention. Please contact OptionC.'),
-    (N'KeyUnavailable',  N'es', N'El asistente no está disponible porque su conexión requiere atención. Comuníquese con OptionC.'),
-    (N'ProviderError',   N'en', N'The assistant could not answer right now. Please try again in a moment.'),
-    (N'ProviderError',   N'es', N'El asistente no pudo responder en este momento. Inténtelo de nuevo en unos instantes.')
-) AS source (Code, Locale, MessageText)
-ON target.Code = source.Code AND target.Locale = source.Locale
-WHEN NOT MATCHED BY TARGET THEN
-    INSERT (Code, Locale, MessageText) VALUES (source.Code, source.Locale, source.MessageText);
 GO

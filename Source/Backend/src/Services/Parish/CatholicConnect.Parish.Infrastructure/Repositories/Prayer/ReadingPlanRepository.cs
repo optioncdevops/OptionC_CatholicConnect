@@ -10,32 +10,36 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         #region GET Methods
 
         /// <summary>
-        /// Reads the reading plan that runs today with the caller's progress.
+        /// Reads every reading plan that runs today with the caller's progress.
         /// </summary>
         /// <remarks>
         /// Purpose: The reading plan card of the Bible readings tab.
         /// Request Flow: IReadingPlanService.GetPlanAsync() -> IReadingPlanRepository.GetPlanAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The procedure picks the plan that runs today (the parish's plan before a church-wide one); the counts are worked out here from the passages.
+        /// Business Logic: The procedure returns every plan that runs today (the parish's plans before a church-wide one, each group oldest first), then the passages of all of them; the passages are grouped by plan and the counts are worked out here.
         /// Repository Interaction: Runs StoredProcedure.ReadingPlanManage with ActionId DefaultNumber.One through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: A ReadingPlanResult (Id 0 and no passages when none runs).
+        /// Response Details: A list of ReadingPlanResult (empty when none runs).
         /// </remarks>
-        /// <returns>The plan with its passages.</returns>
-        public async Task<ReadingPlanResult> GetPlanAsync()
+        /// <returns>The plans with their passages.</returns>
+        public async Task<List<ReadingPlanResult>> GetPlanAsync()
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
-            var plan = await dapperHandler.QueryMultipleAsync(StoredProcedure.ReadingPlanManage, parameters, async grid =>
+            var plans = await dapperHandler.QueryMultipleAsync(StoredProcedure.ReadingPlanManage, parameters, async grid =>
             {
-                var header = (await grid.ReadAsync<ReadingPlanResult>()).FirstOrDefault() ?? new ReadingPlanResult();
-                header.Items = [.. await grid.ReadAsync<ReadingPlanItemResult>()];
-                header.TotalCount = header.Items.Count;
-                header.ReadCount = header.Items.Count(item => item.IsRead);
-                return header;
+                var headers = (await grid.ReadAsync<ReadingPlanResult>()).ToList();
+                var items = (await grid.ReadAsync<ReadingPlanItemResult>()).ToLookup(item => item.PlanId);
+                headers.ForEach(header =>
+                {
+                    header.Items = [.. items[header.Id]];
+                    header.TotalCount = header.Items.Count;
+                    header.ReadCount = header.Items.Count(item => item.IsRead);
+                });
+                return headers;
             }, CommandType.StoredProcedure);
-            return plan;
+            return plans;
         }
 
         #endregion GET Methods

@@ -38,6 +38,33 @@ namespace CatholicConnect.AIAssistant.Application.Contracts.AINavigation
         /// <returns>The card; null when no page matches, the role may open none of them, or anything fails (the chat never fails because of the finder).</returns>
         Task<AINavigationCardResult?> FindPagesAsync(string portal, IReadOnlyList<string> terms, string language, bool includeAddPages = false);
 
+        /// <summary>
+        /// Finds the pages of the Published catalog whose help the model should also see for a question, besides the page the user is on (AIPageFinder.RankRelated). No model call; reads only the Published catalog of the portal.
+        /// </summary>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="message">The user's message.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <param name="currentRoute">The route the user is on, whose help is already in the prompt; null or empty for none.</param>
+        /// <returns>At most AINavigationLimits.RelatedMaxPages routes, best first; empty when none applies or anything fails (the chat never fails because of this lookup).</returns>
+        Task<IReadOnlyList<string>> FindRelatedRoutesAsync(string portal, string message, string language, string? currentRoute);
+
+        /// <summary>
+        /// Gives the titles of pages of the Published catalog by their routes, so the chat can show a page by its name instead of its route. No model call; reads only the Published catalog of the portal.
+        /// </summary>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="routes">The routes (lower case) whose titles are wanted.</param>
+        /// <param name="language">The chat language: en or es (the English title when the Spanish one is empty).</param>
+        /// <returns>The title of each route that has one, by route; a route with parameters ("/communication-center/:tab?") is also found by its base route. Empty when none applies or anything fails.</returns>
+        Task<IReadOnlyDictionary<string, string>> GetPageTitlesAsync(string portal, IReadOnlyList<string> routes, string language);
+
+        /// <summary>
+        /// Builds the map of the portal menu for an overview answer (AIPageFinder.BuildPortalMap): the menu groups with their page names, from the Published catalog. No model call.
+        /// </summary>
+        /// <param name="portal">The portal from the token: diocese or parish.</param>
+        /// <param name="language">The chat language: en or es.</param>
+        /// <returns>One line per menu group; empty when there is no Published catalog or anything fails (the chat never fails because of this lookup).</returns>
+        Task<string> GetPortalMapAsync(string portal, string language);
+
         #endregion GET Methods
     }
 }

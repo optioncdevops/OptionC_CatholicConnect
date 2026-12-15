@@ -12,10 +12,11 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         private readonly FakeAIModelCallService _modelCall = new();
         private readonly FakeAIFaqChatService _faq = new();
         private readonly CapturingLogger<AIChatService> _logger = new();
+        private readonly FakeNavigationService _navigation = new();
 
         private AIChatService Service(UserContextData user)
         {
-            return new AIChatService(_repository, _calls, _modelCall, _faq, user, Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), new FakeNavigationService(), _logger);
+            return new AIChatService(_repository, _calls, _modelCall, _faq, user, Options.Create(new AIChatSetting()), new FakeDataToolService(), new FakeDataAnswerService(), new FakeActionService(), _navigation, _logger);
         }
 
         private static AIChatMessageDTO Message(string route = "/families", long? conversationId = null)
@@ -178,6 +179,106 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         }
 
         /// <summary>
+        /// A question about another page: the help of the related page the lookup names is added after the help of the page the user is on, in its own block, and the page the user is on is passed to the lookup so it is not repeated.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAIChatMessageAsync_RelatedPage_AddsItsHelpAfterTheCurrentPage()
+        {
+            _repository.PortalPages = new Dictionary<(string Portal, string Route), AIChatKnowledgeResult>
+            {
+                [(AIChatLimits.ParishPortal, "/")] = new() { VersionId = 1, VersionNumber = 1, PageCode = "dashboard", PackText = "P|/|Dashboard|Panel|Home|The home page." },
+                [(AIChatLimits.ParishPortal, "/diocese-calendar")] = new() { VersionId = 1, VersionNumber = 1, PageCode = "diocese-calendar", PackText = "P|/diocese-calendar|Diocese Calendar|Calendario|Administration|The calendar of the events." }
+            };
+            _navigation.RelatedRoutes = ["/diocese-calendar"];
+
+            await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(Message("/"));
+
+            Assert.Equal("/", Assert.Single(_navigation.RelatedCurrentRoutes));
+            var blocks = Assert.Single(_modelCall.Requests).SystemBlocks;
+            int pageIndex = blocks.ToList().FindIndex(block => block.Text.StartsWith(AIChatPrompt.PageLead, StringComparison.Ordinal));
+            Assert.True(pageIndex >= 0);
+            Assert.StartsWith(AIChatPrompt.RelatedLead, blocks[pageIndex + 1].Text, StringComparison.Ordinal);
+            Assert.Contains("The calendar of the events.", blocks[pageIndex + 1].Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("The home page.", blocks[pageIndex + 1].Text, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The model names the related page by its menu path and not by its route: the card is then built from the related page whose help it was given, so the user still gets the menu path and the Open button. A reply that names a route
+        /// keeps the card built from that route and the related page is not asked for again.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAIChatMessageAsync_ReplyWithoutARoute_BuildsTheCardOfTheRelatedPage()
+        {
+            _repository.PortalPages = new Dictionary<(string Portal, string Route), AIChatKnowledgeResult>
+            {
+                [(AIChatLimits.ParishPortal, "/families")] = new() { VersionId = 1, VersionNumber = 1, PageCode = "families", PackText = "P|/families|Families|Familias|Parish|The families." }
+            };
+            _navigation.RelatedRoutes = ["/families"];
+            _modelCall.Response = ChatTestData.Answer("Open Main Menu > Parish > Families and choose Add Family.");
+
+            await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(Message("/"));
+
+            Assert.Equal(["/families"], Assert.Single(_navigation.RouteRequests));
+        }
+
+        /// <summary>
+        /// The routes the model writes serve the card and the screening, but the user reads page names: the returned and the stored reply hold the page name in bold, no route and no closing "Pages:" line, and the card was
+        /// still built from the raw reply.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAIChatMessageAsync_ReplyWithRoutes_ReturnsAndStoresPageNamesOnly()
+        {
+            _repository.PortalPages = new Dictionary<(string Portal, string Route), AIChatKnowledgeResult>();
+            _navigation.Titles["/families"] = "Families";
+            _modelCall.Response = ChatTestData.Answer("Open `/families` to see them (`/families`).\n\nPages: /families");
+
+            var result = await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(Message("/"));
+
+            var reply = Assert.IsType<AIChatReplyResult>(result.ResultData);
+            Assert.Equal("Open **Families** to see them.", reply.Reply);
+            Assert.Equal("Open **Families** to see them.", _repository.Stored[1].Content);
+            Assert.Contains("/families", Assert.Single(_navigation.Replies), StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A question about the whole system adds the menu map of the portal to the prompt, after the page block; an ordinary question asks for no map and the prompt has no overview block.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAIChatMessageAsync_OverviewQuestion_AddsThePortalMapBlockOnlyForIt()
+        {
+            _navigation.PortalMap = "Directory: Parish, Vicariates";
+            _modelCall.Response = ChatTestData.Answer("This portal helps the office.");
+
+            await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(new AIChatMessageDTO { Message = "Give me an overview of the system", RoutePath = "/" });
+            await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(Message("/"));
+
+            Assert.Equal(["en"], _navigation.PortalMapRequests);
+            Assert.Equal(2, _modelCall.Requests.Count);
+            Assert.Contains(_modelCall.Requests[0].SystemBlocks, block => block.Text == $"{AIChatPrompt.OverviewLead}Directory: Parish, Vicariates");
+            Assert.DoesNotContain(_modelCall.Requests[1].SystemBlocks, block => block.Text.StartsWith(AIChatPrompt.OverviewLead, StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        /// A related route that has no Published pack adds no block, and a message with no related page leaves the prompt as it was.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAIChatMessageAsync_RelatedRouteWithNoPack_AddsNoBlock()
+        {
+            _repository.PortalPages = new Dictionary<(string Portal, string Route), AIChatKnowledgeResult>();
+            _navigation.RelatedRoutes = ["/unknown-page"];
+
+            await Service(ChatTestData.ParishUser()).SendAIChatMessageAsync(Message("/"));
+
+            var blocks = Assert.Single(_modelCall.Requests).SystemBlocks;
+            Assert.DoesNotContain(blocks, block => block.Text.StartsWith(AIChatPrompt.RelatedLead, StringComparison.Ordinal));
+        }
+
+        /// <summary>
         /// A route sent by the client that exists only in the other portal finds no page pack: the pack is asked for the token's portal and the route, the prompt carries the "no published help" block, and the other portal's page text is never in the prompt.
         /// </summary>
         /// <returns>A task that completes when the check is done.</returns>
@@ -291,7 +392,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
                 [typeof(AIChatMessageDTO)] = ["ConversationId", "Message", "RoutePath", "ModelId"],
                 [typeof(AIChatStartConversationDTO)] = ["ModelId"],
                 [typeof(AIChatConversationKeyDTO)] = ["Id"],
-                [typeof(AIChatConversationQueryDTO)] = ["PageNumber", "PageSize", "Search", "SortBy", "SortDescending"]
+                [typeof(AIChatConversationQueryDTO)] = ["PageNumber", "PageSize", "Search", "SortBy", "SortDescending", "FavoritesOnly"],
+                [typeof(AIChatFavoriteDTO)] = ["Id", "IsFavorite"]
             };
 
             foreach (var (type, names) in expected)

@@ -78,6 +78,39 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Profile
 
         #endregion GET Methods
 
+        #region POST Methods
+
+        /// <summary>
+        /// Stores a new e-mail change code of the signed-in user for the new e-mail.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Send OTP button of the Change Email dialog.
+        /// Request Flow: IProfileService.SendEmailChangeCodeAsync() -> IProfileRepository.SaveEmailChangeCodeAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.UserId as the user; the procedure keeps only a hash of user, e-mail and code, refuses an e-mail another account uses
+        /// and a resend within ProfileLimits.EmailCodeResendSeconds, and keeps the wrong-try counter of the open hour.
+        /// Repository Interaction: Runs StoredProcedure.ProfileEmailChangeManage with ActionId DefaultNumber.One (send code) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a ProfileEmailStatus.
+        /// </remarks>
+        /// <param name="input">The new e-mail.</param>
+        /// <param name="code">The code the service mails.</param>
+        /// <returns>The outcome of the save.</returns>
+        public async Task<ProfileSaveResult> SaveEmailChangeCodeAsync(SendEmailChangeCodeDTO input, string code)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.Code, code, DbType.String, size: ProfileLimits.EmailCodeLength);
+            parameters.Add(Params.Profile.CodeMinutes, ProfileLimits.EmailCodeMinutes, DbType.Int32);
+            parameters.Add(Params.Profile.ResendSeconds, ProfileLimits.EmailCodeResendSeconds, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<ProfileSaveResult>(StoredProcedure.ProfileEmailChangeManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        #endregion POST Methods
+
         #region PUT Methods
 
         /// <summary>
@@ -119,27 +152,30 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Profile
         }
 
         /// <summary>
-        /// Changes the sign-in e-mail of the signed-in user.
+        /// Changes the sign-in e-mail of the signed-in user when the code mailed to it is right.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the Change Email dialog.
         /// Request Flow: IProfileService.ChangeEmailAsync() -> IProfileRepository.ChangeEmailAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the current password and that no other account uses the e-mail.
-        /// Repository Interaction: Runs StoredProcedure.ProfileChangeEmail through IDapperHandler.QuerySingleAsync.
+        /// Business Logic: Passes UserContextData.UserId as the user and the updater; the procedure checks the code for this e-mail (expiry, tries) and that no other
+        /// account took the e-mail meanwhile, then removes the code.
+        /// Repository Interaction: Runs StoredProcedure.ProfileEmailChangeManage with ActionId DefaultNumber.Two (verify and change) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ProfileEmailStatus.
         /// </remarks>
-        /// <param name="input">The new e-mail and the current password.</param>
+        /// <param name="input">The new e-mail and the code.</param>
         /// <returns>The outcome of the change.</returns>
         public async Task<ProfileSaveResult> ChangeEmailAsync(ChangeEmailDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.Code, input.Code, DbType.String, size: ProfileLimits.EmailCodeLength);
+            parameters.Add(Params.Profile.MaxAttempts, ProfileLimits.EmailCodeMaxAttempts, DbType.Int32);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
-            var outcome = await dapperHandler.QuerySingleAsync<ProfileSaveResult>(StoredProcedure.ProfileChangeEmail, parameters, CommandType.StoredProcedure);
+            var outcome = await dapperHandler.QuerySingleAsync<ProfileSaveResult>(StoredProcedure.ProfileEmailChangeManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

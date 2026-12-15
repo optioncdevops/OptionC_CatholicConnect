@@ -98,6 +98,7 @@ export const JOB_MESSAGES = Object.freeze({
   curiaOfficeTooLong: 'Curia office must be at most 150 characters.',
   categoryRequired: 'Category is required.',
   employmentTypeRequired: 'Employment type is required.',
+  saveRefused: 'The job was not saved. Fix the fields marked in red.',
   openingsInvalid: 'Number of openings must be between 1 and 999.',
   aboutRoleRequired: 'About the role is required.',
   richTextTooLong: 'Each description part must be at most 20,000 characters including formatting.',
@@ -418,6 +419,12 @@ export const jobSchema = (formLocked: boolean, checkQuestions: boolean) =>
     if (needsUrl && !(v.applyUrl.length <= JOB_FIELD_LIMITS.applyUrl && HTTPS_ADDRESS.test(v.applyUrl))) ctx.addIssue({ code: 'custom', path: ['applyUrl'], message: JOB_MESSAGES.applyUrlInvalid })
     if (v.audienceLimitGroups && v.audienceGroups.length === 0) ctx.addIssue({ code: 'custom', path: ['audienceGroups'], message: AUDIENCE_MESSAGES.groupsRequired })
   })
+
+/** The fields of the job form that break a rule of `jobSchema` now (the first part of each issue's path), so the step bar ticks only a step without one. */
+export const invalidJobFields = (values: unknown, formLocked: boolean, checkQuestions: boolean): string[] => {
+  const result = jobSchema(formLocked, checkQuestions).safeParse(values)
+  return result.success ? [] : result.error.issues.map((issue) => String(issue.path[0] ?? ''))
+}
 
 /** The schema of the Publish dialog: a date and time is needed only for a scheduled publish (the API publishes now when it is in the past). */
 export const jobPublishSchema = z

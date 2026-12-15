@@ -144,6 +144,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(AddContactAsync), input);
         }
 
+        /// <summary>Records ExpressInterestAsync.</summary>
+        /// <param name="input">The ministry and the note.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ExpressInterestAsync(MinistryInterestDTO input)
+        {
+            return Record(nameof(ExpressInterestAsync), input);
+        }
+
         /// <summary>Records UpdateContactAsync.</summary>
         /// <param name="input">The topic and its id.</param>
         /// <returns>The configured answer.</returns>

@@ -52,6 +52,11 @@ export default function StorePackingSlipPrintPage() {
         { id: 'txtPackingPlacedOn', label: 'Placed On', value: formatDateTime(header.createdAt) },
         { id: 'txtPackingMember', label: 'For', value: header.memberName },
         { id: 'txtPackingPhone', label: 'Phone', value: header.memberPhone },
+        ...(header.isGift ? [
+          { id: 'txtPackingGiftFor', label: 'Gift For', value: header.giftRecipientName },
+          { id: 'txtPackingGiftPhone', label: 'Gift Phone', value: header.giftRecipientPhone },
+          { id: 'txtPackingGiftMessage', label: 'Gift Message', value: header.giftMessage },
+        ] : []),
         { id: 'txtPackingFulfilment', label: 'Fulfilment', value: STORE_FULFILMENT_LABEL[header.fulfilmentType] },
         ...(address ? [
           { id: 'txtPackingRecipient', label: 'Deliver To', value: address.recipientName },

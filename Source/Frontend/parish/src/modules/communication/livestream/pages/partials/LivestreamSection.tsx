@@ -6,7 +6,6 @@ import { useLivestream } from '../../hooks/useLivestream'
 import type { LivestreamVideo } from '../../types/Livestream.types'
 import { HomiliesCard } from './HomiliesCard'
 import { LivestreamCard } from './LivestreamCard'
-import { UpcomingBroadcastsCard } from './UpcomingBroadcastsCard'
 import { VideosCard } from './VideosCard'
 
 interface LivestreamSectionProps {
@@ -15,7 +14,8 @@ interface LivestreamSectionProps {
 }
 
 /**
- * The Livestream & Videos menu on one page: the Parish Livestream player and the upcoming broadcasts on the wide side, the Recorded Homilies on the narrow side, and the Faith Formation Videos below.
+ * The Livestream & Videos menu on one page: the Parish Livestream player on the wide side (only when a broadcast is scheduled or live; with none, the card is not shown) and the Recorded Homilies on the narrow side (the full width when there is no
+ * broadcast), and the Faith Formation Videos below.
  * The adoration hours live on the Today tab.
  */
 export function LivestreamSection({ pageTitle, canWrite }: LivestreamSectionProps) {
@@ -25,13 +25,10 @@ export function LivestreamSection({ pageTitle, canWrite }: LivestreamSectionProp
 
   //#region Render
   const data = livestream.data
-  const hasBroadcasts = Boolean(data?.featured) || (data?.upcoming.length ?? 0) > 0
+  const hasBroadcasts = Boolean(data?.featured)
   const hasHomilies = (data?.homilies.length ?? 0) > 0
-  // The Videos card lists every video of the parish: the faith formation videos and the recorded homilies (a homily is a video the admin added with a link).
-  const allVideos: LivestreamVideo[] = [
-    ...(data?.videos ?? []),
-    ...(data?.homilies ?? []).map((item): LivestreamVideo => ({ id: item.id, title: item.title, category: 'Recorded Homily', durationSeconds: item.durationSeconds, videoUrl: item.videoUrl, progress: 0 })),
-  ]
+  // The Videos card lists the other videos of the parish; a recorded homily shows only in the Recorded Homilies card.
+  const allVideos: LivestreamVideo[] = data?.videos ?? []
   const hasVideos = allVideos.length > 0
   const empty = !livestream.isLoading && !livestream.error && !hasBroadcasts && !hasHomilies && !hasVideos
 
@@ -48,15 +45,14 @@ export function LivestreamSection({ pageTitle, canWrite }: LivestreamSectionProp
       </Show>
       {!livestream.isLoading && !livestream.error && data ? (
         <>
-          <SplitGrid
-            main={(
-              <>
-                <LivestreamCard pageTitle={pageTitle} canWrite={canWrite} featured={data.featured} />
-                <UpcomingBroadcastsCard upcoming={data.upcoming} />
-              </>
-            )}
-            side={<HomiliesCard homilies={data.homilies} />}
-          />
+          {data.featured ? (
+            <SplitGrid
+              main={<LivestreamCard pageTitle={pageTitle} canWrite={canWrite} featured={data.featured} />}
+              side={<HomiliesCard homilies={data.homilies} />}
+            />
+          ) : (
+            <HomiliesCard homilies={data.homilies} />
+          )}
           <Show when={hasVideos}>
             <VideosCard pageTitle={pageTitle} videos={allVideos} />
           </Show>

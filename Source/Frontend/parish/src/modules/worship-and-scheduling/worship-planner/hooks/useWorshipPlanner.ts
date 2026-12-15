@@ -178,6 +178,18 @@ export function useSaveWorshipRole() {
   return useMutation({ mutationFn: ({ id, name }: { id: number; name: string }): Promise<ApiResult<number | null>> => worshipRoleService.save(id, name), onSuccess: invalidate })
 }
 
+/**
+ * A role added from the + of the Add Member dialog: only the role lists refetch (the Roles card and the team form options), before it answers, so the dialog can select
+ * the new role; the team being edited is not fetched again, which would reset the form and lose the members not saved yet.
+ */
+export function useCreateWorshipRole() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string): Promise<ApiResult<number | null>> => worshipRoleService.save(0, name),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: worshipKeys.roles }), client.invalidateQueries({ queryKey: ['worship-planner', 'team-options'] })]),
+  })
+}
+
 export function useDeleteWorshipRole() {
   const invalidate = useInvalidateAll()
   return useMutation({ mutationFn: (id: number): Promise<ApiResult<null>> => worshipRoleService.remove(id), onSuccess: invalidate })

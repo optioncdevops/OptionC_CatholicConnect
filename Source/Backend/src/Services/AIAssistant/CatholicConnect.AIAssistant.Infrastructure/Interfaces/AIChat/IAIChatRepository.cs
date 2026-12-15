@@ -134,6 +134,42 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Interfaces.AIChat
         /// <returns>The new message identifier, or null when the conversation is not the user's.</returns>
         Task<AIChatIdResult> AddMessageAsync(AIChatMessageStoreDTO input);
 
+        /// <summary>
+        /// Renames a conversation of the user.
+        /// </summary>
+        /// <param name="input">The conversation and its new title.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        Task<AIChatAffectedResult> RenameConversationAsync(AIChatRenameDTO input, int userId, int accountId);
+
+        /// <summary>
+        /// Marks a conversation of the user as a favorite or takes the mark away by AIAssistant.usp_Chat_Manage ActionId 12.
+        /// </summary>
+        /// <param name="input">The conversation and the new state.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        Task<AIChatAffectedResult> SetConversationFavoriteAsync(AIChatFavoriteDTO input, int userId, int accountId);
+
+        /// <summary>
+        /// Removes a conversation from the history of the user (archives it).
+        /// </summary>
+        /// <param name="key">The conversation.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the conversation is not the user's.</returns>
+        Task<AIChatAffectedResult> ArchiveConversationAsync(AIChatConversationKeyDTO key, int userId, int accountId);
+
+        /// <summary>
+        /// Saves the thumbs of the user for an answer of the user's own conversation (rating 0 removes it).
+        /// </summary>
+        /// <param name="input">The answer, the rating and the optional reason.</param>
+        /// <param name="userId">The signed-in user.</param>
+        /// <param name="accountId">The AI account the conversation belongs to.</param>
+        /// <returns>Affected 1, or 0 when the answer is not an assistant message of the user's own conversation.</returns>
+        Task<AIChatAffectedResult> SaveMessageFeedbackAsync(AIChatFeedbackDTO input, int userId, int accountId);
+
         #endregion POST Methods
     }
 }

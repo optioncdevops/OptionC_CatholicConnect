@@ -66,7 +66,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     public class ParishAccessTests
     {
         private static readonly string[] _readActions = [nameof(ParishController.GetParishes), nameof(ParishController.GetParish), nameof(ParishController.GetParishOptions), nameof(ParishController.GetParishUsers), nameof(ParishController.GetLogo)];
-        private static readonly string[] _writeActions = [nameof(ParishController.SaveParish), nameof(ParishController.UpdateParish), nameof(ParishController.DeleteParish), nameof(ParishController.CreateLoginTransfer)];
+        private static readonly string[] _writeActions = [nameof(ParishController.SaveParish), nameof(ParishController.UpdateParish), nameof(ParishController.DeleteParish), nameof(ParishController.CreateLoginTransfer), nameof(ParishController.CreateUserLoginTransfer)];
 
         /// <summary>Gets every read action of the ParishController.</summary>
         public static TheoryData<string> ReadActions { get; } = [.. _readActions];
