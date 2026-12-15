@@ -623,7 +623,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           hideLabel={hideLabel}
           className="mb-1 block"
         />
-        <div className={cn(actionButton && "flex min-w-0 items-start gap-1.5")}>
+        <div className={cn(actionButton && "flex min-w-0 items-stretch [&>[role=combobox]]:rounded-r-none")}>
         <div
           ref={triggerRef}
           id={fieldId}
