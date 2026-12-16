@@ -242,15 +242,13 @@ function CircularForm({ id }: { id: number | undefined }) {
             <FormSpan>
               <FormSwitch control={control} id="chkCircularAllParishes" name="allParishes" label="All Parishes" description="Send the circular to every parish of the diocese." disabled={!canWrite} />
             </FormSpan>
-            {/* Parishes and Roles share one row, each half the width of the section (owner request 2026-12-07); on a narrow screen they stack. */}
+            {/* Parishes take two columns and Roles one, the width of the other fields, on one row; on a narrow screen they stack. */}
             <Show when={!allParishes}>
               <FormSpan span={2}>
                 <FormMultiSelect control={control} id="ddlCircularParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
               </FormSpan>
             </Show>
-            <FormSpan span={2}>
-              <FormMultiSelect control={control} id="ddlCircularRoles" name="roleIds" label="Roles" hint="Leave empty to show the circular to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
-            </FormSpan>
+            <FormMultiSelect control={control} id="ddlCircularRoles" name="roleIds" label="Roles" hint="Leave empty to show the circular to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularFiles" title="Files">

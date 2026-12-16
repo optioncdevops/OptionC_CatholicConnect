@@ -98,7 +98,7 @@ export default function AnnouncementListPage() {
       />
       <Show when={access.canWrite}>
         <FilterBar>
-          <FilterAction>
+          <FilterAction flush>
             <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onCheckedChange={handleTogglePrevious} />
           </FilterAction>
           <Show when={showPrevious}>

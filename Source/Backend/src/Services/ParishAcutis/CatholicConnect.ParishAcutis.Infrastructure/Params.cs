@@ -460,6 +460,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>1 to read only the users (the organisations are left out), 0 for the normal run.</summary>
             public const string UsersOnly = "@UsersOnly";
 
+            /// <summary>1 to read only the rows whose latest real push did not succeed (script 930, "Sync Again"), 0 for every row of the scope.</summary>
+            public const string PendingOnly = "@PendingOnly";
+
             /// <summary>1 to list only the organizations (the Enable page), 0 for the normal list.</summary>
             public const string OrganizationsOnly = "@OrganizationsOnly";
 

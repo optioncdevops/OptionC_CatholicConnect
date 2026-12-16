@@ -143,6 +143,70 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
         }
 
         [Fact]
+        public async Task GetCfrSyncHistoryAsync_Page_ReturnsSuccessWithThePageOfTheKind()
+        {
+            _repository.HistoryPage = new PagedResult<CfrSyncAuditResult> { Items = [new CfrSyncAuditResult { Id = 7 }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+            var query = new CfrSyncHistoryQueryDTO { EntityType = CfrSyncEntityType.ParishUser, Status = CfrSyncStatus.Failed };
+
+            var result = await Service().GetCfrSyncHistoryAsync(CfrSyncKind.Parish, query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.HistoryPage, result.ResultData);
+            Assert.Equal(CfrSyncKind.Parish, _repository.LastKind);
+            Assert.Same(query, _repository.LastHistoryQuery);
+        }
+
+        [Fact]
+        public async Task GetCfrSyncHistoryAsync_EntityTypeOfTheOtherPage_ReturnsBadRequestAndReadsNothing()
+        {
+            var result = await Service().GetCfrSyncHistoryAsync(CfrSyncKind.Diocese, new CfrSyncHistoryQueryDTO { EntityType = CfrSyncEntityType.Mission });
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.CfrSyncEntityTypeInvalid, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCfrSyncHistoryAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetCfrSyncHistoryAsync(CfrSyncKind.Diocese, new CfrSyncHistoryQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetCfrSyncHistoryAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetCfrSyncHistoryAsync(CfrSyncKind.Diocese, new CfrSyncHistoryQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetCfrSyncHistoryAsync_NullQuery_Throws()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetCfrSyncHistoryAsync(CfrSyncKind.Diocese, null!));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task RunCfrSyncAsync_PendingOnly_IsPassedToTheSourceRead(bool pendingOnly)
+        {
+            _repository.Source = Rows(1, 0);
+
+            await Service().RunCfrSyncAsync(CfrSyncKind.Diocese, new CfrSyncRunDTO { Scope = CfrSyncScope.One, EntityId = 4, PendingOnly = pendingOnly });
+
+            Assert.Equal(pendingOnly, Assert.Single(_repository.SourceQueries).PendingOnly);
+        }
+
+        [Fact]
         public async Task RunCfrSyncAsync_Token_IsPassedToThePushService()
         {
             _repository.Source = Rows(1, 0);

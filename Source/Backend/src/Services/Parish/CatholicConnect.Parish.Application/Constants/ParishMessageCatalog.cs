@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Constants
+﻿namespace CatholicConnect.Parish.Application.Constants
 {
     /// <summary>
     /// Parish-specific status codes returned in ResultArgs.StatusCode, in addition to the shared ErrorCodes.
@@ -1961,6 +1961,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Validation: the member identifier is missing.</summary>
         public const string PrayerMemberInvalid = "The selected member is not valid.";
+
+        /// <summary>Answer to a prayer request for the parish wall that waits for the parish office to approve it.</summary>
+        public const string PrayerSentForApproval = "Sent for approval. It appears on the prayer wall once the parish office approves it.";
 
         /// <summary>Answer to a prayer recorded on the wall.</summary>
         public const string PrayerPrayed = "Thank you for praying.";

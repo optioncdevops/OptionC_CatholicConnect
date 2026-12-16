@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     /// </summary>
     public class CfrSyncAccessTests
     {
-        private static readonly string[] _readActions = ["GetCfrSyncStatus", "GetCfrSyncList", "GetCfrSyncAudit"];
+        private static readonly string[] _readActions = ["GetCfrSyncStatus", "GetCfrSyncList", "GetCfrSyncAudit", "GetCfrSyncHistory"];
         private static readonly string[] _writeActions = ["RunCfrSync", "RetryCfrSyncRow"];
 
         /// <summary>Gets every read action of both controllers.</summary>

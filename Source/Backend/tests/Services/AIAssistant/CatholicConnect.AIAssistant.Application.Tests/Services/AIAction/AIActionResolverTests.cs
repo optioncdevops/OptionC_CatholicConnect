@@ -43,7 +43,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
                 if (request.Route.EndsWith("Options", StringComparison.Ordinal))
                 {
                     string search = Query(request, "search");
-                    var matching = _people.Where(person => search.Length == 0 || JsonDocument.Parse(person).RootElement.GetProperty("name").GetString()!.Contains(search, StringComparison.OrdinalIgnoreCase));
+                    var matching = _people.Where(person => search.Length == 0 || JsonElement.Parse(person).GetProperty("name").GetString()!.Contains(search, StringComparison.OrdinalIgnoreCase));
                     return Ok($$"""{"roles":[{"id":1,"name":"Director"},{"id":2,"name":"President"},{"id":5,"name":"Secretary"},{"id":8,"name":"Member"}],"people":[{{string.Join(',', matching)}}]}""");
                 }
 

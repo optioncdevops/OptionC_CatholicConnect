@@ -16,6 +16,7 @@ export const CFR_SYNC_LIMITS = Object.freeze({
   batchSize: 25,
   cursorMaxLength: 21,
   maxResultRows: 5000,
+  maxIssues: 100,
   runTimeoutMs: 300_000,
   retryTimeoutMs: 120_000,
 } as const)

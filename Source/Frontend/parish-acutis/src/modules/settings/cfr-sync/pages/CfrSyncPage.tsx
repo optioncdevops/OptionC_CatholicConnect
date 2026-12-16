@@ -1,11 +1,11 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { RadioGroup } from '@app/components/formControls'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Tabs, type TabItem } from '@app/components/ui'
 import type { CfrSyncKind } from '../types/CfrSync.types'
 import { CFR_SYNC_KINDS } from '../utils/cfrSyncUtils'
 import { CfrSyncEnableView } from './partials/CfrSyncEnableView'
-import { CfrSyncUsersView } from './partials/CfrSyncUsersView'
+import { CfrSyncHistoryView } from './partials/CfrSyncHistoryView'
 
 const PAGE_TITLE = 'CFR Sync'
 
@@ -15,28 +15,28 @@ const KIND_BUTTONS: TabItem<CfrSyncKind>[] = [
   { key: 'Parish', id: 'btnCfrSyncKindParish', label: 'Parish' },
 ]
 
-/** The two tasks of a kind: enable the organizations, or sync the users of an enabled organization. */
-type CfrSyncTask = 'enable' | 'users'
+/** The two tasks of a kind: migrate the organizations (with their users), or read the history of every push. */
+type CfrSyncTask = 'enable' | 'history'
 
 /**
- * The CFR Sync page (`/cfr-sync`, menu feature 10): the page title band and one page panel (as the other pages, 2026-12-04) holding two buttons, Diocese and Parish, like the reference pages "Enable CFR To School" and
- * "Sync School With CFR". Two radio options in the panel choose the task, and the task loads below them: "Enable CFR To Diocese" (or Parish) shows whether each organization is enabled in CFR and enables it; "Sync Diocese With CFR" (or Parish) picks an enabled
- * organization with the Filter button and migrates its users. Users can be synced only after their organization is enabled. Everything can be repeated any number of times. The task is keyed by the kind, so
- * they never share a table, a filter or a run. The chosen task is named by its selected radio option.
+ * The CFR Sync page (`/cfr-sync`, menu feature 10): the page title band and one page panel (as the other pages) holding two buttons, Diocese and Parish, like the reference pages "Enable CFR To School" and
+ * "Sync School With CFR". Two radio options in the panel choose the task, and the task loads below them: "Enable CFR To Diocese" (or Parish) lists the organizations with a Migrate button (the organization and all
+ * its users in one run, with live statistics) and Sync Again for one already migrated; "Diocese CFR Sync History" (or Parish) is the read-only history of every push. The task is keyed by the kind, so
+ * they never share a table, a filter or a run.
  */
 export default function CfrSyncPage() {
   const [kind, setKind] = useState<CfrSyncKind>('Diocese')
   const [task, setTask] = useState<CfrSyncTask>('enable')
   const config = CFR_SYNC_KINDS[kind]
   const enableTitle = `Enable CFR To ${config.organizationLabel}`
-  const usersTitle = `Sync ${config.organizationLabel} With CFR`
+  const historyTitle = `${config.organizationLabel} CFR Sync History`
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
         <Tabs id="navCfrSyncKind" items={KIND_BUTTONS} value={kind} onChange={setKind} />
-        <RadioGroup name="cfrSyncTask" label="Task" direction="horizontal" options={[{ id: 'enable', value: enableTitle }, { id: 'users', value: usersTitle }]} value={task} onValueChange={(value) => { setTask(value === 'users' ? 'users' : 'enable') }} />
-        {task === 'enable' ? <CfrSyncEnableView key={`${kind}-enable`} config={config} /> : <CfrSyncUsersView key={`${kind}-users`} config={config} />}
+        <RadioGroup name="cfrSyncTask" label="Task" direction="horizontal" options={[{ id: 'enable', value: enableTitle }, { id: 'history', value: historyTitle }]} value={task} onValueChange={(value) => { setTask(value === 'history' ? 'history' : 'enable') }} />
+        {task === 'enable' ? <CfrSyncEnableView key={`${kind}-enable`} config={config} /> : <CfrSyncHistoryView key={`${kind}-history`} config={config} />}
       </PagePanel>
     </Stack>
   )

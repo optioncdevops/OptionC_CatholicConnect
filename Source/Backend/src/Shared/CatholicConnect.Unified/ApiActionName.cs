@@ -237,6 +237,8 @@ namespace CatholicConnect.Unified
             public const string GetCfrSyncList = nameof(GetCfrSyncList);
             /// <summary>Returns the audit history of one entity of the CFR sync (CfrSyncController).</summary>
             public const string GetCfrSyncAudit = nameof(GetCfrSyncAudit);
+            /// <summary>Returns one page of the history of every CFR push of the page, newest first (CfrSyncController).</summary>
+            public const string GetCfrSyncHistory = nameof(GetCfrSyncHistory);
             /// <summary>Pushes one bounded batch of dioceses, parishes and administrators to CFR, or previews it (CfrSyncController).</summary>
             public const string RunCfrSync = nameof(RunCfrSync);
             /// <summary>Pushes one entity to CFR again (CfrSyncController).</summary>
