@@ -9,7 +9,12 @@ export interface TooltipProps {
   children: ReactNode
   /** Extra classes for the wrapper, for a trigger that must fill its cell (a table header). */
   className?: string
+  /** Extra classes of the bubble itself (`INFO_TIP_CLASS` for a contextual information tip: a narrower box that wraps). */
+  bubbleClassName?: string
 }
+
+/** The look of a contextual information tip (the "i" beside a label, a section title, a switch or an option): compact, left-aligned, wrapping, regular weight. A short action label keeps the default bubble. */
+export const INFO_TIP_CLASS = 'max-w-64 px-2.5 text-left text-xs font-normal whitespace-normal'
 
 const GAP = 8
 const EDGE = 4
@@ -29,7 +34,7 @@ function place(rect: DOMRect, side: Side): CSSProperties {
  * Tooltip shown on hover and keyboard focus of the wrapped control, as a bold white label on a theme-coloured bubble with a small pointer towards the control. It is rendered in the body only while shown (so it is not in the accessibility tree otherwise),
  * is described to the control, stays open while the pointer is over it (WCAG 1.4.13) and Escape dismisses it.
  */
-export function Tooltip({ text, side = 'top', children, className }: TooltipProps) {
+export function Tooltip({ text, side = 'top', children, className, bubbleClassName }: TooltipProps) {
   const tipId = useId()
   const anchorRef = useRef<HTMLSpanElement>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -99,7 +104,7 @@ export function Tooltip({ text, side = 'top', children, className }: TooltipProp
     <span ref={anchorRef} className={cn('relative inline-flex', className)} aria-describedby={shown ? tipId : undefined} onMouseEnter={show} onMouseLeave={hideSoon} onFocus={showOnKeyboardFocus} onBlur={hide}>
       {children}
       {shown && createPortal(
-        <span ref={tipRef} id={tipId} role="tooltip" style={style} onMouseEnter={show} onMouseLeave={hideSoon} className={cn('fixed z-[70] rounded-lg bg-primary-700 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-pop dark:bg-primary-600')}>
+        <span ref={tipRef} id={tipId} role="tooltip" style={style} onMouseEnter={show} onMouseLeave={hideSoon} className={cn('fixed z-[70] rounded-lg bg-primary-700 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-pop dark:bg-primary-600', bubbleClassName)}>
           {text}
           <span aria-hidden className={cn('absolute size-2 rotate-45 bg-primary-700 dark:bg-primary-600', resolved === 'top' && '-bottom-1 left-1/2 -translate-x-1/2', resolved === 'bottom' && '-top-1 left-1/2 -translate-x-1/2', resolved === 'right' && 'top-1/2 -left-1 -translate-y-1/2', resolved === 'left' && 'top-1/2 -right-1 -translate-y-1/2')} />
         </span>,

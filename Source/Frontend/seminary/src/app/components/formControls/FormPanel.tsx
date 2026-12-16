@@ -1,6 +1,6 @@
 import { Check, Info } from '@app/components/icons/fontAwesome'
 import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
-import { Tooltip } from '@app/components/ui/Tooltip'
+import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
 import type { SectionProgress } from './Form'
 import { SectionProgressContext, type ReportRequired } from './FormProgress'
@@ -66,9 +66,9 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
         <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
         <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>
         {description && (
-          <Tooltip content={description} side="bottom">
-            <button type="button" aria-label={`About ${title}`} className="flex size-6 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
-              <Info className="size-4" aria-hidden />
+          <Tooltip content={description} side="bottom" className={INFO_TIP_CLASS}>
+            <button type="button" aria-label={`About ${title}`} className="flex size-6 items-center justify-center rounded-full text-sm text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+              <Info className="info-icon" aria-hidden />
             </button>
           </Tooltip>
         )}

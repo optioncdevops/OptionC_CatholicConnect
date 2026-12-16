@@ -88,6 +88,22 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Repositories.AIRetention
             return counts;
         }
 
+        /// <summary>
+        /// Deletes the security events older than the security event retention days by AIAssistant.usp_Retention_Manage ActionId 7.
+        /// </summary>
+        /// <param name="input">The batch size and the most batches of the step.</param>
+        /// <returns>The counts of the step.</returns>
+        public async Task<AISecurityEventRetentionResult> PurgeAISecurityEventsAsync(AIRetentionBatchDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.AIRetention.BatchSize, input.BatchSize, DbType.Int32);
+            parameters.Add(Params.AIRetention.MaxBatches, input.MaxBatches, DbType.Int32);
+            var counts = await dapperHandler.QuerySingleAsync<AISecurityEventRetentionResult>(StoredProcedure.RetentionManage, parameters, CommandType.StoredProcedure);
+            return counts;
+        }
+
         #endregion POST Methods
     }
 }

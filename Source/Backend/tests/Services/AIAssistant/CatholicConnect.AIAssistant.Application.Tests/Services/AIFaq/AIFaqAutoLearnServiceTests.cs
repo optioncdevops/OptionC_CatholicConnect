@@ -80,6 +80,57 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
         }
 
         /// <summary>
+        /// The read also gets the minimum thumbs up of the setting (default 2).
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task RunAIFaqAutoLearnAsync_ReadsWithTheMinimumThumbsUp()
+        {
+            await Service().RunAIFaqAutoLearnAsync();
+            Assert.Equal(2, _questions.CandidateQuery!.MinThumbsUp);
+
+            await Service(new AIChatSetting { FaqLearnMinThumbsUp = 5 }).RunAIFaqAutoLearnAsync();
+            Assert.Equal(5, _questions.CandidateQuery.MinThumbsUp);
+        }
+
+        /// <summary>
+        /// The candidate rule: asked often with thumbs down not above thumbs up, or asked rarely with at least the minimum thumbs up that outnumber the thumbs down; more thumbs down than up is never a candidate,
+        /// whatever the asks. The fake applies the same rule as the SQL text in QueryText.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task RunAIFaqAutoLearnAsync_CandidateRule_FollowsTheThumbs()
+        {
+            _questions.Candidates = [WithThumbs(Candidate(1, asks: 5), 0, 0), WithThumbs(Candidate(2, asks: 5), 1, 3), WithThumbs(Candidate(3, asks: 1), 2, 0), WithThumbs(Candidate(4, asks: 1), 2, 2), WithThumbs(Candidate(5, asks: 5), 2, 2), WithThumbs(Candidate(6, asks: 1), 1, 0), WithThumbs(Candidate(7, asks: 1), 3, 1), WithThumbs(Candidate(8, asks: 5), 1, 1), WithThumbs(Candidate(9, asks: 1), 0, 0)];
+
+            await Service().RunAIFaqAutoLearnAsync();
+
+            Assert.Equal([1L, 3, 5, 7, 8], _questions.PromoteCalls);
+        }
+
+        /// <summary>
+        /// A rarely asked question with thumbs down that outnumber the thumbs up is never promoted, and a rarely asked question below the minimum thumbs up needs the asks instead.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task RunAIFaqAutoLearnAsync_ThumbsDownAboveUp_IsNeverLearned()
+        {
+            _questions.Candidates = [WithThumbs(Candidate(1, asks: 50), 1, 2), WithThumbs(Candidate(2, asks: 1), 1, 0)];
+
+            var result = await Service(new AIChatSetting { FaqLearnMinThumbsUp = 1 }).RunAIFaqAutoLearnAsync();
+
+            Assert.Equal(1, Run(result).Examined);
+            Assert.Equal([2L], _questions.PromoteCalls);
+        }
+
+        private static AIQuestionResult WithThumbs(AIQuestionResult question, long up, long down)
+        {
+            question.ThumbsUpCount = up;
+            question.ThumbsDownCount = down;
+            return question;
+        }
+
+        /// <summary>
         /// A question asked fewer times than the minimum is not promoted and not activated.
         /// </summary>
         /// <returns>A task that completes when the check is done.</returns>

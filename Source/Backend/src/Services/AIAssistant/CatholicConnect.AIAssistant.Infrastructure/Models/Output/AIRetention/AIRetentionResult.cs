@@ -129,5 +129,10 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Output.AIRetention
         /// Gets or sets the counts of the single-ask statistics step; null when the step failed.
         /// </summary>
         public AIQuestionSingletonRetentionResult? QuestionSingletons { get; set; }
+
+        /// <summary>
+        /// Gets or sets the counts of the security event step; null when the step failed.
+        /// </summary>
+        public AISecurityEventRetentionResult? SecurityEvents { get; set; }
     }
 }

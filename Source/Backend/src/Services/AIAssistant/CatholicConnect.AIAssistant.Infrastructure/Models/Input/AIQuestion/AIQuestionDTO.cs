@@ -92,8 +92,39 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIQuestion
         /// <summary>Gets or sets the fewest times a question must have been asked.</summary>
         public long MinAskCount { get; set; }
 
+        /// <summary>Gets or sets the fewest thumbs up that make a question a candidate on thumbs alone (the thumbs up must also outnumber the thumbs down).</summary>
+        public long MinThumbsUp { get; set; }
+
         /// <summary>Gets or sets the most questions to return.</summary>
         public int BatchSize { get; set; }
+    }
+
+    /// <summary>
+    /// Repository input to record the rating of one answer (usp_QuestionStat_Manage ActionId 7): the question statistic it belongs to, the FAQ entry it came from, and the rating the user had and has. It
+    /// holds no user, account or organization.
+    /// </summary>
+    public class AIQuestionFeedbackDTO
+    {
+        /// <summary>Gets or sets the portal code of the question statistic, or null when only the FAQ entry is to be changed.</summary>
+        public string? PortalCode { get; set; }
+
+        /// <summary>Gets or sets the route of the page the question was asked on, or null.</summary>
+        public string? RoutePath { get; set; }
+
+        /// <summary>Gets or sets the language of the question, en or es, or null when only the FAQ entry is to be changed.</summary>
+        public string? Language { get; set; }
+
+        /// <summary>Gets or sets the question key (the SHA-256 of the normalized question as 64 hex characters), or null when the statistic is not to be changed.</summary>
+        public string? QuestionKeyHex { get; set; }
+
+        /// <summary>Gets or sets the FAQ entry the rated answer came from, or null for a model answer.</summary>
+        public int? FeedbackFaqId { get; set; }
+
+        /// <summary>Gets or sets the rating the user had before: 0 none, 1 up, 2 down.</summary>
+        public int PreviousRating { get; set; }
+
+        /// <summary>Gets or sets the rating the user has now: 0 removed, 1 up, 2 down.</summary>
+        public int Rating { get; set; }
     }
 
     /// <summary>

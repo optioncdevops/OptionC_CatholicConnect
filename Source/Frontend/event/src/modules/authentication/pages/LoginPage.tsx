@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Lock, LogIn, Mail, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
@@ -32,8 +32,7 @@ export default function LoginPage() {
   const location = useLocation()
   const login = useSession((s) => s.login)
   const memberLogin = useParticipantSession((s) => s.login)
-  const [notice] = useState(takeSessionNotice)
-  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
 
   const busy = isSubmitting || navigation.state !== 'idle'

@@ -226,6 +226,15 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIChat
 
         /// <summary>Gets or sets the JSON text of the cards the answer carries (figure cards, navigation card, form), or null (an assistant message only; ignored when reading).</summary>
         public string? ExtrasJson { get; set; }
+
+        /// <summary>Gets or sets the page the question was asked on, or null (an assistant message only; kept so a later rating of the answer reaches the question statistics of that page).</summary>
+        public string? RoutePath { get; set; }
+
+        /// <summary>Gets or sets the FAQ entry the answer came from, or null for a model answer (an assistant message only).</summary>
+        public int? FaqEntryId { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the question of this answer was counted in the question statistics, so a rating of the answer may reach them (an assistant message only).</summary>
+        public bool QuestionTracked { get; set; }
     }
 
     /// <summary>

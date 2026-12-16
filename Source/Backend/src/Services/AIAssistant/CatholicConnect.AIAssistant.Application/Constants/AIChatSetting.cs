@@ -172,6 +172,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The most times a question may be required to be asked by <see cref="FaqAutoLearnMinAsks"/>.</summary>
         public const int FaqAutoLearnMinAsksMax = 1000;
 
+        /// <summary>The fewest thumbs up that make a question a candidate of the automatic FAQ job on thumbs alone (the lowest value of <see cref="FaqLearnMinThumbsUp"/>).</summary>
+        public const int FaqLearnMinThumbsUpMin = 1;
+
+        /// <summary>The most thumbs up <see cref="FaqLearnMinThumbsUp"/> may require.</summary>
+        public const int FaqLearnMinThumbsUpMax = 50;
+
         /// <summary>The shortest wait between two runs of the automatic FAQ job, in minutes (the lowest value of <see cref="FaqAutoLearnIntervalMinutes"/>).</summary>
         public const int FaqAutoLearnIntervalMin = 5;
 
@@ -192,6 +198,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// Gets or sets how many times a question must have been asked before the automatic FAQ job makes an entry of it (the default is 3; a value below 2 gives the default and a value above 1000 gives 1000).
         /// </summary>
         public int FaqAutoLearnMinAsks { get; set => field = value < FaqAutoLearnMinAsksMin ? 3 : Math.Min(value, FaqAutoLearnMinAsksMax); } = 3;
+
+        /// <summary>
+        /// Gets or sets how many thumbs up make a question a candidate of the automatic FAQ job even when it was asked fewer than <see cref="FaqAutoLearnMinAsks"/> times (the default is 2; a value below 1 gives
+        /// the default and a value above 50 gives 50). The thumbs up must also outnumber the thumbs down; a question with more thumbs down than up is never learned by the job.
+        /// </summary>
+        public int FaqLearnMinThumbsUp { get; set => field = value < FaqLearnMinThumbsUpMin ? 2 : Math.Min(value, FaqLearnMinThumbsUpMax); } = 2;
 
         /// <summary>
         /// Gets or sets the minutes the automatic FAQ job waits between two runs (the default is 30; a value below 5 gives the default and a value above 1440 gives 1440).
@@ -277,8 +289,8 @@ namespace CatholicConnect.AIAssistant.Application.Constants
     }
 
     /// <summary>
-    /// The fixed addresses of the Diocese and Parish APIs that an approved change is sent to (section AIPortalApi). They are deployment values: set in appsettings.Development.json to the local service ports and left
-    /// empty in Pilot, Staging and Live until the deployment provides them; they can be changed by nobody in the portal, in the database or by the model (no server-side request forgery): the service never builds an
+    /// The fixed addresses of the Diocese and Parish APIs that an approved change is sent to (section AIPortalApi). They are deployment values: set to the GATEWAY address of the portal (the gateway origin plus its /diocese or /parish prefix, never a service port) in appsettings.Development.json and appsettings.Pilot.json and left
+    /// empty in Staging and Live until the deployment provides the gateway domain; they can be changed by nobody in the portal, in the database or by the model (no server-side request forgery): the service never builds an
     /// address from anything a person or the model wrote, only appends the fixed route of a catalog action to the address of the portal of the token.
     /// </summary>
     public class AIPortalApiSetting
@@ -292,10 +304,10 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The most bytes of an answer of the portal API that are read.</summary>
         public const int MaxResponseBytes = 65536;
 
-        /// <summary>Gets or sets the address of the Diocese API (for example https://localhost:5083); empty means the Diocese actions are not available.</summary>
+        /// <summary>Gets or sets the address of the Diocese API (the gateway address, for example https://localhost:5080/diocese); empty means the Diocese actions are not available.</summary>
         public string DioceseBaseUrl { get; set => field = value?.Trim() ?? string.Empty; } = string.Empty;
 
-        /// <summary>Gets or sets the address of the Parish API (for example https://localhost:5084); empty means the Parish actions are not available.</summary>
+        /// <summary>Gets or sets the address of the Parish API (the gateway address, for example https://localhost:5080/parish); empty means the Parish actions are not available.</summary>
         public string ParishBaseUrl { get; set => field = value?.Trim() ?? string.Empty; } = string.Empty;
 
         /// <summary>

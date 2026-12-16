@@ -1038,3 +1038,46 @@ Reference: the Add Event page. Scope: `Source/Frontend/event` only, except `Butt
 Follow-up (same day): every tab now follows the Registration Setup design. `EventBand` draws the tab content in one `FormPanel` (title band at its top) and each section of a tab is a titled `FormPanelSection` (Speakers, Sponsors, Photo Gallery, Live Streaming, Orders, Check-In, Badges, Promotion Links, Send Invitations, Budgets, Donations, In-Kind Gifts, Tasks); the Registration Setup page holds Registration, Questions, Tickets and Discounts as sections of its one panel with Save and Cancel as its footer. The inner card of a section keeps its actions (Add buttons) but not a second title; a section with two blocks keeps the sub-block title (Badge Options, Links, Share, Already Invited).
 
 Left as it was: table actions, modal footers and the sub-pages that open from a tab (add or edit speaker, ticket and so on); they were not audited in a browser.
+
+## 2026-12-15: Contextual information icons and tooltips (all nine apps)
+
+Reference: the `donor` Add Donor Password info tooltip (compact, left-aligned, wrapping, regular weight, theme bubble with arrow). Every contextual "i" is now `0.785em` square and opens the same compact tip. Only the drawn icon is smaller: the button or span around it keeps its 16 to 24 px click, hover and touch area.
+
+| Change | Files |
+|---|---|
+| One rule `svg.svg-inline--fa.info-icon, svg.info-icon { width: 0.785em; height: 0.785em; flex-shrink: 0 }`, above Font Awesome's own size and a wrapper's `[&>svg]:size-*`; only icons carrying the class change | `designSystem/theme/base.css` (all 9) |
+| `INFO_TIP_CLASS` (`max-w-64 px-2.5 text-left text-xs font-normal whitespace-normal`) exported by the Tooltip; used by every contextual info tip, so one place sets the look. A short action label keeps the default bubble | `ui/Tooltip.tsx` (7 apps), `tooltips/Tooltip.tsx` re-export, `event` `ui/Tooltip.tsx` (new `bubbleClassName` prop) |
+| `donor` `tooltips/Tooltip.tsx` replaced by the `parish` Tooltip (byte-identical): it was an older copy that placed the bubble before measuring it, the cause of the Institution Job Role tip vanishing under the pointer; it also gains the 350 ms hide delay and the scroll check. Side effect: the Show / Hide Password tip in `donor` form controls is 14 px instead of 12 px, as in the other apps. The `donor` and `event` `ui/Tooltip` (older `text` API) place with CSS transforms and measure in a layout effect, so they do not have the defect and were not replaced | `donor/.../tooltips/Tooltip.tsx` |
+| Icon colour is the app's primary token (`text-primary-600 dark:text-primary-400`, hover 700 / 300); the hard-coded `text-slate-400` and `text-fg-subtle` are gone. Label, required mark and icon gap is 4 px (`event` was 6 px) | `FormFieldInfoTooltip`, `FieldShell`, `FormPanel`, `InfoTip`, `event` `form/FieldShell` and `form/Choice` |
+| Label rows set `text-sm` (`text-base` large) so the em is the label size; the `event` hint span has a 16 px box | `FieldShell` |
+| Info note: `Alert` tone info icon uses `info-icon` in a centred 16 px cell; the other tones keep their size. Note box, colours and wording unchanged; it is not a tooltip | `ui/Alert.tsx` |
+
+Not changed: section heading illustrations, toast, navigation, table action, button, KPI, confirm-dialog, warning, error and success icons, and ordinary action-label tooltips.
+
+**Note:** the working tree held none of the earlier 2026-12-15 icon-size edits when this round started (reverted outside this session), so they were applied again together with the tooltip work.
+
+**Verified:** `npm run check` passed in all nine apps. Browser (mocked context, signed out, real `donor` `FormFieldInfoTooltip` mounted on the login page at 5186): icon 10.99 px square at 14 px text, button 16 x 16 px, tip 256 px wide, 12 px regular text, 6 x 10 px padding, 10 px radius, left-aligned, wraps to 4 lines, sits 8 px above the icon without overlap and stays open while the pointer rests on it, Escape closes it. **Not verified:** signed-in pages (no credentials): Donor Add Donor, Institution Edit Staff Job Role, Event Add Event Category and Type; the other eight apps in a browser; light versus dark colour (the dark reading was taken but the light reading did not refresh in the background tab); tablet and phone widths; touch; tips near the viewport edge and inside modals. No frontend tests exist.
+
+## 2026-12-15: Duplicate and false "Session Expired" toast on sign-in (all nine apps)
+
+**Root causes (both reproduced in the browser before the fix).**
+1. *Duplicate:* every sign-in page read the stored notice while rendering (`useState(takeSessionNotice)`) and toasted it from an effect that depended on that value. React StrictMode runs that effect twice with the same value, so one stored notice gave two toasts (counted: 2).
+2. *Shown when nothing expired:* the shared `httpClient` stored the notice and signed out on **any** 401 that was not marked `skipAuthRedirect`, whether or not the request carried a token of an open session. An anonymous call, a response still in flight after a manual sign-out, a late answer of an earlier session, and the second and third 401 of the same expiry all stored a notice (and the late answer of an old session also signed out a newer session). The next sign-in page then showed Session Expired.
+
+**Fix (shared files, identical in all nine apps, F-15).**
+| File | Change |
+|---|---|
+| `app/config/httpClient.ts` | Each request records the token it was sent with (`sentToken`). A 401 ends the session only if that token is still the current one (`endsOpenSession`): the first 401 signs out once and stores the notice once, every later or older 401 only fails its own call. Sign-out happens before the notice is stored |
+| `app/stores/sessionStore.ts` | `login` and `logout` clear an unread notice (new sign-in, manual sign-out) |
+| `app/utilities/sessionNotice.ts` | New `clearSessionNotice` |
+| Sign-in pages (`LoginPage`: congregation, diocese, donor, event, institution, parish, parish-acutis, seminary; `SignInPage`: donor, job-portal) | The notice is taken inside the effect (`useEffect(() => { const notice = takeSessionNotice(); ... }, [])`), so StrictMode consumes it once and the second run finds nothing. Seminary's page never showed the notice; it now does, like the others |
+
+Unchanged: title, message, warning type and Toastr design, token expiry, 403 handling (not an expiry), sign-in 401 (`skipAuthRedirect`), CFR redirect, storage keys, routes and guards.
+
+**Verified in the browser (real modules, fake server, no real sign-in):** parish, signed out: a stored notice gives 1 toast on /login (was 2), 0 after a refresh and 0 on a fresh visit; anonymous 401s store nothing; 3 parallel 401s of one session give 1 sign-out and 1 notice; a 401 for an earlier token leaves a new session signed in; a 401 in flight during a manual sign-out stores nothing; re-login clears a stale notice; a second expiry gives one new notice; a 403 keeps the session. Event: stored notice gives 1 toast. `npm run check` passes in eight apps (congregation, donor, event, institution, job-portal, parish, parish-acutis, seminary). **Diocese** type-check fails only on the three DevExpress imports of `CertificateDesigner.tsx` (packages listed in package.json but not installed in this checkout); ESLint on the changed folders passes and the changed files are identical to the other apps. **Not verified:** a real sign-in and real expiry against the API, token refresh (none exists in these apps), the other apps in a browser, multiple apps open at once (browser storage is per origin, so separate ports do not share it; apps served under one origin would share `cc-session-notice`). **No regression tests were added:** the frontend has no test runner (F-7) and a dependency was not added; the scenarios above were run as a one-off browser script.
+
+## 2026-12-15: Information icon refined from 0.785em to 0.875em (all nine apps)
+
+The contextual info icon was slightly small against the reference. The one shared rule `svg.svg-inline--fa.info-icon, svg.info-icon` in each app's `designSystem/theme/base.css` now sets `width` and `height` to `0.875em` (was `0.785em`); that is the only change, so every user of the class follows: field label and hint icons, section description, option and Choice info, `InfoTip` and the info Alert. Tooltip design, placement, timing, hit areas and the other icons are untouched. No page set its own size.
+
+**Verified:** `npm run check` passes in eight apps; `diocese` fails only on the three missing DevExpress imports of `CertificateDesigner.tsx` (not installed here). Browser (parish, signed out, real `FormFieldInfoTooltip`, `FieldShell` and `Alert` mounted on the login page): label, hint and info-note icons are 12.25 px square at 14 px text (was 10.99 px); buttons stay 16 and 20 px; a warning icon stays 16 px; the info note icon sits on the first line of a wrapped note. **Not verified:** the comparison with the reference screenshots (they were not available to me, so 0.875em is applied as specified and not measured against them); signed-in Institution Add Staff, Donor Add Donor and Event Add Event pages; dark theme and tablet and phone widths; the other eight apps in a browser (same CSS rule in all nine).
