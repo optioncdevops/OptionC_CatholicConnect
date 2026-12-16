@@ -59,7 +59,7 @@ export function FieldShell({ id, label, required, hint, info, error, hideLabel, 
           </label>
           {info && (
             <Tooltip text={info} bubbleClassName={INFO_TIP_CLASS}>
-              <span tabIndex={0} role="img" aria-label={info} className="inline-flex size-4 cursor-help items-center justify-center rounded-full text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400">
+              <span tabIndex={0} role="img" aria-label={info} className="info-trigger cursor-help">
                 <Info className="info-icon" aria-hidden />
               </span>
             </Tooltip>
