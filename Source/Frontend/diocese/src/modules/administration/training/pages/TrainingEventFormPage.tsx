@@ -140,16 +140,16 @@ export default function TrainingEventFormPage() {
           </FormGrid>
         </FormSection>
 
-        <TrainingSessionsCard control={control} registrationStart={registrationStart} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={TRAINING_TITLE}
-          footer={(
-            <FormActions variant="footer">
-              <Show when={access.canWrite}>
-                <Button startIcon={<Icon as={Save} />} id="btnSaveTrainingEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-              </Show>
-              <Button startIcon={<Icon as={X} />} id="btnCancelTrainingEvent" variant="outline" onClick={() => { void navigate(TRAINING_PATHS.list) }}>Cancel</Button>
-            </FormActions>
-          )}
-        />
+        <FormSection id="sectionEventSessions" title="Event Sessions">
+          <TrainingSessionsCard control={control} registrationStart={registrationStart} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={TRAINING_TITLE} />
+        </FormSection>
+
+        <FormActions>
+          <Show when={access.canWrite}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveTrainingEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelTrainingEvent" variant="outline" onClick={() => { void navigate(TRAINING_PATHS.list) }}>Cancel</Button>
+        </FormActions>
       </Form>
     </Stack>
   )
