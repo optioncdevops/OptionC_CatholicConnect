@@ -16,7 +16,7 @@ CREATE TABLE #sv (Result int, LineCount int);
 CREATE TABLE #pl (Result int, OrderId bigint, OrderNumber nvarchar(30), Total decimal(18, 2), ExpiresAt datetime2(3), Replayed bit, FailedItemId int);
 CREATE TABLE #opt (OrderingEnabled bit, HasMemberProfile bit, ReservationHours int, PickupInstructions nvarchar(500), MaxOpenOrders int, MaxLinesPerOrder int, TaxRate decimal(5, 2), Currency nvarchar(3), StoreName nvarchar(100), CartLineCount int, OpenOrders int, DeliveryEnabled bit, AllowCashOnDelivery bit, DeliveryNote nvarchar(500));
 CREATE TABLE #po (OnlinePaymentAvailable bit, AllowPayAtPickup bit, PaymentHoldMinutes int);
-CREATE TABLE #set1 (OnlinePaymentEnabled bit, AllowPayAtPickup bit, PaymentHoldMinutes int, UpdatedAt datetime2(3), HasAccount bit, ProviderOrganizationId int, HasKey bit, IsActive bit, IsCardEnabled bit, LastSettingsPushAt datetime2(3), CanPay bit);
+CREATE TABLE #set1 (OnlinePaymentEnabled bit, AllowPayAtPickup bit, PaymentHoldMinutes int, UpdatedAt datetime2(3), HasAccount bit, ProviderOrganizationId int, HasKey bit, IsActive bit, IsCardEnabled bit, LastSettingsPushAt datetime2(3), CanPay bit, AccountReady bit);
 CREATE TABLE #ac3 (Result int, HasKey bit);
 CREATE TABLE #st4 (Result int, AttemptId int, PaymentNumber nvarchar(30), OrderId bigint, OrderNumber nvarchar(30), Amount decimal(18, 2), Currency nvarchar(3), Status tinyint, Replayed bit, PageExpiresAt datetime2(3), ProviderOrganizationId int, OrgKey nvarchar(200), MemberFirstName nvarchar(100), MemberLastName nvarchar(100), MemberEmail nvarchar(255));
 CREATE TABLE #rc5 (Result int, AttemptId int, Status tinyint);

@@ -66,6 +66,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
 
         /// <summary>Gets or sets a value indicating whether members can pay online now.</summary>
         public bool CanPay { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the merchant account is ready to take payments (active, both keys saved and a method on), the rule that decides whether online payment can be turned on.</summary>
+        public bool AccountReady { get; set; }
     }
 
     /// <summary>

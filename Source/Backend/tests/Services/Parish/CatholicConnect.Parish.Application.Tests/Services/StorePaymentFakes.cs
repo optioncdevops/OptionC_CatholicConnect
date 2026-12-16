@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
     public sealed class FakeStorePaymentRepository: IStorePaymentRepository
     {
         /// <summary>Gets or sets the settings answered by GetSettingsAsync.</summary>
-        public StorePaymentSettingResult Settings { get; set; } = new() { OnlinePaymentEnabled = true, AllowPayAtPickup = true, PaymentHoldMinutes = 30, HasAccount = true, HasKey = true, IsActive = true, IsCardEnabled = true, CanPay = true };
+        public StorePaymentSettingResult Settings { get; set; } = new() { OnlinePaymentEnabled = true, AllowPayAtPickup = true, PaymentHoldMinutes = 30, HasAccount = true, HasKey = true, IsActive = true, IsCardEnabled = true, CanPay = true, AccountReady = true };
 
         /// <summary>Gets or sets the status answered by GetPaymentStatusAsync, or null for an order that is not the member's.</summary>
         public StorePaymentStatusResult? Status { get; set; } = new() { OrderId = 7, OrderNumber = "O-000007", OrderStatus = 12, StatusName = "Awaiting Payment", PaymentMode = 2, PaymentStatus = 1, PaymentStatusName = "Awaiting", Amount = 25.50m, CanRetry = true };

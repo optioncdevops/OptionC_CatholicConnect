@@ -82,6 +82,8 @@ export interface StorePaymentSetting {
   isCardEnabled: boolean
   lastSettingsPushAt: string | null
   canPay: boolean
+  /** The API's own answer: the account is active, holds both keys and takes a method, so online payment can be turned on. */
+  accountReady: boolean
 }
 
 /** The body of `SavePaymentSettings`. */
