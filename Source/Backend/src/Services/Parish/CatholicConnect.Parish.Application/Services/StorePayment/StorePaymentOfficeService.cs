@@ -351,9 +351,9 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
         /// <remarks>
         /// Purpose: Save the Payment Settings (a copy of Donor's).
         /// Request Flow: StorePaymentOfficeController.SavePaymentAccount() -> StorePaymentOfficeService.SavePaymentAccountAsync() -> IStorePaymentGateway.CheckOrganizationKeyAsync() -> IStorePaymentRepository.SaveAccountAsync().
-        /// Validation Details: StorePaymentAccountDTOValidator ran before the action (MattMoney id above 0, Organization Key at most 200 and Application Key at most 64 characters); the request must carry a user.
+        /// Validation Details: StorePaymentAccountDTOValidator ran before the action (MattMoney id above 0, Organization Key at most 200 characters); the request must carry a user.
         /// Business Logic: A server without the passphrase of the keys (32 to 128 characters) answers 503 when a key is sent. A new Organization Key that MattMoney's health check does not accept is refused (UnprocessableEntity
-        /// "The Organization Key Was Not Accepted By MattMoney."); an empty key keeps the stored one (also the Application Key). A MattMoney id of another parish is refused (Conflict "The Payment Provider Id Belongs To Another Parish.").
+        /// "The Organization Key Was Not Accepted By MattMoney."); an empty key keeps the stored one. A MattMoney id of another parish is refused (Conflict "The Payment Provider Id Belongs To Another Parish.").
         /// The keys are written once, encrypted in SQL Server with the passphrase, and never answered or logged.
         /// Repository Interaction: Calls IStorePaymentRepository.SaveAccountAsync().
         /// Response Details: Success with "Updated Successfully." and whether the parish can take payments; UnAuthorized; Conflict; UnprocessableEntity; 503; InternalServerError (logged).
@@ -368,13 +368,12 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
             {
                 string passphrase = mattMoney.Value.OrgKeyEncryptionKey;
                 string? orgKey = string.IsNullOrWhiteSpace(input.OrgKey) ? null : input.OrgKey.Trim();
-                string? appKey = string.IsNullOrWhiteSpace(input.AppKey) ? null : input.AppKey.Trim();
                 if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if ((orgKey is not null || appKey is not null) && (passphrase.Length < PaymentLimits.EncryptionKeyMinLength || passphrase.Length > PaymentLimits.EncryptionKeyMaxLength))
+                else if (orgKey is not null && (passphrase.Length < PaymentLimits.EncryptionKeyMinLength || passphrase.Length > PaymentLimits.EncryptionKeyMaxLength))
                 {
                     (result.StatusCode, result.StatusMessage) = (StatusCodes.Status503ServiceUnavailable, StorePaymentMessages.NotConfigured);
                 }
@@ -388,7 +387,6 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
                     {
                         ProviderOrganizationId = input.ProviderOrganizationId,
                         OrgKey = orgKey,
-                        AppKey = appKey,
                         IsCardEnabled = input.IsCardEnabled,
                         IsAchEnabled = input.IsAchEnabled,
                         EncryptionKey = passphrase

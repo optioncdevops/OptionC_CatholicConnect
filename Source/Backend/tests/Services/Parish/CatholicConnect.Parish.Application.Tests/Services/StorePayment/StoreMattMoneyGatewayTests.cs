@@ -78,7 +78,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
 
         private static StorePaymentAccountRequestDTO CardRequest()
         {
-            return new StorePaymentAccountRequestDTO { MethodType = StorePaymentLimits.MethodCard, HolderFirstName = " Mary ", HolderLastName = "Smith", CardType = StorePaymentLimits.CardVisa, CardNumber = "4111111111111111", ExpirationMonth = 12, ExpirationYear = 2030, Cvv = "123", OrgKey = "ORG", AppKey = "APP", Email = "mary@example.org" };
+            return new StorePaymentAccountRequestDTO { MethodType = StorePaymentLimits.MethodCard, HolderFirstName = " Mary ", HolderLastName = "Smith", CardType = StorePaymentLimits.CardVisa, CardNumber = "4111111111111111", ExpirationMonth = 12, ExpirationYear = 2030, Cvv = "123", OrgKey = "ORG", Email = "mary@example.org" };
         }
 
         [Fact]
@@ -95,7 +95,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
             var body = JsonElement.Parse(Assert.Single(handler.Bodies));
             Assert.Equal("Mary", body.GetProperty("FirstName").GetString());
             Assert.Equal("123", body.GetProperty("CVV").GetString());
-            Assert.Equal("APP", body.GetProperty("AppKey").GetString());
+            Assert.Equal("ORG", body.GetProperty("OrgKey").GetString());
+            Assert.False(body.TryGetProperty("AppKey", out _));
         }
 
         [Fact]
@@ -140,7 +141,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         {
             var handler = new StubHandler(HttpStatusCode.OK, "{\"statusCode\":0,\"transRefID\":9001,\"fuzeID\":5}");
 
-            var answer = await Gateway(handler).ChargeAsync(new StorePaymentChargeDTO { AttemptId = 41, Amount = 25.50m, MethodType = method, CardType = StorePaymentLimits.CardVisa, OrgKey = "ORG", AppKey = "APP", Token = "tok-1", TokenSf = "sf-1" });
+            var answer = await Gateway(handler).ChargeAsync(new StorePaymentChargeDTO { AttemptId = 41, Amount = 25.50m, MethodType = method, CardType = StorePaymentLimits.CardVisa, OrgKey = "ORG", Token = "tok-1", TokenSf = "sf-1" });
 
             Assert.True(answer.IsApproved);
             Assert.Equal(processing, answer.IsProcessing);
@@ -155,7 +156,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         [Fact]
         public async Task ChargeAsync_DeclinedAndServerError_AreARefusalAndAnException()
         {
-            var request = new StorePaymentChargeDTO { AttemptId = 41, Amount = 5m, MethodType = StorePaymentLimits.MethodCard, OrgKey = "ORG", AppKey = "APP", Token = "t" };
+            var request = new StorePaymentChargeDTO { AttemptId = 41, Amount = 5m, MethodType = StorePaymentLimits.MethodCard, OrgKey = "ORG", Token = "t" };
 
             var declined = await Gateway(new StubHandler(HttpStatusCode.OK, "{\"statusCode\":1,\"statusMessage\":\"Declined\"}")).ChargeAsync(request);
 

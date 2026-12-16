@@ -153,9 +153,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The merchant key is too long.</summary>
         public const string OrgKeyTooLong = "The Merchant Key Is Too Long.";
 
-        /// <summary>Validation: the Application Key is too long.</summary>
-        public const string AppKeyTooLong = "Application Key Must Be At Most 64 Characters.";
-
         /// <summary>MattMoney's health check did not accept the Organization Key.</summary>
         public const string OrgKeyNotAccepted = "The Organization Key Was Not Accepted By MattMoney.";
 
