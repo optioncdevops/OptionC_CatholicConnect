@@ -864,7 +864,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// The order queue, order settings and the expiry job of the Virtual Store (Phase C, script 585) selected by @ActionId (1 orders list, 2 get an order, 3 order cards, 4 change the
         /// status, 5 complete an order, 6 cancel an order, 7 extend the hold, 8 get the order settings, 9 save the order settings, 10 expire the orders). Parameters: @ActionId, @ParishId,
         /// @UserId, @OrderId, @OrderStatus, @ToStatus, @MemberId, @DateFrom, @DateTo, @ExpiringHours, @Note, @Reason, @Hours, @Notes, @IdempotencyKey, @Payments
-        /// (<see cref="StoreSalePaymentType"/>), @OrderingEnabled, @ReservationHours, @MaxOpenOrdersPerMember, @MaxLinesPerOrder, @PickupInstructions, @Batch, @PageNumber, @PageSize,
+        /// (<see cref="StoreSalePaymentType"/>), @ReservationHours, @MaxOpenOrdersPerMember, @MaxLinesPerOrder, @PickupInstructions, @Batch, @PageNumber, @PageSize,
         /// @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string StoreOrderManage = "Parish.usp_StoreOrder_Manage";

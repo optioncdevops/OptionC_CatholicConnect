@@ -2137,9 +2137,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The hours added to the hold of an order (int).</summary>
             public const string Hours = "@Hours";
 
-            /// <summary>Whether members may place orders (bit).</summary>
-            public const string OrderingEnabled = "@OrderingEnabled";
-
             /// <summary>The hours an order is held (int).</summary>
             public const string ReservationHours = "@ReservationHours";
 

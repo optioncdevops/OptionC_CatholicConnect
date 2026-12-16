@@ -61,11 +61,8 @@ export function OrderSettingsTab({ pageTitle, canWrite }: OrderSettingsTabProps)
       <PagePanel>
       <Grid cols="2-1" gap={8}>
         <Stack gap={0}>
-      <FormSection id="sectionOrderSetting" level="secondary" title="Member Orders" actions={<InfoTip text="Members order and pay online by card, then collect the order at the parish. While ordering is off, members can only browse." />}>
+      <FormSection id="sectionOrderSetting" level="secondary" title="Member Orders" actions={<InfoTip text="Members order and pay online by card, then collect the order at the parish. Ordering is on whenever Online Payment is on in Store Settings; while it is off, members can only browse." />}>
         <FormGrid cols={3}>
-          <FormSpan>
-            <Row gap={2}><FormSwitch control={control} id="chkOrderingEnabled" name="orderingEnabled" label="Ordering Enabled" /><InfoTip text="Members can keep a cart and place orders. Ordering also needs online payment to be on and ready." /></Row>
-          </FormSpan>
           <FormTextField control={control} id="txtOrderReservationHours" name="reservationHours" label="Reservation Hours" required autoFocus placeholder="Enter reservation hours" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.hoursDigits} hint="How long the stock is held for an order that is not collected." autoComplete="off" />
           <FormTextField control={control} id="txtOrderMaxOpen" name="maxOpenOrdersPerMember" label="Open Orders Per Member" required placeholder="Enter open orders per member" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.openOrdersDigits} autoComplete="off" />
           <FormTextField control={control} id="txtOrderMaxLines" name="maxLinesPerOrder" label="Items Per Order" required placeholder="Enter items per order" inputFormat="digits" maxLength={STORE_ORDER_FIELD_LIMITS.orderLinesDigits} autoComplete="off" />
