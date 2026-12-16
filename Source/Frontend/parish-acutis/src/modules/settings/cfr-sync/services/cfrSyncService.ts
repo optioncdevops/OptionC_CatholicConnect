@@ -4,6 +4,7 @@ import { httpClient } from '@app/config/httpClient'
 import type {
   CfrSyncAuditRow,
   CfrSyncEntityRef,
+  CfrSyncHistoryQuery,
   CfrSyncListItem,
   CfrSyncListQuery,
   CfrSyncRetryInput,
@@ -17,7 +18,7 @@ import { CFR_SYNC_LIMITS } from '../validators/CfrSync.validator'
 const route = (controller: CfrSyncController, action: string) => apiPath('parishAcutis', controller, action)
 
 /**
- * The CFR data sync of the Parish Acutis API (`CfrSyncDioceseController` and `CfrSyncParishController`, the same five actions each; the page passes its controller name and the kind is never sent): the overview, the list (paged, sorted, searched and filtered on the server, rule F-14), the history of
+ * The CFR data sync of the Parish Acutis API (`CfrSyncDioceseController` and `CfrSyncParishController`, the same six actions each; the page passes its controller name and the kind is never sent): the overview, the list (paged, sorted, searched and filtered on the server, rule F-14), the history page of every push (same rules), the history of
  * one entity, one batch of a run and the retry of one row. A run or a retry waits for CFR, so they carry a longer timeout than the other calls. Every method returns an
  * `ApiResult` with the API's message (rule F-11). No password, secret or token is ever sent or kept here: the API takes the user from the bearer token.
  */
@@ -33,6 +34,10 @@ export const cfrSyncService = {
   /** The history of one entity, newest first (at most 50 rows). */
   audit: async (controller: CfrSyncController, entity: CfrSyncEntityRef): Promise<ApiResult<CfrSyncAuditRow[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<CfrSyncAuditRow[]>>(route(controller, 'GetCfrSyncAudit'), { params: { entityType: entity.entityType, entityId: entity.entityId } })),
+
+  /** One page of the history of every push of the page (organizations and users), newest first; paged, sorted, searched and filtered on the server (rule F-14). */
+  history: async (controller: CfrSyncController, query: CfrSyncHistoryQuery): Promise<ApiResult<PagedResult<CfrSyncAuditRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CfrSyncAuditRow>>>(route(controller, 'GetCfrSyncHistory'), { params: query })),
 
   /** One batch of at most 25 rows (or its preview); a 412 means CFR is not configured. The next batch carries the `runId` and `cursor` of this answer. */
   run: async (controller: CfrSyncController, input: CfrSyncRunInput): Promise<ApiResult<CfrSyncRunResult>> =>

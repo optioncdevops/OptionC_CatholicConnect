@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Infrastructure.Models.Output.Prayer
+﻿namespace CatholicConnect.Parish.Infrastructure.Models.Output.Prayer
 {
     /// <summary>
     /// The featured broadcast of the Livestream tab. Status: 1 upcoming, 2 live, 3 ended.
@@ -43,6 +43,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Prayer
 
         /// <summary>Gets or sets the title.</summary>
         public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the presider (empty when none).</summary>
+        public string Presider { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets when the broadcast starts (UTC).</summary>
+        public DateTime StartsAt { get; set; }
 
         /// <summary>Gets or sets the text of the schedule.</summary>
         public string WhenText { get; set; } = string.Empty;
