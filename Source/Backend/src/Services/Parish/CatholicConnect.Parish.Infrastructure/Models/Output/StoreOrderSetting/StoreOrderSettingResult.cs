@@ -5,9 +5,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StoreOrderSetting
     /// </summary>
     public class StoreOrderSettingResult
     {
-        /// <summary>Gets or sets a value indicating whether members may place orders.</summary>
-        public bool OrderingEnabled { get; set; }
-
         /// <summary>Gets or sets the hours an order is held before it expires.</summary>
         public int ReservationHours { get; set; }
 

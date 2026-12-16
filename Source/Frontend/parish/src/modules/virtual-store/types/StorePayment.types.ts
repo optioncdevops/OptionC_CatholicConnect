@@ -82,6 +82,8 @@ export interface StorePaymentSetting {
   isCardEnabled: boolean
   lastSettingsPushAt: string | null
   canPay: boolean
+  /** The API's own answer: the account is active, holds both keys and takes a method, so online payment can be turned on. */
+  accountReady: boolean
 }
 
 /** The body of `SavePaymentSettings`. */
@@ -103,35 +105,31 @@ export interface StorePaymentAccount {
   parishId: number
   providerOrganizationId: number | null
   hasOrgKey: boolean
-  hasAppKey: boolean
   isCardEnabled: boolean
   isAchEnabled: boolean
   settingsUpdatedOn: string | null
 }
 
-/** The body of `SavePaymentAccount`: `orgKey` and `appKey` are write-only, `null` keeps the saved key. */
+/** The body of `SavePaymentAccount`: `orgKey` is write-only, `null` keeps the saved key. */
 export interface StorePaymentAccountInput {
   providerOrganizationId: number
   orgKey: string | null
-  appKey: string | null
   isCardEnabled: boolean
   isAchEnabled: boolean
 }
 
-/** The values of the MattMoney form: the keys are typed here only and are cleared as soon as the form is saved. */
+/** The values of the MattMoney form: the key is typed here only and is cleared as soon as the form is saved. */
 export interface StorePaymentAccountFormValues {
   providerOrganizationId: string
   orgKey: string
-  appKey: string
   isCardEnabled: boolean
   isAchEnabled: boolean
 }
 
-/** The outcome of `SavePaymentSettings` and `SavePaymentAccount` (the key flags and `canPay` only for the account). */
+/** The outcome of `SavePaymentSettings` and `SavePaymentAccount` (the key flag and `canPay` only for the account). */
 export interface StorePaymentSaveOutcome {
   result: number
   hasOrgKey?: boolean
-  hasAppKey?: boolean
   canPay?: boolean
 }
 

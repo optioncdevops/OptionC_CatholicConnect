@@ -12,7 +12,7 @@ export interface OnlinePaymentSwitchProps {
 
 /**
  * The Online Payment Enabled switch, shown on the Store section of the Store Settings. It belongs to the Payment Settings (feature 126), not to the store form, so a change is saved at once
- * with the hold minutes the parish already has; the API refuses to turn it on until the merchant account is ready and answers with the reason; the switch stays off until the account has a key, is active and takes cards.
+ * with the hold minutes the parish already has; the API refuses to turn it on until the merchant account is ready and answers with the reason; the switch stays off until the API reports the account ready (`accountReady`: active, both keys, a method).
  */
 export function OnlinePaymentSwitch({ pageTitle, canWrite }: OnlinePaymentSwitchProps) {
   //#region Hooks
@@ -28,9 +28,8 @@ export function OnlinePaymentSwitch({ pageTitle, canWrite }: OnlinePaymentSwitch
       onError: (e) => { notify.failure(pageTitle, e) },
     })
   }
-  /** The API says whether the parish can take payments; turning the switch off is always allowed. */
-  const accountReady = (setting.data?.hasKey ?? false) && (setting.data?.isActive ?? false) && (setting.data?.isCardEnabled ?? false)
-  const blocked = !accountReady && !(setting.data?.onlinePaymentEnabled ?? false)
+  /** The API says whether the account is ready (never decided here); turning the switch off is always allowed. */
+  const blocked = !(setting.data?.accountReady ?? false) && !(setting.data?.onlinePaymentEnabled ?? false)
   //#endregion
 
   //#region Render

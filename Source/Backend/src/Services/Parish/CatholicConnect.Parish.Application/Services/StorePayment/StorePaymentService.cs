@@ -261,7 +261,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
                     {
                         (result.StatusCode, result.StatusMessage) = (ErrorCodes.Conflict, StorePaymentMessages.NotAwaitingPayment);
                     }
-                    else if (keys is null || string.IsNullOrEmpty(keys.OrgKey) || string.IsNullOrEmpty(keys.AppKey) || !keys.IsActive || !(isCard ? keys.IsCardEnabled : keys.IsAchEnabled))
+                    else if (keys is null || string.IsNullOrEmpty(keys.OrgKey) || !keys.IsActive || !(isCard ? keys.IsCardEnabled : keys.IsAchEnabled))
                     {
                         AppLogger.LogWarning(logger, null, StorePaymentLogMessages.MattMoneyKeyMissing, userContext.ParishId);
                         _ = await repository.RecordStartAsync(new StorePaymentStartRecordDTO { AttemptId = attempt.AttemptId ?? 0, FailureCode = StorePaymentLimits.FailureProviderStartFailed });
@@ -285,7 +285,6 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
                             RoutingNumber = input.RoutingNumber,
                             AccountNumber = input.AccountNumber,
                             OrgKey = keys.OrgKey,
-                            AppKey = keys.AppKey,
                             Email = email
                         });
                         if (account.IsCreated)
@@ -308,7 +307,7 @@ namespace CatholicConnect.Parish.Application.Services.StorePayment
                         }
 
                         var charge = account.IsCreated
-                            ? await provider.ChargeAsync(new StorePaymentChargeDTO { AttemptId = attemptId, Amount = attempt.Amount ?? 0m, MethodType = input.MethodType, CardType = input.CardType, OrgKey = keys.OrgKey, AppKey = keys.AppKey, Token = account.Token, TokenSf = account.TokenSf, Email = email })
+                            ? await provider.ChargeAsync(new StorePaymentChargeDTO { AttemptId = attemptId, Amount = attempt.Amount ?? 0m, MethodType = input.MethodType, CardType = input.CardType, OrgKey = keys.OrgKey, Token = account.Token, TokenSf = account.TokenSf, Email = email })
                             : new StorePaymentChargeGatewayResult { FailedReason = account.FailedReason };
                         int gatewayStatus = !charge.IsApproved ? (int)PaymentGatewayStatus.Rejected : charge.IsProcessing ? (int)PaymentGatewayStatus.Processing : (int)PaymentGatewayStatus.Funded;
                         string reference = charge.ProviderReference ?? string.Create(CultureInfo.InvariantCulture, $"DECLINED-{attemptId}");

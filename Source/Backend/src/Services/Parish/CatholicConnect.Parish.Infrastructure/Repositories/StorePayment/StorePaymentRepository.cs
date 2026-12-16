@@ -180,7 +180,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
         /// Purpose: Fill the Payment Settings page.
         /// Request Flow: IStorePaymentOfficeService.GetPaymentAccountAsync() -> StorePaymentRepository.GetAccountAsync() -> SQL Server.
         /// Validation Details: None; the parish is UserContextData.ParishId.
-        /// Business Logic: The procedure answers flags only (HasOrgKey, HasAppKey), never a key.
+        /// Business Logic: The procedure answers flags only (HasOrgKey), never a key.
         /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Two through IDapperHandler.QueryFirstOrDefaultAsync.
         /// Response Details: The settings, or null for an unknown parish.
         /// </remarks>
@@ -287,7 +287,6 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StorePayment
             var parameters = Scope(DefaultNumber.Three);
             parameters.Add(Params.StorePayment.ProviderOrganizationId, input.ProviderOrganizationId, DbType.Int32);
             parameters.Add(Params.StorePayment.OrgKey, input.OrgKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
-            parameters.Add(Params.StorePayment.AppKey, input.AppKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
             parameters.Add(Params.StorePayment.EncryptionKey, input.EncryptionKey, DbType.String, size: StorePaymentLimits.OrgKeyMaxLength);
             parameters.Add(Params.StorePayment.IsCardEnabled, input.IsCardEnabled, DbType.Boolean);
             parameters.Add(Params.StorePayment.IsAchEnabled, input.IsAchEnabled, DbType.Boolean);

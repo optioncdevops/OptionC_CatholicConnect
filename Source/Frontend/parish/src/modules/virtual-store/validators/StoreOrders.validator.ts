@@ -100,7 +100,6 @@ export const storeMyOrderCancelSchema = z.object({
 
 /** The schema of the Order Settings form. */
 export const storeOrderSettingSchema = z.object({
-  orderingEnabled: z.boolean(),
   reservationHours: z.string().trim().min(1, STORE_ORDER_MESSAGES.reservationHoursRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_ORDER_FIELD_LIMITS.hoursMax), STORE_ORDER_MESSAGES.reservationHoursInvalid),
   maxOpenOrdersPerMember: z.string().trim().min(1, STORE_ORDER_MESSAGES.maxOpenOrdersRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_ORDER_FIELD_LIMITS.openOrdersMax), STORE_ORDER_MESSAGES.maxOpenOrdersInvalid),
   maxLinesPerOrder: z.string().trim().min(1, STORE_ORDER_MESSAGES.maxLinesRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_ORDER_FIELD_LIMITS.orderLinesMax), STORE_ORDER_MESSAGES.maxLinesInvalid),
