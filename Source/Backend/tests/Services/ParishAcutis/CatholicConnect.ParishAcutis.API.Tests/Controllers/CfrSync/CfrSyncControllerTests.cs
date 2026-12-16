@@ -59,10 +59,29 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CfrSync
             Assert.Empty(controller.GetMethod("GetCfrSyncStatus")!.GetParameters());
         }
 
+        [Theory]
+        [InlineData(typeof(CfrSyncDioceseController), CfrSyncKind.Diocese)]
+        [InlineData(typeof(CfrSyncParishController), CfrSyncKind.Parish)]
+        public async Task GetCfrSyncHistory_IsAQueryBoundGetThatCallsTheServiceWithItsKind(Type controllerType, CfrSyncKind kind)
+        {
+            ArgumentNullException.ThrowIfNull(controllerType);
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(controllerType, "GetCfrSyncHistory"));
+            Assert.Equal(ApiActionName.ParishAcutis.GetCfrSyncHistory, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(controllerType, "GetCfrSyncHistory")).Name);
+            Assert.NotNull(controllerType.GetMethod("GetCfrSyncHistory")!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
+            var query = new CfrSyncHistoryQueryDTO { PageNumber = 2, PageSize = 25, Status = CfrSyncStatus.Failed };
+
+            var result = kind == CfrSyncKind.Diocese ? await DioceseController().GetCfrSyncHistory(query) : await ParishController().GetCfrSyncHistory(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal(kind, _service.LastKind);
+            Assert.Same(query, _service.LastArgument);
+            Assert.Equal([nameof(ICfrSyncService.GetCfrSyncHistoryAsync)], _service.Calls);
+        }
+
         [Fact]
         public void RequestBodies_DoNotCarryAKindACallerAnAuditValueOrAPassword()
         {
-            foreach (var type in new[] { typeof(CfrSyncRunDTO), typeof(CfrSyncRetryDTO), typeof(CfrSyncAuditQueryDTO), typeof(CfrSyncQueryDTO) })
+            foreach (var type in new[] { typeof(CfrSyncRunDTO), typeof(CfrSyncRetryDTO), typeof(CfrSyncAuditQueryDTO), typeof(CfrSyncQueryDTO), typeof(CfrSyncHistoryQueryDTO) })
             {
                 string[] names = [.. type.GetProperties().Select(property => property.Name)];
 

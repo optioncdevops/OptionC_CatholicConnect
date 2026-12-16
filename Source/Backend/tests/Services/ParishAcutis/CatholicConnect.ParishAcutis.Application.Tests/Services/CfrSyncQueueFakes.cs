@@ -212,6 +212,15 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         }
 
         /// <summary>Not used by the processor; throws.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="query">The query.</param>
+        /// <returns>Nothing.</returns>
+        public Task<PagedResult<CfrSyncAuditResult>> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>Not used by the processor; throws.</summary>
         /// <param name="input">The audit row.</param>
         /// <returns>Nothing.</returns>
         public Task<long> AddCfrSyncAuditAsync(CfrAuditDTO input)

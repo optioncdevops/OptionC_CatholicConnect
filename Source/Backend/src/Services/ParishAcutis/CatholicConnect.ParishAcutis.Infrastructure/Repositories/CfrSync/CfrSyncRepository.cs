@@ -95,6 +95,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.CfrSync
             parameters.Add(Params.CfrSync.EntityId, query.EntityId, DbType.Int32);
             parameters.Add(Params.CfrSync.IncludeUsers, query.IncludeUsers, DbType.Boolean);
             parameters.Add(Params.CfrSync.UsersOnly, query.UsersOnly, DbType.Boolean);
+            parameters.Add(Params.CfrSync.PendingOnly, query.PendingOnly, DbType.Boolean);
             parameters.Add(Params.CfrSync.BatchSize, query.BatchSize, DbType.Int32);
             parameters.Add(Params.CfrSync.AfterStage, (byte?)query.AfterStage, DbType.Byte);
             parameters.Add(Params.CfrSync.AfterOrgId, query.AfterOrgId, DbType.Int32);
@@ -126,6 +127,44 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.CfrSync
             parameters.Add(Params.Common.PageSize, CfrSyncLimits.AuditHistoryMaxRows, DbType.Int32);
             var rows = await dapperHandler.QueryAsync<CfrSyncAuditResult>(StoredProcedure.CfrSyncManage, parameters, CommandType.StoredProcedure);
             return [.. rows];
+        }
+
+        /// <summary>
+        /// Reads one page of the history of every real push of the kind, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The history page of the CFR Sync page.
+        /// Request Flow: ICfrSyncService.GetCfrSyncHistoryAsync() -> ICfrSyncRepository.GetCfrSyncHistoryAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: A dry run is never listed; paging, search, sort and filters happen in SQL and the page and the total count are read in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.CfrSyncManage with ActionId DefaultNumber.Six (history page) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of CfrSyncAuditResult; never a password.
+        /// </remarks>
+        /// <param name="kind">The kind of page: only its entity types are listed.</param>
+        /// <param name="query">The paging, search, sort and filter values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<CfrSyncAuditResult>> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.CfrSync.Kind, (byte)kind, DbType.Byte);
+            parameters.Add(Params.CfrSync.EntityTypeId, (byte?)query.EntityType, DbType.Byte);
+            parameters.Add(Params.CfrSync.StatusId, (byte?)query.Status, DbType.Byte);
+            parameters.Add(Params.CfrSync.RunId, query.RunId, DbType.Guid);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.CfrSyncManage, parameters, async grid => new PagedResult<CfrSyncAuditResult>
+            {
+                Items = [.. await grid.ReadAsync<CfrSyncAuditResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
         }
 
         #endregion GET Methods

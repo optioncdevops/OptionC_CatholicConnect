@@ -59,6 +59,15 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             return Record(nameof(GetCfrSyncAuditAsync), query, kind);
         }
 
+        /// <summary>Records GetCfrSyncHistoryAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query)
+        {
+            return Record(nameof(GetCfrSyncHistoryAsync), query, kind);
+        }
+
         /// <summary>Records RunCfrSyncAsync.</summary>
         /// <param name="kind">The kind.</param>
         /// <param name="input">The body.</param>
