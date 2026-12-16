@@ -289,8 +289,8 @@ namespace CatholicConnect.AIAssistant.Application.Constants
     }
 
     /// <summary>
-    /// The fixed addresses of the Diocese and Parish APIs that an approved change is sent to (section AIPortalApi). They are deployment values: set in appsettings.Development.json to the local service ports and left
-    /// empty in Pilot, Staging and Live until the deployment provides them; they can be changed by nobody in the portal, in the database or by the model (no server-side request forgery): the service never builds an
+    /// The fixed addresses of the Diocese and Parish APIs that an approved change is sent to (section AIPortalApi). They are deployment values: set to the GATEWAY address of the portal (the gateway origin plus its /diocese or /parish prefix, never a service port) in appsettings.Development.json and appsettings.Pilot.json and left
+    /// empty in Staging and Live until the deployment provides the gateway domain; they can be changed by nobody in the portal, in the database or by the model (no server-side request forgery): the service never builds an
     /// address from anything a person or the model wrote, only appends the fixed route of a catalog action to the address of the portal of the token.
     /// </summary>
     public class AIPortalApiSetting
@@ -304,10 +304,10 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The most bytes of an answer of the portal API that are read.</summary>
         public const int MaxResponseBytes = 65536;
 
-        /// <summary>Gets or sets the address of the Diocese API (for example https://localhost:5083); empty means the Diocese actions are not available.</summary>
+        /// <summary>Gets or sets the address of the Diocese API (the gateway address, for example https://localhost:5080/diocese); empty means the Diocese actions are not available.</summary>
         public string DioceseBaseUrl { get; set => field = value?.Trim() ?? string.Empty; } = string.Empty;
 
-        /// <summary>Gets or sets the address of the Parish API (for example https://localhost:5084); empty means the Parish actions are not available.</summary>
+        /// <summary>Gets or sets the address of the Parish API (the gateway address, for example https://localhost:5080/parish); empty means the Parish actions are not available.</summary>
         public string ParishBaseUrl { get; set => field = value?.Trim() ?? string.Empty; } = string.Empty;
 
         /// <summary>

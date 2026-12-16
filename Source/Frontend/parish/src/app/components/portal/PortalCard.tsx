@@ -25,20 +25,22 @@ export interface PortalCardProps {
 export function PortalCard({ id, title, icon, description, actions, tone = 'plain', children }: PortalCardProps) {
   const headingId = useId()
   return (
-    <section id={id} aria-labelledby={title ? headingId : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+    <section id={id} aria-labelledby={title ? headingId : undefined} className="flex min-w-0 flex-auto flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       {title ? (
-        <header className="flex items-center justify-between gap-3 border-b border-primary-100 bg-primary-50/70 px-5 py-3 dark:border-line dark:bg-primary-500/10">
-          <div className="flex min-w-0 items-center gap-3">
-            {icon ? <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface text-lg text-primary-600 ring-1 ring-primary-100 dark:bg-surface-raised dark:text-primary-300 dark:ring-line" aria-hidden>{icon}</span> : null}
+        <header className="flex items-center justify-between gap-3 border-b border-primary-100 bg-primary-50/70 px-4 py-2 dark:border-line dark:bg-primary-500/10">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {icon ? <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-surface text-base text-primary-600 ring-1 ring-primary-100 dark:bg-surface-raised dark:text-primary-300 dark:ring-line" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
-              <h3 id={headingId} className="font-sans text-lg leading-6 font-semibold! tracking-tight text-fg">{title}</h3>
+              <h3 id={headingId} className="font-sans text-base leading-6 font-semibold! tracking-tight text-fg">{title}</h3>
               {description ? <p className="text-sm leading-5 text-fg-muted">{description}</p> : null}
             </div>
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </header>
       ) : null}
-      <div className={cn('flex min-w-0 flex-col divide-y divide-line [&>*]:px-5 [&>*]:py-4', tone === 'soft' ? 'bg-primary-50/30 dark:bg-surface-raised' : '')}>{children}</div>
+      <div
+        className={cn('flex min-w-0 flex-col divide-y divide-line [&>*]:px-5 [&>*]:py-4', tone === 'soft' ? 'bg-primary-50/30 dark:bg-surface-raised' : '')}
+      >{children}</div>
     </section>
   )
 }
