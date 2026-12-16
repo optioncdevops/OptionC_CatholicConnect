@@ -19,6 +19,9 @@ export interface TooltipProps {
   children: ReactNode
 }
 
+/** The look of a contextual information tip (the "i" beside a label, a section title, a switch or an option): compact, left-aligned, wrapping, regular weight. A short action label keeps the default bubble. */
+export const INFO_TIP_CLASS = 'max-w-64 px-2.5 text-left text-xs font-normal whitespace-normal'
+
 const GAP = 8
 const ARROW = 5
 

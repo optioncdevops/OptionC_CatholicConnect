@@ -9,6 +9,15 @@ export const setSessionNotice = (message: string) => {
   }
 }
 
+/** Forget a remembered message that nobody read (a new sign-in or a sign-out ends the story it belonged to). */
+export const clearSessionNotice = () => {
+  try {
+    sessionStorage.removeItem(KEY)
+  } catch {
+    /* storage may be blocked */
+  }
+}
+
 /** The remembered message, once: it is removed as it is read. */
 export const takeSessionNotice = (): string | undefined => {
   try {

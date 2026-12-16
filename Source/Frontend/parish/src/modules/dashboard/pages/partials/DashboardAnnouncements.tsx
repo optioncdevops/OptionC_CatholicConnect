@@ -7,7 +7,7 @@ import { joinFilled, shortenText } from '@app/utilities/valueConvert'
 import { useDashboardAnnouncements } from '../../hooks/useDashboardContent'
 import { dateTileParts, usDate } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS, DASHBOARD_LIMITS } from '../../validators/Dashboard.validator'
-import { DashboardBlock } from './DashboardBlock'
+import { DashboardFeedCard } from './DashboardFeedCard'
 
 /**
  * The one Announcements section of the dashboard: the newest current announcements the caller may see (the grid of the Announcements page; the stored procedure applies the parish, the audience and the dates from the signed-in user, the
@@ -31,6 +31,6 @@ export function DashboardAnnouncements() {
       leading: <DateTile month={tile.month} day={tile.day} />,
     }
   })
-  return <DashboardBlock id="blockDashboardAnnouncements" title="Announcements" icon={<Icon as={Megaphone} size="sm" />} viewAllPath={DASHBOARD_CONTENT_PATHS.announcements} isLoading={isLoading} error={error} items={items} emptyText="You're all caught up with announcements." />
+  return <DashboardFeedCard id="cardDashboardAnnouncements" title="Announcements" icon={<Icon as={Megaphone} size="md" />} viewAllPath={DASHBOARD_CONTENT_PATHS.announcements} isLoading={isLoading} error={error} items={items} emptyText="You're all caught up with announcements." />
   //#endregion
 }

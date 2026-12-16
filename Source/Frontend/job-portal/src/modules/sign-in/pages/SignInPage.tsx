@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate, useNavigation } from 'react-router-dom'
@@ -36,8 +36,7 @@ export default function SignInPage() {
   //#endregion
 
   //#region States
-  const [notice] = useState(takeSessionNotice)
-  useEffect(() => { if (notice) notify.warning('Session Expired', notice) }, [notice])
+  useEffect(() => { const notice = takeSessionNotice(); if (notice) notify.warning('Session Expired', notice) }, [])
   const cfrLoginUrl = env.cfrLoginUrl
   //#endregion
 
