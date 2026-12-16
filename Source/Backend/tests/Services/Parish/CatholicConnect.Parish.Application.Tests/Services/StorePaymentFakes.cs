@@ -7,7 +7,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
     public sealed class FakeStorePaymentRepository: IStorePaymentRepository
     {
         /// <summary>Gets or sets the settings answered by GetSettingsAsync.</summary>
-        public StorePaymentSettingResult Settings { get; set; } = new() { OnlinePaymentEnabled = true, AllowPayAtPickup = true, PaymentHoldMinutes = 30, HasAccount = true, HasKey = true, IsActive = true, IsCardEnabled = true, CanPay = true };
+        public StorePaymentSettingResult Settings { get; set; } = new() { OnlinePaymentEnabled = true, AllowPayAtPickup = true, PaymentHoldMinutes = 30, HasAccount = true, HasKey = true, IsActive = true, IsCardEnabled = true, CanPay = true, AccountReady = true };
 
         /// <summary>Gets or sets the status answered by GetPaymentStatusAsync, or null for an order that is not the member's.</summary>
         public StorePaymentStatusResult? Status { get; set; } = new() { OrderId = 7, OrderNumber = "O-000007", OrderStatus = 12, StatusName = "Awaiting Payment", PaymentMode = 2, PaymentStatus = 1, PaymentStatusName = "Awaiting", Amount = 25.50m, CanRetry = true };
@@ -32,10 +32,10 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public StoreOutcomeResult SettingsOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done };
 
         /// <summary>Gets or sets the outcome answered by SaveAccountAsync.</summary>
-        public StorePaymentAccountOutcomeResult AccountOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done, HasOrgKey = true, HasAppKey = true, CanPay = true };
+        public StorePaymentAccountOutcomeResult AccountOutcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done, HasOrgKey = true, CanPay = true };
 
         /// <summary>Gets or sets the settings answered by GetAccountAsync (null: unknown parish).</summary>
-        public StorePaymentAccountResult? Account { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, HasOrgKey = true, HasAppKey = false, IsCardEnabled = true, IsAchEnabled = false };
+        public StorePaymentAccountResult? Account { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, HasOrgKey = true, IsCardEnabled = true, IsAchEnabled = false };
 
         /// <summary>Gets or sets the outcome answered by StartAttemptAsync.</summary>
         public StorePaymentAttemptResult Attempt { get; set; } = new()
@@ -168,7 +168,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         }
 
         /// <summary>Gets or sets the keys answered by GetProviderKeysAsync.</summary>
-        public StorePaymentProviderKeyResult? ProviderKeys { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, OrgKey = "org-key", AppKey = "app-key", IsActive = true, IsCardEnabled = true, IsAchEnabled = true };
+        public StorePaymentProviderKeyResult? ProviderKeys { get; set; } = new() { ParishId = 12, ProviderOrganizationId = 900, OrgKey = "org-key", IsActive = true, IsCardEnabled = true, IsAchEnabled = true };
 
         /// <summary>Records GetProviderKeysAsync.</summary>
         /// <param name="input">The passphrase.</param>

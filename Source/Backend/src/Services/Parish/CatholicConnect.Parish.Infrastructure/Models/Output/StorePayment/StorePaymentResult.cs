@@ -66,6 +66,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
 
         /// <summary>Gets or sets a value indicating whether members can pay online now.</summary>
         public bool CanPay { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the merchant account is ready to take payments (active, both keys saved and a method on), the rule that decides whether online payment can be turned on.</summary>
+        public bool AccountReady { get; set; }
     }
 
     /// <summary>
@@ -82,9 +85,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
         /// <summary>Gets or sets a value indicating whether an Organization Key is saved (the key itself is never answered).</summary>
         public bool HasOrgKey { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether an Application Key is saved (the key itself is never answered).</summary>
-        public bool HasAppKey { get; set; }
-
         /// <summary>Gets or sets a value indicating whether the account takes cards.</summary>
         public bool IsCardEnabled { get; set; }
 
@@ -97,7 +97,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
 
     /// <summary>
     /// The outcome of saving the MattMoney settings (Parish.usp_StorePaymentAccount_Manage ActionId 3): the result (1 saved, 0 unknown parish, -11 invalid, -61 the MattMoney id belongs to another parish),
-    /// whether the two keys are saved and whether members can now pay (both keys and a method).
+    /// whether the Organization Key is saved and whether members can now pay (the key and a method).
     /// </summary>
     public class StorePaymentAccountOutcomeResult: StoreOutcomeResult
     {
@@ -107,10 +107,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
         /// <summary>Gets or sets a value indicating whether an Organization Key is saved.</summary>
         public bool HasOrgKey { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether an Application Key is saved.</summary>
-        public bool HasAppKey { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the account is ready to take payments (both keys and a method).</summary>
+        /// <summary>Gets or sets a value indicating whether the account is ready to take payments (the Organization Key and a method).</summary>
         public bool CanPay { get; set; }
     }
 

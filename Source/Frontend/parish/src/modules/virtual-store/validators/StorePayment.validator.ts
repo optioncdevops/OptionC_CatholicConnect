@@ -9,7 +9,6 @@ export const STORE_PAYMENT_FIELD_LIMITS = Object.freeze({
   organizationIdMax: 2147483647,
   organizationIdDigits: 10,
   orgKey: 200,
-  appKey: 64,
   refundReason: 250,
   gatewayReference: 100,
   refundAmountMax: STORE_SALES_FIELD_LIMITS.amountMax,
@@ -38,7 +37,6 @@ export const STORE_PAYMENT_MESSAGES = Object.freeze({
   organizationRequired: 'MattMoney Organization Id Is Required.',
   organizationInvalid: 'Merchant Organization Id Must Be A Whole Number Above 0.',
   orgKeyTooLong: 'Organization Key Must Be 200 Characters Or Fewer.',
-  appKeyTooLong: 'Application Key Must Be 64 Characters Or Fewer.',
   /** The hint under a key when one is saved (the key itself is never shown). */
   keySaved: 'A key is saved. Leave empty to keep it.',
   keyMissing: 'No key is saved yet.',
@@ -64,7 +62,6 @@ export const storePaymentSettingSchema = z.object({
 export const storePaymentAccountSchema = z.object({
   providerOrganizationId: z.string().trim().min(1, STORE_PAYMENT_MESSAGES.organizationRequired).refine((text) => isWholeNumberBetween(text, 1, STORE_PAYMENT_FIELD_LIMITS.organizationIdMax), STORE_PAYMENT_MESSAGES.organizationInvalid),
   orgKey: z.string().max(STORE_PAYMENT_FIELD_LIMITS.orgKey, STORE_PAYMENT_MESSAGES.orgKeyTooLong),
-  appKey: z.string().max(STORE_PAYMENT_FIELD_LIMITS.appKey, STORE_PAYMENT_MESSAGES.appKeyTooLong),
   isCardEnabled: z.boolean(),
   isAchEnabled: z.boolean(),
 })

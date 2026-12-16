@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
+﻿namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
 {
     /// <summary>
     /// Tests for <see cref="StoreOrderSettingService"/>: the read with the unauthenticated refusal without a database call and the logged exception path; the save with the exact
@@ -30,7 +30,6 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Settings, result.ResultData);
-            Assert.False(_repository.Settings.OrderingEnabled);
         }
 
         /// <summary>A request without a user is refused with UnAuthorized and no database call.</summary>
@@ -58,7 +57,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StoreOrderSetting
         [Fact]
         public async Task SaveOrderSettingsAsync_Done_ReturnsUpdated()
         {
-            var input = new StoreOrderSettingDTO { OrderingEnabled = true, ReservationHours = 72, MaxOpenOrdersPerMember = 3, MaxLinesPerOrder = 10, PickupInstructions = "Parish Office" };
+            var input = new StoreOrderSettingDTO { ReservationHours = 72, MaxOpenOrdersPerMember = 3, MaxLinesPerOrder = 10, PickupInstructions = "Parish Office" };
 
             var result = await Service().SaveOrderSettingsAsync(input);
 
