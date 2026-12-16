@@ -107,8 +107,13 @@ export default function BishopMessagePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
-      {/* One panel for the page (the title band at its top): the message form with its Save bar right under the editor, then Message History. */}
-      <PagePanel>
+      {/* One panel for the page (the title band at its top): the message form, then Message History, with the Save bar as the sticky footer of the panel. */}
+      <PagePanel footer={(
+        <FormActions variant="footer">
+          <Button startIcon={<Icon as={Save} />} id="btnSaveBishopMessage" type="submit" form="formBishopMessage" variant="primary" loading={save.isPending} disabled={!isDirty}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
+        </FormActions>
+      )}>
         <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
           <FormRequiredNote id="txtRequiredNote" />
           <FormSection id="sectionBishopMessage" level="secondary" title="Message To The Diocese">
@@ -121,11 +126,6 @@ export default function BishopMessagePage() {
             <Show when={lastUpdated}><Text id="txtBishopMessageUpdated" tone="muted">{lastUpdated}</Text></Show>
             <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} />
           </FormSection>
-
-          <FormActions variant="footer">
-            <Button startIcon={<Icon as={Save} />} id="btnSaveBishopMessage" type="submit" variant="primary" loading={save.isPending} disabled={!isDirty}>Save</Button>
-            <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
-          </FormActions>
         </Form>
         <BishopMessageHistoryCard canRestore currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
       </PagePanel>
