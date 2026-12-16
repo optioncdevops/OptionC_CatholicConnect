@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ClipboardCheck, CreditCard } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, ConfirmDialog, Icon, Modal } from '@app/components/ui'
+import { Button, Tabs, ConfirmDialog, Icon, Modal } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useDashboardFailedDonations, useDashboardWishlistCount } from '../../hooks/useDashboard'
 import { noticeKey, useDashboardNotices } from '../../hooks/useDashboardNotices'
@@ -81,7 +81,7 @@ export function DonorSessionDialogs({ pageTitle }: DonorSessionDialogsProps) {
         footer={<Button id="btnCloseFailedDonations" variant="outline" onClick={closeFailed}>Close</Button>}
       >
         <Stack gap={4}>
-          <ButtonNavbar id="navFailedDonations" ariaLabel="Choose Donation Type" items={TABS} value={activeTab} onChange={setTab} />
+          <Tabs id="navFailedDonations" items={TABS} value={activeTab} onChange={setTab} />
           <Show when={activeTab === 'online'}>
             <FailedDonationsDialogTable listKind={FAILED_LIST_IDS.online} pageTitle={pageTitle} />
           </Show>

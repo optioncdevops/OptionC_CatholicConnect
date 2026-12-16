@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Tabs, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useInstitution, useReopenInstitution } from '../hooks/useInstitutions'
 import type { InstitutionDetailTabKey } from '../types/Institution.types'
@@ -77,7 +77,7 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         <Show when={!data.canEdit}>
           <Alert tone="info" title="Owned By Another Owner">The owner keeps this institution in its own portal; the parish reads it here.</Alert>
         </Show>
-        <ButtonNavbar id="navInstitutionDetails" ariaLabel="Choose Section" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        <Tabs id="navInstitutionDetails" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
         <Show when={tab === 'profile'}>
           <InstitutionProfileTab institution={data} />
         </Show>

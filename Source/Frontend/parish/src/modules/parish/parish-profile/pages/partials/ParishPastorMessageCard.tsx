@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, Quote } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Avatar, Button, EmptyState, Icon, Modal, PrimaryCard, RichTextView } from '@app/components/ui'
+import { BentoCell, PortalCard } from '@app/components/portal'
+import { Avatar, Button, EmptyState, Icon, Modal, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { ParishPastorMessage } from '../../types/ParishProfile.types'
 import { pastorMessagePreview } from '../../utils/parishProfileUtils'
 import { PARISH_PASTOR_MESSAGE_PREVIEW_LENGTH } from '../../validators/ParishProfile.validator'
-import { CardHeading } from './CardHeading'
 
 /** The route of the Pastor Message page (feature 91), where the message is written. */
 const PASTOR_MESSAGE_PATH = '/pastor-message'
@@ -50,9 +50,12 @@ export function ParishPastorMessageCard({ message, pastorName }: ParishPastorMes
   const author = pastorName ? `${pastorName}, Parish Priest` : 'Parish Priest'
 
   return (
-    <PrimaryCard
+    <BentoCell span={12}>
+    <PortalCard
       id="cardParishPastorMessage"
-      title={<CardHeading icon={Quote}>Message From The Pastor</CardHeading>}
+      title="Message From The Pastor"
+      description="A word from the parish priest"
+      icon={<Icon as={Quote} size="md" />}
       actions={access.canWrite ? <Button id="btnEditPastorMessage" size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openPastorMessage}>Edit Message</Button> : undefined}
     >
       {hasMessage ? (
@@ -89,7 +92,8 @@ export function ParishPastorMessageCard({ message, pastorName }: ParishPastorMes
           <RichTextView id="txtParishPastorMessageFull" value={text} />
         </Stack>
       </Modal>
-    </PrimaryCard>
+    </PortalCard>
+    </BentoCell>
   )
   //#endregion
 }

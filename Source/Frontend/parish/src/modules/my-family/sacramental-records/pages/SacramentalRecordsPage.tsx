@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Clock, Cross, Droplet, FileText, Flame, HeartPulse, History, Ring, Wheat, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DetailList, Grid, MilestoneTimeline, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, ButtonNavbar, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, Tabs, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -81,10 +81,10 @@ export default function SacramentalRecordsPage() {
       />
       <Alert tone="info" title="Read Only">Records come from the parish sacramental registers. To correct an entry, contact the parish office; corrections are made only from the original register.</Alert>
       <Show when={memberList.length > 1}>
-        <ButtonNavbar<string>
+        <Tabs<string>
           id="navSacramentalRecordMembers"
-          ariaLabel="Choose Family Member"
-          size="lg"
+         
+         
           items={memberList.map((item) => ({
             key: memberKey(item.id),
             id: `btnSacramentalMember${String(item.id)}`,

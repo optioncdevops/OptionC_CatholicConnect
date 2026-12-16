@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarClock, NotebookPen, Pencil, Users } from '@app/compo
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, SecondaryCard, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
+import { Alert, Badge, Button, SecondaryCard, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMinistryGroup } from '../hooks/useMinistryGroups'
 import { MINISTRY_GROUP_PATHS, MINISTRY_GROUP_TITLE, groupEditPath, groupIdFromState, groupKindLabel, groupStatusLabel } from '../utils/ministryGroupUtils'
@@ -61,7 +61,7 @@ function MinistryGroupDetail({ id }: { id: number }) {
           </Grid>
         </SecondaryCard>
         <Stack gap={3}>
-          <ButtonNavbar id="navGroup" ariaLabel="Choose Section" items={TABS} value={tab} onChange={setTab} />
+          <Tabs id="navGroup" items={TABS} value={tab} onChange={setTab} />
           <Show when={tab === 'members'}>
             <GroupMembersTab ministryId={data.id} />
           </Show>

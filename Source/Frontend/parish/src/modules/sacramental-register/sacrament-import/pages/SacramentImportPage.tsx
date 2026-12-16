@@ -6,7 +6,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -158,9 +158,9 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
                   <Fact id="txtImportErrorRows" label="Rows With Errors" value={pending.errorRows} />
                   <Fact id="txtImportValidRows" label="Rows To Import" value={rowsToImport(pending)} />
                 </Grid>
-                <ButtonNavbar
+                <Tabs
                   id="navImportRows"
-                  ariaLabel="Choose Rows"
+                 
                   value={filter}
                   onChange={showRows}
                   items={[

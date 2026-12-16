@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Bell, HandHeart, Mail, MessageSquarePlus, MessageSquareText, Pencil, Settings, BookOpenText } from '@app/components/icons/fontAwesome'
 import { Grid, PageHeader, PageTitleBar, Row, Stack, StatCard } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useConversations, useNewsletterSubscriptions, useNotificationSummary, usePastorPostSummary, usePrayers } from '../hooks/useCommunicationCenter'
 import type { CommunicationCenterRouteState, CommunicationTab, MessageRecipientPreset } from '../types/CommunicationCenter.types'
 import { COMMUNICATION_PAGE_SIZE, COMMUNICATION_TABS, tabFromPath, tabLabel, tabPath } from '../utils/communicationCenterUtils'
@@ -86,9 +86,9 @@ export default function CommunicationCenterPage() {
         <StatCard id="cardNewsletterSubscriptions" label="Newsletter Subscriptions" value={String(subscribed)} icon={<Icon as={BookOpenText} />} tone="warning" to={tabPath('newsletters')} chevron={false} />
         <StatCard id="cardPrayerWall" label="On The Prayer Wall" value={String(wall.data?.totalCount ?? 0)} icon={<Icon as={HandHeart} />} tone="danger" to={tabPath('prayer')} chevron={false} />
       </Grid>
-      <ButtonNavbar
+      <Tabs
         id="navCommunicationCenter"
-        ariaLabel="Communication Sections"
+       
         value={tab}
         onChange={setTab}
         items={COMMUNICATION_TABS.map((item) => ({ key: item.key, id: `tab${item.key.charAt(0).toUpperCase()}${item.key.slice(1)}`, label: tabLabel(item.label, tabCount[item.key]), icon: <Icon as={TAB_ICONS[item.key]} /> }))}

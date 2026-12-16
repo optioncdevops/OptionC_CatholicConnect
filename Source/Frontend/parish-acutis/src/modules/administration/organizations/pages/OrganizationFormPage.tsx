@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -123,7 +123,7 @@ export default function OrganizationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Show when={isEdit}>
-        <ButtonNavbar id="navOrganization" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TAB_ITEMS} />
+        <Tabs id="navOrganization" value={tab} onChange={setTab} items={TAB_ITEMS} />
       </Show>
       <Show when={tab === 'details'}>
         <Form id="formOrganization" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>

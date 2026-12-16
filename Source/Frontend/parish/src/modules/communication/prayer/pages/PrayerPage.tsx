@@ -94,7 +94,7 @@ export default function PrayerPage() {
       />
       {member.canRead ? (
         <Stack gap={4}>
-          <Tabs id="tabsPrayer" variant="underline" items={memberItems} value={activeMemberTab} onChange={setMemberSelected} mobilePickerLabel="Prayer Section" />
+          <Tabs id="tabsPrayer" items={memberItems} value={activeMemberTab} onChange={setMemberSelected} mobilePickerLabel="Prayer Section" />
           <TabPanel tabsId="tabsPrayer" tabKey={activeMemberTab}>
             {activeMemberTab === 'today' ? (
               <TodaySection

@@ -61,7 +61,7 @@ export function AIChatHistory({ conversations, currentId, loading, error, pageTi
   const empty = searched ? { title: NO_MATCH_TITLE, hint: NO_MATCH_HINT } : filter === 'favorites' ? { title: NO_FAVORITES_TITLE, hint: NO_FAVORITES_HINT } : { title: EMPTY_TITLE, hint: EMPTY_HINT }
   return (
     <Stack gap={3}>
-      <Tabs id={FILTER_TABS_ID} variant="pill" items={FILTER_ITEMS} value={filter} onChange={onFilterChange} />
+      <Tabs id={FILTER_TABS_ID} items={FILTER_ITEMS} value={filter} onChange={onFilterChange} />
       <InputField
         id="txtSearchAIChats"
         label="Search Conversations"

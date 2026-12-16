@@ -5,7 +5,7 @@ import { Briefcase, CheckCircle2, ClipboardCheck, Eye, FileText, List, Play, Plu
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePlacementLookups, usePlacements } from '../hooks/useInternships'
 import type { InternshipsTab, PlacementRow } from '../types/Internships.types'
@@ -77,9 +77,9 @@ export default function InternshipsListPage() {
         actions={canAdd ? <Button id="btnNewPlacement" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(INTERNSHIPS_PATHS.add) }}>New Placement</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar
+        <Tabs
           id="navInternships"
-          ariaLabel="Choose Status"
+         
           value={tab}
           onChange={changeTab}
           items={INTERNSHIPS_TABS.map((item) => ({ key: item.key, id: `tab${item.label.replace(' ', '')}`, label: item.label, icon: INTERNSHIP_TAB_ICONS[item.label] }))}

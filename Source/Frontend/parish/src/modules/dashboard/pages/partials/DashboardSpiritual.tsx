@@ -39,10 +39,11 @@ export function DashboardSpiritual() {
       {catholicContentWidgetEnabled ? (
         <QuadGrid
           id="gridDashboardSpiritual"
+          clipBottomRight
           topLeft={<PortalCard id="cardDashboardGospel" title="Today's Gospel" icon={<Icon as={BookOpen} size="md" />}><WidgetFrame><CatholicContentWidget id="widgetGospelOfTheDay" sections={['gospel']} layout="compact" headingLevel={4} showCredit={false} {...look} /></WidgetFrame></PortalCard>}
           bottomLeft={<PortalCard id="cardDashboardReadings" title="Today's Mass Readings" icon={<Icon as={BookMarked} size="md" />}><WidgetFrame><CatholicContentWidget id="widgetReadingsOfTheDay" sections={['massreadings']} layout="compact" headingLevel={4} {...look} /></WidgetFrame></PortalCard>}
           topRight={<PortalCard id="cardDashboardSaint" title="Saint of the Day" icon={<Icon as={Church} size="md" />}><WidgetFrame><CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="card" headingLevel={4} {...look} /></WidgetFrame></PortalCard>}
-          bottomRight={<PortalCard id="cardDashboardPrayer" title="Prayer of the Day" icon={<Icon as={HandHeart} size="md" />}><WidgetFrame><CatholicContentWidget id="widgetPrayerOfTheDay" sections={['prayer']} layout="compact" headingLevel={4} {...look} /></WidgetFrame></PortalCard>}
+          bottomRight={<PortalCard id="cardDashboardPrayer" scroll title="Prayer of the Day" icon={<Icon as={HandHeart} size="md" />}><WidgetFrame><CatholicContentWidget id="widgetPrayerOfTheDay" sections={['prayer']} layout="compact" headingLevel={4} {...look} /></WidgetFrame></PortalCard>}
         />
       ) : (
         <PortalCard id="cardDashboardToday">

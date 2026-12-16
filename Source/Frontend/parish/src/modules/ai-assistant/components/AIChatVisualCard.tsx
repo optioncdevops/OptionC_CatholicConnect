@@ -55,7 +55,7 @@ export function AIChatVisualCard({ messageKey, card }: AIChatVisualCardProps) {
           </Grid>
         </Show>
         <Show when={card.charts.length > 0}>
-          <Tabs id={tabsId} variant="pill" items={viewItems} value={view} onChange={setView} />
+          <Tabs id={tabsId} items={viewItems} value={view} onChange={setView} />
           <TabPanel tabsId={tabsId} tabKey={view} tabId={view === 'chart' ? chartTabId : tableTabId}>
             <Stack gap={4}>
               {card.charts.map((chart, chartIndex) => (

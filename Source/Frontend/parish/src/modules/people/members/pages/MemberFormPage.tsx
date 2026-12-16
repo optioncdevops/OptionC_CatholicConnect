@@ -218,7 +218,7 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionSacraments" title="Sacraments">
-          <Tabs id={SACRAMENT_TABS_ID} variant="underline" items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
+          <Tabs id={SACRAMENT_TABS_ID} items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
           <TabPanel tabsId={SACRAMENT_TABS_ID} tabKey={sacramentTab} tabId={sacramentTabs.find((item) => item.key === sacramentTab)?.id}>
             {sacramentTab === 'baptism' ? (
               <FormGrid>

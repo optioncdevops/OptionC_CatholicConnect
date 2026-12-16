@@ -57,7 +57,7 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
   return (
     <Stack gap={4}>
       <Text id="txtInventorySubtitle" tone="muted">Record every change of stock here. Posted movements are never deleted: a correction is a linked reversal.</Text>
-      <Tabs id="tabsStoreInventory" variant="underline" items={tabs} value={tab} onChange={open} />
+      <Tabs id="tabsStoreInventory" items={tabs} value={tab} onChange={open} />
       <TabPanel tabsId="tabsStoreInventory" tabKey={tab} tabId={tabs.find((item) => item.key === tab)?.id}>
         {tab === 'balance' ? (
           <Stack gap={6}>

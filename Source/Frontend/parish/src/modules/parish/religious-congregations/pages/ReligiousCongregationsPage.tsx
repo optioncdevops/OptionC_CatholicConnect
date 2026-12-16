@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { PageHeader, PagePanel, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { SectionPanel } from '@app/components/workspace'
 import { Building2, HandHeart } from '@app/components/icons/fontAwesome'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Icon } from '@app/components/ui'
 import { CongregationsTab } from './partials/CongregationsTab'
 import { ReligiousServingTab } from './partials/ReligiousServingTab'
 
@@ -24,20 +26,22 @@ export default function ReligiousCongregationsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PagePanel>
-        <ButtonNavbar<ReligiousCongregationsTab>
-          id="navReligiousCongregations"
-          ariaLabel="Choose List"
-          items={[
-            { key: 'congregations', id: 'tabCongregations', label: 'Congregations', icon: <Icon as={Building2} /> },
-            { key: 'serving', id: 'tabReligiousServingHere', label: 'Religious Serving Here', icon: <Icon as={HandHeart} /> },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-      </PagePanel>
-      {tab === 'congregations' && <CongregationsTab pageTitle={PAGE_TITLE} />}
-      {tab === 'serving' && <ReligiousServingTab pageTitle={PAGE_TITLE} />}
+      <SectionPanel>
+        <PanelBody>
+          <TabbedPanel<ReligiousCongregationsTab>
+            id="navReligiousCongregations"
+            items={[
+              { key: 'congregations', id: 'tabCongregations', label: 'Congregations', icon: <Icon as={Building2} /> },
+              { key: 'serving', id: 'tabReligiousServingHere', label: 'Religious Serving Here', icon: <Icon as={HandHeart} /> },
+            ]}
+            value={tab}
+            onChange={setTab}
+          >
+            {tab === 'congregations' && <CongregationsTab pageTitle={PAGE_TITLE} />}
+            {tab === 'serving' && <ReligiousServingTab pageTitle={PAGE_TITLE} />}
+          </TabbedPanel>
+        </PanelBody>
+      </SectionPanel>
     </Stack>
   )
   //#endregion
