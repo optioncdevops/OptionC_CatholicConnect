@@ -41,13 +41,7 @@ export function FormFieldInfoTooltip({
         type="button"
         tabIndex={0}
         aria-label={ariaLabel}
-        className={cn(
-          "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
-          "text-primary-600 transition-colors dark:text-primary-400",
-          "hover:text-primary-700 dark:hover:text-primary-300",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-1",
-          className,
-        )}
+        className={cn("info-trigger", className)}
         onClick={(e) => { e.preventDefault(); }}
       >
         <FilledInfoIcon className="info-icon" />

@@ -7,7 +7,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -108,12 +108,15 @@ export default function ClusterFormPage() {
       <Form id="formCluster" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionClusterInformation" title="Cluster Information" description={isAutoCode && !isEdit ? 'The Id is generated when the cluster is saved.' : undefined}>
-          <FormGrid>
+          <FormGrid cols={4}>
             <Show when={showCode}>
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={CLUSTER_FIELD_LIMITS.code} />
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={CLUSTER_FIELD_LIMITS.name} />
-            <FormMultiSelect id="ddlParishes" scrollable control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
+            {/* Parishes take two columns, so Id, Name and Parishes fill the first row and Main Parish and Parish Priest sit together on the second. */}
+            <FormSpan span={2}>
+              <FormMultiSelect id="ddlParishes" scrollable control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
+            </FormSpan>
             <FormSelect id="ddlMainParish" control={control} name="mainParishId" label="Main Parish" required placeholder="Select main parish" options={mainParishOptions} disabled={mainParishLocked}
               hint={mainParishLocked ? 'Clergy serve this cluster: transfer them first to change the main parish.' : 'Choose one of the selected parishes.'} />
             <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" placeholder="Select parish priest" options={pastorOptions}

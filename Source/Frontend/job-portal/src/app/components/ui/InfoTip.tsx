@@ -13,7 +13,7 @@ export interface InfoTipProps {
 export function InfoTip({ text, side = 'right' }: InfoTipProps) {
   return (
     <Tooltip content={text} side={side} className={INFO_TIP_CLASS}>
-      <button type="button" aria-label={text} className="inline-flex size-5 shrink-0 text-sm items-center justify-center rounded-full text-primary-600 transition-colors hover:text-primary-700 dark:text-primary-400 focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:outline-none dark:hover:text-primary-300">
+      <button type="button" aria-label={text} className="info-trigger">
         <Icon as={Info} size="sm" className="info-icon" />
       </button>
     </Tooltip>
