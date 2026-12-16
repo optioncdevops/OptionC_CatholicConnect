@@ -141,17 +141,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         {
             string passphrase = new('p', 32);
 
-            var result = await Service(passphrase: passphrase).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "  the-merchant-key  ", AppKey = " the-app-key ", IsCardEnabled = true, IsAchEnabled = true });
+            var result = await Service(passphrase: passphrase).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "  the-merchant-key  ", IsCardEnabled = true, IsAchEnabled = true });
 
             var saved = Assert.IsType<StorePaymentAccountSaveDTO>(_repository.ReceivedArgument);
-            Assert.Equal((passphrase, "the-merchant-key", "the-app-key", true, true), (saved.EncryptionKey, saved.OrgKey, saved.AppKey, saved.IsCardEnabled, saved.IsAchEnabled));
+            Assert.Equal((passphrase, "the-merchant-key", true, true), (saved.EncryptionKey, saved.OrgKey, saved.IsCardEnabled, saved.IsAchEnabled));
             Assert.Equal("the-merchant-key", _storeGateway.KeyChecked);
             Assert.Equal((ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully), (result.StatusCode, result.StatusMessage));
             var outcome = Assert.IsType<StorePaymentAccountOutcomeResult>(result.ResultData);
-            Assert.True(outcome.HasOrgKey && outcome.HasAppKey && outcome.CanPay);
+            Assert.True(outcome.HasOrgKey && outcome.CanPay);
             string json = System.Text.Json.JsonSerializer.Serialize(result);
             Assert.DoesNotContain("the-merchant-key", json, StringComparison.Ordinal);
-            Assert.DoesNotContain("the-app-key", json, StringComparison.Ordinal);
         }
 
         /// <summary>A key MattMoney refuses answers 422 and saves nothing.</summary>
@@ -174,13 +173,13 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         {
             _repository.AccountOutcome = new StorePaymentAccountOutcomeResult { Result = StorePaymentAccountOutcomeResult.ProviderIdTakenResult };
 
-            var taken = await Service(passphrase: new string('p', 32)).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = null, AppKey = "   " });
+            var taken = await Service(passphrase: new string('p', 32)).SavePaymentAccountAsync(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = "   " });
 
             Assert.Equal((ErrorCodes.Conflict, StorePaymentMessages.ProviderIdTaken), (taken.StatusCode, taken.StatusMessage));
             Assert.Null(taken.ResultData);
             Assert.Null(_storeGateway.KeyChecked);
             var saved = Assert.IsType<StorePaymentAccountSaveDTO>(_repository.ReceivedArgument);
-            Assert.Equal((null, null), (saved.OrgKey, saved.AppKey));
+            Assert.Null(saved.OrgKey);
         }
 
         /// <summary>The MattMoney settings are read without a key; an unknown parish is 404.</summary>

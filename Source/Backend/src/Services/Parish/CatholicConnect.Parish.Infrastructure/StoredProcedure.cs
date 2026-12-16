@@ -894,7 +894,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StorePaymentManage = "Parish.usp_StorePayment_Manage";
 
-        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @AppKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
+        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
         public const string StorePaymentAccountManage = "Parish.usp_StorePaymentAccount_Manage";
 
         /// <summary>The payment attempts that carry a MattMoney transaction reference (the lookup of the webhook). Parameter: @GatewayReference.</summary>

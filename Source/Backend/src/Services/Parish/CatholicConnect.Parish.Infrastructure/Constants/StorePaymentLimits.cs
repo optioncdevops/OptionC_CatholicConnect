@@ -15,9 +15,6 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest merchant key (the SQL parameter is nvarchar(200)).</summary>
         public const int OrgKeyMaxLength = 200;
 
-        /// <summary>The longest Application Key accepted (as Donor).</summary>
-        public const int AppKeyMaxLength = 64;
-
         /// <summary>The call that checks an Organization Key and the processor without moving money (POST api/FuzeHealthCheck).</summary>
         public const string HealthCheckPath = "api/FuzeHealthCheck";
 

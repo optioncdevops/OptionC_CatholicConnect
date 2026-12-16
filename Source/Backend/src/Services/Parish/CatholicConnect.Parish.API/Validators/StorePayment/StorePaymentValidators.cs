@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.API.Validators.StorePayment
     }
 
     /// <summary>
-    /// FluentValidation validator for StorePaymentAccountDTO (a copy of Donor's): MattMoney's organisation above zero, an Organization Key of at most 200 and an Application Key of at most 64 characters (empty keeps the stored one).
+    /// FluentValidation validator for StorePaymentAccountDTO (a copy of Donor's): MattMoney's organisation above zero, and an Organization Key of at most 200 characters (empty keeps the stored one).
     /// </summary>
     public class StorePaymentAccountDTOValidator: AbstractValidator<StorePaymentAccountDTO>
     {
@@ -29,7 +29,6 @@ namespace CatholicConnect.Parish.API.Validators.StorePayment
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.ProviderOrganizationId).GreaterThan(0).WithMessage(StorePaymentMessages.OrganizationInvalid);
             RuleFor(input => input.OrgKey).MaximumLength(StorePaymentLimits.OrgKeyMaxLength).WithMessage(StorePaymentMessages.OrgKeyTooLong);
-            RuleFor(input => input.AppKey).MaximumLength(StorePaymentLimits.AppKeyMaxLength).WithMessage(StorePaymentMessages.AppKeyTooLong);
         }
     }
 
