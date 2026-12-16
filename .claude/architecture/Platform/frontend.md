@@ -634,3 +634,5 @@ The member tabs of `PrayerPage` were rebuilt to match the demo `https://demo.opt
 Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift Sharing section and Gift Recipient dialog in My Cart; see Parish/{database,backend,frontend}.md.
 
 - **Joined field buttons (2026-12-15):** the + of a dropdown or multi-select (`QuickAddButton`) and a button on a text box (`InputField` `actionButton` with the new `FieldActionButton`, used for Copy Link on the New Registrations page of `parish`) are drawn as one control with the field: the field squares off its right corners, the button its left ones and takes the field's border, and it is as tall as the field (it stretches with a multi-select). Shared code, byte-identical in the eight apps that carry `formControls` (`QuickAddButton` in seven; `seminary` has none).
+
+- **Catholic Content widget options (2026-12-15):** `CatholicContentWidget` (shared, identical in every app) also passes the widget's `cardStyle`, `accentBar`, `headerStyle`, `imageLayout`, `imageSize` and `imageShape` settings; each falls back to the widget's default when absent. Only the parish Member Dashboard sets them.

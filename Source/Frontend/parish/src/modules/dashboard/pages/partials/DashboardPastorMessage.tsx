@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Show, Stack, Text } from '@app/components/layout'
 import { Avatar, Button, Icon, Modal, RichTextView, Skeleton } from '@app/components/ui'
-import { InlineEmpty, PortalCard, TextAction } from '@app/components/portal'
+import { InlineEmpty, MediaRow, PortalCard, TextAction } from '@app/components/portal'
 import { MessageSquareText } from '@app/components/icons/fontAwesome'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toUsDate } from '@app/utilities/dateFormat'
@@ -48,22 +48,23 @@ export function DashboardPastorMessage({ pastorName }: DashboardPastorMessagePro
   return (
     <>
       <PortalCard id="blockDashboardPastor" title={CARD_TITLE} icon={icon} actions={changed !== '' ? <Text id="txtDashboardPastorMessageDate" tone="muted" size="sm">{`Updated ${changed}`}</Text> : undefined}>
-        <Stack gap={3}>
-          <Row gap={3}>
-            <Avatar name={pastorName ?? 'Parish Priest'} size="md" />
-            <Stack gap={0}>
-              <Text id="txtDashboardPastorMessageName" weight="semibold" size="md">{pastorName ?? 'Parish Priest'}</Text>
-              <Text tone="muted" size="sm">Parish Priest</Text>
-            </Stack>
-          </Row>
-          <Stack gap={1}>
-            <Text id="txtDashboardPastorMessageTitle" size="lg" weight="semibold">{title}</Text>
-            <Text id="txtDashboardPastorMessagePreview" size="md">{preview}</Text>
-          </Stack>
+        <MediaRow
+          lead={(
+            <>
+              <Avatar name={pastorName ?? 'Parish Priest'} size="lg" />
+              <Stack gap={0}>
+                <Text id="txtDashboardPastorMessageName" weight="semibold" size="md">{pastorName ?? 'Parish Priest'}</Text>
+                <Text tone="muted" size="sm">Parish Priest</Text>
+              </Stack>
+            </>
+          )}
+        >
+          <Text id="txtDashboardPastorMessageTitle" size="lg" weight="semibold">{title}</Text>
+          <Text id="txtDashboardPastorMessagePreview" size="md">{preview}</Text>
           <Show when={hasMore}>
             <TextAction id="btnDashboardPastorReadMore" onClick={() => { setOpen(true) }}>Read More</TextAction>
           </Show>
-        </Stack>
+        </MediaRow>
       </PortalCard>
       <Modal id="dlgDashboardPastorMessage" open={open} onClose={() => { setOpen(false) }} title={title} description={CARD_TITLE} size="lg" footer={<Button id="btnDashboardPastorClose" variant="outline" onClick={() => { setOpen(false) }}>Close</Button>}>
         <RichTextView id="txtDashboardPastorMessageFull" value={text} />
