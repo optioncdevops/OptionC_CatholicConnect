@@ -152,6 +152,53 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
             return result;
         }
 
+        /// <summary>
+        /// Returns one page of the history of every real push of the kind, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The history page of the CFR Sync page (organizations and users, status, outcome, reason and time).
+        /// Request Flow: CfrSyncController.GetCfrSyncHistory() -> CfrSyncService.GetCfrSyncHistoryAsync() -> ICfrSyncRepository.GetCfrSyncHistoryAsync().
+        /// Validation Details: CfrSyncHistoryQueryDTOValidator ran before the action; the request must carry a user; the entity type must belong to the kind.
+        /// Business Logic: Paging, search, sort and filters happen in SQL; no password is ever part of an audit row.
+        /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult of CfrSyncAuditResult; BadRequest for an entity type of the other page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="kind">The kind of page.</param>
+        /// <param name="query">The paging, search, sort and filter values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (query.EntityType is not null && !CfrSyncKinds.Includes(kind, query.EntityType.Value))
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ParishAcutisMessages.CfrSyncEntityTypeInvalid;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetCfrSyncHistoryAsync(kind, query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.GetCfrSyncHistoryFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -198,6 +245,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                         EntityId = input.EntityId,
                         IncludeUsers = input.IncludeUsers,
                         UsersOnly = input.UsersOnly,
+                        PendingOnly = input.PendingOnly,
                         BatchSize = CfrSyncLimits.RowsPerBatch,
                         AfterStage = cursor.Length == 3 ? ConversionHelper.ToInt32(cursor[0]) : null,
                         AfterOrgId = cursor.Length == 3 ? ConversionHelper.ToInt32(cursor[1]) : null,

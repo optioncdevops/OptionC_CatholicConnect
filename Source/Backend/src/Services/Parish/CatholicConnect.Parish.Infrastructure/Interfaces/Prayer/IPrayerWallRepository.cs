@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
+﻿namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
 {
     /// <summary>
     /// Data access contract of the member prayer wall of the Parish microservice (Parish.usp_PrayerWall_Manage). The parish and the user are the token's.
@@ -35,8 +35,9 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Prayer
         /// Adds a prayer request of the caller.
         /// </summary>
         /// <param name="input">The form.</param>
+        /// <param name="status">The first status of the request: Active, or PendingApproval for a wall request that the parish office must approve.</param>
         /// <returns>The new identifier in Result.</returns>
-        Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input);
+        Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input, PrayerStatus status);
 
         /// <summary>
         /// Records that the caller prayed for a request on the wall.

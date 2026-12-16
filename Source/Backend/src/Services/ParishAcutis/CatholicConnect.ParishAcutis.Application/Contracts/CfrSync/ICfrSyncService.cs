@@ -56,6 +56,22 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.CfrSync
         /// <returns>ResultArgs containing the audit rows.</returns>
         Task<ResultArgs> GetCfrSyncAuditAsync(CfrSyncKind kind, CfrSyncAuditQueryDTO query);
 
+        /// <summary>
+        /// Returns one page of the history of every real push of the kind, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The history page of the CFR Sync page (organizations and users, status, outcome, reason and time).
+        /// Request Flow: CfrSyncController.GetCfrSyncHistory() -> ICfrSyncService.GetCfrSyncHistoryAsync() -> ICfrSyncRepository.GetCfrSyncHistoryAsync().
+        /// Validation Details: CfrSyncHistoryQueryDTOValidator ran before the action; the request must carry a user; the entity type must belong to the kind.
+        /// Business Logic: Paging, search, sort and filters happen in SQL; no password is ever part of an audit row.
+        /// Repository Interaction: Calls ICfrSyncRepository.GetCfrSyncHistoryAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a PagedResult of CfrSyncAuditResult; BadRequest for an entity type of the other page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="kind">The kind of page.</param>
+        /// <param name="query">The paging, search, sort and filter values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
