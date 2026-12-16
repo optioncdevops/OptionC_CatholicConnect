@@ -2275,9 +2275,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>Whether the provider activated the account (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
 
-            /// <summary>The Application Key of the parish's store product at MattMoney (write-only).</summary>
-            public const string AppKey = "@AppKey";
-
             /// <summary>Whether the account takes bank accounts (eCheck).</summary>
             public const string IsAchEnabled = "@IsAchEnabled";
 

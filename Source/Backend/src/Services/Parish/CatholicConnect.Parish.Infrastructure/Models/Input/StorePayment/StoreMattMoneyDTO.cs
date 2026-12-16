@@ -10,18 +10,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
     }
 
     /// <summary>
-    /// A partner call that also carries the AppKey of the store's own product on MattMoney. Sent server to server only; never logged.
-    /// </summary>
-    public class StoreMattMoneyPartnerDTO: StoreMattMoneyOrganizationKeyDTO
-    {
-        /// <summary>Gets or sets the Application Key (decrypted for the call only).</summary>
-        public string AppKey { get; set; } = string.Empty;
-    }
-
-    /// <summary>
     /// The holder of an account stored with MattMoney.
     /// </summary>
-    public class StoreMattMoneyAccountHolderDTO: StoreMattMoneyPartnerDTO
+    public class StoreMattMoneyAccountHolderDTO: StoreMattMoneyOrganizationKeyDTO
     {
         /// <summary>Gets or sets the holder's first name.</summary>
         public string FirstName { get; set; } = string.Empty;
@@ -78,7 +69,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
     /// <summary>
     /// The body of api/CCSale and api/ACHSale: the token of the stored account and the amount.
     /// </summary>
-    public class StoreMattMoneySaleDTO: StoreMattMoneyPartnerDTO
+    public class StoreMattMoneySaleDTO: StoreMattMoneyOrganizationKeyDTO
     {
         /// <summary>Gets or sets the token MattMoney answered to the account call.</summary>
         public string Token { get; set; } = string.Empty;

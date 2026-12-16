@@ -23,7 +23,7 @@ export interface PaymentAccountFormProps {
 }
 
 /**
- * The MattMoney settings of the parish (a copy of Donor's Payment Settings): MattMoney's Organization Id, the Organization Key and the Application Key (both write-only: the page only says whether
+ * The MattMoney settings of the parish (a copy of Donor's Payment Settings): MattMoney's Organization Id and the Organization Key (write-only: the page only says whether
  * one is saved, an empty field keeps it) and the accepted methods, Accept Credit Cards and Accept eCheck. Save sends them; the API answers the message shown in the toast (an id of another parish is shown in the form).
  */
 export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAccountFormProps) {
@@ -51,9 +51,8 @@ export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAcco
       notify.failure(pageTitle, e)
       setFormError(errorMessage(e))
     } finally {
-      // The keys were in the request only: clear the fields and drop the mutation.
+      // The key was in the request only: clear the field and drop the mutation.
       setValue('orgKey', '')
-      setValue('appKey', '')
       save.reset()
     }
   }
@@ -66,12 +65,11 @@ export function PaymentAccountForm({ pageTitle, account, canWrite }: PaymentAcco
   //#region Render
   return (
     <Form id="formPaymentAccount" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
-      <FormSection id="sectionPaymentAccount" level="secondary" icon={<Icon as={CreditCard} />} title="MattMoney" description="The account of the parish with MattMoney. The keys are never shown again after you save them.">
+      <FormSection id="sectionPaymentAccount" level="secondary" icon={<Icon as={CreditCard} />} title="MattMoney" description="The account of the parish with MattMoney. The key is never shown again after you save it.">
         <Stack gap={4}>
           <Grid cols={3} gap={4}>
             <FormTextField control={control} id="txtPaymentOrganizationId" name="providerOrganizationId" label="MattMoney Organization Id" required autoFocus placeholder="Enter mattmoney organization id" inputFormat="digits" maxLength={STORE_PAYMENT_FIELD_LIMITS.organizationIdDigits} autoComplete="off" />
             <FormTextField control={control} id="txtPaymentOrgKey" name="orgKey" label="Organization Key" type="password" placeholder={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keyMask : 'Enter organization key'} hint={account.hasOrgKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.orgKey} autoComplete="new-password" />
-            <FormTextField control={control} id="txtPaymentAppKey" name="appKey" label="Application Key" type="password" placeholder={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keyMask : 'Enter application key'} hint={account.hasAppKey ? STORE_PAYMENT_MESSAGES.keySaved : STORE_PAYMENT_MESSAGES.keyMissing} maxLength={STORE_PAYMENT_FIELD_LIMITS.appKey} autoComplete="new-password" />
           </Grid>
           <Grid cols={3} gap={4}>
             <FormSwitch fieldAligned control={control} id="chkAcceptCreditCards" name="isCardEnabled" label="Accept Credit Cards" description={switchStateText(isCardEnabled)} />
