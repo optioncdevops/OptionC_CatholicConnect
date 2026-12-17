@@ -77,7 +77,7 @@ export default function MyParishProfilePage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={parish.name} />
       <PrimaryCard id="sectionMyParishProfile">
         <Stack gap={4}>
-          <Tabs id={TABS_ID} variant="underline" items={tabs} value={tab} onChange={setTab} />
+          <Tabs id={TABS_ID} items={tabs} value={tab} onChange={setTab} />
           <TabPanel tabsId={TABS_ID} tabKey={tab} tabId={tabs.find((item) => item.key === tab)?.id}>
             {tab === 'information' ? (
               <Stack gap={4}>

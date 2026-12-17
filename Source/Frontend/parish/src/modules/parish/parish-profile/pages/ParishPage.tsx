@@ -1,21 +1,22 @@
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { BookOpen, CalendarClock, Church, Clock, History, NotebookPen, Pencil, UserRound, Users } from '@app/components/icons/fontAwesome'
+import { BookOpen, CalendarClock, Church, Clock, History, MapPin, NotebookPen, Pencil, UserRound, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
-import { RowList } from '@app/components/workspace'
+import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
+import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { RowList, SectionPanel } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { toInputTime } from '@app/utilities/dateFormat'
+import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useParishLogo, useParishProfile } from '../hooks/useParishProfile'
 import type { ParishMassTime, ParishMinistry, ParishOfficeDay, ParishStaffMember } from '../types/ParishProfile.types'
 import {
-  clergyRoleTone, establishedYear, massLanguagesLabel, massWhen, ministryKindName, officeHoursByDay, parishAddressLine, parishBannerLine,
+  clergyRoleTone, establishedYear, massLanguagesLabel, massWhen, ministryKindName, officeHoursByDay, parishAddressLine, parishDateText,
 } from '../utils/parishProfileUtils'
-import { CardHeading } from './partials/CardHeading'
 import { ParishClusterSection } from './partials/ParishClusterSection'
 import { ParishPastorMessageCard } from './partials/ParishPastorMessageCard'
 import { PastorHistoryTable } from './partials/PastorHistoryTable'
@@ -77,6 +78,8 @@ export default function ParishPage() {
   const { parish, clergy } = detail.data
   const massSchedule = detail.data.massSchedule ?? []
   const officeDays = officeHoursByDay(detail.data.officeTimings)
+  const ministries = detail.data.ministries ?? []
+  const staff = detail.data.staff ?? []
   const hasHistory = Boolean(parish.history || parish.notes)
   const year = establishedYear(parish)
   const languages = massLanguagesLabel(massSchedule)
@@ -92,144 +95,168 @@ export default function ParishPage() {
           </Show>
         }
       />
+      <SectionPanel>
+        <PanelBody>
+          <BentoGrid>
+            <BentoCell span={7}>
+              <IdentityHero id="cardParishBanner" name={parish.name} imageSrc={logoUrl} eyebrow={joinFilled([parish.dioceseName, parish.vicariateName], ' \u00b7 ')} place={parishAddressLine(parish)} placeIcon={<Icon as={MapPin} size="sm" />}>
+                <Badge tone="neutral">{`Id: ${parish.code}`}</Badge>
+                <Show when={year}><Badge tone="gold">{`Est. ${year}`}</Badge></Show>
+                <Show when={parish.patron}><Badge tone="primary">{`Patron: ${parish.patron}`}</Badge></Show>
+                <Show when={languages}><Badge tone="info">{languages}</Badge></Show>
+              </IdentityHero>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard id="cardParishGlance" title="Parish At A Glance" description="What the parish offers today" icon={<Icon as={Church} size="md" />}>
+                <Grid cols={4}>
+                  <MetricCard id="crdParishMassTimes" label="Mass Times" value={intToText(massSchedule.length)} zero={massSchedule.length === 0} icon={<Icon as={CalendarClock} size="md" />} />
+                  <MetricCard id="crdParishMinistries" label="Ministries" value={intToText(ministries.length)} zero={ministries.length === 0} icon={<Icon as={Users} size="md" />} />
+                  <MetricCard id="crdParishClergy" label="Clergy" value={intToText(clergy.length)} zero={clergy.length === 0} icon={<Icon as={UserRound} size="md" />} />
+                  <MetricCard id="crdParishStaff" label="Staff" value={intToText(staff.length)} zero={staff.length === 0} icon={<Icon as={BookOpen} size="md" />} />
+                </Grid>
+              </PortalCard>
+            </BentoCell>
 
-      <PrimaryCard id="cardParishBanner">
-        <Row gap={4} wrap>
-          <Avatar name={parish.name} src={logoUrl} size="lg" />
-          <Stack gap={1}>
-            <Text id="txtParishName" as="h2" size="xl" weight="bold">{parish.name}</Text>
-            <Text id="txtParishBannerLine" tone="muted">{parishBannerLine(parish)}</Text>
-            <Row gap={2} wrap>
-              <Badge tone="neutral">{`Id: ${parish.code}`}</Badge>
-              <Show when={year}><Badge tone="gold">{`Est. ${year}`}</Badge></Show>
-              <Show when={parish.patron}><Badge tone="primary">{`Patron: ${parish.patron}`}</Badge></Show>
-              <Show when={languages}><Badge tone="info">{languages}</Badge></Show>
-            </Row>
-          </Stack>
-        </Row>
-      </PrimaryCard>
+            <ParishPastorMessageCard message={detail.data.pastorMessage} pastorName={parish.pastorName} />
 
-      <ParishPastorMessageCard message={detail.data.pastorMessage} pastorName={parish.pastorName} />
+            <BentoCell span={7}>
+              <PortalCard id="cardParishInformation" title="Parish Information" description="Identity, key dates and how to reach the parish" icon={<Icon as={Church} size="md" />}>
+                <DefinitionGrid
+                  columns={3}
+                  items={[
+                    { id: 'txtParishCode', label: 'Parish Id', value: parish.code },
+                    { id: 'txtParishPatron', label: 'Patron', value: parish.patron },
+                    { id: 'txtParishDiocese', label: 'Diocese', value: parish.dioceseName },
+                    { id: 'txtParishVicariate', label: 'Deanery', value: parish.vicariateName },
+                    { id: 'txtParishPastor', label: 'Parish Priest', value: parish.pastorName },
+                    { id: 'txtParishLandmark', label: 'Landmark', value: parish.landmark },
+                    { id: 'txtParishEstablishmentDate', label: 'Establishment Date', value: parishDateText(parish.establishedOn) },
+                    { id: 'txtParishStartDate', label: 'Start Date', value: parishDateText(parish.startedOn) },
+                    { id: 'txtParishAddress', label: 'Address', value: parishAddressLine(parish) },
+                    { id: 'txtParishLandline', label: 'Phone (Landline)', value: parish.landline },
+                    { id: 'txtParishMobile', label: 'Mobile Number', value: parish.mobile },
+                    { id: 'txtParishEmail', label: 'Email', value: parish.email },
+                    { id: 'txtParishWebsite', label: 'Website', value: parish.website },
+                  ]}
+                />
+              </PortalCard>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard id="cardParishClergy" title="Parish Priest And Clergy" description="Who serves the parish" icon={<Icon as={UserRound} size="md" />}>
+                {clergy.length === 0 ? (
+                  <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
+                ) : (
+                  <RowList
+                    id="ParishClergy"
+                    items={clergy.map((member) => ({
+                      id: String(member.userId),
+                      leading: <Avatar name={member.name} size="md" />,
+                      primary: member.name,
+                      secondary: member.email,
+                      action: <Badge tone={clergyRoleTone(member)}>{member.roleName}</Badge>,
+                    }))}
+                  />
+                )}
+              </PortalCard>
+            </BentoCell>
 
-      <Grid cols="pair-lg" gap={6}>
-        <PrimaryCard id="cardParishInformation" title={<CardHeading icon={Church}>Parish Information</CardHeading>}>
-          <Grid cols={2}>
-            <Fact id="txtParishCode" label="Parish Id" value={parish.code} />
-            <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
-            <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
-            <Fact id="txtParishVicariate" label="Deanery" value={parish.vicariateName} />
-            <Fact id="txtParishPastor" label="Parish Priest" value={parish.pastorName} />
-            <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
-            <Fact id="txtParishStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
-            <Fact id="txtParishLandmark" label="Landmark" value={parish.landmark} />
-            <Fact id="txtParishAddress" label="Address" value={parishAddressLine(parish)} />
-            <Fact id="txtParishLandline" label="Phone (Landline)" value={parish.landline} />
-            <Fact id="txtParishMobile" label="Mobile Number" value={parish.mobile} />
-            <Fact id="txtParishEmail" label="Email" value={parish.email} />
-            <Fact id="txtParishWebsite" label="Website" value={parish.website} />
-          </Grid>
-        </PrimaryCard>
+            <BentoCell span={7}>
+              <PortalCard id="cardParishMassSchedule" title="Mass Schedule" description="When the parish gathers for Mass" icon={<Icon as={CalendarClock} size="md" />}>
+                <DataTable
+                  id="tblParishMassSchedule"
+                  embedded
+                  columns={massColumns}
+                  data={massSchedule}
+                  getRowId={(row) => String(row.id)}
+                  columnMenu={false}
+                  searchable={false}
+                  hidePrint
+                  emptyTitle="No Mass Times Found"
+                  emptyDescription="Mass times added on Mass Schedule appear here."
+                />
+              </PortalCard>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard
+                id="cardParishOfficeTimings"
+                title="Office Timings"
+                description="When the parish office is open"
+                icon={<Icon as={Clock} size="md" />}
+                actions={worshipSettings.canWrite ? <Button id="btnEditOfficeTimings" size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openWorshipSettings}>Edit Office Timings</Button> : undefined}
+              >
+                <DataTable
+                  id="tblParishOfficeTimings"
+                  embedded
+                  columns={officeColumns}
+                  data={officeDays}
+                  getRowId={(row) => String(row.dayId)}
+                  columnMenu={false}
+                  searchable={false}
+                  hidePrint
+                  emptyTitle="No Office Timings Added"
+                  emptyDescription="The opening hours of the parish office are kept on Worship Settings."
+                />
+              </PortalCard>
+            </BentoCell>
 
-        <PrimaryCard id="cardParishClergy" title={<CardHeading icon={UserRound}>Parish Priest And Clergy</CardHeading>}>
-          {clergy.length === 0 ? (
-            <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
-          ) : (
-            <RowList
-              id="ParishClergy"
-              items={clergy.map((member) => ({
-                id: String(member.userId),
-                leading: <Avatar name={member.name} size="md" />,
-                primary: member.name,
-                secondary: member.email,
-                action: <Badge tone={clergyRoleTone(member)}>{member.roleName}</Badge>,
-              }))}
-            />
-          )}
-        </PrimaryCard>
+            <BentoCell span={6}>
+              <PortalCard id="cardParishMinistries" title="Ministries" description="The active ministries of the parish" icon={<Icon as={Users} size="md" />}>
+                <DataTable
+                  id="tblParishMinistries"
+                  embedded
+                  columns={ministryColumns}
+                  data={ministries}
+                  getRowId={(row) => `${String(row.kind)}-${String(row.id)}`}
+                  columnMenu={false}
+                  hidePrint
+                  emptyTitle="No Ministries Found"
+                  emptyDescription="The parish has no active ministries."
+                />
+              </PortalCard>
+            </BentoCell>
+            <BentoCell span={6}>
+              <ParishClusterSection pageTitle={PAGE_TITLE} />
+            </BentoCell>
 
-        <PrimaryCard id="cardParishMassSchedule" title={<CardHeading icon={CalendarClock}>Mass Schedule</CardHeading>}>
-          <DataTable
-            id="tblParishMassSchedule"
-            embedded
-            columns={massColumns}
-            data={massSchedule}
-            getRowId={(row) => String(row.id)}
-            columnMenu={false}
-            searchable={false}
-            hidePrint
-            emptyTitle="No Mass Times Found"
-            emptyDescription="Mass times added on Mass Schedule appear here."
-          />
-        </PrimaryCard>
+            <BentoCell span={12}>
+              <PortalCard id="cardParishStaff" title="Staff Directory" description="The active staff of the parish" icon={<Icon as={BookOpen} size="md" />}>
+                <DataTable
+                  id="tblParishStaff"
+                  embedded
+                  columns={staffColumns}
+                  data={staff}
+                  getRowId={(row) => String(row.id)}
+                  columnMenu={false}
+                  hidePrint
+                  emptyTitle="No Staff Found"
+                  emptyDescription="The active staff of the parish appear here."
+                />
+              </PortalCard>
+            </BentoCell>
 
-        <PrimaryCard
-          id="cardParishOfficeTimings"
-          title={<CardHeading icon={Clock}>Office Timings</CardHeading>}
-          actions={worshipSettings.canWrite ? <Button id="btnEditOfficeTimings" size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openWorshipSettings}>Edit Office Timings</Button> : undefined}
-        >
-          <DataTable
-            id="tblParishOfficeTimings"
-            embedded
-            columns={officeColumns}
-            data={officeDays}
-            getRowId={(row) => String(row.dayId)}
-            columnMenu={false}
-            searchable={false}
-            hidePrint
-            emptyTitle="No Office Timings Added"
-            emptyDescription="The opening hours of the parish office are kept on Worship Settings."
-          />
-        </PrimaryCard>
+            <Show when={hasHistory}>
+              <BentoCell span={parish.notes ? 8 : 12}>
+                <PortalCard id="cardParishHistory" title="History" description="The story of the parish" icon={<Icon as={History} size="md" />}>
+                  <RichTextView id="txtParishHistory" value={parish.history} emptyText="The parish has not added its history yet." />
+                </PortalCard>
+              </BentoCell>
+              <Show when={parish.notes}>
+                <BentoCell span={4}>
+                  <PortalCard id="cardParishNotes" title="Notes" description="Remarks kept with the record" icon={<Icon as={NotebookPen} size="md" />}>
+                    <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
+                  </PortalCard>
+                </BentoCell>
+              </Show>
+            </Show>
 
-        <PrimaryCard id="cardParishMinistries" title={<CardHeading icon={Users}>Ministries</CardHeading>}>
-          <DataTable
-            id="tblParishMinistries"
-            embedded
-            columns={ministryColumns}
-            data={detail.data.ministries ?? []}
-            getRowId={(row) => `${String(row.kind)}-${String(row.id)}`}
-            columnMenu={false}
-            hidePrint
-            emptyTitle="No Ministries Found"
-            emptyDescription="The parish has no active ministries."
-          />
-        </PrimaryCard>
-
-        <ParishClusterSection pageTitle={PAGE_TITLE} />
-      </Grid>
-
-      <PrimaryCard id="cardParishStaff" title={<CardHeading icon={BookOpen}>Staff Directory</CardHeading>}>
-        <DataTable
-          id="tblParishStaff"
-          embedded
-          columns={staffColumns}
-          data={detail.data.staff ?? []}
-          getRowId={(row) => String(row.id)}
-          columnMenu={false}
-          hidePrint
-          emptyTitle="No Staff Found"
-          emptyDescription="The active staff of the parish appear here."
-        />
-      </PrimaryCard>
-
-      <Show when={hasHistory}>
-        <PrimaryCard id="cardParishHistory" title={<CardHeading icon={History}>History</CardHeading>}>
-          <Grid cols="2-1" gap={6}>
-            <RichTextView id="txtParishHistory" value={parish.history} emptyText="The parish has not added its history yet." />
-            <Stack gap={2}>
-              <Row gap={2}>
-                <Icon as={NotebookPen} />
-                <Text weight="bold">Notes</Text>
-              </Row>
-              <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
-            </Stack>
-          </Grid>
-        </PrimaryCard>
-      </Show>
-
-      <PrimaryCard id="cardParishPastorHistory" title={<CardHeading icon={CalendarClock}>Pastor History</CardHeading>} description="The priests who have served the parish, newest first">
-        <PastorHistoryTable />
-      </PrimaryCard>
+            <BentoCell span={12}>
+              <PortalCard id="cardParishPastorHistory" title="Pastor History" description="The priests who have served the parish, newest first" icon={<Icon as={CalendarClock} size="md" />}>
+                <PastorHistoryTable />
+              </PortalCard>
+            </BentoCell>
+          </BentoGrid>
+        </PanelBody>
+      </SectionPanel>
     </Stack>
   )
   //#endregion

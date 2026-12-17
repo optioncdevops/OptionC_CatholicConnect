@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DatePicker, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Row, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
@@ -184,7 +184,7 @@ export default function DonorListPage() {
           : undefined}
       />
       <PagePanel>
-      <ButtonNavbar id="navDonors" ariaLabel="Choose Donor Type" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navDonors" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
         <FilterBar actions={<Button id="btnClearDonorFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!datesChanged} onClick={() => { handleDates(initialJoinedDates()) }}>Clear Filters</Button>}>
           <DatePicker name="dtpJoinedDateFrom" label="Joined Date From" placeholder="Select joined date from" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={dates.to || undefined} value={dates.from} onChange={(value) => { handleDates({ ...dates, from: value ?? '' }) }} />

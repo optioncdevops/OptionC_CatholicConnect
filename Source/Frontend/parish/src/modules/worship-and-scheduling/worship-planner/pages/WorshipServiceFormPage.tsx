@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarClock, FileText, Music, UsersRound } from '@app/comp
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner, type ButtonNavbarItem } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, PageSpinner, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useWorshipDefaults, useWorshipService } from '../hooks/useWorshipPlanner'
 import type { WorshipServiceRouteState, WorshipServiceTab } from '../types/WorshipPlanner.types'
@@ -15,7 +15,7 @@ import { WorshipTeamsTable } from './partials/WorshipTeamsTable'
 
 const PAGE_TITLE = 'Worship Service Details'
 
-const TAB_ITEMS: ButtonNavbarItem<WorshipServiceTab>[] = [
+const TAB_ITEMS: TabItem<WorshipServiceTab>[] = [
   { key: 'details', id: 'tabServiceDetails', label: 'Service Details', icon: <Icon as={FileText} /> },
   { key: 'teams', id: 'tabServiceTeams', label: 'Teams And Roles', icon: <Icon as={UsersRound} /> },
   { key: 'schedules', id: 'tabServiceSchedules', label: 'Schedules', icon: <Icon as={CalendarClock} /> },
@@ -68,7 +68,7 @@ function WorshipServicePage({ mode, route }: { mode: 'add' | 'edit' | 'clone'; r
       </Show>
       <Show when={serviceId !== undefined}>
         <PagePanel>
-          <ButtonNavbar id="navWorshipService" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
+          <Tabs id="navWorshipService" items={TAB_ITEMS} value={tab} onChange={setTab} />
         </PagePanel>
       </Show>
       <Show when={tab === 'details'}>

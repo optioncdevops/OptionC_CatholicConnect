@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
-import { Alert, Button, Icon, ButtonNavbar, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, Tabs, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalRole } from '@app/hooks/usePortalRole'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -69,7 +69,7 @@ function MemberDetails({ id, initialTab }: { id: number; /** The tab to open on 
         )}
       />
       <PagePanel>
-        <ButtonNavbar id="navMemberDetails" ariaLabel="Choose Member Section" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        <Tabs id="navMemberDetails" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tabMember${toPascalCase(item.label)}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
         {/* The open tab sits in the same panel as the tabs (one page panel, the Donor / Parish-Acutis look of 2026-12-04). */}
         {active?.render({ member: data, canWrite: access.canWrite, canManage })}
       </PagePanel>

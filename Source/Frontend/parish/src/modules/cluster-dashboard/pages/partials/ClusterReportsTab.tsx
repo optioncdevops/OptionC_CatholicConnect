@@ -48,7 +48,7 @@ export function ClusterReportsTab({ dashboard, filters, report, onReportChange }
   return (
     <SecondaryCard id="cardClusterReports" title={<ClusterCardTitle icon={FileText} title="Consolidated Reports" />} description={clusterReportDescription(report)}>
       <Stack gap={4}>
-        <Tabs id="tabsClusterReports" variant="underline" wrap items={REPORT_TABS} value={report} onChange={onReportChange} />
+        <Tabs id="tabsClusterReports" wrap items={REPORT_TABS} value={report} onChange={onReportChange} />
         <TertiaryCard id="cardClusterReportHighlights" title={<ClusterCardTitle icon={ChartColumn} title="Report Highlights" />} description={report === 'approvals' ? subtitle[0] : subtitle.join(' - ')}>
           <ClusterMetrics id="lstClusterReportHighlights" items={reportHighlights(report, dashboard)} />
         </TertiaryCard>

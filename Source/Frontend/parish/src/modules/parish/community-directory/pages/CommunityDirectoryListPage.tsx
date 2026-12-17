@@ -71,7 +71,7 @@ export default function CommunityDirectoryListPage() {
         when={debouncedSearch !== ''}
         fallback={
           <Stack gap={4}>
-            <Tabs id="tabsCommunityDirectory" variant="underline" wrap items={tabItems} value={tab} onChange={setTab} />
+            <Tabs id="tabsCommunityDirectory" wrap items={tabItems} value={tab} onChange={setTab} />
             <Show when={tab === 'parish'}><DirectoryParishTab /></Show>
             <Show when={tab === 'members'}><DirectoryMembersTab /></Show>
             <Show when={tab === 'ministries'}><DirectoryMinistriesTab kind={1} /></Show>

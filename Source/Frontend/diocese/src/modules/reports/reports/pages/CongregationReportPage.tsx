@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Building2, Briefcase, ChartColumn, Clock, Globe, Printer } from '@app/components/icons/fontAwesome'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { CongregationReportTabKey } from '../types/CongregationReport.types'
 import { CONGREGATION_REPORT_TABS } from '../utils/congregationReportUtils'
@@ -44,7 +44,7 @@ export default function CongregationReportPage() {
         actions={<Button id="btnPrintCongregationReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
       <PagePanel>
-        <ButtonNavbar id="navCongregationReport" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Tabs id="navCongregationReport" items={TAB_ITEMS} value={tab} onChange={setTab} />
         <Show when={tab === 'summary'}>
           <CongregationSummaryTab onPrintChange={setPrinter} />
         </Show>

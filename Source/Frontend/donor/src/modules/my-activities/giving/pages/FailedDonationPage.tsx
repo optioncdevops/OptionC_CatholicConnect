@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ClipboardCheck, CreditCard } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Tabs, Icon } from '@app/components/ui'
 import { FAILED_LIST_IDS } from '../validators/Giving.validator'
 import { FailedDonationsTable } from './partials/FailedDonationsTable'
 
@@ -29,7 +29,7 @@ export default function FailedDonationPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <ButtonNavbar id="navFailedDonations" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navFailedDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <FailedDonationsTable listKind={FAILED_LIST_IDS.online} pageTitle={PAGE_TITLE} />
       </Show>

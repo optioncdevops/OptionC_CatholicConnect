@@ -1,4 +1,3 @@
-import type { KpiTone } from '@app/components/workspace'
 
 /** The parish header of the dashboard (`DashboardParishResult`): the letterhead, the patron, the vicariate, the dates and the pastor. */
 export interface DashboardParish {
@@ -98,8 +97,6 @@ export interface DashboardTileDefinition {
   featureId: number
   label: string
   path: string
-  /** The soft colour of its card, chosen for what it counts (the Event and Donor KPI cards). */
-  tone: KpiTone
 }
 
 /** One type of the Institutions card (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */

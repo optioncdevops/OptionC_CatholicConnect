@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, ButtonNavbar, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, BlockingLoader, Button, ConfirmDialog, Tabs, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useCfrSyncList, useCfrSyncStatus, useRunCfrSync, useSetCfrEnabled } from '../../hooks/useOrganizations'
 import type { CfrStatusTabKey, CfrSyncListQuery, CfrSyncRow } from '../../types/Organization.types'
@@ -157,7 +157,7 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
             <BlockingLoader label="Syncing With CFR" />
           </Show>
           <Show when={overview.isEnabled}>
-          <ButtonNavbar id="navCfrStatus" ariaLabel="Choose Status" value={statusTab} onChange={chooseStatusTab} items={cfrStatusTabItems(overview).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: STATUS_ICONS[item.key] }))} />
+          <Tabs id="navCfrStatus" value={statusTab} onChange={chooseStatusTab} items={cfrStatusTabItems(overview).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: STATUS_ICONS[item.key] }))} />
           <Show when={rows.error}>
             <Alert tone="danger" title={pageTitle}>{errorMessage(rows.error)}</Alert>
           </Show>

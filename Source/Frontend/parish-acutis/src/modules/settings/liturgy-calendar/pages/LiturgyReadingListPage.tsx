@@ -3,7 +3,7 @@ import { CalendarDays, List, Plus, Upload } from '@app/components/icons/fontAwes
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, ConfirmDialog, Icon, type ButtonNavbarItem } from '@app/components/ui'
+import { Button, Tabs, ConfirmDialog, Icon, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteLiturgyReading } from '../hooks/useLiturgyReadings'
 import type { LiturgyView } from '../types/LiturgyReading.types'
@@ -14,8 +14,8 @@ import { LiturgyReadingModal } from './partials/LiturgyReadingModal'
 
 const PAGE_TITLE = 'Liturgy Calendar'
 
-/** The two views as buttons of the `ButtonNavbar` (the keys are the `LiturgyView` names). */
-const VIEW_BUTTONS: ButtonNavbarItem[] = [
+/** The two views as buttons of the `Tabs` (the keys are the `LiturgyView` names). */
+const VIEW_BUTTONS: TabItem[] = [
   { key: 'calendar', id: 'btnLiturgyViewCalendar', label: 'Calendar', icon: <Icon as={CalendarDays} /> },
   { key: 'grid', id: 'btnLiturgyViewGrid', label: 'Grid', icon: <Icon as={List} /> },
 ]
@@ -73,7 +73,7 @@ export default function LiturgyReadingListPage() {
         ) : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navLiturgyView" ariaLabel="Choose View" items={VIEW_BUTTONS} value={view} onChange={handleViewChange} />
+        <Tabs id="navLiturgyView" items={VIEW_BUTTONS} value={view} onChange={handleViewChange} />
         <Show when={view === 'calendar'}>
           <LiturgyCalendarView canWrite={access.canWrite} onOpen={setOpenId} onAddDay={handleAddDay} />
         </Show>

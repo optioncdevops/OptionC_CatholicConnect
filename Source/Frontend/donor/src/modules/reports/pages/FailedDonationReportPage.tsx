@@ -3,7 +3,7 @@ import { ClipboardCheck, CreditCard } from '@app/components/icons/fontAwesome'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Stack, PagePanel } from '@app/components/layout'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Tabs, Icon } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { ReportActions } from '../components/ReportActions'
@@ -83,7 +83,7 @@ export default function FailedDonationReportPage() {
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <ButtonNavbar id="navFailedDonationReport" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={handleTab} />
+      <Tabs id="navFailedDonationReport" items={TABS} value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
         <ReportDateRange dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={(patch) => { setDates((current) => ({ ...current, ...patch })) }} />
       </FilterBar>

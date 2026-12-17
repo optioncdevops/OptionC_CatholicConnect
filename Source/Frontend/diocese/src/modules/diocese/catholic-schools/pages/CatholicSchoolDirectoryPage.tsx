@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, ButtonNavbar, EmptyState, Icon } from '@app/components/ui'
+import { Alert, Tabs, EmptyState, Icon } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useDirectoryContacts, useDirectorySchools } from '../hooks/useCatholicSchools'
 import type { DirectoryContact, DirectoryKind } from '../types/CatholicSchool.types'
@@ -75,7 +75,7 @@ export default function CatholicSchoolDirectoryPage() {
         <FilterBar>
           <Select id="ddlSchool" label="School" placeholder="Select school" searchable options={toSchoolSelectOptions(schools.data ?? [])} value={schoolValue} onChange={setSchoolValue} loading={schools.isLoading} />
         </FilterBar>
-        <ButtonNavbar id="navDirectoryKind" ariaLabel="Choose Directory Kind" items={KIND_TABS} value={kind} onChange={handleKindChange} />
+        <Tabs id="navDirectoryKind" items={KIND_TABS} value={kind} onChange={handleKindChange} />
         <Stack gap={4}>
           {schoolId === undefined ? (
             <EmptyState title="Select A School" description="Choose a school to see its directory." />
