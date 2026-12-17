@@ -207,14 +207,14 @@ export function FormActions({ children, status, variant = 'bar', align = 'center
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
   if (variant === 'footer') {
     return (
-      <div className="sticky bottom-0 z-20 flex flex-col items-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:flex-row sm:justify-center sm:px-4 dark:bg-surface-raised/95">
+      <div className="sticky bottom-0 z-20 [@media(max-height:30rem)]:static flex flex-col items-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:flex-row sm:justify-center sm:px-4 dark:bg-surface-raised/95">
         {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2">{shown}</div>}
         <div className="flex flex-wrap items-center justify-center gap-2">{buttons}</div>
       </div>
     )
   }
   return (
-    <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 sm:flex-row sm:justify-center lg:-mx-4 dark:bg-surface-raised/95">
+    <div className="sticky bottom-0 z-20 [@media(max-height:30rem)]:static -mx-3 -mb-3 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 sm:flex-row sm:justify-center lg:-mx-4 dark:bg-surface-raised/95">
       {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2 lg:left-4">{shown}</div>}
       <div className="flex flex-wrap items-center justify-center gap-2">{buttons}</div>
     </div>

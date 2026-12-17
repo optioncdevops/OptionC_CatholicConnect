@@ -4,9 +4,9 @@ import { DateTile, PortalCard, SectionHeading } from '@app/components/portal'
 import { CalendarDays, MessageSquareText } from '@app/components/icons/fontAwesome'
 import { CardLink, type RowListItem } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useDashboardCalendar, useDashboardLiturgy, useDashboardNews } from '../../hooks/useDashboardContent'
+import { useParishMoment } from '../../hooks/useParishMoment'
 import { calendarCelebrations, calendarEvents, dateTileParts, usDate } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS, DASHBOARD_LIMITS } from '../../validators/Dashboard.validator'
 import { DashboardAnnouncements } from './DashboardAnnouncements'
@@ -34,10 +34,10 @@ export function DashboardParishLife() {
   /* A role with the Parish Calendar page but without the Liturgy Calendar or the Events page (the Member) reads the feast days and the events from the parish calendar. */
   const calendar = useDashboardCalendar(calendarAccess.canRead)
   const news = useDashboardNews(newsAccess.canRead)
+  const { today: todayIso } = useParishMoment()
   //#endregion
 
   //#region Render
-  const todayIso = todayIsoDate()
   const calendarEntries = calendar.data ?? []
   const fromCalendar = { isLoading: calendar.isLoading, error: calendar.error }
   const lit = { isLoading: liturgy.isLoading, error: liturgy.error }

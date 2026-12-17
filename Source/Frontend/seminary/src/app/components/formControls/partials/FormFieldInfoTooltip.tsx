@@ -42,7 +42,9 @@ export function FormFieldInfoTooltip({
         tabIndex={0}
         aria-label={ariaLabel}
         className={cn(
-          "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+          "relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+          // The icon is 16 px; the invisible edge makes the target 24 px (WCAG 2.2, 2.5.8).
+          "after:absolute after:-inset-1 after:content-['']",
           "text-primary-600 transition-colors dark:text-primary-400",
           "hover:text-primary-700 dark:hover:text-primary-300",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-1",

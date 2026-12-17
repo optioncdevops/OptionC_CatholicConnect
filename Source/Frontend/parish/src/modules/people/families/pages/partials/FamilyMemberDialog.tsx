@@ -87,7 +87,7 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
           <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
         </FormGrid>
         <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
-        <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below." />
+        <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below. Only a member aged 18 or above can sign in." />
         <Show when={hasPortalAccess}>
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />

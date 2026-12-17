@@ -61,7 +61,7 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
           {tipHint && hint && (
             <>
               <Tooltip content={hint} side="top" className={INFO_TIP_CLASS}>
-                <button type="button" aria-label={`About ${label}`} className="flex size-5 items-center justify-center rounded-full text-primary-600 transition hover:bg-primary-100 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+                <button type="button" aria-label={`About ${label}`} className="relative flex size-5 after:absolute after:-inset-0.5 after:content-[''] items-center justify-center rounded-full text-primary-600 transition hover:bg-primary-100 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
                   <Info className="info-icon" aria-hidden />
                 </button>
               </Tooltip>

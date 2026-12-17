@@ -71,7 +71,7 @@ export const MEMBER_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.f
   { id: 'MyRequests', label: 'My Requests', path: '/my-requests', icon: ClipboardCheck },
   { id: 'MassSchedule', label: 'Mass Schedule', path: '/mass-schedule', icon: CalendarClock },
   { id: 'MassRequests', label: 'Mass Requests', path: '/mass-requests', icon: HandHeart },
-  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/events', icon: CalendarDays },
+  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/parish-calendar', icon: CalendarDays },
   { id: 'DailyReading', label: 'Daily Reading', path: '/daily-readings', icon: BookOpenText },
   { id: 'Ministries', label: 'Ministries', path: '/ministry-groups', icon: Users },
   { id: 'ParishStore', label: 'Parish Store', path: '/virtual-store', icon: Store },

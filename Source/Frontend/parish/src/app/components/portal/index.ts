@@ -1,6 +1,7 @@
 export * from './ActionTile'
 export * from './AdventWreath'
 export * from './DateTile'
+export * from './ExpandableBox'
 export * from './IconTile'
 export * from './InlineEmpty'
 export * from './PageGreeting'

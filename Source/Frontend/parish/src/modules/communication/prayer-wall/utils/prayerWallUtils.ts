@@ -20,6 +20,7 @@ export const WALL_CHIPS: readonly { id: string; label: string; category: number 
   { id: 'btnPrayerChipThanksgiving', label: 'Thanksgiving', category: PRAYER_CATEGORY.thanksgiving },
   { id: 'btnPrayerChipGuidance', label: 'Guidance', category: PRAYER_CATEGORY.guidance },
   { id: 'btnPrayerChipRepose', label: 'Repose Of The Soul', category: PRAYER_CATEGORY.reposeOfTheSoul },
+  { id: 'btnPrayerChipOther', label: 'Other', category: PRAYER_CATEGORY.other },
 ])
 
 /** The Category select of the form, in the order of the demo page. */

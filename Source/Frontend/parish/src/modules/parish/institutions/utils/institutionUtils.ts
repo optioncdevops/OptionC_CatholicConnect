@@ -1,4 +1,4 @@
-import type { TableState } from '@app/components/dataTable'
+import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { isoYear, toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
@@ -7,6 +7,7 @@ import type {
   InstitutionDetailTabKey,
   InstitutionFormValues,
   InstitutionInput,
+  InstitutionListState,
   InstitutionLookupOption,
   InstitutionOptions,
   InstitutionOwnerFields,
@@ -146,6 +147,12 @@ export const toInstitutionInput = (values: InstitutionFormValues): InstitutionIn
   adminLastName: emptyToUndefined(values.adminLastName) ?? null,
   adminEmail: emptyToUndefined(values.adminEmail) ?? null,
 })
+
+/** Where the list was left (tab, filters, page, sort and search), as the list gave it to the page it opened; the first view of the list when there is none. */
+export const institutionListStateFrom = (state: unknown): InstitutionListState => {
+  const list = typeof state === 'object' && state !== null && 'list' in state ? state.list : undefined
+  return typeof list === 'object' && list !== null && 'table' in list ? (list as InstitutionListState) : { tab: DEFAULT_LIST_TAB, type: null, status: DEFAULT_STATUS, table: INITIAL_TABLE_STATE }
+}
 
 /** The institution id a page received in `location.state`, or `undefined`. */
 export const institutionIdFromState = (state: unknown): number | undefined => {

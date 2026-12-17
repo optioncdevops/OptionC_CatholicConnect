@@ -1081,3 +1081,31 @@ Unchanged: title, message, warning type and Toastr design, token expiry, 403 han
 The contextual info icon was slightly small against the reference. The one shared rule `svg.svg-inline--fa.info-icon, svg.info-icon` in each app's `designSystem/theme/base.css` now sets `width` and `height` to `0.875em` (was `0.785em`); that is the only change, so every user of the class follows: field label and hint icons, section description, option and Choice info, `InfoTip` and the info Alert. Tooltip design, placement, timing, hit areas and the other icons are untouched. No page set its own size.
 
 **Verified:** `npm run check` passes in eight apps; `diocese` fails only on the three missing DevExpress imports of `CertificateDesigner.tsx` (not installed here). Browser (parish, signed out, real `FormFieldInfoTooltip`, `FieldShell` and `Alert` mounted on the login page): label, hint and info-note icons are 12.25 px square at 14 px text (was 10.99 px); buttons stay 16 and 20 px; a warning icon stays 16 px; the info note icon sits on the first line of a wrapped note. **Not verified:** the comparison with the reference screenshots (they were not available to me, so 0.875em is applied as specified and not measured against them); signed-in Institution Add Staff, Donor Add Donor and Event Add Event pages; dark theme and tablet and phone widths; the other eight apps in a browser (same CSS rule in all nine).
+
+## 2026-12-16: QA defects of the Parish portal (shared fixes in all nine apps, the rest in `parish`)
+
+46 defects of the QA round on the Parish portal. What each shared part does: `.claude/architecture/Platform/frontend.md`, last item. The Parish pages: `.claude/architecture/Parish/pages.md`, last section.
+
+| Shared part | Files (`src/app`) | Apps |
+|---|---|---|
+| Sign Out: other windows, old storage keys, query cache, next start page | `stores/sessionStore.ts`, `config/queryClient.ts`, `config/httpClient.ts`, `components/layout/RequireAuth.tsx` | nine |
+| Error page inside the app, one reload after a release | new `components/layout/ErrorNotice.tsx` and `RouteErrorPage.tsx`, `ErrorBoundary.tsx`, `routes/index.tsx` | nine |
+| Table Refresh, agenda list, layout at high zoom, Catholic Content retry, time in a zone | `DataTablePagination.tsx`, `AgendaList.tsx`, `AppLayout.tsx`, `CatholicContentWidget.tsx`, `utilities/timeZone.ts` | nine |
+| Read-only "-", no `*` or progress when read-only, placeholder colour, date range grid, sticky bar on a low window, 24 px info buttons, textarea `autoFocus` | `components/formControls/*` | eight; `event` has no `formControls` and got the date range grid and the sticky bar in `components/form` |
+| Info tip | `components/ui/InfoTip.tsx` | congregation, diocese, institution, job-portal, parish, parish-acutis |
+| E-mail trimmed, "Is Required" before the format message | `modules/authentication/pages/LoginPage.tsx` | diocese, donor, parish |
+
+**Needs the new Parish API** (scripts 930 and 931 first, `.claude/architecture/Parish/backend.md` section 8): the header photo, the dashboard's date and the end of the token at Sign Out. **Not recorded here:** build, test and browser results of this round.
+
+**Group C, the same day (`parish` only, 13 more defects and the password card; owner decisions).** No shared part changed. What each page does now: `.claude/architecture/Parish/pages.md`, last section.
+
+| Page | Change |
+|---|---|
+| Daily Reading | one read-only page with the Catholic Content Mass readings and a USCCB link; the list and the form are deleted |
+| Account & Security, Forgot Password | the Change Password tab is removed; Forgot Password points to CFR |
+| Member form, family member dialog | no Portal Sign-In Access under 18 |
+| Deanery, Parish | the Notes section is gone; a generated "MIG-" id is not shown; the current priest is in Pastor History |
+| Activities, My Ministries | "Overdue" badge beside the saved status |
+| Connect Card, Community Directory | View Ministries on a volunteer card opens the Ministries tab |
+| Mass Requests, Family Transfer | "How It Works" note |
+| Menu | Cluster and Alerts hidden (script 939, applied to the development database on 2026-12-17 only); `/alerts` has no page |

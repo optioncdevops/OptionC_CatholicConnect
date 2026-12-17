@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
 import { Alert, Badge, PageSpinner, PrimaryCard, RichTextView, SecondaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { useMyParishProfile } from '../hooks/useMyParishProfile'
 import type { MyParishClergy, MyParishMassTime, MyParishMinistry, MyParishOfficeDay, MyParishProfileTabKey, MyParishStaff } from '../types/MyParishProfile.types'
 import { MY_PARISH_PROFILE_TABS, massWhen, ministryKindName, myParishAddress, myParishPhones, officeHoursByDay } from '../utils/myParishProfileUtils'
@@ -40,7 +40,7 @@ export default function MyParishProfilePage() {
   const massColumns = useMemo<ColumnDef<MyParishMassTime>[]>(() => [
     { id: 'typeName', header: 'Type', accessorKey: 'typeName' },
     { id: 'when', header: 'Day Or Date', enableSorting: false, accessorFn: (row) => massWhen(row) },
-    { id: 'startsAt', header: 'Time', accessorFn: (row) => toInputTime(row.startsAt) },
+    { id: 'startsAt', header: 'Time', accessorFn: (row) => formatClockTime(row.startsAt), sortingFn: (a, b) => a.original.startsAt.localeCompare(b.original.startsAt) },
     { id: 'placeName', header: 'Place', accessorKey: 'placeName' },
     { id: 'languageName', header: 'Language', accessorKey: 'languageName' },
     { id: 'description', header: 'Description', enableSorting: false, accessorFn: (row) => row.description ?? '-' },

@@ -113,6 +113,28 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Authentication
             return userId;
         }
 
+        /// <summary>
+        /// Asks how long sign-in is locked for an e-mail address, without counting an attempt.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: After a wrong password: the attempt that reached the limit already answers the lock.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.GetSignInLockSecondsAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The address does not have to be an account, so the answer never says whether one exists.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage through IDapperHandler.ExecuteScalarAsync with ActionId Two.
+        /// Response Details: The seconds the address stays locked, 0 when it is not locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>The seconds left, or 0.</returns>
+        public async Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            int seconds = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.SignInThrottleManage, parameters, CommandType.StoredProcedure);
+            return seconds;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -163,6 +185,52 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Authentication
             parameters.Add(Params.Authentication.TargetPortal, (byte)LoginTransferPortal.Parish, DbType.Byte);
             int userId = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.LoginTransferManage, parameters, CommandType.StoredProcedure);
             return userId;
+        }
+
+        /// <summary>
+        /// Counts one sign-in attempt of an e-mail address before its password is checked, and refuses it while the address is locked.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Slow down password guessing. The count comes first, so sign-ins sent at the same moment cannot have more passwords checked than the limit allows.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.BeginSignInAttemptAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The attempt that reaches AuthenticationLimits.SignInMaxFailures inside SignInWindowMinutes may go on and locks the address for SignInLockMinutes; an attempt during a lock does not extend it. A right password clears the count.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage through IDapperHandler.ExecuteScalarAsync with ActionId One.
+        /// Response Details: 0 when the attempt may go on, otherwise the seconds the address stays locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>0 when the attempt may go on, otherwise the seconds left.</returns>
+        public async Task<int> BeginSignInAttemptAsync(string email)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Authentication.MaxFailures, AuthenticationLimits.SignInMaxFailures, DbType.Int32);
+            parameters.Add(Params.Authentication.WindowMinutes, AuthenticationLimits.SignInWindowMinutes, DbType.Int32);
+            parameters.Add(Params.Authentication.LockMinutes, AuthenticationLimits.SignInLockMinutes, DbType.Int32);
+            int seconds = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.SignInThrottleManage, parameters, CommandType.StoredProcedure);
+            return seconds;
+        }
+
+        /// <summary>
+        /// Forgets the failed sign-ins of an e-mail address.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: A right password starts the count again.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.ClearSignInFailuresAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Removes the counter of the address.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage through IDapperHandler.ExecuteScalarAsync with ActionId Three.
+        /// Response Details: None.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>A task that completes when the counter is removed.</returns>
+        public async Task ClearSignInFailuresAsync(string email)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.SignInThrottleManage, parameters, CommandType.StoredProcedure);
         }
 
         #endregion POST Methods

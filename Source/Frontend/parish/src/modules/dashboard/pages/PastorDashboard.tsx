@@ -6,11 +6,12 @@ import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/compon
 import { Alert, Avatar, Icon, PageSpinner } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
-import { formatDate, formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
+import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
 import { toImageDataUrl } from '@app/utilities/imageData'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
 import { useDashboardInstitutionsCard } from '../hooks/useDashboardInstitutionsCard'
+import { useParishMoment } from '../hooks/useParishMoment'
 import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, ministriesOfKind, parishAddress, parishFacts } from '../utils/dashboardUtils'
 import { DashboardBannerTile } from './partials/DashboardBannerTile'
 import { DashboardInstitutionsCard } from './partials/DashboardInstitutionsCard'
@@ -31,6 +32,7 @@ export function PastorDashboard() {
   usePageTitle(PAGE_TITLE)
   const dashboard = useDashboard()
   const institutionsCard = useDashboardInstitutionsCard()
+  const { today } = useParishMoment()
   //#endregion
 
   //#region Render
@@ -44,7 +46,7 @@ export function PastorDashboard() {
     <Stack gap={5}>
       <PageToolbar
         id="txtPageTitle"
-        caption={formatLongDate(todayIsoDate())}
+        caption={formatLongDate(today)}
         title={parish.parishName}
       />
       <CardGrid>

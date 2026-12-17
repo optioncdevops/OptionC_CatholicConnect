@@ -1,6 +1,6 @@
-import { Church, Map, MapPin, NotebookPen } from '@app/components/icons/fontAwesome'
+import { Church, Map, MapPin } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
 import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -11,7 +11,7 @@ const PAGE_TITLE = 'Deanery'
 
 /**
  * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the counts of
- * parishes. A parish without a deanery sees the API's message as an empty state (the legacy page threw).
+ * parishes; the notes of the deanery are the diocese's own and are not sent. A parish without a deanery sees the API's message as an empty state (the legacy page threw).
  * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the parish count as a `FigureTile`.
  */
 export default function VicariatePage() {
@@ -70,12 +70,6 @@ export default function VicariatePage() {
             </Grid>
           </TertiaryCard>
         </Section>
-
-        <Show when={data.notes}>
-          <Section id="secVicariateNotes" title="Notes" description="Remarks kept with the record" icon={<Icon as={NotebookPen} size="lg" />}>
-            <Text id="txtVicariateNotes">{data.notes}</Text>
-          </Section>
-        </Show>
       </SectionPanel>
     </Stack>
   )

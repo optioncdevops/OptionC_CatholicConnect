@@ -4,7 +4,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Authentication
     /// Repository interface for sign-in, session, access and password data of the Parish microservice.
     /// Repository Responsibility:
     /// - Declares the stored procedure calls used by AuthenticationService (Parish.usp_Authentication_GetUser,
-    ///   Parish.usp_ModuleRight_GetAccess, Parish.usp_Authentication_ChangePassword).
+    ///   Parish.usp_ModuleRight_GetAccess, Parish.usp_Authentication_ChangePassword, Parish.usp_SignInThrottle_Manage).
     /// </summary>
     public interface IAuthenticationRepository
     {
@@ -76,6 +76,21 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Authentication
         /// <returns>The access right value.</returns>
         Task<int> GetAccessRightAsync(int featureId);
 
+        /// <summary>
+        /// Asks how long sign-in is locked for an e-mail address, without counting an attempt.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: After a wrong password: the attempt that reached the limit already answers the lock.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.GetSignInLockSecondsAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The address does not have to be an account, so the answer never says whether one exists.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId Two.
+        /// Response Details: The seconds the address stays locked, 0 when it is not locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>The seconds left, or 0.</returns>
+        Task<int> GetSignInLockSecondsAsync(string email);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -109,6 +124,36 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Authentication
         /// <param name="transferId">The id of the transfer.</param>
         /// <returns>The id of the account, or 0.</returns>
         Task<int> ConsumeLoginTransferAsync(Guid transferId);
+
+        /// <summary>
+        /// Counts one sign-in attempt of an e-mail address before its password is checked, and refuses it while the address is locked.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Slow down password guessing. The count comes first, so sign-ins sent at the same moment cannot have more passwords checked than the limit allows.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.BeginSignInAttemptAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The attempt that reaches AuthenticationLimits.SignInMaxFailures inside SignInWindowMinutes may go on and locks the address for SignInLockMinutes; an attempt during a lock does not extend it. A right password clears the count.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId One.
+        /// Response Details: 0 when the attempt may go on, otherwise the seconds the address stays locked.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>0 when the attempt may go on, otherwise the seconds left.</returns>
+        Task<int> BeginSignInAttemptAsync(string email);
+
+        /// <summary>
+        /// Forgets the failed sign-ins of an e-mail address.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: A right password starts the count again.
+        /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.ClearSignInFailuresAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Removes the counter of the address.
+        /// Repository Interaction: Runs StoredProcedure.SignInThrottleManage with ActionId Three.
+        /// Response Details: None.
+        /// </remarks>
+        /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <returns>A task that completes when the counter is removed.</returns>
+        Task ClearSignInFailuresAsync(string email);
 
         #endregion POST Methods
     }

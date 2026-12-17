@@ -12,7 +12,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncements, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementRow } from '../types/Announcement.types'
-import { ANNOUNCEMENT_RANGE_MAX_DAYS, clampAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
+import { ANNOUNCEMENT_RANGE_MAX_DAYS, clampAnnouncementRange, previousAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
 import { AnnouncementViewDialog } from './partials/AnnouncementViewDialog'
 
 const PAGE_TITLE = 'Announcements'
@@ -41,6 +41,7 @@ export default function AnnouncementListPage() {
   //#region Handlers
   const changePrevious = (checked: boolean) => {
     setPrevious(checked)
+    if (checked && range.from === '' && range.to === '') setRange(previousAnnouncementRange())
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
@@ -115,7 +116,7 @@ export default function AnnouncementListPage() {
         loading={isLoading || isFetching}
         exportFileName="announcements"
         emptyTitle="No Announcements Found"
-        emptyDescription={previous ? 'Choose both dates of the range, or a different range.' : 'There is no current announcement for you.'}
+        emptyDescription={previous ? 'No announcement ended in this date range. Choose both dates, or a different range.' : 'There is no current announcement for you.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       {viewId === undefined ? null : <AnnouncementViewDialog id={viewId} pageTitle={PAGE_TITLE} onClose={() => { setViewId(undefined) }} />}

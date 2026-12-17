@@ -1,7 +1,7 @@
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
-import { formatDate, isoDatePart, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isoDatePart } from '@app/utilities/dateFormat'
 import { richTextToPlain } from '@app/utilities/richText'
 import { emptyToUndefined, idToText, joinFilled, shortenText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -58,7 +58,7 @@ export const officeHoursByDay = (timings: readonly ParishOfficeTiming[] | undefi
   timings === undefined || timings.length === 0
     ? []
     : WEEK_DAYS.map((day) => {
-        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${toInputTime(timing.opensAt)} - ${toInputTime(timing.closesAt)}`)
+        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${formatClockTime(timing.opensAt)} - ${formatClockTime(timing.closesAt)}`)
         return { dayId: day.id, dayName: day.name, hours: periods.length > 0 ? periods.join(', ') : 'Closed' }
       })
 

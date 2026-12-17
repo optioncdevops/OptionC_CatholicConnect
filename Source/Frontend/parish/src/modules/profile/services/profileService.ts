@@ -3,16 +3,15 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions, SendEmailChangeCodeInput } from '../types/Profile.types'
+import type { ChangeEmailInput, ContactInput, DirectoryListing, DirectoryListingInput, MemberContactInput, MobileInput, MyMemberProfile, Profile, ProfileOptions, SendEmailChangeCodeInput } from '../types/Profile.types'
 
 const profileRoute = (action: string) => apiPath('parish', 'Profile', action)
 const memberProfileRoute = (action: string) => apiPath('parish', 'MemberProfile', action)
-const authenticationRoute = (action: string) => apiPath('parish', 'Authentication', action)
 const directoryRoute = (action: string) => apiPath('parish', 'CommunityDirectory', action)
 
 /**
- * My Profile (Parish API, `ProfileController` and `Authentication/ChangePassword`): the signed-in user's own account, contact details, photo,
- * signature and password. The user is never sent: the API takes it from the token. The contact details are JSON, the photo and signature uploads
+ * My Profile (Parish API, `ProfileController`): the signed-in user's own account, contact details, photo,
+ * and signature. The user is never sent: the API takes it from the token. The contact details are JSON, the photo and signature uploads
  * are multipart with the one file. Every method returns an `ApiResult` with the API's message (rule F-11), except `photo` and `signature`, which
  * are the image file itself.
  */
@@ -74,10 +73,6 @@ export const profileService = {
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(memberProfileRoute('UploadMyMemberPhoto'), toFormData({ photo }))),
 
   removeMemberPhoto: async (): Promise<ApiResult<null>> => unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(memberProfileRoute('RemoveMyMemberPhoto'))),
-
-  /** A wrong current password, or a new one equal to the current one, is a 422 with the API's text. */
-  changePassword: async (input: ChangePasswordInput): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(authenticationRoute('ChangePassword'), input)),
 
   /** The Community Directory listing of the user's household (Privacy Settings), or null when the user belongs to no family of the parish. */
   directoryListing: async (): Promise<ApiResult<DirectoryListing | null>> =>

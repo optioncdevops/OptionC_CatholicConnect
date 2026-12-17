@@ -68,7 +68,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
         )}
         <span className="flex-1" />
         {hasProgress && (
-          <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 dark:text-success-400' : 'text-sm text-fg-muted'}>
+          <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 in-data-[readonly=true]:hidden dark:text-success-400' : 'text-sm text-fg-muted in-data-[readonly=true]:hidden'}>
             {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
           </span>
         )}

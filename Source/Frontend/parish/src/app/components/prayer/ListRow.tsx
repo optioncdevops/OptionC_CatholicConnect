@@ -13,7 +13,7 @@ export interface ListRowProps {
 export function ListRow({ id, title, meta, aside }: ListRowProps) {
   return (
     <li id={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line py-3 first:border-t-0 first:pt-0">
-      <div>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <b className="text-[0.9375rem] text-fg">{title}</b>
         {meta ? <div className="text-sm text-fg-muted">{meta}</div> : null}
       </div>

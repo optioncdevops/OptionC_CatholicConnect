@@ -72,6 +72,15 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
         public const string SignInFailed = "Invalid Email Or Password.";
 
+        /// <summary>Sign-in refused: too many wrong passwords for the address (an account or not); {0} is the time left, for example "15 minutes".</summary>
+        public static readonly CompositeFormat SignInLockedOut = CompositeFormat.Parse("Too many failed sign-in attempts. Try again in {0}.");
+
+        /// <summary>Sign-out succeeded; the token is refused from now on.</summary>
+        public const string SignedOut = "Signed Out Successfully.";
+
+        /// <summary>The token was signed out (the reason of a 401 of the token check; it is not shown to the user).</summary>
+        public const string TokenRevoked = "The token was signed out.";
+
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
@@ -98,6 +107,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The account is disabled.</summary>
         public const string AccountDisabled = "Your Account Is Disabled. Contact Your Administrator.";
+
+        /// <summary>The account belongs to a member under 18 (MemberLimits.SignInMinimumAge), who may not sign in.</summary>
+        public const string AccountUnderAge = "Members under 18 cannot sign in. Contact your parish office.";
 
         /// <summary>The role asked for is not one the user holds.</summary>
         public const string RoleNotHeld = "You Do Not Hold This Role.";
@@ -782,6 +794,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Sign-in access was given without a sign-in e-mail or password.</summary>
         public const string SignInDataRequired = "Sign-In Email And Password Are Required For Sign-In Access.";
+
+        /// <summary>Validation: sign-in access is given to a member younger than MemberLimits.SignInMinimumAge.</summary>
+        public const string SignInUnderAge = "Sign-in access is not allowed for a member under 18.";
 
         /// <summary>The sign-in e-mail is not a valid e-mail address.</summary>
         public const string LoginEmailInvalid = "Enter A Valid Sign-In Email Address.";
@@ -1895,6 +1910,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The first choice date is missing.</summary>
         public const string MassRequestFirstChoiceDateRequired = "First Choice Date Is Required.";
+
+        /// <summary>The first choice date of a new request is before today.</summary>
+        public const string MassRequestFirstChoiceDatePast = "First Choice Date Cannot Be In The Past.";
 
         /// <summary>The second choice date is not after the first (the legacy form rule).</summary>
         public const string MassRequestSecondChoiceDateInvalid = "Second Choice Date Must Be After The First Choice Date.";
@@ -3576,6 +3594,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Sign-in failed with an exception.</summary>
         public const string SignInFailed = "Error while signing in";
 
+        /// <summary>Sign-out failed with an exception.</summary>
+        public const string SignOutFailed = "Error while signing out";
+
         /// <summary>A role switch failed with an exception.</summary>
         public const string SwitchRoleFailed = "Error while switching the role of user {UserId}";
 
@@ -3701,6 +3722,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Reading the photo failed with an exception.</summary>
         public const string GetPhotoFailed = "Error while reading the photo of user {UserId}";
+
+        /// <summary>Reading the photo of the page header failed with an exception.</summary>
+        public const string GetAccountPhotoFailed = "Error while reading the header photo of user {UserId}";
 
         /// <summary>The profile names a photo file that is not in the photo folder.</summary>
         public const string PhotoFileMissing = "The photo file of user {UserId} is missing from the file folder";
@@ -4726,6 +4750,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a banner of the dashboard could not be read.</summary>
         public const string GetDashboardBannerFailed = "Error while reading banner {BannerId} of parish {ParishId} for the dashboard";
+
+        /// <summary>Log text: the clock of the dashboard could not be read.</summary>
+        public const string GetParishClockFailed = "Error while reading the clock of parish {ParishId}";
 
         /// <summary>Log text: the Parish 360 View could not be read.</summary>
         public const string GetParish360Failed = "Error while reading the Parish 360 View of parish {ParishId}";

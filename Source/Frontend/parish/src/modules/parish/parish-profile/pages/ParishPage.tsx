@@ -9,7 +9,7 @@ import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCar
 import { RowList } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { useParishLogo, useParishProfile } from '../hooks/useParishProfile'
 import type { ParishMassTime, ParishMinistry, ParishOfficeDay, ParishStaffMember } from '../types/ParishProfile.types'
 import {
@@ -48,7 +48,7 @@ export default function ParishPage() {
   //#region Columns
   const massColumns = useMemo<ColumnDef<ParishMassTime>[]>(() => [
     { id: 'when', header: 'Day Or Date', enableSorting: false, accessorFn: (row) => massWhen(row) },
-    { id: 'startsAt', header: 'Time', accessorFn: (row) => toInputTime(row.startsAt) },
+    { id: 'startsAt', header: 'Time', accessorFn: (row) => formatClockTime(row.startsAt), sortingFn: (a, b) => a.original.startsAt.localeCompare(b.original.startsAt) },
     { id: 'languageName', header: 'Language', accessorKey: 'languageName' },
     { id: 'placeName', header: 'Place', accessorKey: 'placeName' },
   ], [])
@@ -100,7 +100,7 @@ export default function ParishPage() {
             <Text id="txtParishName" as="h2" size="xl" weight="bold">{parish.name}</Text>
             <Text id="txtParishBannerLine" tone="muted">{parishBannerLine(parish)}</Text>
             <Row gap={2} wrap>
-              <Badge tone="neutral">{`Id: ${parish.code}`}</Badge>
+              <Show when={parish.code}><Badge tone="neutral">{`Id: ${parish.code}`}</Badge></Show>
               <Show when={year}><Badge tone="gold">{`Est. ${year}`}</Badge></Show>
               <Show when={parish.patron}><Badge tone="primary">{`Patron: ${parish.patron}`}</Badge></Show>
               <Show when={languages}><Badge tone="info">{languages}</Badge></Show>
@@ -114,7 +114,7 @@ export default function ParishPage() {
       <Grid cols="pair-lg" gap={6}>
         <PrimaryCard id="cardParishInformation" title={<CardHeading icon={Church}>Parish Information</CardHeading>}>
           <Grid cols={2}>
-            <Fact id="txtParishCode" label="Parish Id" value={parish.code} />
+            <Show when={parish.code}><Fact id="txtParishCode" label="Parish Id" value={parish.code} /></Show>
             <Fact id="txtParishPatron" label="Patron" value={parish.patron} />
             <Fact id="txtParishDiocese" label="Diocese" value={parish.dioceseName} />
             <Fact id="txtParishVicariate" label="Deanery" value={parish.vicariateName} />

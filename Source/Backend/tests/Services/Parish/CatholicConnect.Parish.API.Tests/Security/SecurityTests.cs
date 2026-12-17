@@ -47,6 +47,19 @@ namespace CatholicConnect.Parish.API.Tests.Security
             Assert.InRange(token.ExpiresAt, DateTime.UtcNow.AddMinutes(29), DateTime.UtcNow.AddMinutes(31));
         }
 
+        /// <summary>Every token has its own id, so signing one out leaves the others valid.</summary>
+        [Fact]
+        public void CreateToken_EveryToken_HasItsOwnId()
+        {
+            var account = new AccountBaseResult { UserId = 7, Email = "user@example.org" };
+
+            string first = new JsonWebToken(Generator().CreateToken(account).Token).Id;
+            string second = new JsonWebToken(Generator().CreateToken(account).Token).Id;
+
+            Assert.Equal(32, first.Length);
+            Assert.NotEqual(first, second);
+        }
+
         [Fact]
         public void CreateToken_NoKey_Throws()
         {

@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PageTitleBar, Stack } from '@app/components/layout'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ActivitiesTable } from './partials/ActivitiesTable'
 
@@ -18,6 +18,7 @@ export default function ActivitiesPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageTitleBar />
       <ActivitiesTable kind="church" canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
     </Stack>
   )

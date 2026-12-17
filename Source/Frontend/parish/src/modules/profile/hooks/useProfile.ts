@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { profileService } from '../services/profileService'
-import type { ChangeEmailInput, ChangePasswordInput, ContactInput, DirectoryListingInput, MemberContactInput, MobileInput, SendEmailChangeCodeInput } from '../types/Profile.types'
+import type { ChangeEmailInput, ContactInput, DirectoryListingInput, MemberContactInput, MobileInput, SendEmailChangeCodeInput } from '../types/Profile.types'
 
 /** Query keys of the profile module: one place, so a save invalidates the profile and a photo change the photo. */
 export const profileKeys = {
@@ -13,6 +13,8 @@ export const profileKeys = {
   member: ['profile', 'member'] as const,
   memberPhoto: (memberId: number) => ['profile', 'member-photo', memberId] as const,
   directoryListing: ['profile', 'directoryListing'] as const,
+  /** The header avatar of the shared layout (`useAccountPhoto`, key `['account-photo', userId]`): a photo change refreshes it. */
+  headerPhoto: ['account-photo'] as const,
 }
 
 /** The query key of the Family Profile module (another module): its member photos and details refetch after the member changes their own. */
@@ -67,7 +69,10 @@ export function useUploadPhoto() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (photo: File): Promise<ApiResult<null>> => profileService.uploadPhoto(photo),
-    onSuccess: () => client.invalidateQueries({ queryKey: profileKeys.all }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: profileKeys.all })
+      void client.invalidateQueries({ queryKey: profileKeys.headerPhoto })
+    },
   })
 }
 
@@ -79,6 +84,7 @@ export function useRemovePhoto() {
     onSuccess: () => {
       client.removeQueries({ queryKey: profileKeys.photo })
       void client.invalidateQueries({ queryKey: profileKeys.profile })
+      void client.resetQueries({ queryKey: profileKeys.headerPhoto })
     },
   })
 }
@@ -111,6 +117,7 @@ export function useUploadMemberPhoto() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: profileKeys.all })
       void client.invalidateQueries({ queryKey: FAMILY_PROFILE_KEY })
+      void client.invalidateQueries({ queryKey: profileKeys.headerPhoto })
     },
   })
 }
@@ -124,6 +131,7 @@ export function useRemoveMemberPhoto(memberId: number) {
       client.removeQueries({ queryKey: profileKeys.memberPhoto(memberId) })
       void client.invalidateQueries({ queryKey: profileKeys.member })
       void client.invalidateQueries({ queryKey: FAMILY_PROFILE_KEY })
+      void client.resetQueries({ queryKey: profileKeys.headerPhoto })
     },
   })
 }
@@ -149,10 +157,6 @@ export function useRemoveSignature() {
     onSuccess: () => { client.setQueryData(profileKeys.signature, null) },
   })
 }
-
-/** Changes the signed-in user's password; the answer's message is shown in the toast. */
-export const useChangePassword = () =>
-  useMutation({ mutationFn: (input: ChangePasswordInput): Promise<ApiResult<null>> => profileService.changePassword(input) })
 
 /** The Community Directory listing of the user's household (null: the user belongs to no family, so Privacy Settings shows a note instead of the switches). */
 export const useDirectoryListing = () =>

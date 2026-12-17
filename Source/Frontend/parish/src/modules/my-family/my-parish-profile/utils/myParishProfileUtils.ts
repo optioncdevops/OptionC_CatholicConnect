@@ -1,4 +1,4 @@
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type {
   MyParishMassTime, MyParishMinistryKind, MyParishOfficeDay, MyParishOfficeTiming, MyParishProfileParish, MyParishProfileTabKey,
@@ -48,7 +48,7 @@ export const officeHoursByDay = (timings: readonly MyParishOfficeTiming[]): MyPa
   timings.length === 0
     ? []
     : WEEK_DAYS.map((day) => {
-        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${toInputTime(timing.opensAt)} - ${toInputTime(timing.closesAt)}`)
+        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${formatClockTime(timing.opensAt)} - ${formatClockTime(timing.closesAt)}`)
         return { dayId: day.id, dayName: day.name, hours: periods.length > 0 ? periods.join(', ') : CLOSED }
       })
 

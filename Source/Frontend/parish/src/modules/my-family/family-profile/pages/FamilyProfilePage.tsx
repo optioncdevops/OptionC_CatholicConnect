@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { Church, House, IdCard, Pencil, Phone, UserPlus, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { DetailList, Grid, PageHeader, ProfileHero, Row, Show, Stack, Text } from '@app/components/layout'
+import { DetailList, Grid, PageHeader, PageTitleBar, ProfileHero, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useFamilyProfile, useFamilySacramentStatus, useMyHouseholdSummary } from '../hooks/useFamilyProfile'
@@ -99,6 +99,7 @@ export default function FamilyProfilePage() {
           </Row>
         }
       />
+      <PageTitleBar />
       <Alert tone="info" title={family.canEditFamily ? 'Head Of Family' : 'Read Only'}>
         {family.canEditFamily
           ? 'As head of the family you can update the home phone, email and addresses with Edit Family Info. Contact the parish office to change any other detail.'

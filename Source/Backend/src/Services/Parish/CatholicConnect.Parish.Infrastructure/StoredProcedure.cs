@@ -21,7 +21,7 @@ namespace CatholicConnect.Parish.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
-        /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId, @Password.</summary>
+        /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. A member under 18 comes back not active with IsUnderAge (script 936). Parameters: @Email, @UserId, @RoleId, @Password, @ParishId.</summary>
         public const string AuthenticationGetUser = "Parish.usp_Authentication_GetUser";
 
         /// <summary>The id of the live account with an e-mail in the parish CFR named, allowed to use the Parish portal (script 159). Parameters: @Email, @ParishId.</summary>
@@ -30,11 +30,17 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Parish.usp_Authentication_ChangePassword";
 
-        /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
+        /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only); always 0 for a member under 18 (script 936). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Parish.usp_ModuleRight_GetAccess";
 
         /// <summary>Consumes a sign-in-as transfer made by an Acutis administrator (dbo.usp_LoginTransfer_Manage ActionId 3; script 076, shared by the Acutis, Diocese and Parish APIs).</summary>
         public const string LoginTransferManage = "dbo.usp_LoginTransfer_Manage";
+
+        /// <summary>The deny list of signed-out access tokens (script 930), selected by @ActionId (1 put a token on the list, 2 ask whether it is on the list). Parameters: @Jti, @ExpiresAtUtc.</summary>
+        public const string RevokedTokenManage = "Parish.usp_RevokedToken_Manage";
+
+        /// <summary>The limit on failed sign-ins (script 931), selected by @ActionId (1 count an attempt before the password check, 2 read the lock, 3 clear after a good sign-in). Parameters: @Email, @MaxFailures, @WindowMinutes, @LockMinutes. Returns LockSeconds.</summary>
+        public const string SignInThrottleManage = "Parish.usp_SignInThrottle_Manage";
 
         /// <summary>
         /// User Rights operations of the signed-in user's parish selected by @ActionId (1 roles of the parish, 2 get the rights of a role, 3 save the rights of a role).
@@ -117,7 +123,7 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string ClusterDashboardGet = "Parish.usp_ClusterDashboard_Get";
 
         /// <summary>
-        /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default (script 850).
+        /// One page of the pastor history of a parish (dbo.PriestHistory, the postings written by the Diocese portal), newest first by default, and the current priest of dbo.Parish when no open posting names that priest (scripts 850 and 938).
         /// Parameters: @ParishId, @PageNumber, @PageSize, @Search, @SortBy ('pastor', 'role', 'dateTo'; otherwise the start date), @SortDescending. Result sets: the page, the total count.
         /// </summary>
         public const string ParishProfilePastorHistory = "Parish.usp_ParishProfile_PastorHistory";

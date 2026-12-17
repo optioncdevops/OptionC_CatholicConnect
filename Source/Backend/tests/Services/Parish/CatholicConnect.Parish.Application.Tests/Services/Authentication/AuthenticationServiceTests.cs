@@ -68,6 +68,21 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Authentication
             Assert.Equal(ParishMessages.AccountDisabled, result.StatusMessage);
         }
 
+        /// <summary>A member under 18 (not active for the sign-in, with IsUnderAge) is told the reason and gets no token.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task SignInAsync_MemberUnder18_ReturnsForbiddenWithAccountUnderAge()
+        {
+            _repository.Lookup = Account(isActive: false);
+            _repository.Lookup.Account!.IsUnderAge = true;
+
+            var result = await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ParishMessages.AccountUnderAge, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
         [Fact]
         public async Task SignInAsync_LockedAccount_ReturnsForbiddenWithAccountLocked()
         {
@@ -108,6 +123,92 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Authentication
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        /// <summary>A locked address is refused before the password is checked, with the time left in minutes, even with the right password.</summary>
+        /// <param name="seconds">The seconds left.</param>
+        /// <param name="text">The time in the message.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(900, "15 minutes")]
+        [InlineData(61, "2 minutes")]
+        public async Task SignInAsync_LockedAddress_ReturnsForbiddenWithoutCheckingThePassword(int seconds, string text)
+        {
+            _repository.Lookup = Account();
+            _repository.LockSeconds = seconds;
+
+            var result = await Service().SignInAsync(new SignInDTO { Email = " user@example.org ", Password = Password });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal($"Too many failed sign-in attempts. Try again in {text}.", result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_repository.SignInPassword);
+            Assert.Equal([("attempt", "user@example.org")], _repository.ThrottleCalls);
+        }
+
+        /// <summary>A wrong password and an unknown e-mail are both counted as an attempt of the address.</summary>
+        /// <param name="known">True when the address has an account.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task SignInAsync_WrongPasswordOrUnknownEmail_CountsTheFailure(bool known)
+        {
+            _repository.Lookup = known ? Account() : new AccountLookupResult();
+
+            var result = await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal([("attempt", "user@example.org"), ("read", "user@example.org")], _repository.ThrottleCalls);
+        }
+
+        /// <summary>The failure that reaches the limit already answers the lock.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task SignInAsync_FailureReachesTheLimit_ReturnsForbiddenWithTheTimeLeft()
+        {
+            _repository.Lookup = Account();
+            _repository.LockSecondsAfterFailure = 900;
+
+            var result = await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = "Wrong!Passw0rd" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal("Too many failed sign-in attempts. Try again in 15 minutes.", result.StatusMessage);
+        }
+
+        /// <summary>A successful sign-in forgets the failures; a disabled account does not.</summary>
+        /// <param name="isActive">True when the account is active.</param>
+        /// <param name="lastCall">The last call of the sign-in limit.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(true, "clear")]
+        [InlineData(false, "attempt")]
+        public async Task SignInAsync_RightPassword_ClearsTheFailuresOnlyWhenSignedIn(bool isActive, string lastCall)
+        {
+            _repository.Lookup = Account(isActive: isActive);
+
+            await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
+
+            Assert.Equal(lastCall, _repository.ThrottleCalls[^1].Call);
+        }
+
+        /// <summary>The three repository calls of the sign-in limit send their ActionId and the address; only the attempt sends the limits.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Repository_SignInLimit_SendsTheActionTheAddressAndTheLimits()
+        {
+            var handler = new RecordingDapperHandler();
+            var repository = new AuthenticationRepository(handler, TestUsers.Anonymous());
+
+            await repository.BeginSignInAttemptAsync("user@example.org");
+            await repository.GetSignInLockSecondsAsync("user@example.org");
+            await repository.ClearSignInFailuresAsync("user@example.org");
+
+            Assert.Equal([1, 2, 3], handler.Calls.Select(call => call.Parameters.Get<int>(Params.Common.ActionId)));
+            Assert.All(handler.Calls, call => Assert.Equal("user@example.org", call.Parameters.Get<string>(Params.Common.Email)));
+            Assert.Equal(AuthenticationLimits.SignInMaxFailures, handler.Calls[0].Parameters.Get<int>(Params.Authentication.MaxFailures));
+            Assert.Equal(AuthenticationLimits.SignInWindowMinutes, handler.Calls[0].Parameters.Get<int>(Params.Authentication.WindowMinutes));
+            Assert.Equal(AuthenticationLimits.SignInLockMinutes, handler.Calls[0].Parameters.Get<int>(Params.Authentication.LockMinutes));
         }
 
         [Fact]

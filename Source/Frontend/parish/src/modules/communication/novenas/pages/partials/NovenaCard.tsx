@@ -23,7 +23,6 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
   //#region Render
   const key = intToText(novena.id)
   const reminder = reminderLine(novena)
-  const summaryNote = novena.note !== '' ? novena.note : novena.feastNote
   const done = novena.status === NOVENA_STATUS.completed && allDaysChecked(novena)
   const longNovena = novena.totalDays > NOVENA_STANDARD_DAYS
 
@@ -82,8 +81,11 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
       <Show when={novena.prayer !== ''}>
         <PrayerPassage id={`txtNovenaPrayer${key}`} size="sm">{novena.prayer}</PrayerPassage>
       </Show>
-      <Show when={summaryNote !== ''}>
-        <Text size="xs" tone="muted">{summaryNote}</Text>
+      <Show when={novena.note !== ''}>
+        <Text id={`txtNovenaNote${key}`} size="xs" tone="muted">{novena.note}</Text>
+      </Show>
+      <Show when={novena.feastNote !== ''}>
+        <Text id={`txtNovenaFeastNote${key}`} size="xs" tone="muted">{novena.feastNote}</Text>
       </Show>
     </DevotionCard>
   )

@@ -94,3 +94,10 @@ export const isoDateInZone = (value: string | null | undefined, timeZoneId: stri
   const parts = partsInZone(date, effectiveZone(timeZoneId))
   return `${parts.year ?? ''}-${parts.month ?? ''}-${parts.day ?? ''}`
 }
+
+/** The 24-hour time `HH:mm` of a UTC timestamp in the given zone, for comparing with a stored local time; `''` when empty. */
+export const isoTimeInZone = (value: string | null | undefined, timeZoneId: string | null | undefined): string => {
+  const date = parseUtcInstant(value)
+  if (date === null) return ''
+  return new Intl.DateTimeFormat('en-GB', { timeZone: effectiveZone(timeZoneId), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
+}
