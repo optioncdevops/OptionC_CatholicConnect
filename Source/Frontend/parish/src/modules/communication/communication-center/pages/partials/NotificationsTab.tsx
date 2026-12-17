@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Bell, CheckCheck, ExternalLink, MailCheck } from '@app/components/icons/fontAwesome'
+import { Bell, CheckCheck, Inbox, ExternalLink, MailCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Row, Stack } from '@app/components/layout'
@@ -37,7 +37,7 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
       actions={<Button id="btnMarkAllRead" size="sm" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} onClick={() => { markAll.mutate(undefined, report) }}>Mark All Read</Button>}
     >
       <Stack gap={4}>
-        <Tabs id="navNotificationFilter" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label }))} />
+        <Tabs id="navNotificationFilter" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label, icon: <Icon as={item.key === 'all' ? Inbox : Bell} /> }))} />
         {notifications.isLoading && <Skeleton height="lg" />}
         {notifications.error && <Alert tone="danger" title={pageTitle}>{errorMessage(notifications.error)}</Alert>}
         {notifications.data && rows.length === 0 && <EmptyState compact title="No Notifications Found" description="Nothing here yet." icon={<Icon as={Bell} />} />}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Building2, Eye, HandHeart, MapPin, Pencil, Plus, Trash2, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -15,6 +15,9 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteInstitution, useInstitutionList, useInstitutionOptions } from '../hooks/useInstitutions'
 import type { InstitutionSummary } from '../types/Institution.types'
 import { DEFAULT_LIST_TAB, DEFAULT_STATUS, INSTITUTION_LIST_TABS, INSTITUTION_PATHS, INSTITUTIONS_TITLE, STATUS_OPTIONS, ownerLabel, ownerTone, relationOfTab, statusLabel, toInstitutionQuery, toLookupOptions } from '../utils/institutionUtils'
+
+/** The icon of each list tab, by tab key. */
+const TAB_ICONS: Record<string, AppIconComponent> = { owned: Building2, liesIn: MapPin, supported: HandHeart }
 
 /**
  * Institutions (feature 100, phase IN1): the institutions of the register the parish reads, in three tabs bound on the server (`ParishRelation`): Owned (by the parish; the
@@ -117,7 +120,7 @@ export default function InstitutionListPage() {
         <PanelBody>
           <TabbedPanel
             id="tabsInstitutions"
-            items={INSTITUTION_LIST_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, badge: item.key === tab && data ? <Badge tone="primary">{intToText(data.totalCount)}</Badge> : undefined }))}
+            items={INSTITUTION_LIST_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key] ?? Building2} />, badge: item.key === tab && data ? <Badge tone="primary">{intToText(data.totalCount)}</Badge> : undefined }))}
             value={tab}
             onChange={handleTab}
           >

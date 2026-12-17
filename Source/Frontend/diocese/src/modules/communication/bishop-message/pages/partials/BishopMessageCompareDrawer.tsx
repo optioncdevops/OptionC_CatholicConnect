@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { FilePen, FileText, History } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, DiffText, Modal, RichTextView, SecondaryCard, Spinner, TabPanel, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, DiffText, Icon, Modal, RichTextView, SecondaryCard, Spinner, TabPanel, Tabs } from '@app/components/ui'
 import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { sanitizeHtml } from '@app/utilities/sanitizeHtml'
 import { useBishopMessageVersion } from '../../hooks/useBishopMessage'
@@ -78,7 +79,7 @@ export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopM
             id="tabsBishopMessageCompare"
             value={tab}
             onChange={setTab}
-            items={[{ key: 'changes', id: 'tabCompareChanges', label: 'Changes' }, { key: 'previous', id: 'tabComparePrevious', label: previousNo === undefined ? 'Previous (None)' : `Previous (v${String(previousNo)})` }, { key: 'updated', id: 'tabCompareUpdated', label: `Updated (v${String(row.versionNo)})` }]}
+            items={[{ key: 'changes', id: 'tabCompareChanges', label: 'Changes', icon: <Icon as={FilePen} /> }, { key: 'previous', id: 'tabComparePrevious', label: previousNo === undefined ? 'Previous (None)' : `Previous (v${String(previousNo)})`, icon: <Icon as={History} /> }, { key: 'updated', id: 'tabCompareUpdated', label: `Updated (v${String(row.versionNo)})`, icon: <Icon as={FileText} /> }]}
           />
           <Show when={tab === 'changes'}>
             <TabPanel tabsId="tabsBishopMessageCompare" tabKey="changes" tabId="tabCompareChanges">

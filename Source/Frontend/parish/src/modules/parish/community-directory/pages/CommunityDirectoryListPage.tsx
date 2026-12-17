@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { BookUser, Building2, Church, GraduationCap, HandHeart, Landmark, Users } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { PageHeader, SearchBanner, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Tabs } from '@app/components/ui'
+import { Alert, Badge, Icon, Tabs } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCommunityDirectorySummary } from '../hooks/useCommunityDirectory'
 import type { CommunityDirectoryTab } from '../types/CommunityDirectory.types'
@@ -15,6 +17,9 @@ import DirectoryParishTab from './partials/DirectoryParishTab'
 import DirectorySchoolTab from './partials/DirectorySchoolTab'
 import DirectorySearchResults from './partials/DirectorySearchResults'
 import DirectoryStaffTab from './partials/DirectoryStaffTab'
+
+/** The icon of each directory tab. */
+const TAB_ICONS: Readonly<Record<CommunityDirectoryTab, AppIconComponent>> = { parish: Church, members: Users, ministries: HandHeart, staff: BookUser, council: Landmark, school: GraduationCap, groups: Building2 }
 
 /**
  * Community Directory (`/community-directory`, feature 311, menu Parish): the read-only directory of the signed-in user's parish. A banner with the counts and a
@@ -39,6 +44,7 @@ export default function CommunityDirectoryListPage() {
     key: item.key,
     id: item.id,
     label: item.label,
+    icon: <Icon as={TAB_ICONS[item.key]} />,
     badge: counts && item.countKey ? <Badge tone="neutral">{intToText(counts[item.countKey])}</Badge> : undefined,
   }))
   const stats = counts

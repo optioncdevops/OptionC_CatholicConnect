@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Eye, ListChecks, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Button, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
@@ -14,8 +14,8 @@ type AIRuleTab = (typeof AI_RULE_TABS)[keyof typeof AI_RULE_TABS]
 
 /** The sections of the page, in the order they are shown. */
 const TAB_ITEMS: TabItem<AIRuleTab>[] = [
-  { key: AI_RULE_TABS.rules, id: 'tabAIRules', label: 'Rules' },
-  { key: AI_RULE_TABS.pack, id: 'tabAIRulesPack', label: 'Rules Pack Preview' },
+  { key: AI_RULE_TABS.rules, id: 'tabAIRules', label: 'Rules', icon: <Icon as={ListChecks} /> },
+  { key: AI_RULE_TABS.pack, id: 'tabAIRulesPack', label: 'Rules Pack Preview', icon: <Icon as={Eye} /> },
 ]
 
 /** The tab id the panel of each key points back at. */
