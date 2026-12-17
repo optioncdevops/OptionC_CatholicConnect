@@ -10,11 +10,12 @@ import { CardLink, WidgetFrame } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
-import { formatDate, formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
+import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
 import { toImageDataUrl } from '@app/utilities/imageData'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
 import { useDashboardInstitutionsCard } from '../hooks/useDashboardInstitutionsCard'
+import { useParishMoment } from '../hooks/useParishMoment'
 import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, dateTileParts, ministriesOfKind, parishAddress, parishContactFacts, parishFacts } from '../utils/dashboardUtils'
 import { DASHBOARD_WIDGET_ACCENT } from '../validators/Dashboard.validator'
 import { DashboardBannerTile } from './partials/DashboardBannerTile'
@@ -39,6 +40,7 @@ export function PastorDashboard() {
   usePageTitle(PAGE_TITLE)
   const dashboard = useDashboard()
   const institutionsCard = useDashboardInstitutionsCard()
+  const { today } = useParishMoment()
   const user = useSession((state) => state.user)
   const theme = useTheme((state) => state.mode)
   //#endregion
@@ -57,7 +59,7 @@ export function PastorDashboard() {
 
   return (
     <Stack gap={5}>
-      <PageGreeting titleId="txtPageTitle" eyebrow={formatLongDate(todayIsoDate())} title={userName === '' ? 'Welcome' : `Welcome, ${userName}`}>
+      <PageGreeting titleId="txtPageTitle" eyebrow={formatLongDate(today)} title={userName === '' ? 'Welcome' : `Welcome, ${userName}`}>
         <Text id="txtDashboardParish" size="lg" weight="semibold" tone="primary">{parish.parishName}</Text>
         {user?.role ? <Text id="txtDashboardRole" tone="muted" size="md">{user.role}</Text> : null}
       </PageGreeting>

@@ -8,14 +8,16 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MassRequest
     /// </summary>
     public class MassRequestValidatorTests
     {
+        private static readonly DateTime _future = DateTime.UtcNow.Date.AddDays(30);
+
         /// <summary>A valid request of a kind.</summary>
         /// <param name="kind">The requester kind.</param>
         /// <returns>The form.</returns>
         private static MassRequestDTO Form(MassRequestKind kind = MassRequestKind.Family)
         {
             return kind == MassRequestKind.Visitor
-                ? new MassRequestDTO { RequesterKind = kind, FirstName = "Vic", LastName = "Visitor", Email = "vic@example.org", Mobile = "(555) 010-0100", Intention = "Repose", FirstChoiceDate = new DateTime(2027, 2, 10) }
-                : new MassRequestDTO { RequesterKind = kind, MemberId = 5, Intention = "Thanksgiving", FirstChoiceDate = new DateTime(2027, 1, 10), SecondChoiceDate = new DateTime(2027, 1, 17) };
+                ? new MassRequestDTO { RequesterKind = kind, FirstName = "Vic", LastName = "Visitor", Email = "vic@example.org", Mobile = "(555) 010-0100", Intention = "Repose", FirstChoiceDate = _future }
+                : new MassRequestDTO { RequesterKind = kind, MemberId = 5, Intention = "Thanksgiving", FirstChoiceDate = _future, SecondChoiceDate = _future.AddDays(7) };
         }
 
         /// <summary>The messages of an add form.</summary>
@@ -33,12 +35,28 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MassRequest
             Assert.Empty(Messages(Form(MassRequestKind.Family)));
             Assert.Empty(Messages(Form(MassRequestKind.Member)));
             Assert.Empty(Messages(Form(MassRequestKind.Visitor)));
-            Assert.True(new MassRequestUpdateDTOValidator().Validate(new MassRequestUpdateDTO { Id = 3, RequesterKind = MassRequestKind.Member, MemberId = 5, Intention = "X", FirstChoiceDate = new DateTime(2027, 1, 1) }).IsValid);
+            Assert.True(new MassRequestUpdateDTOValidator().Validate(new MassRequestUpdateDTO { Id = 3, RequesterKind = MassRequestKind.Member, MemberId = 5, Intention = "X", FirstChoiceDate = _future }).IsValid);
             Assert.True(new MassRequestApproveDTOValidator().Validate(new MassRequestApproveDTO { Id = 3, PaymentAmount = 0m }).IsValid);
             Assert.True(new MassRequestApproveDTOValidator().Validate(new MassRequestApproveDTO { Id = 3, PaymentAmount = 25.5m }).IsValid);
             Assert.True(new MassRequestRejectDTOValidator().Validate(new MassRequestRejectDTO { Id = 3, Reason = "No slot free." }).IsValid);
             Assert.True(new MassRequestQueryDTOValidator().Validate(new MassRequestQueryDTO { Status = MassRequestStatus.Approved, ChurchId = 2, FromDate = new DateTime(2026, 1, 1), ToDate = new DateTime(2026, 1, 1) }).IsValid);
             Assert.True(new MassRequestMemberQueryDTOValidator().Validate(new MassRequestMemberQueryDTO { Search = "Smi" }).IsValid);
+        }
+
+        /// <summary>A new request cannot have a first choice date in the past; today passes in every time zone, and an update keeps a date that has passed.</summary>
+        [Fact]
+        public void FirstChoiceDate_InThePast_IsRefusedOnAddOnly()
+        {
+            var form = Form();
+            form.SecondChoiceDate = null;
+
+            form.FirstChoiceDate = DateTime.UtcNow.Date.AddDays(-2);
+            Assert.Equal([ParishMessages.MassRequestFirstChoiceDatePast], Messages(form));
+
+            form.FirstChoiceDate = DateTime.UtcNow.Date;
+            Assert.Empty(Messages(form));
+
+            Assert.True(new MassRequestUpdateDTOValidator().Validate(new MassRequestUpdateDTO { Id = 3, RequesterKind = MassRequestKind.Member, MemberId = 5, Intention = "X", FirstChoiceDate = DateTime.UtcNow.Date.AddDays(-30) }).IsValid);
         }
 
         /// <summary>A role 10 member form (requester kind Member, no member id sent) still needs a member id: the frontend sends the own member from the options.</summary>
@@ -79,7 +97,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MassRequest
         [Fact]
         public void Visitor_WithoutContact_GivesTheRequiredMessages()
         {
-            var form = new MassRequestDTO { RequesterKind = MassRequestKind.Visitor, Intention = "X", FirstChoiceDate = new DateTime(2027, 1, 1) };
+            var form = new MassRequestDTO { RequesterKind = MassRequestKind.Visitor, Intention = "X", FirstChoiceDate = _future };
 
             Assert.Equal([ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.EmailRequired, ParishMessages.MobileRequired], Messages(form));
         }
@@ -165,7 +183,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MassRequest
         [Fact]
         public void Update_WithoutId_GivesRequestInvalid()
         {
-            var messages = new MassRequestUpdateDTOValidator().Validate(new MassRequestUpdateDTO { RequesterKind = MassRequestKind.Member, MemberId = 5, Intention = "X", FirstChoiceDate = new DateTime(2027, 1, 1) }).Errors.Select(error => error.ErrorMessage);
+            var messages = new MassRequestUpdateDTOValidator().Validate(new MassRequestUpdateDTO { RequesterKind = MassRequestKind.Member, MemberId = 5, Intention = "X", FirstChoiceDate = _future }).Errors.Select(error => error.ErrorMessage);
 
             Assert.Equal([ParishMessages.MassRequestInvalid], messages);
         }

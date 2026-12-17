@@ -254,6 +254,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Output.CertificateRequ
 global using CatholicConnect.Parish.Infrastructure.Models.Output.CertificateTemplate;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.ConnectCard;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.DailyReading;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Dashboard;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.Family;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.FamilyHead;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.FamilyImport;

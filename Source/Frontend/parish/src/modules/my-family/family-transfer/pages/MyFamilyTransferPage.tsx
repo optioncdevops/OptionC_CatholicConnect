@@ -91,6 +91,7 @@ export default function MyFamilyTransferPage() {
           </Show>
         }
       />
+      <Alert id="txtFamilyTransferSteps" tone="info" title="How It Works">Your parish approves the request first, then the destination parish accepts it. The Status column shows the current step.</Alert>
       <Show when={hasActive}>
         <Alert tone="info" title="Request In Progress">Your family has an open transfer request; a new one can be made once it is completed, rejected or canceled.</Alert>
       </Show>

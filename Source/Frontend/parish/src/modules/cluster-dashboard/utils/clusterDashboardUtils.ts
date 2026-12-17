@@ -1,6 +1,6 @@
 import type { FieldOption } from '@app/components/formControls'
 import type { PrintableTableColumn } from '@app/components/ui'
-import { formatDate, formatUtcDateTime, shiftIsoDate, todayIsoDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, formatUtcDateTime, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   ClusterDashboard,
@@ -146,7 +146,7 @@ export const reportHighlights = (key: ClusterReportKey, dashboard: ClusterDashbo
 }
 
 /** The date and start time of an event. */
-export const eventWhen = (event: ClusterDashboardEvent): string => (event.isAllDay || !event.timeFrom ? formatDate(event.startDate) : `${formatDate(event.startDate)} ${toInputTime(event.timeFrom)}`)
+export const eventWhen = (event: ClusterDashboardEvent): string => (event.isAllDay || !event.timeFrom ? formatDate(event.startDate) : `${formatDate(event.startDate)} ${formatClockTime(event.timeFrom)}`)
 
 /** The period line of a report. */
 export const periodLine = (values: ClusterDashboardFilterValues): string => `Period: ${formatDate(values.fromDate)} To ${formatDate(values.toDate)}`

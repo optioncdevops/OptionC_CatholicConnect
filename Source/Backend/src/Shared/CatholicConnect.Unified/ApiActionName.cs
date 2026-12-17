@@ -2164,6 +2164,9 @@ namespace CatholicConnect.Unified
             /// <summary>Signs a parish user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
+            /// <summary>Puts the token of the request on the deny list (SessionController).</summary>
+            public const string SignOut = nameof(SignOut);
+
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
 
@@ -2256,6 +2259,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Returns the photo the page header shows for the signed-in user: the member photo or the user photo (ProfileController).</summary>
+            public const string GetAccountPhoto = nameof(GetAccountPhoto);
 
             /// <summary>Uploads the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
@@ -4262,6 +4268,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one banner image of the parish for the dashboard.</summary>
             public const string GetDashboardBanner = nameof(GetDashboardBanner);
+
+            /// <summary>Returns the server time and the time zone of the parish's diocese for the dashboard.</summary>
+            public const string GetParishClock = nameof(GetParishClock);
 
             /// <summary>Returns the Parish 360 View of the parish.</summary>
             public const string GetParish360 = nameof(GetParish360);

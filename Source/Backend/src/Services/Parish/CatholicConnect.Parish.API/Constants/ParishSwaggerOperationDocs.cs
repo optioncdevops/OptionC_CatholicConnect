@@ -64,6 +64,21 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of SessionController.
+        /// </summary>
+        public static class Session
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Ends the session of a parish user.";
+
+            /// <summary>Summary of SignOut.</summary>
+            public const string SignOutSummary = "Sign out";
+
+            /// <summary>Description of SignOut.</summary>
+            public const string SignOutDescription = "Puts the token of the request on the deny list, so a copy of it is refused with 401 from now on.";
+        }
+
+        /// <summary>
         /// Swagger text of UserRightController.
         /// </summary>
         public static class UserRight
@@ -251,6 +266,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of GetPhoto.</summary>
             public const string GetPhotoDescription = "Returns the photo of the signed-in user as an image file (image/png or image/jpeg).";
 
+            /// <summary>Summary of GetAccountPhoto.</summary>
+            public const string GetAccountPhotoSummary = "Get my header photo";
+
+            /// <summary>Description of GetAccountPhoto.</summary>
+            public const string GetAccountPhotoDescription = "Returns the photo the page header shows for the signed-in user (image/png or image/jpeg): the member photo first for a parishioner, the account photo first for every other role; 404 when there is neither.";
+
             /// <summary>Summary of UploadPhoto.</summary>
             public const string UploadPhotoSummary = "Upload my photo";
 
@@ -369,7 +390,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string GetPastorHistorySummary = "Get the pastor history";
 
             /// <summary>Description of GetPastorHistory.</summary>
-            public const string GetPastorHistoryDescription = "Returns one page of the priests posted to the parish with their role and the dates from and to (no end date while still serving), newest first by default; sort keys pastor, role, dateFrom, dateTo.";
+            public const string GetPastorHistoryDescription = "Returns one page of the priests posted to the parish with their role and the dates from and to (no end date while still serving), newest first by default; the current priest without an open posting is listed with id 0 and no start date; sort keys pastor, role, dateFrom, dateTo.";
 
             /// <summary>Summary of UpdateParish.</summary>
             public const string UpdateParishSummary = "Save the parish profile";
@@ -3990,6 +4011,12 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetDashboardBanner.</summary>
             public const string GetDashboardBannerDescription = "Returns one banner image of the parish (image/png or image/jpeg); a banner of another parish answers 404.";
+
+            /// <summary>Summary of GetParishClock.</summary>
+            public const string GetParishClockSummary = "Get the clock of the parish";
+
+            /// <summary>Description of GetParishClock.</summary>
+            public const string GetParishClockDescription = "Returns the server time (UTC) and the time zone of the parish's diocese, so the dashboard shows the parish's own day; the zone is null when the diocese has none.";
         }
 
         /// <summary>

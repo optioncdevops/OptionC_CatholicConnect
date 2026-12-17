@@ -6,7 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormRequiredNote, FormTextarea } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -93,10 +93,10 @@ function NewCertificateRequestForm({ entries, pageTitle, onClose }: NewCertifica
           searchable={false}
           columnMenu={false}
           emptyTitle="No Certificates Available"
-          emptyDescription="There is no Baptism, First Holy Communion, Confirmation or Matrimony record you can request a certificate for."
+          emptyDescription={requested > 0 ? 'Every certificate you can ask for already has a request. The Certificate Requests list shows its status.' : 'There is no Baptism, First Holy Communion, Confirmation or Matrimony record you can request a certificate for. If you received a sacrament that is not shown, please contact the parish office; they can search the register for you.'}
         />
-        <FormTextField control={control} id="txtCertificatePurpose" name="purpose" label="Purpose" required placeholder="Enter purpose" maxLength={CERTIFICATE_REQUEST_LIMITS.purpose} hint="For example a school admission, a marriage preparation or a visa." autoFocus />
-        <FormTextarea control={control} id="txtaCertificateRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={CERTIFICATE_REQUEST_LIMITS.remarks} />
+        <FormTextarea control={control} id="txtaCertificatePurpose" name="purpose" label="Purpose" required autoFocus placeholder="Enter purpose" rows={2} maxLength={CERTIFICATE_REQUEST_LIMITS.purpose} showCount hint="For example a school admission, a marriage preparation or a visa." />
+        <FormTextarea control={control} id="txtaCertificateRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={CERTIFICATE_REQUEST_LIMITS.remarks} showCount />
         <FormRequiredNote id="txtNewCertificateRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Send} />} id="btnSubmitCertificateRequest" type="submit" variant="primary" loading={isSubmitting} disabled={free.length === 0}>Request</Button>

@@ -141,6 +141,46 @@ namespace CatholicConnect.Parish.Application.Services.Dashboard
             return result;
         }
 
+        /// <summary>
+        /// Returns the clock of the dashboard: the server time and the time zone of the parish's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the dashboard show the parish's own day, whatever the clock and the zone of the browser are.
+        /// Request Flow: DashboardController.GetParishClock() -> DashboardService.GetParishClockAsync() -> IDashboardRepository.GetTimeZoneIdAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: The time is the server's; the zone is null when the diocese has none (the client then uses the zone of the browser with the server time).
+        /// Repository Interaction: Calls IDashboardRepository.GetTimeZoneIdAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a ParishClockResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the clock.</returns>
+        public async Task<ResultArgs> GetParishClockAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    string? timeZoneId = await repository.GetTimeZoneIdAsync();
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = new ParishClockResult { UtcNow = DateTime.UtcNow, TimeZoneId = timeZoneId };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetParishClockFailed, userContext.ParishId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
     }
 }

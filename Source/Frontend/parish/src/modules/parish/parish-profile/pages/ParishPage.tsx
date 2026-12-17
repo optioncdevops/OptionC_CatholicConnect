@@ -10,7 +10,7 @@ import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, RichTextVi
 import { RowList, SectionPanel } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
-import { toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useParishLogo, useParishProfile } from '../hooks/useParishProfile'
 import type { ParishMassTime, ParishMinistry, ParishOfficeDay, ParishStaffMember } from '../types/ParishProfile.types'
@@ -49,7 +49,7 @@ export default function ParishPage() {
   //#region Columns
   const massColumns = useMemo<ColumnDef<ParishMassTime>[]>(() => [
     { id: 'when', header: 'Day Or Date', enableSorting: false, accessorFn: (row) => massWhen(row) },
-    { id: 'startsAt', header: 'Time', accessorFn: (row) => toInputTime(row.startsAt) },
+    { id: 'startsAt', header: 'Time', accessorFn: (row) => formatClockTime(row.startsAt), sortingFn: (a, b) => a.original.startsAt.localeCompare(b.original.startsAt) },
     { id: 'languageName', header: 'Language', accessorKey: 'languageName' },
     { id: 'placeName', header: 'Place', accessorKey: 'placeName' },
   ], [])
@@ -100,7 +100,7 @@ export default function ParishPage() {
           <BentoGrid>
             <BentoCell span={7}>
               <IdentityHero id="cardParishBanner" name={parish.name} imageSrc={logoUrl} eyebrow={joinFilled([parish.dioceseName, parish.vicariateName], ' \u00b7 ')} place={parishAddressLine(parish)} placeIcon={<Icon as={MapPin} size="sm" />}>
-                <Badge tone="neutral">{`Id: ${parish.code}`}</Badge>
+                <Show when={parish.code}><Badge tone="neutral">{`Id: ${parish.code}`}</Badge></Show>
                 <Show when={year}><Badge tone="gold">{`Est. ${year}`}</Badge></Show>
                 <Show when={parish.patron}><Badge tone="primary">{`Patron: ${parish.patron}`}</Badge></Show>
                 <Show when={languages}><Badge tone="info">{languages}</Badge></Show>
@@ -124,7 +124,7 @@ export default function ParishPage() {
                 <DefinitionGrid
                   columns={3}
                   items={[
-                    { id: 'txtParishCode', label: 'Parish Id', value: parish.code },
+                    ...(parish.code ? [{ id: 'txtParishCode', label: 'Parish Id', value: parish.code }] : []),
                     { id: 'txtParishPatron', label: 'Patron', value: parish.patron },
                     { id: 'txtParishDiocese', label: 'Diocese', value: parish.dioceseName },
                     { id: 'txtParishVicariate', label: 'Deanery', value: parish.vicariateName },

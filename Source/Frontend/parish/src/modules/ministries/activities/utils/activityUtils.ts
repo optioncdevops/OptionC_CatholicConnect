@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import { toInputDateTime } from '@app/utilities/dateFormat'
+import { isoDatePart, toInputDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Activity, ActivityBaseInput, ActivityFormValues, ActivityInput, ActivityKind, ActivityQuery, ActivityRouteState, ActivityUpdateInput,
@@ -75,6 +75,19 @@ export const activityStatusTone = (status: number | null): 'success' | 'danger' 
     default: return 'neutral'
   }
 }
+
+/** The label of an activity whose day has passed while it is still planned or pending. */
+export const ACTIVITY_OVERDUE_LABEL = 'Overdue'
+
+/** True when the day of the activity has passed and its saved status is still Planned (1) or Pending (2). The whole day counts, so an activity of today is never overdue; the saved status is not changed. */
+export const isOverdueActivity = (activity: { startsAt: string; status: number | null }): boolean => {
+  const day = isoDatePart(activity.startsAt)
+  return (activity.status === 1 || activity.status === 2) && day !== '' && day < todayIsoDate()
+}
+
+/** The status of a list row as text, for an export: the saved status, with the overdue label after it. */
+export const activityRowStatusText = (activity: { startsAt: string; status: number | null }): string =>
+  isOverdueActivity(activity) ? `${activityStatusText(activity.status)}, ${ACTIVITY_OVERDUE_LABEL}` : activityStatusText(activity.status)
 
 /** A new form: nothing typed, no status ("Yet To Start"). */
 export const emptyActivity = (): ActivityFormValues => ({

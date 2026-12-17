@@ -28,6 +28,7 @@ import {
   themeFormDropdownOptionClass,
   themeFormDropdownOptionDisabledClass,
   themeFormDropdownGroupOptionsClass,
+  themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { useLatest } from "@app/hooks/useLatest";
 import { FormFieldLabel } from "./FormFieldLabel";
@@ -873,7 +874,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
                 "truncate",
                 !selectedLabel &&
                   !mergedError &&
-                  "text-slate-400 dark:text-slate-500",
+                  themeFormControlPlaceholderClass,
                 !selectedLabel && mergedError && "text-danger-500",
               )}
             >

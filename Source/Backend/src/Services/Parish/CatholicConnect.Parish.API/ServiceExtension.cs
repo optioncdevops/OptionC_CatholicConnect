@@ -21,6 +21,7 @@
 
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<ITokenRevocationRepository, TokenRevocationRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
@@ -142,6 +143,7 @@
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ISignOutService, SignOutService>();
             services.AddScoped<ICfrLaunchService, CfrLaunchService>();
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IUserRightService, UserRightService>();

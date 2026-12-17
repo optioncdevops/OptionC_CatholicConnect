@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, TextLink } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteSong, useSongCategories, useSongs } from '../hooks/useSongs'
 import type { SongRow } from '../types/Song.types'
@@ -57,9 +57,9 @@ export default function SongListPage() {
   const columns = useMemo<ColumnDef<SongRow>[]>(() => [
     { id: 'category', header: 'Category', accessorKey: 'categoryName' },
     { id: 'title', header: 'Song Name', accessorKey: 'title' },
-    { id: 'link', header: 'Song Link', accessorKey: 'link', enableSorting: false },
+    { id: 'link', header: 'Song Link', accessorFn: (row) => row.link || '-', enableSorting: false, cell: ({ row }) => (row.original.link ? <TextLink id={`lnkSong${String(row.original.id)}`} href={row.original.link}>{row.original.link}</TextLink> : '-') },
     actionsColumn<SongRow>((row) => [
-      { key: 'edit', id: access.canWrite ? 'menuItemEditSong' : 'menuItemViewSong', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-song', { state: { id: row.id } }) } },
+      { key: 'edit', id: access.canWrite ? 'menuItemEditSong' : 'menuItemViewSong', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate('/edit-song', { state: { id: row.id } }) } },
       ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteSong', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
         : []),

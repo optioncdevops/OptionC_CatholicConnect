@@ -83,6 +83,29 @@ namespace CatholicConnect.Parish.API.Controllers.Profile
         }
 
         /// <summary>
+        /// Returns the photo the page header shows for the signed-in user as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the uploaded photo next to the name in the header for every role; the browser never receives a file path.
+        /// Request Flow: Client API GET -> ProfileController.GetAccountPhoto() -> IProfileService.GetAccountPhotoAsync() -> Database and file folder.
+        /// Validation Details: The token must carry a user.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IProfileService.GetAccountPhotoAsync().
+        /// Response Details: The image file (image/png or image/jpeg) with status 200, or the ResultArgs envelope with 401, 404, 500.
+        /// </remarks>
+        /// <returns>The image.</returns>
+        /// <response code="200">The image.</response>
+        /// <response code="404">No photo.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetAccountPhoto)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Profile.GetAccountPhotoSummary, Description = ParishSwaggerOperationDocs.Profile.GetAccountPhotoDescription)]
+        public async Task<IActionResult> GetAccountPhoto()
+        {
+            return ApiFileResultArgs(await service.GetAccountPhotoAsync(), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns the signature of the signed-in user as an image file.
         /// </summary>
         /// <remarks>

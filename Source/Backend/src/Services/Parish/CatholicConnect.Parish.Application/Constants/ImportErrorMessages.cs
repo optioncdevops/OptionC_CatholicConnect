@@ -109,7 +109,8 @@ namespace CatholicConnect.Parish.Application.Constants
             new(MemberImportErrors.LoginEmailInvalid, ParishMessages.LoginEmailInvalid),
             new(MemberImportErrors.LoginEmailExists, ParishMessages.LoginEmailExists),
             new(MemberImportErrors.PasswordInvalid, ParishMessages.PasswordInvalid),
-            new(MemberImportErrors.FamilyHasError, ParishMessages.ImportFamilyHasError)
+            new(MemberImportErrors.FamilyHasError, ParishMessages.ImportFamilyHasError),
+            new(MemberImportErrors.SignInUnderAge, ParishMessages.SignInUnderAge)
         ];
 
         /// <summary>

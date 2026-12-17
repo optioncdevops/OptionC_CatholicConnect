@@ -1,4 +1,12 @@
 
+/** The time of the server and the time zone of the parish (`ParishClockResult`): the dashboard's day follows them, not the clock of the device. */
+export interface ParishClock {
+  /** The server's time in UTC. */
+  utcNow: string
+  /** The IANA time zone of the diocese, or null when it has none. */
+  timeZoneId?: string | null
+}
+
 /** The parish header of the dashboard (`DashboardParishResult`): the letterhead, the patron, the vicariate, the dates and the pastor. */
 export interface DashboardParish {
   parishName: string

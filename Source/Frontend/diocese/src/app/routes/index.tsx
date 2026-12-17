@@ -1,7 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
+import { RouteErrorPage } from '@app/components/layout/RouteErrorPage'
 import { PageSpinner } from '@app/components/ui'
 import { AIAssistantButton } from '@modules/ai-assistant'
 import { loginRoute } from '@modules/authentication/routes'
@@ -45,7 +46,7 @@ import { userRightRoutes } from '@modules/administration/user-rights'
 import { vicariateRoutes } from '@modules/diocese/vicariates'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes/index.tsx`, exported by its barrel) and lazy-loads its pages. */
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   { ...loginRoute, HydrateFallback: PageSpinner },
   ...passwordResetRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
@@ -61,4 +62,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+/** Every route sits under one parent whose error page is shown when a page or its file cannot be loaded. */
+export const router = createBrowserRouter([{ errorElement: <RouteErrorPage />, HydrateFallback: PageSpinner, children: appRoutes }])
