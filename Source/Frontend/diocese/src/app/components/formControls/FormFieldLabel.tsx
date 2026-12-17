@@ -44,7 +44,7 @@ export function FormFieldLabel({
   const labelText = (
     <span className="inline-flex flex-wrap items-center gap-1">
       <span>{label}</span>
-      {required && <span className="text-danger-500">*</span>}
+      {required && <span className="text-danger-500 in-data-[readonly=true]:hidden">*</span>}
       {optional && !required && showOptionalLabel && (
         <span className={themeOptionalLabelSuffixClass}> (optional)</span>
       )}

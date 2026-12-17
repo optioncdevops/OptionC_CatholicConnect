@@ -210,7 +210,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPortalAccess" title="Portal Access">
           <Stack gap={4}>
-            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below." />
+            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below. Only a member aged 18 or above can sign in." />
             <Show when={hasPortalAccess}>
               <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />

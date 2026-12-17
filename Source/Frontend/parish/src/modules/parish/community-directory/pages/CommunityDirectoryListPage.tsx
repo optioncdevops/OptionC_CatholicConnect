@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { BookUser, Building2, Church, GraduationCap, HandHeart, Landmark, Users } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -9,7 +10,7 @@ import { Alert, Badge, Icon, Tabs } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCommunityDirectorySummary } from '../hooks/useCommunityDirectory'
 import type { CommunityDirectoryTab } from '../types/CommunityDirectory.types'
-import { COMMUNITY_DIRECTORY_PAGE_TITLE, COMMUNITY_DIRECTORY_TABS } from '../utils/communityDirectoryUtils'
+import { COMMUNITY_DIRECTORY_PAGE_TITLE, COMMUNITY_DIRECTORY_TABS, directoryTabFromState } from '../utils/communityDirectoryUtils'
 import DirectoryCouncilTab from './partials/DirectoryCouncilTab'
 import DirectoryMembersTab from './partials/DirectoryMembersTab'
 import DirectoryMinistriesTab from './partials/DirectoryMinistriesTab'
@@ -25,16 +26,17 @@ const TAB_ICONS: Readonly<Record<CommunityDirectoryTab, AppIconComponent>> = { p
  * Community Directory (`/community-directory`, feature 311, menu Parish): the read-only directory of the signed-in user's parish. A banner with the counts and a
  * search across the whole directory, then the tabs of the design: Parish, Members, Ministries, Parish Staff, Parish Council, School and Groups. Only the open
  * tab is read; growing lists load 24 cards at a time on the server (rule F-14). A Message icon opens New Message for a person who can sign in; the
- * household's listing choices are in Account & Security, Privacy Settings; "I'm interested" is not built yet.
+ * household's listing choices are in Account & Security, Privacy Settings. Another page can open a tab with `{ tab }` in the route state.
  */
 export default function CommunityDirectoryListPage() {
-  //#region States
-  const [tab, setTab] = useState<CommunityDirectoryTab>('parish')
-  const [search, setSearch] = useState('')
+  //#region Hooks
+  const { state } = useLocation()
+  const summary = useCommunityDirectorySummary()
   //#endregion
 
-  //#region Hooks
-  const summary = useCommunityDirectorySummary()
+  //#region States
+  const [tab, setTab] = useState(() => directoryTabFromState(state))
+  const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search.trim(), appConfig.searchDebounceMs)
   //#endregion
 

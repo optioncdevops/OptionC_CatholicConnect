@@ -151,7 +151,7 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
   const staticIcons = new Map(NAV_ITEMS.map(({ to, icon }) => [to, icon]))
   const activePath = useActivePath(nodes)
   return (
-    <nav aria-label="Main" className={cn('flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3', collapsed && 'items-center')}>
+    <nav aria-label="Main" className={cn('flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-3', collapsed && 'items-center px-1')}>
       {nodes.map((node) => {
         if (collapsed) {
           if (node.type === 'header') return <hr key={node.key} className="my-2 w-6 border-line" />
@@ -304,8 +304,8 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
           {organizationAccess.canRead
-            ? <Link id="lnkOrganizationName" to="/organization-profile" aria-label="Open Organization Profile" className="min-w-0 max-w-80 flex-1 truncate rounded-md text-sm font-semibold text-fg transition-colors hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600 sm:flex-none">{organizationName}</Link>
-            : <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-none">{organizationName}</span>}
+            ? <Link id="lnkOrganizationName" to="/organization-profile" aria-label="Open Organization Profile" className="min-w-0 max-w-80 flex-1 truncate rounded-md text-sm font-semibold text-fg transition-colors hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600 sm:flex-initial">{organizationName}</Link>
+            : <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-initial">{organizationName}</span>}
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} tooltipSide="left" />

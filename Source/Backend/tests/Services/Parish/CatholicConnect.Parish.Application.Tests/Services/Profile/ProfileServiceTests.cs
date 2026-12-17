@@ -9,13 +9,14 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
         private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
         private readonly FakeProfileRepository _repository = new();
+        private readonly FakeMemberProfileRepository _member = new();
         private readonly FakeFileHandlerService _files = new();
         private readonly CommunicationCenter.FakeCfrArcAlertsClient _arcAlerts = new();
         private readonly FakeParishMailService _mail = new();
 
         private ProfileService Service(UserContextData? user = null)
         {
-            return new ProfileService(_repository, _files, _mail, user ?? TestUsers.SignedIn(), _arcAlerts, NullLogger<ProfileService>.Instance);
+            return new ProfileService(_repository, _member, _files, _mail, user ?? TestUsers.SignedIn(), _arcAlerts, NullLogger<ProfileService>.Instance);
         }
 
         private static FormFile Photo(string name)
@@ -530,6 +531,88 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Profile
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        /// <summary>With both photos stored, a parishioner gets the member photo and every other role the account photo.</summary>
+        /// <param name="roleId">The role of the user.</param>
+        /// <param name="expected">The first byte of the expected file.</param>
+        /// <param name="contentType">The expected media type.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(ParishRoleIds.Member, 1, "image/png")]
+        [InlineData(2, 2, "image/jpeg")]
+        public async Task GetAccountPhotoAsync_BothPhotos_ReturnsTheOneOfTheRole(int roleId, byte expected, string contentType)
+        {
+            _member.PhotoFileName = "member.png";
+            _repository.PhotoFileName = "account.jpg";
+            _files.Files[$"{ParishFilePaths.MemberPhotoFolder}/member.png"] = [1];
+            _files.Files[$"{ParishFilePaths.PhotoFolder}/account.jpg"] = [2];
+
+            var result = await Service(new UserContextData { UserId = 7, ParishId = 12, RoleId = roleId }).GetAccountPhotoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var file = Assert.IsType<FileDownloadResult>(result.ResultData);
+            Assert.Equal([expected], file.Content);
+            Assert.Equal(contentType, file.ContentType);
+            Assert.Null(_member.ReceivedMemberId);
+        }
+
+        /// <summary>When the first photo is not stored, or its file is missing, the other photo is returned.</summary>
+        /// <param name="roleId">The role of the user.</param>
+        /// <param name="memberPhoto">The stored name of the member photo.</param>
+        /// <param name="accountPhoto">The stored name of the account photo.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(ParishRoleIds.Member, null, "stored.png")]
+        [InlineData(ParishRoleIds.Member, "missing.png", "stored.png")]
+        [InlineData(2, "stored.png", null)]
+        [InlineData(2, "stored.png", "missing.png")]
+        public async Task GetAccountPhotoAsync_FirstPhotoNotThere_ReturnsTheOther(int roleId, string? memberPhoto, string? accountPhoto)
+        {
+            _member.PhotoFileName = memberPhoto;
+            _repository.PhotoFileName = accountPhoto;
+            _files.Files[$"{(roleId == ParishRoleIds.Member ? ParishFilePaths.PhotoFolder : ParishFilePaths.MemberPhotoFolder)}/stored.png"] = _png;
+
+            var result = await Service(new UserContextData { UserId = 7, ParishId = 12, RoleId = roleId }).GetAccountPhotoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(_png, Assert.IsType<FileDownloadResult>(result.ResultData).Content);
+        }
+
+        /// <summary>A user without any photo gets not found.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetAccountPhotoAsync_NoPhoto_ReturnsNotFound()
+        {
+            var result = await Service().GetAccountPhotoAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        /// <summary>A request without a user is refused without a read.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetAccountPhotoAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetAccountPhotoAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+            Assert.Equal(0, _member.Calls);
+        }
+
+        /// <summary>A failing repository answers the internal-server error.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetAccountPhotoAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetAccountPhotoAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
     }
 }

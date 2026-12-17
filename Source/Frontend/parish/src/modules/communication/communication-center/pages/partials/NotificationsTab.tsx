@@ -7,7 +7,7 @@ import { Row, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Tabs, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDateTime } from '@app/utilities/dateFormat'
-import { useCenterNotifications, useCommunicationAction } from '../../hooks/useCommunicationCenter'
+import { useCenterNotifications, useCommunicationAction, useNotificationSummary } from '../../hooks/useCommunicationCenter'
 import { communicationCenterService } from '../../services/communicationCenterService'
 import { COMMUNICATION_PAGE_SIZE, NOTIFICATION_FILTERS } from '../../utils/communicationCenterUtils'
 
@@ -20,6 +20,7 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
   //#region Hooks
   const navigate = useNavigate()
   const notifications = useCenterNotifications({ pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE, unreadOnly: filter === 'unread' })
+  const summary = useNotificationSummary()
   const markRead = useCommunicationAction(communicationCenterService.markNotificationRead)
   const markAll = useCommunicationAction(communicationCenterService.markAllNotificationsRead)
   //#endregion
@@ -34,7 +35,7 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
     <PrimaryCard
       id="cardParishNotifications"
       title="Notifications"
-      actions={<Button id="btnMarkAllRead" size="sm" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} onClick={() => { markAll.mutate(undefined, report) }}>Mark All Read</Button>}
+      actions={<Button id="btnMarkAllRead" size="sm" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={() => { markAll.mutate(undefined, report) }}>Mark All Read</Button>}
     >
       <Stack gap={4}>
         <Tabs id="navNotificationFilter" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label, icon: <Icon as={item.key === 'all' ? Inbox : Bell} /> }))} />

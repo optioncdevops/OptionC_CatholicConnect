@@ -52,6 +52,26 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Dashboard
             return dashboard;
         }
 
+        /// <summary>
+        /// Reads the time zone of the diocese of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The clock of the dashboard.
+        /// Request Flow: IDashboardService.GetParishClockAsync() -> IDashboardRepository.GetTimeZoneIdAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the parish of the token.
+        /// Repository Interaction: Runs QueryText.ParishTimeZone through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The IANA id, or null when the diocese has none or the parish is gone.
+        /// </remarks>
+        /// <returns>The IANA id, or null.</returns>
+        public async Task<string?> GetTimeZoneIdAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            string? timeZoneId = await dapperHandler.QueryFirstOrDefaultAsync<string>(QueryText.ParishTimeZone, parameters, CommandType.Text);
+            return timeZoneId;
+        }
+
         #endregion GET Methods
     }
 }

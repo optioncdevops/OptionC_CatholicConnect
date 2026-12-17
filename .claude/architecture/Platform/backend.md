@@ -475,7 +475,8 @@ Event checklist status and sponsorship types (2026-11-30): `Checklist/SetTaskSta
 
 - Event dashboard (D58): the figures are filtered per page right in `DashboardAccessFilter`; the result carries `access`.
 
-- Event (D68): a token deny list (`Event.RevokedToken`, `POST Session/SignOut`, `jti` claim) makes Sign Out end the session on the server; the other services still rely on token expiry.
+- Event (D68): a token deny list (`Event.RevokedToken`, `POST Session/SignOut`, `jti` claim) makes Sign Out end the session on the server; since 2026-12-16 the Parish API does the same (next item), the other services still rely on token expiry.
+- Parish (2026-12-16, scripts 931 and 940, **applied to the development database on 2026-12-16 only**; both must run before the new Parish API is deployed): its own deny list (`Parish.RevokedToken`, `jti` claim, `POST Session/SignOut`) and sign-in lockout (`Parish.SignInThrottle`: five failures per typed address in 15 minutes lock it for 15 minutes). Each deny list is read only by the API that owns it, so a signed-out Parish token is still accepted until it expires by the other APIs that take it (Diocese, Event, Report, AIAssistant). The Parish sign-in still has no limit per IP address (the Diocese sign-in has neither limit). A member under 18 cannot sign in to the Parish portal (scripts 936 and 937, applied to the development database on 2026-12-17 only; rule: `../Parish/backend.md` section 3). Open items: `../Parish/backend.md` section 8.
 
 - Event (D71): `Event.TokenCutoff` + `Event.usp_TokenCutoff_Manage` (script 681, ActionId 1 set, 2 get). Change Password sets the staff user's cut-off to the current whole second and answers a fresh `SignInResult`; every staff token issued before the cut-off (`iat`) is refused with 401 by `TokenRevocationEvents` (tokens carry `iat` now; one with none counts as older). Participant tokens are not covered.
 

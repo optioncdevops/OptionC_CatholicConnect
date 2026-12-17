@@ -17,7 +17,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.MassSchedule
         /// <summary>Gets or sets a value indicating whether the church is a mission parish of the signed-in parish.</summary>
         public bool IsMissionParish { get; set; }
 
-        /// <summary>Gets or sets the number of live schedules.</summary>
+        /// <summary>Gets or sets the number of mass times of the live schedules (what the schedule of the church lists).</summary>
         public int ScheduleCount { get; set; }
     }
 

@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { isFutureIsoDate, isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { isFutureIsoDate, isoDatePart, todayIsoDate, wholeYearsSince } from '@app/utilities/dateFormat'
 
 /** The column sizes of Parish.Family and the rules of the API validators (`FamilyLimits`, `FamilyDTOValidator`, `FamilyBulkUpdateDTOValidator`, `FamilyTransferRequestDTOValidator` with `FamilyTransferLimits`); the API is authoritative. */
 export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, transferReason: 500, transferRemarks: 500, transferDestinationPageSize: 20, bulkMaxFamilies: 500, newFamilyMaxMembers: 50, householdPageSize: 20 } as const)
 
 /** The column sizes of Parish.Member and the sign-in rules of the API validator (`MemberLimits`, `FamilyMemberDTOValidator`); the API is authoritative. */
-export const FAMILY_MEMBER_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, email: 255, phone: 20, passwordMin: 8, passwordMax: 40 } as const)
+export const FAMILY_MEMBER_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, email: 255, phone: 20, passwordMin: 8, passwordMax: 40, signInMinimumAge: 18 } as const)
 
 /** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text). */
 export const FAMILY_UNITED_STATES_ID = '1'
@@ -42,6 +42,7 @@ export const FAMILY_MESSAGES = Object.freeze({
   mobileRequired: 'Mobile Number Is Required.',
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   signInDataRequired: 'Sign-In Email And Password Are Required For Sign-In Access.',
+  signInUnderAge: 'Sign-in access is not allowed for a member under 18.',
   loginEmailInvalid: 'Enter A Valid Sign-In Email Address.',
   loginEmailExists: 'An Account With This Sign-In Email Already Exists.',
   passwordInvalid: 'Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
@@ -153,6 +154,7 @@ export const familyMemberSchema = (codeRequired: boolean, headTaken: boolean, us
       if (isFutureIsoDate(v.dateOfBirth)) ctx.addIssue({ code: 'custom', path: ['dateOfBirth'], message: FAMILY_MESSAGES.dateOfBirthInFuture })
       if (v.isHead && headTaken) ctx.addIssue({ code: 'custom', path: ['isHead'], message: FAMILY_MESSAGES.oneHeadOnly })
       if (!v.hasPortalAccess) return
+      if ((wholeYearsSince(v.dateOfBirth) ?? FAMILY_MEMBER_FIELD_LIMITS.signInMinimumAge) < FAMILY_MEMBER_FIELD_LIMITS.signInMinimumAge) ctx.addIssue({ code: 'custom', path: ['hasPortalAccess'], message: FAMILY_MESSAGES.signInUnderAge })
       if (v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: FAMILY_MESSAGES.signInDataRequired })
       else if (v.loginEmail.length > FAMILY_MEMBER_FIELD_LIMITS.email || !z.email().safeParse(v.loginEmail).success) ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: FAMILY_MESSAGES.loginEmailInvalid })
       else if (usedLoginEmails.includes(v.loginEmail.toLowerCase())) ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: FAMILY_MESSAGES.loginEmailExists })

@@ -52,6 +52,21 @@ namespace CatholicConnect.Parish.Application.Contracts.Profile
         /// <returns>ResultArgs containing the file.</returns>
         Task<ResultArgs> GetPhotoAsync();
 
+        /// <summary>
+        /// Returns the photo the page header shows for the signed-in user as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the uploaded photo next to the name in the header for every role; the browser never receives a path.
+        /// Request Flow: ProfileController.GetAccountPhoto() -> IProfileService.GetAccountPhotoAsync() -> IMemberProfileRepository.GetPhotoFileNameAsync(), IProfileRepository.GetPhotoFileNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A parishioner (ParishRoleIds.Member) uploads the photo of the member record and the staff the photo of the account, so the member photo comes first for
+        /// a parishioner and the account photo first for every other role; the other one is used when the first is not there.
+        /// Repository Interaction: Calls IMemberProfileRepository.GetPhotoFileNameAsync() (the own member) and IProfileRepository.GetPhotoFileNameAsync().
+        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound (neither photo); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the file.</returns>
+        Task<ResultArgs> GetAccountPhotoAsync();
+
         #endregion GET Methods
 
         #region POST Methods

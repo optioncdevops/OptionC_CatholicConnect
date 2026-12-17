@@ -7,6 +7,7 @@ export const dashboardKeys = {
   dashboard: ['dashboard', 'data'] as const,
   banner: (id: number) => ['dashboard', 'banner', id] as const,
   institutions: ['dashboard', 'institutions'] as const,
+  clock: ['dashboard', 'clock'] as const,
 }
 
 /** The dashboard of the parish (the sections follow the role's rights on the server). */

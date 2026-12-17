@@ -39,6 +39,7 @@ import {
   themeMultiSelectTriggerValueClass,
   themeMultiSelectTriggerValueScrollClass,
   themeMultiSelectTriggerActionsClass,
+  themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { AppIcon } from "@app/components/icons";
 import { FormDropdownGroupHeading } from "./FormDropdownGroupHeading";
@@ -655,7 +656,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
               <span
                 className={cn(
                   "min-w-0 max-w-full truncate",
-                  !mergedError && "text-slate-400 dark:text-slate-500",
+                  !mergedError && themeFormControlPlaceholderClass,
                   mergedError && "text-danger-500",
                 )}
               >

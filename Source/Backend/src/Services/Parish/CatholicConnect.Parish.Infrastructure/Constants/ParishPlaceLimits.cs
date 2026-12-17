@@ -10,6 +10,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest parish or mission parish code (dbo.Parish.Code nvarchar(20)).</summary>
         public const int CodeMaxLength = 20;
 
+        /// <summary>The start of a parish code the data migration generated; such a code means nothing to a user and is never returned (owner decision 2026-12-16).</summary>
+        public const string MigratedCodePrefix = "MIG-";
+
         /// <summary>The longest name and patron (nvarchar(250)).</summary>
         public const int NameMaxLength = 250;
 

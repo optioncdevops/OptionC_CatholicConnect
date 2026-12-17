@@ -1,7 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
+import { RouteErrorPage } from '@app/components/layout/RouteErrorPage'
 import { PageSpinner } from '@app/components/ui'
 import { RedirectIfSignedIn } from '@modules/authentication/components/RedirectIfSignedIn'
 import { launchRoute, loginRoute } from '@modules/authentication/routes'
@@ -43,7 +44,7 @@ import { surveyRoutes } from '@modules/surveys'
 import { ticketRoutes } from '@modules/event-operations/tickets'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   // The sign-in screens: a signed-in person is sent to the Dashboard (or Find Events for a member) instead of seeing them (defect D55).
   { element: <RedirectIfSignedIn />, HydrateFallback: PageSpinner, children: [{ ...loginRoute, HydrateFallback: PageSpinner }, ...passwordGuestRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner }))] },
   { ...launchRoute, HydrateFallback: PageSpinner },
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
 
-
+/** Every route sits under one parent whose error page is shown when a page or its file cannot be loaded. */
+export const router = createBrowserRouter([{ errorElement: <RouteErrorPage />, HydrateFallback: PageSpinner, children: appRoutes }])

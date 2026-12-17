@@ -56,7 +56,7 @@ namespace CatholicConnect.Parish.API.Controllers.Authentication
         /// <response code="200">Signed in.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="401">Invalid e-mail or password.</response>
-        /// <response code="403">The account is disabled or locked.</response>
+        /// <response code="403">The account is disabled or locked, or belongs to a member under 18.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
@@ -188,7 +188,7 @@ namespace CatholicConnect.Parish.API.Controllers.Authentication
         /// <response code="200">Signed in, or the address of the Diocese app to open instead.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="401">CFR refused the launch code.</response>
-        /// <response code="403">The launch is not for a parish, CFR does not know the parish, or the account is disabled or locked.</response>
+        /// <response code="403">The launch is not for a parish, CFR does not know the parish, or the account is disabled or locked, or belongs to a member under 18.</response>
         /// <response code="404">No Parish account has the e-mail address CFR proved for that parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]

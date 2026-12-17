@@ -20,7 +20,7 @@ const PAGE_TITLE = 'My Profile'
 /**
  * My Profile (legacy `user-profile`, the account menu's "Profile"): the photo with upload and remove, the account (name, e-mail, role, parish; read
  * only, the name and e-mail are kept by the administrator), the contact details with the edit dialog, the signature card (uploaded and removed by
- * its own calls, printed on certificates; hidden for a member, whom the API refuses) and the link to Account & Security (change password, privacy). The legacy
+ * its own calls, printed on certificates; hidden for a member, whom the API refuses) and the link to Account & Security (privacy). The legacy
  * Donation / Event / Award figures were constants and are dropped; the date of birth comes with the member record of phase 3. A member (role 10) linked to a
  * member record sees the member view instead of the account and contact cards (script 885): the member's photo, details, family and parish, read only
  * unless General Settings lets the member update the mobile number, e-mail and photo.

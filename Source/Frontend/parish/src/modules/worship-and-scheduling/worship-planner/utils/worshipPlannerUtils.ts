@@ -1,6 +1,6 @@
 import { isSunday, parseISO } from 'date-fns'
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   RehearsalFormValues, RehearsalInput, RehearsalRow, WorshipItem, WorshipItemFormValues, WorshipItemInput, WorshipLookup, WorshipMemberFormRow,
@@ -47,10 +47,10 @@ export const itemStatusLabel = (statusId: number): string => WORSHIP_ITEM_STATUS
 /** The label of a rehearsal status id. */
 export const rehearsalStatusLabel = (statusId: number): string => REHEARSAL_STATUS_OPTIONS.find((option) => option.value === idToText(statusId))?.label ?? '-'
 
-/** `07:00 - 08:30`, or `-` when there is no time. */
+/** `7:00 AM - 8:30 AM`, or `-` when there is no time. */
 export const timeRange = (startsAt: string | null, endsAt: string | null): string => {
-  const start = toInputTime(startsAt)
-  const end = toInputTime(endsAt)
+  const start = formatClockTime(startsAt)
+  const end = formatClockTime(endsAt)
   if (start === '' && end === '') return '-'
   return `${start || '-'} - ${end || '-'}`
 }

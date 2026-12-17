@@ -1,5 +1,5 @@
 import { buildMonthGrid, formatIsoDate, toCalendarTone, type AgendaItem, type CalendarEvent, type CalendarFilterChip, type CalendarTone } from '@app/components/calendar'
-import { formatDate, isoDatePart, isoTimePart, joinDateTime, monthEndIsoDate, monthStartIsoDate, shiftIsoDate, toInputTime, todayIsoDate } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isoDatePart, isoTimePart, joinDateTime, monthEndIsoDate, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   CalendarCategory, CalendarDetailLine, CalendarItem, CalendarItemFormValues, CalendarItemInput, CalendarItemUpdateInput, LiturgyReading, ParishCalendarEntry,
@@ -84,10 +84,10 @@ export const entriesInRange = (entries: ParishCalendarEntry[], fromDate: string,
 /** The key of one day of an entry: the source, the row and the day (a recurring item and a mass come once per day with the same row). */
 export const entryKey = (entry: ParishCalendarEntry, day: string): string => `${String(entry.sourceKind)}-${String(entry.sourceId)}-${day}`
 
-/** The time text of an entry ("18:00 - 20:00", "18:00", "All Day"). */
+/** The time text of an entry ("6:00 PM - 8:00 PM", "6:00 PM", "All Day"). */
 export const entryTimeText = (entry: ParishCalendarEntry): string => {
-  const start = toInputTime(entry.startTime)
-  const end = toInputTime(entry.endTime)
+  const start = formatClockTime(entry.startTime)
+  const end = formatClockTime(entry.endTime)
   if (start === '') return 'All Day'
   return end === '' || end === start ? start : `${start} - ${end}`
 }
@@ -118,7 +118,7 @@ export const toCalendarEvents = (entries: ParishCalendarEntry[], tones: Map<numb
   sortEntries(entries).flatMap((entry) => {
     const start = isoDatePart(entry.startDate)
     const end = isoDatePart(entry.endDate) || start
-    const time = toInputTime(entry.startTime)
+    const time = formatClockTime(entry.startTime)
     const title = time === '' ? entry.title : `${time} ${entry.title}`
     return entryDays(entry, fromDate, toDate).map((day): CalendarEvent => ({
       id: entryKey(entry, day),

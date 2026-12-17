@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.API.Validators.Member
 {
     /// <summary>
     /// FluentValidation validator for MemberBaseDTO: the rules a member add and update share (the family, the profile, the mobile with at least 10 digits,
-    /// the lookups, the sign-in e-mail and password policy with access, the photo by signature and size, and the sacrament lengths and dates). Whether the
+    /// the lookups, no sign-in access under 18, the sign-in e-mail and password policy with access, the photo by signature and size, and the sacrament lengths and dates). Whether the
     /// family, the lookups, the code and the sign-in e-mail are valid and free are business rules of the procedure.
     /// </summary>
     public class MemberBaseDTOValidator: AbstractValidator<MemberBaseDTO>
@@ -30,6 +30,7 @@ namespace CatholicConnect.Parish.API.Validators.Member
             RuleFor(input => input.ProgramId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.ProgramId is not null);
             RuleFor(input => input.OccupationId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.OccupationId is not null);
             RuleFor(input => input.AnnualIncome).InclusiveBetween(0, MemberLimits.AnnualIncomeMax).WithMessage(ParishMessages.AnnualIncomeInvalid).When(input => input.AnnualIncome is not null);
+            RuleFor(input => input.HasPortalAccess).Must((input, _) => input.DateOfBirth is null || input.DateOfBirth <= DateTime.UtcNow.Date.AddYears(-MemberLimits.SignInMinimumAge)).WithMessage(ParishMessages.SignInUnderAge).When(input => input.HasPortalAccess);
             RuleFor(input => input.LoginEmail).NotEmpty().WithMessage(ParishMessages.SignInDataRequired).MaximumLength(MemberLimits.EmailMaxLength).WithMessage(ParishMessages.LoginEmailInvalid).EmailAddress().WithMessage(ParishMessages.LoginEmailInvalid).When(input => input.HasPortalAccess);
             RuleFor(input => input.Password).MinimumLength(MemberLimits.PasswordMinLength).WithMessage(ParishMessages.PasswordInvalid).MaximumLength(MemberLimits.PasswordMaxLength).WithMessage(ParishMessages.PasswordInvalid).Matches(MemberLimits.PasswordPattern).WithMessage(ParishMessages.PasswordInvalid).When(input => !string.IsNullOrEmpty(input.Password));
             RuleFor(input => input.ConfirmPassword).Equal(input => input.Password).WithMessage(ParishMessages.ConfirmPasswordMismatch).When(input => !string.IsNullOrEmpty(input.Password));

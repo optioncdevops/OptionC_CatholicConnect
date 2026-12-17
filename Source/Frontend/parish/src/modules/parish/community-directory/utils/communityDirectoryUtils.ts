@@ -143,6 +143,12 @@ export const toDirectoryContactInput = (v: DirectoryContactFormValues): Director
 /** The JSON body of an update: the add body plus the id. */
 export const toDirectoryContactUpdateInput = (id: number, v: DirectoryContactFormValues): DirectoryContactUpdateInput => ({ ...toDirectoryContactInput(v), id })
 
+/** The tab another page asks for in `location.state` (`{ tab }`), or Parish when none is asked for. */
+export const directoryTabFromState = (state: unknown): CommunityDirectoryTab => {
+  if (typeof state !== 'object' || state === null || !('tab' in state)) return 'parish'
+  return COMMUNITY_DIRECTORY_TABS.find((item) => item.key === state.tab)?.key ?? 'parish'
+}
+
 /** The title of the "I'm Interested" dialog. */
 export const ministryInterestTitle = (name: string): string => `Interested In ${name}?`
 

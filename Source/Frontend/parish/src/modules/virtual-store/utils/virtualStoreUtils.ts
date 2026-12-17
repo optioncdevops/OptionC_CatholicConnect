@@ -69,6 +69,12 @@ export const storeIdFromState = (state: unknown): number | undefined => {
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
 
+/** Where the Shop was left (category, sort, page, search and layout), as it gave it to the item it opened; the first view of the Shop when there is none. */
+export const storeShopStateFrom = (state: unknown): StoreShopState => {
+  const shop = typeof state === 'object' && state !== null && 'shop' in state ? state.shop : undefined
+  return typeof shop === 'object' && shop !== null && 'filters' in shop ? (shop as StoreShopState) : { filters: emptyStoreCatalogFilters(), searchText: '', view: 'grid' }
+}
+
 /** The list to print and the page to go back to that the print page received in `location.state`, or `undefined`. */
 export const storePrintStateFrom = (state: unknown): StoreItemPrintState | undefined => {
   if (typeof state !== 'object' || state === null || !('query' in state) || !('backTo' in state) || typeof state.backTo !== 'string') return undefined
@@ -114,6 +120,13 @@ export interface StoreCatalogFilters {
 
 /** No filter, the newest items first, the first page. */
 export const emptyStoreCatalogFilters = (): StoreCatalogFilters => ({ search: '', categoryId: '', availabilityId: '', sortBy: 'newest', pageIndex: 0 })
+
+/** Where the Shop was left: its filters, the typed search and the layout of the items; carried in `location.state` so Back To Store returns to the same view. */
+export interface StoreShopState {
+  filters: StoreCatalogFilters
+  searchText: string
+  view: 'grid' | 'list'
+}
 
 /** No filter on the Master Stock Update tab, the first page. */
 export const emptyStoreStockFilters = (): StoreStockFilters => ({ search: '', categoryId: '', pageIndex: 0 })

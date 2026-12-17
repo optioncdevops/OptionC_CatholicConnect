@@ -70,6 +70,13 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetPhotoAsync));
         }
 
+        /// <summary>Records GetAccountPhotoAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAccountPhotoAsync()
+        {
+            return Record(nameof(GetAccountPhotoAsync));
+        }
+
         /// <summary>Records UploadPhotoAsync.</summary>
         /// <param name="input">The upload.</param>
         /// <returns>The configured answer.</returns>
