@@ -29,7 +29,7 @@ export function PortalCard({ id, title, icon, description, actions, tone = 'plai
   return (
     <section id={id} aria-labelledby={title ? headingId : undefined} className="flex min-w-0 flex-auto flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       {title ? (
-        <header className="flex items-center justify-between gap-3 border-b border-primary-100 bg-primary-50/70 px-4 py-2 dark:border-line dark:bg-primary-500/10">
+        <header className="flex items-center justify-between gap-3 border-b border-primary-100 bg-primary-50/70 px-4 py-1.5 dark:border-line dark:bg-primary-500/10">
           <div className="flex min-w-0 items-center gap-2.5">
             {icon ? <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-surface text-base text-primary-600 ring-1 ring-primary-100 dark:bg-surface-raised dark:text-primary-300 dark:ring-line" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
@@ -42,7 +42,7 @@ export function PortalCard({ id, title, icon, description, actions, tone = 'plai
       ) : null}
       <div
         {...(scroll ? { tabIndex: 0, role: 'region', 'aria-label': title ?? 'Content' } : {})}
-        className={cn('flex min-w-0 flex-col divide-y divide-line [&>*]:px-5 [&>*]:py-4', tone === 'soft' ? 'bg-primary-50/30 dark:bg-surface-raised' : '', scroll ? 'max-h-[28rem] min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--color-fg-subtle)_transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500 lg:max-h-none' : '')}
+        className={cn('flex min-w-0 flex-col divide-y divide-line [&>*]:px-5 [&>*]:py-3', tone === 'soft' ? 'bg-primary-50/30 dark:bg-surface-raised' : '', scroll ? 'max-h-[28rem] min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--color-fg-subtle)_transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500 lg:max-h-none' : '')}
       >{children}</div>
     </section>
   )

@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { CalendarDays, Eye, Home, MapPin, UserCheck, UserRound, Users } from '@app/components/icons/fontAwesome'
+import { Eye, Home, MapPin, UserCheck, UserRound, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, EmptyState, Icon, IconBadge, PageSpinner, PrimaryCard, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
+import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, Skeleton } from '@app/components/ui'
+import { RowList, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useMyHousehold, useMyHouseholdFamilies } from '../hooks/useMyHousehold'
@@ -11,14 +13,13 @@ import { countLabel, membersOfFamily, myHouseholdAddress, myHouseholdStatusLabel
 import { HouseholdFamilyMembersDialog } from './partials/HouseholdFamilyMembersDialog'
 
 const PAGE_TITLE = 'My Household'
-/** How many member avatars a family card shows before "+N". */
-const AVATARS_SHOWN = 5
 
 /**
  * My Household (`/my-household`, menu "My Family", feature 313, script 906): for the Head of Household only (the menu and the API leave everyone else
- * out), read only. A summary card of the household (name, status, reference, address) with three figure tiles (Head Of Household, families, members), then one
- * card per current family of the household (bounded per household, bound in the browser) with its head, its members as avatars, the date it joined and
- * View Members, which lists a family's members with their relationship, head flags and status. Changes are made by the parish office on the Households page.
+ * out), read only. Laid out like the Family Profile (the same portal cards): a summary card (the household name with its status chips, the reference and
+ * the address) beside a Household At A Glance card (families and members), the Household Details, then one row per current family of the household
+ * (bounded per household, bound in the browser) with its head, its members and View Members, which lists a family's members with their relationship,
+ * head flags and status. Changes are made by the parish office on the Households page.
  */
 export default function MyHouseholdPage() {
   //#region Hooks
@@ -38,96 +39,92 @@ export default function MyHouseholdPage() {
   const summary = household.data
   const familyRows = families.data?.families ?? []
   const memberRows = families.data?.members ?? []
+  const loadingFamilies = families.isLoading || families.isFetching
 
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The families of your household as held in the parish register." />
       <Alert tone="info" title="Read Only">You can see the families of the household you head. To add or remove a family, or to change any detail, contact the parish office.</Alert>
-      <PrimaryCard id="sectionHouseholdSummary">
-        <Stack gap={5}>
-          <Row gap={4} justify="between" wrap>
-            <Row gap={4} wrap>
-              <IconBadge icon={<Icon as={Home} size="lg" />} size="xl" variant="gradient" shape="circle" />
-              <Stack gap={2}>
-                <Text id="txtHouseholdName" size="xl" weight="semibold" as="h2">{summary.name}</Text>
-                <Row gap={2} wrap>
-                  <Badge tone={myHouseholdStatusTone(summary.isActive)} dot>{summary.isActive ? 'Active Household' : 'Inactive Household'}</Badge>
-                  <Show when={summary.isHead}><Badge tone="gold">You Are The Head Of Household</Badge></Show>
-                </Row>
-              </Stack>
-            </Row>
-            <Stack gap={1}>
-              <Text size="xs" tone="muted">Household Reference</Text>
-              <Text id="txtHouseholdReference" size="lg" weight="semibold" mono>{summary.code ?? '-'}</Text>
-            </Stack>
-          </Row>
-          <Grid cols={3} gap={4}>
-            <StatCard id="statHouseholdHead" label="Head Of Household" value={summary.headName ?? '-'} icon={<Icon as={UserCheck} />} />
-            <StatCard id="statHouseholdFamilies" label="Families" value={countLabel(summary.familyCount, 'Family', 'Families')} icon={<Icon as={Users} />} />
-            <StatCard id="statHouseholdMembers" label="Members" value={countLabel(summary.memberCount, 'Member', 'Members')} icon={<Icon as={UserRound} />} />
-          </Grid>
-          <Row gap={2} align="start">
-            <Icon as={MapPin} size="sm" />
-            <Fact id="txtHouseholdAddress" label="Address" value={myHouseholdAddress(summary)} />
-          </Row>
-        </Stack>
-      </PrimaryCard>
-      <PrimaryCard
-        id="sectionHouseholdFamilies"
-        title={<Row gap={2}><Icon as={Users} />Families</Row>}
-        actions={<Badge tone="neutral">{countLabel(familyRows.length, 'Family', 'Families')}</Badge>}
-      >
-        <Show when={families.isLoading || families.isFetching}>
-          <Grid cols={3} gap={4}><Skeleton /><Skeleton /><Skeleton /></Grid>
-        </Show>
-        <Show when={families.error}>
-          <Alert tone="danger" title={PAGE_TITLE}>
-            <Stack gap={2}>
-              {errorMessage(families.error)}
-              <Row><Button id="btnRetryHouseholdFamilies" size="sm" variant="outline" onClick={() => { void families.refetch() }}>Retry</Button></Row>
-            </Stack>
-          </Alert>
-        </Show>
-        <Show when={!families.isLoading && !families.isFetching && !families.error && familyRows.length === 0}>
-          <EmptyState icon={<Icon as={Users} size="lg" />} title="No Families" description="The household has no current families." />
-        </Show>
-        <Show when={!families.isLoading && !families.isFetching && familyRows.length > 0}>
-          <Grid id="lstHouseholdFamilies" cols={3} gap={4}>
-            {familyRows.map((family) => {
-              const members = membersOfFamily(memberRows, family.id)
-              const hidden = members.length - AVATARS_SHOWN
-              return (
-                <SecondaryCard
-                  key={family.id}
-                  id={`cardHouseholdFamily${intToText(family.id)}`}
-                  highlighted={family.isOwnFamily}
-                  title={<Row gap={2} wrap>{family.name}<Show when={family.isOwnFamily}><Badge tone="info">Your Family</Badge></Show></Row>}
-                  description={family.code ? `Family Ref ${family.code}` : undefined}
-                  actions={<Badge tone={myHouseholdStatusTone(family.isActive)} dot>{myHouseholdStatusLabel(family.isActive)}</Badge>}
-                  footer={
-                    <Button id={`btnViewHouseholdFamilyMembers${intToText(family.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setViewing(family) }}>View Members</Button>
-                  }
-                >
-                  <Stack gap={4}>
-                    <Grid cols={2} gap={3}>
-                      <Fact label="Head Of Family" value={family.headName} />
-                      <Fact label="Joined On" value={formatDate(family.joinedOn)} />
-                    </Grid>
-                    <Row gap={1} wrap>
-                      <Icon as={CalendarDays} size="sm" />
-                      <Text size="xs" tone="muted">{countLabel(family.memberCount, 'Member', 'Members')}</Text>
-                    </Row>
-                    <Row gap={1} wrap>
-                      {members.slice(0, AVATARS_SHOWN).map((member) => <Avatar key={member.id} name={member.fullName} size="sm" />)}
-                      <Show when={hidden > 0}><Badge tone="neutral">{`+${intToText(hidden)}`}</Badge></Show>
-                    </Row>
-                  </Stack>
-                </SecondaryCard>
-              )
-            })}
-          </Grid>
-        </Show>
-      </PrimaryCard>
+      <SectionPanel>
+        <PanelBody>
+          <BentoGrid>
+            <BentoCell span={7}>
+              <IdentityHero
+                id="sectionHouseholdSummary"
+                name={summary.name}
+                eyebrow={`Household Reference ${summary.code ?? '-'}`}
+                leading={<Icon as={Home} size="xl" />}
+                place={myHouseholdAddress(summary)}
+                placeIcon={<Icon as={MapPin} size="sm" />}
+              >
+                <Badge tone={myHouseholdStatusTone(summary.isActive)} dot>{summary.isActive ? 'Active Household' : 'Inactive Household'}</Badge>
+                <Show when={summary.isHead}><Badge tone="gold">You Are The Head Of Household</Badge></Show>
+              </IdentityHero>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard id="cardHouseholdGlance" title="Household At A Glance" icon={<Icon as={Home} size="md" />}>
+                <Grid cols={2}>
+                  <MetricCard id="crdHouseholdFamilies" label="Families" value={intToText(summary.familyCount)} zero={summary.familyCount === 0} icon={<Icon as={Users} size="md" />} />
+                  <MetricCard id="crdHouseholdMembers" label="Members" value={intToText(summary.memberCount)} zero={summary.memberCount === 0} icon={<Icon as={UserRound} size="md" />} />
+                </Grid>
+              </PortalCard>
+            </BentoCell>
+
+            <BentoCell span={12}>
+              <PortalCard id="sectionHouseholdDetails" title="Household Details" icon={<Icon as={UserCheck} size="md" />}>
+                <DefinitionGrid
+                  columns={3}
+                  items={[
+                    { id: 'txtHouseholdName', label: 'Household Name', value: summary.name },
+                    { id: 'txtHouseholdReference', label: 'Household Reference', value: summary.code },
+                    { id: 'txtHeadOfHousehold', label: 'Head Of Household', value: summary.headName },
+                    { id: 'txtHouseholdAddress', label: 'Address', value: myHouseholdAddress(summary) },
+                    { id: 'txtHouseholdStatus', label: 'Status', value: <Badge tone={myHouseholdStatusTone(summary.isActive)} dot>{myHouseholdStatusLabel(summary.isActive)}</Badge> },
+                    { id: 'txtHouseholdJoinedOn', label: 'Family Joined On', value: formatDate(summary.joinedOn) },
+                  ]}
+                />
+              </PortalCard>
+            </BentoCell>
+
+            <BentoCell span={12}>
+              <PortalCard id="sectionHouseholdFamilies" title="Families" icon={<Icon as={Users} size="md" />}>
+                <Show when={loadingFamilies}>
+                  <Grid cols={3}><Skeleton /><Skeleton /><Skeleton /></Grid>
+                </Show>
+                <Show when={!loadingFamilies && families.error}>
+                  <Alert tone="danger" title={PAGE_TITLE}>
+                    <Stack gap={2}>
+                      {errorMessage(families.error)}
+                      <Row><Button id="btnRetryHouseholdFamilies" size="sm" variant="outline" onClick={() => { void families.refetch() }}>Retry</Button></Row>
+                    </Stack>
+                  </Alert>
+                </Show>
+                <Show when={!loadingFamilies && !families.error && familyRows.length === 0}>
+                  <EmptyState compact title="No Families" description="The household has no current families." icon={<Icon as={Users} size="md" />} />
+                </Show>
+                <Show when={!loadingFamilies && familyRows.length > 0}>
+                  <RowList
+                    id="tblHouseholdFamilies"
+                    items={familyRows.map((family) => ({
+                      id: intToText(family.id),
+                      leading: <Avatar name={family.name} size="md" />,
+                      primary: family.name,
+                      secondary: `Head of family: ${family.headName ?? '-'} · ${countLabel(membersOfFamily(memberRows, family.id).length || family.memberCount, 'Member', 'Members')} · Joined ${formatDate(family.joinedOn)}`,
+                      action: (
+                        <Row gap={1} wrap>
+                          <Show when={family.isOwnFamily}><Badge tone="info">Your Family</Badge></Show>
+                          <Badge tone={myHouseholdStatusTone(family.isActive)} dot>{myHouseholdStatusLabel(family.isActive)}</Badge>
+                          <Button id={`btnViewHouseholdFamilyMembers${intToText(family.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { setViewing(family) }}>View Members</Button>
+                        </Row>
+                      ),
+                    }))}
+                  />
+                </Show>
+              </PortalCard>
+            </BentoCell>
+          </BentoGrid>
+        </PanelBody>
+      </SectionPanel>
       <HouseholdFamilyMembersDialog family={viewing} members={viewing ? membersOfFamily(memberRows, viewing.id) : []} onClose={() => { setViewing(null) }} />
     </Stack>
   )
