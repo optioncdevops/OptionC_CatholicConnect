@@ -4,7 +4,7 @@ import { Bell, CheckCheck, ExternalLink, MailCheck } from '@app/components/icons
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Row, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useCenterNotifications, useCommunicationAction, useNotificationSummary } from '../../hooks/useCommunicationCenter'
@@ -38,7 +38,7 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
       actions={<Button id="btnMarkAllRead" size="sm" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={() => { markAll.mutate(undefined, report) }}>Mark All Read</Button>}
     >
       <Stack gap={4}>
-        <ButtonNavbar id="navNotificationFilter" ariaLabel="Notification Filter" size="sm" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label }))} />
+        <Tabs id="navNotificationFilter" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label }))} />
         {notifications.isLoading && <Skeleton height="lg" />}
         {notifications.error && <Alert tone="danger" title={pageTitle}>{errorMessage(notifications.error)}</Alert>}
         {notifications.data && rows.length === 0 && <EmptyState compact title="No Notifications Found" description="Nothing here yet." icon={<Icon as={Bell} />} />}

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChartColumn, CreditCard, FileText, LayoutDashboard, Layers, Plus, RotateCcw, Settings, Tag } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
+import { Button, Tabs, Icon, TabPanel, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { StoreInventoryTab as StoreInventorySubTab, StoreMasterTab as StoreMasterSubTab, StoreStaffTab } from '../types/VirtualStore.types'
 import { STORE_INVENTORY_PATHS, storeInventoryOpenFrom, storeStaffTabFrom } from '../utils/storeInventoryUtils'
@@ -74,7 +74,7 @@ export default function VirtualStorePage() {
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<ButtonNavbarItem<StoreStaffTab>[]>(() => [
+  const tabs = useMemo<TabItem<StoreStaffTab>[]>(() => [
     { key: 'overview', id: 'tabStoreOverview', label: 'Dashboard', icon: <Icon as={LayoutDashboard} /> },
     { key: 'items', id: 'tabStoreItems', label: 'Items', icon: <Icon as={Tag} /> },
     { key: 'master', id: 'tabStoreMaster', label: 'Master', icon: <Icon as={Settings} /> },
@@ -124,7 +124,7 @@ export default function VirtualStorePage() {
         )}
       />
       <PagePanel>
-        <ButtonNavbar id="navVirtualStore" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={changeTab} />
+        <Tabs id="navVirtualStore" items={tabs} value={activeTab} onChange={changeTab} />
       </PagePanel>
       <TabPanel tabsId="tabsVirtualStore" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenSettings={settingsAccess.canRead} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}

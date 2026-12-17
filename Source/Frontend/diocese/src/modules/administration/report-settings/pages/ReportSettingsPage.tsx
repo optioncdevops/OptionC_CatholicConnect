@@ -3,7 +3,7 @@ import { Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCertificateTemplates } from '../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateDialogMode } from '../types/ReportSetting.types'
@@ -55,7 +55,7 @@ export default function ReportSettingsPage() {
         actions={access.canWrite ? <Button id="btnNewTemplate" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ kind: 'create' }) }}>New Template</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navCertificateTemplates" ariaLabel="Choose Certificate" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
+        <Tabs id="navCertificateTemplates" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
         <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
 
       </PagePanel>

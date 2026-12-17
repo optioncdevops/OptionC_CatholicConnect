@@ -3,8 +3,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { UserPlus } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Row } from '@app/components/layout'
-import { Badge, Icon, PrimaryCard } from '@app/components/ui'
+import { PortalCard } from '@app/components/portal'
+import { Badge, Icon } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useFamilyMemberRequests } from '../../hooks/useFamilyProfile'
 import type { FamilyMemberRequest } from '../../types/FamilyProfile.types'
@@ -36,7 +36,7 @@ export function FamilyMemberRequestsCard() {
 
   //#region Render
   return (
-    <PrimaryCard id="sectionFamilyMemberRequests" title={<Row gap={2}><Icon as={UserPlus} />Family Member Requests</Row>} description="Your requests to add a member to the family. The parish office approves or rejects them.">
+    <PortalCard id="sectionFamilyMemberRequests" title="Family Member Requests" icon={<Icon as={UserPlus} size="md" />} description="Your requests to add a member to the family. The parish office approves or rejects them.">
       <DataTable
         id="tblFamilyMemberRequests"
         embedded
@@ -51,7 +51,7 @@ export function FamilyMemberRequestsCard() {
         emptyTitle="No Requests Yet"
         emptyDescription="Use Add Family Member to ask the parish to add a member to your family."
       />
-    </PrimaryCard>
+    </PortalCard>
   )
   //#endregion
 }

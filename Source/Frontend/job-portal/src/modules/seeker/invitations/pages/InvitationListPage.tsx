@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { PageHeader, PagePanel, Stack, Text } from '@app/components/layout'
-import { Badge, ButtonNavbar, Icon } from '@app/components/ui'
+import { Badge, Tabs, Icon } from '@app/components/ui'
 import { useMyInvitations } from '../hooks/useInvitations'
 import type { MyInvitationFilters, MyInvitationRow } from '../types/Invitation.types'
 import {
@@ -104,7 +104,7 @@ export default function InvitationListPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={INVITATION_HINTS.list} />
       <PagePanel>
-        <ButtonNavbar id="navInvitations" ariaLabel="Choose List" items={TABS} value={tab} onChange={setTab} />
+        <Tabs id="navInvitations" items={TABS} value={tab} onChange={setTab} />
         {tab === INVITATION_TAB.invitations ? (
           <DataTable
             id="tblMyInvitations"

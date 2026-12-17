@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus } from '@app/components/icons/fontAwesome'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { STAFF_RIGHTS_PATH, USER_DETAILS_TABS, USER_DETAILS_TITLE } from '../utils/seminariansUtils'
 import { STAFF_PATHS } from '../utils/staffUtils'
@@ -43,7 +43,7 @@ export default function UserDetailsPage() {
         actions={tab === USER_DETAILS_TABS.staff && staffAccess.canWrite ? <Button id="btnAddStaff" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(STAFF_PATHS.add) }}>Add Staff</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navUserDetails" ariaLabel="Choose Section" value={tab} onChange={handleTab} items={items} />
+        <Tabs id="navUserDetails" value={tab} onChange={handleTab} items={items} />
       </PagePanel>
       <Show when={tab === USER_DETAILS_TABS.staff}>
         <StaffTab />

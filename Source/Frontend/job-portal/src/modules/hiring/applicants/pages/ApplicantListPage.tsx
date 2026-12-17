@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, ButtonNavbar, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Tabs, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -136,7 +136,7 @@ export default function ApplicantListPage() {
           </Stack>
         </SecondaryCard>
         <Show when={jobId !== undefined && !counts.error}>
-          <ButtonNavbar id="navApplicantStatus" ariaLabel="Choose Status" items={tabs} value={filters.statusTab} onChange={(key) => { changeFilter('statusTab', key) }} />
+          <Tabs id="navApplicantStatus" items={tabs} value={filters.statusTab} onChange={(key) => { changeFilter('statusTab', key) }} />
           <DataTable
             level="secondary"
             id="tblApplicants"

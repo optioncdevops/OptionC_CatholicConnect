@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -124,7 +124,7 @@ export default function DataAcquisitionListPage() {
         }
       />
       <PagePanel>
-        <ButtonNavbar id="navDataAcquisition" ariaLabel="Choose List" items={tabs} value={String(nodeId)} onChange={selectNode} />
+        <Tabs id="navDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>

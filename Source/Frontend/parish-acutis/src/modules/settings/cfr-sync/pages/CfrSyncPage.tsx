@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import { RadioGroup } from '@app/components/formControls'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
-import { ButtonNavbar, type ButtonNavbarItem } from '@app/components/ui'
+import { Tabs, type TabItem } from '@app/components/ui'
 import type { CfrSyncKind } from '../types/CfrSync.types'
 import { CFR_SYNC_KINDS } from '../utils/cfrSyncUtils'
 import { CfrSyncEnableView } from './partials/CfrSyncEnableView'
@@ -10,7 +10,7 @@ import { CfrSyncHistoryView } from './partials/CfrSyncHistoryView'
 const PAGE_TITLE = 'CFR Sync'
 
 /** The two buttons of the page, in the order they are shown. */
-const KIND_BUTTONS: ButtonNavbarItem<CfrSyncKind>[] = [
+const KIND_BUTTONS: TabItem<CfrSyncKind>[] = [
   { key: 'Diocese', id: 'btnCfrSyncKindDiocese', label: 'Diocese' },
   { key: 'Parish', id: 'btnCfrSyncKindParish', label: 'Parish' },
 ]
@@ -34,7 +34,7 @@ export default function CfrSyncPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <ButtonNavbar id="navCfrSyncKind" ariaLabel="Choose Organization Type" items={KIND_BUTTONS} value={kind} onChange={setKind} />
+        <Tabs id="navCfrSyncKind" items={KIND_BUTTONS} value={kind} onChange={setKind} />
         <RadioGroup name="cfrSyncTask" label="Task" direction="horizontal" options={[{ id: 'enable', value: enableTitle }, { id: 'history', value: historyTitle }]} value={task} onValueChange={(value) => { setTask(value === 'history' ? 'history' : 'enable') }} />
         {task === 'enable' ? <CfrSyncEnableView key={`${kind}-enable`} config={config} /> : <CfrSyncHistoryView key={`${kind}-history`} config={config} />}
       </PagePanel>

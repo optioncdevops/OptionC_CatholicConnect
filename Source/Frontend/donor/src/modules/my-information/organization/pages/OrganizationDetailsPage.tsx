@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
@@ -93,7 +93,7 @@ export default function OrganizationDetailsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <ButtonNavbar id="navOrganizations" ariaLabel="Choose List" items={TABS} value={tab} onChange={handleTab} />
+      <Tabs id="navOrganizations" items={TABS} value={tab} onChange={handleTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

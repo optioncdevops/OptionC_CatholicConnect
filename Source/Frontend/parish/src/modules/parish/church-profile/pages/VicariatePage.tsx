@@ -1,21 +1,24 @@
-import { Church, Map, MapPin } from '@app/components/icons/fontAwesome'
+import { Church, Map, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
-import { FigureTile, Section, SectionPanel } from '@app/components/workspace'
+import { PageHeader, Row, Stack } from '@app/components/layout'
+import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
+import { SectionPanel } from '@app/components/workspace'
+import { Alert, Avatar, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { usePageTitle } from '@app/hooks/usePageTitle'
 import { formatDate } from '@app/utilities/dateFormat'
+import { intToText } from '@app/utilities/valueConvert'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
 
 const PAGE_TITLE = 'Deanery'
 
 /**
- * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the counts of
- * parishes; the notes of the deanery are the diocese's own and are not sent. A parish without a deanery sees the API's message as an empty state (the legacy page threw).
- * Laid out like the Parish 360 View: one `SectionPanel` of hairline `Section`s, the parish count as a `FigureTile`.
+ * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the count of parishes. A parish without a deanery sees the API's message as an empty state (the legacy page threw).
+ * Drawn like the Diocese page and the dashboards: the portal greeting (the deanery name and its diocese), then a bento of `PortalCard`s: the parish count beside the information, the vicar beside the contact details; the notes of the deanery are the diocese's own and are not sent.
  */
 export default function VicariatePage() {
   //#region Hooks
+  usePageTitle(PAGE_TITLE)
   const vicariate = useVicariate()
   //#endregion
 
@@ -26,9 +29,11 @@ export default function VicariatePage() {
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <SectionPanel>
-          <Section id="secVicariateNone" title="Deanery Information" description="The deanery this parish belongs to" icon={<Icon as={Map} size="lg" />}>
-            <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
-          </Section>
+          <PanelBody>
+            <PortalCard id="cardVicariateNone" title="Deanery Information" description="The deanery this parish belongs to" icon={<Icon as={Map} size="md" />}>
+          <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
+        </PortalCard>
+          </PanelBody>
         </SectionPanel>
       </Stack>
     )
@@ -41,35 +46,59 @@ export default function VicariatePage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SectionPanel>
-        <Section id="secVicariateGlance" title="Deanery At A Glance" description="The parishes grouped in this deanery" icon={<Icon as={Map} size="lg" />}>
-          <Grid cols={1}>
-            <FigureTile label="Parishes" value={String(data.parishCount)} zero={data.parishCount === 0} hint="Parishes in the deanery" icon={<Icon as={Church} size="md" />} />
-          </Grid>
-        </Section>
+        <PanelBody>
+      <BentoGrid>
+        <BentoCell span={7}>
+          <IdentityHero id="crdVicariateHero" name={data.name} eyebrow={data.dioceseName} />
+        </BentoCell>
+        <BentoCell span={5}>
+          <PortalCard id="cardVicariateGlance" title="Deanery At A Glance" description="The parishes grouped in this deanery" icon={<Icon as={Map} size="md" />}>
+            <MetricCard id="crdVicariateParishes" label="Parishes" value={intToText(data.parishCount)} zero={data.parishCount === 0} hint="In the deanery" icon={<Icon as={Church} size="md" />} />
+          </PortalCard>
+        </BentoCell>
+        <BentoCell span={7}>
+          <PortalCard id="cardVicariateInformation" title="Deanery Information" description="Name, identity and key dates" icon={<Icon as={Map} size="md" />}>
+            <DefinitionGrid
+              columns={3}
+              items={[
+                { id: 'txtVicariateName', label: 'Name', value: data.name },
+                { id: 'txtVicariateCode', label: 'Id', value: data.code },
+                { id: 'txtVicariateDiocese', label: 'Diocese', value: data.dioceseName },
+                { id: 'txtVicariateStartDate', label: 'Start Date', value: formatDate(data.startedOn) },
+                { id: 'txtVicariateEstablishmentDate', label: 'Establishment Date', value: formatDate(data.establishedOn) },
+              ]}
+            />
+          </PortalCard>
+        </BentoCell>
 
-        <Section id="secVicariateInformation" title="Deanery Information" description="Name, vicar and key dates" icon={<Icon as={Map} size="lg" />}>
-          <TertiaryCard>
-            <Grid cols={3}>
-              <Fact id="txtVicariateName" label="Name" value={data.name} />
-              <Fact id="txtVicariateCode" label="Id" value={data.code} />
-              <Fact id="txtVicariateDiocese" label="Diocese" value={data.dioceseName} />
-              <Fact id="txtVicariateVicar" label="Vicar" value={data.vicarName} />
-              <Fact id="txtVicariateVicarEmail" label="Vicar Email" value={data.vicarEmail} />
-              <Fact id="txtVicariateStartDate" label="Start Date" value={formatDate(data.startedOn)} />
-              <Fact id="txtVicariateEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
-            </Grid>
-          </TertiaryCard>
-        </Section>
-
-        <Section id="secVicariateContact" title="Contact Details" description="How to reach the deanery" icon={<Icon as={MapPin} size="lg" />}>
-          <TertiaryCard>
-            <Grid cols={3}>
-              <Fact id="txtVicariateMobile" label="Mobile Number" value={data.mobile} />
-              <Fact id="txtVicariateLandline" label="Phone (Landline)" value={data.landline} />
-              <Fact id="txtVicariateEmail" label="Email" value={data.email} />
-            </Grid>
-          </TertiaryCard>
-        </Section>
+        <BentoCell span={5}>
+          <PortalCard id="cardVicariateVicar" title="Vicar" description="The head of the deanery" icon={<Icon as={UserRound} size="md" />}>
+            <Row gap={4}>
+              <Avatar name={data.vicarName === '' ? data.name : data.vicarName} size="lg" />
+              <DefinitionGrid
+                columns={2}
+                items={[
+                  { id: 'txtVicariateVicar', label: 'Vicar', value: data.vicarName },
+                  { id: 'txtVicariateVicarEmail', label: 'Vicar Email', value: data.vicarEmail },
+                ]}
+              />
+            </Row>
+          </PortalCard>
+        </BentoCell>
+        <BentoCell span={12}>
+          <PortalCard id="cardVicariateContact" title="Contact Details" description="How to reach the deanery" icon={<Icon as={MapPin} size="md" />}>
+            <DefinitionGrid
+              columns={3}
+              items={[
+                { id: 'txtVicariateMobile', label: 'Mobile Number', value: data.mobile },
+                { id: 'txtVicariateLandline', label: 'Phone (Landline)', value: data.landline },
+                { id: 'txtVicariateEmail', label: 'Email', value: data.email },
+              ]}
+            />
+          </PortalCard>
+        </BentoCell>
+      </BentoGrid>
+        </PanelBody>
       </SectionPanel>
     </Stack>
   )

@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, Icon } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useAssignFormator, useFormation, useFormationLookups, useProposals } from '../hooks/useFormation'
@@ -145,7 +145,7 @@ export default function FormationPage() {
         actions={admin ? <Button id="btnStartNewYear" variant="outline" startIcon={<Icon as={CalendarPlus} />} onClick={() => { setNewYear(true) }}>Start New Academic Year</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navFormation" ariaLabel="Choose Section" value={tab} onChange={handleTab} items={tabs} />
+        <Tabs id="navFormation" value={tab} onChange={handleTab} items={tabs} />
       </PagePanel>
       <Show when={tab === FORMATION_TABS.seminarians}>
         <Stack gap={5}>

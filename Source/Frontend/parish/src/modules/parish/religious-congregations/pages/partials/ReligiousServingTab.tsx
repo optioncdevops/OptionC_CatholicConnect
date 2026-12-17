@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useReligiousServing } from '../../hooks/useReligiousCongregations'
@@ -67,14 +67,13 @@ export function ReligiousServingTab({ pageTitle }: ReligiousServingTabProps) {
   //#region Render
   return (
     <Stack gap={4}>
-      <FilterBar>
-        <Select id="filterServingCongregationType" label="Type" placeholder="All" clearable searchable={false} options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />
-      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
         id="tblReligiousServing"
+        embedded
+        filters={<Select id="filterServingCongregationType" label="Type" placeholder="All" clearable searchable={false} options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

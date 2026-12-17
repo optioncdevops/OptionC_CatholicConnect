@@ -46,7 +46,7 @@ export default function AccountSecurityPage() {
         breadcrumbs={[{ label: 'My Profile', to: PROFILE_PATH }, { label: PAGE_TITLE }]}
         actions={<Button id="btnBackToProfile" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(PROFILE_PATH) }}>My Profile</Button>}
       />
-      <Tabs id="tabsAccountSecurity" variant="underline" wrap items={tabItems} value={section} onChange={setSection} />
+      <Tabs id="tabsAccountSecurity" wrap items={tabItems} value={section} onChange={setSection} />
       <Show when={section === 'privacy'}><PrivacySettingsCard pageTitle={PAGE_TITLE} /></Show>
       <Show when={current?.built === false}>
         <PrimaryCard id="cardAccountComingSoon" title={current?.label}>

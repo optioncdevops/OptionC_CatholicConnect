@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, ButtonNavbar } from '@app/components/ui'
+import { Alert, Tabs } from '@app/components/ui'
 import type { ReportTab, ReportsRouteState } from '../types/Report.types'
 import { REPORT_PATHS, REPORT_TABS, tabFromState } from '../utils/reportUtils'
 import { REPORT_HINTS } from '../validators/Report.validator'
@@ -38,7 +38,7 @@ export default function ReportsPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
         <Alert tone="info">{`${REPORT_HINTS.times} ${REPORT_HINTS.underAge}`}</Alert>
-        <ButtonNavbar id="navReports" ariaLabel="Choose Report" items={[...REPORT_TABS]} value={tab} onChange={changeTab} />
+        <Tabs id="navReports" items={[...REPORT_TABS]} value={tab} onChange={changeTab} />
         <Show when={tab === 'job'}>
           <JobReportTab pageTitle={PAGE_TITLE} />
         </Show>

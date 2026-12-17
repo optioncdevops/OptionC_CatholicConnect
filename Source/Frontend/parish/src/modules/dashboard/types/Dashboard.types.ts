@@ -1,4 +1,3 @@
-import type { KpiTone } from '@app/components/workspace'
 
 /** The time of the server and the time zone of the parish (`ParishClockResult`): the dashboard's day follows them, not the clock of the device. */
 export interface ParishClock {
@@ -106,8 +105,6 @@ export interface DashboardTileDefinition {
   featureId: number
   label: string
   path: string
-  /** The soft colour of its card, chosen for what it counts (the Event and Donor KPI cards). */
-  tone: KpiTone
 }
 
 /** One type of the Institutions card (`InstitutionReportTypeCountResult`): one of the types with the most institutions, or "Other" (`institutionTypeId` null). */

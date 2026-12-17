@@ -1,31 +1,39 @@
-import { Building2, Church, Home, Landmark, Network, School, Users, UsersRound } from '@app/components/icons/fontAwesome'
+import { Bell, Building2, Church, ClipboardList, Home, Landmark, Network, School, Users, UsersRound } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
-import { Alert, Avatar, Icon, PageSpinner } from '@app/components/ui'
-import { Card, CardCell, CardGrid, CardLink, KpiCard, PageToolbar } from '@app/components/workspace'
+import { BentoCell, BentoGrid, CountTileGrid, DateSquare, DefinitionGrid, FeedList, PageGreeting, PortalCard, QuietIconTile, RosterList, ScrollPanel, SectionHeading } from '@app/components/portal'
+import type { BentoSpan } from '@app/components/portal'
+import { Alert, Avatar, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { CardLink, WidgetFrame } from '@app/components/workspace'
 import { usePageTitle } from '@app/hooks/usePageTitle'
+import { useSession } from '@app/stores/sessionStore'
+import { useTheme } from '@app/stores/themeStore'
 import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
 import { toImageDataUrl } from '@app/utilities/imageData'
-import { intToText } from '@app/utilities/valueConvert'
+import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
 import { useDashboardInstitutionsCard } from '../hooks/useDashboardInstitutionsCard'
 import { useParishMoment } from '../hooks/useParishMoment'
-import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, ministriesOfKind, parishAddress, parishFacts } from '../utils/dashboardUtils'
+import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, dateTileParts, ministriesOfKind, parishAddress, parishContactFacts, parishFacts } from '../utils/dashboardUtils'
+import { DASHBOARD_WIDGET_ACCENT } from '../validators/Dashboard.validator'
 import { DashboardBannerTile } from './partials/DashboardBannerTile'
 import { DashboardInstitutionsCard } from './partials/DashboardInstitutionsCard'
-import { DashboardListCard } from './partials/DashboardListCard'
 
 const PAGE_TITLE = 'Dashboard'
 
 /** The icon of each figure, by the menu feature it counts. */
 const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
 
+/** The columns a row of `count` cards takes on a wide screen: a full row for one, halves for two, thirds for three. */
+const spanOf = (count: number): BentoSpan => (count >= 3 ? 4 : count === 2 ? 6 : 12)
+
 /**
- * The dashboard of the Parish app (legacy `dashboard`, P76), in the same card language as the Diocese dashboard: a light title row (the date and the parish name; My Profile is in the header's account menu), one
- * card per figure the role may read (each opens its page), the parish details card, the banners and the latest announcements, current connect cards, councils, associations and
- * institutions as cards of equal height, and the Institutions counts card (IN4, only for a role that may read the Institution Report). The server sends only the sections the role may read; the Saint of the Day comes from the Catholic Content widget (full width under the figures, only in a build with the widget key); the gospel is deferred (P9).
+ * The dashboard of the Parish app (legacy `dashboard`, P76) as a neutral bento workspace: white cards on the page, an asymmetrical 12-column grid and no colour but the theme on links and focus. Top to bottom: the pastoral welcome (today's date,
+ * the signed-in user's name, the role and the parish), Parish At A Glance (one equal tile per figure the role may read, each opens its page), the parish identity with its details and Contact Information beside the Saint of the Day (the
+ * Catholic Content widget, only in a build with the widget key), the banners, the latest announcements beside the current connect cards, the Parish Community & Engagement area (councils, groups and associations, institutions) and the Institutions
+ * report card (IN4, only for a role that may read the Institution Report). The server sends only the sections the role may read; a card the role may not read leaves its neighbours the whole row. The gospel is deferred (P9).
  */
 export function PastorDashboard() {
   //#region Hooks
@@ -33,6 +41,8 @@ export function PastorDashboard() {
   const dashboard = useDashboard()
   const institutionsCard = useDashboardInstitutionsCard()
   const { today } = useParishMoment()
+  const user = useSession((state) => state.user)
+  const theme = useTheme((state) => state.mode)
   //#endregion
 
   //#region Render
@@ -41,110 +51,140 @@ export function PastorDashboard() {
 
   const { parish, access, tiles, banners, announcements, connectCards, ministries, institutions } = dashboard.data
   const figures = dashboardTiles(tiles)
+  const accent = theme === 'dark' ? DASHBOARD_WIDGET_ACCENT.dark : DASHBOARD_WIDGET_ACCENT.light
+  const userName = (user?.name ?? '').trim()
+  const community = [access.canReadCouncils, access.canReadAssociations, access.canReadInstitutions].filter(Boolean).length
+  const communitySpan = spanOf(community)
+  const viewAll = (id: string, path: string, label: string) => <CardLink id={id} to={path} arrow description={`View all ${label}`}>View All</CardLink>
 
   return (
     <Stack gap={5}>
-      <PageToolbar
-        id="txtPageTitle"
-        caption={formatLongDate(today)}
-        title={parish.parishName}
-      />
-      <CardGrid>
-        {figures.map((figure) => (
-          <CardCell key={figure.featureId} span="3" stretch>
-            <KpiCard
-              id={`crdDashboardFigure${String(figure.featureId)}`}
-              label={figure.label}
-              value={formatCount(figure.total)}
-              zero={figure.total === 0}
-              tone={figure.tone}
-              icon={<Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="lg" />}
-              actions={<CardLink id={`lnkDashboardFigure${String(figure.featureId)}`} to={figure.path} arrow outline description={`View all ${figure.label.toLowerCase()}`}>View All</CardLink>}
+      <PageGreeting titleId="txtPageTitle" eyebrow={formatLongDate(today)} title={userName === '' ? 'Welcome' : `Welcome, ${userName}`}>
+        <Text id="txtDashboardParish" size="lg" weight="semibold" tone="primary">{parish.parishName}</Text>
+        {user?.role ? <Text id="txtDashboardRole" tone="muted" size="md">{user.role}</Text> : null}
+      </PageGreeting>
+
+      <BentoGrid>
+        <Show when={figures.length > 0}>
+          <BentoCell span={12}>
+            <PortalCard id="cardDashboardGlance" title="Parish At A Glance" description="Your parish in numbers" icon={<Icon as={Church} size="md" />}>
+            <CountTileGrid
+              id="listDashboardFigures"
+              neutral
+              columns={figures.length >= 6 ? 6 : figures.length === 5 ? 5 : figures.length === 4 ? 4 : 3}
+              items={figures.map((figure) => ({
+                id: String(figure.featureId),
+                label: figure.label,
+                value: formatCount(figure.total),
+                zero: figure.total === 0,
+                icon: <Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="md" />,
+                to: figure.path,
+              }))}
             />
-          </CardCell>
-        ))}
-        <Show when={catholicContentWidgetEnabled}>
-          <CardCell span="12">
-            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
-          </CardCell>
+            </PortalCard>
+          </BentoCell>
         </Show>
-        <CardCell span="12">
-          <Card id="cardDashboardParish" title="Parish Details">
-            <Stack gap={4}>
-              <Row gap={4}>
-                <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
-                <Stack gap={0}>
-                  <Text id="txtDashboardParishName" size="lg" weight="semibold">{parish.parishName}</Text>
-                  <Text id="txtDashboardAddress" tone="muted">{parishAddress(parish)}</Text>
-                </Stack>
-              </Row>
-              <Grid cols={4}>
-                {parishFacts(parish).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
-              </Grid>
-              <Grid cols={4}>
-                <Fact id="txtDashboardPastor" label="Parish Priest" value={parish.pastorName ?? undefined} />
-                <Fact id="txtDashboardPastorEmail" label="Parish Priest Email" value={parish.pastorEmail ?? undefined} />
-                <Fact id="txtDashboardPastorPhone" label="Parish Priest Phone" value={parish.pastorMobile ?? undefined} />
-              </Grid>
+
+        <BentoCell span={catholicContentWidgetEnabled ? 8 : 12}>
+          <PortalCard id="cardDashboardParish" title="Parish Details" description="Identity and contact information" icon={<Icon as={Building2} size="md" />}>
+            <Row gap={4}>
+              <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
+              <Stack gap={0}>
+                <Text id="txtDashboardParishName" size="lg" weight="semibold" breakWords>{parish.parishName}</Text>
+                <Text as="span" id="txtDashboardAddress" tone="muted" breakWords>{parishAddress(parish)}</Text>
+              </Stack>
+            </Row>
+            <DefinitionGrid columns={3} items={parishFacts(parish)} />
+            <Stack gap={3}>
+              <Text weight="semibold">Contact Information</Text>
+              <DefinitionGrid columns={3} items={parishContactFacts(parish)} />
             </Stack>
-          </Card>
-        </CardCell>
+          </PortalCard>
+        </BentoCell>
+        <Show when={catholicContentWidgetEnabled}>
+          <BentoCell span={4}>
+            <PortalCard id="cardDashboardSaint" title="Saint Of The Day" description="Today's inspiration" icon={<Icon as={Church} size="md" />}>
+              <ScrollPanel label="Saint Of The Day"><WidgetFrame><CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="card" headingLevel={4} showDate={false} cardStyle="flat" accentBar="none" headerStyle="hidden" accent={accent} /></WidgetFrame></ScrollPanel>
+            </PortalCard>
+          </BentoCell>
+        </Show>
+
         <Show when={banners.length > 0}>
-          <CardCell span="12">
+          <BentoCell span={12}>
             <Grid cols={3}>
               {banners.map((banner) => <DashboardBannerTile key={banner.id} banner={banner} />)}
             </Grid>
-          </CardCell>
+          </BentoCell>
         </Show>
+
         <Show when={access.canReadAnnouncements}>
-          <DashboardListCard
-            id="cardDashboardAnnouncements"
-            title="Announcements"
-            emptyText="No current announcements."
-            viewAllPath={DASHBOARD_PATHS.announcements}
-            items={announcements.map((item) => ({ id: intToText(item.id), primary: item.title, secondary: formatDate(item.dateFrom) }))}
-          />
+          <BentoCell span={access.canReadConnectCards ? 8 : 12} half={access.canReadConnectCards}>
+            <PortalCard id="cardDashboardAnnouncements" title="Announcements" description="The latest news from the parish" icon={<Icon as={Bell} size="md" />} actions={viewAll('lnkcardDashboardAnnouncementsViewAll', DASHBOARD_PATHS.announcements, 'announcements')}>
+              {announcements.length === 0 ? (
+                <EmptyState compact title="No current announcements." icon={<Icon as={Bell} size="md" />} />
+              ) : (
+                <FeedList id="cardDashboardAnnouncements" items={announcements.map((item) => ({ id: intToText(item.id), title: item.title, meta: formatDate(item.dateFrom), leading: <DateSquare {...dateTileParts(item.dateFrom)} /> }))} />
+              )}
+            </PortalCard>
+          </BentoCell>
         </Show>
         <Show when={access.canReadConnectCards}>
-          <DashboardListCard
-            id="cardDashboardConnectCards"
-            title="Connect Cards"
-            emptyText="No current connect cards."
-            viewAllPath={DASHBOARD_PATHS.connectCards}
-            items={connectCards.map((card) => ({ id: intToText(card.id), primary: card.name, secondary: cardDates(card.dateFrom, card.dateTo) }))}
-          />
+          <BentoCell span={access.canReadAnnouncements ? 4 : 12} half={access.canReadAnnouncements}>
+            <PortalCard id="cardDashboardConnectCards" title="Connect Cards" description="Cards open to the parish now" icon={<Icon as={ClipboardList} size="md" />} actions={viewAll('lnkcardDashboardConnectCardsViewAll', DASHBOARD_PATHS.connectCards, 'connect cards')}>
+              {connectCards.length === 0 ? (
+                <EmptyState compact title="No current connect cards." icon={<Icon as={ClipboardList} size="md" />} />
+              ) : (
+                <FeedList id="cardDashboardConnectCards" items={connectCards.map((card) => ({ id: intToText(card.id), title: card.name, meta: cardDates(card.dateFrom, card.dateTo), leading: <QuietIconTile><Icon as={ClipboardList} size="sm" /></QuietIconTile> }))} />
+              )}
+            </PortalCard>
+          </BentoCell>
+        </Show>
+
+        <Show when={community > 0}>
+          <BentoCell span={12}>
+            <SectionHeading id="hdgDashboardCommunity" title="Parish Community & Engagement" description="The councils, groups and institutions that gather the parish." />
+          </BentoCell>
         </Show>
         <Show when={access.canReadCouncils}>
-          <DashboardListCard
-            id="cardDashboardCouncils"
-            title="Councils"
-            emptyText="No councils."
-            viewAllPath={DASHBOARD_PATHS.councils}
-            items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.council).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}
-          />
+          <BentoCell span={communitySpan} half={community !== 3}>
+            <PortalCard id="cardDashboardCouncils" title="Councils" description="Governance and advice" icon={<Icon as={Landmark} size="md" />} actions={viewAll('lnkcardDashboardCouncilsViewAll', DASHBOARD_PATHS.councils, 'councils')}>
+              {ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.council).length === 0 ? (
+                <EmptyState compact title="No councils." icon={<Icon as={Landmark} size="md" />} />
+              ) : (
+                <RosterList id="cardDashboardCouncils" items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.council).map((item) => ({ id: intToText(item.id), primary: item.name, meta: `${formatCount(item.memberCount)} Members`, leading: <QuietIconTile><Icon as={Landmark} size="sm" /></QuietIconTile> }))} />
+              )}
+            </PortalCard>
+          </BentoCell>
         </Show>
         <Show when={access.canReadAssociations}>
-          <DashboardListCard
-            id="cardDashboardAssociations"
-            title="Groups And Associations"
-            emptyText="No associations."
-            viewAllPath={DASHBOARD_PATHS.associations}
-            items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).map((item) => ({ id: intToText(item.id), primary: item.name, badge: `${formatCount(item.memberCount)} Members` }))}
-          />
+          <BentoCell span={communitySpan} half={community !== 3}>
+            <PortalCard id="cardDashboardAssociations" title="Groups & Associations" description="Ministries and fellowship" icon={<Icon as={UsersRound} size="md" />} actions={viewAll('lnkcardDashboardAssociationsViewAll', DASHBOARD_PATHS.associations, 'groups and associations')}>
+              {ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).length === 0 ? (
+                <EmptyState compact title="No associations." icon={<Icon as={UsersRound} size="md" />} />
+              ) : (
+                <RosterList id="cardDashboardAssociations" items={ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).map((item) => ({ id: intToText(item.id), primary: item.name, secondary: `${formatCount(item.memberCount)} Members`, leading: <QuietIconTile><Icon as={UsersRound} size="sm" /></QuietIconTile> }))} />
+              )}
+            </PortalCard>
+          </BentoCell>
         </Show>
         <Show when={access.canReadInstitutions}>
-          <DashboardListCard
-            id="cardDashboardInstitutions"
-            title="Institutions"
-            emptyText="No institutions."
-            viewAllPath={DASHBOARD_PATHS.institutions}
-            items={institutions.map((item) => ({ id: intToText(item.id), primary: item.name, secondary: `Established On ${formatDate(item.establishedOn)}` }))}
-          />
+          <BentoCell span={communitySpan} half={community !== 3}>
+            <PortalCard id="cardDashboardInstitutions" title="Institutions" description="Schools and works of the parish" icon={<Icon as={School} size="md" />} actions={viewAll('lnkcardDashboardInstitutionsViewAll', DASHBOARD_PATHS.institutions, 'institutions')}>
+              {institutions.length === 0 ? (
+                <EmptyState compact title="No institutions." icon={<Icon as={School} size="md" />} />
+              ) : (
+                <RosterList id="cardDashboardInstitutions" items={institutions.map((item) => ({ id: intToText(item.id), primary: item.name, secondary: joinFilled(['Established', formatDate(item.establishedOn)], ' '), leading: <QuietIconTile><Icon as={School} size="sm" /></QuietIconTile> }))} />
+              )}
+            </PortalCard>
+          </BentoCell>
         </Show>
+
         <Show when={institutionsCard.visible}>
-          <DashboardInstitutionsCard institutions={institutionsCard.institutions} />
+          <BentoCell span={12}>
+            <DashboardInstitutionsCard institutions={institutionsCard.institutions} />
+          </BentoCell>
         </Show>
-      </CardGrid>
+      </BentoGrid>
     </Stack>
   )
   //#endregion

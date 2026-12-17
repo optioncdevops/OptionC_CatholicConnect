@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Home } from '@app/components/icons/fontAwesome'
-import { DetailList, Row, Show } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Row, Show } from '@app/components/layout'
+import { DefinitionGrid, PortalCard } from '@app/components/portal'
+import { Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { MyHouseholdSummary } from '../../types/FamilyProfile.types'
 import { familyCountLabel, familyProfileStatusTone, memberCountLabel, myHouseholdAddress, myHouseholdHead } from '../../utils/familyProfileUtils'
@@ -22,9 +23,10 @@ export function HouseholdCard({ household }: HouseholdCardProps) {
 
   //#region Render
   return (
-    <PrimaryCard
+    <PortalCard
       id="sectionHousehold"
-      title={<Row gap={2}><Icon as={Home} />Household</Row>}
+      title="Household"
+      icon={<Icon as={Home} size="md" />}
       description="The household your family belongs to. Contact the parish office to change it."
       actions={
         <Show when={household.isHead}>
@@ -35,18 +37,19 @@ export function HouseholdCard({ household }: HouseholdCardProps) {
         </Show>
       }
     >
-      <DetailList
+      <DefinitionGrid
+        columns={3}
         items={[
           { id: 'txtHouseholdName', label: 'Household Name', value: household.name },
           { id: 'txtHouseholdReference', label: 'Household Reference', value: household.code },
           { id: 'txtHeadOfHousehold', label: 'Head Of Household', value: myHouseholdHead(household) },
           { id: 'txtHouseholdAddress', label: 'Address', value: myHouseholdAddress(household) },
-          { id: 'txtHouseholdFamilies', label: 'Families', value: familyCountLabel(household.familyCount), note: memberCountLabel(household.memberCount) },
+          { id: 'txtHouseholdFamilies', label: 'Families', value: `${familyCountLabel(household.familyCount)} · ${memberCountLabel(household.memberCount)}`, },
           { id: 'txtHouseholdStatus', label: 'Status', value: <Badge tone={familyProfileStatusTone(household.isActive)} dot>{household.isActive ? 'Active' : 'Inactive'}</Badge> },
           { id: 'txtHouseholdJoinedOn', label: 'Family Joined On', value: formatDate(household.joinedOn) },
         ]}
       />
-    </PrimaryCard>
+    </PortalCard>
   )
   //#endregion
 }

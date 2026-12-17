@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Briefcase, Users } from '@app/components/icons/fontAwesome'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ArchivedMembersTable } from './partials/ArchivedMembersTable'
 import { ArchivedStaffTable } from './partials/ArchivedStaffTable'
@@ -29,9 +29,9 @@ export default function ArchivedMemberListPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <ButtonNavbar<ArchiveTab>
+        <Tabs<ArchiveTab>
           id="navArchivedUsers"
-          ariaLabel="Choose List"
+         
           items={[{ key: 'members', id: 'tabArchivedMembers', label: 'Members', icon: <Icon as={Users} /> }, { key: 'staff', id: 'tabArchivedStaff', label: 'Staff', icon: <Icon as={Briefcase} /> }]}
           value={tab}
           onChange={setTab}

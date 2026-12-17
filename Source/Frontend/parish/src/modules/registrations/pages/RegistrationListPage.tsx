@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Cross, Droplet, House, ShieldCheck, UserRound } from '@app/components/icons/fontAwesome'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { PrayerRequestsTab } from '@modules/communication/prayer-requests/pages/partials/PrayerRequestsTab'
 import { RegistrationLinkCard } from './partials/RegistrationLinkCard'
@@ -36,9 +36,9 @@ export default function RegistrationListPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
         <RegistrationLinkCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
-        <ButtonNavbar<RegistrationTab>
+        <Tabs<RegistrationTab>
           id="navRegistrations"
-          ariaLabel="Choose Requests"
+         
           items={[
             { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests', icon: <Icon as={House} /> },
             { key: 'members', id: 'tabMemberRequests', label: 'Member Requests', icon: <Icon as={UserRound} /> },

@@ -18,12 +18,14 @@ export const pastorMessagePreview = (message: string, maxLength: number): { prev
   return { preview, hasMore: preview.endsWith('\u2026') }
 }
 
-/** The line under the parish name in the page's banner: the diocese, the deanery and the town, the filled ones only. */
-export const parishBannerLine = (parish: ParishProfile): string =>
-  joinFilled([parish.dioceseName, parish.vicariateName, parish.stateName ? `${parish.city}, ${parish.stateName}` : parish.city], ' \u00b7 ')
-
 /** The year the parish was established ("1952"), or an empty text when the date is missing. */
-export const establishedYear = (parish: ParishProfile): string => isoDatePart(parish.establishedOn).slice(0, 4)
+export const establishedYear = (parish: ParishProfile): string => (isPlaceholderDate(parish.establishedOn) ? '' : isoDatePart(parish.establishedOn).slice(0, 4))
+
+/** The data migration wrote 1900-01-01 into every required parish date the legacy system had no value for (Doc/Migration/DataMigration/README.md); it is not a real date. */
+export const isPlaceholderDate = (value: string | null | undefined): boolean => isoDatePart(value) === '1900-01-01'
+
+/** A parish date for display: the migration placeholder shows as Not Recorded, any other date in the US format (the stored value is not changed). */
+export const parishDateText = (value: string | null | undefined): string => (isPlaceholderDate(value) ? 'Not Recorded' : formatDate(value))
 
 /** The languages of the mass schedule in the banner ("English & Spanish Masses"), or an empty text when there are no mass times. */
 export const massLanguagesLabel = (schedule: readonly ParishMassTime[]): string => {
