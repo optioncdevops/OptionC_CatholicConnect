@@ -3,7 +3,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { DateRangeField, Select, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { GraduationCap, ThumbsUp } from '@app/components/icons/fontAwesome'
+import { Alert, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useAIFeedbackSummary } from '../hooks/useAIFeedback'
 import {
   AI_FEEDBACK_PORTAL_OPTIONS, AI_FEEDBACK_TABS, AI_FEEDBACK_TYPE_OPTIONS, defaultFeedbackFilters, toFeedbackScopeQuery, type AIFeedbackFilters,
@@ -19,8 +20,8 @@ type AIFeedbackTab = (typeof AI_FEEDBACK_TABS)[keyof typeof AI_FEEDBACK_TABS]
 
 /** The sections of the page, in the order they are shown. */
 const TAB_ITEMS: TabItem<AIFeedbackTab>[] = [
-  { key: AI_FEEDBACK_TABS.ratings, id: 'tabFeedbackRatings', label: 'Ratings' },
-  { key: AI_FEEDBACK_TABS.learning, id: 'tabFeedbackLearning', label: 'Learning' },
+  { key: AI_FEEDBACK_TABS.ratings, id: 'tabFeedbackRatings', label: 'Ratings', icon: <Icon as={ThumbsUp} /> },
+  { key: AI_FEEDBACK_TABS.learning, id: 'tabFeedbackLearning', label: 'Learning', icon: <Icon as={GraduationCap} /> },
 ]
 
 /** The tab ids the panel of each key points back at. */

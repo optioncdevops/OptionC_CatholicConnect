@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Send, ThumbsDown } from '@app/components/icons/fontAwesome'
+import { Ban, Eye, Mail, Send, ThumbsDown } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -20,8 +20,8 @@ const PAGE_TITLE = 'My Invitations'
 
 /** The tabs of the page. */
 const TABS = [
-  { key: INVITATION_TAB.invitations, id: 'tabInvitations', label: 'Invitations' },
-  { key: INVITATION_TAB.blocked, id: 'tabBlockedEmployers', label: 'Blocked Employers' },
+  { key: INVITATION_TAB.invitations, id: 'tabInvitations', label: 'Invitations', icon: <Icon as={Mail} /> },
+  { key: INVITATION_TAB.blocked, id: 'tabBlockedEmployers', label: 'Blocked Employers', icon: <Icon as={Ban} /> },
 ]
 
 /**

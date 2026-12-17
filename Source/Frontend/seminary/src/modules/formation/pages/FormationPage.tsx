@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowRight, CalendarPlus, Clock, HeartHandshake, Layers, Repeat, Users } from '@app/components/icons/fontAwesome'
+import { ArrowRight, CalendarPlus, Clock, HeartHandshake, Layers, ListChecks, Repeat, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
@@ -66,8 +66,8 @@ export default function FormationPage() {
   const pendingCount = pending?.totalCount ?? 0
   const tab: FormationTabKey = params.get('tab') === FORMATION_TABS.proposals ? FORMATION_TABS.proposals : FORMATION_TABS.seminarians
   const tabs = [
-    { key: FORMATION_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians' },
-    { key: FORMATION_TABS.proposals, id: 'tabPendingProposals', label: pendingCount > 0 ? `Pending Proposals (${intToText(pendingCount)})` : 'Pending Proposals' },
+    { key: FORMATION_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians', icon: <Icon as={Users} /> },
+    { key: FORMATION_TABS.proposals, id: 'tabPendingProposals', label: pendingCount > 0 ? `Pending Proposals (${intToText(pendingCount)})` : 'Pending Proposals', icon: <Icon as={ListChecks} /> },
   ]
   //#endregion
 

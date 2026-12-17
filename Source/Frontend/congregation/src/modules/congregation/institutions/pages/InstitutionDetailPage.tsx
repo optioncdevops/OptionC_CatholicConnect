@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowLeft, Ban, Pencil, RotateCcw, Trash2 } from '@app/components/icons/fontAwesome'
+import { useState, type ReactNode } from 'react'
+import { ArrowLeft, Ban, Building2, IdCard, Pencil, RotateCcw, Trash2, UsersRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
@@ -15,6 +15,9 @@ import { InstitutionProfileTab } from './partials/InstitutionProfileTab'
 import { SupportingParishesTab } from './partials/SupportingParishesTab'
 
 const PAGE_TITLE = 'Institution Details'
+
+/** The icon of each tab button, by tab key. */
+const TAB_ICONS: Record<InstitutionDetailTabKey, ReactNode> = { profile: <Icon as={IdCard} />, parishes: <Icon as={Building2} />, administrators: <Icon as={UsersRound} /> }
 
 /**
  * Institution Details of the Congregation portal (Institutions phase IN1): the tabs Profile (the owner fields with the diocese of the owning presence, and the institution's own
@@ -83,7 +86,7 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         )}
       />
       <PagePanel>
-        <Tabs id="tabsInstitutionDetails" items={[...INSTITUTION_DETAIL_TABS]} value={tab} onChange={setTab} />
+        <Tabs id="tabsInstitutionDetails" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={tab === 'profile'}>
         <InstitutionProfileTab institution={data} dioceseName={data.dioceseName} />

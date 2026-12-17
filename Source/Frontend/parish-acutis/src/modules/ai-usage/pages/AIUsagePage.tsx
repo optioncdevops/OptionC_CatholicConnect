@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PageHeader, Stack } from '@app/components/layout'
-import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { ChartColumn, List } from '@app/components/icons/fontAwesome'
+import { Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { AI_USAGE_TABS } from '../utils/aiUsageUtils'
 import { AIUsageDetailTab } from './partials/AIUsageDetailTab'
 import { AIUsageSummaryTab } from './partials/AIUsageSummaryTab'
@@ -11,8 +12,8 @@ type AIUsageTab = (typeof AI_USAGE_TABS)[keyof typeof AI_USAGE_TABS]
 
 /** The sections of the page, in the order they are shown. */
 const TAB_ITEMS: TabItem<AIUsageTab>[] = [
-  { key: AI_USAGE_TABS.summary, id: 'tabUsageSummary', label: 'Usage Summary' },
-  { key: AI_USAGE_TABS.detail, id: 'tabUsageDetail', label: 'Usage Detail' },
+  { key: AI_USAGE_TABS.summary, id: 'tabUsageSummary', label: 'Usage Summary', icon: <Icon as={ChartColumn} /> },
+  { key: AI_USAGE_TABS.detail, id: 'tabUsageDetail', label: 'Usage Detail', icon: <Icon as={List} /> },
 ]
 
 /** The tab ids the panel of each key points back at. */

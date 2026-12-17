@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ArrowRightLeft, ClipboardList, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { ArrowRightLeft, ClipboardList, History, Pencil, Plus, SlidersHorizontal, Trash2, Upload, Users } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -18,9 +18,9 @@ import { TransferFamilyDialog } from './partials/TransferFamilyDialog'
 const PAGE_TITLE = 'Families'
 
 /** The tabs of the page; Family Transfers only for a role with a right on it (feature 307). */
-const TABS: { key: FamilyListTab; id: string; label: string }[] = [
-  { key: 'families', id: 'tabFamilies', label: 'Families' },
-  { key: 'transfers', id: 'tabFamilyTransfers', label: 'Family Transfers' },
+const TABS: { key: FamilyListTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'families', id: 'tabFamilies', label: 'Families', icon: <Icon as={Users} /> },
+  { key: 'transfers', id: 'tabFamilyTransfers', label: 'Family Transfers', icon: <Icon as={ArrowRightLeft} /> },
 ]
 
 /**
