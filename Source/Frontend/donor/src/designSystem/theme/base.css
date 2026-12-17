@@ -1,6 +1,13 @@
 @layer base {
   html { color-scheme: light; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
   html.dark { color-scheme: dark; }
+  /* Every scroll area (page, table, dialog, list) uses a slim, quiet scrollbar: a thin rounded thumb on a transparent track. */
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  @supports not (scrollbar-color: auto) {
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9999px; }
+    *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+  }
   body { @apply bg-page font-sans text-fg antialiased; margin: 0; min-height: 100dvh; }
   h1, h2, h3, h4, h5, h6 { @apply font-heading; }
   /* Figures line up in a column (counts, dates, phone numbers in a table). */

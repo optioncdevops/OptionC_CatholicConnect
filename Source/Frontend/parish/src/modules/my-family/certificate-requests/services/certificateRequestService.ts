@@ -1,3 +1,4 @@
+import { fetchPageOrAll } from '@app/api/fetchAllPages'
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
@@ -16,8 +17,9 @@ export const certificateRequestService = {
   entries: async (): Promise<ApiResult<CertificateEntry[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<CertificateEntry[]>>(route('GetCertificateEntries'))),
 
+  /** One page, or every page for the table's All choice (a member's own requests stay small). */
   list: async (query: CertificateRequestQuery): Promise<ApiResult<PagedResult<CertificateItemRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CertificateItemRow>>>(route('GetMyCertificateRequests'), { params: query })),
+    fetchPageOrAll(query, async (page) => unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CertificateItemRow>>>(route('GetMyCertificateRequests'), { params: page }))),
 
   history: async (itemId: number): Promise<ApiResult<CertificateHistoryRow[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<CertificateHistoryRow[]>>(route('GetMyCertificateRequestHistory'), { params: { itemId } })),
