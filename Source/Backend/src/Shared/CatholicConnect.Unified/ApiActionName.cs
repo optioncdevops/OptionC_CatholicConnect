@@ -1297,6 +1297,12 @@ namespace CatholicConnect.Unified
             /// <summary>Uploads the digital signature of the diocese (DioceseSettingController).</summary>
             public const string SaveSignature = nameof(SaveSignature);
 
+            /// <summary>Removes the logo of the diocese and its file (DioceseSettingController).</summary>
+            public const string DeleteLogo = nameof(DeleteLogo);
+
+            /// <summary>Removes the digital signature of the diocese and its file (DioceseSettingController).</summary>
+            public const string DeleteSignature = nameof(DeleteSignature);
+
             /// <summary>Downloads the Import Vicariate template (VicariateImportController).</summary>
             public const string GetVicariateTemplate = nameof(GetVicariateTemplate);
 

@@ -182,6 +182,36 @@ namespace CatholicConnect.Diocese.Application.Contracts.DioceseSetting
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> DeleteBannerAsync(int bannerId);
 
+        /// <summary>
+        /// Removes the logo of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the logo card on the General Settings page.
+        /// Request Flow: DioceseSettingController.DeleteLogo() -> IDioceseSettingService.DeleteLogoAsync() -> IDioceseSettingRepository.DeleteLogoAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Clears dbo.Diocese.LogoFileName first, then deletes the file it named from DioceseFilePaths.LogoFolder; a diocese without a logo answers NotFound; a file that cannot be removed is
+        /// logged and does not fail the delete.
+        /// Repository Interaction: Calls IDioceseSettingRepository.DeleteLogoAsync().
+        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeleteLogoAsync();
+
+        /// <summary>
+        /// Removes the digital signature of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the digital signature card on the General Settings page.
+        /// Request Flow: DioceseSettingController.DeleteSignature() -> IDioceseSettingService.DeleteSignatureAsync() -> IDioceseSettingRepository.DeleteSignatureAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Clears Diocese.DioceseSetting.SignatureFileName first, then deletes the file it named from DioceseFilePaths.SignatureFolder; a diocese without a digital signature answers NotFound; a file that cannot be removed is
+        /// logged and does not fail the delete.
+        /// Repository Interaction: Calls IDioceseSettingRepository.DeleteSignatureAsync().
+        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeleteSignatureAsync();
+
         #endregion DELETE Methods
     }
 }

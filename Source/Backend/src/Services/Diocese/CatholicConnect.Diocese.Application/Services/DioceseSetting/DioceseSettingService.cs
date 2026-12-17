@@ -628,6 +628,126 @@ namespace CatholicConnect.Diocese.Application.Services.DioceseSetting
             return result;
         }
 
+        /// <summary>
+        /// Removes the logo of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the logo card on the General Settings page.
+        /// Request Flow: DioceseSettingController.DeleteLogo() -> DioceseSettingService.DeleteLogoAsync() -> IDioceseSettingRepository.DeleteLogoAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Clears dbo.Diocese.LogoFileName first, then deletes the file it named from DioceseFilePaths.LogoFolder; a diocese without a logo answers NotFound; a file that cannot be removed is
+        /// logged and does not fail the delete.
+        /// Repository Interaction: Calls IDioceseSettingRepository.DeleteLogoAsync().
+        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeleteLogoAsync()
+        {
+            var result = new ResultArgs();
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var deleted = await repository.DeleteLogoAsync();
+                    bool removed = (DioceseSettingSaveStatus)deleted.Result == DioceseSettingSaveStatus.Done && deleted.StoredFileName is not null;
+                    (result.StatusCode, result.StatusMessage) = (DioceseSettingSaveStatus)deleted.Result switch
+                    {
+                        DioceseSettingSaveStatus.Done when removed => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        DioceseSettingSaveStatus.Done or DioceseSettingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        DioceseSettingSaveStatus.TooManyBanners => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
+                    };
+                    staleFile = removed ? deleted.StoredFileName : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AdministrationLogMessages.DeleteLogoFailed, userContext.DioceseId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.LogoFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, DioceseLogMessages.SettingFileCleanupFailed, staleFile);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Removes the digital signature of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the digital signature card on the General Settings page.
+        /// Request Flow: DioceseSettingController.DeleteSignature() -> DioceseSettingService.DeleteSignatureAsync() -> IDioceseSettingRepository.DeleteSignatureAsync() and IFileHandlerService.DeleteFile().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Clears Diocese.DioceseSetting.SignatureFileName first, then deletes the file it named from DioceseFilePaths.SignatureFolder; a diocese without a digital signature answers NotFound; a file that cannot be removed is
+        /// logged and does not fail the delete.
+        /// Repository Interaction: Calls IDioceseSettingRepository.DeleteSignatureAsync().
+        /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DeleteSignatureAsync()
+        {
+            var result = new ResultArgs();
+            string? staleFile = null;
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var deleted = await repository.DeleteSignatureAsync();
+                    bool removed = (DioceseSettingSaveStatus)deleted.Result == DioceseSettingSaveStatus.Done && deleted.StoredFileName is not null;
+                    (result.StatusCode, result.StatusMessage) = (DioceseSettingSaveStatus)deleted.Result switch
+                    {
+                        DioceseSettingSaveStatus.Done when removed => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
+                        DioceseSettingSaveStatus.Done or DioceseSettingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        DioceseSettingSaveStatus.TooManyBanners => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
+                    };
+                    staleFile = removed ? deleted.StoredFileName : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, AdministrationLogMessages.DeleteSignatureFailed, userContext.DioceseId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            if (staleFile is not null)
+            {
+                try
+                {
+                    fileHandler.DeleteFile(Path.Combine(DioceseFilePaths.SignatureFolder, staleFile));
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning(logger, ex, DioceseLogMessages.SettingFileCleanupFailed, staleFile);
+                }
+            }
+
+            return result;
+        }
+
         #endregion DELETE Methods
     }
 }

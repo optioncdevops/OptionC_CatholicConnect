@@ -33,6 +33,8 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.DioceseSetting
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(DioceseSettingController), nameof(DioceseSettingController.SaveBanner)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(DioceseSettingController), nameof(DioceseSettingController.SaveSetting)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DioceseSettingController), nameof(DioceseSettingController.DeleteBanner)));
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DioceseSettingController), nameof(DioceseSettingController.DeleteLogo)));
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(DioceseSettingController), nameof(DioceseSettingController.DeleteSignature)));
         }
 
         [Fact]
@@ -171,6 +173,50 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.DioceseSetting
             _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
 
             var result = await Controller().DeleteBanner(7);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task DeleteLogo_ServiceSucceeds_ReturnsOkAndCallsTheServiceOnce()
+        {
+            var result = await Controller().DeleteLogo();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IDioceseSettingService.DeleteLogoAsync)], _service.Calls);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.UnAuthorized, StatusCodes.Status401Unauthorized)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task DeleteLogo_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await Controller().DeleteLogo();
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task DeleteSignature_ServiceSucceeds_ReturnsOkAndCallsTheServiceOnce()
+        {
+            var result = await Controller().DeleteSignature();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IDioceseSettingService.DeleteSignatureAsync)], _service.Calls);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.UnAuthorized, StatusCodes.Status401Unauthorized)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task DeleteSignature_ServiceRefuses_ReturnsTheMappedStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = "x" };
+
+            var result = await Controller().DeleteSignature();
 
             Assert.Equal(http, ActionResults.StatusOf(result));
         }

@@ -1,8 +1,9 @@
 namespace CatholicConnect.Diocese.API.Validators.DioceseSetting
 {
     /// <summary>
-    /// FluentValidation validator for DioceseSettingDTO (the General Settings form): with automatic ids every prefix is required and at most 15 characters (the
-    /// Diocese.DioceseSetting columns); with typed ids the prefixes are ignored. The Google Calendar fields are optional and limited to their column sizes.
+    /// FluentValidation validator for DioceseSettingDTO (the General Settings form): with automatic ids every prefix is required, holds only letters, digits and
+    /// hyphens and is at most 15 characters (the Diocese.DioceseSetting columns); with typed ids the prefixes are ignored. The Google Calendar fields are optional
+    /// and limited to their column sizes; a Google Calendar id has no space and a Google Calendar url is an absolute https address.
     /// </summary>
     public class DioceseSettingDTOValidator: AbstractValidator<DioceseSettingDTO>
     {
@@ -12,12 +13,12 @@ namespace CatholicConnect.Diocese.API.Validators.DioceseSetting
         public DioceseSettingDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.VicariatePrefix).NotEmpty().WithMessage(DioceseMessages.SettingPrefixRequired).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
-            RuleFor(input => input.ParishPrefix).NotEmpty().WithMessage(DioceseMessages.SettingPrefixRequired).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
-            RuleFor(input => input.MissionParishPrefix).NotEmpty().WithMessage(DioceseMessages.SettingPrefixRequired).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
-            RuleFor(input => input.StaffPrefix).NotEmpty().WithMessage(DioceseMessages.SettingPrefixRequired).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
-            RuleFor(input => input.GoogleCalendarId).MaximumLength(DioceseSettingLimits.GoogleCalendarIdMaxLength).WithMessage(DioceseMessages.GoogleCalendarIdTooLong);
-            RuleFor(input => input.GoogleCalendarUrl).MaximumLength(DioceseSettingLimits.GoogleCalendarUrlMaxLength).WithMessage(DioceseMessages.GoogleCalendarUrlTooLong);
+            RuleFor(input => input.VicariatePrefix).NotEmpty().WithMessage(AdministrationMessages.VicariatePrefixRequired).Must(prefix => prefix!.All(character => char.IsAsciiLetterOrDigit(character) || character == DioceseSettingLimits.PrefixSeparator)).WithMessage(AdministrationMessages.VicariatePrefixInvalid).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
+            RuleFor(input => input.ParishPrefix).NotEmpty().WithMessage(AdministrationMessages.ParishPrefixRequired).Must(prefix => prefix!.All(character => char.IsAsciiLetterOrDigit(character) || character == DioceseSettingLimits.PrefixSeparator)).WithMessage(AdministrationMessages.ParishPrefixInvalid).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
+            RuleFor(input => input.MissionParishPrefix).NotEmpty().WithMessage(AdministrationMessages.MissionParishPrefixRequired).Must(prefix => prefix!.All(character => char.IsAsciiLetterOrDigit(character) || character == DioceseSettingLimits.PrefixSeparator)).WithMessage(AdministrationMessages.MissionParishPrefixInvalid).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
+            RuleFor(input => input.StaffPrefix).NotEmpty().WithMessage(AdministrationMessages.StaffPrefixRequired).Must(prefix => prefix!.All(character => char.IsAsciiLetterOrDigit(character) || character == DioceseSettingLimits.PrefixSeparator)).WithMessage(AdministrationMessages.StaffPrefixInvalid).MaximumLength(DioceseSettingLimits.PrefixMaxLength).WithMessage(DioceseMessages.SettingPrefixTooLong).When(input => input.IsAutoCode);
+            RuleFor(input => input.GoogleCalendarId).MaximumLength(DioceseSettingLimits.GoogleCalendarIdMaxLength).WithMessage(DioceseMessages.GoogleCalendarIdTooLong).Must(id => !id!.Any(char.IsWhiteSpace)).WithMessage(AdministrationMessages.GoogleCalendarIdInvalid).When(input => !string.IsNullOrEmpty(input.GoogleCalendarId));
+            RuleFor(input => input.GoogleCalendarUrl).MaximumLength(DioceseSettingLimits.GoogleCalendarUrlMaxLength).WithMessage(DioceseMessages.GoogleCalendarUrlTooLong).Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps).WithMessage(AdministrationMessages.GoogleCalendarUrlInvalid).When(input => !string.IsNullOrEmpty(input.GoogleCalendarUrl));
         }
     }
 

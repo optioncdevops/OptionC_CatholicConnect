@@ -572,6 +572,18 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of SaveSignature.</summary>
             public const string SaveSignatureDescription = "Stores one PNG or JPEG digital signature (at most 1 MB) of the diocese under a server-chosen name and removes the signature it replaces.";
+
+            /// <summary>Summary of DeleteLogo.</summary>
+            public const string DeleteLogoSummary = "Remove the diocese logo";
+
+            /// <summary>Description of DeleteLogo.</summary>
+            public const string DeleteLogoDescription = "Clears the logo of the diocese and deletes its file; the diocese then has no logo until a new one is uploaded.";
+
+            /// <summary>Summary of DeleteSignature.</summary>
+            public const string DeleteSignatureSummary = "Remove the digital signature";
+
+            /// <summary>Description of DeleteSignature.</summary>
+            public const string DeleteSignatureDescription = "Clears the digital signature of the diocese and deletes its file; the diocese then has no signature until a new one is uploaded.";
         }
         /// <summary>
         /// Swagger text of VicariateImportController.

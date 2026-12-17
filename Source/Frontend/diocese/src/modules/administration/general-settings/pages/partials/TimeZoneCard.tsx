@@ -35,7 +35,7 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
     if (value === undefined) return
     save.mutate({ timeZoneId: value }, {
       onSuccess: (result) => { notify.result(pageTitle, result); setChosen(undefined) },
-      onError: (error) => { notify.error(pageTitle, errorMessage(error)) },
+      onError: (error) => { notify.failure(pageTitle, error) },
     })
   }
   //#endregion

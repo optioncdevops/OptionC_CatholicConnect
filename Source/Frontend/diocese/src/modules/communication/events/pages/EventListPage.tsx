@@ -150,7 +150,7 @@ export default function EventListPage() {
           />
         </Show>
         <Show when={view === 'month'}>
-          <EventMonthView pageTitle={PAGE_TITLE} />
+          <EventMonthView pageTitle={PAGE_TITLE} origin={EVENTS_PATH} />
         </Show>
       </PagePanel>
       <ConvertToNewsModal target={toConvert} pageTitle={PAGE_TITLE} onClose={() => { setToConvert(null) }} />

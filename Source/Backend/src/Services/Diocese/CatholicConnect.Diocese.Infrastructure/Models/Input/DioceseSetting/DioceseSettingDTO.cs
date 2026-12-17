@@ -12,40 +12,36 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.DioceseSetting
         public bool IsAutoCode { get; set; }
 
         /// <summary>
-        /// Gets or sets the Vicariate id prefix (required for automatic ids, at most 15 characters).
+        /// Gets or sets the Vicariate id prefix (required for automatic ids, letters, digits and hyphens, at most 15 characters).
         /// </summary>
         public string? VicariatePrefix { get; set; }
 
         /// <summary>
-        /// Gets or sets the Parish id prefix (required for automatic ids, at most 15 characters).
+        /// Gets or sets the Parish id prefix (required for automatic ids, letters, digits and hyphens, at most 15 characters).
         /// </summary>
         public string? ParishPrefix { get; set; }
 
         /// <summary>
-        /// Gets or sets the Mission Parish id prefix (required for automatic ids, at most 15 characters).
+        /// Gets or sets the Mission Parish id prefix (required for automatic ids, letters, digits and hyphens, at most 15 characters).
         /// </summary>
         public string? MissionParishPrefix { get; set; }
 
         /// <summary>
-        /// Gets or sets the Staff id prefix (required for automatic ids, at most 15 characters).
+        /// Gets or sets the Staff id prefix (required for automatic ids, letters, digits and hyphens, at most 15 characters).
         /// </summary>
         public string? StaffPrefix { get; set; }
 
         /// <summary>
-        /// Gets or sets the Google Calendar id (optional, at most 255 characters); stored and shown only, the integration is deferred.
+        /// Gets or sets the Google Calendar id (optional, no spaces, at most 255 characters); stored and shown only, the integration is deferred.
         /// </summary>
         public string? GoogleCalendarId { get; set; }
 
         /// <summary>
-        /// Gets or sets the Google Calendar url (optional, at most 500 characters); stored and shown only, the integration is deferred.
+        /// Gets or sets the Google Calendar url (optional, an absolute https address, at most 500 characters); stored and shown only, the integration is deferred.
         /// </summary>
         public string? GoogleCalendarUrl { get; set; }
     }
 
-    /// <summary>
-    /// Base of the image uploads of the General Settings page: one image file, PNG or JPEG. Bound from a multipart form; each upload has its own derived type so
-    /// that its own size rule applies.
-    /// </summary>
     /// <summary>
     /// The time zone of the diocese (DioceseSettingController.SaveTimeZone): one of the seven supported USA IANA ids.
     /// </summary>
@@ -57,6 +53,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.DioceseSetting
         public string TimeZoneId { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// Base of the image uploads of the General Settings page: one image file, PNG or JPEG. Bound from a multipart form; each upload has its own derived type so
+    /// that its own size rule applies.
+    /// </summary>
     public class DioceseImageDTO
     {
         /// <summary>

@@ -7,7 +7,7 @@ import { Button, ConfirmDialog, Icon, IconButton, ImagePreview, SecondaryCard } 
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useBannerImage, useDeleteBanner, useUploadBanner } from '../../hooks/useGeneralSettings'
 import type { BannerImage } from '../../types/GeneralSetting.types'
-import { BANNER_FILE_LIMITS } from '../../validators/GeneralSetting.validator'
+import { BANNER_FILE_LIMITS, validateBannerCount } from '../../validators/GeneralSetting.validator'
 
 interface BannerTileProps {
   banner: BannerImage
@@ -45,7 +45,8 @@ export interface BannerImagesCardProps {
 
 /**
  * The Banner Images card of General Settings: the stored banners of the diocese (at most 10) and, for a writer, the upload of new ones (PNG or JPEG,
- * at most 2 MB each, sent one by one) and the delete of a stored one after a confirmation. The API refuses the eleventh banner.
+ * at most 2 MB each, sent one by one) and the delete of a stored one after a confirmation. Files beyond the free places are refused when they are chosen (and again
+ * before an upload starts); the API refuses the eleventh banner too.
  */
 export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesCardProps) {
   //#region Hooks
@@ -63,7 +64,19 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
   //#endregion
 
   //#region Handlers
+  // More files than free places are refused with the validator's message; the ones that fit are kept.
+  const chooseFiles = (chosen: File[]) => {
+    const problem = validateBannerCount(chosen.length, banners.length)
+    if (problem) notify.warning(pageTitle, problem)
+    setFiles(problem ? chosen.slice(0, Math.max(room, 0)) : chosen)
+  }
+
   const uploadAll = async () => {
+    const problem = validateBannerCount(files.length, banners.length)
+    if (problem) {
+      notify.warning(pageTitle, problem)
+      return
+    }
     for (const file of files) {
       try {
         notify.result(pageTitle, await upload.mutateAsync(file))
@@ -88,7 +101,7 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
   return (
     <SecondaryCard
       title="Banner Images"
-      description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages; ${String(room)} more can be added.`}
+      description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages (recommended ${String(BANNER_FILE_LIMITS.recommendedWidth)} × ${String(BANNER_FILE_LIMITS.recommendedHeight)} pixels, a wide 3:1 image); ${String(Math.max(room, 0))} more can be added.`}
       footer={canWrite && room > 0 && files.length > 0 ? (
         <FormActions variant="inline">
           <Button id="btnUploadBanners" startIcon={<Icon as={UploadCloud} />} size="md" loading={upload.isPending} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} Image${files.length === 1 ? '' : 's'}`}</Button>
@@ -110,7 +123,7 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
             label="Upload Banner Images"
             multiple
             value={files}
-            onChange={setFiles}
+            onChange={chooseFiles}
             extensions={BANNER_FILE_LIMITS.extensions}
             maxSizeMb={BANNER_FILE_LIMITS.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}

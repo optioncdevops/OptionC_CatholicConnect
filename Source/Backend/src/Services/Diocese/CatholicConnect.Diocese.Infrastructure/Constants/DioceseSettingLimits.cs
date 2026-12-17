@@ -10,6 +10,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>The longest Vicariate, Parish, Mission Parish or Staff id prefix (nvarchar(15)).</summary>
         public const int PrefixMaxLength = 15;
 
+        /// <summary>The one character an id prefix may hold besides letters and digits.</summary>
+        public const char PrefixSeparator = '-';
+
         /// <summary>The longest Google Calendar id (nvarchar(255)).</summary>
         public const int GoogleCalendarIdMaxLength = 255;
 

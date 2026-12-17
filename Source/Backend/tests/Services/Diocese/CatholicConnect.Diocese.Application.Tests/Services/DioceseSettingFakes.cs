@@ -147,6 +147,30 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             ReceivedBannerId = bannerId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(DeleteOutcome);
         }
+
+        /// <summary>Gets the number of DeleteLogoAsync calls.</summary>
+        public int DeleteLogoCalls { get; private set; }
+
+        /// <summary>Gets the number of DeleteSignatureAsync calls.</summary>
+        public int DeleteSignatureCalls { get; private set; }
+
+        /// <summary>Records DeleteLogoAsync and returns the configured delete outcome.</summary>
+        /// <returns>The configured outcome, or throws when Throws is set.</returns>
+        public Task<DioceseFileOutcomeResult> DeleteLogoAsync()
+        {
+            Calls++;
+            DeleteLogoCalls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(DeleteOutcome);
+        }
+
+        /// <summary>Records DeleteSignatureAsync and returns the configured delete outcome.</summary>
+        /// <returns>The configured outcome, or throws when Throws is set.</returns>
+        public Task<DioceseFileOutcomeResult> DeleteSignatureAsync()
+        {
+            Calls++;
+            DeleteSignatureCalls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(DeleteOutcome);
+        }
     }
 
     /// <summary>

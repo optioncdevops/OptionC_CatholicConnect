@@ -118,6 +118,20 @@ export interface EventOccurrence {
   isDiocese: boolean
 }
 
+/** Where an event of the Month view comes from: the diocese's own events or a parish's (`isDiocese`). */
+export type EventCalendarSource = 'diocese' | 'parish'
+
+/**
+ * What the Month view hands to `/view-event` in `location.state` (with the event `id`) and gets back from its Back button: the screen it was opened from and
+ * the month, category and sources it showed, so the calendar opens where the person left it.
+ */
+export interface EventCalendarReturnState {
+  /** The first day of the shown month, `yyyy-MM-dd`. */
+  month: string
+  categoryId: string
+  sources: EventCalendarSource[]
+}
+
 /** The query of `GetEventCalendar`: the days of the shown grid (`yyyy-MM-dd`, at most 62 days) and an optional category. */
 export interface EventCalendarQuery {
   fromDate: string

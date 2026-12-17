@@ -9,7 +9,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
     public class DioceseSettingAccessTests
     {
         private static readonly string[] _readActions = [nameof(DioceseSettingController.GetSetting), nameof(DioceseSettingController.GetBanner), nameof(DioceseSettingController.GetLogo), nameof(DioceseSettingController.GetSignature), nameof(DioceseSettingController.GetTimeZone)];
-        private static readonly string[] _writeActions = [nameof(DioceseSettingController.SaveSetting), nameof(DioceseSettingController.SaveBanner), nameof(DioceseSettingController.SaveLogo), nameof(DioceseSettingController.SaveSignature), nameof(DioceseSettingController.DeleteBanner), nameof(DioceseSettingController.SaveTimeZone)];
+        private static readonly string[] _writeActions = [nameof(DioceseSettingController.SaveSetting), nameof(DioceseSettingController.SaveBanner), nameof(DioceseSettingController.SaveLogo), nameof(DioceseSettingController.SaveSignature), nameof(DioceseSettingController.DeleteBanner), nameof(DioceseSettingController.DeleteLogo), nameof(DioceseSettingController.DeleteSignature), nameof(DioceseSettingController.SaveTimeZone)];
 
         private readonly FakeServices _service = new();
 

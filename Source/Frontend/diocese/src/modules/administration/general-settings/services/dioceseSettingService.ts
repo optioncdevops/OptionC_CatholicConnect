@@ -46,6 +46,10 @@ export const dioceseSettingService = {
   uploadLogo: async (image: File): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveLogo'), toFormData({ image }))),
 
+  /** Removes the logo and its file (needs Read/Write); a diocese without a logo is a 404. */
+  removeLogo: async (): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteLogo'))),
+
   /** The digital signature as an image; a diocese without one is a 404. */
   signature: async (): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetSignature'), { responseType: 'blob' }),
@@ -53,4 +57,8 @@ export const dioceseSettingService = {
   /** Uploads the digital signature (PNG or JPEG, at most 1 MB); it replaces the current one. */
   uploadSignature: async (image: File): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveSignature'), toFormData({ image }))),
+
+  /** Removes the digital signature and its file (needs Read/Write); a diocese without one is a 404. */
+  removeSignature: async (): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteSignature'))),
 }

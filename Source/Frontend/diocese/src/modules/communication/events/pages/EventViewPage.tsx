@@ -14,7 +14,7 @@ import { EventGalleryCard } from '../components/EventGalleryCard'
 import { EventBannerTile } from '../components/EventImageTile'
 import { useEventItem } from '../hooks/useEvents'
 import {
-  DIOCESE_CALENDAR_PATH, EVENTS_PATH, NEWS_PATH, canConvertEventToNews, eventDateText, eventIdFromState, eventLocationText, eventRecurrenceText, eventRegistrationText,
+  DIOCESE_CALENDAR_PATH, EVENTS_PATH, NEWS_PATH, calendarFromState, canConvertEventToNews, eventDateText, eventIdFromState, eventLocationText, eventOriginFromState, eventRecurrenceText, eventRegistrationText,
   eventStatusName, eventStatusTone, eventTimeText, filesOfKind,
 } from '../utils/eventUtils'
 import { EVENT_FILE_KIND } from '../validators/Event.validator'
@@ -26,8 +26,9 @@ const PAGE_TITLE = 'Events'
  * a side card with Location, Date, Time, Registration and Contact, the map, online and registration links, the short description, the rich text, the flyer (an
  * image shown, a PDF downloaded through the API), the gallery, "More {Category} Events" and the publishing window and audience.
  * The page is opened from the Events list and from Diocese Calendar: the router has no right guard and the API serves `GetEventById`, `GetBanner` and `GetFile`
- * with a read right on Events or on Diocese Calendar, so a calendar-only user reads it too; Back returns to Events for a user who can read it, else to Diocese
- * Calendar. Edit only with an Events write right where the API says `isEditable`.
+ * with a read right on Events or on Diocese Calendar, so a calendar-only user reads it too. Back returns to the screen the event was opened from when the state
+ * names it (`origin`, with the month, category and sources the calendar showed, handed back so it opens where the person left it); otherwise to Events for a user
+ * who can read it, else to Diocese Calendar. Edit only with an Events write right where the API says `isEditable`.
  */
 export default function EventViewPage() {
   //#region Hooks
@@ -44,7 +45,9 @@ export default function EventViewPage() {
   //#endregion
 
   //#region Functions
-  const backPath = access.canRead ? EVENTS_PATH : DIOCESE_CALENDAR_PATH
+  const origin = eventOriginFromState(state)
+  const backPath = origin ?? (access.canRead ? EVENTS_PATH : DIOCESE_CALENDAR_PATH)
+  const backState = origin === undefined ? undefined : { calendar: calendarFromState(state) }
   //#endregion
 
   //#region Render
@@ -71,7 +74,7 @@ export default function EventViewPage() {
             <Show when={access.canWrite && newsAccess.canWrite && item.isEditable && canConvertEventToNews(item)}>
               <Button id="btnConvertEventToNews" variant="outline" startIcon={<Icon as={FileText} />} onClick={() => { setToConvert({ id: item.id, title: item.title }) }}>Convert To News</Button>
             </Show>
-            <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(backPath) }}>Back</Button>
+            <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(backPath, { state: backState }) }}>Back</Button>
           </Row>
         }
       />
@@ -131,7 +134,7 @@ export default function EventViewPage() {
                     variant="ghost"
                     size="sm"
                     startIcon={<Icon as={CalendarDays} />}
-                    onClick={() => { void navigate('/view-event', { state: { id: other.id } }) }}
+                    onClick={() => { void navigate('/view-event', { state: { id: other.id, origin, ...backState } }) }}
                   >
                     {other.title}
                   </Button>

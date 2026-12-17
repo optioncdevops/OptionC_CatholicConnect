@@ -83,6 +83,30 @@ export function useUploadSignature() {
   })
 }
 
+/** The logo removal answers with the `ApiResult`; the logo image is dropped and the settings (HasLogo) refetch. */
+export function useDeleteLogo() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (): Promise<ApiResult<null>> => dioceseSettingService.removeLogo(),
+    onSuccess: async () => {
+      client.removeQueries({ queryKey: generalSettingKeys.logo })
+      await client.invalidateQueries({ queryKey: generalSettingKeys.setting })
+    },
+  })
+}
+
+/** The signature removal answers with the `ApiResult`; the signature image is dropped and the settings (HasSignature) refetch. */
+export function useDeleteSignature() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (): Promise<ApiResult<null>> => dioceseSettingService.removeSignature(),
+    onSuccess: async () => {
+      client.removeQueries({ queryKey: generalSettingKeys.signature })
+      await client.invalidateQueries({ queryKey: generalSettingKeys.setting })
+    },
+  })
+}
+
 /** The time zone of the diocese. It never refetches on focus: the dropdown holds an unsaved choice. */
 export const useDioceseTimeZone = () =>
   useQuery({ queryKey: generalSettingKeys.timeZone, queryFn: () => dioceseSettingService.timeZone(), select: (result) => result.data, refetchOnWindowFocus: false })

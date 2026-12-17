@@ -266,6 +266,54 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.DioceseSetting
             return outcome;
         }
 
+        /// <summary>
+        /// Clears the logo of the signed-in user's diocese (dbo.Diocese.LogoFileName).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the logo card.
+        /// Request Flow: IDioceseSettingService.DeleteLogoAsync() -> DioceseSettingRepository.DeleteLogoAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId and UserContextData.UserId as UpdatedBy and no file name, so the save-logo action clears the column and returns the
+        /// previous file name for the cleanup.
+        /// Repository Interaction: Runs StoredProcedure.DioceseSettingManage with ActionId DefaultNumber.Six (save logo) and a null StoredFileName through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 with the previous file name (null when there was none), or 0 when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The outcome of the delete.</returns>
+        public async Task<DioceseFileOutcomeResult> DeleteLogoAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.StoredFileName, null, DbType.String, size: DioceseSettingLimits.StoredFileNameMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<DioceseFileOutcomeResult>(StoredProcedure.DioceseSettingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Clears the digital signature of the signed-in user's diocese (Diocese.DioceseSetting.SignatureFileName).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the digital signature card.
+        /// Request Flow: IDioceseSettingService.DeleteSignatureAsync() -> DioceseSettingRepository.DeleteSignatureAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId and UserContextData.UserId as UpdatedBy and no file name, so the save-signature action clears the column and returns
+        /// the previous file name for the cleanup.
+        /// Repository Interaction: Runs StoredProcedure.DioceseSettingManage with ActionId DefaultNumber.Seven (save signature) and a null StoredFileName through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 with the previous file name (null when there was none), or 0 when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The outcome of the delete.</returns>
+        public async Task<DioceseFileOutcomeResult> DeleteSignatureAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Common.StoredFileName, null, DbType.String, size: DioceseSettingLimits.StoredFileNameMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<DioceseFileOutcomeResult>(StoredProcedure.DioceseSettingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion DELETE Methods
     }
 }

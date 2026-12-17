@@ -79,6 +79,20 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(DeleteBannerAsync), bannerId);
         }
 
+        /// <summary>Records DeleteLogoAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteLogoAsync()
+        {
+            return Record(nameof(DeleteLogoAsync));
+        }
+
+        /// <summary>Records DeleteSignatureAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteSignatureAsync()
+        {
+            return Record(nameof(DeleteSignatureAsync));
+        }
+
         /// <summary>Records GetLogoAsync.</summary>
         /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetLogoAsync()
