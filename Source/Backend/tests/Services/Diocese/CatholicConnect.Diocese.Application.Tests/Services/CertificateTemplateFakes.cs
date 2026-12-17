@@ -32,6 +32,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether only SetBannerAsync throws.</summary>
         public bool SetBannerThrows { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether only DeleteTemplateAsync throws.</summary>
+        public bool DeleteThrows { get; set; }
+
         /// <summary>Gets the names of the methods called, in order.</summary>
         public List<string> Calls { get; } = [];
 
@@ -108,7 +111,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         {
             Calls.Add(nameof(DeleteTemplateAsync));
             ReceivedId = id;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(DeleteOutcome);
+            return Throws || DeleteThrows ? throw new InvalidOperationException("test") : Task.FromResult(DeleteOutcome);
         }
 
         /// <summary>Records RemoveBannerAsync.</summary>

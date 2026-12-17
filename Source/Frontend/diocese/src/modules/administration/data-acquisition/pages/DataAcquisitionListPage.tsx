@@ -10,15 +10,40 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { useDeleteSupportData, useSupportDataList } from '../hooks/useSupportData'
 import type { SupportDataNodeId, SupportDataRow } from '../types/DataAcquisition.types'
-import { PROGRAM_NODE_ID, SUPPORT_NODES, nodeOf, nodeOfKey, toSupportDataQuery } from '../utils/dataAcquisitionUtils'
+import {
+  CIRCULAR_CATEGORY_NODE_ID,
+  CIRCULAR_ISSUER_NODE_ID,
+  DATA_ACQUISITION_PATHS,
+  DEFAULT_NODE,
+  DESIGNATION_NODE_ID,
+  EDUCATION_LEVEL_NODE_ID,
+  EVENT_CATEGORY_NODE_ID,
+  MINISTRIES_ROLE_NODE_ID,
+  NEWSLETTER_PUBLICATION_NODE_ID,
+  NEWS_CATEGORY_NODE_ID,
+  PROGRAM_NODE_ID,
+  SUPPORT_NODES,
+  USER_ROLE_NODE_ID,
+  nodeOf,
+  nodeOfKey,
+  toSupportDataQuery,
+} from '../utils/dataAcquisitionUtils'
 import { SupportDataModal } from './partials/SupportDataModal'
 
 const PAGE_TITLE = 'Data Acquisition'
 
-/** The icon at the end of each list button, by node id (User Role, Designation, Education Level, Program, Ministries Role, News Category, Event Category, Newsletter Publication, Circular Issuer, Circular Category). */
-const NODE_ICONS: Record<number, ReactNode> = {
-  1: <Icon as={ShieldCheck} />, 2: <Icon as={IdCard} />, 3: <Icon as={GraduationCap} />, 4: <Icon as={BookOpen} />, 5: <Icon as={HandHeart} />,
-  6: <Icon as={FileText} />, 7: <Icon as={CalendarDays} />, 8: <Icon as={Mail} />, 9: <Icon as={Send} />, 10: <Icon as={Tags} />,
+/** The icon of each list tab, by node id. */
+const NODE_ICONS: Partial<Record<SupportDataNodeId, ReactNode>> = {
+  [USER_ROLE_NODE_ID]: <Icon as={ShieldCheck} />,
+  [DESIGNATION_NODE_ID]: <Icon as={IdCard} />,
+  [EDUCATION_LEVEL_NODE_ID]: <Icon as={GraduationCap} />,
+  [PROGRAM_NODE_ID]: <Icon as={BookOpen} />,
+  [MINISTRIES_ROLE_NODE_ID]: <Icon as={HandHeart} />,
+  [NEWS_CATEGORY_NODE_ID]: <Icon as={FileText} />,
+  [EVENT_CATEGORY_NODE_ID]: <Icon as={CalendarDays} />,
+  [NEWSLETTER_PUBLICATION_NODE_ID]: <Icon as={Mail} />,
+  [CIRCULAR_ISSUER_NODE_ID]: <Icon as={Send} />,
+  [CIRCULAR_CATEGORY_NODE_ID]: <Icon as={Tags} />,
 }
 
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
@@ -30,18 +55,19 @@ interface ModalTarget {
 /**
  * Data Acquisition (legacy `/data-acquisition`): the ten support lists of the Diocese portal (User Role, Designation, Education Level, Program,
  * Ministries Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category). One list is shown at a time, bound on the server
- * (rule F-14; sort keys `name` and, for Program, `educationLevel`). User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular
- * Category are the lists the diocese edits: they have Add, Edit and Delete, a global role or system category, publication or issuer is read only and a row in use cannot be deleted (the page disables the actions from the flags the API sends, and the API
- * enforces both again). The other four lists are global and shared by every diocese: they are read only here, with no Add and no row actions.
+ * (rule F-14; sort keys `name` and, for Program, `educationLevel`). The tabs show the six lists the diocese edits first, then the four global lists marked Read Only.
+ * User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category have Add, Edit and Delete; a global role or system category,
+ * publication or issuer is read only (a writer opens it with View) and a row in use cannot be deleted (the page disables Delete from the flags the API sends, and the
+ * API enforces both again). The other four lists are global and shared by every diocese: they are read only here, with no Add and no row actions.
  */
 export default function DataAcquisitionListPage() {
   //#region Hooks
-  const access = useFeatureAccess('/data-acquisition')
+  const access = useFeatureAccess(DATA_ACQUISITION_PATHS.list)
   const remove = useDeleteSupportData()
   //#endregion
 
   //#region States
-  const [nodeId, setNodeId] = useState<SupportDataNodeId>(SUPPORT_NODES[0]?.id ?? 1)
+  const [nodeId, setNodeId] = useState<SupportDataNodeId>(DEFAULT_NODE.id)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [modal, setModal] = useState<ModalTarget | null>(null)
   const [toDelete, setToDelete] = useState<SupportDataRow | null>(null)
@@ -51,7 +77,7 @@ export default function DataAcquisitionListPage() {
   const node = nodeOf(nodeId)
   const isProgram = nodeId === PROGRAM_NODE_ID
   const canEdit = access.canWrite && node.editable
-  const tabs = useMemo(() => SUPPORT_NODES.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label, icon: NODE_ICONS[item.id] })), [])
+  const tabs = useMemo(() => SUPPORT_NODES.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label, icon: NODE_ICONS[item.id], badge: item.editable ? undefined : <Badge tone="neutral">Read Only</Badge> })), [])
   const { data, isLoading, isFetching, error, refetch } = useSupportDataList(toSupportDataQuery(nodeId, state))
   //#endregion
 
@@ -98,10 +124,10 @@ export default function DataAcquisitionListPage() {
       )
     }
     if (node.editable) {
-      list.push(actionsColumn<SupportDataRow>((row) => canEdit
+      list.push(actionsColumn<SupportDataRow>((row) => canEdit && !row.isSystem
         ? [
-            { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, disabled: row.isSystem, onSelect: () => { setModal({ editId: row.id }) } },
-            { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: row.isSystem || row.inUse, onSelect: () => { setToDelete(row) } },
+            { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setModal({ editId: row.id }) } },
+            { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: row.inUse, onSelect: () => { setToDelete(row) } },
           ]
         : [
             { key: 'view', id: 'menuItemViewSupportData', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setModal({ editId: row.id, readOnly: true }) } },
@@ -137,7 +163,7 @@ export default function DataAcquisitionListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
+        onRowClick={node.editable ? (row) => { setModal(canEdit && !row.isSystem ? { editId: row.id } : { editId: row.id, readOnly: true }) } : undefined}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         emptyTitle={`No ${node.label} Found`}
@@ -149,7 +175,8 @@ export default function DataAcquisitionListPage() {
         id="dlgDeleteSupportData"
         open={toDelete !== null}
         title={`Delete ${node.label}`}
-        message={`Are you sure to delete this ${node.label}? This cannot be undone.`}
+        message={`Delete this row of the ${node.label} list? This cannot be undone.`}
+        recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

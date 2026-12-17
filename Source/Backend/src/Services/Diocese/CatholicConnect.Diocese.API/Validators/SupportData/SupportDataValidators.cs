@@ -18,7 +18,9 @@ namespace CatholicConnect.Diocese.API.Validators.SupportData
     }
 
     /// <summary>
-    /// FluentValidation validator for SupportDataDTO (add): the list is one of the ten lists and the name is given and at most SupportDataLimits.RoleNameMaxLength characters (SupportDataLimits.NewsCategoryNameMaxLength for a news or event category, a newsletter publication, a circular issuer or a circular category).
+    /// FluentValidation validator for SupportDataDTO (add): the list is one of the ten lists and the name is given and, trimmed as the procedure stores it, at most
+    /// SupportDataLimits.RoleNameMaxLength characters for a user role ("Name Must Be At Most 50 Characters.") or SupportDataLimits.GeneralListNameMaxLength for a news
+    /// or event category, a newsletter publication, a circular issuer or a circular category ("Name Must Be At Most 100 Characters.").
     /// Whether the list may be written and whether the name is free are business rules of the service and the procedure.
     /// </summary>
     public class SupportDataDTOValidator: AbstractValidator<SupportDataDTO>
@@ -30,7 +32,8 @@ namespace CatholicConnect.Diocese.API.Validators.SupportData
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.UserRole, (int)SupportDataNode.CircularCategory).WithMessage(DioceseMessages.SupportDataNodeInvalid);
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.SupportDataNameRequired).Must((input, name) => name.Length <= (input.SupportDataId is (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory ? SupportDataLimits.NewsCategoryNameMaxLength : SupportDataLimits.RoleNameMaxLength)).WithMessage(DioceseMessages.SupportDataNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.SupportDataNameRequired).Must(name => name.Trim().Length <= SupportDataLimits.RoleNameMaxLength).WithMessage(DioceseMessages.SupportDataNameTooLong).When(input => input.SupportDataId == (int)SupportDataNode.UserRole);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.SupportDataNameRequired).Must(name => name.Trim().Length <= SupportDataLimits.GeneralListNameMaxLength).WithMessage(ReportSettingMessages.SupportDataListNameTooLong).When(input => input.SupportDataId != (int)SupportDataNode.UserRole);
         }
     }
 

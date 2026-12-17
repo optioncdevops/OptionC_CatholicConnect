@@ -11,7 +11,7 @@ import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCertificateTemplateBanner, useCreateCertificateTemplate, useUpdateCertificateTemplate } from '../../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateCreated, CertificateTemplateDetailsFormValues, CertificateTemplateDialogMode } from '../../types/ReportSetting.types'
-import { dialogPictureTemplate, SACRAMENT_OPTIONS, showsBanner, sourceTemplateOptions, templatePreview, toTemplateCreateInput, toTemplateDetailsFormValues, toTemplateUpdateInput } from '../../utils/reportSettingUtils'
+import { CUSTOM_DESIGN_CAPTION, dialogPictureTemplate, SACRAMENT_OPTIONS, showsBanner, sourceTemplateOptions, templatePreview, toTemplateCreateInput, toTemplateDetailsFormValues, toTemplateUpdateInput } from '../../utils/reportSettingUtils'
 import { CERTIFICATE_BANNER_FILE_LIMITS, CERTIFICATE_TEMPLATE_FIELD_LIMITS, certificateTemplateDetailsSchema } from '../../validators/ReportSetting.validator'
 
 /** The props of the template dialog: what it does, every template the diocese can use (the "Template To Copy" choices), the page title and what follows a save. */
@@ -23,6 +23,9 @@ export interface CertificateTemplateDialogProps {
   /** Called with the new template after a create (blank or copy), so the page can open it in the designer. */
   onCreated: (created: CertificateTemplateCreated) => void
 }
+
+/** The size advice under the banner drop area: the tile frames the picture at 4:3 and shows it whole. */
+const BANNER_GUIDANCE = 'Recommended: a picture of the certificate of about 800 x 600 pixels (4:3, landscape); the whole image is shown in the tile.'
 
 /** The dialog titles of the three modes. */
 const DIALOG_TITLES = Object.freeze({ create: 'New Template', copy: 'Copy Template', edit: 'Edit Template' } as const)
@@ -45,7 +48,7 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<CertificateTemplateDetailsFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<CertificateTemplateDetailsFormValues>({
     resolver: zodResolver(certificateTemplateDetailsSchema),
     defaultValues: toTemplateDetailsFormValues(mode),
   })
@@ -92,7 +95,7 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
   //#region Render
   return (
     <Modal id="dlgCertificateTemplate" open onClose={onClose} size="xl" title={DIALOG_TITLES[mode.kind]}>
-      <Form id="formCertificateTemplate" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formCertificateTemplate" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
         <FormGrid cols={3}>
           <FormTextField control={control} id="txtTemplateName" name="name" label="Template Name" placeholder="Enter template name" required autoFocus maxLength={CERTIFICATE_TEMPLATE_FIELD_LIMITS.name} />
           <Show when={!isEdit}>
@@ -103,11 +106,11 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
           <FormSpan>
             <FormTextarea control={control} id="txtaTemplateDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={CERTIFICATE_TEMPLATE_FIELD_LIMITS.description} />
           </FormSpan>
-          <ImagePreview id="imgTemplatePicture" src={shownPicture} alt={pictureTemplate?.name ?? 'Template'} caption={banner[0]?.name ?? (shownPicture ? 'Current Picture' : 'No Picture')} fit="contain" loading={savedBanner.isLoading} />
+          <ImagePreview id="imgTemplatePicture" src={shownPicture} alt={pictureTemplate?.name ?? 'Template'} caption={banner[0]?.name ?? (shownPicture ? 'Current Picture' : pictureTemplate?.isCustom ? CUSTOM_DESIGN_CAPTION : 'No Picture')} fit="contain" loading={savedBanner.isLoading} />
           <FormSpan span={2}>
             <Stack gap={3}>
               <FormFileDropzone control={control} id="fileTemplateBanner" name="banner" label="Banner Image" extensions={CERTIFICATE_BANNER_FILE_LIMITS.extensions} maxSizeMb={CERTIFICATE_BANNER_FILE_LIMITS.maxSizeMb}
-                hint={mode.kind === 'edit' ? 'A PNG or JPEG image of at most 1 MB replaces the current picture of the template.' : 'A PNG or JPEG image of at most 1 MB; without one, a copy keeps the picture of the template it is copied from.'} />
+                hint={`${mode.kind === 'edit' ? 'A PNG or JPEG image of at most 1 MB replaces the current picture of the template.' : 'A PNG or JPEG image of at most 1 MB; without one, a copy keeps the picture of the template it is copied from.'} ${BANNER_GUIDANCE}`} />
               <Show when={canRemoveBanner}>
                 <Button startIcon={<Icon as={removeBanner ? Undo2 : Trash2} />} id="btnRemoveTemplateBanner" variant="outline" onClick={() => { setValue('removeBanner', !removeBanner, { shouldDirty: true }) }}>{removeBanner ? 'Keep Banner' : 'Remove Banner'}</Button>
               </Show>

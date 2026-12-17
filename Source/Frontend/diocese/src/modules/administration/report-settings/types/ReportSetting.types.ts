@@ -15,7 +15,7 @@ export interface CertificateTemplate {
   isSetForAllParishes: boolean
   /** A diocese template has a banner image (its tile shows it; `GetCertificateTemplateBanner` serves it). */
   hasBanner: boolean
-  /** The built-in code a diocese template started from (its tile shows that picture when it has no banner), or null. */
+  /** The built-in code a diocese template started from, or null (a diocese template's tile never shows that layout's picture: its own design differs). */
   baseCode: string | null
   /** When a diocese template was last changed (UTC ISO), or null for a built-in template. */
   modifiedAt: string | null

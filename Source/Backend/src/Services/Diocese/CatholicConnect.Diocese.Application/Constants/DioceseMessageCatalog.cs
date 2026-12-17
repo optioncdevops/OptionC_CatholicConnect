@@ -412,8 +412,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Report Settings business rule: the name is used by another active template of the diocese for the sacrament.</summary>
         public const string CertificateTemplateNameExists = "A Template With This Name Already Exists For The Sacrament.";
 
-        /// <summary>Report Settings validation: the banner image is empty.</summary>
-        public const string CertificateBannerRequired = "A Banner Image Is Required.";
+        /// <summary>Report Settings validation: the banner image was sent with no content (zero bytes).</summary>
+        public const string CertificateBannerRequired = "The Banner Image Is Empty.";
 
         /// <summary>Report Settings validation: the banner image is larger than CertificateTemplateLimits.BannerMaxBytes.</summary>
         public const string CertificateBannerTooLarge = "Banner Image Must Be 1 MB Or Smaller.";
@@ -1176,8 +1176,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Data Acquisition: the name is missing.</summary>
         public const string SupportDataNameRequired = "Name Is Required.";
 
-        /// <summary>Data Acquisition: the name is longer than a role name.</summary>
-        public const string SupportDataNameTooLong = "Name Is Too Long.";
+        /// <summary>Data Acquisition: the trimmed name is longer than SupportDataLimits.RoleNameMaxLength (a user role).</summary>
+        public const string SupportDataNameTooLong = "Name Must Be At Most 50 Characters.";
 
         /// <summary>Data Acquisition: a role with the name exists among the diocese's roles or the global roles.</summary>
         public const string SupportDataNameExists = "A Role With This Name Already Exists.";

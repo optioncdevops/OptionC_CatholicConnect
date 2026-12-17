@@ -3,7 +3,7 @@ namespace CatholicConnect.Diocese.API.Validators.CertificateTemplate
     /// <summary>
     /// FluentValidation validator for CertificateTemplateDetailsBaseDTO, the rules shared by the create and the edit of a diocese template: a name of at most
     /// CertificateTemplateLimits.NameMaxLength characters, a description of at most CertificateTemplateLimits.DescriptionMaxLength, and a banner that, when
-    /// sent, is not empty, is at most 1 MB and is a PNG or JPEG by its signature and its extension.
+    /// sent, is not empty (zero bytes answers "The Banner Image Is Empty."), is at most 1 MB and is a PNG or JPEG by its signature and its extension.
     /// </summary>
     public class CertificateTemplateDetailsBaseDTOValidator: AbstractValidator<CertificateTemplateDetailsBaseDTO>
     {
@@ -35,8 +35,8 @@ namespace CatholicConnect.Diocese.API.Validators.CertificateTemplate
     }
 
     /// <summary>
-    /// FluentValidation validator for CertificateTemplateCreateDTO (Report Settings, New Template and Copy Template): the shared rules, the sacrament is one of
-    /// the four and a template to copy, when given, is a positive identifier. Whether the source is available to the diocese and the name is free is checked by the procedure.
+    /// FluentValidation validator for CertificateTemplateCreateDTO (Report Settings, New Template and Copy Template): the shared rules, the sacrament is given (0
+    /// answers "Sacrament Is Required.") and is one of the four, and a template to copy, when given, is a positive identifier. Whether the source is available to the diocese and the name is free is checked by the procedure.
     /// </summary>
     public class CertificateTemplateCreateDTOValidator: AbstractValidator<CertificateTemplateCreateDTO>
     {
@@ -46,7 +46,7 @@ namespace CatholicConnect.Diocese.API.Validators.CertificateTemplate
         public CertificateTemplateCreateDTOValidator()
         {
             Include(new CertificateTemplateDetailsBaseDTOValidator());
-            RuleFor(input => input.SacramentType).Must(value => Enum.IsDefined((CertificateSacrament)value)).WithMessage(DioceseMessages.CertificateSacramentInvalid);
+            RuleFor(input => input.SacramentType).Cascade(CascadeMode.Stop).NotEqual(0).WithMessage(ReportSettingMessages.CertificateSacramentRequired).Must(value => Enum.IsDefined((CertificateSacrament)value)).WithMessage(DioceseMessages.CertificateSacramentInvalid);
             RuleFor(input => input.SourceTemplateId).GreaterThan(0).When(input => input.SourceTemplateId.HasValue).WithMessage(DioceseMessages.CertificateTemplateSourceRequired);
         }
     }

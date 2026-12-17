@@ -125,17 +125,20 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
         /// </summary>
         /// <remarks>
         /// Purpose: The New Template and Copy Template actions of the Report Settings page; the new template is then designed in the Report API designer.
-        /// Request Flow: CertificateTemplateController.CreateCertificateTemplate() -> CertificateTemplateService.CreateTemplateAsync() -> ICertificateTemplateRepository.CreateTemplateAsync() and SetBannerAsync().
+        /// Request Flow: CertificateTemplateController.CreateCertificateTemplate() -> CertificateTemplateService.CreateTemplateAsync() -> ICertificateTemplateRepository.GetTemplatesAsync(), CreateTemplateAsync() and SetBannerAsync().
         /// Validation Details: CertificateTemplateCreateDTOValidator ran before the action (the banner, when sent, is a PNG or JPEG of at most 1 MB); the request
         /// must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
-        /// Business Logic: The template belongs to the signed-in user's diocese. A copy is independent: editing it never changes the source. The procedure refuses a
-        /// source of another sacrament, of another diocese or parish, or inactive (422) and a name already used by an active template of the diocese for the
-        /// sacrament (409). After the create, an uploaded banner is stored under a server-chosen name; without one, the source's banner file (when it has one) is
-        /// copied to a new file, so deleting one banner never removes another's. A source file that is missing is logged and the copy has no banner. A stored file
-        /// that is not recorded is removed again.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.CreateTemplateAsync() and, with a banner, SetBannerAsync().
+        /// Business Logic: The template belongs to the signed-in user's diocese. A copy is independent: editing it never changes the source. The name must not be
+        /// the name of a built-in template of the sacrament (trimmed, case ignored; checked here from the template list, 409). The procedure refuses a source of
+        /// another sacrament, of another diocese or parish, or inactive (422) and a name already used by an active template of the diocese for the sacrament (409).
+        /// After the create, an uploaded banner is stored under a server-chosen name; without one, the source's banner file (when it has one) is copied to a new
+        /// file, so deleting one banner never removes another's. A source file that is missing is logged and the copy has no banner. The create is all or nothing:
+        /// when storing or recording the banner fails, the stored file is removed and the new template is deleted again (DeleteTemplateAsync), so a retry with the
+        /// same name is not refused as a duplicate; a removal that fails is logged.
+        /// Repository Interaction: Calls ICertificateTemplateRepository.GetTemplatesAsync(), CreateTemplateAsync(), with a banner SetBannerAsync(), and on a banner failure DeleteTemplateAsync().
         /// Response Details: Created "Saved Successfully." with the CertificateTemplateIdentityResult (Id, Code); NotFound "No Record Found."; UnprocessableEntity
-        /// DioceseMessages.CertificateTemplateSourceInvalid; Conflict DioceseMessages.CertificateTemplateNameExists; UnAuthorized; InternalServerError (logged).
+        /// DioceseMessages.CertificateTemplateSourceInvalid; Conflict DioceseMessages.CertificateTemplateNameExists (a built-in or a diocese template has the name);
+        /// UnAuthorized; InternalServerError (logged, nothing kept).
         /// </remarks>
         /// <param name="input">The sacrament, the name, the description, the template to copy (or none) and the banner (or none).</param>
         /// <returns>The result with the API's message and the new template.</returns>
@@ -145,12 +148,18 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
             var result = new ResultArgs();
             string? storedName = null;
             string? staleFile = null;
+            int? createdId = null;
             try
             {
                 if (userContext.UserId <= 0)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if ((await repository.GetTemplatesAsync()).Exists(template => !template.IsCustom && template.SacramentType == input.SacramentType && string.Equals(template.Name.Trim(), input.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DioceseMessages.CertificateTemplateNameExists;
                 }
                 else
                 {
@@ -165,6 +174,7 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
                     };
                     if (result.StatusCode == ErrorCodes.Created && created.Id is int newId)
                     {
+                        createdId = newId;
                         if (input.Banner is { Length: > 0 })
                         {
                             storedName = await fileHandler.SaveFileAsAsync(input.Banner, DioceseFilePaths.CertificateBannerFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Banner.FileName).ToLowerInvariant()}");
@@ -200,6 +210,17 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
                 result.StatusMessage = ErrorMessages.InternalServerError;
                 result.ResultData = null;
                 staleFile = storedName;
+                if (createdId is int orphanId)
+                {
+                    try
+                    {
+                        await repository.DeleteTemplateAsync(orphanId);
+                    }
+                    catch (Exception rollbackEx)
+                    {
+                        AppLogger.LogWarning(logger, rollbackEx, ReportSettingLogMessages.CertificateTemplateRollbackFailed, orphanId, userContext.DioceseId);
+                    }
+                }
             }
 
             if (staleFile is not null)
@@ -226,13 +247,14 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
         /// </summary>
         /// <remarks>
         /// Purpose: The Edit action of a diocese template on the Report Settings page (the banner is part of the Edit dialog).
-        /// Request Flow: CertificateTemplateController.UpdateCertificateTemplate() -> CertificateTemplateService.UpdateTemplateAsync() -> ICertificateTemplateRepository.UpdateTemplateAsync(), SetBannerAsync() or RemoveBannerAsync().
+        /// Request Flow: CertificateTemplateController.UpdateCertificateTemplate() -> CertificateTemplateService.UpdateTemplateAsync() -> ICertificateTemplateRepository.GetTemplatesAsync(), UpdateTemplateAsync(), SetBannerAsync() or RemoveBannerAsync().
         /// Validation Details: CertificateTemplateUpdateDTOValidator ran before the action; the request must carry a user; FeatureAccessFilter checked Read/Write on Report Settings.
         /// Business Logic: Only an active template of the signed-in user's diocese can be edited (a built-in template or one of another diocese answers NotFound);
-        /// the name must stay unique among the diocese's active templates of the sacrament (409). After the details are saved, a new banner is stored under a
+        /// the name must not be the name of a built-in template of the template's sacrament (trimmed, case ignored; checked here from the template list, 409) and
+        /// must stay unique among the diocese's active templates of the sacrament (the procedure, 409). After the details are saved, a new banner is stored under a
         /// server-chosen name and the replaced file is removed; without a new banner, RemoveBanner clears the banner and removes its file (a template without a
         /// banner is not an error). A stored file that is not recorded is removed again.
-        /// Repository Interaction: Calls ICertificateTemplateRepository.UpdateTemplateAsync() and then SetBannerAsync() or RemoveBannerAsync().
+        /// Repository Interaction: Calls ICertificateTemplateRepository.GetTemplatesAsync(), UpdateTemplateAsync() and then SetBannerAsync() or RemoveBannerAsync().
         /// Response Details: Success "Updated Successfully."; NotFound "No Record Found."; Conflict DioceseMessages.CertificateTemplateNameExists; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The diocese template, its name, description, new banner (or none) and whether the banner is removed.</param>
@@ -252,25 +274,35 @@ namespace CatholicConnect.Diocese.Application.Services.CertificateTemplate
                 }
                 else
                 {
-                    var saved = await repository.UpdateTemplateAsync(input);
-                    (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)saved.Result switch
+                    var templates = await repository.GetTemplatesAsync();
+                    var edited = templates.Find(template => template.IsCustom && template.Id == input.Id);
+                    if (edited is not null && templates.Exists(template => !template.IsCustom && template.SacramentType == edited.SacramentType && string.Equals(template.Name.Trim(), input.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
                     {
-                        CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
-                        CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        CertificateTemplateSaveStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.CertificateTemplateNameExists),
-                        CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
-                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
-                    };
-                    if (result.StatusCode == ErrorCodes.Success && input.Banner is { Length: > 0 })
-                    {
-                        storedName = await fileHandler.SaveFileAsAsync(input.Banner, DioceseFilePaths.CertificateBannerFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Banner.FileName).ToLowerInvariant()}");
-                        var banner = await repository.SetBannerAsync(input.Id, storedName);
-                        staleFile = (CertificateTemplateSaveStatus)banner.Result == CertificateTemplateSaveStatus.Done ? banner.PreviousBannerFileName : storedName;
+                        result.StatusCode = ErrorCodes.Conflict;
+                        result.StatusMessage = DioceseMessages.CertificateTemplateNameExists;
                     }
-                    else if (result.StatusCode == ErrorCodes.Success && input.RemoveBanner)
+                    else
                     {
-                        var removed = await repository.RemoveBannerAsync(input.Id);
-                        staleFile = (CertificateTemplateSaveStatus)removed.Result == CertificateTemplateSaveStatus.Done ? removed.PreviousBannerFileName : null;
+                        var saved = await repository.UpdateTemplateAsync(input);
+                        (result.StatusCode, result.StatusMessage) = (CertificateTemplateSaveStatus)saved.Result switch
+                        {
+                            CertificateTemplateSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                            CertificateTemplateSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                            CertificateTemplateSaveStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.CertificateTemplateNameExists),
+                            CertificateTemplateSaveStatus.InvalidTemplate => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                        };
+                        if (result.StatusCode == ErrorCodes.Success && input.Banner is { Length: > 0 })
+                        {
+                            storedName = await fileHandler.SaveFileAsAsync(input.Banner, DioceseFilePaths.CertificateBannerFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Banner.FileName).ToLowerInvariant()}");
+                            var banner = await repository.SetBannerAsync(input.Id, storedName);
+                            staleFile = (CertificateTemplateSaveStatus)banner.Result == CertificateTemplateSaveStatus.Done ? banner.PreviousBannerFileName : storedName;
+                        }
+                        else if (result.StatusCode == ErrorCodes.Success && input.RemoveBanner)
+                        {
+                            var removed = await repository.RemoveBannerAsync(input.Id);
+                            staleFile = (CertificateTemplateSaveStatus)removed.Result == CertificateTemplateSaveStatus.Done ? removed.PreviousBannerFileName : null;
+                        }
                     }
                 }
             }

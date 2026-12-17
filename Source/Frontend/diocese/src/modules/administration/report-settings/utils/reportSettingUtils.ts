@@ -9,6 +9,7 @@ import type {
   CertificateTemplateUpdateInput,
   SacramentSection,
 } from '../types/ReportSetting.types'
+import { CERTIFICATE_TEMPLATE_FIELD_LIMITS } from '../validators/ReportSetting.validator'
 
 /** The first tab of the page (Baptism): the one the page opens on. */
 export const DEFAULT_SECTION: SacramentSection = Object.freeze({ sacramentType: 1, title: 'Baptism Certificate', key: 'Baptism' })
@@ -60,13 +61,24 @@ export const sacramentTitle = (sacramentType: number): string => SACRAMENT_SECTI
 const TEMPLATE_PREVIEWS: Readonly<Record<string, string>> = import.meta.glob<string>('../assets/*.jpg', { eager: true, import: 'default' })
 
 /**
- * The preview picture of a template tile: the one that ships with a built-in layout, or for a diocese template the one of the built-in layout it started from
- * (`baseCode`, so a copy keeps its picture); undefined when there is none (a template started blank shows the placeholder).
+ * The preview picture of a built-in template tile (the one that ships with the layout); undefined for a diocese template, whose own design is not pictured by the
+ * shipped picture of the layout it started from (it shows its banner, or the neutral Custom Design placeholder: CUSTOM_DESIGN_CAPTION).
  */
 export const templatePreview = (template: CertificateTemplate): string | undefined => {
+  if (template.isCustom) return undefined
   const prefix = `../assets/${SACRAMENT_SECTIONS.find((section) => section.sacramentType === template.sacramentType)?.key ?? ''}-`
-  return TEMPLATE_PREVIEWS[`${prefix}${template.code}.jpg`] ?? (template.baseCode ? TEMPLATE_PREVIEWS[`${prefix}${template.baseCode}.jpg`] : undefined)
+  return TEMPLATE_PREVIEWS[`${prefix}${template.code}.jpg`]
 }
+
+/** The caption of the picture of a diocese template without a banner: its own design has no picture, so the placeholder says what it is. */
+export const CUSTOM_DESIGN_CAPTION = 'Custom Design'
+
+/** The caption of a template tile's picture: Custom Design for a diocese template without a banner, else its description, else its code. */
+export const templatePictureCaption = (template: CertificateTemplate): string =>
+  template.isCustom && !template.hasBanner ? CUSTOM_DESIGN_CAPTION : (template.description ?? template.code)
+
+/** The name a copy starts with: "Copy Of {name}", cut to the longest name the API accepts. */
+export const copyTemplateName = (name: string): string => `Copy Of ${name}`.slice(0, CERTIFICATE_TEMPLATE_FIELD_LIMITS.name).trimEnd()
 
 /** Whether a template's tile shows its own banner (a diocese template with one) rather than the shipped picture. */
 export const showsBanner = (template: CertificateTemplate): boolean => template.isCustom && template.hasBanner
@@ -80,10 +92,10 @@ export const sourceTemplateOptions = (templates: readonly CertificateTemplate[],
   ...templates.filter((template) => intToText(template.sacramentType) === sacramentType).map((template) => ({ value: intToText(template.id), label: template.name })),
 ]
 
-/** The starting values of the template dialog: empty for a new template, the source's sacrament for a copy, the template's own values for an edit. */
+/** The starting values of the template dialog: empty for a new template, the source's sacrament and "Copy Of {name}" for a copy, the template's own values for an edit. */
 export const toTemplateDetailsFormValues = (mode: CertificateTemplateDialogMode): CertificateTemplateDetailsFormValues => {
   if (mode.kind === 'edit') return { sacramentType: intToText(mode.template.sacramentType), sourceTemplateId: '', name: mode.template.name, description: mode.template.description ?? '', banner: [], removeBanner: false }
-  if (mode.kind === 'copy') return { sacramentType: intToText(mode.source.sacramentType), sourceTemplateId: intToText(mode.source.id), name: '', description: mode.source.description ?? '', banner: [], removeBanner: false }
+  if (mode.kind === 'copy') return { sacramentType: intToText(mode.source.sacramentType), sourceTemplateId: intToText(mode.source.id), name: copyTemplateName(mode.source.name), description: mode.source.description ?? '', banner: [], removeBanner: false }
   return { sacramentType: '', sourceTemplateId: '', name: '', description: '', banner: [], removeBanner: false }
 }
 

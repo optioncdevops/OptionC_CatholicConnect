@@ -127,7 +127,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
             var created = Assert.IsType<CertificateTemplateIdentityResult>(result.ResultData);
             Assert.Equal(100005, created.Id);
             Assert.Equal("Custom100005", created.Code);
-            Assert.Equal([nameof(ICertificateTemplateRepository.CreateTemplateAsync)], _repository.Calls);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.CreateTemplateAsync)], _repository.Calls);
             Assert.Empty(_files.Files);
         }
 
@@ -196,7 +196,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
         }
 
         [Fact]
-        public async Task CreateTemplateAsync_SetBannerThrows_ReturnsInternalServerErrorAndRemovesTheStoredFile()
+        public async Task CreateTemplateAsync_SetBannerThrows_ReturnsInternalServerErrorRemovesTheStoredFileAndDeletesTheTemplate()
         {
             _repository.SetBannerThrows = true;
 
@@ -206,6 +206,87 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
             Assert.Null(result.ResultData);
             Assert.Empty(_files.Files);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.CreateTemplateAsync), nameof(ICertificateTemplateRepository.SetBannerAsync), nameof(ICertificateTemplateRepository.DeleteTemplateAsync)], _repository.Calls);
+            Assert.Equal(100005, _repository.ReceivedId);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_BannerFileWriteFails_ReturnsInternalServerErrorAndDeletesTheTemplate()
+        {
+            _files.SaveThrows = true;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Ours", Banner = Image("b.png") });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Empty(_files.Files);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.CreateTemplateAsync), nameof(ICertificateTemplateRepository.DeleteTemplateAsync)], _repository.Calls);
+            Assert.Equal(100005, _repository.ReceivedId);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_SourceBannerCopyFails_ReturnsInternalServerErrorAndDeletesTheTemplate()
+        {
+            _repository.CreateOutcome = new CertificateTemplateCreateResult { Result = 1, Id = 100006, Code = "Custom100006", SourceBannerFileName = "source.png" };
+            _files.Files[$"{Folder}/source.png"] = [1, 2];
+            _files.SaveThrows = true;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Copy", SourceTemplateId = 100001 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Contains(nameof(ICertificateTemplateRepository.DeleteTemplateAsync), _repository.Calls);
+            Assert.Equal(100006, _repository.ReceivedId);
+            Assert.Single(_files.Files);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_BannerFailsAndTheRollbackFails_StillReturnsInternalServerError()
+        {
+            _files.SaveThrows = true;
+            _repository.DeleteThrows = true;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Ours", Banner = Image("b.png") });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_CreateThrows_DeletesNothing()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Ours" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.DoesNotContain(nameof(ICertificateTemplateRepository.DeleteTemplateAsync), _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData("Standard")]
+        [InlineData(" standard ")]
+        public async Task CreateTemplateAsync_NameOfABuiltInTemplateOfTheSacrament_ReturnsConflictWithoutCreating(string name)
+        {
+            _repository.Templates = [new CertificateTemplateResult { Id = 1, Code = "Standard", Name = "Standard", SacramentType = 1 }];
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = name, Banner = Image("b.png") });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.CertificateTemplateNameExists, result.StatusMessage);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync)], _repository.Calls);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task CreateTemplateAsync_NameOfABuiltInTemplateOfAnotherSacrament_Creates()
+        {
+            _repository.Templates = [new CertificateTemplateResult { Id = 1, Code = "Standard", Name = "Standard", SacramentType = 2 }];
+
+            var result = await Service().CreateTemplateAsync(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Standard" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
         }
 
         [Theory]
@@ -241,7 +322,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Equal([nameof(ICertificateTemplateRepository.UpdateTemplateAsync)], _repository.Calls);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.UpdateTemplateAsync)], _repository.Calls);
         }
 
         [Fact]
@@ -253,7 +334,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
             var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100005, Name = "New", Banner = Image("b.jpg"), RemoveBanner = true });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal([nameof(ICertificateTemplateRepository.UpdateTemplateAsync), nameof(ICertificateTemplateRepository.SetBannerAsync)], _repository.Calls);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.UpdateTemplateAsync), nameof(ICertificateTemplateRepository.SetBannerAsync)], _repository.Calls);
             Assert.False(_files.Files.ContainsKey($"{Folder}/old.png"));
             Assert.True(_files.Files.ContainsKey($"{Folder}/{_repository.ReceivedBannerFileName}"));
         }
@@ -267,7 +348,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
             var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100005, Name = "New", RemoveBanner = true });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal([nameof(ICertificateTemplateRepository.UpdateTemplateAsync), nameof(ICertificateTemplateRepository.RemoveBannerAsync)], _repository.Calls);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.UpdateTemplateAsync), nameof(ICertificateTemplateRepository.RemoveBannerAsync)], _repository.Calls);
             Assert.Empty(_files.Files);
         }
 
@@ -294,8 +375,38 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CertificateTemplate
 
             Assert.Equal(statusCode, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
-            Assert.Equal([nameof(ICertificateTemplateRepository.UpdateTemplateAsync)], _repository.Calls);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync), nameof(ICertificateTemplateRepository.UpdateTemplateAsync)], _repository.Calls);
             Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task UpdateTemplateAsync_NameOfABuiltInTemplateOfTheSacrament_ReturnsConflictWithoutSaving()
+        {
+            _repository.Templates =
+            [
+                new CertificateTemplateResult { Id = 5, Code = "Classic", Name = "Classic", SacramentType = 2 },
+                new CertificateTemplateResult { Id = 100005, Code = "Custom100005", Name = "Ours", SacramentType = 2, IsCustom = true }
+            ];
+
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100005, Name = "CLASSIC" });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.CertificateTemplateNameExists, result.StatusMessage);
+            Assert.Equal([nameof(ICertificateTemplateRepository.GetTemplatesAsync)], _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateTemplateAsync_NameOfABuiltInTemplateOfAnotherSacrament_Updates()
+        {
+            _repository.Templates =
+            [
+                new CertificateTemplateResult { Id = 5, Code = "Classic", Name = "Classic", SacramentType = 1 },
+                new CertificateTemplateResult { Id = 100005, Code = "Custom100005", Name = "Ours", SacramentType = 2, IsCustom = true }
+            ];
+
+            var result = await Service().UpdateTemplateAsync(new CertificateTemplateUpdateDTO { Id = 100005, Name = "Classic" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
         }
 
         [Fact]

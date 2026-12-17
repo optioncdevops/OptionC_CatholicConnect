@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, Modal, Skeleton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateSupportData, useSupportDataRow, useUpdateSupportData } from '../../hooks/useSupportData'
 import type { SupportDataFormValues, SupportDataNode, SupportDataRow } from '../../types/DataAcquisition.types'
@@ -35,8 +35,8 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
-    resolver: zodResolver(supportDataSchema(node.id, node.label)),
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SupportDataFormValues>({
+    resolver: zodResolver(supportDataSchema(node.id)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
   //#endregion
@@ -59,7 +59,7 @@ function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: Su
 
   //#region Render
   return (
-    <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} readOnly={readOnly}>
+    <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={readOnly ? undefined : isDirty} submitting={isSubmitting} readOnly={readOnly}>
       <Show when={!readOnly}>
         <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
       </Show>
@@ -107,7 +107,7 @@ export function SupportDataModal({ node, open, editId, pageTitle, readOnly, onCl
   return (
     <Modal id="dlgSupportData" open={open} onClose={onClose} title={`${editId === undefined ? 'Add' : readOnly ? 'View' : 'Edit'} ${node.label}`}>
       <Show when={waiting}>
-        <PageSpinner />
+        <Skeleton height="md" />
       </Show>
       <Show when={editId !== undefined && existing.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>

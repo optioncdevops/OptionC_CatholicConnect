@@ -2,11 +2,23 @@ import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
 import type { SupportDataFormValues, SupportDataInput, SupportDataNode, SupportDataNodeId, SupportDataQuery, SupportDataRow, SupportDataUpdateInput } from '../types/DataAcquisition.types'
 
-/** The User Role node: the diocese's own roles shown with the read only global roles; the only node the diocese can change. */
+/** The route of the page (legacy `/data-acquisition`; its User Rights row is read with it). */
+export const DATA_ACQUISITION_PATHS = Object.freeze({ list: '/data-acquisition' } as const)
+
+/** The User Role node: the diocese's own roles shown with the read only global roles. Keep equal to the API's `SupportDataNode.UserRole`. */
 export const USER_ROLE_NODE_ID: SupportDataNodeId = 1
 
-/** The Program node: the only one that shows an education level column. */
+/** The Designation node: a global list shared by every diocese, read only. Keep equal to the API's `SupportDataNode.Designation`. */
+export const DESIGNATION_NODE_ID: SupportDataNodeId = 2
+
+/** The Education Level node: a global list shared by every diocese, read only. Keep equal to the API's `SupportDataNode.EducationLevel`. */
+export const EDUCATION_LEVEL_NODE_ID: SupportDataNodeId = 3
+
+/** The Program node: a global list, read only, and the only one that shows an education level column. Keep equal to the API's `SupportDataNode.Program`. */
 export const PROGRAM_NODE_ID: SupportDataNodeId = 4
+
+/** The Ministries Role node: a global list shared by every diocese, read only. Keep equal to the API's `SupportDataNode.MinistriesRole`. */
+export const MINISTRIES_ROLE_NODE_ID: SupportDataNodeId = 5
 
 /**
  * The News Category node (`dbo.NewsCategory`, Diocese phase 11): the diocese's own categories shown with the read only system categories. The backend adds it as the
@@ -38,25 +50,25 @@ export const CIRCULAR_ISSUER_NODE_ID: SupportDataNodeId = 9
  */
 export const CIRCULAR_CATEGORY_NODE_ID: SupportDataNodeId = 10
 
-/** The node an unknown id or tab key falls back to: User Role, the first node of the legacy tree. */
+/** The node the page opens on and an unknown id or tab key falls back to: User Role, the first node of the legacy tree. */
 export const DEFAULT_NODE: SupportDataNode = { id: USER_ROLE_NODE_ID, label: 'User Role', namePlaceholder: 'Enter user role', editable: true }
 
 /**
- * The ten nodes: the five of the legacy tree in its order, then News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category.
- * Designation, Education Level, Program and Ministries Role are global lists shared by every diocese, so they are read only; User Role, News Category, Event Category,
- * Newsletter Publication, Circular Issuer and Circular Category are edited by the diocese (their system rows stay read only).
+ * The ten nodes, grouped: first the six lists the diocese edits (User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular
+ * Category; their system rows stay read only), then the four global lists shared by every diocese and read only here (Designation, Education Level, Program and
+ * Ministries Role), which the page marks with a Read Only badge on their tabs.
  */
 export const SUPPORT_NODES: readonly SupportDataNode[] = [
   DEFAULT_NODE,
-  { id: 2, label: 'Designation', namePlaceholder: 'Enter designation', editable: false },
-  { id: 3, label: 'Education Level', namePlaceholder: 'Enter education level', editable: false },
-  { id: PROGRAM_NODE_ID, label: 'Program', namePlaceholder: 'Enter program', editable: false },
-  { id: 5, label: 'Ministries Role', namePlaceholder: 'Enter ministries role', editable: false },
   { id: NEWS_CATEGORY_NODE_ID, label: 'News Category', namePlaceholder: 'Enter news category', editable: true },
   { id: EVENT_CATEGORY_NODE_ID, label: 'Event Category', namePlaceholder: 'Enter event category', editable: true },
   { id: NEWSLETTER_PUBLICATION_NODE_ID, label: 'Newsletter Publication', namePlaceholder: 'Enter newsletter publication', editable: true },
   { id: CIRCULAR_ISSUER_NODE_ID, label: 'Circular Issuer', namePlaceholder: 'Enter circular issuer', editable: true },
   { id: CIRCULAR_CATEGORY_NODE_ID, label: 'Circular Category', namePlaceholder: 'Enter circular category', editable: true },
+  { id: DESIGNATION_NODE_ID, label: 'Designation', namePlaceholder: 'Enter designation', editable: false },
+  { id: EDUCATION_LEVEL_NODE_ID, label: 'Education Level', namePlaceholder: 'Enter education level', editable: false },
+  { id: PROGRAM_NODE_ID, label: 'Program', namePlaceholder: 'Enter program', editable: false },
+  { id: MINISTRIES_ROLE_NODE_ID, label: 'Ministries Role', namePlaceholder: 'Enter ministries role', editable: false },
 ]
 
 /** The node of an id (an unknown id falls back to the default node). */
