@@ -55,6 +55,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.CertificateTemplate
         public void Create_EmptyBanner_IsRefused()
         {
             Assert.Equal([DioceseMessages.CertificateBannerRequired], CreateMessages(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Ours", Banner = File([], "b.png") }));
+            Assert.Equal("The Banner Image Is Empty.", DioceseMessages.CertificateBannerRequired);
         }
 
         [Fact]
@@ -66,8 +67,15 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.CertificateTemplate
             Assert.Equal([DioceseMessages.CertificateBannerTooLarge], CreateMessages(new CertificateTemplateCreateDTO { SacramentType = 1, Name = "Ours", Banner = File(content, "b.png") }));
         }
 
+        [Fact]
+        public void Create_NoSacrament_IsRefusedAsRequired()
+        {
+            Assert.Equal([ReportSettingMessages.CertificateSacramentRequired], CreateMessages(new CertificateTemplateCreateDTO { SacramentType = 0, Name = "Ours" }));
+            Assert.Equal("Sacrament Is Required.", ReportSettingMessages.CertificateSacramentRequired);
+        }
+
         [Theory]
-        [InlineData(0)]
+        [InlineData(-1)]
         [InlineData(5)]
         public void Create_SacramentOutOfRange_IsRefused(int sacrament)
         {

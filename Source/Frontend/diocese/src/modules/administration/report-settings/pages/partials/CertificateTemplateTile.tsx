@@ -4,7 +4,7 @@ import { Badge, Button, Icon, IconButton, ImagePreview, MenuDropdown, SecondaryC
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useCertificateTemplateBanner } from '../../hooks/useReportSettings'
 import type { CertificateTemplate, CertificateTemplateDialogMode } from '../../types/ReportSetting.types'
-import { showsBanner, templatePreview } from '../../utils/reportSettingUtils'
+import { showsBanner, templatePictureCaption, templatePreview } from '../../utils/reportSettingUtils'
 
 /** The props of one template tile: the template, whether the role may change it, whether a change is being saved, and the tile's actions. */
 export interface CertificateTemplateTileProps {
@@ -21,8 +21,8 @@ export interface CertificateTemplateTileProps {
 }
 
 /**
- * One template of a sacrament tab, small enough for six in a row: a preview (the banner of a diocese template, else the picture that ships with the built-in
- * layout it is or started from, else a placeholder), its name, its badges (Set For All Parishes, Default, Diocese) and, for a writer, Set For All Parishes on the
+ * One template of a sacrament tab, small enough for six in a row: a preview (the picture that ships with a built-in layout; for a diocese template its banner,
+ * else a neutral placeholder captioned Custom Design, never the picture of the layout it started from), its name, its badges (Set For All Parishes, Default, Diocese) and, for a writer, Set For All Parishes on the
  * tile and one action menu: Copy on every template, Stop For All Parishes on the one set, and Design, Edit (name, description and banner) and Delete on a
  * diocese template. The template set for all parishes is highlighted.
  */
@@ -74,7 +74,7 @@ export function CertificateTemplateTile({ template, canWrite, saving, onSetForAl
         </Row>
       }
     >
-      <ImagePreview id={`imgTemplate${key}`} src={showsBanner(template) ? bannerUrl : templatePreview(template)} alt={template.name} caption={template.description ?? template.code} fit="contain" loading={banner.isLoading} />
+      <ImagePreview id={`imgTemplate${key}`} src={showsBanner(template) ? bannerUrl : templatePreview(template)} alt={template.name} caption={templatePictureCaption(template)} fit="contain" loading={banner.isLoading} />
     </SecondaryCard>
   )
   //#endregion

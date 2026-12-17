@@ -44,7 +44,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>The longest role name (nvarchar(50) of dbo.Role.Name).</summary>
         public const int RoleNameMaxLength = 50;
 
-        /// <summary>The longest news or event category, newsletter publication, circular issuer or circular category name (nvarchar(100) of dbo.NewsCategory.Name, dbo.ChurchEventCategory.Name, dbo.NewsletterPublication.Name, dbo.CircularIssuer.Name and dbo.CircularCategory.Name), also the size of the @Name parameter.</summary>
-        public const int NewsCategoryNameMaxLength = 100;
+        /// <summary>The longest name of a general list of the diocese: a news or event category, a newsletter publication, a circular issuer or a circular category (nvarchar(100) of dbo.NewsCategory.Name, dbo.ChurchEventCategory.Name, dbo.NewsletterPublication.Name, dbo.CircularIssuer.Name and dbo.CircularCategory.Name).</summary>
+        public const int GeneralListNameMaxLength = 100;
+
+        /// <summary>The size of the @Name parameter of Diocese.usp_SupportData_Manage: the longest name of any list (GeneralListNameMaxLength; a role name is at most RoleNameMaxLength).</summary>
+        public const int NameParameterLength = GeneralListNameMaxLength;
     }
 }

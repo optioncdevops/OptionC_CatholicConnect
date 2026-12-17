@@ -29,7 +29,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.SupportData
     public class SupportDataDTO: SupportDataNodeDTO
     {
         /// <summary>
-        /// Gets or sets the name of the role (required, at most SupportDataLimits.RoleNameMaxLength characters, unique among the diocese's roles and the global roles).
+        /// Gets or sets the name of the row (required; trimmed, at most SupportDataLimits.RoleNameMaxLength characters for a role or SupportDataLimits.GeneralListNameMaxLength for another list; unique in its list).
         /// </summary>
         public string Name { get; set; } = string.Empty;
     }

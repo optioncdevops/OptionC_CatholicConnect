@@ -6,6 +6,12 @@ import { useClearCertificateTemplateForAllParishes, useDeleteCertificateTemplate
 import type { CertificateTemplate, CertificateTemplateDialogMode, SacramentSection } from '../../types/ReportSetting.types'
 import { CertificateTemplateTile } from './CertificateTemplateTile'
 
+/** The delete confirmation of a diocese template. */
+const DELETE_MESSAGE = 'Delete this template? Parishes that print it print their default template again. This cannot be undone.'
+
+/** The delete confirmation of the template set for all parishes: the diocese-wide choice goes with it. */
+const DELETE_SET_FOR_ALL_MESSAGE = 'Delete this template? It is the template set for all parishes, so that diocese-wide choice is removed too and every parish that did not choose another template prints its default template again. This cannot be undone.'
+
 /** The props of one sacrament tab: the page title for the toast, the sacrament, its templates, whether the role may change them, and the page's actions. */
 export interface CertificateTemplateListProps {
   pageTitle: string
@@ -80,7 +86,7 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         id="dlgSetTemplateForAllParishes"
         open={toSet !== null}
         title="Set For All Parishes"
-        message="Are you sure to set this Template for all Parishes of the Diocese? Every parish prints this certificate with it, and the choice each parish made for this certificate is replaced. A parish can still choose another template afterwards."
+        message="Set this template for all parishes of the diocese? Every parish then prints this certificate with it, and the choice each parish made for this certificate is replaced. A parish can still choose another template afterwards."
         recordName={toSet?.name}
         confirmLabel="Set For All Parishes"
         loading={setForAll.isPending}
@@ -91,7 +97,7 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         id="dlgClearTemplateForAllParishes"
         open={toClear !== null}
         title="Stop For All Parishes"
-        message="Are you sure to stop setting this Template for all Parishes? Parishes that did not choose another template print their default template again."
+        message="Stop setting this template for all parishes? Parishes that did not choose another template print their default template again."
         recordName={toClear?.name}
         confirmLabel="Stop"
         loading={clearForAll.isPending}
@@ -102,7 +108,7 @@ export function CertificateTemplateList({ pageTitle, section, templates, canWrit
         id="dlgDeleteTemplate"
         open={toDelete !== null}
         title="Delete Template"
-        message="Are you sure to delete this Template? Parishes that print it print their default template again. This cannot be undone."
+        message={toDelete?.isSetForAllParishes ? DELETE_SET_FOR_ALL_MESSAGE : DELETE_MESSAGE}
         recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"

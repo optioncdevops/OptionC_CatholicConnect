@@ -12,20 +12,26 @@ export const CERTIFICATE_BANNER_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, exte
 
 /** The texts of the form rules (the same as the Diocese API validators, `CertificateTemplateCreateDTOValidator`, `CertificateTemplateUpdateDTOValidator`). */
 export const REPORT_SETTING_MESSAGES = Object.freeze({
-  sacramentRequired: 'Sacrament Must Be Baptism, First Holy Communion, Confirmation Or Matrimony.',
+  sacramentRequired: 'Sacrament Is Required.',
+  sacramentInvalid: 'Sacrament Is Not Valid.',
   nameRequired: 'Template Name Is Required.',
   nameTooLong: `Template Name Must Be At Most ${CERTIFICATE_TEMPLATE_FIELD_LIMITS.name} Characters.`,
   descriptionTooLong: `Description Must Be At Most ${CERTIFICATE_TEMPLATE_FIELD_LIMITS.description} Characters.`,
   bannerType: 'Banner Image Must Be A PNG Or JPEG Image.',
   bannerSize: 'Banner Image Must Be 1 MB Or Smaller.',
+  bannerEmpty: 'The Banner Image Is Empty.',
 } as const)
+
+/** The sacrament values the API accepts (`CertificateSacrament`: 1 Baptism, 2 First Holy Communion, 3 Confirmation, 4 Matrimony), as select values. */
+const SACRAMENT_VALUES: readonly string[] = Object.freeze(['1', '2', '3', '4'])
 
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
-/** The problem with a banner file (wrong type, or larger than the limit), or `undefined` when it is acceptable; the drop area and the schema use the same limits. */
+/** The problem with a banner file (wrong type, empty, or larger than the limit), or `undefined` when it is acceptable; the drop area and the schema use the same limits. */
 export const validateCertificateBanner = (file: File): string | undefined => {
   const allowed: readonly string[] = CERTIFICATE_BANNER_FILE_LIMITS.extensions
   if (!allowed.includes(extensionOf(file.name))) return REPORT_SETTING_MESSAGES.bannerType
+  if (file.size === 0) return REPORT_SETTING_MESSAGES.bannerEmpty
   if (file.size > megabytesToBytes(CERTIFICATE_BANNER_FILE_LIMITS.maxSizeMb)) return REPORT_SETTING_MESSAGES.bannerSize
   return undefined
 }
@@ -36,7 +42,7 @@ export const validateCertificateBanner = (file: File): string | undefined => {
  */
 export const certificateTemplateDetailsSchema = z
   .object({
-    sacramentType: z.string().min(1, REPORT_SETTING_MESSAGES.sacramentRequired),
+    sacramentType: z.string().min(1, REPORT_SETTING_MESSAGES.sacramentRequired).refine((value) => value === '' || SACRAMENT_VALUES.includes(value), REPORT_SETTING_MESSAGES.sacramentInvalid),
     sourceTemplateId: z.string(),
     name: z.string().trim().min(1, REPORT_SETTING_MESSAGES.nameRequired).max(CERTIFICATE_TEMPLATE_FIELD_LIMITS.name, REPORT_SETTING_MESSAGES.nameTooLong),
     description: z.string().max(CERTIFICATE_TEMPLATE_FIELD_LIMITS.description, REPORT_SETTING_MESSAGES.descriptionTooLong),

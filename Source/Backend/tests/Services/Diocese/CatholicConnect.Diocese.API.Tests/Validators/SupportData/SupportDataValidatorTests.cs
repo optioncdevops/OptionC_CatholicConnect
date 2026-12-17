@@ -55,27 +55,27 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
         [Fact]
         public void Add_NewsCategoryNameUpToItsColumn_IsValidAndOneMoreFails()
         {
-            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength) }).IsValid);
 
-            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
-            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.UserRole, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }));
+            Assert.Equal([ReportSettingMessages.SupportDataListNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength + 1) }));
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.UserRole, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength) }));
         }
 
         [Fact]
         public void Add_EventCategoryNameUpToItsColumn_IsValidAndOneMoreFails()
         {
-            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength) }).IsValid);
 
-            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal([ReportSettingMessages.SupportDataListNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength + 1) }));
             Assert.Equal(7, (int)SupportDataNode.EventCategory);
         }
 
         [Fact]
         public void Add_NewsletterPublicationNameUpToItsColumn_IsValidAndOneMoreFails()
         {
-            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength) }).IsValid);
 
-            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal([ReportSettingMessages.SupportDataListNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength + 1) }));
             Assert.Equal(8, (int)SupportDataNode.NewsletterPublication);
         }
 
@@ -84,10 +84,25 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
         [InlineData((int)SupportDataNode.CircularCategory)]
         public void Add_CircularIssuerOrCategoryNameUpToItsColumn_IsValidAndOneMoreFails(int node)
         {
-            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength) }).IsValid);
 
-            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal([ReportSettingMessages.SupportDataListNameTooLong], Messages(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.GeneralListNameMaxLength + 1) }));
             Assert.Equal((9, 10), ((int)SupportDataNode.CircularIssuer, (int)SupportDataNode.CircularCategory));
+        }
+
+        [Theory]
+        [InlineData((int)SupportDataNode.UserRole, SupportDataLimits.RoleNameMaxLength)]
+        [InlineData((int)SupportDataNode.NewsCategory, SupportDataLimits.GeneralListNameMaxLength)]
+        public void Add_NameAtTheLimitWithSurroundingSpaces_IsValidBecauseTheTrimmedNameIsMeasured(int node, int limit)
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = node, Name = $"  {new string('a', limit)}  " }).IsValid);
+        }
+
+        [Fact]
+        public void TooLongMessages_StateTheirLimits()
+        {
+            Assert.Equal(DioceseMessages.SupportDataNameTooLong, $"Name Must Be At Most {SupportDataLimits.RoleNameMaxLength} Characters.");
+            Assert.Equal(ReportSettingMessages.SupportDataListNameTooLong, $"Name Must Be At Most {SupportDataLimits.GeneralListNameMaxLength} Characters.");
         }
 
         [Fact]
