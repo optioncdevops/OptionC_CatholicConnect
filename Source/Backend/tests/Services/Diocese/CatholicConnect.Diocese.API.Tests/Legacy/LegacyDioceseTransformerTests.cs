@@ -130,6 +130,29 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
             Assert.DoesNotContain("SqlException", body, StringComparison.Ordinal);
         }
 
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest, LegacyDioceseMessages.LegacyRequestRejected)]
+        [InlineData(HttpStatusCode.Conflict, LegacyDioceseMessages.LegacyRequestRejected)]
+        [InlineData(HttpStatusCode.NotFound, LegacyDioceseMessages.LegacyRecordNotFound)]
+        public async Task TransformResponseAsync_LegacyRefusal_KeepsItsStatusWithACatalogMessage(HttpStatusCode legacyStatus, string message)
+        {
+            var context = new DefaultHttpContext();
+            context.Response.Body = new MemoryStream();
+            using var legacyAnswer = new HttpResponseMessage(legacyStatus) { Content = new StringContent("{\"statusMessage\":\"The request was invalid or cannot be served. The exact error should be explained\"}") };
+            var transformer = Transformer();
+
+            bool copyBody = await transformer.TransformResponseAsync(context, legacyAnswer, CancellationToken.None);
+
+            Assert.False(copyBody);
+            Assert.Null(transformer.ReplacedLegacyStatus);
+            Assert.Equal((int)legacyStatus, transformer.RejectedLegacyStatus);
+            Assert.Equal((int)legacyStatus, context.Response.StatusCode);
+            context.Response.Body.Position = 0;
+            string body = await new StreamReader(context.Response.Body).ReadToEndAsync();
+            Assert.Contains(message, body, StringComparison.Ordinal);
+            Assert.DoesNotContain("exact error", body, StringComparison.Ordinal);
+        }
+
         [Fact]
         public async Task TransformResponseAsync_KeepsOnlyTheAllowedLegacyHeadersAndOurOwn()
         {

@@ -92,6 +92,10 @@ namespace CatholicConnect.Diocese.API
             services.AddHttpForwarder();
             services.AddScoped<ILegacyDioceseTokenGenerator, LegacyDioceseTokenGenerator>();
             services.AddScoped<ILegacyDioceseForwarder, LegacyDioceseForwarder>();
+            services.AddScoped<ILegacyWriteGuard, LegacyWriteGuard>();
+            services.AddScoped<ILegacyWriteCheckService, LegacyWriteCheckService>();
+            services.AddScoped<ILegacyDioceseReader, LegacyDioceseReader>();
+            services.AddHttpClient(LegacyDioceseReader.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false });
 
             // Legacy sync (owner decisions O16 to O18): the shared sync client (sync-only key LegacyDioceseApi:SyncSigningKey), the DPCommon sync operations and
             // queue processor, and the background worker that copies the queued saves of every portal to the legacy system and sweeps removed accounts' logins

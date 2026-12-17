@@ -40,6 +40,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
             Assert.Equal(ErrorMessages.Success, result.StatusMessage);
             var target = Assert.IsType<LegacyForwardResult>(result.ResultData);
             Assert.Equal("/api/v1/CatholicSchool/GetList", target.LegacyPath);
+            Assert.Equal("CatholicSchool/GetList", target.Endpoint);
             Assert.Equal(6, target.Link.LegacyDioceseId);
             Assert.Equal(900, target.Link.LegacySiteLoginId);
             Assert.Equal(DioceseFeature.CatholicSchools, _access.LastFeature);

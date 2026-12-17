@@ -93,7 +93,7 @@ namespace CatholicConnect.Diocese.Application.Services.LegacyDiocese
                             AppLogger.LogInformation(logger, null, DioceseLogMessages.LegacyChangeForwarded, userContext.UserId, userContext.DioceseId, method.Method, endpoint);
                         }
 
-                        result.ResultData = new LegacyForwardResult { LegacyPath = string.Concat(Constant.ApiRouteConstants.LegacyApiPrefix, endpoint), Link = link };
+                        result.ResultData = new LegacyForwardResult { LegacyPath = string.Concat(Constant.ApiRouteConstants.LegacyApiPrefix, endpoint), Endpoint = endpoint, Link = link };
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = ErrorMessages.Success;
                     }

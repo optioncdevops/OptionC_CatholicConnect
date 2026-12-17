@@ -9,7 +9,9 @@ namespace CatholicConnect.Diocese.API.Legacy
     /// portal token), with the legacy token as Authorization.
     /// Answer: a legacy 401, 403 or 5xx is not passed on (its body may hold exception text and a 401 would end the portal session): the
     /// caller gets 503 with "The School System Is Not Available. Please Try Again Later." and ReplacedLegacyStatus records the legacy status;
-    /// any other answer is copied with only the headers in ResponseHeaders, plus nosniff, and a sandbox policy when it is not JSON.
+    /// any other legacy 4xx keeps its status but its body (legacy text, a ValidationProblemDetails) is replaced by a catalog message ("The Record Or
+    /// File Was Not Found In The School System." for 404, else "The School System Could Not Accept This Request. ...") and RejectedLegacyStatus
+    /// records it; any other answer is copied with only the headers in ResponseHeaders, plus nosniff, and a sandbox policy when it is not JSON.
     /// </summary>
     /// <param name="legacyPath">The legacy route, "/api/v1/{Controller}/{Action}".</param>
     /// <param name="legacyToken">The legacy token of the caller's diocese.</param>
@@ -53,6 +55,11 @@ namespace CatholicConnect.Diocese.API.Legacy
         /// Gets the legacy status that was replaced by 503 (a legacy 401, 403 or 5xx), or null when the legacy answer was passed on.
         /// </summary>
         public int? ReplacedLegacyStatus { get; private set; }
+
+        /// <summary>
+        /// Gets the legacy 4xx status (other than 401 and 403) whose body was replaced by a catalog message, or null when there was none.
+        /// </summary>
+        public int? RejectedLegacyStatus { get; private set; }
 
         /// <summary>
         /// Copies the incoming request, then points it at the legacy route, fixes the scope parameters and keeps only the allowed headers.
@@ -126,7 +133,8 @@ namespace CatholicConnect.Diocese.API.Legacy
         }
 
         /// <summary>
-        /// Passes the legacy answer back with only the allowed headers, or replaces a legacy 401, 403 or 5xx by the catalog 503.
+        /// Passes the legacy answer back with only the allowed headers, or replaces a legacy 401, 403 or 5xx by the catalog 503 and the body of any
+        /// other legacy 4xx by a catalog message with the same status.
         /// </summary>
         /// <param name="httpContext">The response to the caller.</param>
         /// <param name="proxyResponse">The legacy answer, or null when the call failed.</param>
@@ -141,6 +149,14 @@ namespace CatholicConnect.Diocese.API.Legacy
                 ReplacedLegacyStatus = status;
                 httpContext.Response.StatusCode = DioceseErrorCodes.LegacyApiUnavailable;
                 await httpContext.Response.WriteAsJsonAsync(new ResultArgs { StatusCode = DioceseErrorCodes.LegacyApiUnavailable, StatusMessage = DioceseMessages.LegacyApiUnavailable }, cancellationToken);
+                return false;
+            }
+
+            if (status is >= StatusCodes.Status400BadRequest and < StatusCodes.Status500InternalServerError)
+            {
+                RejectedLegacyStatus = status;
+                httpContext.Response.StatusCode = status;
+                await httpContext.Response.WriteAsJsonAsync(new ResultArgs { StatusCode = status, StatusMessage = status == StatusCodes.Status404NotFound ? LegacyDioceseMessages.LegacyRecordNotFound : LegacyDioceseMessages.LegacyRequestRejected }, cancellationToken);
                 return false;
             }
 
