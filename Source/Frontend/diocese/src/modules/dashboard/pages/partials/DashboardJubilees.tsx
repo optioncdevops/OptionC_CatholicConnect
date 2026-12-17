@@ -1,6 +1,5 @@
 import { Award } from '@app/components/icons/fontAwesome'
-import { Text } from '@app/components/layout'
-import { Badge, Icon } from '@app/components/ui'
+import { Badge, EmptyState, Icon } from '@app/components/ui'
 import { Card, CardCell, DateList } from '@app/components/workspace'
 import type { DashboardDateRow } from '../../types/Dashboard.types'
 
@@ -16,7 +15,7 @@ export function DashboardJubilees({ rows, canSeePeople }: DashboardJubileesProps
   return (
     <CardCell span="4" stretch>
       <Card id="crdDashboardJubilees" title="Jubilees this year" icon={<Icon as={Award} size="md" />} actions={<Badge tone="neutral">{String(rows.length)}</Badge>}>
-        {rows.length === 0 ? <Text tone="muted" size="md">{canSeePeople ? 'No ordination jubilees this year.' : 'Your role does not include people records.'}</Text> : <DateList items={rows} />}
+        {rows.length === 0 ? <EmptyState compact icon={<Icon as={Award} size="md" />} title={canSeePeople ? 'No ordination jubilees this year.' : 'Your role does not include people records.'} /> : <DateList items={rows} />}
       </Card>
     </CardCell>
   )

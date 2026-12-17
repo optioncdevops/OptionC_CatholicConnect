@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Printer, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { ReportTable } from '../components/ReportTable'
@@ -78,29 +78,31 @@ export default function InstitutionReportPage() {
         title={INSTITUTION_REPORT_TITLE}
         actions={<Row gap={2}><Button id="btnSafeEnvironmentCompliance" variant="outline" startIcon={<Icon as={ShieldCheck} />} onClick={() => { void navigate(INSTITUTION_COMPLIANCE_PATH) }}>Safe Environment Compliance</Button><Button id="btnPrintInstitutionReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button></Row>}
       />
-      <FilterBar fill>
-        <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
-        <Select id="ddlInstitutionReportType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
-        <Select id="ddlInstitutionReportParish" label="Located In Parish" placeholder="All Parishes" clearable options={parishOptions} loading={options.isLoading} value={filter.locatedInParishId} onChange={handleFilter('locatedInParishId')} />
-        <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable searchable={false} options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
-      </FilterBar>
-      <ReportTable
-        id="tblInstitutionReport"
-        pageTitle={INSTITUTION_REPORT_TITLE}
-        columns={columns}
-        page={list.data}
-        loading={list.isLoading || list.isFetching}
-        error={list.error}
-        state={state}
-        onStateChange={setState}
-        loadAll={loadAll}
-        exportFileName="institution-report"
-        getRowId={(row) => String(row.id)}
-        printSubtitle={institutionReportPrintLines(filter, typeOptions, parishOptions)}
-        onPrintChange={setPrinter}
-        emptyTitle="No Institutions Found"
-        emptyDescription="Try a different search or filter."
-      />
+      <PagePanel>
+        <FilterBar fill>
+          <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
+          <Select id="ddlInstitutionReportType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
+          <Select id="ddlInstitutionReportParish" label="Located In Parish" placeholder="All Parishes" clearable options={parishOptions} loading={options.isLoading} value={filter.locatedInParishId} onChange={handleFilter('locatedInParishId')} />
+          <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable searchable={false} options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
+        </FilterBar>
+        <ReportTable
+          id="tblInstitutionReport"
+          pageTitle={INSTITUTION_REPORT_TITLE}
+          columns={columns}
+          page={list.data}
+          loading={list.isLoading || list.isFetching}
+          error={list.error}
+          state={state}
+          onStateChange={setState}
+          loadAll={loadAll}
+          exportFileName="institution-report"
+          getRowId={(row) => String(row.id)}
+          printSubtitle={institutionReportPrintLines(filter, typeOptions, parishOptions)}
+          onPrintChange={setPrinter}
+          emptyTitle="No Institutions Found"
+          emptyDescription="Try a different search or filter."
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion
