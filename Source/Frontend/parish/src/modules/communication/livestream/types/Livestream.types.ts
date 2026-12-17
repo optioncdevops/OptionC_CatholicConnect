@@ -11,10 +11,12 @@ export interface LivestreamFeatured {
   status: number
 }
 
-/** One row of the Upcoming Broadcasts list (`LivestreamUpcomingResult`). */
+/** One row of the Upcoming Broadcasts list (`LivestreamUpcomingResult`); `startsAt` is a UTC date-time. */
 export interface LivestreamUpcoming {
   id: number
   title: string
+  presider: string
+  startsAt: string
   whenText: string
   tag: string
 }

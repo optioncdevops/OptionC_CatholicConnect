@@ -12,6 +12,19 @@ export const PRAYER_AUDIENCE = Object.freeze({ wall: 1, chain: 2, clergy: 3 } as
 /** The status code of an active request (`PrayerStatus`). */
 export const PRAYER_STATUS_ACTIVE = 1
 
+/** The status code of a request the parish office hid from the wall. */
+export const PRAYER_STATUS_HIDDEN = 3
+
+/** The status code of a wall request that waits for the parish office to approve it. */
+export const PRAYER_STATUS_PENDING = 4
+
+/** The status code of a wall request the parish office did not approve. */
+export const PRAYER_STATUS_DECLINED = 5
+
+/** The line under a request that is not on the wall: what is happening to it and what the member can do. Empty for the other statuses. */
+export const requestApprovalNote = (status: number): string =>
+  status === PRAYER_STATUS_HIDDEN ? 'The parish office removed this request from the Prayer Wall. Only you can see it now.' : status === PRAYER_STATUS_PENDING ? 'Waiting for the parish office to approve it. It will appear on the Prayer Wall once approved.' : status === PRAYER_STATUS_DECLINED ? 'The parish office did not approve this request for the Prayer Wall. You can delete it and submit a new one.' : ''
+
 /** The filter chips above the wall, in the order of the demo page (All has no category). */
 export const WALL_CHIPS: readonly { id: string; label: string; category: number | undefined }[] = Object.freeze([
   { id: 'btnPrayerChipAll', label: 'All', category: undefined },
@@ -33,9 +46,9 @@ export const CATEGORY_OPTIONS: readonly FieldOption[] = Object.freeze([
   { value: intToText(PRAYER_CATEGORY.other), label: 'Other' },
 ])
 
-/** The audience choices of the form with the demo's descriptions; the prayer chain line names the size of the chain. */
-export const audienceOptions = (chainMemberCount: number): FieldOption[] => [
-  { value: intToText(PRAYER_AUDIENCE.wall), label: 'Parish Prayer Wall', description: 'First name only, for 30 days' },
+/** The audience choices of the form with the demo's descriptions; the prayer chain line names the size of the chain; the wall line tells a member that the parish office approves the request first (staff post at once). */
+export const audienceOptions = (chainMemberCount: number, needsApproval: boolean): FieldOption[] => [
+  { value: intToText(PRAYER_AUDIENCE.wall), label: 'Parish Prayer Wall', description: needsApproval ? 'First name only, for 30 days, after the parish office approves it' : 'First name only, for 30 days' },
   { value: intToText(PRAYER_AUDIENCE.chain), label: 'Prayer Chain Only', description: `Shared with ${intToText(chainMemberCount)} prayer-chain members` },
   { value: intToText(PRAYER_AUDIENCE.clergy), label: 'Clergy Only', description: 'Shared with the priests of the parish' },
 ]

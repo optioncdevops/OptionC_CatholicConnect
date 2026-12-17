@@ -403,7 +403,6 @@ export interface StoreOrderCancelFormValues {
 
 /** The order settings of the parish (`GetOrderSettings`). */
 export interface StoreOrderSetting {
-  orderingEnabled: boolean
   reservationHours: number
   maxOpenOrdersPerMember: number
   maxLinesPerOrder: number
@@ -416,7 +415,6 @@ export interface StoreOrderSetting {
 
 /** The body of `SaveOrderSettings`: `allowCashOnDelivery` is required whenever `deliveryEnabled` is sent. */
 export interface StoreOrderSettingInput {
-  orderingEnabled: boolean
   reservationHours: number
   maxOpenOrdersPerMember: number
   maxLinesPerOrder: number
@@ -428,7 +426,6 @@ export interface StoreOrderSettingInput {
 
 /** The values of the Order Settings form (numbers as text). */
 export interface StoreOrderSettingFormValues {
-  orderingEnabled: boolean
   reservationHours: string
   maxOpenOrdersPerMember: string
   maxLinesPerOrder: string

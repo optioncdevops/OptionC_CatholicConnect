@@ -48,7 +48,6 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.StoreOrderSetting
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.Nine);
-            parameters.Add(Params.StoreOrder.OrderingEnabled, input.OrderingEnabled, DbType.Boolean);
             parameters.Add(Params.StoreOrder.ReservationHours, input.ReservationHours, DbType.Int32);
             parameters.Add(Params.StoreOrder.MaxOpenOrdersPerMember, input.MaxOpenOrdersPerMember, DbType.Int32);
             parameters.Add(Params.StoreOrder.MaxLinesPerOrder, input.MaxLinesPerOrder, DbType.Int32);

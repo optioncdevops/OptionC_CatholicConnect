@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 930_Parish_RevokedToken.sql
+-- Script      : 940_Parish_RevokedToken.sql (was 930 until the merge of dev on 2026-12-17; a database that ran it as 930 needs nothing)
 -- Database    : optionccom_parish
 -- Schema      : Parish
 -- Purpose     : Sign Out on the server (QA DEF-001): a signed-out access token stayed valid until it expired. This script adds the deny list the Parish API checks on every request.

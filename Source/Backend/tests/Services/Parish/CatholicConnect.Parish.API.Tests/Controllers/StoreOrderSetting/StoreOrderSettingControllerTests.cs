@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.API.Tests.Controllers.StoreOrderSetting
+﻿namespace CatholicConnect.Parish.API.Tests.Controllers.StoreOrderSetting
 {
     /// <summary>
     /// Tests for <see cref="StoreOrderSettingController"/>: the class is protected by the token and the Store Settings feature (118) (Read for the GET, Read/Write for the POST, decided by
@@ -62,7 +62,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreOrderSetting
             Assert.Equal(
                 new[]
                 {
-                    nameof(StoreOrderSettingDTO.OrderingEnabled), nameof(StoreOrderSettingDTO.ReservationHours), nameof(StoreOrderSettingDTO.MaxOpenOrdersPerMember),
+                    nameof(StoreOrderSettingDTO.ReservationHours), nameof(StoreOrderSettingDTO.MaxOpenOrdersPerMember),
                     nameof(StoreOrderSettingDTO.MaxLinesPerOrder), nameof(StoreOrderSettingDTO.PickupInstructions), nameof(StoreOrderSettingDTO.DeliveryEnabled), nameof(StoreOrderSettingDTO.AllowCashOnDelivery), nameof(StoreOrderSettingDTO.DeliveryNote)
                 }.Order(),
                 typeof(StoreOrderSettingDTO).GetProperties().Select(property => property.Name).Order());
@@ -74,7 +74,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.StoreOrderSetting
         public async Task EveryAction_PassesTheValues()
         {
             var controller = Create();
-            var input = new StoreOrderSettingDTO { OrderingEnabled = true, ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
+            var input = new StoreOrderSettingDTO { ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
 
             await controller.GetOrderSettings();
             Assert.Null(_service.LastArgument);

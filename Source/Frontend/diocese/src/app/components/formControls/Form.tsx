@@ -3,6 +3,7 @@ import { PagePanel } from '@app/components/layout/PagePanel'
 import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
+import { MODAL_ACTION_BAND, useModalLayout } from '@app/components/ui/modalLayout'
 
 /** How far the required fields of a section are filled: shown at the end of its header. */
 export interface SectionProgress {
@@ -194,7 +195,9 @@ export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; child
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, status, variant = 'bar', align = 'center' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'footer' | 'inline'; /** Where an `inline` row puts its buttons: `center` (the default since 2026-12-07, as page bars and dialog footers) or `end`. */ align?: 'end' | 'center' }) {
-  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', align === 'center' ? 'justify-center' : 'justify-end')}>{inActionOrder(children)}</div>
+  // In the body of a dialog the row is the dialog's footer band (grey, ruled, edge to edge), as the Donor and EventGive dialogs; elsewhere it is the plain row.
+  const inModal = useModalLayout()
+  if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? MODAL_ACTION_BAND : align === 'center' ? 'justify-center' : 'justify-end')}>{inActionOrder(children)}</div>
   // The buttons of a page bar are the standard size (36 px) unless the page chose one.
   const large = (node: ReactNode): ReactNode => {
     if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node

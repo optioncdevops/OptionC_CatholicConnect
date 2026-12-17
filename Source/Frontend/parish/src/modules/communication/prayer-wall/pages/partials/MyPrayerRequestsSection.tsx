@@ -4,18 +4,21 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack } from '@app/components/layout'
 import { ListRow, ListRows } from '@app/components/prayer'
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, Skeleton, type BadgeTone } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCloseMyPrayerRequest, useDeleteMyPrayerRequest, useMyPrayerRequests } from '../../hooks/usePrayerWall'
 import type { MyPrayerRequest } from '../../types/PrayerWall.types'
-import { PRAYER_STATUS_ACTIVE, WALL_PAGE_MAX, WALL_PAGE_STEP, toMyRequestsQuery } from '../../utils/prayerWallUtils'
+import { PRAYER_STATUS_ACTIVE, PRAYER_STATUS_DECLINED, PRAYER_STATUS_PENDING, WALL_PAGE_MAX, WALL_PAGE_STEP, requestApprovalNote, toMyRequestsQuery } from '../../utils/prayerWallUtils'
 
 interface MyPrayerRequestsSectionProps {
   pageTitle: string
   canWrite: boolean
 }
+
+/** Success for an active request, warning while it waits for approval, danger when it was declined, neutral otherwise. */
+const statusTone = (status: number): BadgeTone => (status === PRAYER_STATUS_ACTIVE ? 'success' : status === PRAYER_STATUS_PENDING ? 'warning' : status === PRAYER_STATUS_DECLINED ? 'danger' : 'neutral')
 
 /** The My Prayer Requests card: the signed-in member's requests as a plain list with the date, the audience and the status badge; an active request can be closed. */
 export function MyPrayerRequestsSection({ pageTitle, canWrite }: MyPrayerRequestsSectionProps) {
@@ -70,10 +73,10 @@ export function MyPrayerRequestsSection({ pageTitle, canWrite }: MyPrayerRequest
               key={item.id}
               id={`cardMyPrayerRequest${intToText(item.id)}`}
               title={item.prayFor}
-              meta={`${formatDate(item.createdAt)} · ${item.audienceName} · ${intToText(item.prayedCount)} praying`}
+              meta={`${formatDate(item.createdAt)} · ${item.audienceName} · ${requestApprovalNote(item.status) === '' ? `${intToText(item.prayedCount)} praying` : requestApprovalNote(item.status)}`}
               aside={(
                 <Row gap={2} wrap>
-                  <Badge tone={item.status === PRAYER_STATUS_ACTIVE ? 'success' : 'neutral'}>{item.statusName}</Badge>
+                  <Badge tone={statusTone(item.status)}>{item.statusName}</Badge>
                   <Show when={canWrite && item.status === PRAYER_STATUS_ACTIVE}>
                     <Button id={`btnCloseMyPrayerRequest${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setToClose(item) }}>Close</Button>
                   </Show>

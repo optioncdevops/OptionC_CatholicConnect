@@ -87,6 +87,31 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.CfrSync
             return ApiResultArgs(await service.GetCfrSyncAuditAsync(CfrSyncKind.Diocese, query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns one page of the history of every push to CFR, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The history page of the CFR Sync page (organizations and users, status, outcome, reason and time).
+        /// Request Flow: Client API GET -> CfrSyncDioceseController.GetCfrSyncHistory() -> ICfrSyncService.GetCfrSyncHistoryAsync() -> Database.
+        /// Validation Details: CfrSyncHistoryQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls ICfrSyncService.GetCfrSyncHistoryAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of CfrSyncAuditResult with status 200, or 400, 401, 403, 500. Never a password.
+        /// </remarks>
+        /// <param name="query">Paging, search, sort and filter values.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.ParishAcutis.GetCfrSyncHistory)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.CfrSync.GetCfrSyncHistorySummary, Description = ParishAcutisSwaggerOperationDocs.CfrSync.GetCfrSyncHistoryDescription)]
+        public async Task<IActionResult> GetCfrSyncHistory([FromQuery] CfrSyncHistoryQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetCfrSyncHistoryAsync(CfrSyncKind.Diocese, query), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

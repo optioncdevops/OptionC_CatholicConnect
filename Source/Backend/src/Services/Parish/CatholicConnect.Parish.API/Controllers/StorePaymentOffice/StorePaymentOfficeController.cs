@@ -183,7 +183,7 @@ namespace CatholicConnect.Parish.API.Controllers.StorePaymentOffice
         /// Response Details: Standard ResultArgs holding a StorePaymentAccountResult with status 200, or 401, 403, 404, 500.
         /// </remarks>
         /// <returns>The settings.</returns>
-        /// <response code="200">The settings (HasOrgKey and HasAppKey, never a key).</response>
+        /// <response code="200">The settings (HasOrgKey, never a key).</response>
         /// <response code="403">No right on the online payment feature.</response>
         /// <response code="404">Unknown parish.</response>
         /// <response code="500">Internal server error occurred.</response>

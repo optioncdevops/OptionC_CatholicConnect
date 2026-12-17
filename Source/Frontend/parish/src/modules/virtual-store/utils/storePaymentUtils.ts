@@ -261,11 +261,10 @@ export const toPaymentSettingInput = (v: StorePaymentSettingFormValues): StorePa
   paymentHoldMinutes: toPositiveInt(v.paymentHoldMinutes) ?? 0,
 })
 
-/** The MattMoney form: the key boxes always start empty (a saved key is never read back). */
+/** The MattMoney form: the key box always starts empty (a saved key is never read back). */
 export const toPaymentAccountFormValues = (account: StorePaymentAccount | undefined): StorePaymentAccountFormValues => ({
   providerOrganizationId: idToText(account?.providerOrganizationId),
   orgKey: '',
-  appKey: '',
   isCardEnabled: account?.isCardEnabled ?? false,
   isAchEnabled: account?.isAchEnabled ?? false,
 })
@@ -274,7 +273,6 @@ export const toPaymentAccountFormValues = (account: StorePaymentAccount | undefi
 export const toPaymentAccountInput = (v: StorePaymentAccountFormValues): StorePaymentAccountInput => ({
   providerOrganizationId: toPositiveInt(v.providerOrganizationId) ?? 0,
   orgKey: emptyToUndefined(v.orgKey) ?? null,
-  appKey: emptyToUndefined(v.appKey) ?? null,
   isCardEnabled: v.isCardEnabled,
   isAchEnabled: v.isAchEnabled,
 })

@@ -17,7 +17,7 @@ interface NovenaCardProps {
 
 /**
  * One novena card, as in the parish prototype: title and status badge, the dates, the nine-day grid, the prayer in serif type,
- * the note, and a footer with Join Novena, or the joined status with the reminder and the intention.
+ * the note and the feast note (both, each when entered), and a footer with Join Novena, or the joined status with the reminder and the intention.
  */
 export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin, onLeave }: NovenaCardProps) {
   //#region Render

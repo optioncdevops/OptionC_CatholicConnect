@@ -25,7 +25,7 @@ namespace CatholicConnect.Parish.Application.Contracts.StorePayment
         /// </summary>
         /// <remarks>
         /// Purpose: The first step of Pay Now of the store checkout.
-        /// Business Logic: MattMoney: CreateCCAccount / CreateACHAccount with the parish's OrgKey and AppKey (saved on Payment Settings).
+        /// Business Logic: MattMoney: CreateCCAccount / CreateACHAccount with the parish's OrgKey (saved on Payment Settings).
         /// Response Details: A StorePaymentAccountGatewayResult (tokens, or the refusal and its reason).
         /// </remarks>
         /// <param name="request">The card or bank account as typed, the keys and the payer's e-mail.</param>

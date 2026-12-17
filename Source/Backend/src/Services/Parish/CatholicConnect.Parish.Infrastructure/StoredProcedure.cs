@@ -36,7 +36,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>Consumes a sign-in-as transfer made by an Acutis administrator (dbo.usp_LoginTransfer_Manage ActionId 3; script 076, shared by the Acutis, Diocese and Parish APIs).</summary>
         public const string LoginTransferManage = "dbo.usp_LoginTransfer_Manage";
 
-        /// <summary>The deny list of signed-out access tokens (script 930), selected by @ActionId (1 put a token on the list, 2 ask whether it is on the list). Parameters: @Jti, @ExpiresAtUtc.</summary>
+        /// <summary>The deny list of signed-out access tokens (script 940), selected by @ActionId (1 put a token on the list, 2 ask whether it is on the list). Parameters: @Jti, @ExpiresAtUtc.</summary>
         public const string RevokedTokenManage = "Parish.usp_RevokedToken_Manage";
 
         /// <summary>The limit on failed sign-ins (script 931), selected by @ActionId (1 count an attempt before the password check, 2 read the lock, 3 clear after a good sign-in). Parameters: @Email, @MaxFailures, @WindowMinutes, @LockMinutes. Returns LockSeconds.</summary>
@@ -870,7 +870,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// The order queue, order settings and the expiry job of the Virtual Store (Phase C, script 585) selected by @ActionId (1 orders list, 2 get an order, 3 order cards, 4 change the
         /// status, 5 complete an order, 6 cancel an order, 7 extend the hold, 8 get the order settings, 9 save the order settings, 10 expire the orders). Parameters: @ActionId, @ParishId,
         /// @UserId, @OrderId, @OrderStatus, @ToStatus, @MemberId, @DateFrom, @DateTo, @ExpiringHours, @Note, @Reason, @Hours, @Notes, @IdempotencyKey, @Payments
-        /// (<see cref="StoreSalePaymentType"/>), @OrderingEnabled, @ReservationHours, @MaxOpenOrdersPerMember, @MaxLinesPerOrder, @PickupInstructions, @Batch, @PageNumber, @PageSize,
+        /// (<see cref="StoreSalePaymentType"/>), @ReservationHours, @MaxOpenOrdersPerMember, @MaxLinesPerOrder, @PickupInstructions, @Batch, @PageNumber, @PageSize,
         /// @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string StoreOrderManage = "Parish.usp_StoreOrder_Manage";
@@ -900,7 +900,7 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string StorePaymentManage = "Parish.usp_StorePayment_Manage";
 
-        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @AppKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
+        /// <summary>MattMoney keys and methods of a parish selected by @ActionId (1 the keys for a provider call, 2 the settings for the Admin, 3 save). Parameters: @ActionId, @ParishId, @UserId, @ProviderOrganizationId, @OrgKey, @EncryptionKey, @IsCardEnabled, @IsAchEnabled.</summary>
         public const string StorePaymentAccountManage = "Parish.usp_StorePaymentAccount_Manage";
 
         /// <summary>The payment attempts that carry a MattMoney transaction reference (the lookup of the webhook). Parameter: @GatewayReference.</summary>

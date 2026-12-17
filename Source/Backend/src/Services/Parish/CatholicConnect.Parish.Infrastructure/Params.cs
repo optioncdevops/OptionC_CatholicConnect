@@ -2152,9 +2152,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The hours added to the hold of an order (int).</summary>
             public const string Hours = "@Hours";
 
-            /// <summary>Whether members may place orders (bit).</summary>
-            public const string OrderingEnabled = "@OrderingEnabled";
-
             /// <summary>The hours an order is held (int).</summary>
             public const string ReservationHours = "@ReservationHours";
 
@@ -2289,9 +2286,6 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>Whether the provider activated the account (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
-
-            /// <summary>The Application Key of the parish's store product at MattMoney (write-only).</summary>
-            public const string AppKey = "@AppKey";
 
             /// <summary>Whether the account takes bank accounts (eCheck).</summary>
             public const string IsAchEnabled = "@IsAchEnabled";

@@ -1,4 +1,4 @@
-import { RefreshCw } from '@app/components/icons/fontAwesome'
+﻿import { RefreshCw } from '@app/components/icons/fontAwesome'
 import { Stack, Text } from '@app/components/layout'
 import { ConfirmDialog, Icon } from '@app/components/ui'
 import type { CfrSyncPending } from '../../types/CfrSync.types'
@@ -13,7 +13,7 @@ interface CfrSyncConfirmDialogProps {
   onCancel: () => void
 }
 
-/** The question before every real push to CFR: it says what will be sent and that the user passwords go along with the users. A preview sends nothing and is never asked. */
+/** The question before every real push to CFR (Migrate or Sync Again): it says what will be sent and that the user passwords go along with the users. */
 export function CfrSyncConfirmDialog({ config, pending, loading, onConfirm, onCancel }: CfrSyncConfirmDialogProps) {
   //#region Render
   const copy = pending ? cfrSyncConfirmCopy(config, pending) : undefined
@@ -21,13 +21,13 @@ export function CfrSyncConfirmDialog({ config, pending, loading, onConfirm, onCa
     <ConfirmDialog
       id="dlgCfrSyncConfirm"
       open={pending !== undefined}
-      title={copy?.title ?? 'Sync'}
+      title={copy?.title ?? 'Migrate'}
       message={(
         <Stack gap={2}>
           {copy?.lines.map((line) => <Text key={line} size="sm" weight={line === CFR_SYNC_PASSWORD_NOTICE ? 'semibold' : 'normal'} tone={line === CFR_SYNC_PASSWORD_NOTICE ? 'danger' : 'muted'}>{line}</Text>)}
         </Stack>
       )}
-      confirmLabel={copy?.confirmLabel ?? 'Sync'}
+      confirmLabel={copy?.confirmLabel ?? 'Migrate'}
       confirmIcon={<Icon as={RefreshCw} />}
       loading={loading}
       onConfirm={onConfirm}

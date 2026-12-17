@@ -179,7 +179,6 @@ export const toOrderCompleteInput = (orderId: number, v: StoreOrderCompleteFormV
 
 /** The Order Settings form for a setting read from the API. */
 export const toOrderSettingFormValues = (setting: StoreOrderSetting): StoreOrderSettingFormValues => ({
-  orderingEnabled: setting.orderingEnabled,
   reservationHours: intToText(setting.reservationHours),
   maxOpenOrdersPerMember: intToText(setting.maxOpenOrdersPerMember),
   maxLinesPerOrder: intToText(setting.maxLinesPerOrder),
@@ -189,12 +188,11 @@ export const toOrderSettingFormValues = (setting: StoreOrderSetting): StoreOrder
   deliveryNote: setting.deliveryNote ?? '',
 })
 
-/** The Order Settings form before the settings are read: ordering off and the defaults of the store. */
-export const emptyStoreOrderSetting = (): StoreOrderSettingFormValues => ({ orderingEnabled: false, reservationHours: '48', maxOpenOrdersPerMember: '5', maxLinesPerOrder: '30', pickupInstructions: '', deliveryEnabled: false, allowCashOnDelivery: false, deliveryNote: '' })
+/** The Order Settings form before the settings are read: the defaults of the store. */
+export const emptyStoreOrderSetting = (): StoreOrderSettingFormValues => ({ reservationHours: '48', maxOpenOrdersPerMember: '5', maxLinesPerOrder: '30', pickupInstructions: '', deliveryEnabled: false, allowCashOnDelivery: false, deliveryNote: '' })
 
 /** The body of `SaveOrderSettings`. */
 export const toOrderSettingInput = (v: StoreOrderSettingFormValues): StoreOrderSettingInput => ({
-  orderingEnabled: v.orderingEnabled,
   reservationHours: toPositiveInt(v.reservationHours) ?? 0,
   maxOpenOrdersPerMember: toPositiveInt(v.maxOpenOrdersPerMember) ?? 0,
   maxLinesPerOrder: toPositiveInt(v.maxLinesPerOrder) ?? 0,

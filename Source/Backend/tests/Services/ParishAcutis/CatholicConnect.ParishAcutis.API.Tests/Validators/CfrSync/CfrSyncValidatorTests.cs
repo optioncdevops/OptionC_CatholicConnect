@@ -46,6 +46,44 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.CfrSync
             Assert.Equal([ParishAcutisMessages.CfrSyncStatusInvalid], Messages(new CfrSyncQueryDTOValidator(), new CfrSyncQueryDTO { Status = 0 }));
         }
 
+        [Fact]
+        public void History_DefaultsAndEveryFilter_AreValid()
+        {
+            Assert.True(new CfrSyncHistoryQueryDTOValidator().Validate(new CfrSyncHistoryQueryDTO()).IsValid);
+            var query = new CfrSyncHistoryQueryDTO { PageNumber = 2, PageSize = 50, Search = "St", SortBy = "ProcessedDate", SortDescending = true, EntityType = CfrSyncEntityType.ParishUser, Status = CfrSyncStatus.Skipped, RunId = Guid.NewGuid() };
+
+            Assert.True(new CfrSyncHistoryQueryDTOValidator().Validate(query).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0, 10)]
+        [InlineData(1, 0)]
+        [InlineData(1, 101)]
+        public void History_PagingOutOfRange_Fails(int pageNumber, int pageSize)
+        {
+            Assert.False(new CfrSyncHistoryQueryDTOValidator().Validate(new CfrSyncHistoryQueryDTO { PageNumber = pageNumber, PageSize = pageSize }).IsValid);
+        }
+
+        [Fact]
+        public void History_UnknownEntityType_FailsWithTheCatalogMessage()
+        {
+            Assert.Equal([ParishAcutisMessages.CfrSyncEntityTypeInvalid], Messages(new CfrSyncHistoryQueryDTOValidator(), new CfrSyncHistoryQueryDTO { EntityType = (CfrSyncEntityType)9 }));
+        }
+
+        [Theory]
+        [InlineData(CfrSyncStatus.NotSynced)]
+        [InlineData((CfrSyncStatus)0)]
+        public void History_StatusWithoutAHistoryRow_FailsWithTheCatalogMessage(CfrSyncStatus status)
+        {
+            Assert.Equal([ParishAcutisMessages.CfrSyncStatusInvalid], Messages(new CfrSyncHistoryQueryDTOValidator(), new CfrSyncHistoryQueryDTO { Status = status }));
+        }
+
+        [Fact]
+        public void History_EmptyRunId_FailsWithTheCatalogMessage()
+        {
+            Assert.Equal([ParishAcutisMessages.CfrSyncRunIdInvalid], Messages(new CfrSyncHistoryQueryDTOValidator(), new CfrSyncHistoryQueryDTO { RunId = Guid.Empty }));
+        }
+
         [Theory]
         [InlineData(CfrSyncEntityType.Diocese, 1)]
         [InlineData(CfrSyncEntityType.Parish, 150000)]

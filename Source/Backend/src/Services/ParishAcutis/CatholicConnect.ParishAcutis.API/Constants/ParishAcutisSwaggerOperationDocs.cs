@@ -733,6 +733,12 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of GetCfrSyncAudit.</summary>
             public const string GetCfrSyncAuditDescription = "Returns the latest audit rows of one entity, newest first; an audit row never holds a password.";
 
+            /// <summary>Summary of GetCfrSyncHistory.</summary>
+            public const string GetCfrSyncHistorySummary = "Get CFR sync history page";
+
+            /// <summary>Description of GetCfrSyncHistory.</summary>
+            public const string GetCfrSyncHistoryDescription = "Returns one page of every real push of this page to CFR (organizations and users), newest first, filtered by type, status and run, searched by name or reason and sorted on the server; a row never holds a password.";
+
             /// <summary>Summary of RunCfrSync.</summary>
             public const string RunCfrSyncSummary = "Sync next batch to CFR";
 

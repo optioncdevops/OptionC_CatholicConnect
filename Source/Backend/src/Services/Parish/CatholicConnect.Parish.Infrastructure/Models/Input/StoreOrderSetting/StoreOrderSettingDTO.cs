@@ -1,14 +1,12 @@
 namespace CatholicConnect.Parish.Infrastructure.Models.Input.StoreOrderSetting
 {
     /// <summary>
-    /// Input DTO of the order settings of the Virtual Store: whether members may order, how long an order is held, the limits per member and order, and the pickup instructions.
+    /// Input DTO of the order settings of the Virtual Store: how long an order is held, the limits per member and order, and the pickup instructions.
+    /// Ordering itself has no switch: it follows Online Payment (script 927).
     /// Bound from the JSON body of StoreOrderSettingController.SaveOrderSettings.
     /// </summary>
     public class StoreOrderSettingDTO
     {
-        /// <summary>Gets or sets a value indicating whether members may place orders (default off: every member write is refused while it is off).</summary>
-        public bool OrderingEnabled { get; set; }
-
         /// <summary>Gets or sets the hours an order is held before it expires, 1 to 720.</summary>
         public int ReservationHours { get; set; }
 

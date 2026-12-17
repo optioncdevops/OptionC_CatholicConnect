@@ -54,10 +54,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.StorePayment
         [JsonIgnore]
         public string? OrgKey { get; set; }
 
-        /// <summary>Gets or sets the Application Key (null when none or another passphrase).</summary>
-        [JsonIgnore]
-        public string? AppKey { get; set; }
-
         /// <summary>Gets or sets a value indicating whether the account is active.</summary>
         public bool IsActive { get; set; }
 
