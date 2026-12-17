@@ -209,6 +209,21 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Authentication
             Assert.Null(_tokens.SignedAccount);
         }
 
+        /// <summary>A member under 18 cannot enter through CFR either.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task AuthenticateLaunchAsync_MemberUnder18_ReturnsForbidden()
+        {
+            _repository.Lookup = Account(isActive: false);
+            _repository.Lookup.Account!.IsUnderAge = true;
+
+            var result = await Service().AuthenticateLaunchAsync(new CfrLaunchDTO { Code = "abc" });
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ParishMessages.AccountUnderAge, result.StatusMessage);
+            Assert.Null(_tokens.SignedAccount);
+        }
+
         [Fact]
         public async Task AuthenticateLaunchAsync_AccountIsLocked_ReturnsForbidden()
         {

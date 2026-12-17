@@ -121,6 +121,42 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             LaunchEmail = email;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LaunchUserId);
         }
+
+        /// <summary>Gets or sets the seconds BeginSignInAttemptAsync answers (0 = the attempt may go on).</summary>
+        public int LockSeconds { get; set; }
+
+        /// <summary>Gets or sets the seconds GetSignInLockSecondsAsync answers after a wrong password (0 = the address is not locked).</summary>
+        public int LockSecondsAfterFailure { get; set; }
+
+        /// <summary>Gets the calls of the sign-in limit with their e-mail address, in order ("attempt", "read" or "clear").</summary>
+        public List<(string Call, string Email)> ThrottleCalls { get; } = [];
+
+        /// <summary>Records the attempt and answers the configured seconds.</summary>
+        /// <param name="email">The e-mail address.</param>
+        /// <returns>The configured seconds.</returns>
+        public Task<int> BeginSignInAttemptAsync(string email)
+        {
+            ThrottleCalls.Add(("attempt", email));
+            return Task.FromResult(LockSeconds);
+        }
+
+        /// <summary>Records the read and answers the configured seconds.</summary>
+        /// <param name="email">The e-mail address.</param>
+        /// <returns>The configured seconds.</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            ThrottleCalls.Add(("read", email));
+            return Task.FromResult(LockSecondsAfterFailure);
+        }
+
+        /// <summary>Records that the failures of the address were forgotten.</summary>
+        /// <param name="email">The e-mail address.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            ThrottleCalls.Add(("clear", email));
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>

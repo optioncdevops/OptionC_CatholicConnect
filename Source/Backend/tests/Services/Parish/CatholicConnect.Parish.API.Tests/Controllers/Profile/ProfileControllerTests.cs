@@ -30,6 +30,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Profile
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetProfile)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetOptions)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetPhoto)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(ProfileController), nameof(ProfileController.GetAccountPhoto)));
             Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ProfileController), nameof(ProfileController.UploadPhoto)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(ProfileController), nameof(ProfileController.UpdateContact)));
             Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(ProfileController), nameof(ProfileController.RemovePhoto)));
@@ -148,6 +149,22 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Profile
             var result = await Controller().GetPhoto();
 
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
+        }
+
+        /// <summary>The header photo is answered as an image file from its own service call.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetAccountPhoto_ServiceReturnsAFile_ReturnsTheImageFile()
+        {
+            byte[] content = [1, 2, 3];
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/png" } };
+
+            var result = await Controller().GetAccountPhoto();
+
+            var file = Assert.IsType<FileContentResult>(result);
+            Assert.Equal("image/png", file.ContentType);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal([nameof(IProfileService.GetAccountPhotoAsync)], _service.Calls);
         }
 
         [Fact]

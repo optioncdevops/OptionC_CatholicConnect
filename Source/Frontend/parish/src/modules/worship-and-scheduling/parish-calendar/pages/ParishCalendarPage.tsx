@@ -120,11 +120,11 @@ export default function ParishCalendarPage() {
               <Show when={access.canWrite}>
                 <Button id="btnAddCalendarItemOnDay" startIcon={<Icon as={Plus} />} onClick={() => { addItem(dayOpen) }}>Add Item</Button>
               </Show>
-              <Button id="btnCancelCalendarDay" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setDayOpen(null) }}>Cancel</Button>
+              <Button id="btnCloseCalendarDay" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setDayOpen(null) }}>Close</Button>
             </Row>
           }
         >
-          <AgendaList id="tblCalendarDay" items={dayItems} onItemClick={openItem} emptyTitle="Nothing Scheduled" />
+          <AgendaList id="tblCalendarDay" items={dayItems} onItemClick={openItem} emptyTitle="Nothing Scheduled" hideDayHeadings />
         </Modal>
       ) : null}
       {opened ? (

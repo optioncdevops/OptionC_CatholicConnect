@@ -26,7 +26,7 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Dashboard
             Assert.Null(controller.GetCustomAttribute<AllowAnonymousAttribute>());
             Assert.Equal(ParishFeature.Dashboard, controller.GetCustomAttribute<FeatureAccessAttribute>()!.Feature);
             Assert.Equal(1, (int)ParishFeature.Dashboard);
-            Assert.Equal([nameof(DashboardController.GetDashboard), nameof(DashboardController.GetDashboardBanner)], actions);
+            Assert.Equal([nameof(DashboardController.GetDashboard), nameof(DashboardController.GetDashboardBanner), nameof(DashboardController.GetParishClock)], actions);
             foreach (string action in actions)
             {
                 Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(controller, action));
@@ -46,6 +46,17 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Dashboard
             await Create().GetDashboard();
 
             Assert.Equal([nameof(IDashboardService.GetDashboardAsync)], _service.Calls);
+        }
+
+        /// <summary>The clock action calls the service and answers its result.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetParishClock_CallsTheService()
+        {
+            var result = await Create().GetParishClock();
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IDashboardService.GetParishClockAsync)], _service.Calls);
         }
 
         /// <summary>GetDashboard maps the service status to the HTTP answer and returns the envelope unchanged.</summary>
@@ -120,6 +131,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers.Dashboard
         public Task<ResultArgs> GetDashboardAsync()
         {
             Calls.Add(nameof(GetDashboardAsync));
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records the call.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetParishClockAsync()
+        {
+            Calls.Add(nameof(GetParishClockAsync));
             return Task.FromResult(Answer);
         }
 

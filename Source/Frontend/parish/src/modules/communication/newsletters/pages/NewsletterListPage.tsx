@@ -19,7 +19,7 @@ import {
 import { NEWSLETTER_SOURCE_OPTIONS, NEWSLETTER_STATUS_OPTIONS } from '../validators/Newsletter.validator'
 import { NewsletterCurrentIssues } from './partials/NewsletterCurrentIssues'
 
-const PAGE_TITLE = 'Newsletter'
+const PAGE_TITLE = 'Newsletters'
 
 /**
  * Newsletter (`/newsletters`, menu feature 20 Newsletters under Communication 17): the Current Issues strip, then the archive of the parish's own issues (every status

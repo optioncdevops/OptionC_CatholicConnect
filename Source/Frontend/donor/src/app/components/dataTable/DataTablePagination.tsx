@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { useIsFetching } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
@@ -14,7 +15,7 @@ export interface DataTablePaginationProps {
   total: number
   onPageChange: (pageIndex: number) => void
   onPageSizeChange: (pageSize: number) => void
-  /** Adds the Refresh button at the end of the bar. */
+  /** Adds the Refresh button at the end of the bar; the button is off while data is loading, so repeated clicks send no second request. */
   onRefresh?: () => void
 }
 
@@ -39,6 +40,7 @@ const PAGE_SIZE_OPTIONS = appConfig.pageSizes.map((n) => ({ value: String(n), la
 export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChange, onPageSizeChange, onRefresh }: DataTablePaginationProps) {
   const autoId = useId()
   const sizeId = id ? `${id}PageSize` : `${autoId}-page-size`
+  const loading = useIsFetching() > 0
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   return (
     <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2 text-xs sm:px-4 text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
@@ -58,7 +60,7 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
           <PageButton id={id ? `${id}Last` : undefined} label="Last Page" icon={<ChevronsRight className="size-3.5" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageCount - 1) }} />
           </>
         )}
-        {onRefresh && <PageButton id={id ? `${id}Refresh` : undefined} label="Refresh" icon={<RefreshCw className="size-3.5" />} text="Refresh" onClick={onRefresh} />}
+        {onRefresh && <PageButton id={id ? `${id}Refresh` : undefined} label="Refresh" icon={<RefreshCw className="size-3.5" />} text="Refresh" disabled={loading} onClick={onRefresh} />}
       </div>
     </div>
   )

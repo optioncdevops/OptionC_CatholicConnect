@@ -124,6 +124,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ChurchProfile
 
     /// <summary>
     /// The vicariate of the signed-in user's parish as the Vicariate page shows it (Parish.usp_ChurchProfile_Get ActionId 2); no row when the parish has none.
+    /// The notes the procedure also returns are written by the diocese for itself and are not mapped, so no parish user receives them (owner decision 2026-12-16).
     /// </summary>
     public class VicariateProfileResult
     {
@@ -181,11 +182,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ChurchProfile
         /// Gets or sets the e-mail address.
         /// </summary>
         public string Email { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the notes.
-        /// </summary>
-        public string? Notes { get; set; }
 
         /// <summary>
         /// Gets or sets the number of parishes of the vicariate.

@@ -1,8 +1,9 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
+import { shiftIsoDate } from '@app/utilities/dateFormat'
 import { dashboardContentService } from '../services/dashboardContentService'
 import { currentNews, liturgyOfToday, upcomingCelebrations } from '../utils/dashboardContentUtils'
 import { DASHBOARD_FILTERS, DASHBOARD_LIMITS } from '../validators/Dashboard.validator'
+import { useParishMoment } from './useParishMoment'
 
 /** Query keys of the dashboard's own content blocks; the events and liturgy keys hold the day, so a new day reads again. */
 export const dashboardContentKeys = {
@@ -21,7 +22,7 @@ const ONE_MINUTE = 60_000
 
 /** The next published events, nearest first (the first page of the events grid with the Upcoming filter). A role without the Events page does not call the API. */
 export const useDashboardEvents = (enabled: boolean) => {
-  const today = todayIsoDate()
+  const { today } = useParishMoment()
   return useQuery({
     queryKey: dashboardContentKeys.events(today),
     queryFn: () => dashboardContentService.events({ pageNumber: 1, pageSize: DASHBOARD_LIMITS.events, sortBy: DASHBOARD_FILTERS.eventSort, sortDescending: false, status: DASHBOARD_FILTERS.published, when: DASHBOARD_FILTERS.upcoming, source: DASHBOARD_FILTERS.sourceAll }),
@@ -59,7 +60,7 @@ export const useDashboardPastorMessage = (enabled: boolean) =>
  * A role without the Liturgy Calendar page does not call the API.
  */
 export const useDashboardLiturgy = (enabled: boolean) => {
-  const today = todayIsoDate()
+  const { today } = useParishMoment()
   const toDate = shiftIsoDate(today, 0, DASHBOARD_LIMITS.liturgyDays)
   return useQuery({
     queryKey: dashboardContentKeys.liturgy(today),
@@ -76,7 +77,7 @@ export const useDashboardLiturgy = (enabled: boolean) => {
  * A role without the Parish Calendar page does not call the API.
  */
 export const useDashboardCalendar = (enabled: boolean) => {
-  const today = todayIsoDate()
+  const { today } = useParishMoment()
   const toDate = shiftIsoDate(today, 0, DASHBOARD_LIMITS.calendarDays)
   return useQuery({
     queryKey: dashboardContentKeys.calendar(today),
@@ -112,7 +113,7 @@ export const useDashboardAnnouncements = (enabled: boolean) => {
 
 /** The next approved Mass request of the user (today or later, nearest first). A role without the Mass Requests page does not call the API. */
 export const useDashboardNextMassRequest = (enabled: boolean) => {
-  const today = todayIsoDate()
+  const { today } = useParishMoment()
   return useQuery({
     queryKey: dashboardContentKeys.nextMassRequest(today),
     queryFn: () => dashboardContentService.massRequests({ pageNumber: 1, pageSize: 1, status: 2, fromDate: today, sortBy: 'firstChoiceDate', sortDescending: false }),

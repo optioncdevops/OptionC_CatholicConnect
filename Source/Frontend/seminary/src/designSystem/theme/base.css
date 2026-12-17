@@ -88,8 +88,8 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
 svg.svg-inline--fa.info-icon, svg.info-icon { width: 0.875em; height: 0.875em; flex-shrink: 0; }
 
 /* The trigger of a contextual information icon (a button or a focusable span holding `.info-icon`): one look in every app.
-   The 20 px box is the click, touch and focus area; the drawn icon stays 0.875em. The -4 px start margin cancels the box's own 4 px side space, so the icon sits one 4 px gap from its text.
+   The 20 px box is the visible hover and focus area; an invisible 2 px edge around it makes the click and touch target 24 px (WCAG 2.2, 2.5.8). The drawn icon stays 0.875em. The -4 px start margin cancels the box's own 4 px side space, so the icon sits one 4 px gap from its text.
    The primary colour of the app; nothing is drawn at rest. On hover or press a compact circle (the 20 px box, a soft primary tint, no outline) appears behind the 0.875em icon; keyboard focus adds a 2 px ring. The box size never changes, so nothing shifts. */
 @layer components {
-  .info-trigger { @apply -ml-1 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-sm text-primary-600 transition-colors hover:bg-primary-100 hover:text-primary-700 active:bg-primary-200 focus-visible:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400 dark:hover:bg-primary-950 dark:hover:text-primary-300 dark:active:bg-primary-900 dark:focus-visible:bg-primary-950; }
+  .info-trigger { @apply relative -ml-1 inline-flex size-5 after:absolute after:-inset-0.5 after:content-[''] shrink-0 items-center justify-center rounded-full text-sm text-primary-600 transition-colors hover:bg-primary-100 hover:text-primary-700 active:bg-primary-200 focus-visible:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:text-primary-400 dark:hover:bg-primary-950 dark:hover:text-primary-300 dark:active:bg-primary-900 dark:focus-visible:bg-primary-950; }
 }

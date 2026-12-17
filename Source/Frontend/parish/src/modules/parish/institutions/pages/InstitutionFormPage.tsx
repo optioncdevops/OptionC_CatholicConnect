@@ -16,7 +16,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useInstitution, useInstitutionOptions, useSaveInstitution, useSimilarInstitutions } from '../hooks/useInstitutions'
 import type { InstitutionDetail, InstitutionFormValues, InstitutionOptions } from '../types/Institution.types'
-import { INSTITUTION_PATHS, emptyInstitution, institutionIdFromState, parishOwners, toInstitutionFormValues, toInstitutionInput, toLookupOptions, toParishOptions } from '../utils/institutionUtils'
+import { INSTITUTION_PATHS, emptyInstitution, institutionIdFromState, institutionListStateFrom, parishOwners, toInstitutionFormValues, toInstitutionInput, toLookupOptions, toParishOptions } from '../utils/institutionUtils'
 import { INSTITUTION_FIELD_LIMITS, INSTITUTION_SIMILAR_MIN_LENGTH, institutionSchema } from '../validators/Institution.validator'
 
 /**
@@ -29,6 +29,7 @@ import { INSTITUTION_FIELD_LIMITS, INSTITUTION_SIMILAR_MIN_LENGTH, institutionSc
 function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; options: InstitutionOptions }) {
   //#region Hooks
   const navigate = useNavigate()
+  const location = useLocation()
   const access = useFeatureAccess(INSTITUTION_PATHS.list)
   const save = useSaveInstitution(existing?.id)
   //#endregion
@@ -52,9 +53,10 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
   const canWrite = access.canWrite && (existing?.canEdit ?? true)
   const today = todayIsoDate()
   const matches = debouncedName.length >= INSTITUTION_SIMILAR_MIN_LENGTH ? similar.data ?? [] : []
+  const list = institutionListStateFrom(location.state)
   const goBack = () => {
-    if (existing) void navigate(INSTITUTION_PATHS.detail, { state: { id: existing.id } })
-    else void navigate(INSTITUTION_PATHS.list)
+    if (existing) void navigate(INSTITUTION_PATHS.detail, { state: { id: existing.id, list } })
+    else void navigate(INSTITUTION_PATHS.list, { state: { list } })
   }
   //#endregion
 
@@ -64,7 +66,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
     try {
       const result = await save.mutateAsync(toInstitutionInput(values))
       notify.result(pageTitle, result)
-      if (isNew && typeof result.data === 'number') void navigate(INSTITUTION_PATHS.detail, { state: { id: result.data } })
+      if (isNew && typeof result.data === 'number') void navigate(INSTITUTION_PATHS.detail, { state: { id: result.data, list } })
       else goBack()
     } catch (e) {
       setFormError(errorMessage(e))
@@ -108,7 +110,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
                     <Show when={match.isExact}>
                       <Badge tone="danger">Same Name</Badge>
                     </Show>
-                    <Button id={`btnViewSimilarInstitution${String(match.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { void navigate(INSTITUTION_PATHS.detail, { state: { id: match.id } }) }}>View</Button>
+                    <Button id={`btnViewSimilarInstitution${String(match.id)}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { void navigate(INSTITUTION_PATHS.detail, { state: { id: match.id, list } }) }}>View</Button>
                   </Row>
                 </Row>
               ))}

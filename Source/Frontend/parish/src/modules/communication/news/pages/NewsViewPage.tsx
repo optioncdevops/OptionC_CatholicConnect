@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PagePanel, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { NewsAttachmentsCard } from '../components/NewsAttachmentsCard'
@@ -55,7 +55,7 @@ export default function NewsViewPage() {
         <Show when={item.hasBanner}>
           <NewsBannerTile newsId={item.id} name={item.bannerOriginalName ?? item.title} />
         </Show>
-        <SecondaryCard id="sectionNewsView" title={item.title} description={joinFilled([formatDate(item.newsDate), toInputTime(item.newsTime),item.author ? `By ${item.author}` : null], ' | ')}>
+        <SecondaryCard id="sectionNewsView" title={item.title} description={joinFilled([formatDate(item.newsDate), formatClockTime(item.newsTime), item.author ? `By ${item.author}` : null], ' | ')}>
           <Stack gap={4}>
             <Row gap={2} wrap>
               <Badge tone="primary">{item.categoryName}</Badge>

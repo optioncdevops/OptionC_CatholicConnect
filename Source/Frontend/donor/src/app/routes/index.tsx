@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
+import { RouteErrorPage } from '@app/components/layout/RouteErrorPage'
 import { PageSpinner } from '@app/components/ui'
 import { categoryRoutes } from '@modules/administration/categories'
 import { commitmentRoutes } from '@modules/my-activities/commitments'
@@ -30,7 +31,7 @@ import { wishlistRoutes } from '@modules/my-activities/wishlist'
  * menu path not built yet, "Not Found" for any other. `/failed-donation` renders by role: the `reports` route (the Admin report) holds the `giving`
  * module's donor page as its index child. The layout's header slot holds the donor's notification bell (it draws nothing for another role).
  */
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   ...signInRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...passwordPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...signUpRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
@@ -47,4 +48,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+/** Every route sits under one parent whose error page is shown when a page or its file cannot be loaded. */
+export const router = createBrowserRouter([{ errorElement: <RouteErrorPage />, HydrateFallback: PageSpinner, children: appRoutes }])

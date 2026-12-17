@@ -25,6 +25,18 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>A new password needs a lower-case letter, an upper-case letter, a digit and a character that is none of these.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
+
+        /// <summary>Maximum length of a token id, the jti claim (Parish.RevokedToken.Jti nvarchar(64)).</summary>
+        public const int TokenIdMaxLength = 64;
+
+        /// <summary>The failed sign-ins of one e-mail address, inside the window, that lock the address.</summary>
+        public const int SignInMaxFailures = 5;
+
+        /// <summary>The minutes in which the failed sign-ins of one address are counted together.</summary>
+        public const int SignInWindowMinutes = 15;
+
+        /// <summary>The minutes an address stays locked after too many failed sign-ins.</summary>
+        public const int SignInLockMinutes = 15;
     }
 
     /// <summary>

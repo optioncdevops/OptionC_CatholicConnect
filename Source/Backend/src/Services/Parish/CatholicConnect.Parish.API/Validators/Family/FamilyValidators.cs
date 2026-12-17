@@ -123,6 +123,7 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new FamilyMemberProfileDTOValidator());
             RuleFor(input => input.Code).MaximumLength(MemberLimits.CodeMaxLength).WithMessage(ParishMessages.MemberCodeTooLong);
+            RuleFor(input => input.HasPortalAccess).Must((input, _) => input.DateOfBirth is null || input.DateOfBirth <= DateTime.UtcNow.Date.AddYears(-MemberLimits.SignInMinimumAge)).WithMessage(ParishMessages.SignInUnderAge).When(input => input.HasPortalAccess);
             RuleFor(input => input.LoginEmail).NotEmpty().WithMessage(ParishMessages.SignInDataRequired).MaximumLength(MemberLimits.EmailMaxLength).WithMessage(ParishMessages.LoginEmailInvalid).EmailAddress().WithMessage(ParishMessages.LoginEmailInvalid).When(input => input.HasPortalAccess);
             RuleFor(input => input.Password).NotEmpty().WithMessage(ParishMessages.SignInDataRequired).MinimumLength(MemberLimits.PasswordMinLength).WithMessage(ParishMessages.PasswordInvalid).MaximumLength(MemberLimits.PasswordMaxLength).WithMessage(ParishMessages.PasswordInvalid).Matches(MemberLimits.PasswordPattern).WithMessage(ParishMessages.PasswordInvalid).When(input => input.HasPortalAccess);
         }

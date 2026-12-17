@@ -1,6 +1,6 @@
-import { Church, Map, MapPin, NotebookPen, UserRound } from '@app/components/icons/fontAwesome'
+import { Church, Map, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Row, Stack } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { SectionPanel } from '@app/components/workspace'
 import { Alert, Avatar, EmptyState, Icon, PageSpinner } from '@app/components/ui'
@@ -14,7 +14,7 @@ const PAGE_TITLE = 'Deanery'
 
 /**
  * Vicariate (legacy `vicariate-details`, read only): the vicariate the parish belongs to, with the vicar, the contact details and the count of parishes. A parish without a deanery sees the API's message as an empty state (the legacy page threw).
- * Drawn like the Diocese page and the dashboards: the portal greeting (the deanery name and its diocese), then a bento of `PortalCard`s: the parish count beside the information, the vicar beside the contact details, and the notes.
+ * Drawn like the Diocese page and the dashboards: the portal greeting (the deanery name and its diocese), then a bento of `PortalCard`s: the parish count beside the information, the vicar beside the contact details; the notes of the deanery are the diocese's own and are not sent.
  */
 export default function VicariatePage() {
   //#region Hooks
@@ -97,14 +97,6 @@ export default function VicariatePage() {
             />
           </PortalCard>
         </BentoCell>
-
-        <Show when={data.notes}>
-          <BentoCell span={12}>
-            <PortalCard id="cardVicariateNotes" title="Notes" description="Remarks kept with the record" icon={<Icon as={NotebookPen} size="md" />}>
-              <Text id="txtVicariateNotes">{data.notes}</Text>
-            </PortalCard>
-          </BentoCell>
-        </Show>
       </BentoGrid>
         </PanelBody>
       </SectionPanel>

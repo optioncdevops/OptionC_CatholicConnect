@@ -1,4 +1,4 @@
-import { formatDate, isFutureIsoDate, shiftIsoDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isFutureIsoDate, shiftIsoDate, toInputTime } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import type { Novena, NovenaJoinFormValues, NovenaJoinInput, NovenaQuery } from '../types/Novena.types'
 
@@ -47,7 +47,7 @@ export const allDaysChecked = (novena: Novena): boolean => novena.isJoined && no
 
 /** The reminder line of a joined novena; empty when none is set. */
 export const reminderLine = (novena: Novena): string => {
-  const time = toInputTime(novena.reminderTime)
+  const time = formatClockTime(novena.reminderTime)
   return time === '' ? '' : `Reminder at ${time}`
 }
 
