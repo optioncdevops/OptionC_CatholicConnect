@@ -1,14 +1,12 @@
 import type { Option } from '@app/components/formControls'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import type { RightInput, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightRow } from '../types/UserRight.types'
+import { idToText } from '@app/utilities/valueConvert'
+import type { RightInput, RightRole, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 
 /** The route of the screen (legacy `/user-rights`; menu "User Rights", feature 3). */
 export const USER_RIGHTS_PATH = '/user-rights'
 
-/** The Admin role: the API keeps its Read/Write access to User Rights. */
-export const ADMIN_ROLE_ID = 1
-
-/** The User Rights feature of the Diocese menu (menu feature 3): the API refuses to lower it for a role the signed-in user holds and for the Admin role. */
+/** The User Rights feature of the Diocese menu (menu feature 3): the API refuses to lower it for a role the signed-in user holds (and for the Admin role, a system role this page shows read only). */
 export const USER_RIGHTS_FEATURE_ID = 3
 
 /** Rows of the grid shown at once: the whole tree is bounded (about 100 features), so one page holds it. */
@@ -40,9 +38,12 @@ const withGroupAccess = (rows: UserRightRow[]): UserRightRow[] =>
     return { ...row, accessRight: commonAccess(rows.filter((child) => child.parentId === row.featureId && child.canGrant)) }
   })
 
-/** True for the User Rights row when the role is one the signed-in user holds or the Admin role. */
+/**
+ * True for the User Rights row when the role is one the signed-in user holds. The Admin role is a system role (no diocese), whose whole grid is read only here,
+ * so it needs no lock of its own; the API still refuses to lower it.
+ */
 const isLockedFeature = (tree: RightsTree, featureId: number, ownRoleIds: readonly number[]): boolean =>
-  featureId === USER_RIGHTS_FEATURE_ID && (tree.roleId === ADMIN_ROLE_ID || ownRoleIds.includes(tree.roleId))
+  featureId === USER_RIGHTS_FEATURE_ID && ownRoleIds.includes(tree.roleId)
 
 /**
  * The grid rows of a tree, in menu order. Each row carries its section (Category), its top-level item (Main Menu) and its child (Sub-Menu);
@@ -99,12 +100,11 @@ export const changedRights = (rows: readonly UserRightRow[]): RightInput[] =>
 /** The body of a save: the role and the changed rights. */
 export const toSaveInput = (values: UserRightFormValues): SaveRightsInput => ({ roleId: toPositiveInt(values.roleId) ?? 0, rights: changedRights(values.rights) })
 
-/** True when the grid holds a row the user cannot change (a held role, or the Admin role, on User Rights). */
+/** True when the grid holds a row the user cannot change (the User Rights row of a role the user holds). */
 export const hasLockedRow = (rows: readonly UserRightRow[]): boolean => rows.some((row) => row.locked)
 
 /** The id of the radio group of a row (`rdoAccess12`). */
 export const accessGroupId = (row: UserRightRow): string => `rdoAccess${String(row.featureId)}`
-
 
 /** The radios of a row: Read/Write, Read Only and Deny, each with its own id (`rdoAccess12ReadWrite`); disabled for a locked row, or when the user cannot write. */
 export const accessOptions = (row: UserRightRow, canWrite: boolean): Option[] =>
@@ -115,3 +115,33 @@ export const accessText = (row: UserRightRow): string | null => (row.accessRight
 
 /** The access a radio value stands for, or `undefined` for any other text. */
 export const textToAccess = (text: string): UserRightAccess | undefined => ACCESS_CHOICES.find((choice) => choice.value === text)?.access
+
+/**
+ * The options of the Role select: the diocese's own roles first (they can be edited here), then the system roles, marked read only (their rights are set in the
+ * Acutis portal). Each group keeps the API's order (by name).
+ */
+export const toRoleOptions = (roles: readonly RightRole[]): Option[] =>
+  [...roles.filter((role) => !role.isSystem), ...roles.filter((role) => role.isSystem)].map((role) => ({
+    value: idToText(role.id),
+    label: role.name,
+    description: role.isSystem ? 'System role, read only' : 'Role of this diocese',
+  }))
+
+/** The options of the Category filter: the section headers of the menu, in menu order. */
+export const rightCategoryOptions = (rows: readonly UserRightRow[]): Option[] =>
+  rows.filter((row) => row.kind === 0).map((row) => ({ value: row.category, label: row.category }))
+
+/** The options of the Main Menu filter: the top-level items of the chosen category (of every category when none is chosen), in menu order. */
+export const rightMainMenuOptions = (rows: readonly UserRightRow[], category: string): Option[] =>
+  rows.filter((row) => row.kind === 1 && (category === '' || row.category === category)).map((row) => ({ value: idToText(row.featureId), label: row.mainMenu }))
+
+/**
+ * The rows the grid shows for the Category and Main Menu filters (empty = all): a category keeps its header and every row under it; a main menu keeps the item
+ * and its sub-pages. The search box of the grid then filters these rows. The form still holds every row, so a change made while filtered is kept.
+ */
+export const filterRightRows = (rows: readonly UserRightRow[], category: string, mainMenuId: string): UserRightRow[] =>
+  rows.filter((row) => {
+    if (category !== '' && row.category !== category) return false
+    if (mainMenuId === '') return true
+    return idToText(row.featureId) === mainMenuId || idToText(row.parentId) === mainMenuId
+  })

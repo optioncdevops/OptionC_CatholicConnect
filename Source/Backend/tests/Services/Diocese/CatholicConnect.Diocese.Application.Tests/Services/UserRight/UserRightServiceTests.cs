@@ -260,6 +260,36 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.UserRight
         }
 
         [Fact]
+        public async Task GetRightRoleListAsync_TokenWithoutDiocese_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData { UserId = 7, DioceseId = 0, RoleId = 1 }).GetRightRoleListAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_TokenWithoutDiocese_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(new UserContextData { UserId = 7, DioceseId = 0, RoleId = 1 }).GetRightsAsync(new UserRightScopeDTO { RoleId = 7 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_TokenWithoutDiocese_ReturnsUnAuthorizedWithoutSaving()
+        {
+            var result = await Service(new UserContextData { UserId = 7, DioceseId = 0, RoleId = 1 }).SaveRightsAsync(Save());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
         public async Task SaveRightsAsync_RepositoryThrows_ReturnsInternalServerError()
         {
             _repository.Throws = true;

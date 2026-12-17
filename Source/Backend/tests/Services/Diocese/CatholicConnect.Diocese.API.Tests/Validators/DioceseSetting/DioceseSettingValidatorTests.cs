@@ -2,8 +2,8 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.DioceseSetting
 {
     /// <summary>
     /// Tests for <see cref="DioceseSettingDTOValidator"/>, <see cref="DioceseBannerDTOValidator"/>, <see cref="DioceseLogoDTOValidator"/> and
-    /// <see cref="DioceseSignatureDTOValidator"/>: a valid form passes, every prefix is required and bounded only with automatic ids, the Google Calendar fields
-    /// are bounded, a banner must be a PNG or JPEG of at most 2 MB, and a logo or signature a PNG or JPEG of at most 1 MB.
+    /// <see cref="DioceseSignatureDTOValidator"/>: a valid form passes, every prefix is required (naming its field), holds only letters, digits and hyphens and is
+    /// bounded only with automatic ids, the Google Calendar fields are bounded, the id has no space and the url is https, a banner must be a PNG or JPEG of at most 2 MB, and a logo or signature a PNG or JPEG of at most 1 MB.
     /// </summary>
     public class DioceseSettingValidatorTests
     {
@@ -69,12 +69,54 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.DioceseSetting
         [InlineData(null)]
         [InlineData("")]
         [InlineData("  ")]
-        public void Setting_AutomaticWithoutAPrefix_FailsWithSettingPrefixRequired(string? prefix)
+        public void Setting_AutomaticWithoutAPrefix_FailsWithTheRequiredMessageOfThatField(string? prefix)
         {
             var input = Automatic();
             input.ParishPrefix = prefix;
 
-            Assert.Equal([DioceseMessages.SettingPrefixRequired], Messages(input));
+            Assert.Equal([AdministrationMessages.ParishPrefixRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Setting_EveryMissingPrefix_NamesItsField()
+        {
+            var input = new DioceseSettingDTO { IsAutoCode = true };
+
+            Assert.Equal([AdministrationMessages.VicariatePrefixRequired, AdministrationMessages.ParishPrefixRequired, AdministrationMessages.MissionParishPrefixRequired, AdministrationMessages.StaffPrefixRequired], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("VIC-01")]
+        [InlineData("abc123")]
+        [InlineData("-")]
+        public void Setting_PrefixOfLettersDigitsAndHyphens_IsValid(string prefix)
+        {
+            var input = Automatic();
+            input.StaffPrefix = prefix;
+
+            Assert.True(new DioceseSettingDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("VIC 01")]
+        [InlineData("VIC_01")]
+        [InlineData("VIC/")]
+        [InlineData("VÍC")]
+        public void Setting_PrefixWithAnotherCharacter_FailsWithTheInvalidMessageOfThatField(string prefix)
+        {
+            var input = Automatic();
+            input.VicariatePrefix = prefix;
+            input.ParishPrefix = prefix;
+            input.MissionParishPrefix = prefix;
+            input.StaffPrefix = prefix;
+
+            Assert.Equal([AdministrationMessages.VicariatePrefixInvalid, AdministrationMessages.ParishPrefixInvalid, AdministrationMessages.MissionParishPrefixInvalid, AdministrationMessages.StaffPrefixInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Setting_ManualIgnoresPrefixesWithOtherCharacters()
+        {
+            Assert.True(new DioceseSettingDTOValidator().Validate(new DioceseSettingDTO { IsAutoCode = false, VicariatePrefix = "V I C" }).IsValid);
         }
 
         [Fact]
@@ -107,9 +149,48 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.DioceseSetting
         [Fact]
         public void Setting_GoogleCalendarFieldsAtTheColumnSize_AreValid()
         {
-            var input = new DioceseSettingDTO { GoogleCalendarId = new string('a', DioceseSettingLimits.GoogleCalendarIdMaxLength), GoogleCalendarUrl = new string('b', DioceseSettingLimits.GoogleCalendarUrlMaxLength) };
+            const string address = "https://calendar.google.com/";
+            var input = new DioceseSettingDTO { GoogleCalendarId = new string('a', DioceseSettingLimits.GoogleCalendarIdMaxLength), GoogleCalendarUrl = address + new string('b', DioceseSettingLimits.GoogleCalendarUrlMaxLength - address.Length) };
 
             Assert.True(new DioceseSettingDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("diocese@group.calendar.google.com")]
+        [InlineData("c_abc123")]
+        public void Setting_GoogleCalendarIdWithoutSpaces_IsValid(string id)
+        {
+            Assert.True(new DioceseSettingDTOValidator().Validate(new DioceseSettingDTO { GoogleCalendarId = id }).IsValid);
+        }
+
+        [Theory]
+        [InlineData("my calendar")]
+        [InlineData("diocese@group.calendar.google.com ")]
+        public void Setting_GoogleCalendarIdWithASpace_FailsWithGoogleCalendarIdInvalid(string id)
+        {
+            Assert.Equal([AdministrationMessages.GoogleCalendarIdInvalid], Messages(new DioceseSettingDTO { GoogleCalendarId = id }));
+        }
+
+        [Fact]
+        public void Setting_GoogleCalendarUrlHttps_IsValid()
+        {
+            Assert.True(new DioceseSettingDTOValidator().Validate(new DioceseSettingDTO { GoogleCalendarUrl = "https://calendar.google.com/calendar/embed?src=diocese" }).IsValid);
+        }
+
+        [Theory]
+        [InlineData("http://calendar.google.com/calendar")]
+        [InlineData("calendar.google.com")]
+        [InlineData("ftp://calendar.google.com")]
+        [InlineData("not a url")]
+        public void Setting_GoogleCalendarUrlNotHttps_FailsWithGoogleCalendarUrlInvalid(string url)
+        {
+            Assert.Equal([AdministrationMessages.GoogleCalendarUrlInvalid], Messages(new DioceseSettingDTO { GoogleCalendarUrl = url }));
+        }
+
+        [Fact]
+        public void Setting_EmptyGoogleCalendarFields_AreValid()
+        {
+            Assert.True(new DioceseSettingDTOValidator().Validate(new DioceseSettingDTO { GoogleCalendarId = string.Empty, GoogleCalendarUrl = string.Empty }).IsValid);
         }
 
         [Fact]

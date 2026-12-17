@@ -6,7 +6,7 @@ import { formatDate, isoDatePart, localToUtcInstant, shiftIsoDate, todayIsoDate,
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  EventCalendarQuery, EventConvertToNewsFormValues, EventConvertToNewsInput, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
+  EventCalendarReturnState, EventCalendarSource, EventCalendarQuery, EventConvertToNewsFormValues, EventConvertToNewsInput, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
 } from '../types/Event.types'
 import { EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS } from '../validators/Event.validator'
 
@@ -203,10 +203,73 @@ export const toEventCalendarQuery = (month: Date, categoryId: string): EventCale
   return { fromDate: days[0]?.iso ?? '', toDate: days[days.length - 1]?.iso ?? '', categoryId: toPositiveInt(categoryId) }
 }
 
-/** One day of an occurrence on the calendar, with the event it opens. */
+/** Events shown in a day of the Month view before its "+N More" button. */
+export const EVENT_CALENDAR_MAX_PER_DAY = 3
+
+/** The sources of the Month view with their legend label and tone: a diocese event in the warning tone, a parish event in the primary tone. */
+export const EVENT_CALENDAR_SOURCES: readonly { key: EventCalendarSource; label: string; tone: 'warning' | 'primary' }[] = [
+  { key: 'diocese', label: 'Diocese Events', tone: 'warning' },
+  { key: 'parish', label: 'Parish Events', tone: 'primary' },
+]
+
+/** Every source on: what the Month view shows at first (All). */
+export const ALL_EVENT_CALENDAR_SOURCES: readonly EventCalendarSource[] = EVENT_CALENDAR_SOURCES.map((source) => source.key)
+
+/** The sources a filter chip list holds, keeping only the known keys. */
+export const toEventCalendarSources = (keys: readonly string[]): EventCalendarSource[] => EVENT_CALENDAR_SOURCES.filter((source) => keys.includes(source.key)).map((source) => source.key)
+
+/** One day of an occurrence on the calendar, with the event it opens, its source, its time and its category (shown in the day dialog). */
 export interface EventCalendarEntry extends CalendarEvent {
   eventId: number
+  source: EventCalendarSource
+  timeText: string
+  categoryName: string
 }
+
+/** The entries of the chosen sources. */
+export const filterEventCalendarEntries = (entries: readonly EventCalendarEntry[], sources: readonly EventCalendarSource[]): EventCalendarEntry[] =>
+  entries.filter((entry) => sources.includes(entry.source))
+
+/** True when no entry falls inside the shown month (the grid also shows days of the months around it). */
+export const isEventMonthEmpty = (entries: readonly EventCalendarEntry[], month: Date): boolean => {
+  const prefix = format(month, 'yyyy-MM')
+  return !entries.some((entry) => entry.date.startsWith(prefix))
+}
+
+/** The screens the event view may return to (anything else in `location.state` is ignored). */
+const EVENT_VIEW_ORIGINS: readonly string[] = [EVENTS_PATH, DIOCESE_CALENDAR_PATH]
+
+/** The `location.state` of `/view-event` opened from the Month view: the event, the screen to return to and what the view showed. */
+export const toEventViewState = (eventId: number, origin: string, calendar: EventCalendarReturnState) => ({ id: eventId, origin, calendar })
+
+/** The screen `/view-event` was opened from (Events or Diocese Calendar), or `undefined` when the state names none. */
+export const eventOriginFromState = (state: unknown): string | undefined => {
+  if (typeof state !== 'object' || state === null || !('origin' in state) || typeof state.origin !== 'string') return undefined
+  return EVENT_VIEW_ORIGINS.includes(state.origin) ? state.origin : undefined
+}
+
+/** The month, category and sources the Month view showed (handed back by `/view-event`), or `undefined`. */
+export const calendarFromState = (state: unknown): EventCalendarReturnState | undefined => {
+  if (typeof state !== 'object' || state === null || !('calendar' in state) || typeof state.calendar !== 'object' || state.calendar === null) return undefined
+  const calendar: { month?: unknown; categoryId?: unknown; sources?: unknown } = state.calendar
+  if (typeof calendar.month !== 'string' || !isValid(parseISO(calendar.month))) return undefined
+  const sources: unknown[] = Array.isArray(calendar.sources) ? calendar.sources : []
+  return {
+    month: calendar.month,
+    categoryId: typeof calendar.categoryId === 'string' ? calendar.categoryId : '',
+    sources: Array.isArray(calendar.sources) ? toEventCalendarSources(sources.filter((key): key is string => typeof key === 'string')) : [...ALL_EVENT_CALENDAR_SOURCES],
+  }
+}
+
+/** The Month view's state as handed to `/view-event`. */
+export const toEventCalendarReturnState = (month: Date, categoryId: string, sources: readonly EventCalendarSource[]): EventCalendarReturnState => ({
+  month: format(month, 'yyyy-MM-dd'),
+  categoryId,
+  sources: [...sources],
+})
+
+/** The month a returned state shows (its first day), or the current month. */
+export const eventMonthFromReturnState = (calendar: EventCalendarReturnState | undefined): Date => (calendar ? addMonths(parseISO(calendar.month), 0) : currentEventMonth())
 
 /** The title of an occurrence on the calendar: the start time first unless it is all-day. */
 const occurrenceTitle = (occurrence: EventOccurrence): string => {
@@ -234,6 +297,9 @@ export const toEventCalendarEntries = (occurrences: EventOccurrence[], range: Ev
         date: day,
         title: occurrenceTitle(occurrence),
         tone: occurrence.isDiocese ? 'warning' : 'primary',
+        source: occurrence.isDiocese ? 'diocese' : 'parish',
+        timeText: eventTimeText(occurrence.isAllDay, occurrence.timeFrom, occurrence.timeTo),
+        categoryName: occurrence.categoryName,
         span: multiDay ? (day === start ? 'start' : day === end ? 'end' : 'middle') : undefined,
       })
       day = shiftIsoDate(day, 0, 1)

@@ -9,6 +9,15 @@ export const CODE_FORMAT_OPTIONS: readonly { value: CodeFormat; label: string }[
   { value: 'manual', label: 'Enter Manually' },
 ]
 
+/** The id format a radio value stands for, or `undefined` for any other text. */
+export const toCodeFormat = (value: string): CodeFormat | undefined => CODE_FORMAT_OPTIONS.find((option) => option.value === value)?.value
+
+/** The question of the id format switch: what changes once the new format is saved (the ids that exist are kept). */
+export const codeFormatChangeMessage = (format: CodeFormat | null): string =>
+  format === 'automatic'
+    ? 'Once saved, new deanery, parish, cluster and staff ids are made from the prefixes. Ids that already exist do not change.'
+    : 'Once saved, new deanery, parish, cluster and staff ids are typed by hand and the prefixes are cleared. Ids that already exist do not change.'
+
 /** The four prefix fields in the order of the form. */
 export const PREFIX_FIELDS = ['vicariatePrefix', 'parishPrefix', 'missionParishPrefix', 'staffPrefix'] as const
 

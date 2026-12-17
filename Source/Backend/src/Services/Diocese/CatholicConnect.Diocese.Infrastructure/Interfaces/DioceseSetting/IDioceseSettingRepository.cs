@@ -169,6 +169,36 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.DioceseSetting
         /// <returns>The outcome of the delete.</returns>
         Task<DioceseFileOutcomeResult> DeleteBannerAsync(int bannerId);
 
+        /// <summary>
+        /// Clears the logo of the signed-in user's diocese (dbo.Diocese.LogoFileName).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the logo card.
+        /// Request Flow: IDioceseSettingService.DeleteLogoAsync() -> IDioceseSettingRepository.DeleteLogoAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId and UserContextData.UserId as UpdatedBy and no file name, so the save-logo action clears the column and returns the
+        /// previous file name for the cleanup.
+        /// Repository Interaction: Runs StoredProcedure.DioceseSettingManage with ActionId DefaultNumber.Six (save logo) and a null StoredFileName through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 with the previous file name (null when there was none), or 0 when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The outcome of the delete.</returns>
+        Task<DioceseFileOutcomeResult> DeleteLogoAsync();
+
+        /// <summary>
+        /// Clears the digital signature of the signed-in user's diocese (Diocese.DioceseSetting.SignatureFileName).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the digital signature card.
+        /// Request Flow: IDioceseSettingService.DeleteSignatureAsync() -> IDioceseSettingRepository.DeleteSignatureAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Passes UserContextData.DioceseId and UserContextData.UserId as UpdatedBy and no file name, so the save-signature action clears the column and returns
+        /// the previous file name for the cleanup.
+        /// Repository Interaction: Runs StoredProcedure.DioceseSettingManage with ActionId DefaultNumber.Seven (save signature) and a null StoredFileName through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 with the previous file name (null when there was none), or 0 when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The outcome of the delete.</returns>
+        Task<DioceseFileOutcomeResult> DeleteSignatureAsync();
+
         #endregion DELETE Methods
     }
 }

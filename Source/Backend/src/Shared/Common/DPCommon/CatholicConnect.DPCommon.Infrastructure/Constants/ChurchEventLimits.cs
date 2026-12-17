@@ -37,6 +37,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The most days between the first and the last day of a calendar request.</summary>
         public const int MaxCalendarDays = 62;
 
+        /// <summary>The date format of the calendar request days (FromDate, ToDate) on the wire.</summary>
+        public const string DateFormat = "yyyy-MM-dd";
+
         /// <summary>The recurrence "none" (a one-off event).</summary>
         public const int RecurrenceNone = 0;
 

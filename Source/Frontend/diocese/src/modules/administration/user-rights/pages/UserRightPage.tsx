@@ -6,7 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSection, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
+import { Form, FormActions, FormRequiredNote, FormSection, RadioGroup, Select, toDropdownOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -19,7 +19,7 @@ import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
   USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
-  changedRights, hasLockedRow, textToAccess, toRightsQuery, toRows, toSaveInput,
+  changedRights, filterRightRows, hasLockedRow, rightCategoryOptions, rightMainMenuOptions, textToAccess, toRightsQuery, toRoleOptions, toRows, toSaveInput,
 } from '../utils/userRightUtils'
 import { userRightSchema } from '../validators/UserRight.validator'
 
@@ -28,8 +28,10 @@ const PAGE_TITLE = 'User Rights'
 /**
  * User Rights (legacy `/user-rights`): choose the role, then set Read/Write, Read Only or Deny for every page of the Diocese menu in the signed-in
  * user's diocese. Choosing a value on a group row sets it on the pages under it (a UI helper only). A save sends the changed pages in one
- * transaction and the grid is read again afterwards. The User Rights row of a role the signed-in user holds and of the Admin role cannot be
- * lowered (the API refuses it too). A page with no row of the diocese is Deny.
+ * transaction and the grid is read again afterwards; Save is enabled only once something changed and Cancel asks before it drops the changes.
+ * The Role select lists the diocese's own roles first; a system role (the Admin role among them) is shown read only. The User Rights row of a
+ * role the signed-in user holds cannot be lowered (the API refuses it too). The grid can be narrowed by Category, Main Menu and a search text
+ * (in the browser: the tree is bounded). A page with no row of the diocese is Deny.
  */
 export default function UserRightPage() {
   //#region Hooks
@@ -41,6 +43,9 @@ export default function UserRightPage() {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [pendingRole, setPendingRole] = useState<string | null>(null)
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [category, setCategory] = useState('')
+  const [mainMenuId, setMainMenuId] = useState('')
   //#endregion
 
   //#region Form
@@ -55,14 +60,17 @@ export default function UserRightPage() {
   const roleIsStale = rolesReady && roleId !== '' && !(roles.data ?? []).some((role) => idToText(role.id) === roleId)
   const tree = useRights(toRightsQuery(roleId), rolesReady && roleId !== '' && !roleIsStale)
   const ownRoleIds = useMemo(() => ownRoles.map((role) => role.roleId), [ownRoles])
-  const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name, description: role.isSystem ? 'System Role' : undefined })), [roles.data])
+  const roleChoices = useMemo(() => toRoleOptions(roles.data ?? []), [roles.data])
+  const categoryChoices = useMemo(() => rightCategoryOptions(rights), [rights])
+  const mainMenuChoices = useMemo(() => rightMainMenuOptions(rights, category), [rights, category])
+  const visibleRows = useMemo(() => filterRightRows(rights, category, mainMenuId), [rights, category, mainMenuId])
   // A system role (added in the Acutis system for every diocese) is shown read only: only the Acutis administrator changes its rights.
   const isSystemRole = (roles.data ?? []).some((role) => idToText(role.id) === roleId && role.isSystem)
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const isEmpty = rights.length === 0
   const canChange = access.canWrite && !isSystemRole
-  const canSave = canChange && !isEmpty
   const isDirty = changedRights(rights).length > 0
+  const canSave = canChange && !isEmpty && isDirty
   const guard = useUnsavedChangesGuard({ dirty: isDirty, submitting: save.isPending })
   //#endregion
 
@@ -99,9 +107,21 @@ export default function UserRightPage() {
     if (choice !== undefined) setValue('rights', applyAccess(getValues('rights'), featureId, choice))
   }, [canChange, getValues, setValue])
 
-  const cancel = () => {
+  const discard = () => {
     setValue('rights', discardChanges(getValues('rights')))
     setFormError(undefined)
+    setConfirmCancel(false)
+  }
+
+  // Cancel drops every unsaved choice of the role, so a dirty grid asks first.
+  const cancel = () => {
+    if (isDirty) setConfirmCancel(true)
+    else discard()
+  }
+
+  const selectCategory = (value: string | null) => {
+    setCategory(value ?? '')
+    setMainMenuId('')
   }
 
   const handleValid = async (values: UserRightFormValues) => {
@@ -160,7 +180,7 @@ export default function UserRightPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionAccessRights" title="Access Rights">
+        <FormSection id="sectionAccessRights" title="Access Rights" description="Choosing an access on a main menu or page row also sets it on every sub-page under it.">
         <Show when={isSystemRole}>
           <Alert tone="info" title="System Role">This Role Is Common To Every Diocese. Its Access Rights Are Set In The Acutis Portal And Cannot Be Changed Here. You Can Add Your Own Roles And Give Them Rights.</Alert>
         </Show>
@@ -174,22 +194,28 @@ export default function UserRightPage() {
           id="tblUserRights"
           embedded
           columns={columns}
-          data={rights}
+          data={visibleRows}
           getRowId={(row) => idToText(row.featureId)}
           loading={tree.isFetching}
-          searchable={false}
+          searchable
+          filters={
+            <>
+              <Select id="filterRightCategory" label="Category" placeholder="All" options={categoryChoices} value={category} onChange={selectCategory} disabled={isEmpty} />
+              <Select id="filterRightMainMenu" label="Main Menu" placeholder="All" options={mainMenuChoices} value={mainMenuId} onChange={(value) => { setMainMenuId(value ?? '') }} disabled={isEmpty} />
+            </>
+          }
           columnMenu={false}
           initialPageSize={USER_RIGHT_GRID_PAGE_SIZE}
           emptyTitle="No Data Available"
           emptyDescription="Choose a role to see its access rights."
         />
         <Show when={hasLockedRow(rights)}>
-          <Alert id="txtLockedNote" tone="info">A role you hold and the Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Alert>
+          <Alert id="txtLockedNote" tone="info">A role you hold must keep Read/Write access to User Rights, so that row cannot be changed.</Alert>
         </Show>
         </FormSection>
         <FormActions>
           <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
-          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || !isDirty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>
       {guard}
@@ -202,6 +228,18 @@ export default function UserRightPage() {
         tone="warning"
         onConfirm={confirmSwitchRole}
         onCancel={() => { setPendingRole(null) }}
+      />
+      <ConfirmDialog
+        id="dlgDiscardRights"
+        open={confirmCancel}
+        title="Discard Changes?"
+        message="You have changes that are not saved for this role. Cancel will discard them."
+        confirmLabel="Discard"
+        cancelLabel="Keep Editing"
+        answers="labels"
+        tone="warning"
+        onConfirm={discard}
+        onCancel={() => { setConfirmCancel(false) }}
       />
     </Stack>
   )

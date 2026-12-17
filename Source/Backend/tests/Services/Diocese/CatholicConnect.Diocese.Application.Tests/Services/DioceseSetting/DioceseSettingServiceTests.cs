@@ -691,5 +691,146 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.DioceseSetting
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
+
+        [Fact]
+        public async Task DeleteLogoAsync_Removed_ReturnsSuccessAndDeletesTheFile()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.Done, StoredFileName = "logo.png" };
+            _files.Files[$"{DioceseFilePaths.LogoFolder}/logo.png"] = _png;
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
+            Assert.Equal(1, _repository.DeleteLogoCalls);
+            Assert.Equal([$"{DioceseFilePaths.LogoFolder}/logo.png"], _files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_NoLogo_ReturnsNotFoundAndDeletesNoFile()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.Done, StoredFileName = null };
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_DioceseNotFound_ReturnsNotFound()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.NotFound };
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_UnexpectedOutcome_ReturnsInternalServerErrorWithDeleteFailed()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = 99, StoredFileName = "logo.png" };
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteFailed, result.StatusMessage);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_FileCannotBeRemoved_StillAnswersSuccess()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.Done, StoredFileName = "logo.png" };
+            _files.DeleteThrows = true;
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_NoUser_ReturnsUnAuthorizedWithoutDeleting()
+        {
+            var result = await Service(TestUsers.Anonymous()).DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task DeleteLogoAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().DeleteLogoAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteSignatureAsync_Removed_ReturnsSuccessAndDeletesTheFile()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.Done, StoredFileName = "sign.png" };
+            _files.Files[$"{DioceseFilePaths.SignatureFolder}/sign.png"] = _png;
+
+            var result = await Service().DeleteSignatureAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
+            Assert.Equal(1, _repository.DeleteSignatureCalls);
+            Assert.Equal([$"{DioceseFilePaths.SignatureFolder}/sign.png"], _files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteSignatureAsync_NoSignature_ReturnsNotFoundAndDeletesNoFile()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.Done, StoredFileName = null };
+
+            var result = await Service().DeleteSignatureAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task DeleteSignatureAsync_DioceseNotFound_ReturnsNotFound()
+        {
+            _repository.DeleteOutcome = new DioceseFileOutcomeResult { Result = (int)DioceseSettingSaveStatus.NotFound };
+
+            var result = await Service().DeleteSignatureAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteSignatureAsync_NoUser_ReturnsUnAuthorizedWithoutDeleting()
+        {
+            var result = await Service(TestUsers.Anonymous()).DeleteSignatureAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task DeleteSignatureAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().DeleteSignatureAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
     }
 }

@@ -303,6 +303,54 @@ namespace CatholicConnect.Diocese.API.Controllers.DioceseSetting
             return ApiResultArgs(await service.DeleteBannerAsync(id), APIHttpType.HttpDelete);
         }
 
+        /// <summary>
+        /// Removes the logo of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the logo card on the General Settings page.
+        /// Request Flow: Client API DELETE -> DioceseSettingController.DeleteLogo() -> IDioceseSettingService.DeleteLogoAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the feature (the same right as the upload).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDioceseSettingService.DeleteLogoAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Deleted.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The diocese has no logo, or no longer exists.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Diocese.DeleteLogo)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.DioceseSetting.DeleteLogoSummary, Description = DioceseSwaggerOperationDocs.DioceseSetting.DeleteLogoDescription)]
+        public async Task<IActionResult> DeleteLogo()
+        {
+            return ApiResultArgs(await service.DeleteLogoAsync(), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Removes the digital signature of the diocese and its file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Remove button of the digital signature card on the General Settings page.
+        /// Request Flow: Client API DELETE -> DioceseSettingController.DeleteSignature() -> IDioceseSettingService.DeleteSignatureAsync() -> Database and file folder.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the feature (the same right as the upload).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDioceseSettingService.DeleteSignatureAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 500.
+        /// </remarks>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Deleted.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">The diocese has no digital signature, or no longer exists.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Diocese.DeleteSignature)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.DioceseSetting.DeleteSignatureSummary, Description = DioceseSwaggerOperationDocs.DioceseSetting.DeleteSignatureDescription)]
+        public async Task<IActionResult> DeleteSignature()
+        {
+            return ApiResultArgs(await service.DeleteSignatureAsync(), APIHttpType.HttpDelete);
+        }
+
         #endregion DELETE Methods
     }
 }
