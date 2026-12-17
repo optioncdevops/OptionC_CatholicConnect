@@ -2,9 +2,9 @@
 
 Runbooks for running the system: deployment, rollback, backup and restore, incident response, environment promotion (Development, Pilot, Staging, Live).
 
-**Status (2026-11-17): the folder is new and holds no runbook yet.** What exists elsewhere:
+**Status (2026-12-17):** one runbook, the Live deployment. What exists elsewhere:
 
-- Deployment and release documentation is written on the unmerged branch `dev_pipeline` (`Doc/Deployment/`, `deployment/`). It is not part of this branch, and the owner has set the pipeline aside for now.
+- A fuller pipeline (`Doc/Deployment/`, `deployment/`) is on the unmerged branch `dev_pipeline`. It is not part of this branch; the Live deployment uses `.github/workflows/deploy.yml` instead.
 - Environment settings (`appsettings.{Development,Pilot,Staging,Live}.json`, user secrets, environment variables) are described in `.claude/architecture/Platform/backend.md`, section 2.8.
 - The rules for running SQL scripts by hand are in `Source/Database/README.md`.
 
@@ -12,4 +12,4 @@ A runbook is a numbered list a tired person can follow: purpose, who may run it,
 
 | Runbook | State |
 |---|---|
-| (none yet) | |
+| [Deployment.md](Deployment.md): build, test and deploy to Live with GitHub Actions, and roll back | Workflow written; runner, `production` environment, variables and the server folders of the new services and frontends still to be set up |

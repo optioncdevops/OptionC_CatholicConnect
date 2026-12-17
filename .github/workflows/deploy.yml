@@ -1,0 +1,293 @@
+# CatholicConnect - build, test and deploy to the Live Windows Server (IIS, Plesk).
+# Runbook: Doc/Operations/Deployment.md
+#
+# Flow: backend (build, test, publish) + frontend (check, live build, one job per app) on GitHub-hosted
+# runners -> deploy on the self-hosted Windows runner on the server, behind the "production" environment
+# (add required reviewers to that environment in GitHub to approve every deployment).
+#
+# Needed in GitHub (Settings > Secrets and variables > Actions > Variables):
+#   LIVE_VITE_API_BASE_URL   public gateway origin the Live frontends call, e.g. https://chms-api.newoptionc.com
+#   LIVE_VITE_DOC_BASE_URL   (optional) document base URL for seminary; defaults to LIVE_VITE_API_BASE_URL + "/"
+#   LIVE_GATEWAY_URL         (optional) URL checked after the deployment (GET must answer 200)
+
+name: Build & Deploy (Live)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:          # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+# one deployment at a time; a newer push waits instead of cancelling a running deployment
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  # Backend API services (folder names under Source/Backend/src/Services). All are built and tested;
+  # only those mapped to a server folder in the deploy job are copied to the server.
+  # Report (Source/Backend/src/Report) is not built here: it needs a DevExpress licence with Reporting on the
+  # build machine (DX1000 fails the build without it). See Doc/Operations/Deployment.md.
+  SERVICES: "AIAssistant Congregation Diocese Donor Event Institution JobPortal Parish ParishAcutis Seminary"
+
+jobs:
+  # ---------------------------------------------------------------- BACKEND
+  backend:
+    name: Backend build, test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        working-directory: Source/Backend
+        run: dotnet restore CatholicConnect.slnx
+
+      - name: Build (Release, warnings are errors)
+        working-directory: Source/Backend
+        run: dotnet build CatholicConnect.slnx -c Release --no-restore
+
+      - name: Test
+        working-directory: Source/Backend
+        run: dotnet test CatholicConnect.slnx -c Release --no-build --logger trx --results-directory "$GITHUB_WORKSPACE/test-results"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish Gateway and API services
+        working-directory: Source/Backend
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/publish/backend"
+          dotnet publish src/Gateway/CatholicConnect.Gateway/CatholicConnect.Gateway.csproj \
+            -c Release --no-restore -o "$out/CatholicConnect.Gateway"
+          for s in $SERVICES; do
+            p="CatholicConnect.$s.API"
+            echo "::group::Publish $p"
+            dotnet publish "src/Services/$s/$p/$p.csproj" -c Release --no-restore -o "$out/$p"
+            echo "::endgroup::"
+          done
+          # web.config and appsettings*.json are server-owned: never ship them (the committed
+          # appsettings.{Env}.json files hold placeholders that would override the server's real values)
+          find "$out" -maxdepth 2 \( -name 'web.config' -o -name 'appsettings*.json' \) -print -delete
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend
+          path: publish/backend
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------- FRONTEND
+  frontend:
+    name: Frontend ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # folder names under Source/Frontend
+        app: [congregation, diocese, donor, event, institution, job-portal, parish, parish-acutis, seminary]
+    defaults:
+      run:
+        working-directory: Source/Frontend/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: Source/Frontend/${{ matrix.app }}/.nvmrc
+          cache: npm
+          cache-dependency-path: Source/Frontend/${{ matrix.app }}/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck, lint and build (npm run check)
+        run: npm run check
+
+      - name: Live build
+        env:
+          # process environment values win over .env.live, which only holds placeholders
+          VITE_API_BASE_URL: ${{ vars.LIVE_VITE_API_BASE_URL }}
+          LIVE_DOC_BASE_URL: ${{ vars.LIVE_VITE_DOC_BASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "::error::Repository variable LIVE_VITE_API_BASE_URL (public gateway URL of the Live frontends) is not set."
+            exit 1
+          fi
+          export VITE_DOC_BASE_URL="${LIVE_DOC_BASE_URL:-${VITE_API_BASE_URL%/}/}"
+          rm -rf dist
+          npm run build:live
+          if grep -rIl 'api\.example\.org\|localhost:50[0-9][0-9]' dist; then
+            echo "::error::The Live build still contains a placeholder or localhost API URL."
+            exit 1
+          fi
+          test -f dist/index.html && test -f dist/web.config
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-${{ matrix.app }}
+          path: Source/Frontend/${{ matrix.app }}/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------- DEPLOY
+  deploy:
+    name: Deploy to IIS (Live)
+    needs: [backend, frontend]
+    runs-on: [self-hosted, windows]
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Clean the work folder
+        shell: powershell
+        run: Remove-Item -Recurse -Force backend, frontend -ErrorAction SilentlyContinue
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend
+          path: backend
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frontend-*
+          path: frontend          # one folder per app: frontend\frontend-{app}
+
+      - name: Deploy to IIS
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = "C:\Inetpub\vhosts\newoptionc.com"
+          $backupRoot = "$base\_deploy_backups\$env:GITHUB_RUN_NUMBER"
+          $keepBackups = 5
+
+          # API project -> server folder. Services first, Gateway last.
+          # A service that is built but not listed here is not deployed: add its folder when its site exists.
+          $apis = [ordered]@{
+            "CatholicConnect.Congregation.API" = "$base\dev_MicroService\dev_chms_congregation"
+            "CatholicConnect.Diocese.API"      = "$base\dev_MicroService\dev_chms_diocese"
+            "CatholicConnect.Donor.API"        = "$base\dev_MicroService\dev_donor"
+            "CatholicConnect.Event.API"        = "$base\dev_MicroService\dev_event"
+            "CatholicConnect.Parish.API"       = "$base\dev_MicroService\dev_chms_parish"
+            "CatholicConnect.ParishAcutis.API" = "$base\dev_MicroService\dev_chms_acutis"
+            # TODO server folder: "CatholicConnect.AIAssistant.API" = "$base\dev_MicroService\<folder>"
+            # TODO server folder: "CatholicConnect.Institution.API" = "$base\dev_MicroService\<folder>"
+            # TODO server folder: "CatholicConnect.JobPortal.API"   = "$base\dev_MicroService\<folder>"
+            # TODO server folder: "CatholicConnect.Seminary.API"    = "$base\dev_MicroService\<folder>"
+            "CatholicConnect.Gateway"          = "$base\chms-api.newoptionc.com"
+          }
+
+          # Frontend app -> server folder. An app that is built but not listed here is not deployed.
+          $webs = [ordered]@{
+            # TODO server folder: "congregation"  = "$base\<folder>"
+            # TODO server folder: "diocese"       = "$base\<folder>"
+            # TODO server folder: "donor"         = "$base\<folder>"
+            # TODO server folder: "event"         = "$base\<folder>"
+            # TODO server folder: "institution"   = "$base\<folder>"
+            # TODO server folder: "job-portal"    = "$base\<folder>"
+            # TODO server folder: "parish"        = "$base\<folder>"
+            # TODO server folder: "parish-acutis" = "$base\<folder>"
+            # TODO server folder: "seminary"      = "$base\<folder>"
+          }
+
+          # --- pre-checks: every source package and every target folder must exist before anything changes
+          $plan = @()
+          foreach ($a in $apis.Keys)  { $plan += [pscustomobject]@{ Name = $a; Kind = 'api'; Source = "backend\$a";            Target = $apis[$a] } }
+          foreach ($w in $webs.Keys)  { $plan += [pscustomobject]@{ Name = $w; Kind = 'web'; Source = "frontend\frontend-$w"; Target = $webs[$w] } }
+          foreach ($p in $plan) {
+            if (-not (Test-Path $p.Source)) { throw "Package not found in the build artifacts: $($p.Source)" }
+            if (-not (Test-Path $p.Target)) { throw "Folder not found on server: $($p.Target)" }
+          }
+          if ($plan.Count -eq 0) { throw "Nothing is mapped for deployment." }
+
+          # robocopy exit codes 0-7 are success, 8 and above are failures
+          function Invoke-Copy([string]$from, [string]$to, [string[]]$extra) {
+            $rcArgs = @($from, $to, '/MIR', '/R:2', '/W:3', '/NFL', '/NDL', '/NP') + $extra
+            & robocopy @rcArgs | Out-Host
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $from -> $to" }
+          }
+          # server-owned files and folders: never overwritten, never deleted by /MIR
+          $keepFiles = @('/XF', 'web.config', 'appsettings*.json', 'app_offline.htm')
+          $keepDirs  = @('/XD', 'logs', 'Logs', 'serilogs')
+
+          # --- backup what IIS serves today (used for the automatic rollback)
+          foreach ($p in $plan) {
+            Write-Host "=== backup $($p.Name) ==="
+            Invoke-Copy $p.Target "$backupRoot\$($p.Kind)\$($p.Name)" $keepDirs
+          }
+
+          # --- take the APIs offline: app_offline.htm makes IIS stop each API and release its DLLs
+          $offline = "<html><body>Updating, back in a minute.</body></html>"
+          foreach ($t in $apis.Values) { Set-Content -Path "$t\app_offline.htm" -Value $offline }
+          Start-Sleep -Seconds 5
+
+          $done = @()
+          $failed = $false
+          try {
+            foreach ($p in $plan) {
+              Write-Host "=== $($p.Kind) $($p.Name) -> $($p.Target) ==="
+              $done += $p
+              if ($p.Kind -eq 'api') { Invoke-Copy $p.Source $p.Target ($keepFiles + $keepDirs) }
+              else                   { Invoke-Copy $p.Source $p.Target @() }
+            }
+          }
+          catch {
+            Write-Host "::error::$_"
+            $failed = $true
+            Write-Host "=== rollback: restoring the backup of $($done.Count) component(s) ==="
+            foreach ($p in $done) {
+              try { Invoke-Copy "$backupRoot\$($p.Kind)\$($p.Name)" $p.Target ($keepFiles + $keepDirs) }
+              catch { Write-Host "::error::Rollback failed for $($p.Name): $_ (backup: $backupRoot)" }
+            }
+          }
+          finally {
+            # bring the APIs back: services first, Gateway last
+            foreach ($t in $apis.Values) { Remove-Item "$t\app_offline.htm" -ErrorAction SilentlyContinue }
+          }
+
+          # --- keep only the newest backups
+          Get-ChildItem "$base\_deploy_backups" -Directory |
+            Sort-Object { [int]($_.Name -replace '\D', '0') } -Descending |
+            Select-Object -Skip $keepBackups |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+          if ($failed) { exit 1 }
+          Write-Host "Deployed: $(@($plan.Name) -join ', ')"
+          exit 0
+
+      - name: Health check (gateway)
+        if: vars.LIVE_GATEWAY_URL != ''
+        shell: powershell
+        env:
+          GATEWAY_URL: ${{ vars.LIVE_GATEWAY_URL }}
+        run: |
+          $ok = $false
+          for ($i = 1; $i -le 10 -and -not $ok; $i++) {
+            try {
+              $r = Invoke-WebRequest -Uri $env:GATEWAY_URL -UseBasicParsing -TimeoutSec 15
+              $ok = ($r.StatusCode -eq 200)
+            } catch { Write-Host "Attempt ${i}: $($_.Exception.Message)" }
+            if (-not $ok) { Start-Sleep -Seconds 6 }
+          }
+          if (-not $ok) { Write-Host "::error::Gateway did not answer 200 at $env:GATEWAY_URL"; exit 1 }
+          Write-Host "Gateway OK: $env:GATEWAY_URL"
