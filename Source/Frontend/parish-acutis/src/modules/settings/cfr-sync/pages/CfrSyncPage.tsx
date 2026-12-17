@@ -1,7 +1,8 @@
 ﻿import { useState } from 'react'
 import { RadioGroup } from '@app/components/formControls'
 import { PageHeader, PagePanel, Stack } from '@app/components/layout'
-import { Tabs, type TabItem } from '@app/components/ui'
+import { Building2, Church } from '@app/components/icons/fontAwesome'
+import { Icon, Tabs, type TabItem } from '@app/components/ui'
 import type { CfrSyncKind } from '../types/CfrSync.types'
 import { CFR_SYNC_KINDS } from '../utils/cfrSyncUtils'
 import { CfrSyncEnableView } from './partials/CfrSyncEnableView'
@@ -11,8 +12,8 @@ const PAGE_TITLE = 'CFR Sync'
 
 /** The two buttons of the page, in the order they are shown. */
 const KIND_BUTTONS: TabItem<CfrSyncKind>[] = [
-  { key: 'Diocese', id: 'btnCfrSyncKindDiocese', label: 'Diocese' },
-  { key: 'Parish', id: 'btnCfrSyncKindParish', label: 'Parish' },
+  { key: 'Diocese', id: 'btnCfrSyncKindDiocese', label: 'Diocese', icon: <Icon as={Church} /> },
+  { key: 'Parish', id: 'btnCfrSyncKindParish', label: 'Parish', icon: <Icon as={Building2} /> },
 ]
 
 /** The two tasks of a kind: migrate the organizations (with their users), or read the history of every push. */

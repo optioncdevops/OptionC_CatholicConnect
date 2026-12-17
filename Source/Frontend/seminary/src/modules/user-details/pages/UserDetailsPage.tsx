@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Briefcase, Plus, Users } from '@app/components/icons/fontAwesome'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -25,8 +25,8 @@ export default function UserDetailsPage() {
   //#region Functions
   const tab: TabKey = staffAccess.canRead && params.get('tab') !== USER_DETAILS_TABS.seminarians ? USER_DETAILS_TABS.staff : USER_DETAILS_TABS.seminarians
   const items = [
-    ...(staffAccess.canRead ? [{ key: USER_DETAILS_TABS.staff, id: 'tabStaff', label: 'Staff' }] : []),
-    { key: USER_DETAILS_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians' },
+    ...(staffAccess.canRead ? [{ key: USER_DETAILS_TABS.staff, id: 'tabStaff', label: 'Staff', icon: <Icon as={Briefcase} /> }] : []),
+    { key: USER_DETAILS_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians', icon: <Icon as={Users} /> },
   ]
   //#endregion
 

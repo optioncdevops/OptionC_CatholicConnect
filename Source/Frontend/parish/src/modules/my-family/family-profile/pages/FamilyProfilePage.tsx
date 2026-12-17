@@ -12,7 +12,7 @@ import { intToText } from '@app/utilities/valueConvert'
 import { useFamilyProfile, useFamilySacramentStatus, useMyHouseholdSummary } from '../hooks/useFamilyProfile'
 import type { FamilySacramentStatus } from '../types/FamilyProfile.types'
 import {
-  STATUS_SACRAMENTS, familyProfileAddress, familyProfileMailingAddress, familyProfileStatusTone, memberCountLabel, sacramentStatusLabel,
+  STATUS_SACRAMENTS, familyProfileAddress, familyProfileMailingAddress, familyProfileStatusTone, sacramentStatusLabel,
   sacramentStatusTone, yearsLabel,
 } from '../utils/familyProfileUtils'
 import { AddFamilyMemberModal } from './partials/AddFamilyMemberModal'
@@ -107,7 +107,7 @@ export default function FamilyProfilePage() {
               </IdentityHero>
             </BentoCell>
             <BentoCell span={5}>
-              <PortalCard id="cardFamilyGlance" title="Family At A Glance" description={`Head of family: ${family.headName}`} icon={<Icon as={House} size="md" />}>
+              <PortalCard id="cardFamilyGlance" title="Family At A Glance" icon={<Icon as={House} size="md" />}>
                 <Grid cols={2}>
                   <MetricCard id="crdFamilyMembers" label="Family Members" value={intToText(members.length)} zero={members.length === 0} icon={<Icon as={Users} size="md" />} />
                   <MetricCard id="crdFamilyRegistered" label="Registered For" value={yearsLabel(family.registeredOn) ?? '-'} hint={formatDate(family.registeredOn)} icon={<Icon as={CalendarClock} size="md" />} />
@@ -116,7 +116,7 @@ export default function FamilyProfilePage() {
             </BentoCell>
 
             <BentoCell span={7}>
-              <PortalCard id="sectionFamilyMembers" title="Family Members" description={memberCountLabel(members.length)} icon={<Icon as={Users} size="md" />}>
+              <PortalCard id="sectionFamilyMembers" title="Family Members" icon={<Icon as={Users} size="md" />}>
                 {members.length === 0 ? (
                   <EmptyState compact title="No Members Found" description="The parish has not registered members for this family." icon={<Icon as={Users} size="md" />} />
                 ) : (
@@ -140,7 +140,7 @@ export default function FamilyProfilePage() {
               </PortalCard>
             </BentoCell>
             <BentoCell span={5}>
-              <PortalCard id="sectionContactDetails" title="Contact Details" description="How the parish reaches your family" icon={<Icon as={Phone} size="md" />}>
+              <PortalCard id="sectionContactDetails" title="Contact Details" icon={<Icon as={Phone} size="md" />}>
                 <DefinitionGrid
                   items={[
                     { id: 'txtHomePhone', label: 'Home Phone', value: family.homePhone },
@@ -153,7 +153,7 @@ export default function FamilyProfilePage() {
             </BentoCell>
 
             <BentoCell span={4}>
-              <PortalCard id="sectionFamilyDetails" title="Family Details" description="Your family record" icon={<Icon as={House} size="md" />}>
+              <PortalCard id="sectionFamilyDetails" title="Family Details" icon={<Icon as={House} size="md" />}>
                 <DefinitionGrid
                   items={[
                     { id: 'txtFamilyName', label: 'Family Name', value: family.name },
@@ -166,7 +166,7 @@ export default function FamilyProfilePage() {
             </BentoCell>
             <Show when={self}>
               <BentoCell span={4}>
-                <PortalCard id="sectionMyDetails" title="My Details" description="Your own record" icon={<Icon as={IdCard} size="md" />}>
+                <PortalCard id="sectionMyDetails" title="My Details" icon={<Icon as={IdCard} size="md" />}>
                   <DefinitionGrid
                     items={[
                       { id: 'txtMyName', label: 'Name', value: self?.fullName },
@@ -180,7 +180,7 @@ export default function FamilyProfilePage() {
               </BentoCell>
             </Show>
             <BentoCell span={self ? 4 : 8}>
-              <PortalCard id="sectionParishRegistration" title="Parish Registration" description="Where the family is registered" icon={<Icon as={Church} size="md" />}>
+              <PortalCard id="sectionParishRegistration" title="Parish Registration" icon={<Icon as={Church} size="md" />}>
                 <DefinitionGrid
                   items={[
                     { id: 'txtRegisteredParish', label: 'Registered Parish', value: family.parishName },
@@ -203,7 +203,7 @@ export default function FamilyProfilePage() {
               </BentoCell>
             </Show>
             <BentoCell span={12}>
-              <PortalCard id="sectionFamilySacramentalStatus" title="Family Sacramental Status" description="The sacraments recorded by the parishes. Contact the parish office if one is missing." icon={<Icon as={Church} size="md" />}>
+              <PortalCard id="sectionFamilySacramentalStatus" title="Family Sacramental Status" icon={<Icon as={Church} size="md" />}>
                 <DataTable
                   id="tblFamilySacramentalStatus"
                   embedded

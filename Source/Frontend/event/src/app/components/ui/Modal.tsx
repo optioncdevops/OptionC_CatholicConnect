@@ -88,12 +88,12 @@ export function Modal({ id, open, onClose, title, description, badge, headerActi
         )}
       >
         <ModalLayoutContext.Provider value>
-        <header className="flex items-start justify-between gap-3 bg-surface-muted/70 px-5 py-2.5 dark:bg-surface">
+        <header className="flex items-start justify-between gap-3 bg-surface-muted/70 px-5 py-2 dark:bg-surface">
           <div className="flex min-w-0 items-start gap-3">
             {icon ? <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-base text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
               {badge ? <div className="flex flex-wrap items-center gap-2"><h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>{badge}</div> : <h2 id={titleId} className="font-sans text-lg leading-6 font-semibold tracking-tight text-fg">{title}</h2>}
-              {description && <p id={descriptionId} className="text-sm leading-5 text-fg-muted">{description}</p>}
+              {description && <p id={descriptionId} className="sr-only">{description}</p>}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
