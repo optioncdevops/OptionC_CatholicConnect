@@ -202,6 +202,10 @@ export interface TrainingEventDetails {
   /** Whether the event is the diocese's (an add has none). */
   found: boolean
   registrationCount: number
+  /** Sessions attended across the event (legacy `AttendanceCount`); a removed session with attendance is kept by the legacy save. */
+  attendanceCount: number
+  /** The saved capacity (undefined for an add). */
+  capacity: number | undefined
   savedSessions: SavedTrainingSession[]
   values: TrainingEventFormValues
   categoryOptions: TrainingOption[]

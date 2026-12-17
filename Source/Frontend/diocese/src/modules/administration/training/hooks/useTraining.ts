@@ -37,9 +37,9 @@ const STAFF_LOOKUP_STALE_MS = 5 * 60 * 1000
 export const useTrainingEvents = (monthsBack: number) =>
   useQuery({ queryKey: trainingKeys.list(monthsBack), queryFn: () => trainingService.list(monthsBack), select: (result) => toTrainingEvents(result.data), placeholderData: keepPreviousData })
 
-/** The event (none for an add, `undefined` id) and the lookups of the add or edit page. */
-export const useTrainingEventDetails = (id: number | undefined) =>
-  useQuery({ queryKey: trainingKeys.details(id ?? 0), queryFn: () => trainingService.details(id), select: (result) => toTrainingEventDetails(result.data) })
+/** The event (none for an add, `undefined` id) and the lookups of the add or edit page; `enabled` false asks nothing (the event is not known yet). */
+export const useTrainingEventDetails = (id: number | undefined, enabled = true) =>
+  useQuery({ queryKey: trainingKeys.details(id ?? 0), queryFn: () => trainingService.details(id), select: (result) => toTrainingEventDetails(result.data), enabled })
 
 /** The sub categories of the chosen category; nothing is asked until a category is chosen. */
 export const useTrainingSubCategories = (categoryId: number | undefined) =>
