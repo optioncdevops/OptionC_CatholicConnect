@@ -118,7 +118,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.StorePayment
         [InlineData(StorePaymentLimits.MethodECheck, false)]
         public async Task PayOrder_ParishNotReady_IsRefusedWithoutAProviderCall(int method, bool noKeys)
         {
-            _repository.ProviderKeys = noKeys ? null : new StorePaymentProviderKeyResult { OrgKey = "o", AppKey = "a", IsActive = true, IsCardEnabled = true, IsAchEnabled = false };
+            _repository.ProviderKeys = noKeys ? null : new StorePaymentProviderKeyResult { OrgKey = "o", IsActive = true, IsCardEnabled = true, IsAchEnabled = false };
 
             var result = await Service().PayOrderAsync(Card(method));
 

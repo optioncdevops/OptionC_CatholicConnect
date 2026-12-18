@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Tests.Services
+﻿namespace CatholicConnect.Parish.Application.Tests.Services
 {
     /// <summary>
     /// Hand-written fake of IStoreShopRepository: every read answers a configured result and every write a configured outcome; it records the calls and the arguments and can throw
@@ -345,7 +345,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
     public sealed class FakeStoreOrderSettingRepository: IStoreOrderSettingRepository
     {
         /// <summary>Gets or sets the settings answered by GetAsync.</summary>
-        public StoreOrderSettingResult Settings { get; set; } = new() { OrderingEnabled = false, ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
+        public StoreOrderSettingResult Settings { get; set; } = new() { ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
 
         /// <summary>Gets or sets the outcome answered by SaveAsync.</summary>
         public StoreOutcomeResult Outcome { get; set; } = new() { Result = (int)StoreSaveStatus.Done };

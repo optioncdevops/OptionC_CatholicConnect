@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrderSetting
+﻿namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrderSetting
 {
     /// <summary>
     /// Tests for the order settings validator of the Virtual Store: a hold time of 1 to 720 hours, 1 to 50 open orders per member, 1 to 100 lines per order and pickup instructions
@@ -18,7 +18,7 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrderSetting
         /// <returns>The form.</returns>
         private static StoreOrderSettingDTO Settings()
         {
-            return new StoreOrderSettingDTO { OrderingEnabled = false, ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
+            return new StoreOrderSettingDTO { ReservationHours = 48, MaxOpenOrdersPerMember = 5, MaxLinesPerOrder = 30 };
         }
 
         /// <summary>The default settings and the limits themselves pass.</summary>
@@ -29,7 +29,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StoreOrderSetting
             var form = Settings();
 
             Assert.True(validator.Validate(form).IsValid);
-            form.OrderingEnabled = true;
             form.ReservationHours = StoreLimits.ReservationHoursMax;
             form.MaxOpenOrdersPerMember = StoreLimits.OpenOrdersMax;
             form.MaxLinesPerOrder = StoreLimits.OrderLinesMax;

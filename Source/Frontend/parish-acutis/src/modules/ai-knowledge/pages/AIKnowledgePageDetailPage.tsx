@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, BookOpen, ClipboardCheck, FileText, History, Info, Link, ListChecks, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
@@ -55,13 +55,13 @@ export default function AIKnowledgePageDetailPage() {
   const isDraft = page?.versionStatus === AI_KNOWLEDGE_DRAFT_STATUS
   const canEdit = isDraft && access.canWrite
   const tabs: TabItem<AIKnowledgePageTab>[] = [
-    { key: AI_KNOWLEDGE_PAGE_TABS.overview, id: TAB_IDS.overview, label: 'Overview' },
-    { key: AI_KNOWLEDGE_PAGE_TABS.fields, id: TAB_IDS.fields, label: 'Fields', badge: data ? formatInteger(data.fields.length) : undefined },
-    { key: AI_KNOWLEDGE_PAGE_TABS.actions, id: TAB_IDS.actions, label: 'Actions', badge: data ? formatInteger(data.actions.length) : undefined },
-    { key: AI_KNOWLEDGE_PAGE_TABS.files, id: TAB_IDS.files, label: 'File Rules', badge: data ? formatInteger(data.fileRules.length) : undefined },
-    { key: AI_KNOWLEDGE_PAGE_TABS.related, id: TAB_IDS.related, label: 'Related Pages', badge: data ? formatInteger(data.relatedPages.length) : undefined },
-    { key: AI_KNOWLEDGE_PAGE_TABS.pack, id: TAB_IDS.pack, label: 'Pack Text' },
-    ...(isDraft ? [{ key: AI_KNOWLEDGE_PAGE_TABS.changes, id: TAB_IDS.changes, label: 'Changed Lines' }] : []),
+    { key: AI_KNOWLEDGE_PAGE_TABS.overview, id: TAB_IDS.overview, label: 'Overview', icon: <Icon as={Info} /> },
+    { key: AI_KNOWLEDGE_PAGE_TABS.fields, id: TAB_IDS.fields, label: 'Fields', icon: <Icon as={ListChecks} />, badge: data ? formatInteger(data.fields.length) : undefined },
+    { key: AI_KNOWLEDGE_PAGE_TABS.actions, id: TAB_IDS.actions, label: 'Actions', icon: <Icon as={ClipboardCheck} />, badge: data ? formatInteger(data.actions.length) : undefined },
+    { key: AI_KNOWLEDGE_PAGE_TABS.files, id: TAB_IDS.files, label: 'File Rules', icon: <Icon as={FileText} />, badge: data ? formatInteger(data.fileRules.length) : undefined },
+    { key: AI_KNOWLEDGE_PAGE_TABS.related, id: TAB_IDS.related, label: 'Related Pages', icon: <Icon as={Link} />, badge: data ? formatInteger(data.relatedPages.length) : undefined },
+    { key: AI_KNOWLEDGE_PAGE_TABS.pack, id: TAB_IDS.pack, label: 'Pack Text', icon: <Icon as={BookOpen} /> },
+    ...(isDraft ? [{ key: AI_KNOWLEDGE_PAGE_TABS.changes, id: TAB_IDS.changes, label: 'Changed Lines', icon: <Icon as={History} /> }] : []),
   ]
   // The changed lines exist for a draft only: a page that is not in a draft falls back to the overview.
   const activeTab = tab === AI_KNOWLEDGE_PAGE_TABS.changes && !isDraft ? AI_KNOWLEDGE_PAGE_TABS.overview : tab

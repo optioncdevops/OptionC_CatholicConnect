@@ -4,8 +4,8 @@ import { usePageTitle } from '@app/hooks/usePageTitle'
 import { useSession } from '@app/stores/sessionStore'
 import { useDashboard } from '../hooks/useDashboard'
 import { DashboardLiturgicalOverview } from './partials/DashboardLiturgicalOverview'
-import { DashboardParishLife } from './partials/DashboardParishLife'
 import { DashboardPastorMessage } from './partials/DashboardPastorMessage'
+import { DashboardParishLife } from './partials/DashboardParishLife'
 import { DashboardQuickAccess } from './partials/DashboardQuickAccess'
 import { DashboardSpiritual } from './partials/DashboardSpiritual'
 import { DashboardWelcome } from './partials/DashboardWelcome'
@@ -30,11 +30,10 @@ export function MemberDashboard() {
 
   return (
     <Stack gap={6}>
-      <SplitColumns id="gridDashboardOpening" center left={<DashboardWelcome parishName={user?.parishName ?? parish?.parishName ?? PAGE_TITLE} userName={user?.name} />} right={<DashboardLiturgicalOverview />} />
+      <SplitColumns id="gridDashboardOpening" center left={<><DashboardWelcome parishName={user?.parishName ?? parish?.parishName ?? PAGE_TITLE} userName={user?.name} /><DashboardQuickAccess /></>} right={<DashboardLiturgicalOverview />} />
       <DashboardSpiritual />
       <DashboardPastorMessage pastorName={parish?.pastorName} />
       <DashboardParishLife />
-      <DashboardQuickAccess />
     </Stack>
   )
   //#endregion

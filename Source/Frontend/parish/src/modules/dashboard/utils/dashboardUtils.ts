@@ -1,7 +1,7 @@
 import { Bell, BookOpenText, CalendarClock, CalendarDays, Church, ClipboardCheck, ClipboardList, HandHeart, Store, UserRound, Users } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { MenuEntry } from '@app/types/session'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatDate, isoDatePart, monthName } from '@app/utilities/dateFormat'
 import { isRichText, richTextToParagraphs } from '@app/utilities/richText'
 import { joinFilled, shortenText } from '@app/utilities/valueConvert'
 import type { DashboardInstitutionFigure, DashboardInstitutions, DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
@@ -13,12 +13,12 @@ export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
 
 /** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
 export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
-  { featureId: 5, label: 'Families', path: '/families', tone: 'warning' },
-  { featureId: 6, label: 'Members', path: '/members', tone: 'info' },
-  { featureId: 40, label: 'Councils', path: '/councils', tone: 'success' },
-  { featureId: 42, label: 'Associations', path: '/associations', tone: 'warning' },
-  { featureId: 43, label: 'Communities', path: '/communities', tone: 'success' },
-  { featureId: 100, label: 'Institutions', path: '/institutions', tone: 'info' },
+  { featureId: 5, label: 'Families', path: '/families' },
+  { featureId: 6, label: 'Members', path: '/members' },
+  { featureId: 40, label: 'Councils', path: '/councils' },
+  { featureId: 42, label: 'Associations', path: '/associations' },
+  { featureId: 43, label: 'Communities', path: '/communities' },
+  { featureId: 100, label: 'Institutions', path: '/institutions' },
 ])
 
 /** The pages a section's View All opens. */
@@ -38,20 +38,39 @@ export const dashboardTiles = (tiles: readonly DashboardTile[]): (DashboardTileD
 export const parishAddress = (parish: DashboardParish): string =>
   joinFilled([parish.addressLine1, parish.addressLine2, parish.city, parish.stateName, parish.zipCode, parish.countryName], ', ')
 
-/** The facts of the parish header: the patron, the diocese, the vicariate, the dates, the phone and e-mail. */
+/**
+ * A parish date as the details show it. The data migration from the legacy system wrote 1900-01-01 into every required parish date it had no value for (Doc/Migration/DataMigration/README.md, `Diocese.ParishList`: "Required values the legacy table
+ * lacks: ... dates 1900-01-01"), so that one date is shown as Not Recorded; any other date is shown as it is in the US format, and the stored value is not changed.
+ */
+export const parishDateText = (value: string | null | undefined): string => (isoDatePart(value) === '1900-01-01' ? 'Not Recorded' : formatDate(value))
+
+/** The facts of the parish identity: the patron, the diocese, the deanery and the two dates. */
 export const parishFacts = (parish: DashboardParish) => [
   { id: 'txtDashboardPatron', label: 'Patron', value: parish.patron },
   { id: 'txtDashboardDiocese', label: 'Diocese', value: parish.dioceseName },
   { id: 'txtDashboardVicariate', label: 'Deanery', value: parish.vicariateName ?? undefined },
-  { id: 'txtDashboardStartedOn', label: 'Start Date', value: formatDate(parish.startedOn) },
-  { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: formatDate(parish.establishedOn) },
+  { id: 'txtDashboardStartedOn', label: 'Start Date', value: parishDateText(parish.startedOn) },
+  { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: parishDateText(parish.establishedOn) },
+]
+
+/** The contact facts of the parish: the phone and e-mail of the parish, then the parish priest with his e-mail and phone. */
+export const parishContactFacts = (parish: DashboardParish) => [
   { id: 'txtDashboardPhone', label: 'Phone', value: parish.mobile },
   { id: 'txtDashboardEmail', label: 'Email', value: parish.email },
+  { id: 'txtDashboardPastor', label: 'Parish Priest', value: parish.pastorName ?? undefined },
+  { id: 'txtDashboardPastorEmail', label: 'Parish Priest Email', value: parish.pastorEmail ?? undefined },
+  { id: 'txtDashboardPastorPhone', label: 'Parish Priest Phone', value: parish.pastorMobile ?? undefined },
 ]
 
 /** The ministries of one kind, in the order the server sent (by name). */
 export const ministriesOfKind = (ministries: readonly DashboardMinistry[], kind: number): DashboardMinistry[] =>
   ministries.filter((ministry) => ministry.kind === kind)
+
+/** The month (three capital letters) and the day number of a date for a calendar-style tile (`DEC`, `15`); blank parts when there is no date. */
+export const dateTileParts = (value: string | null | undefined): { month: string; day: string } => {
+  const [, month, day] = isoDatePart(value).split('-').map(Number)
+  return month === undefined || day === undefined ? { month: '', day: '' } : { month: monthName(month, 'short').toUpperCase(), day: String(day) }
+}
 
 /** The date range of a connect card, for its line. */
 export const cardDates = (dateFrom: string, dateTo: string): string => `${formatDate(dateFrom)} To ${formatDate(dateTo)}`
@@ -71,7 +90,7 @@ export const MEMBER_SHORTCUTS: readonly DashboardShortcutDefinition[] = Object.f
   { id: 'MyRequests', label: 'My Requests', path: '/my-requests', icon: ClipboardCheck },
   { id: 'MassSchedule', label: 'Mass Schedule', path: '/mass-schedule', icon: CalendarClock },
   { id: 'MassRequests', label: 'Mass Requests', path: '/mass-requests', icon: HandHeart },
-  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/events', icon: CalendarDays },
+  { id: 'ParishCalendar', label: 'Parish Calendar', path: '/parish-calendar', icon: CalendarDays },
   { id: 'DailyReading', label: 'Daily Reading', path: '/daily-readings', icon: BookOpenText },
   { id: 'Ministries', label: 'Ministries', path: '/ministry-groups', icon: Users },
   { id: 'ParishStore', label: 'Parish Store', path: '/virtual-store', icon: Store },

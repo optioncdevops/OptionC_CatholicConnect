@@ -3,7 +3,7 @@ import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Icon } from '@app/components/ui'
-import { formatDate, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import type { MassScheduleRow } from '../../types/MassSchedule.types'
 
 export interface MassScheduleTableProps {
@@ -24,7 +24,7 @@ export function MassScheduleTable({ id, rows, loading, onEdit, onDelete, emptyDe
     { id: 'type', header: 'Type', accessorKey: 'typeName' },
     { id: 'days', header: 'Days Or Date', accessorFn: (row) => row.days ?? formatDate(row.scheduleDate) },
     { id: 'description', header: 'Description', accessorFn: (row) => row.description ?? '-', enableSorting: false },
-    { id: 'time', header: 'Time', accessorFn: (row) => toInputTime(row.startsAt) },
+    { id: 'time', header: 'Time', accessorFn: (row) => formatClockTime(row.startsAt), sortingFn: (a, b) => a.original.startsAt.localeCompare(b.original.startsAt) },
     { id: 'place', header: 'Place', accessorKey: 'placeName' },
     { id: 'language', header: 'Language', accessorKey: 'languageName' },
     { id: 'note', header: 'Note', accessorFn: (row) => row.note ?? '-', enableSorting: false },

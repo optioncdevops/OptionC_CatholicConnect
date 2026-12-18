@@ -1,11 +1,11 @@
-namespace CatholicConnect.Parish.Application.Services.Prayer
+﻿namespace CatholicConnect.Parish.Application.Services.Prayer
 {
     /// <summary>
     /// Business service of the member prayer wall of the Parish microservice (menu "Prayer Wall", feature 131).
     /// Service Responsibility:
     /// - Answers UnAuthorized without a signed-in user, maps every outcome of the procedure to a status code and a catalog message, and logs and hides any exception.
     /// </summary>
-    public class PrayerWallService(IPrayerWallRepository repository, UserContextData userContext, ILogger<PrayerWallService> logger): IPrayerWallService
+    public class PrayerWallService(IPrayerWallRepository repository, IAuthenticationService authentication, UserContextData userContext, ILogger<PrayerWallService> logger): IPrayerWallService
     {
         #region GET Methods
 
@@ -141,7 +141,7 @@ namespace CatholicConnect.Parish.Application.Services.Prayer
         /// Purpose: Save the request form of the member page.
         /// Request Flow: PrayerWallController.SavePrayerRequest() -> IPrayerWallService.AddAsync() -> IPrayerWallRepository.AddAsync().
         /// Validation Details: PrayerWallRequestDTOValidator ran before the action.
-        /// Business Logic: A caller without a user is refused; a procedure result of zero or less is a failed save.
+        /// Business Logic: A caller without a user is refused; a request for the parish wall from a user without Read/Write on Prayer Requests is saved as PendingApproval (not on the wall until staff approve it) and answers the sent-for-approval message; a procedure result of zero or less is a failed save.
         /// Repository Interaction: Calls IPrayerWallRepository.AddAsync().
         /// Response Details: Status 201 with the new identifier, 401 or 500.
         /// </remarks>
@@ -160,8 +160,10 @@ namespace CatholicConnect.Parish.Application.Services.Prayer
                 }
                 else
                 {
-                    var saved = await repository.AddAsync(input);
-                    (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
+                    // A request for the parish wall waits for approval, unless the poster is staff who may approve it (Read/Write on Prayer Requests); the other audiences are never public.
+                    bool needsApproval = input.Audience == PrayerAudience.PrayerWall && (await authentication.CheckFeatureAccessAsync(ParishFeature.PrayerRequests, true)).StatusCode != ErrorCodes.Success;
+                    var saved = await repository.AddAsync(input, needsApproval ? PrayerStatus.PendingApproval : PrayerStatus.Active);
+                    (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, needsApproval ? ParishMessages.PrayerSentForApproval : ErrorMessages.SavedSuccessfully) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
                 }
             }

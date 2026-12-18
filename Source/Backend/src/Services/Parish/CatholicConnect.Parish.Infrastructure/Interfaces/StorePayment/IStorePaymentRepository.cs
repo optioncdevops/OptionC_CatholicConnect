@@ -104,7 +104,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.StorePayment
         /// Purpose: Fill the Payment Settings page.
         /// Request Flow: IStorePaymentOfficeService.GetPaymentAccountAsync() -> IStorePaymentRepository.GetAccountAsync() -> SQL Server.
         /// Validation Details: None; the parish is UserContextData.ParishId.
-        /// Business Logic: The procedure answers flags only (HasOrgKey, HasAppKey), never a key.
+        /// Business Logic: The procedure answers flags only (HasOrgKey), never a key.
         /// Repository Interaction: Runs StoredProcedure.StorePaymentAccountManage with ActionId DefaultNumber.Two.
         /// Response Details: The settings, or null for an unknown parish.
         /// </remarks>

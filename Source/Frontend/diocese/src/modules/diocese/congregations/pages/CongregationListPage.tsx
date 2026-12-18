@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CircleCheck, Church, Inbox, Plus, Send } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { CONGREGATION_TAB_KEYS, congregationKindFromPath, tabFromState, type CongregationKindConfig, type CongregationTabKey } from '../utils/congregationUtils'
 import { CongregationApprovalsTab } from './partials/CongregationApprovalsTab'
@@ -46,7 +46,7 @@ function CongregationList({ kind, initialTab }: { kind: CongregationKindConfig; 
         ) : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id={`nav${kind.label}Congregations`} ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
+        <Tabs id={`nav${kind.label}Congregations`} items={tabs} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={tab === 'congregations'}>
         <CongregationPresenceTab kind={kind} canWrite={access.canWrite} />

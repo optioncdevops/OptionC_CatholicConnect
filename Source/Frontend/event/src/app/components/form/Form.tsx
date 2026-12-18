@@ -182,9 +182,9 @@ export function FormActions({ children, variant = 'bar' }: { children: ReactNode
   if (variant === 'centered') return <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
   if (variant === 'inline') return <div className={cn('flex flex-wrap items-center gap-2', inModal ? 'justify-center -mx-6 -mb-5 mt-2 border-t border-line-strong bg-surface-muted/60 px-6 py-2 dark:bg-surface' : 'justify-center')}>{inActionOrder(children)}</div>
   // `footer` is the bar as the last part of the form's card (`Form` sets it): the same centred buttons, sticky to the bottom of the window while the card is on screen, with no negative margins.
-  if (variant === 'footer') return <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{inActionOrder(children)}</div>
+  if (variant === 'footer') return <div className="sticky bottom-0 z-20 [@media(max-height:30rem)]:static flex flex-wrap items-center justify-center gap-2 bg-surface/95 px-3 py-2 backdrop-blur-md sm:px-4 dark:bg-surface-raised/95">{inActionOrder(children)}</div>
   return (
-    <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 lg:-mx-4 dark:bg-surface-raised/95">
+    <div className="sticky bottom-0 z-20 [@media(max-height:30rem)]:static -mx-3 -mb-3 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 lg:-mx-4 dark:bg-surface-raised/95">
       {inActionOrder(children)}
     </div>
   )

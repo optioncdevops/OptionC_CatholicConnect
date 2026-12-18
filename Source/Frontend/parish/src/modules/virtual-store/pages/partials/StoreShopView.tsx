@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Stack } from '@app/components/layout'
 import { ClipboardList, FileText, RotateCcw, Store, Wallet, type AppIconComponent } from '@app/components/icons/fontAwesome'
-import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
+import { Tabs, Icon, TabPanel, type TabItem } from '@app/components/ui'
 import { useShopOptions } from '../../hooks/useStoreOrders'
 import type { StoreShopTab } from '../../types/StoreOrders.types'
 import { STORE_SHOP_TABS, storeShopTabFrom } from '../../utils/storeOrdersUtils'
@@ -35,14 +35,14 @@ export function StoreShopView({ pageTitle }: StoreShopViewProps) {
 
   //#region Functions
   const showCart = options.data?.orderingEnabled === true && options.data.onlinePaymentAvailable
-  const tabs = useMemo<ButtonNavbarItem<StoreShopTab>[]>(() => STORE_SHOP_TABS.filter((item) => item.key !== 'cart' || showCart).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })), [showCart])
+  const tabs = useMemo<TabItem<StoreShopTab>[]>(() => STORE_SHOP_TABS.filter((item) => item.key !== 'cart' || showCart).map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })), [showCart])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'shop'
   //#endregion
 
   //#region Render
   return (
     <Stack gap={4}>
-      <ButtonNavbar id="navStoreShop" ariaLabel="Choose Section" items={tabs} value={activeTab} onChange={setTab} />
+      <Tabs id="navStoreShop" items={tabs} value={activeTab} onChange={setTab} />
       <TabPanel tabsId="tabsStoreShop" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
         {activeTab === 'shop' ? <StoreMemberView /> : null}
         {activeTab === 'cart' ? <MyCartTab pageTitle={pageTitle} onPlaced={() => { setTab('orders') }} /> : null}

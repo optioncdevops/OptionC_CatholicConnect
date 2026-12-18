@@ -1,12 +1,12 @@
 import { Tag, Tags } from '@app/components/icons/fontAwesome'
 import { Stack } from '@app/components/layout'
-import { ButtonNavbar, Icon, TabPanel, type ButtonNavbarItem } from '@app/components/ui'
+import { Tabs, Icon, TabPanel, type TabItem } from '@app/components/ui'
 import type { StoreMasterTab as StoreMasterSubTab } from '../../types/VirtualStore.types'
 import { StaffCategoriesTab } from './StaffCategoriesTab'
 import { StaffUnitsTab } from './StaffUnitsTab'
 
 //#region Tabs
-const SUB_TABS: ButtonNavbarItem<StoreMasterSubTab>[] = [
+const SUB_TABS: TabItem<StoreMasterSubTab>[] = [
   { key: 'category', id: 'tabStoreMasterCategory', label: 'Category', icon: <Icon as={Tags} /> },
   { key: 'unit', id: 'tabStoreMasterUnit', label: 'Unit', icon: <Icon as={Tag} /> },
 ]
@@ -27,7 +27,7 @@ export function StoreMasterTab({ pageTitle, subTab, addRequest, onSubTabChange }
   //#region Render
   return (
     <Stack gap={4}>
-      <ButtonNavbar id="navStoreMaster" ariaLabel="Choose Master Section" items={SUB_TABS} value={subTab} onChange={onSubTabChange} />
+      <Tabs id="navStoreMaster" items={SUB_TABS} value={subTab} onChange={onSubTabChange} />
       <TabPanel tabsId="tabsStoreMaster" tabKey={subTab} tabId={SUB_TABS.find((item) => item.key === subTab)?.id}>
         {subTab === 'category' ? <StaffCategoriesTab pageTitle={pageTitle} canWrite addRequest={addRequest} /> : null}
         {subTab === 'unit' ? <StaffUnitsTab pageTitle={pageTitle} canWrite addRequest={addRequest} /> : null}

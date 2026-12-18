@@ -138,7 +138,7 @@ Status: **I** Implemented; **IU** Implemented but content unavailable; **P** Par
 | # | Requirement | Status | Visibility | Data source | Content today | Dependency or limitation |
 |---|---|---|---|---|---|---|
 | 1 | Spiritual Dashboard | P | Everyone (parts by role) | Composed from 3 to 10 | Parts differ | Missing parts below |
-| 2 | Welcome Message | P | Everyone | Session user, `GetDashboard` parish, browser date | Real | Neutral greeting: the API sends no parish time zone |
+| 2 | Welcome Message | P | Everyone | Session user, `GetDashboard` parish, the parish's date (`GetParishClock`, since 2026-12-16; the browser date before) | Real | Neutral greeting kept |
 | 3 | Message from the pastor | I, R | Role with `/pastor-message` | `PastorMessage/GetPastorMessage` | Real when saved | No photograph, title, status or dates in the schema |
 | 4 | Today's Gospel | P, R | Role with `/liturgy-calendar` | Acutis calendar row, Gospel field | Only when the row has one | The widget has no Gospel option; needs a permitted role and data |
 | 5 | Today's Mass Readings | IU | Everyone with the widget build | Catholic Content `reading` | **Intermittent:** `reading: null` in the earlier probes and in the screenshot runs of 2026-12-08; a later probe the same day returned the Immaculate Conception readings (references only, with a USCCB link) | Provider availability and entitlement (section 18) |
@@ -199,7 +199,7 @@ Today the Parish API protects `PastorMessage`, `LiturgyCalendar` and `DailyReadi
 
 **Original 14 requirements:** section 16 (statuses and sources); deferred items below.
 
-**Deferred (future enhancements, none reported as completed):** dedicated Gospel content from an authoritative daily provider; reliable Catholic Content Mass Readings availability; automated Daily Reflection; complete daily celebration metadata, celebration-specific color, rank, holy days of obligation, transferred celebrations and diocesan variations (calendar source, section 17); published spiritual content authorization independent of management permissions (section 20); parish-local time zone (neutral greeting kept).
+**Deferred (future enhancements, none reported as completed):** dedicated Gospel content from an authoritative daily provider; reliable Catholic Content Mass Readings availability; automated Daily Reflection; complete daily celebration metadata, celebration-specific color, rank, holy days of obligation, transferred celebrations and diocesan variations (calendar source, section 17); published spiritual content authorization independent of management permissions (section 20); a time-of-day greeting (neutral greeting kept; the parish-local date and time themselves are done since 2026-12-16, `Doc/Backend/TimeZones.md`).
 
 **Provider limitations (actual responses, 2026-12-08):** saint and prayer present; the reading was null in earlier probes and later present with references only (`includesText: false`, "Read on USCCB" link); the widget exposes no Gospel option, celebration, rank, color or obligation to the page; the page cannot read a sealed widget's state, so it cannot choose between sources and does not mix the Acutis readings into it. When both the Acutis Gospel row and the widget carry a Gospel they must name the same passage: with live data this is to be checked.
 

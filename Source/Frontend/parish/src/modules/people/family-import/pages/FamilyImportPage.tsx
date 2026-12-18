@@ -6,7 +6,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, ButtonNavbar } from '@app/components/ui'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -145,9 +145,9 @@ export default function FamilyImportPage() {
                   <Fact id="txtImportFamilies" label="Families To Import" value={`${familiesToImport(pending)} of ${pending.totalFamilies}`} />
                   <Fact id="txtImportMembers" label="Members To Import" value={`${membersToImport(pending)} of ${pending.totalMembers}`} />
                 </Grid>
-                <ButtonNavbar
+                <Tabs
                   id="navFamilyImportRows"
-                  ariaLabel="Choose Rows"
+                 
                   value={view}
                   onChange={showView}
                   items={[

@@ -1,17 +1,23 @@
-import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useMemo, useState } from 'react'
+import { Building2, Eye, HandHeart, MapPin, Pencil, Plus, Trash2, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { SectionPanel } from '@app/components/workspace'
+import { intToText } from '@app/utilities/valueConvert'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteInstitution, useInstitutionList, useInstitutionOptions } from '../hooks/useInstitutions'
 import type { InstitutionSummary } from '../types/Institution.types'
-import { DEFAULT_LIST_TAB, DEFAULT_STATUS, INSTITUTION_LIST_TABS, INSTITUTION_PATHS, INSTITUTIONS_TITLE, STATUS_OPTIONS, ownerLabel, ownerTone, relationOfTab, statusLabel, toInstitutionQuery, toLookupOptions } from '../utils/institutionUtils'
+import { INSTITUTION_LIST_TABS, INSTITUTION_PATHS, INSTITUTIONS_TITLE, STATUS_OPTIONS, institutionListStateFrom, ownerLabel, ownerTone, relationOfTab, statusLabel, toInstitutionQuery, toLookupOptions } from '../utils/institutionUtils'
+
+/** The icon of each list tab, by tab key. */
+const TAB_ICONS: Record<string, AppIconComponent> = { owned: Building2, liesIn: MapPin, supported: HandHeart }
 
 /**
  * Institutions (feature 100, phase IN1): the institutions of the register the parish reads, in three tabs bound on the server (`ParishRelation`): Owned (by the parish; the
@@ -22,16 +28,18 @@ import { DEFAULT_LIST_TAB, DEFAULT_STATUS, INSTITUTION_LIST_TABS, INSTITUTION_PA
 export default function InstitutionListPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const location = useLocation()
   const access = useFeatureAccess(INSTITUTION_PATHS.list)
   const options = useInstitutionOptions()
   const remove = useDeleteInstitution()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [tab, setTab] = useState<string>(DEFAULT_LIST_TAB)
-  const [type, setType] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(DEFAULT_STATUS)
+  const [initial] = useState(() => institutionListStateFrom(location.state))
+  const [state, setState] = useState<TableState>(initial.table)
+  const [tab, setTab] = useState<string>(initial.tab)
+  const [type, setType] = useState<string | null>(initial.type)
+  const [status, setStatus] = useState<string | null>(initial.status)
   const [toDelete, setToDelete] = useState<InstitutionSummary | null>(null)
   //#endregion
 
@@ -40,6 +48,13 @@ export default function InstitutionListPage() {
   //#endregion
 
   //#region Handlers
+  // The list keeps where it was left in its own history entry (the browser's Back) and gives it to the page it opens (that page's Back and Cancel).
+  const openPage = useCallback(async (path: string, id?: number) => {
+    const list = { tab, type, status, table: state }
+    await navigate(INSTITUTION_PATHS.list, { replace: true, state: { list } })
+    await navigate(path, { state: { id, list } })
+  }, [navigate, tab, type, status, state])
+
   const handleFilter = (set: (value: string | null) => void) => (value: string | null) => {
     set(value)
     setState({ ...state, pageIndex: 0 })
@@ -62,10 +77,10 @@ export default function InstitutionListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<InstitutionSummary>[]>(() => [
     actionsColumn<InstitutionSummary>((row) => [
-      { key: 'view', id: 'menuItemViewInstitution', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(INSTITUTION_PATHS.detail, { state: { id: row.id } }) } },
+      { key: 'view', id: 'menuItemViewInstitution', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void openPage(INSTITUTION_PATHS.detail, row.id) } },
       ...(access.canWrite && row.canEdit
         ? [
-            { key: 'edit', id: 'menuItemEditInstitution', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(INSTITUTION_PATHS.edit, { state: { id: row.id } }) } },
+            { key: 'edit', id: 'menuItemEditInstitution', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void openPage(INSTITUTION_PATHS.edit, row.id) } },
             { key: 'delete', id: 'menuItemDeleteInstitution', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
           ]
         : []),
@@ -97,7 +112,7 @@ export default function InstitutionListPage() {
       accessorFn: (row) => statusLabel(row.isActive, row.closedOn),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{statusLabel(row.original.isActive, row.original.closedOn)}</Badge>,
     },
-  ], [access.canWrite, navigate])
+  ], [access.canWrite, openPage])
   //#endregion
 
   //#region Render
@@ -107,30 +122,42 @@ export default function InstitutionListPage() {
         id="txtPageTitle"
         title={INSTITUTIONS_TITLE}
         actions={access.canWrite ? (
-          <Button id="btnAddInstitution" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(INSTITUTION_PATHS.add) }}>Add Institution</Button>
+          <Button id="btnAddInstitution" startIcon={<Icon as={Plus} />} onClick={() => { void openPage(INSTITUTION_PATHS.add) }}>Add Institution</Button>
         ) : undefined}
       />
-      <PagePanel>
-        <ButtonNavbar id="navInstitutions" ariaLabel="Choose Section" items={[...INSTITUTION_LIST_TABS]} value={tab} onChange={handleTab} />
-      </PagePanel>
-      <FilterBar>
-        <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
-        <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable searchable={false} options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
-      </FilterBar>
-      <Show when={error}>
-        <Alert tone="danger" title={INSTITUTIONS_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblInstitutions"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        exportFileName="institutions"
-        emptyTitle="No Institutions Found"
-        emptyDescription={access.canWrite ? 'Try a different search, or add the first institution.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <SectionPanel>
+        <PanelBody>
+          <TabbedPanel
+            id="tabsInstitutions"
+            items={INSTITUTION_LIST_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key] ?? Building2} />, badge: item.key === tab && data ? <Badge tone="primary">{intToText(data.totalCount)}</Badge> : undefined }))}
+            value={tab}
+            onChange={handleTab}
+          >
+          <Show when={error}>
+            <Alert tone="danger" title={INSTITUTIONS_TITLE}>{errorMessage(error)}</Alert>
+          </Show>
+
+            <DataTable
+              id="tblInstitutions"
+              embedded
+              filters={
+                <>
+              <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
+              <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable searchable={false} options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
+                </>
+              }
+              columns={columns}
+              data={data?.items ?? []}
+              getRowId={(row) => String(row.id)}
+              loading={isLoading || isFetching}
+              exportFileName="institutions"
+              emptyTitle="No Institutions Found"
+              emptyDescription={access.canWrite ? 'Try a different search, or add the first institution.' : 'Try a different search.'}
+              server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            />
+          </TabbedPanel>
+        </PanelBody>
+      </SectionPanel>
       <ConfirmDialog
         id="dlgDeleteInstitution"
         open={toDelete !== null}

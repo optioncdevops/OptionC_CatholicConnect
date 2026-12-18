@@ -390,6 +390,21 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
             public const string TargetPortal = "@TargetPortal";
+
+            /// <summary>The id of an access token, its jti claim (Parish.RevokedToken.Jti).</summary>
+            public const string Jti = "@Jti";
+
+            /// <summary>The time (UTC) an access token expires; a signed-out token is kept on the deny list until then.</summary>
+            public const string ExpiresAtUtc = "@ExpiresAtUtc";
+
+            /// <summary>The failed sign-ins inside the window that lock an address (AuthenticationLimits.SignInMaxFailures).</summary>
+            public const string MaxFailures = "@MaxFailures";
+
+            /// <summary>The minutes in which failed sign-ins are counted together (AuthenticationLimits.SignInWindowMinutes).</summary>
+            public const string WindowMinutes = "@WindowMinutes";
+
+            /// <summary>The minutes an address stays locked (AuthenticationLimits.SignInLockMinutes).</summary>
+            public const string LockMinutes = "@LockMinutes";
         }
 
         /// <summary>
@@ -2137,9 +2152,6 @@ namespace CatholicConnect.Parish.Infrastructure
             /// <summary>The hours added to the hold of an order (int).</summary>
             public const string Hours = "@Hours";
 
-            /// <summary>Whether members may place orders (bit).</summary>
-            public const string OrderingEnabled = "@OrderingEnabled";
-
             /// <summary>The hours an order is held (int).</summary>
             public const string ReservationHours = "@ReservationHours";
 
@@ -2274,9 +2286,6 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>Whether the provider activated the account (bit).</summary>
             public const string IsCardEnabled = "@IsCardEnabled";
-
-            /// <summary>The Application Key of the parish's store product at MattMoney (write-only).</summary>
-            public const string AppKey = "@AppKey";
 
             /// <summary>Whether the account takes bank accounts (eCheck).</summary>
             public const string IsAchEnabled = "@IsAchEnabled";

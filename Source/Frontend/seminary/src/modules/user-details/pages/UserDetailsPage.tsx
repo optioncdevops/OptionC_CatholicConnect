@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Briefcase, Plus, Users } from '@app/components/icons/fontAwesome'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { STAFF_RIGHTS_PATH, USER_DETAILS_TABS, USER_DETAILS_TITLE } from '../utils/seminariansUtils'
 import { STAFF_PATHS } from '../utils/staffUtils'
@@ -25,8 +25,8 @@ export default function UserDetailsPage() {
   //#region Functions
   const tab: TabKey = staffAccess.canRead && params.get('tab') !== USER_DETAILS_TABS.seminarians ? USER_DETAILS_TABS.staff : USER_DETAILS_TABS.seminarians
   const items = [
-    ...(staffAccess.canRead ? [{ key: USER_DETAILS_TABS.staff, id: 'tabStaff', label: 'Staff' }] : []),
-    { key: USER_DETAILS_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians' },
+    ...(staffAccess.canRead ? [{ key: USER_DETAILS_TABS.staff, id: 'tabStaff', label: 'Staff', icon: <Icon as={Briefcase} /> }] : []),
+    { key: USER_DETAILS_TABS.seminarians, id: 'tabSeminarians', label: 'Seminarians', icon: <Icon as={Users} /> },
   ]
   //#endregion
 
@@ -43,7 +43,7 @@ export default function UserDetailsPage() {
         actions={tab === USER_DETAILS_TABS.staff && staffAccess.canWrite ? <Button id="btnAddStaff" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(STAFF_PATHS.add) }}>Add Staff</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navUserDetails" ariaLabel="Choose Section" value={tab} onChange={handleTab} items={items} />
+        <Tabs id="navUserDetails" value={tab} onChange={handleTab} items={items} />
       </PagePanel>
       <Show when={tab === USER_DETAILS_TABS.staff}>
         <StaffTab />

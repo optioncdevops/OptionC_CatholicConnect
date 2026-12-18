@@ -1,16 +1,16 @@
 import { Grid, Stack } from '@app/components/layout'
 import { Icon } from '@app/components/ui'
 import { DateTile, PortalCard, SectionHeading } from '@app/components/portal'
-import { CalendarDays, Megaphone, MessageSquareText } from '@app/components/icons/fontAwesome'
+import { CalendarDays, MessageSquareText } from '@app/components/icons/fontAwesome'
 import { CardLink, type RowListItem } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useDashboardCalendar, useDashboardLiturgy, useDashboardNews } from '../../hooks/useDashboardContent'
-import { calendarCelebrations, calendarEvents, dateTileParts, usDate } from '../../utils/dashboardContentUtils'
+import { useParishMoment } from '../../hooks/useParishMoment'
+import { calendarEvents, dateTileParts, usDate } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS, DASHBOARD_LIMITS } from '../../validators/Dashboard.validator'
 import { DashboardAnnouncements } from './DashboardAnnouncements'
-import { DashboardBlock } from './DashboardBlock'
+import { DashboardFeedCard } from './DashboardFeedCard'
 import { DashboardCelebrations } from './DashboardCelebrations'
 import { DashboardParishWeek } from './DashboardParishWeek'
 import { DashboardUpcomingEvents } from './DashboardUpcomingEvents'
@@ -28,25 +28,28 @@ export function DashboardParishLife() {
   const eventsAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.events)
   const calendarAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.parishCalendar)
   const liturgyAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.liturgy)
+  const massAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.massRequests)
+  const ministryAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.ministries)
   const announcementsAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.announcements)
   const newsAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.news)
   const liturgy = useDashboardLiturgy(liturgyAccess.canRead)
-  /* A role with the Parish Calendar page but without the Liturgy Calendar or the Events page (the Member) reads the feast days and the events from the parish calendar. */
+  /* A role with the Parish Calendar page but without the Events page reads the events from the parish calendar; Your Parish This Week and the Feast Days have no such fallback and are left out when their pages are not in the menu. */
   const calendar = useDashboardCalendar(calendarAccess.canRead)
   const news = useDashboardNews(newsAccess.canRead)
+  const { today: todayIso } = useParishMoment()
   //#endregion
 
   //#region Render
-  const todayIso = todayIsoDate()
   const calendarEntries = calendar.data ?? []
   const fromCalendar = { isLoading: calendar.isLoading, error: calendar.error }
   const lit = { isLoading: liturgy.isLoading, error: liturgy.error }
 
   const showEvents = eventsAccess.canRead || calendarAccess.canRead
-  const showFeasts = liturgyAccess.canRead || calendarAccess.canRead
-  const showCalendarCard = showEvents || showFeasts
-  const showCommunicationCard = announcementsAccess.canRead || newsAccess.canRead
-  if (!showCalendarCard && !showCommunicationCard) return null
+  const showFeasts = liturgyAccess.canRead
+  const showWeek = calendarAccess.canRead && massAccess.canRead && ministryAccess.canRead
+  const showCalendarCard = showEvents || showWeek || showFeasts
+  const showRightColumn = announcementsAccess.canRead || newsAccess.canRead
+  if (!showCalendarCard && !showRightColumn) return null
 
   const newsItems: RowListItem[] = (news.data ?? []).map((item) => ({
     id: intToText(item.id),
@@ -59,25 +62,21 @@ export function DashboardParishLife() {
   return (
     <Stack as="section" id="sectionDashboardParishLife" aria-labelledby="hdgDashboardParishLife" gap={4}>
       <SectionHeading id="hdgDashboardParishLife" title="Parish Life" description="What is happening in our parish community." />
-      <Grid cols={showCalendarCard && showCommunicationCard ? 'pair-lg' : 1} gap={5} align="start">
+      <Grid cols={showCalendarCard && showRightColumn ? 'pair-lg' : 1} gap={5}>
         {showCalendarCard ? (
           <PortalCard id="cardDashboardParishCalendar" title="Parish Calendar And Activities" icon={<Icon as={CalendarDays} size="md" />}>
             {showEvents ? <DashboardUpcomingEvents calendar={calendarAccess.canRead ? { entries: calendarEvents(calendarEntries, todayIso, DASHBOARD_LIMITS.events), ...fromCalendar } : undefined} /> : null}
-            {calendarAccess.canRead ? <DashboardParishWeek entries={calendarEntries} {...fromCalendar} /> : null}
-            {showFeasts
-              ? liturgyAccess.canRead
-                ? <DashboardCelebrations days={liturgy.data?.upcoming ?? []} {...lit} canOpenCalendar />
-                : <DashboardCelebrations days={calendarCelebrations(calendarEntries, todayIso, DASHBOARD_LIMITS.celebrations)} {...fromCalendar} canOpenCalendar={false} />
-              : null}
+            {showWeek ? <DashboardParishWeek entries={calendarEntries} {...fromCalendar} /> : null}
+            {showFeasts ? <DashboardCelebrations days={liturgy.data?.upcoming ?? []} {...lit} canOpenCalendar /> : null}
           </PortalCard>
         ) : null}
-        {showCommunicationCard ? (
-          <PortalCard id="cardDashboardParishCommunication" title="Parish Communication" icon={<Icon as={Megaphone} size="md" />}>
+        {showRightColumn ? (
+          <Stack gap={5}>
             <DashboardAnnouncements />
             {newsAccess.canRead ? (
-              <DashboardBlock id="blockDashboardNews" title="News & Updates" viewAllPath={DASHBOARD_CONTENT_PATHS.news} isLoading={news.isLoading} error={news.error} items={newsItems} emptyText="No news to share right now." icon={<Icon as={MessageSquareText} size="sm" />} />
+              <DashboardFeedCard id="cardDashboardNews" title="News & Updates" viewAllPath={DASHBOARD_CONTENT_PATHS.news} isLoading={news.isLoading} error={news.error} items={newsItems} emptyText="No news to share right now." icon={<Icon as={MessageSquareText} size="md" />} />
             ) : null}
-          </PortalCard>
+          </Stack>
         ) : null}
       </Grid>
     </Stack>

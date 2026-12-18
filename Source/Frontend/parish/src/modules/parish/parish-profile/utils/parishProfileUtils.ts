@@ -1,7 +1,7 @@
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
-import { formatDate, isoDatePart, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isoDatePart } from '@app/utilities/dateFormat'
 import { richTextToPlain } from '@app/utilities/richText'
 import { emptyToUndefined, idToText, joinFilled, shortenText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -18,12 +18,14 @@ export const pastorMessagePreview = (message: string, maxLength: number): { prev
   return { preview, hasMore: preview.endsWith('\u2026') }
 }
 
-/** The line under the parish name in the page's banner: the diocese, the deanery and the town, the filled ones only. */
-export const parishBannerLine = (parish: ParishProfile): string =>
-  joinFilled([parish.dioceseName, parish.vicariateName, parish.stateName ? `${parish.city}, ${parish.stateName}` : parish.city], ' \u00b7 ')
-
 /** The year the parish was established ("1952"), or an empty text when the date is missing. */
-export const establishedYear = (parish: ParishProfile): string => isoDatePart(parish.establishedOn).slice(0, 4)
+export const establishedYear = (parish: ParishProfile): string => (isPlaceholderDate(parish.establishedOn) ? '' : isoDatePart(parish.establishedOn).slice(0, 4))
+
+/** The data migration wrote 1900-01-01 into every required parish date the legacy system had no value for (Doc/Migration/DataMigration/README.md); it is not a real date. */
+export const isPlaceholderDate = (value: string | null | undefined): boolean => isoDatePart(value) === '1900-01-01'
+
+/** A parish date for display: the migration placeholder shows as Not Recorded, any other date in the US format (the stored value is not changed). */
+export const parishDateText = (value: string | null | undefined): string => (isPlaceholderDate(value) ? 'Not Recorded' : formatDate(value))
 
 /** The languages of the mass schedule in the banner ("English & Spanish Masses"), or an empty text when there are no mass times. */
 export const massLanguagesLabel = (schedule: readonly ParishMassTime[]): string => {
@@ -58,7 +60,7 @@ export const officeHoursByDay = (timings: readonly ParishOfficeTiming[] | undefi
   timings === undefined || timings.length === 0
     ? []
     : WEEK_DAYS.map((day) => {
-        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${toInputTime(timing.opensAt)} - ${toInputTime(timing.closesAt)}`)
+        const periods = timings.filter((timing) => timing.dayId === day.id).map((timing) => `${formatClockTime(timing.opensAt)} - ${formatClockTime(timing.closesAt)}`)
         return { dayId: day.id, dayName: day.name, hours: periods.length > 0 ? periods.join(', ') : 'Closed' }
       })
 

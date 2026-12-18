@@ -43,8 +43,6 @@ namespace CatholicConnect.Parish.API.Tests.Validators.StorePayment
             Assert.Equal([StorePaymentMessages.OrgKeyTooLong], Messages(validator.Validate(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = new string('k', StorePaymentLimits.OrgKeyMaxLength + 1) })));
             Assert.True(validator.Validate(new StorePaymentAccountDTO { ProviderOrganizationId = 5, OrgKey = new string('k', StorePaymentLimits.OrgKeyMaxLength) }).IsValid);
             Assert.True(validator.Validate(new StorePaymentAccountDTO { ProviderOrganizationId = 5 }).IsValid);
-            Assert.Equal([StorePaymentMessages.AppKeyTooLong], Messages(validator.Validate(new StorePaymentAccountDTO { ProviderOrganizationId = 5, AppKey = new string('k', StorePaymentLimits.AppKeyMaxLength + 1) })));
-            Assert.True(validator.Validate(new StorePaymentAccountDTO { ProviderOrganizationId = 5, AppKey = new string('k', StorePaymentLimits.AppKeyMaxLength) }).IsValid);
         }
 
         /// <summary>The start needs an order above 0 and a submission key of at most 64 characters.</summary>

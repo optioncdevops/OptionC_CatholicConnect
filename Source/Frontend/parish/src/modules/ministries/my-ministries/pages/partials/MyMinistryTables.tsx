@@ -8,9 +8,11 @@ import { Show, Stack } from '@app/components/layout'
 import { Alert, Icon } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { formatCurrency } from '@app/utilities/format'
+import { ActivityStatusBadges } from '@modules/ministries/activities/pages/partials/ActivityStatusBadges'
+import { activityRowStatusText } from '@modules/ministries/activities/utils/activityUtils'
 import { useMyMinistryActivities, useMyMinistryMeetings } from '../../hooks/useMyMinistries'
 import type { MyMinistryActivity, MyMinistryMeetingRow, MyMinistryMember } from '../../types/MyMinistry.types'
-import { activityStatusText, memberStatusText, toMyMinistryQuery } from '../../utils/myMinistryUtils'
+import { memberStatusText, toMyMinistryQuery } from '../../utils/myMinistryUtils'
 
 /** The member rows of the ministry (legacy "Group Members"; a ministry has a few dozen, so the grid is client-side). */
 export function MyMinistryMembersTable({ members }: { members: MyMinistryMember[] }) {
@@ -43,7 +45,7 @@ export function MyMinistryActivitiesTable({ ministryId, pageTitle }: { ministryI
     { id: 'headedBy', header: 'Headed By', accessorFn: (row) => row.headedBy ?? '-', enableSorting: false },
     { id: 'sponsoredBy', header: 'Sponsored By', accessorFn: (row) => row.sponsoredBy ?? '-', enableSorting: false },
     { id: 'expenses', header: 'Expenses', accessorFn: (row) => (row.expenses === null ? '-' : formatCurrency(row.expenses)), enableSorting: false },
-    { id: 'status', header: 'Status', accessorFn: (row) => activityStatusText(row.status), enableSorting: false },
+    { id: 'status', header: 'Status', accessorFn: activityRowStatusText, cell: ({ row }) => <ActivityStatusBadges activity={row.original} />, enableSorting: false },
   ], [])
   //#endregion
 

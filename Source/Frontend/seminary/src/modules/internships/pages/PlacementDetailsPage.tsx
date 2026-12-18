@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormGrid, FormTextField } from '@app/components/formControls'
 import { IdentityCard, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { usePlacement, useRecordSiteApproval, useStartPlacement } from '../hooks/useInternships'
@@ -112,7 +112,7 @@ export default function PlacementDetailsPage() {
               facts={[{ label: 'Site Type', value: placement.typeName }, { label: 'Supervisor', value: placement.supervisorName ?? '' }, { label: 'Evaluation Method', value: methodLabel(placement.evaluationMethod) }]}
               aside={<Badge tone={placementTone(placement.status)} dot>{placementStatusLabel(placement.status)}</Badge>}
             />
-            <ButtonNavbar id="navPlacement" ariaLabel="Choose Section" value={tab} onChange={setTab} items={TABS} />
+            <Tabs id="navPlacement" value={tab} onChange={setTab} items={TABS} />
             <Show when={tab === 'overview'}><OverviewTab placement={placement} history={detail.history} /></Show>
             <Show when={tab === 'logs'}><WeeklyLogsTab placement={placement} logs={detail.logs} /></Show>
             <Show when={tab === 'evaluations'}><SupervisorEvaluationsTab placement={placement} evaluations={detail.evaluations} items={detail.items} /></Show>

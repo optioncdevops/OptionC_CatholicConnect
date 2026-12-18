@@ -1194,6 +1194,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Reading the CFR sync audit history failed with an exception.</summary>
         public const string GetCfrSyncAuditFailed = "Error while reading the CFR sync audit of {EntityType} {EntityId} for user {UserId}";
 
+        /// <summary>Reading the CFR sync history page failed with an exception.</summary>
+        public const string GetCfrSyncHistoryFailed = "Error while reading the CFR sync history for user {UserId}";
+
         /// <summary>Running one CFR sync batch failed with an exception.</summary>
         public const string RunCfrSyncFailed = "Error while running a CFR sync batch (scope {Scope}) by user {UserId}";
 

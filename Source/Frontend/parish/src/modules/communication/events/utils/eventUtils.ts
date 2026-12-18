@@ -1,8 +1,8 @@
-import { format, isValid, parseISO } from 'date-fns'
+import { parseISO } from 'date-fns'
 import { addMonths, buildMonthGrid, type CalendarEvent } from '@app/components/calendar'
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
-import { formatDate, isoDatePart, localToUtcInstant, shiftIsoDate, todayIsoDate, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isoDatePart, localToUtcInstant, shiftIsoDate, todayIsoDate, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -48,17 +48,11 @@ export const eventStatusTone = (status: number): 'success' | 'neutral' | 'warnin
 /** The word of a recurrence (`None`, `Weekly`, `Monthly`), or `-`. */
 export const eventRecurrenceName = (recurrence: number): string => EVENT_RECURRENCE_OPTIONS.find((option) => option.value === intToText(recurrence))?.label ?? '-'
 
-/** A `HH:mm` time as the 12-hour `h:mm a` the app shows everywhere (`18:00` is `6:00 PM`); the text itself when it is not a time. */
-const twelveHourTime = (time: string): string => {
-  const date = parseISO(`1970-01-01T${time}:00`)
-  return isValid(date) ? format(date, 'h:mm a') : time
-}
-
 /** The time of an event: `All Day`, `6:00 PM - 8:00 PM`, `6:00 PM`, or `-` when no time is set. */
 export const eventTimeText = (isAllDay: boolean, timeFrom: string | null, timeTo: string | null): string => {
   if (isAllDay) return 'All Day'
-  const from = twelveHourTime(toInputTime(timeFrom))
-  const to = twelveHourTime(toInputTime(timeTo))
+  const from = formatClockTime(timeFrom)
+  const to = formatClockTime(timeTo)
   if (from !== '' && to !== '') return `${from} - ${to}`
   return from !== '' ? from : to !== '' ? `Until ${to}` : '-'
 }
@@ -198,7 +192,7 @@ export interface EventCalendarEntry extends CalendarEvent {
 
 /** The title of an occurrence on the calendar: the start time first unless it is all-day. */
 const occurrenceTitle = (occurrence: EventOccurrence): string => {
-  const time = occurrence.isAllDay ? '' : toInputTime(occurrence.timeFrom)
+  const time = occurrence.isAllDay ? '' : formatClockTime(occurrence.timeFrom)
   return time === '' ? occurrence.title : `${time} ${occurrence.title}`
 }
 

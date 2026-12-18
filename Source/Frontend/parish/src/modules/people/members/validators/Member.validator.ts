@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { isFutureIsoDate, wholeYearsSince } from '@app/utilities/dateFormat'
 import type { MemberQuickAddList } from '../types/Member.types'
 
 /** The column sizes of Parish.Member and Parish.MemberSacrament and the rules of the API validators (`MemberLimits`, `MemberDTOValidator`, `MemberUpdateDTOValidator`); the API is authoritative. */
 export const MEMBER_FIELD_LIMITS = Object.freeze({
-  code: 20, name: 100, email: 255, phone: 20, phoneMinDigits: 10, passwordMin: 8, passwordMax: 40, annualIncomeMax: 999_999_999_999.99,
+  code: 20, name: 100, email: 255, phone: 20, phoneMinDigits: 10, passwordMin: 8, passwordMax: 40, signInMinimumAge: 18, annualIncomeMax: 999_999_999_999.99,
   sacramentName: 50, sacramentPlace: 150, anointingPlace: 100, witness: 30,
   /** The name of a study level, program or occupation added with a + (`SupportDataLimits`: any list but User Role). */
   supportDataName: 100,
@@ -34,6 +34,7 @@ export const MEMBER_MESSAGES = Object.freeze({
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   annualIncomeInvalid: 'Enter A Valid Annual Income.',
   signInDataRequired: 'Sign-In Email And Password Are Required For Sign-In Access.',
+  signInUnderAge: 'Sign-in access is not allowed for a member under 18.',
   loginEmailInvalid: 'Enter A Valid Sign-In Email Address.',
   passwordInvalid: 'Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
@@ -174,6 +175,7 @@ export const memberSchema = (codeRequired: boolean, passwordRequired: boolean) =
         if (v.confirmPassword !== v.password) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: MEMBER_MESSAGES.confirmPasswordMismatch })
       }
       if (!v.hasPortalAccess) return
+      if ((wholeYearsSince(v.dateOfBirth) ?? MEMBER_FIELD_LIMITS.signInMinimumAge) < MEMBER_FIELD_LIMITS.signInMinimumAge) ctx.addIssue({ code: 'custom', path: ['hasPortalAccess'], message: MEMBER_MESSAGES.signInUnderAge })
       if (v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: MEMBER_MESSAGES.signInDataRequired })
       else if (!optionalEmail(v.loginEmail)) ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: MEMBER_MESSAGES.loginEmailInvalid })
       if (passwordRequired && v.password === '') ctx.addIssue({ code: 'custom', path: ['password'], message: MEMBER_MESSAGES.signInDataRequired })

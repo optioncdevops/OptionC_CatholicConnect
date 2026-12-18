@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Church, Plus, School } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { NotificationRecipientKind } from '../types/Notification.types'
 import { NOTIFICATION_PATHS, NOTIFICATION_TITLE, notificationTabFromState } from '../utils/notificationUtils'
@@ -38,7 +38,7 @@ export default function NotificationListPage() {
         ) : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navNotifications" ariaLabel="Choose Recipient Type" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label, icon: <Icon as={kind.key === 'schools' ? School : Church} /> }))} value={tab} onChange={setTab} />
+        <Tabs id="navNotifications" items={NOTIFICATION_RECIPIENT_KINDS.map((kind) => ({ key: kind.key, id: kind.tabId, label: kind.label, icon: <Icon as={kind.key === 'schools' ? School : Church} /> }))} value={tab} onChange={setTab} />
         <Show when={tab === 'schools'}><SchoolNotificationsTab canWrite={access.canWrite} /></Show>
         <Show when={tab === 'parishes'}><ParishNotificationsTab canWrite={access.canWrite} /></Show>
       </PagePanel>

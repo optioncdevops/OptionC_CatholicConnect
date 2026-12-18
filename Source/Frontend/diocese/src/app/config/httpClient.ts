@@ -102,7 +102,7 @@ instance.interceptors.response.use(undefined, async (error: unknown) => {
   const apiError = await toApiError(error)
   if (apiError.status === 401 && !config?.skipAuthRedirect && endsOpenSession(config?.sentToken)) {
     const cfrLoginUrl = getCfrSignOutTarget()
-    useSession.getState().logout()
+    useSession.getState().logout('expired')
     setSessionNotice(apiError.message)
     if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl)
   }

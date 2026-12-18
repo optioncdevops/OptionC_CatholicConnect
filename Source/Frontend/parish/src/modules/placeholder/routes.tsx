@@ -9,7 +9,6 @@ const component = async () => ({ Component: (await import('./pages/ComingSoonPag
  * Facility, Budget, the Mass Requests report; owner decisions P51 and P65) have no path: script 096 takes them out of the menu.
  */
 export const PENDING_PATHS = [
-  'alerts',
   'institutes',
 ] as const
 

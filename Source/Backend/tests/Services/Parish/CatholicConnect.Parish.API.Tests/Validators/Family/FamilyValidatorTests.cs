@@ -204,6 +204,19 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
             Assert.Equal([ParishMessages.SignInDataRequired, ParishMessages.SignInDataRequired], Messages(input));
         }
 
+        /// <summary>A member row under 18 cannot have sign-in access.</summary>
+        [Fact]
+        public void Family_MemberUnder18WithAccess_FailsWithSignInUnderAge()
+        {
+            var input = Family();
+            input.Members[0].DateOfBirth = DateTime.UtcNow.Date.AddYears(-MemberLimits.SignInMinimumAge).AddDays(1);
+            input.Members[0].HasPortalAccess = true;
+            input.Members[0].LoginEmail = "john@example.org";
+            input.Members[0].Password = "Secret@123";
+
+            Assert.Equal([ParishMessages.SignInUnderAge], Messages(input));
+        }
+
         [Fact]
         public void Family_MemberWithAWeakPassword_FailsWithPasswordInvalid()
         {

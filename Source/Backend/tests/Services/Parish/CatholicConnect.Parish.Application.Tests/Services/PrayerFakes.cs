@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Tests.Services
+﻿namespace CatholicConnect.Parish.Application.Tests.Services
 {
     /// <summary>
     /// Hand-written fake of IPrayerWallRepository: answers with the configured values, records every call with its argument, and can throw.
@@ -53,11 +53,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Record(nameof(GetMineAsync), query, new PagedResult<MyPrayerRequestResult> { Items = [new MyPrayerRequestResult { Id = 2 }], TotalCount = 1 });
         }
 
-        /// <summary>Records AddAsync.</summary>
+        /// <summary>Gets the status the last add was given.</summary>
+        public PrayerStatus? LastAddStatus { get; private set; }
+
+        /// <summary>Records AddAsync and the status it was given.</summary>
         /// <param name="input">The argument.</param>
+        /// <param name="status">The first status of the request.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input)
+        public Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input, PrayerStatus status)
         {
+            LastAddStatus = status;
             return Record(nameof(AddAsync), input, new PrayerSaveResult { Result = SaveResult });
         }
 

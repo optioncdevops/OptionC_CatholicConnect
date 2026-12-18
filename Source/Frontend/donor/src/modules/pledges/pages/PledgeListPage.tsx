@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, ButtonNavbar, Icon } from '@app/components/ui'
+import { Alert, Tabs, Icon } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { usePledgeEvents } from '../hooks/usePledges'
 import type { Pledge } from '../types/Pledge.types'
@@ -53,7 +53,7 @@ export default function PledgeListPage() {
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
-      <ButtonNavbar id="navPledges" ariaLabel="Choose View" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navPledges" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <Select
           id="filterEvent"

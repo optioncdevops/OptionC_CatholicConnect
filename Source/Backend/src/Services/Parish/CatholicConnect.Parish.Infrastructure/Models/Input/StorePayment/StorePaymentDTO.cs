@@ -17,8 +17,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
     }
 
     /// <summary>
-    /// Input DTO of the payment settings of the parish at MattMoney (a copy of Donor's Payment Settings): MattMoney's organisation id, the Organization Key and the Application Key (both write-only:
-    /// they are never returned; null keeps the stored one) and the accepted methods. Bound from the JSON body of StorePaymentOfficeController.SavePaymentAccount.
+    /// Input DTO of the payment settings of the parish at MattMoney (a copy of Donor's Payment Settings): MattMoney's organisation id, the Organization Key (write-only:
+    /// it is never returned; null keeps the stored one) and the accepted methods. Bound from the JSON body of StorePaymentOfficeController.SavePaymentAccount.
     /// </summary>
     public class StorePaymentAccountDTO
     {
@@ -27,9 +27,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
 
         /// <summary>Gets or sets the Organization Key, or null to keep the key already saved; it is encrypted in SQL Server and never shown again.</summary>
         public string? OrgKey { get; set; }
-
-        /// <summary>Gets or sets the Application Key of the parish's store product, or null to keep the key already saved; it is encrypted in SQL Server and never shown again.</summary>
-        public string? AppKey { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the account takes cards.</summary>
         public bool IsCardEnabled { get; set; }
@@ -367,9 +364,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
         /// <summary>Gets or sets the Organization Key (decrypted for the call only).</summary>
         public string OrgKey { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the Application Key (decrypted for the call only).</summary>
-        public string AppKey { get; set; } = string.Empty;
-
         /// <summary>Gets or sets the payer's e-mail, or null.</summary>
         public string? Email { get; set; }
     }
@@ -393,9 +387,6 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.StorePayment
 
         /// <summary>Gets or sets the Organization Key (decrypted for the call only).</summary>
         public string OrgKey { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the Application Key (decrypted for the call only).</summary>
-        public string AppKey { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the token of the stored account.</summary>
         public string Token { get; set; } = string.Empty;

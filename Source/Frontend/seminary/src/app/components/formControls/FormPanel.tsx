@@ -64,17 +64,19 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
     <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-3 sm:px-4">
       <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
         <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
-        <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>
-        {description && (
-          <Tooltip content={description} side="bottom" className={INFO_TIP_CLASS}>
-            <button type="button" aria-label={`About ${title}`} className="flex size-6 items-center justify-center rounded-full text-sm text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
-              <Info className="info-icon" aria-hidden />
-            </button>
-          </Tooltip>
-        )}
+        <div className="flex items-center gap-1">
+          <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>
+          {description && (
+            <Tooltip content={description} side="top" className={INFO_TIP_CLASS}>
+              <button type="button" aria-label={`About ${title}`} className="info-trigger">
+                <Info className="info-icon" aria-hidden />
+              </button>
+            </Tooltip>
+          )}
+        </div>
         <span className="flex-1" />
         {hasProgress && (
-          <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 dark:text-success-400' : 'text-sm text-fg-muted'}>
+          <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 in-data-[readonly=true]:hidden dark:text-success-400' : 'text-sm text-fg-muted in-data-[readonly=true]:hidden'}>
             {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
           </span>
         )}

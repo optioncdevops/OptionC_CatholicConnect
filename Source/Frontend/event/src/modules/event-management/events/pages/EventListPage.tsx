@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { promotionService } from '@modules/promotions'
 import { PageHeader, Show, Stack, Text, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { EventStatusModal } from '../components/EventStatusModal'
@@ -144,7 +144,7 @@ export default function EventListPage() {
         }
       />
       <PagePanel>
-      <ButtonNavbar id="navEvents" ariaLabel="Choose Event View" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={changeTab} />
+      <Tabs id="navEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label, icon: TAB_ICONS[item.key] }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

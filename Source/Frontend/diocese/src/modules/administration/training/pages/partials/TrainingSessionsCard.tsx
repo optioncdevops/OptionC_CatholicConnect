@@ -1,10 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import type { TrainingEventFormValues, TrainingSessionFormRow } from '../../types/Training.types'
 import { TRAINING_FIELD_LIMITS } from '../../validators/Training.validator'
@@ -21,15 +21,13 @@ export interface TrainingSessionsCardProps {
   error?: string
   canWrite: boolean
   pageTitle: string
-  /** The last part of the card: the Save and Cancel bar of the event form (rule F-21). */
-  footer?: ReactNode
 }
 
 /**
- * The "Event Sessions" of the event form: the sessions are added, edited and removed here and saved with the event; at least one is
+ * The body of the "Event Sessions" section of the event form (the page puts it in a `FormSection`, so it is one part of the form panel): the sessions are added, edited and removed here and saved with the event; at least one is
  * needed, so the last one cannot be removed (as on the legacy page). The legacy save silently keeps a removed session that has attendance.
  */
-export function TrainingSessionsCard({ control, registrationStart, error, canWrite, pageTitle, footer }: TrainingSessionsCardProps) {
+export function TrainingSessionsCard({ control, registrationStart, error, canWrite, pageTitle }: TrainingSessionsCardProps) {
   //#region Hooks
   const { fields, append, update, remove } = useFieldArray({ control, name: 'sessions', keyName: 'key' })
   //#endregion
@@ -69,29 +67,25 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
   //#region Render
   return (
     <Stack gap={4}>
-      <PrimaryCard
-        id="sectionEventSessions"
-        title="Event Sessions"
-        footer={footer}
-        actions={canWrite ? <Button size="sm" id="btnAddSession" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Session</Button> : undefined}
-      >
-        <Stack gap={3}>
-          <Show when={error}>
-            <Alert tone="danger" title={pageTitle}>{error}</Alert>
-          </Show>
-          <DataTable
-            level="secondary"
-            id="tblTrainingSessions"
-            columns={columns}
-            data={rows}
-            getRowId={(row) => row.key}
-            searchable={false}
-            columnMenu={false}
-            emptyTitle="No Sessions Added"
-            emptyDescription={canWrite ? 'Add the first session of the event.' : 'The event has no session.'}
-          />
-        </Stack>
-      </PrimaryCard>
+      <Show when={canWrite}>
+        <Row justify="end">
+          <Button size="sm" id="btnAddSession" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Session</Button>
+        </Row>
+      </Show>
+      <Show when={error}>
+        <Alert tone="danger" title={pageTitle}>{error}</Alert>
+      </Show>
+      <DataTable
+        level="secondary"
+        id="tblTrainingSessions"
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.key}
+        searchable={false}
+        columnMenu={false}
+        emptyTitle="No Sessions Added"
+        emptyDescription={canWrite ? 'Add the first session of the event.' : 'The event has no session.'}
+      />
       <Show when={dialogOpen}>
         <TrainingSessionModal open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} registrationStart={registrationStart} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>

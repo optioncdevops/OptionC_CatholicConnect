@@ -56,6 +56,30 @@ namespace CatholicConnect.Parish.API.Tests.Security
         {
             return Task.FromResult(0);
         }
+
+        /// <summary>Answers that the attempt may go on.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> BeginSignInAttemptAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Answers that the address is not locked after a wrong password.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Does nothing.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>
@@ -119,6 +143,30 @@ namespace CatholicConnect.Parish.API.Tests.Security
         public Task<int> FindLaunchUserIdAsync(string email)
         {
             return Task.FromResult(0);
+        }
+
+        /// <summary>Answers that the attempt may go on.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> BeginSignInAttemptAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Answers that the address is not locked after a wrong password.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>Zero.</returns>
+        public Task<int> GetSignInLockSecondsAsync(string email)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Does nothing.</summary>
+        /// <param name="email">Ignored.</param>
+        /// <returns>A completed task.</returns>
+        public Task ClearSignInFailuresAsync(string email)
+        {
+            return Task.CompletedTask;
         }
     }
 

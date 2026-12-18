@@ -1,11 +1,14 @@
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { BadgeTone } from '@app/components/ui'
+import type { BadgeTone, ProgressStepItem } from '@app/components/ui'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { CFR_SYNC_KIND_ENTITY_TYPES, CFR_SYNC_LIMITS, CFR_SYNC_MESSAGES, validateCfrSyncRun } from '../validators/CfrSync.validator'
 import type {
+  CfrSyncAuditRow,
   CfrSyncConfirmCopy,
   CfrSyncEntityType,
+  CfrSyncHistoryQuery,
+  CfrSyncHistoryStatus,
   CfrSyncKind,
   CfrSyncListItem,
   CfrSyncListQuery,
@@ -15,7 +18,12 @@ import type {
   CfrSyncRunOptions,
   CfrSyncRunOutcome,
   CfrSyncRunResult,
+  CfrSyncRunState,
+  CfrSyncRunSummary,
+  CfrSyncModalHead,
   CfrSyncStatusFilter,
+  CfrSyncStep,
+  CfrSyncStepState,
 } from '../types/CfrSync.types'
 
 /** The names of the two API controllers (one per page); the kind is never sent in a request, the controller decides it. */
@@ -29,16 +37,12 @@ export interface CfrSyncKindConfig {
   title: string
   /** The route of the page; also the route of its menu entry (`ParishAcutis.ModuleFeature`), so `useFeatureAccess` reads the right of this page. */
   route: string
-  /** The entity types of the page, in the order the API lists them: the tabs, and the only types the page may send. */
+  /** The entity types of the page, in the order the API lists them: the types of the history filter, and the only types the page may ask for. */
   entityTypes: readonly CfrSyncEntityType[]
-  /** The page-level button that enables every organization of the page in CFR (the users are not sent). */
-  enableAllLabel: string
-  /** The label of the organization picker of the Sync Users page. */
+  /** The label of the organization of the page ("Diocese", "Parish"). */
   organizationLabel: string
-  /** The type of the organizations the picker lists (a main parish for the Parish kind: its missions are under it). */
+  /** The type of the organizations the Migrate buttons start (a main parish for the Parish kind: its missions go along). */
   organizationType: CfrSyncEntityType
-  /** What Sync All sends, for the confirm dialog. */
-  allSentText: string
   /** The users of the page, for the confirm dialog. */
   usersText: string
 }
@@ -51,10 +55,8 @@ export const CFR_SYNC_KINDS: Readonly<Record<CfrSyncKind, CfrSyncKindConfig>> = 
     title: 'CFR Sync',
     route: '/cfr-sync',
     entityTypes: CFR_SYNC_KIND_ENTITY_TYPES.Diocese,
-    enableAllLabel: 'Enable All Dioceses',
     organizationLabel: 'Diocese',
     organizationType: 'Diocese',
-    allSentText: 'All Dioceses',
     usersText: 'Diocese Users',
   },
   Parish: {
@@ -63,10 +65,8 @@ export const CFR_SYNC_KINDS: Readonly<Record<CfrSyncKind, CfrSyncKindConfig>> = 
     title: 'CFR Sync',
     route: '/cfr-sync',
     entityTypes: CFR_SYNC_KIND_ENTITY_TYPES.Parish,
-    enableAllLabel: 'Enable All Parishes',
     organizationLabel: 'Parish',
     organizationType: 'Parish',
-    allSentText: 'All Parishes And Missions',
     usersText: 'Parish Users',
   },
 })
@@ -80,58 +80,43 @@ export const cfrSyncEntityLabel = (type: CfrSyncEntityType): string => {
   }
 }
 
-/** True for a user row (it is sent with the password of the user). */
-export const isCfrSyncUserType = (type: CfrSyncEntityType): boolean => type === 'DioceseUser' || type === 'ParishUser'
-
 /** The status of a row of the list or the filter choice that means every status. */
 export const CFR_SYNC_ALL_STATUSES = 'All'
 
-/** What a list shows: the organizations (the Enable page, whose statuses read Enabled / Not Enabled) or the users of one organization (the Sync Users page). */
-export type CfrSyncGroup = 'organizations' | 'users'
+/** The entity type choice of the history filter that means every type. */
+export const CFR_SYNC_ALL_TYPES = 'All'
 
-/** The status text of a row: an organization is Enabled or Not Enabled, every other status and every user keeps the API's word. */
-export const cfrSyncStatusText = (status: string, group: CfrSyncGroup): string => {
-  if (group === 'users') return status
+/** True for a diocese, parish or mission row (the organizations; the other rows are users). */
+export const isCfrSyncOrganizationType = (type: CfrSyncEntityType): boolean => type === 'Diocese' || type === 'Parish' || type === 'Mission'
+
+/** The status text of an organization row of the Enable page: Migrated or Not Migrated, every other status keeps the API's word. */
+export const cfrSyncStatusText = (status: string): string => {
   switch (status) {
-    case 'Synced': return 'Enabled'
-    case 'Not Synced': return 'Not Enabled'
+    case 'Synced': return 'Migrated'
+    case 'Not Synced': return 'Not Migrated'
     default: return status
   }
 }
 
-/** The options of the Status select: every status first, then the four statuses the API filters on (an organization reads Enabled / Not Enabled). */
-export const cfrSyncStatusOptions = (group: CfrSyncGroup): { value: string; label: string }[] => [
+/** The options of the Status select of the Enable page: every status first, then the four statuses the API filters on (an organization reads Migrated / Not Migrated). */
+export const cfrSyncStatusOptions = (): { value: string; label: string }[] => [
   { value: CFR_SYNC_ALL_STATUSES, label: 'All Statuses' },
-  { value: 'Synced', label: cfrSyncStatusText('Synced', group) },
+  { value: 'Synced', label: cfrSyncStatusText('Synced') },
   { value: 'Failed', label: 'Failed' },
   { value: 'Skipped', label: 'Skipped' },
-  { value: 'NotSynced', label: cfrSyncStatusText('Not Synced', group) },
+  { value: 'NotSynced', label: cfrSyncStatusText('Not Synced') },
 ]
 
-/** The status the API takes for a filter choice (`undefined` for every status). */
+/** The status the API takes for a filter choice of the Enable page (`undefined` for every status). */
 export const statusFilterOf = (key: string | undefined): CfrSyncStatusFilter | undefined =>
   key === 'Synced' || key === 'Failed' || key === 'Skipped' || key === 'NotSynced' ? key : undefined
 
-/**
- * The text of the button of a row: for a diocese, parish or mission it enables the organization alone (Enable for one never sent, Retry for one that failed or was skipped, Re-enable for one already in CFR);
- * for a user it is Sync, Retry or Re-sync. Every row can always be sent again.
- */
-export const cfrSyncRowActionLabel = (status: string, type: CfrSyncEntityType): string => {
-  const organization = isCfrSyncOrganizationType(type)
-  switch (status) {
-    case 'Synced': return organization ? 'Re-enable' : 'Re-sync'
-    case 'Failed':
-    case 'Skipped': return 'Retry'
-    default: return organization ? 'Enable' : 'Sync'
-  }
-}
+/** The text of the button of an organization row: Sync Again for one already migrated (only what is not synced yet is sent), Migrate for every other status (sent whole, with all its users). */
+export const cfrSyncRowActionLabel = (status: string): string => (status === 'Synced' ? 'Sync Again' : 'Migrate')
 
-/** True for a diocese, parish or mission row: Enable sends it alone (a run of that one organization, its missions included); a user row is sent alone. */
-export const isCfrSyncOrganizationType = (type: CfrSyncEntityType): boolean => type === 'Diocese' || type === 'Parish' || type === 'Mission'
-
-/** The list query of the table state, the status filter and the scope of the page (organizations only, users only, one organization): page, sort (the column ids are the sort keys the API whitelists), search and the status. */
-export const toCfrSyncListQuery = (state: TableState, status: string | undefined, scope: Pick<CfrSyncListQuery, 'organizationsOnly' | 'usersOnly' | 'organizationId'>): CfrSyncListQuery => ({
-  ...scope,
+/** The list query of the Enable page from the table state and the status choice: organizations only; the column ids are the sort keys the API whitelists. */
+export const toCfrSyncListQuery = (state: TableState, status: string | undefined): CfrSyncListQuery => ({
+  organizationsOnly: true,
   pageNumber: state.pageIndex + 1,
   pageSize: Math.min(state.pageSize, CFR_SYNC_LIMITS.pageSizeMax),
   search: state.search || undefined,
@@ -140,10 +125,11 @@ export const toCfrSyncListQuery = (state: TableState, status: string | undefined
   status: statusFilterOf(status),
 })
 
-/** The badge colour of a status of the list or of a run row. */
+/** The badge colour of a status of the list, of a history row or of a run row. */
 export const cfrSyncStatusTone = (status: string): BadgeTone => {
   switch (status) {
-    case 'Synced': return 'success'
+    case 'Synced':
+    case 'Success': return 'success'
     case 'Failed': return 'danger'
     case 'Skipped': return 'warning'
     case 'Would Send': return 'info'
@@ -156,6 +142,49 @@ export const cfrSyncRowName = (row: Pick<CfrSyncListItem, 'displayName' | 'ident
 
 /** The error of a row as one text (the code and the message), or `-` when it has none. */
 export const cfrSyncErrorText = (code: string | null | undefined, message: string | null | undefined): string => joinFilled([code, message], ': ') || '-'
+
+//#region History
+
+/** The options of the Status select of the history: every status first, then the three statuses a push can have (a push the API accepted reads Success). */
+export const cfrSyncHistoryStatusOptions = (): { value: string; label: string }[] => [
+  { value: CFR_SYNC_ALL_STATUSES, label: 'All Statuses' },
+  { value: 'Synced', label: 'Success' },
+  { value: 'Failed', label: 'Failed' },
+  { value: 'Skipped', label: 'Skipped' },
+]
+
+/** The options of the Type select of the history: every type first, then the types of the page. */
+export const cfrSyncHistoryTypeOptions = (config: CfrSyncKindConfig): { value: string; label: string }[] => [
+  { value: CFR_SYNC_ALL_TYPES, label: 'All Types' },
+  ...config.entityTypes.map((type) => ({ value: type, label: cfrSyncEntityLabel(type) })),
+]
+
+/** The type a choice of the history Type select stands for (`undefined` for every type or a type that is not the page's). */
+export const historyTypeOf = (config: CfrSyncKindConfig, key: string | undefined): CfrSyncEntityType | undefined =>
+  config.entityTypes.find((type) => type === key)
+
+/** The status a choice of the history Status select stands for (`undefined` for every status). */
+export const historyStatusOf = (key: string | undefined): CfrSyncHistoryStatus | undefined =>
+  key === 'Synced' || key === 'Failed' || key === 'Skipped' ? key : undefined
+
+/** The word shown for a history row: Success for a push CFR accepted, Skipped for a row that was not sent on purpose, Failed for the rest. */
+export const cfrSyncHistoryStatusText = (row: Pick<CfrSyncAuditRow, 'success' | 'outcome'>): string => {
+  if (row.success) return 'Success'
+  return row.outcome === 'Skipped' ? 'Skipped' : 'Failed'
+}
+
+/** The history query from the table state and the two filters: the column ids are the sort keys the API whitelists. */
+export const toCfrSyncHistoryQuery = (state: TableState, entityType: CfrSyncEntityType | undefined, status: CfrSyncHistoryStatus | undefined): CfrSyncHistoryQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: Math.min(state.pageSize, CFR_SYNC_LIMITS.pageSizeMax),
+  search: state.search || undefined,
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0] ? state.sorting[0].desc : undefined,
+  entityType,
+  status,
+})
+
+//#endregion
 
 //#region Run loop
 
@@ -188,6 +217,7 @@ export const firstRunInput = (options: CfrSyncRunOptions): CfrSyncRunInput => ({
   entityId: options.entityId,
   includeUsers: options.includeUsers,
   usersOnly: options.usersOnly,
+  pendingOnly: options.pendingOnly,
   dryRun: options.dryRun,
 })
 
@@ -241,40 +271,124 @@ export const cfrSyncProgressLabel = (progress: CfrSyncProgress): string =>
 /** The most the bar counts to: the rows processed and those still to do (at least 1, so an empty run does not divide by zero). */
 export const cfrSyncProgressMax = (progress: CfrSyncProgress): number => Math.max(1, progress.processed + progress.remaining)
 
+/** The live figures of a run, counted from its result rows: organizations and users synced, rows failed and skipped, and the first problems with their reasons. */
+export const summarizeCfrSyncRun = (progress: CfrSyncProgress): CfrSyncRunSummary => {
+  let organizationsSynced = 0
+  let usersSynced = 0
+  let failed = 0
+  let skipped = 0
+  const issues: CfrSyncRunSummary['issues'] = []
+  let problems = 0
+  for (const row of progress.rows) {
+    if (row.status === 'Synced') {
+      if (isCfrSyncOrganizationType(row.entityType)) organizationsSynced += 1
+      else usersSynced += 1
+      continue
+    }
+    if (row.status === 'Failed') failed += 1
+    else if (row.status === 'Skipped') skipped += 1
+    else continue
+    problems += 1
+    if (issues.length < CFR_SYNC_LIMITS.maxIssues) issues.push(row)
+  }
+  return { organizationsSynced, usersSynced, failed, skipped, issues, issuesCut: problems > issues.length }
+}
+
+/**
+ * The step lines of a run in the order the server works through them (the organization, then its administrators), like the legacy live modal: a step is waiting until the one before it is through, active while
+ * rows come back, done after, and failed when it ended with rows that failed or were skipped. The organizations come first in every batch, so the number of users is known once the first user row is back
+ * (everything that is still to do is then a user); the row being sent now is the last row back.
+ */
+export const buildCfrSyncSteps = (progress: CfrSyncProgress, isRunning: boolean): [CfrSyncStep, CfrSyncStep] => {
+  const counts = { organizations: { synced: 0, problems: 0 }, users: { synced: 0, problems: 0 } }
+  for (const row of progress.rows) {
+    const step = isCfrSyncOrganizationType(row.entityType) ? counts.organizations : counts.users
+    if (row.status === 'Synced') step.synced += 1
+    else if (row.status === 'Failed' || row.status === 'Skipped') step.problems += 1
+  }
+  const organizationsSeen = counts.organizations.synced + counts.organizations.problems
+  const usersSeen = counts.users.synced + counts.users.problems
+  const last = progress.rows.length > 0 ? progress.rows[progress.rows.length - 1] : undefined
+  const lastName = last ? (last.displayName?.trim() || last.identifier) : undefined
+  const organizationsThrough = usersSeen > 0 || !isRunning || (progress.batches > 0 && progress.remaining === 0)
+  const stepOf = (key: CfrSyncStep['key'], label: string, total: number | null, through: boolean, started: boolean): CfrSyncStep => {
+    const step = counts[key]
+    const finishedRows = step.synced + step.problems
+    let state: CfrSyncStepState = 'pending'
+    if (started) state = !isRunning || through ? (step.problems > 0 ? 'failed' : 'done') : 'active'
+    const percent = total === null ? null : total === 0 ? (state === 'pending' ? null : 100) : Math.min(100, Math.round((finishedRows / total) * 100))
+    return { key, label, state, synced: step.synced, problems: step.problems, total, percent: state === 'done' && percent !== null ? 100 : percent, current: state === 'active' ? lastName : undefined }
+  }
+  const usersTotal = organizationsThrough ? Math.max(usersSeen, progress.processed + progress.remaining - organizationsSeen) : null
+  const usersRunDone = !isRunning || progress.remaining === 0
+  return [
+    stepOf('organizations', 'Organization Registered', organizationsThrough ? organizationsSeen : null, organizationsThrough, true),
+    stepOf('users', 'Administrators Synced', usersTotal, usersRunDone, organizationsThrough),
+  ]
+}
+
+/** The words of the state of a step line. */
+const STEP_STATE_TEXT: Record<CfrSyncStepState, string> = { pending: 'Waiting', active: 'In Progress', done: 'Completed', failed: 'Failed' }
+
+/**
+ * The lines of the live modal, the five of the reference window that exist here: Organization Enabled, Loading Data, Organization Registered and Administrators Synced (every user sent is the administrator of
+ * its organization, so the reference "Users Synced" line has no rows here and is left out). Enabling an organization is its first push, so that line follows the organization row; Loading Data is done
+ * once the first batch has come back. A line that ends with rows that failed or were skipped is shown as failed with the number.
+ */
+export const buildCfrSyncStepItems = (progress: CfrSyncProgress, isRunning: boolean): ProgressStepItem[] => {
+  const [organizations, users] = buildCfrSyncSteps(progress, isRunning)
+  const loaded = progress.batches > 0 || !isRunning
+  const enabledState: CfrSyncStepState = !loaded ? 'active' : organizations.problems > 0 && organizations.synced === 0 ? 'failed' : 'done'
+  const asItem = (step: CfrSyncStep, count: string | undefined): ProgressStepItem => ({
+    key: step.key === 'organizations' ? 'Organizations' : 'Users',
+    label: step.label,
+    state: step.state,
+    count,
+    stateText: STEP_STATE_TEXT[step.state],
+    percent: step.state === 'pending' ? undefined : step.percent,
+    detail: step.current ? `Now syncing - ${step.current}` : undefined,
+    problem: step.problems > 0 ? `${intToText(step.problems)} Failed Or Skipped` : undefined,
+  })
+  const countOf = (step: CfrSyncStep): string | undefined => (step.state === 'pending' ? undefined : step.total === null ? intToText(step.synced) : `${intToText(step.synced + step.problems)} / ${intToText(step.total)}`)
+  return [
+    { key: 'Enabled', label: 'Organization Enabled', state: enabledState, count: enabledState === 'done' ? '1' : undefined, stateText: STEP_STATE_TEXT[enabledState] },
+    { key: 'Loading', label: 'Loading Data', state: loaded ? 'done' : 'active', stateText: STEP_STATE_TEXT[loaded ? 'done' : 'active'] },
+    asItem(organizations, countOf(organizations)),
+    asItem(users, countOf(users)),
+  ]
+}
+/** The head of the live modal for a run: the phase text, the status badge and the overall percent (rows finished of rows in all). */
+export const buildCfrSyncModalHead = (progress: CfrSyncProgress, isRunning: boolean, finished: CfrSyncRunState | undefined): CfrSyncModalHead => {
+  const usersStarted = progress.rows.some((row) => !isCfrSyncOrganizationType(row.entityType))
+  const total = progress.processed + progress.remaining
+  const percent = finished === 'completed' ? 100 : total === 0 ? 0 : Math.min(100, Math.round((progress.processed / total) * 100))
+  if (isRunning) {
+    return { phase: progress.batches === 0 ? 'Starting The Sync' : usersStarted ? 'Syncing Administrators' : 'Registering The Organization In CFR', statusText: 'Running', statusTone: 'info', percent }
+  }
+  switch (finished) {
+    case 'completed': return { phase: 'Sync Finished', statusText: 'Completed', statusTone: 'success', percent }
+    case 'stopped': return { phase: 'Sync Stopped', statusText: 'Stopped', statusTone: 'warning', percent }
+    default: return { phase: 'Sync Did Not Finish', statusText: 'Failed', statusTone: 'danger', percent }
+  }
+}
 /** The sentence the confirm dialog shows whenever users are sent: their passwords go to CFR (owner decision 2026-11-23). */
 export const CFR_SYNC_PASSWORD_NOTICE = 'User Passwords Are Sent To CFR.'
 
-/** The texts of the confirm dialog for the page's kind: what the action sends, and (when users go along) that their passwords are sent. */
+/** The texts of the confirm dialog: what Migrate or Sync Again sends, and that the user passwords go along. */
 export const cfrSyncConfirmCopy = (config: CfrSyncKindConfig, pending: CfrSyncPending): CfrSyncConfirmCopy => {
-  if (pending.kind === 'row') {
+  const noun = cfrSyncEntityLabel(pending.entityType)
+  const missions = pending.entityType === 'Diocese' ? [] : ['Its Missions And Their Users Are Sent With It.']
+  if (pending.syncAgain) {
     return {
-      title: 'Sync Row',
-      confirmLabel: 'Sync',
-      lines: [
-        `${pending.label} Will Be Sent To CFR Now. A Preview Does Not Apply To A Single Row.`,
-        ...(isCfrSyncUserType(pending.entity.entityType) ? [CFR_SYNC_PASSWORD_NOTICE] : []),
-      ],
+      title: 'Sync Again',
+      confirmLabel: 'Sync Again',
+      lines: [`${pending.label} Is Checked In CFR And Only What Is Not Synced Yet Is Sent: ${config.usersText} That Failed Or Were Never Sent. Rows Already Synced Are Skipped.`, ...missions, CFR_SYNC_PASSWORD_NOTICE],
     }
   }
-  const { scope, includeUsers, usersOnly } = pending.options
-  const users = usersOnly
-    ? [`Only ${config.usersText} Are Sent: Their Organizations Are Not. A User Whose Organization Failed In Its Last Push Is Skipped.`, CFR_SYNC_PASSWORD_NOTICE]
-    : includeUsers ? [`${config.usersText} Are Sent Too.`, CFR_SYNC_PASSWORD_NOTICE] : [`${config.usersText} Are Not Sent.`]
-  switch (scope) {
-    case 'One': {
-      const type = pending.entityType ?? config.kind
-      const noun = cfrSyncEntityLabel(type)
-      const missions = type === 'Diocese' || usersOnly ? [] : ['Its Missions Are Sent With It.']
-      const title = usersOnly ? `Sync Users Of This ${noun}` : includeUsers ? `Sync This ${noun}` : `Enable This ${noun}`
-      const sent = usersOnly ? `All Users Of ${pending.label ?? `This ${noun}`}${type === 'Diocese' ? '' : ' And Its Missions'} Will Be Sent To CFR.` : `${pending.label ?? `This ${noun}`} Will Be Sent To CFR.`
-      return { title, confirmLabel: usersOnly ? 'Sync Users' : includeUsers ? 'Sync' : 'Enable', lines: [sent, ...missions, ...users] }
-    }
-    case 'FailedOnly':
-      return { title: 'Retry Failed', confirmLabel: 'Retry', lines: [`Only The ${config.allSentText} That Failed Or Were Skipped Will Be Sent To CFR Again.`, ...users] }
-    default: {
-      const batches = `The Run Goes On In Batches Of ${intToText(CFR_SYNC_LIMITS.batchSize)} Rows Until Everything Is Sent.`
-      return { title: config.enableAllLabel, confirmLabel: 'Enable', lines: [`${config.allSentText} Will Be Sent To CFR. ${batches}`, ...users] }
-    }
+  return {
+    title: `Migrate This ${noun}`,
+    confirmLabel: 'Migrate',
+    lines: [`${pending.label} Will Be Enabled In CFR And Sent Together With All Of Its Users.`, ...missions, CFR_SYNC_PASSWORD_NOTICE],
   }
 }
 

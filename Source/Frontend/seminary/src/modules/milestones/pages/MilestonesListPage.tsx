@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
 import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, ButtonNavbar, Icon } from '@app/components/ui'
+import { Alert, Badge, Tabs, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText, toPascalCase } from '@app/utilities/valueConvert'
 import { usePetitions } from '../hooks/useMilestones'
@@ -80,9 +80,9 @@ export default function MilestonesListPage() {
     <Stack gap={5}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <ButtonNavbar
+        <Tabs
           id="navMilestones"
-          ariaLabel="Choose Status"
+         
           value={String(tab)}
           onChange={(key) => { handleTab(Number(key)) }}
           items={MILESTONES_TABS.map((item) => ({ key: String(item), id: `tab${toPascalCase(tabLabel(item))}`, label: tabLabel(item), icon: MILESTONE_TAB_ICONS[tabLabel(item)] }))}

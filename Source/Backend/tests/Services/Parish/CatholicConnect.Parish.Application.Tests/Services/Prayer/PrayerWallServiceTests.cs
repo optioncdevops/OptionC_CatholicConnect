@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
+﻿namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
 {
     /// <summary>
     /// Tests for <see cref="PrayerWallService"/>: every method answers UnAuthorized without a user and InternalServerError (logged) when the repository throws; the
@@ -9,6 +9,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
     {
         private readonly FakePrayerWallRepository _repository = new();
         private readonly RecordingLogger<PrayerWallService> _logger = new();
+        private readonly FakeAccessService _access = new();
 
         /// <summary>Every method of the service, called with a valid argument.</summary>
         public static TheoryData<string> Methods { get; } = ["GetWall", "GetSummary", "GetMine", "Add", "Pray", "Close", "Delete"];
@@ -18,7 +19,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
         /// <returns>The service.</returns>
         private PrayerWallService Service(UserContextData? user = null)
         {
-            return new PrayerWallService(_repository, user ?? TestUsers.SignedIn(), _logger);
+            return new PrayerWallService(_repository, _access, user ?? TestUsers.SignedIn(), _logger);
         }
 
         /// <summary>Calls one method of the service by name.</summary>
@@ -103,6 +104,48 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Prayer
             Assert.Null(failed.ResultData);
         }
 
+        /// <summary>A member's request for the parish wall is saved as PendingApproval and answers the sent-for-approval message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Add_WallRequestOfAMember_WaitsForApproval()
+        {
+            _access.AccessStatus = ErrorCodes.Forbidden;
+
+            var result = await Service().AddAsync(new PrayerWallRequestDTO { Audience = PrayerAudience.PrayerWall });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ParishMessages.PrayerSentForApproval, result.StatusMessage);
+            Assert.Equal(PrayerStatus.PendingApproval, _repository.LastAddStatus);
+            Assert.Equal((ParishFeature.PrayerRequests, true), Assert.Single(_access.Checks));
+        }
+
+        /// <summary>A wall request of staff (Read/Write on Prayer Requests) is Active at once and answers the saved message.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task Add_WallRequestOfStaff_IsActiveAtOnce()
+        {
+            var result = await Service().AddAsync(new PrayerWallRequestDTO { Audience = PrayerAudience.PrayerWall });
+
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(PrayerStatus.Active, _repository.LastAddStatus);
+        }
+
+        /// <summary>A request that is not for the wall (prayer chain or clergy only) is Active whoever sends it, and no right is checked.</summary>
+        /// <param name="audience">The audience.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(PrayerAudience.PrayerChain)]
+        [InlineData(PrayerAudience.Clergy)]
+        public async Task Add_RequestNotForTheWall_IsActiveWithoutACheck(PrayerAudience audience)
+        {
+            _access.AccessStatus = ErrorCodes.Forbidden;
+
+            var result = await Service().AddAsync(new PrayerWallRequestDTO { Audience = audience });
+
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(PrayerStatus.Active, _repository.LastAddStatus);
+            Assert.Empty(_access.Checks);
+        }
         /// <summary>"I prayed" maps every outcome of the procedure to its status and message.</summary>
         /// <param name="outcome">The procedure outcome.</param>
         /// <param name="code">The expected status.</param>

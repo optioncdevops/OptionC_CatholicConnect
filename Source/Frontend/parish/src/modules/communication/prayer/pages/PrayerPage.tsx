@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { HandHeart, Video } from '@app/components/icons/fontAwesome'
+import { BookMarked, BookOpen, CalendarCheck, CalendarDays, HandHeart, Ring, Video } from '@app/components/icons/fontAwesome'
 import { PageHeader, Row, Stack } from '@app/components/layout'
 import { Button, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -40,13 +40,13 @@ export default function PrayerPage() {
   //#region Navigation Items
   const memberItems = useMemo<TabItem<MemberTab>[]>(() => (member.canRead
     ? [
-        { key: 'today', label: 'Today' },
-        { key: 'wall', label: 'Prayer Requests & Wall' },
-        { key: 'rosary', label: 'Rosary' },
-        { key: 'novenas', label: 'Novenas' },
-        { key: 'readings', label: 'Bible Readings' },
-        { key: 'livestream', label: 'Livestream & Videos' },
-        { key: 'resources', label: 'Catholic Resources' },
+        { key: 'today', label: 'Today', icon: <Icon as={CalendarDays} /> },
+        { key: 'wall', label: 'Prayer Requests & Wall', icon: <Icon as={HandHeart} /> },
+        { key: 'rosary', label: 'Rosary', icon: <Icon as={Ring} /> },
+        { key: 'novenas', label: 'Novenas', icon: <Icon as={CalendarCheck} /> },
+        { key: 'readings', label: 'Bible Readings', icon: <Icon as={BookOpen} /> },
+        { key: 'livestream', label: 'Livestream & Videos', icon: <Icon as={Video} /> },
+        { key: 'resources', label: 'Catholic Resources', icon: <Icon as={BookMarked} /> },
       ]
     : []), [member.canRead])
 
@@ -94,7 +94,7 @@ export default function PrayerPage() {
       />
       {member.canRead ? (
         <Stack gap={4}>
-          <Tabs id="tabsPrayer" variant="underline" items={memberItems} value={activeMemberTab} onChange={setMemberSelected} mobilePickerLabel="Prayer Section" />
+          <Tabs id="tabsPrayer" items={memberItems} value={activeMemberTab} onChange={setMemberSelected} mobilePickerLabel="Prayer Section" />
           <TabPanel tabsId="tabsPrayer" tabKey={activeMemberTab}>
             {activeMemberTab === 'today' ? (
               <TodaySection

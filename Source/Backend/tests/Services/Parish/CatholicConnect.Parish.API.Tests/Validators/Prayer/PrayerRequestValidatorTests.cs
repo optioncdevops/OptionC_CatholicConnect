@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
+﻿namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
 {
     /// <summary>
     /// Tests for the staff prayer request validators: valid queries and forms pass; the audience, category and status filters and the new status must be known; the
@@ -13,6 +13,8 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Prayer
             Assert.True(new PrayerRequestQueryDTOValidator().Validate(new PrayerRequestQueryDTO()).IsValid);
             Assert.True(new PrayerRequestQueryDTOValidator().Validate(new PrayerRequestQueryDTO { Audience = PrayerAudience.Clergy, Category = PrayerCategory.Family, Status = PrayerStatus.Hidden, SortBy = "createdAt" }).IsValid);
             Assert.True(new PrayerRequestStatusDTOValidator().Validate(new PrayerRequestStatusDTO { Id = 3, Status = PrayerStatus.Closed }).IsValid);
+            Assert.True(new PrayerRequestStatusDTOValidator().Validate(new PrayerRequestStatusDTO { Id = 3, Status = PrayerStatus.PendingApproval }).IsValid);
+            Assert.True(new PrayerRequestStatusDTOValidator().Validate(new PrayerRequestStatusDTO { Id = 3, Status = PrayerStatus.Declined }).IsValid);
             Assert.True(new PrayerRequestMassIntentionDTOValidator().Validate(new PrayerRequestMassIntentionDTO { Id = 3 }).IsValid);
             Assert.True(new PrayerChainQueryDTOValidator().Validate(new PrayerChainQueryDTO { Search = "Smi" }).IsValid);
             Assert.True(new PrayerChainMemberDTOValidator().Validate(new PrayerChainMemberDTO { MemberId = 5 }).IsValid);

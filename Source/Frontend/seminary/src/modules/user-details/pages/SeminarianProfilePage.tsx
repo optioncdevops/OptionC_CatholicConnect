@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Church, FileText, Handshake, History, Lock, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { IdentityCard, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, ButtonNavbar, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, Tabs, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useSeminarianProfile } from '../hooks/useSeminarians'
 import type { MinorTransition, ProfileTab } from '../types/Seminarians.types'
@@ -103,7 +103,7 @@ export default function SeminarianProfilePage() {
         <Show when={transition}>
           <Alert tone="info" title="Minor Seminary Transition">{transition ? transitionText(transition) : ''}</Alert>
         </Show>
-        <ButtonNavbar id="navSeminarianProfile" ariaLabel="Choose Section" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
+        <Tabs id="navSeminarianProfile" value={shown} onChange={setTab} items={tabs.map((item) => ({ key: item.key, id: `tab${item.label}`, label: item.label, icon: PROFILE_TAB_ICONS[item.key] }))} />
         <Show when={shown === 'personal'}><PersonalTab detail={detail} /></Show>
         <Show when={shown === 'sponsor'}><SponsorTab detail={detail} /></Show>
         <Show when={shown === 'formation'}><FormationTab detail={detail} /></Show>

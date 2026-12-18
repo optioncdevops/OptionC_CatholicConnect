@@ -17,7 +17,7 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
   //#region Render
   return (
     <Stack gap={6}>
-      <SecondaryCard id="cardInstitutionOwnerFields" title="Owner Fields">
+      <SecondaryCard id="cardInstitutionOwnerFields" title="Profile">
         <Grid cols={3}>
           <Fact id="txtInstitutionName" label="Institution Name" value={institution.name} />
           <Fact id="txtInstitutionCode" label="Code" value={institution.code} />
@@ -30,7 +30,7 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
           <Fact id="txtInstitutionClosedReason" label="Closed Reason" value={institution.closedReason} multiline />
         </Grid>
       </SecondaryCard>
-      <SecondaryCard id="cardInstitutionOwnFields" title="Kept By The Institution">
+      <SecondaryCard id="cardInstitutionOwnFields" title="Contact And About">
         <Grid cols={3}>
           <Fact id="txtInstitutionAddress" label="Address" value={joinFilled([institution.addressLine1, institution.addressLine2, institution.city, institution.stateName, institution.zipCode, institution.countryName])} />
           <Fact id="txtInstitutionPhone" label="Phone" value={institution.phone} />

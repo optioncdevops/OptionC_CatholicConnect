@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Filter, LayoutDashboard, List } from '@app/components/icons/fontAwesome'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField, Select } from '@app/components/formControls'
 import { FilterBar, FilterAction, Grid, Row, Show, Stack, Text } from '@app/components/layout'
@@ -13,14 +13,11 @@ import { STORE_ORDER_PATHS } from '../../utils/storeOrdersUtils'
 import { useCart, useSaveCartLine, useShopOptions } from '../../hooks/useStoreOrders'
 import { useCatalogBanner, useCatalogHighlights, useCatalogItems, useCatalogOptions } from '../../hooks/useVirtualStore'
 import type { StoreCatalogItem } from '../../types/VirtualStore.types'
-import { STORE_CATALOG_PAGE_SIZE, STORE_CATALOG_SORT_OPTIONS, catalogCategoryChips, emptyStoreCatalogFilters, toStoreCatalogQuery } from '../../utils/virtualStoreUtils'
+import { STORE_CATALOG_PAGE_SIZE, STORE_CATALOG_SORT_OPTIONS, catalogCategoryChips, STORE_PATHS, emptyStoreCatalogFilters, storeShopStateFrom, toStoreCatalogQuery, type StoreShopState } from '../../utils/virtualStoreUtils'
 import { StoreInfoPanel } from './StoreInfoPanel'
 import { StoreItemCard } from './StoreItemCard'
 
 const PAGE_TITLE = 'Parish Store'
-
-/** The two ways to lay the items out. */
-type StoreView = 'grid' | 'list'
 
 /**
  * The member page of the Parish Store (a Read Only role): the Parish Store banner, the category chips with their counts, the search, the sort (Newest is the default) and
@@ -30,6 +27,7 @@ type StoreView = 'grid' | 'list'
 export function StoreMemberView() {
   //#region Hooks
   const navigate = useNavigate()
+  const location = useLocation()
   const banner = useCatalogBanner()
   const shopAccess = useFeatureAccess(STORE_ORDER_PATHS.shopRights)
   const shopOptions = useShopOptions(shopAccess.canRead)
@@ -39,9 +37,10 @@ export function StoreMemberView() {
   //#endregion
 
   //#region States
-  const [filters, setFilters] = useState(emptyStoreCatalogFilters)
-  const [searchText, setSearchText] = useState('')
-  const [view, setView] = useState<StoreView>('grid')
+  const [initial] = useState(() => storeShopStateFrom(location.state))
+  const [filters, setFilters] = useState(initial.filters)
+  const [searchText, setSearchText] = useState(initial.searchText)
+  const [view, setView] = useState<StoreShopState['view']>(initial.view)
   const search = useDebounce(searchText, appConfig.searchDebounceMs)
   const enabled = banner.data?.isEnabled === true
   const items = useCatalogItems(toStoreCatalogQuery(filters, search), enabled)
@@ -53,7 +52,13 @@ export function StoreMemberView() {
   //#region Handlers
   const change = (patch: Partial<typeof filters>) => { setFilters((current) => ({ ...current, ...patch, pageIndex: 0 })) }
   const clearFilters = () => { setSearchText(''); setFilters(emptyStoreCatalogFilters()) }
-  const open = (item: StoreCatalogItem) => { void navigate('/store-item', { state: { id: item.id } }) }
+  // The Shop keeps where it was left in its own history entry (the browser's Back) and gives it to the item it opens (Back To Store).
+  const openItem = async (id: number) => {
+    const shop: StoreShopState = { filters, searchText, view }
+    await navigate(STORE_PATHS.list, { replace: true, state: { shop } })
+    await navigate('/store-item', { state: { id, shop } })
+  }
+  const open = (item: StoreCatalogItem) => { void openItem(item.id) }
 
   const addToCart = (item: StoreCatalogItem) => {
     const inCart = cart.data?.lines.find((line) => line.itemId === item.id)?.quantity ?? 0
@@ -90,7 +95,7 @@ export function StoreMemberView() {
             ))}
           </Row>
           <FilterBar fit>
-            <InputField id="txtSearchStoreItems" label="Search" placeholder="Search items by name, code or keyword..." value={searchText} onChange={(e) => { setSearchText(e.target.value); setFilters((current) => ({ ...current, pageIndex: 0 })) }} />
+            <InputField id="txtSearchStoreItems" label="Search" placeholder="Name, code or keyword" value={searchText} onChange={(e) => { setSearchText(e.target.value); setFilters((current) => ({ ...current, pageIndex: 0 })) }} />
             <Select id="filterStoreSort" label="Sort By" value={filters.sortBy} onChange={(value) => { change({ sortBy: value ?? 'newest' }) }} options={[...STORE_CATALOG_SORT_OPTIONS]} clearable={false} />
             <FilterAction>
               <Row gap={2}>

@@ -10,7 +10,7 @@ import { CommonCheckbox } from './CommonCheckbox'
 import { CommonSwitch } from './CommonSwitch'
 import { DateRangeField, type DateRange, type DateRangeFieldProps } from './DateRangeField'
 import { Dropdown } from './Dropdown'
-import { useFormReadOnly } from './FormReadOnly'
+import { READ_ONLY_PLACEHOLDER, useFormReadOnly } from './FormReadOnly'
 import { InputField, type InputFieldProps } from './InputField'
 import { MultiSelect } from './MultiSelect'
 import { DatePicker } from './pickers/DatePicker'
@@ -97,20 +97,20 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }
       if (type === 'time') {
         return (
-          <TimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
+          <TimePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }
       // A date and time is the app's own calendar with the hour and minute lists (the date and time pickers' look, not the browser's popup); the form keeps `yyyy-MM-ddTHH:mm`
       // as the native field did, an empty string when cleared, and `min` / `max` limit the days.
       if (type === 'datetime-local') {
         return (
-          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm"
+          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm"
             minDate={typeof min === 'string' ? min.slice(0, 10) : undefined} maxDate={typeof max === 'string' ? max.slice(0, 10) : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value ?? '') }} error={error} />
         )
       }
@@ -123,6 +123,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
           label={label}
           infoTooltip={hint}
           labelAction={action}
+          placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder}
           disabled={disabled}
           startIcon={startSymbol ? <span className="text-[15px] font-semibold">{startSymbol}</span> : startIcon === undefined ? TYPE_ICON[type] : startIcon}
           endIcon={endSymbol ? <span className="text-sm font-semibold">{endSymbol}</span> : endIcon}
@@ -143,7 +144,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
   )
 }
 
-export function FormTextarea<T extends FieldValues>({ control, name, id, label, hint, rows = 4, maxLength, placeholder, required, disabled, showCount = false }: Bind<T> & {
+export function FormTextarea<T extends FieldValues>({ control, name, id, label, hint, rows = 4, maxLength, placeholder, required, disabled, autoFocus, showCount = false }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -152,6 +153,8 @@ export function FormTextarea<T extends FieldValues>({ control, name, id, label, 
   placeholder?: string
   required?: boolean
   disabled?: boolean
+  /** Puts the focus in the box when the form opens. */
+  autoFocus?: boolean
   /** Show `n / maxLength` under the box (needs `maxLength`). */
   showCount?: boolean
 }) {
@@ -160,7 +163,7 @@ export function FormTextarea<T extends FieldValues>({ control, name, id, label, 
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <TextareaField name={id ?? field.name} label={label} infoTooltip={hint} rows={rows} maxLength={maxLength} placeholder={placeholder} required={required} disabled={disabled || readOnly}
+      <TextareaField name={id ?? field.name} label={label} infoTooltip={hint} rows={rows} maxLength={maxLength} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} required={required} disabled={disabled || readOnly} autoFocus={autoFocus}
         showCharCount={showCount} value={(field.value as string | undefined) ?? ''} onChange={(e) => { field.onChange(e.target.value) }} onBlur={field.onBlur} error={fieldState.error?.message} />
     )} />
     </>
@@ -194,7 +197,7 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
+      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
         value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />
     )} />
     </>
@@ -254,7 +257,7 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <Dropdown actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
+      <Dropdown actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
         searchPlaceholder={searchPlaceholder} allowCreate={allowCreate} canCreate={canCreate} createLabel={createLabel} onCreate={onCreate} createOnExactMatch={createOnExactMatch} loading={loading} loadError={loadError}
         onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
     )} />
@@ -295,7 +298,7 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => {
       const select = (created?: { items: string[]; onChange: (items: string[]) => void; error?: string }) => (
-        <MultiSelect actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} loading={loading} onSearchChange={onSearch} scrollable={scrollable}
+        <MultiSelect actionButton={readOnly ? undefined : actionButton} name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} required={required} disabled={disabled || readOnly} loading={loading} onSearchChange={onSearch} scrollable={scrollable}
           creatable={created !== undefined} createLabel={createLabel} createValidate={createValidate} createMaxLength={createMaxLength} createMatches={createMatches} createdItems={created?.items} onCreatedItemsChange={created?.onChange}
           value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message ?? created?.error} />
       )

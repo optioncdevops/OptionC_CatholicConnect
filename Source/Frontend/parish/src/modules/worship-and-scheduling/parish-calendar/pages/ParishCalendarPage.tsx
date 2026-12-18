@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AgendaList, CalendarFilterChips, MonthCalendar, addMonths, currentMonth, longDate, monthTitle, type AgendaItem, type CalendarEvent } from '@app/components/calendar'
 import { Heading, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, Modal } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, Modal } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCalendarCategories, useParishCalendar } from '../hooks/useParishCalendar'
 import type { ParishCalendarEntry, ParishCalendarView } from '../types/ParishCalendar.types'
@@ -81,9 +81,9 @@ export default function ParishCalendarPage() {
       <PagePanel>
         <Stack gap={4}>
           <Row gap={3} justify="between" wrap>
-            <ButtonNavbar<ParishCalendarView>
+            <Tabs<ParishCalendarView>
               id="navCalendarView"
-              ariaLabel="Choose View"
+             
               items={[
                 { key: 'month', id: 'tabMonthView', label: 'Month View', icon: <Icon as={CalendarDays} /> },
                 { key: 'list', id: 'tabListView', label: 'List View', icon: <Icon as={List} /> },
@@ -120,11 +120,11 @@ export default function ParishCalendarPage() {
               <Show when={access.canWrite}>
                 <Button id="btnAddCalendarItemOnDay" startIcon={<Icon as={Plus} />} onClick={() => { addItem(dayOpen) }}>Add Item</Button>
               </Show>
-              <Button id="btnCancelCalendarDay" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setDayOpen(null) }}>Cancel</Button>
+              <Button id="btnCloseCalendarDay" variant="outline" startIcon={<Icon as={X} />} onClick={() => { setDayOpen(null) }}>Close</Button>
             </Row>
           }
         >
-          <AgendaList id="tblCalendarDay" items={dayItems} onItemClick={openItem} emptyTitle="Nothing Scheduled" />
+          <AgendaList id="tblCalendarDay" items={dayItems} onItemClick={openItem} emptyTitle="Nothing Scheduled" hideDayHeadings />
         </Modal>
       ) : null}
       {opened ? (

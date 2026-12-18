@@ -77,11 +77,17 @@ export const fullReadingLines = (day: DashboardLiturgyDay): DashboardReadingLine
     { id: 'Notes', label: 'Notes', value: day.notes },
   ].flatMap((line) => ((line.value ?? '').trim() === '' ? [] : [{ id: line.id, label: line.label, value: (line.value ?? '').trim() }]))
 
+/** A `yyyy-MM-dd` date as that calendar day at local midnight (never shifted by a time zone), for the rule-based liturgical calendar. */
+export const calendarDay = (value: string): Date => {
+  const [year, month, day] = isoDatePart(value).split('-').map(Number)
+  return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1)
+}
+
 /**
- * The liturgical season of today from the shared rule-based calculator (the season only: Advent, Christmas Time, Ordinary Time, Lent, Easter Time). It knows no week, rank, colour of the day, holy
+ * The liturgical season of the given day (the parish's today) from the shared rule-based calculator (the season only: Advent, Christmas Time, Ordinary Time, Lent, Easter Time). It knows no week, rank, colour of the day, holy
  * day or diocesan variation, so the dashboard shows only the season name and its restrained accent from it; the day's own title comes from the liturgy calendar.
  */
-export const seasonToday = (): LiturgicalSeason => liturgicalSeasonOf(new Date())
+export const seasonOf = (today: string): LiturgicalSeason => liturgicalSeasonOf(calendarDay(today))
 
 /** The calendar category of the Liturgical Celebrations (Parish.CalendarCategory 3) and of the Parish Events (1). */
 const CALENDAR_CATEGORY = Object.freeze({ parishEvents: 1, liturgical: 3 } as const)
@@ -89,13 +95,6 @@ const CALENDAR_CATEGORY = Object.freeze({ parishEvents: 1, liturgical: 3 } as co
 /** The calendar sources of an event a parish plans itself: 1 a calendar item and 2 an activity (a mass, a rehearsal, a meeting or a reading is not an event). */
 const EVENT_SOURCES: readonly number[] = [1, 2]
 
-/** The feast days of the parish calendar after today in date order, shaped like a liturgy day so the celebrations block shows either source the same way (the special day is the reading's notes). */
-export const calendarCelebrations = (entries: readonly DashboardCalendarEntry[], today: string, limit: number): DashboardLiturgyDay[] =>
-  entries
-    .filter((entry) => entry.categoryId === CALENDAR_CATEGORY.liturgical && isoDatePart(entry.startDate) > today)
-    .sort((a, b) => isoDatePart(a.startDate).localeCompare(isoDatePart(b.startDate)))
-    .slice(0, limit)
-    .map((entry) => ({ id: entry.sourceKind * 1_000_000 + entry.sourceId, liturgyDate: entry.startDate, title: entry.title, firstReading: null, psalms: null, secondReading: null, alleluia: null, gospel: null, dayOfSpecial: (entry.notes ?? '').trim() || entry.title, notes: null }))
 
 /** The upcoming events of the parish calendar (today and after) the parish planned itself, in date order, at most `limit`. */
 export const calendarEvents = (entries: readonly DashboardCalendarEntry[], today: string, limit: number): DashboardCalendarEntry[] =>
@@ -124,11 +123,8 @@ export const isHolyDayOfObligation = (value: string | null | undefined): boolean
 /** The calendar source of a mass of the mass schedule (`ParishCalendarSource` 6). */
 const MASS_SOURCE = 6
 
-/** The `HH:mm` of this moment, for comparing with the start time of today's masses (the one clock read of `nextMass`: a moment compared with stored times, not a conversion of a stored value). */
-const nowHourMinute = (): string => new Date().toTimeString().slice(0, 5)
-
-/** The next Mass of the parish calendar: the first mass today that has not started or on a later day (the calendar answers in date and time order). `undefined` when none is ahead. */
-export const nextMass = (entries: readonly DashboardCalendarEntry[], today: string, now: string = nowHourMinute()): DashboardCalendarEntry | undefined =>
+/** The next Mass of the parish calendar: the first mass of `today` that has not started at `now` (`HH:mm`, both in the parish's time zone) or on a later day (the calendar answers in date and time order). `undefined` when none is ahead. */
+export const nextMass = (entries: readonly DashboardCalendarEntry[], today: string, now: string): DashboardCalendarEntry | undefined =>
   entries.find((entry) => {
     if (entry.sourceKind !== MASS_SOURCE) return false
     const day = isoDatePart(entry.startDate)

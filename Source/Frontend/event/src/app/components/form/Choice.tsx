@@ -19,14 +19,14 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
   const fieldId = id ?? autoId
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
           <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-field-border accent-primary-600 dark:accent-primary-400" {...rest} />
           <span className="text-sm text-fg">{label}</span>
         </label>
         {description && (
           <Tooltip text={description} side="top" bubbleClassName={INFO_TIP_CLASS}>
-            <button type="button" aria-label={`About ${typeof label === 'string' ? label : 'this option'}`} className="flex size-4 items-center justify-center rounded-full text-sm text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+            <button type="button" aria-label={`About ${typeof label === 'string' ? label : 'this option'}`} className="info-trigger">
               <Info className="info-icon" aria-hidden />
             </button>
           </Tooltip>
