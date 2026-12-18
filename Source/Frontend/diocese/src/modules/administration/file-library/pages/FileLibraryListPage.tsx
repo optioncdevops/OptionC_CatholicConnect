@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, History, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Download, Eye, History, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -10,11 +10,12 @@ import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { downloadBlob } from '@app/utilities/downloadFile'
 import { FilePreviewModal } from '../components/FilePreviewModal'
-import { useDeleteLibraryFile, useFileLibraryList } from '../hooks/useFileLibrary'
+import { useDeleteLibraryFile, useDownloadLibraryFile, useFileLibraryList } from '../hooks/useFileLibrary'
 import type { LibraryFile } from '../types/FileLibrary.types'
 import { FILE_LIBRARY_PATHS, FILE_LIBRARY_TITLE, filterLibraryFiles, toAudienceFilterOptions } from '../utils/fileLibraryUtils'
-import { FILE_LIBRARY_AVAILABLE_OPTIONS } from '../validators/FileLibrary.validator'
+import { FILE_LIBRARY_AVAILABLE_OPTIONS, isPreviewableImage } from '../validators/FileLibrary.validator'
 import { FileAccessLogModal } from './partials/FileAccessLogModal'
 
 /**
@@ -29,6 +30,7 @@ export default function FileLibraryListPage() {
   const access = useFeatureAccess(FILE_LIBRARY_PATHS.list)
   const { data, isLoading, isFetching, error } = useFileLibraryList()
   const remove = useDeleteLibraryFile()
+  const { mutate: downloadFile } = useDownloadLibraryFile()
   //#endregion
 
   //#region States
@@ -65,7 +67,10 @@ export default function FileLibraryListPage() {
     { id: 'endDate', header: 'End Date', accessorKey: 'endDate', cell: ({ row }) => formatDate(row.original.endDate) },
     { id: 'isAvailable', header: 'Available', accessorFn: (file) => (file.isAvailable ? 'Yes' : 'No') },
     actionsColumn<LibraryFile>((file) => [
-      { key: 'preview', id: 'menuItemPreviewFile', label: 'Preview', icon: <Icon as={Eye} />, onSelect: () => { setToPreview(file) } },
+      // An image opens in the preview dialog; any other file (PDF, Word, Excel) is saved at once, since the app cannot show it.
+      isPreviewableImage(file.fileName)
+        ? { key: 'preview', id: 'menuItemPreviewFile', label: 'Preview', icon: <Icon as={Eye} />, onSelect: () => { setToPreview(file) } }
+        : { key: 'download', id: 'menuItemDownloadFile', label: 'Download', icon: <Icon as={Download} />, onSelect: () => { downloadFile(file.fileName, { onSuccess: (blob) => { downloadBlob(blob, file.fileName) }, onError: (e) => { notify.failure(FILE_LIBRARY_TITLE, e) } }) } },
       { key: 'log', id: 'menuItemFileAccessLog', label: 'Access Log', icon: <Icon as={History} />, onSelect: () => { setLogFile(file) } },
       ...(access.canWrite
         ? [
@@ -74,7 +79,7 @@ export default function FileLibraryListPage() {
           ]
         : []),
     ]),
-  ], [navigate, access.canWrite])
+  ], [navigate, access.canWrite, downloadFile])
   //#endregion
 
   //#region Render

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, Save, X } from '@app/components/icons/fontAwesome'
+import { Download, Eye, Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -10,12 +10,13 @@ import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/compon
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
+import { downloadBlob } from '@app/utilities/downloadFile'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { FilePreviewModal } from '../components/FilePreviewModal'
-import { useFileLibraryDetails, useSaveLibraryFile } from '../hooks/useFileLibrary'
+import { useDownloadLibraryFile, useFileLibraryDetails, useSaveLibraryFile } from '../hooks/useFileLibrary'
 import type { FileLibraryFormValues } from '../types/FileLibrary.types'
 import { FILE_LIBRARY_PATHS, FILE_LIBRARY_TITLE, emptyFileLibraryForm, fileIdFromState, toFileSaveInput } from '../utils/fileLibraryUtils'
-import { FILE_LIBRARY_FIELD_LIMITS, FILE_LIBRARY_FILE_LIMITS, fileLibrarySchema } from '../validators/FileLibrary.validator'
+import { FILE_LIBRARY_FIELD_LIMITS, FILE_LIBRARY_FILE_LIMITS, fileLibrarySchema, isPreviewableImage } from '../validators/FileLibrary.validator'
 
 /**
  * Add (`/add-file`) and edit (`/edit-file`, the id in `location.state`) a file of the library (legacy "New File Upload" / "File Details"):
@@ -31,6 +32,7 @@ export default function FileLibraryFormPage() {
   const access = useFeatureAccess(FILE_LIBRARY_PATHS.list)
   const details = useFileLibraryDetails(id)
   const save = useSaveLibraryFile()
+  const download = useDownloadLibraryFile()
   //#endregion
 
   //#region States
@@ -93,7 +95,10 @@ export default function FileLibraryFormPage() {
                 <Stack gap={2}>
                   <Row gap={4} align="end" wrap>
                     <Fact id="factStoredFile" label="File" value={file.fileName} />
-                    <Button id="btnPreviewFile" variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { setPreviewOpen(true) }}>Preview</Button>
+                    {/* An image opens in the preview dialog; any other file (PDF, Word, Excel) is saved at once, since the app cannot show it. */}
+                    {isPreviewableImage(file.fileName)
+                      ? <Button id="btnPreviewFile" variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { setPreviewOpen(true) }}>Preview</Button>
+                      : <Button id="btnDownloadFile" variant="outline" size="sm" startIcon={<Icon as={Download} />} loading={download.isPending} onClick={() => { download.mutate(file.fileName, { onSuccess: (blob) => { downloadBlob(blob, file.fileName) }, onError: (e) => { notify.failure(FILE_LIBRARY_TITLE, e) } }) }}>Download</Button>}
                   </Row>
                   <Text id="txtStoredFileHint" tone="muted">The stored file cannot be replaced. To change it, delete this file and add it again.</Text>
                 </Stack>
