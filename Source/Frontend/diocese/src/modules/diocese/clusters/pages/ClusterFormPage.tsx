@@ -46,8 +46,11 @@ export default function ClusterFormPage() {
   //#endregion
 
   //#region Form
+  // The Id is typed (and required) on an add when the diocese types its ids; the server decides that, so the form follows the same answer.
+  const codeRequired = !isEdit && !(options.data?.isAutoCode ?? false)
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ClusterFormValues>({
-    resolver: zodResolver(clusterSchema),
+    mode: 'onChange',
+    resolver: zodResolver(clusterSchema(codeRequired)),
     defaultValues: emptyCluster(),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
@@ -121,13 +124,13 @@ export default function ClusterFormPage() {
             </FormSpan>
             <FormSelect id="ddlMainParish" control={control} name="mainParishId" label="Main Parish" required placeholder="Select main parish" options={mainParishOptions} disabled={mainParishLocked}
               hint={mainParishLocked ? 'Clergy serve this cluster: transfer them first to change the main parish.' : 'Choose one of the selected parishes.'} />
-            <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" placeholder="Select parish priest" options={pastorOptions}
+            <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" required placeholder="Select parish priest" options={pastorOptions}
               hint="Only pastors who serve no parish are listed. The pastor chosen becomes the parish priest of the main parish and can sign in to the Parish portal to see the Cluster Dashboard." />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} maxLength={CLUSTER_FIELD_LIMITS.notes} />
         </FormSection>
 
         <Show when={isEdit}>

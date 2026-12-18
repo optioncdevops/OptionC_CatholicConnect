@@ -1,12 +1,12 @@
 import type { TableState } from '@app/components/dataTable'
 import { ApiError } from '@app/config/httpClient'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
-import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { formatPhoneDisplay, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Gender, ParishClergyMember, ParishDetail, ParishFormValues, ParishImportResult, ParishInput, ParishLookup, ParishOptions, ParishQuery, ParishStateOption, ParishSummary } from '../types/Parish.types'
+import { fromStoredLandline, landlineText } from '../../diocese/utils/landlineStorage'
+import { LANDLINE_DEFAULT_COUNTRY_CODE } from '../../diocese/validators/Diocese.validator'
 
-/** Digits of a US phone number: a stored phone is shaped as `(999) 999-9999` only when it has exactly ten. */
-const US_PHONE_DIGITS = 10
 
 /** The routes of the parish screens (rule F-22): the list, the profile, and the add and edit form (the id travels in `location.state`). */
 export const PARISH_PATHS = Object.freeze({
@@ -55,6 +55,19 @@ export const toParishQuery = (state: TableState): ParishQuery => ({
 /** A form list of the API as select options (the id as text). */
 export const toSelectOptions = (list: readonly ParishLookup[]) => list.map((item) => ({ value: idToText(item.id), label: item.name }))
 
+/**
+ * The choices of a clergy control on an edit: the list of the form plus the people the parish already has that the list does not offer (a priest who is no longer active, or whose
+ * role changed), so every saved priest is shown by name instead of a blank control.
+ */
+export const withSavedClergy = (list: readonly ParishLookup[], saved: readonly ParishLookup[]): ParishLookup[] => [...list, ...saved.filter((item) => !list.some((known) => known.id === item.id))]
+
+/** The priests a parish already has: its parish priest and its clergy, with their names (empty when the parish is not loaded). */
+export const savedClergyOf = (detail: ParishDetail | undefined): ParishLookup[] => {
+  if (!detail) return []
+  const priest = detail.parish.pastorId ? [{ id: detail.parish.pastorId, name: detail.parish.pastorName ?? '' }] : []
+  return [...priest, ...detail.clergy.map((member) => ({ id: member.userId, name: member.name }))]
+}
+
 /** The states of the chosen country as select options (a state belongs to one country; the API refuses the pair otherwise). */
 export const toStateOptions = (states: readonly ParishStateOption[], countryId: string) =>
   toSelectOptions(states.filter((state) => idToText(state.countryId) === countryId))
@@ -69,8 +82,8 @@ export const parishAddressLines = (parish: ParishSummary): string => joinFilled(
 /** The state of a parish for the list (`-` when the parish has none: the state is optional). */
 export const parishStateName = (parish: ParishSummary): string => joinFilled([parish.stateName])
 
-/** A phone as the masked field shows it: `(555) 123-4567` for ten digits (the mask is applied only while typing, so a stored value is shaped here), else as stored. */
-const toPhoneFieldValue = (phone: string | null | undefined): string => (digitsOnly(phone).length === US_PHONE_DIGITS ? formatUsPhone(phone) : (phone ?? '').trim())
+/** A phone as the masked field shows it, shaped from the stored value (see `formatPhoneDisplay`). */
+export const toPhoneFieldValue = formatPhoneDisplay
 
 /** The address of a parish on one line for the profile page. */
 export const parishAddress = (detail: ParishDetail): string => {
@@ -81,7 +94,7 @@ export const parishAddress = (detail: ParishDetail): string => {
 /** A new form starts with today's dates, as the legacy form did. */
 export const emptyParish = (): ParishFormValues => ({
   code: '', name: '', patron: '', startedOn: todayIsoDate(), establishedOn: todayIsoDate(), addressLine1: '', addressLine2: '', city: '', countryId: '', stateId: '', zipCode: '',
-  mobile: '', landline: '', email: '', website: '', history: '', notes: '', vicariateId: '', landmark: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [],
+  mobile: '', landlineCountryCode: LANDLINE_DEFAULT_COUNTRY_CODE, landline: '', email: '', website: '', history: '', notes: '', vicariateId: '', landmark: '', pastorId: '', pastorIds: [], associatePastorIds: [], assistantPastorIds: [],
   adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '', adminPassword: '', adminConfirmPassword: '',
 })
 
@@ -123,7 +136,7 @@ export const toPrefilledFormValues = (prefill: Record<string, string>, options: 
   const state = findByName(options.states, prefill.stateName)
   const country = findByName(options.countries, prefill.countryName)
   const unmatched = [
-    prefill.vicariateName && !vicariate ? `Deanery Name: ${prefill.vicariateName}` : '',
+    prefill.vicariateName && !vicariate ? `Deanery: ${prefill.vicariateName}` : '',
     prefill.pastorName && !pastor ? `Parish Priest: ${prefill.pastorName}` : '',
     prefill.stateName && !state ? `State: ${prefill.stateName}` : '',
     prefill.countryName && !country ? `Country: ${prefill.countryName}` : '',
@@ -145,6 +158,7 @@ export const toPrefilledFormValues = (prefill: Record<string, string>, options: 
       stateId: idToText(state?.id),
       zipCode: prefill.zipCode ?? '',
       mobile: formatUsPhone(prefill.mobile),
+      landlineCountryCode: LANDLINE_DEFAULT_COUNTRY_CODE,
       landline: formatUsPhone(prefill.landline),
       email: prefill.email ?? '',
       website: prefill.website ?? '',
@@ -179,7 +193,8 @@ export const toFormValues = ({ parish, administrator, clergy }: ParishDetail): P
   stateId: idToText(parish.stateId),
   zipCode: formatUsZip(parish.zipCode),
   mobile: toPhoneFieldValue(parish.mobile),
-  landline: toPhoneFieldValue(parish.landline),
+  landlineCountryCode: fromStoredLandline(parish.landline).code,
+  landline: fromStoredLandline(parish.landline).number,
   email: parish.email,
   website: parish.website ?? '',
   history: parish.history ?? '',
@@ -215,7 +230,7 @@ export const toInput = (v: ParishFormValues, isNew: boolean): ParishInput => ({
   zipCode: v.zipCode.trim(),
   countryId: toPositiveInt(v.countryId) ?? 0,
   mobile: v.mobile.trim(),
-  landline: emptyToUndefined(v.landline) ?? null,
+  landline: emptyToUndefined(landlineText(v.landlineCountryCode, v.landline)) ?? null,
   email: v.email.trim(),
   website: emptyToUndefined(v.website) ?? null,
   history: emptyToUndefined(v.history) ?? null,

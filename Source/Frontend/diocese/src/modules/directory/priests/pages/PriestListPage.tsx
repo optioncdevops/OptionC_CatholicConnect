@@ -9,6 +9,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { joinFilled } from '@app/utilities/valueConvert'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useDeletePriest, usePriestList } from '../hooks/usePriests'
 import type { PriestSummary } from '../types/Priest.types'
 import { PRIEST_PATHS, priestRoleText, toPriestQuery } from '../utils/priestUtils'
@@ -54,7 +55,7 @@ export default function PriestListPage() {
     { id: 'designationName', header: 'Designation', accessorFn: (priest) => priest.designationName ?? '-' },
     { id: 'congregation', header: 'Congregation', accessorFn: (priest) => priest.congregationAbbreviation ?? priest.congregationName ?? 'Diocesan', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (priest) => priest.contactEmail ?? priest.email },
-    { id: 'mobile', header: 'Mobile Number', accessorFn: (priest) => priest.mobile ?? '-' },
+    { id: 'mobile', header: 'Mobile Number', accessorFn: (priest) => formatPhoneDisplay(priest.mobile) || '-' },
     actionsColumn<PriestSummary>((priest) => [
           { key: 'edit', id: access.canWrite ? 'menuItemEditPriest' : 'menuItemViewPriest', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(PRIEST_PATHS.edit, { state: { id: priest.id } }) } },
           ...(access.canWrite ? [

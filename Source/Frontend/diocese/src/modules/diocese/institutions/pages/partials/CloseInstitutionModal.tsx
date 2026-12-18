@@ -29,7 +29,7 @@ export function CloseInstitutionModal({ institution, pageTitle, onClose }: Close
 
   //#region Form
   const establishedOn = toInputDate(institution.establishedOn)
-  const { control, handleSubmit } = useForm<InstitutionCloseFormValues>({ resolver: zodResolver(institutionCloseSchema(establishedOn)), defaultValues: { closedOn: todayIsoDate(), closedReason: '' } })
+  const { control, handleSubmit } = useForm<InstitutionCloseFormValues>({ mode: 'onChange', resolver: zodResolver(institutionCloseSchema(establishedOn)), defaultValues: { closedOn: todayIsoDate(), closedReason: '' } })
   //#endregion
 
   //#region Handlers

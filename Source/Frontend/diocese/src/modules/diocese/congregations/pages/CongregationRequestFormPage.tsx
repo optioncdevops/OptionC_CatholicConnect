@@ -4,7 +4,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormRichTextEditor, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
@@ -35,7 +35,7 @@ function CongregationRequestForm({ kind }: { kind: CongregationKindConfig }) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationRequestFormValues>({ resolver: zodResolver(congregationRequestSchema(isMen)), defaultValues: EMPTY_REQUEST })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationRequestFormValues>({ mode: 'onChange', resolver: zodResolver(congregationRequestSchema(isMen)), defaultValues: EMPTY_REQUEST })
   const canonicalRight = useWatch({ control, name: 'canonicalRight' })
   //#endregion
 
@@ -70,15 +70,20 @@ function CongregationRequestForm({ kind }: { kind: CongregationKindConfig }) {
             <FormSelect id="ddlRequestCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} clearable={false} options={[...CANONICAL_RIGHT_OPTIONS]} />
             <FormSelect id="ddlRequestInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} clearable={false} options={[...INSTITUTE_FORM_OPTIONS]} />
             <Show when={isMen}>
-              <FormRadioGroup id="rdoRequestClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CLERICAL_OPTIONS]} />
+              <FormRadioGroup id="rdoRequestClerical" control={control} name="isClerical" legend="Clerical or Lay" required inline options={[...CLERICAL_OPTIONS]} />
             </Show>
             <FormTextField id="txtRequestProvinceName" control={control} name="provinceName" label="Province Name" placeholder="Enter province name" maxLength={CONGREGATION_FIELD_LIMITS.provinceName} />
-            <FormTextField id="txtRequestWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={CONGREGATION_FIELD_LIMITS.website} />
+            <FormSpan span={2}>
+              <FormTextField id="txtRequestWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={CONGREGATION_FIELD_LIMITS.website} />
+            </FormSpan>
           </FormGrid>
           <Show when={canonicalRight === REQUEST_DIOCESAN}>
             <Alert tone="info" title="Home Diocese">A congregation of diocesan right is created with this diocese as its Home Diocese when Acutis approves the request.</Alert>
           </Show>
-          <FormTextarea id="txtaRequestNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={4} maxLength={CONGREGATION_FIELD_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionRequestNotes" title="Notes">
+          <FormRichTextEditor id="txtaRequestNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} maxLength={CONGREGATION_FIELD_LIMITS.notes} />
         </FormSection>
 
         <FormActions>

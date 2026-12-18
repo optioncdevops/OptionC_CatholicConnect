@@ -182,7 +182,7 @@ export function FormComposeBox<T extends FieldValues>({ control, name, disabled,
 }
 
 /** The rich-text field: the form keeps the HTML ('' when the editor holds no text). */
-export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled }: Bind<T> & {
+export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled, maxLength }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -190,6 +190,8 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
   minHeight?: number | string
   required?: boolean
   disabled?: boolean
+  /** The most text characters (tags not counted) the editor accepts; it shows `n/max` under the box and refuses input beyond it. */
+  maxLength?: number
   /** Accepted for the pages that ask for it; the editor takes focus when the person clicks into it. */
   autoFocus?: boolean
 }) {
@@ -198,7 +200,7 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
+      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly} maxLength={maxLength}
         value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />
     )} />
     </>

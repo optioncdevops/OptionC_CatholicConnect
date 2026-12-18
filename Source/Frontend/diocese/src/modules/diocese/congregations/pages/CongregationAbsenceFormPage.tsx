@@ -65,6 +65,7 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
   //#region Form
   const needsMember = member === undefined && absence === undefined
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationAbsenceFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationAbsenceSchema(needsMember)),
     defaultValues: absence ? toAbsenceFormValues(absence) : emptyAbsence(options.dioceseCountryId),
   })
@@ -128,7 +129,10 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
             <FormTextField id="dtpAbsenceExpectedReturnDate" control={control} name="expectedReturnDate" label="Expected Return Date" type="date" placeholder="Select expected return date" />
             <FormTextField id="dtpAbsenceReturnDate" control={control} name="returnDate" label="Return Date" type="date" placeholder="Select return date" />
           </FormGrid>
-          <FormTextarea id="txtaAbsenceNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormTextarea id="txtaAbsenceNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} showCount />
         </FormSection>
 
         <FormActions>

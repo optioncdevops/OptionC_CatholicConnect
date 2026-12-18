@@ -55,7 +55,7 @@ function CongregationAddForm({ kind }: { kind: CongregationKindConfig }) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceFormValues>({ resolver: zodResolver(congregationPresenceSchema), defaultValues: EMPTY_PRESENCE })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceFormValues>({ mode: 'onChange', resolver: zodResolver(congregationPresenceSchema), defaultValues: EMPTY_PRESENCE })
   const congregationId = useWatch({ control, name: 'congregationId' })
   const debouncedSearch = useDebounce(search, appConfig.searchDebounceMs)
   const masters = useCongregationMasterOptions(kind, debouncedSearch)
@@ -147,6 +147,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceEditFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationPresenceEditSchema),
     defaultValues: EMPTY_PRESENCE_EDIT,
     values: toPresenceEditFormValues(presence),
@@ -209,6 +210,9 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
             <FormTextField id="txtContactPhone" control={control} name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" />
           </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
           <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} showCount />
         </FormSection>
 

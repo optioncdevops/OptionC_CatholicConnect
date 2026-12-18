@@ -6,7 +6,9 @@ import { Alert, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useParish } from '../hooks/useParishes'
+import { landlineView } from '../../diocese/utils/landlineStorage'
 import { CLERGY_ROLE, PARISH_PATHS, clergyNames, parishAddress, parishIdFromState } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Profile'
@@ -48,7 +50,7 @@ export default function ParishProfilePage() {
             <Fact id="factParishId" label="Parish Id" value={parish.code} />
             <Fact id="factParishName" label="Parish Name" value={parish.name} />
             <Fact id="factPatron" label="Patron" value={parish.patron} />
-            <Fact id="factVicariateName" label="Deanery Name" value={parish.vicariateName} />
+            <Fact id="factVicariateName" label="Deanery" value={parish.vicariateName} />
             <Fact id="factStartDate" label="Start Date" value={formatDate(parish.startedOn)} />
             <Fact id="factEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
           </Grid>
@@ -63,8 +65,8 @@ export default function ParishProfilePage() {
         </SecondaryCard>
         <SecondaryCard id="cardParishContact" title="Contact">
           <Grid cols={4}>
-            <Fact id="factMobileNumber" label="Mobile Number" value={parish.mobile} />
-            <Fact id="factPhone" label="Phone (Landline)" value={parish.landline} />
+            <Fact id="factMobileNumber" label="Mobile Number" value={formatPhoneDisplay(parish.mobile)} />
+            <Fact id="factPhone" label="Phone (Landline)" value={landlineView(parish.landline)} />
             <Fact id="factEmail" label="Email" value={parish.email} />
             <Fact id="factWebsite" label="Website" value={parish.website} />
           </Grid>

@@ -1,11 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -17,13 +17,17 @@ import { useParishPrefill, useValidateOnce } from '../hooks/useParishPrefill'
 import { useParish, useParishLogo, useParishOptions, useRemoveParishLogo, useSaveParish, useUploadParishLogo } from '../hooks/useParishes'
 import type { ParishFormValues } from '../types/Parish.types'
 import {
-  PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, parishReturnFromState, toFormValues, toInput, toSelectOptions, toStateOptions,
+  PARISH_GENDER_OPTIONS, PARISH_PATHS, emptyParish, parishIdFromState, parishReturnFromState, toFormValues, toInput, savedClergyOf, toSelectOptions, toStateOptions, withSavedClergy,
 } from '../utils/parishUtils'
+import { LANDLINE_COUNTRY_CODES, LANDLINE_DEFAULT_COUNTRY_CODE } from '../../diocese/validators/Diocese.validator'
 import { PARISH_FIELD_LIMITS, parishSchema } from '../validators/Parish.validator'
 import { ParishLogoField } from './partials/ParishLogoField'
 
 const ADD_TITLE = 'Add Parish'
 const EDIT_TITLE = 'Edit Parish'
+
+/** The country a new parish starts in (compared in lower case with the name the list sends). */
+const DEFAULT_COUNTRY_NAME = 'united states'
 
 /**
  * Add (`/add-parish`) and edit (`/edit-parish`, the id in `location.state`) a parish (legacy `/add-parish-details`,
@@ -57,12 +61,14 @@ export default function ParishFormPage() {
 
   //#region Form
   const schema = useMemo(() => parishSchema(!isEdit), [isEdit])
-  const { control, handleSubmit, setValue, trigger, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
+  const { control, handleSubmit, setValue, getValues, trigger, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyParish(),
     values: existing.data ? toFormValues(existing.data) : prefilled?.values,
   })
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
+  const landlineCode = (useWatch({ control, name: 'landlineCountryCode' }) as string | undefined) ?? LANDLINE_DEFAULT_COUNTRY_CODE
   useValidateOnce(prefilled !== undefined, trigger)
   //#endregion
 
@@ -71,10 +77,20 @@ export default function ParishFormPage() {
   const allStates = options.data?.states
   const countryStates = useMemo(() => (allStates ?? []).filter((state) => idToText(state.countryId) === countryId), [allStates, countryId])
   const stateIsStale = allStates !== undefined && !countryStates.some((state) => idToText(state.id) === stateId)
+  /** The code list; a code saved with the record that the list does not offer is added, so the select never shows blank. */
+  const landlineCodeOptions = LANDLINE_COUNTRY_CODES.some((item) => item.value === landlineCode) ? LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })) : [...LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })), { value: landlineCode, label: landlineCode }]
+  const defaultCountry = (options.data?.countries ?? []).find((country) => country.name.trim().toLowerCase() === DEFAULT_COUNTRY_NAME)
   const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
   //#endregion
 
   //#region Effects
+  // A new parish starts in the United States; it is set once, when the lists arrive, so a country the person clears or changes later stays as chosen.
+  const countryDefaulted = useRef(false)
+  useEffect(() => {
+    if (isEdit || countryDefaulted.current || defaultCountry === undefined || prefilled !== undefined) return
+    countryDefaulted.current = true
+    if (getValues('countryId') === '') setValue('countryId', idToText(defaultCountry.id))
+  }, [isEdit, defaultCountry, prefilled, getValues, setValue])
   // A state belongs to one country: when the country changes, a state of another country is cleared.
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
   //#endregion
@@ -131,6 +147,8 @@ export default function ParishFormPage() {
   const { vicariates = [], freePastors = [], clergy = [], countries = [], isAutoCode = false } = options.data ?? {}
   const showCode = isEdit || !isAutoCode
   const codeIsFirst = showCode && !isEdit
+  // On an edit the clergy controls list every priest, plus the priests the parish already has, so a saved value is always shown by name.
+  const editClergy = withSavedClergy(clergy, savedClergyOf(existing.data))
   const clergyHint = 'Shown for reference; the clergy are not changed on this form.'
 
   return (
@@ -147,22 +165,17 @@ export default function ParishFormPage() {
           <FormGrid cols={4}>
             <FormTextField id="txtCode" control={control} name="code" label="Parish Id" required={codeIsFirst} disabled={!codeIsFirst} autoFocus={codeIsFirst} placeholder={showCode ? 'Enter Parish Id' : 'Assigned By The System'} maxLength={PARISH_FIELD_LIMITS.code} />
             <FormTextField id="txtName" control={control} name="name" label="Parish Name" required autoFocus={!codeIsFirst} placeholder="Enter Parish Name" maxLength={PARISH_FIELD_LIMITS.name} />
-            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Deanery Name" placeholder="Select Deanery Name" clearable options={toSelectOptions(vicariates)} />
+            <FormSelect id="ddlVicariate" control={control} name="vicariateId" label="Deanery" placeholder="Select Deanery" clearable options={toSelectOptions(vicariates)} />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" max={today} />
-            <FormSelect id="ddlPastor" control={control} name="pastorId" label="Parish Priest" placeholder="Select Parish Priest" clearable disabled={isEdit} options={toSelectOptions(isEdit ? clergy : freePastors)} hint={isEdit ? clergyHint : 'Only pastors without a parish are listed.'} />
-            <FormSpan span={2}>
+            <FormSelect id="ddlPastor" control={control} name="pastorId" label="Parish Priest" placeholder="Select Parish Priest" clearable disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : freePastors)} hint={isEdit ? clergyHint : 'Only pastors without a parish are listed.'} />
+            <FormMultiSelect id="ddlPastors" control={control} name="pastorIds" label="Pastors" placeholder="Select Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : freePastors)} hint={isEdit ? clergyHint : 'Pastors who are not the parish priest; only pastors without a parish are listed.'} />
+            <FormMultiSelect id="ddlAssociatePastors" control={control} name="associatePastorIds" label="Associate Pastors" placeholder="Select Associate Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : clergy)} hint={isEdit ? clergyHint : undefined} />
+            <FormMultiSelect id="ddlAssistantPastors" control={control} name="assistantPastorIds" label="Assistant Pastors" placeholder="Select Assistant Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : clergy)} hint={isEdit ? clergyHint : undefined} />
+            <FormSpan span={3}>
               <FormTextarea id="txtPatron" control={control} name="patron" label="Patron" required rows={2} placeholder="Enter Patron" maxLength={PARISH_FIELD_LIMITS.patron} showCount />
             </FormSpan>
           </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionClergy" title="Clergy">
-          <Grid cols={3}>
-            <FormMultiSelect id="ddlPastors" control={control} name="pastorIds" label="Pastors" placeholder="Select Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? clergy : freePastors)} hint={isEdit ? clergyHint : 'Pastors who are not the parish priest; only pastors without a parish are listed.'} />
-            <FormMultiSelect id="ddlAssociatePastors" control={control} name="associatePastorIds" label="Associate Pastors" placeholder="Select Associate Pastors" disabled={isEdit} options={toSelectOptions(clergy)} hint={isEdit ? clergyHint : undefined} />
-            <FormMultiSelect id="ddlAssistantPastors" control={control} name="assistantPastorIds" label="Assistant Pastors" placeholder="Select Assistant Pastors" disabled={isEdit} options={toSelectOptions(clergy)} hint={isEdit ? clergyHint : undefined} />
-          </Grid>
         </FormSection>
 
         <FormSection id="sectionParishLogo" title="Logo" description="A PNG or JPEG file of at most 1 MB, printed on the parish's certificates; a new parish's logo is uploaded after the first save.">
@@ -194,14 +207,19 @@ export default function ParishFormPage() {
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={4}>
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter Phone (Landline)" inputFormat="phone" />
+            <Stack gap={0}>
+              <Grid cols="1-2" align="end">
+                <Select id="ddlLandlineCountryCode" label="Phone (Landline)" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+                <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline) Number" hideLabel type="tel" placeholder="Enter Phone (Landline)" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
+              </Grid>
+            </Stack>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={PARISH_FIELD_LIMITS.email} />
             <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={PARISH_FIELD_LIMITS.website} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionUserAccount" title="User Account" description={isEdit ? 'The login of the parish administrator. It is shown for reference and is not changed here.' : 'The login of the parish administrator. It signs in to the Parish portal, not to this portal.'}>
-          <Grid cols={isEdit ? 4 : 3}>
+          <FormGrid cols={4}>
             <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required={!isEdit} disabled={isEdit} placeholder="Enter First Name" maxLength={PARISH_FIELD_LIMITS.adminName} />
             <FormTextField id="txtAdminLastName" control={control} name="adminLastName" label="Last Name" required={!isEdit} disabled={isEdit} placeholder="Enter Last Name" maxLength={PARISH_FIELD_LIMITS.adminName} />
             <FormRadioGroup id="rdoAdminGender" control={control} name="adminGender" legend="Gender" required={!isEdit} disabled={isEdit} inline options={[...PARISH_GENDER_OPTIONS]} />
@@ -210,13 +228,13 @@ export default function ParishFormPage() {
               <FormTextField id="txtAdminPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter Password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               <FormTextField id="txtAdminConfirmPassword" control={control} name="adminConfirmPassword" label="Confirm Password" type="password" required placeholder="Re-Enter Password" maxLength={PARISH_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
-          </Grid>
+          </FormGrid>
         </FormSection>
 
         <FormSection id="sectionHistoryAndNotes" title="History And Notes">
           <Stack gap={4}>
-            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter History" minHeight={160} />
-            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} />
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter History" minHeight={160} maxLength={PARISH_FIELD_LIMITS.history} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} maxLength={PARISH_FIELD_LIMITS.notes} />
           </Stack>
         </FormSection>
 

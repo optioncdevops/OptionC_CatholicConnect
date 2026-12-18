@@ -26,7 +26,7 @@ export function EndAssignmentModal({ kind, assignment, onClose }: EndAssignmentM
 
   //#region Form
   const startDate = toInputDate(assignment.startDate)
-  const { control, handleSubmit } = useForm<CongregationAssignmentEndFormValues>({ resolver: zodResolver(congregationAssignmentEndSchema(startDate)), defaultValues: { endDate: '' } })
+  const { control, handleSubmit } = useForm<CongregationAssignmentEndFormValues>({ mode: 'onChange', resolver: zodResolver(congregationAssignmentEndSchema(startDate)), defaultValues: { endDate: '' } })
   //#endregion
 
   //#region Handlers

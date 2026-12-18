@@ -15,10 +15,10 @@ export interface FormPanelProps {
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
 export function FormPanel({ children, footer }: FormPanelProps) {
   return (
-    <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
-      <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />
+    <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
+      <div ref={claimTitleSlot} className="empty:hidden" />
       {children}
-      {footer && <div className="border-t border-line">{footer}</div>}
+      {footer}
     </div>
   )
 }
@@ -37,7 +37,7 @@ export interface FormPanelSectionProps {
   children: ReactNode
 }
 
-/** A titled group of fields inside a `FormPanel` (the header counts its required fields by itself: "1 Of 3 Required", a tick when all are filled): a small outline icon, a medium-weight title, an optional info tooltip and the required count, over a thin light rule, then the fields. */
+/** A titled group of fields inside a `FormPanel` (the header counts its required fields by itself: "1 Of 3 Required", a tick when all are filled): a small outline icon, a medium-weight title, an optional info tooltip and the required count, over a thin rule, then the fields. */
 export function FormPanelSection({ note, id, title, description, icon, progress: given, children }: FormPanelSectionProps) {
   const headingId = useId()
   // The required fields inside report whether they hold a value; the header counts them unless the page passes its own `progress`.
@@ -59,7 +59,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
   const complete = hasProgress && progress.done >= progress.total
   return (
     <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-3 sm:px-4">
-      <div className="mb-4 flex items-center gap-2.5 border-b border-line pb-3">
+      <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
         <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
         <div className="flex items-center gap-1">
           <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>

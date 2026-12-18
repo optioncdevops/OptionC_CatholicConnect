@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
+import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { DioceseDetailsView } from './partials/DioceseDetailsView'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
@@ -17,7 +17,7 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
 import { DIOCESE_PATHS, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
-import { DIOCESE_FIELD_LIMITS, dioceseSchema } from '../validators/Diocese.validator'
+import { DIOCESE_FIELD_LIMITS, LANDLINE_COUNTRY_CODES, LANDLINE_DEFAULT_COUNTRY_CODE, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
 
@@ -40,6 +40,7 @@ export default function DioceseFormPage() {
 
   //#region Form
   const { control, handleSubmit, reset, setValue, formState: { isDirty, isSubmitting } } = useForm<DioceseFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(dioceseSchema),
     values: profile.data ? toFormValues(profile.data) : undefined,
   })
@@ -47,6 +48,9 @@ export default function DioceseFormPage() {
   // What the form holds now, for the completeness button in the title row: undefined on the first render, before the record is loaded into the form.
   const allValues = useWatch({ control }) as Partial<DioceseFormValues>
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] }) as [string | undefined, string | undefined]
+  const landlineCode = (useWatch({ control, name: 'landlineCountryCode' }) as string | undefined) ?? LANDLINE_DEFAULT_COUNTRY_CODE
+  /** The code list; a code saved with the record that the list does not offer is added, so the select never shows blank. */
+  const landlineCodeOptions = LANDLINE_COUNTRY_CODES.some((item) => item.value === landlineCode) ? LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })) : [...LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })), { value: landlineCode, label: landlineCode }]
   //#endregion
 
   //#region Functions
@@ -122,7 +126,7 @@ export default function DioceseFormPage() {
               <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter Diocese Name" maxLength={DIOCESE_FIELD_LIMITS.name} />
               <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" placeholder="Select Bishop" options={toSelectOptions(bishops)} />
+              <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" required placeholder="Select Bishop" options={toSelectOptions(bishops)} />
               <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" label="Bishop's Secretary" placeholder="Select Bishop's Secretary" options={toSelectOptions(priests)} />
               <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" label="Vicar General" placeholder="Select Vicar General" options={toSelectOptions(priests)} />
               <FormSelect id="ddlAdministrator" control={control} name="administratorId" label="Administrator" placeholder="Select Administrator" options={toSelectOptions(bishops)} />
@@ -146,17 +150,20 @@ export default function DioceseFormPage() {
             <FormGrid cols={4}>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={DIOCESE_FIELD_LIMITS.email} />
               <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
-              <FormTextField id="txtPhone" control={control} name="phone" label="Phone (Landline)" type="tel" placeholder="Enter Phone (Landline)" inputFormat="phone" />
+              <Stack gap={0}><Grid cols="1-2" align="end">
+                <Select id="ddlLandlineCountryCode" label="Landline Number" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+                <FormTextField id="txtLandlineNumber" control={control} name="phone" label="Landline Number Digits" hideLabel type="tel" placeholder="Enter Landline Number" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
+              </Grid></Stack>
               <FormTextField id="txtFax" control={control} name="fax" label="Fax" inputMode="numeric" placeholder="Enter Fax" inputFormat="digits" maxLength={DIOCESE_FIELD_LIMITS.fax} />
-            </FormGrid>
-            <FormGrid cols={2}>
-              <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={DIOCESE_FIELD_LIMITS.website} />
+              <FormSpan>
+                <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={DIOCESE_FIELD_LIMITS.website} />
+              </FormSpan>
             </FormGrid>
           </FormPanelSection>
 
           <FormPanelSection id="sectionHistoryAndNotes" title="History & Notes" description="The story of the diocese and internal notes." icon={<Icon as={BookOpen} />}>
-            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter History" minHeight={140} />
-            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} />
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter History" minHeight={140} maxLength={DIOCESE_FIELD_LIMITS.history} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} maxLength={DIOCESE_FIELD_LIMITS.notes} />
           </FormPanelSection>
         </FormPanel>
 

@@ -4,11 +4,12 @@ import { Save } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormSection } from '@app/components/formControls'
+import { Form, FormActions } from '@app/components/formControls'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
 import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useUpdateCongregationMember } from '../../hooks/useCongregationDetails'
 import type { CongregationMemberFormValues, CongregationMemberTabProps } from '../../types/Congregation.types'
@@ -33,6 +34,7 @@ export function MemberDetailsTab({ kind, member, canWrite }: CongregationMemberT
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<CongregationMemberFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationMemberSchema),
     defaultValues: EMPTY_MEMBER,
     values: toMemberFormValues(member),
@@ -65,14 +67,12 @@ export function MemberDetailsTab({ kind, member, canWrite }: CongregationMemberT
           <Fact id="txtMemberKind" label="Kind" value={statusText(MEMBER_KIND_OPTIONS, member.memberKind)} />
           <Fact id="txtMemberDateOfBirth" label="Date Of Birth" value={formatDate(member.dateOfBirth)} />
           <Fact id="txtMemberEmail" label="Email" value={member.email} />
-          <Fact id="txtMemberMobile" label="Mobile Number" value={member.mobile} />
+          <Fact id="txtMemberMobile" label="Mobile Number" value={formatPhoneDisplay(member.mobile)} />
           <Fact id="txtMemberParish" label="Parish" value={member.parishName} />
         </Grid>
       </SecondaryCard>
       <Form id={`form${kind.label}Member`} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
-        <FormSection id="sectionMember" title="Membership">
-          <MemberFields control={control} />
-        </FormSection>
+        <MemberFields control={control} />
         <Show when={canWrite}>
           <FormActions>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${kind.label}Member`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>

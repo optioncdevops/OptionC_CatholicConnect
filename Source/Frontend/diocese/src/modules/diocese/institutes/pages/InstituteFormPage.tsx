@@ -37,6 +37,7 @@ export default function InstituteFormPage() {
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstituteFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(instituteSchema),
     defaultValues: emptyInstitute(),
     values: existing.data ? toFormValues(existing.data) : undefined,

@@ -77,6 +77,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
   //#region Form
   const needsMember = member === undefined && assignment === undefined
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting, errors } } = useForm<CongregationAssignmentFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationAssignmentSchema(needsMember)),
     defaultValues: assignment ? toAssignmentFormValues(assignment) : EMPTY_ASSIGNMENT,
   })
@@ -214,7 +215,10 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
               <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" required placeholder="Select expected end date" />
             </Show>
           </FormGrid>
-          <FormTextarea id="txtaAssignmentNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormTextarea id="txtaAssignmentNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} showCount />
         </FormSection>
 
         <FormActions>

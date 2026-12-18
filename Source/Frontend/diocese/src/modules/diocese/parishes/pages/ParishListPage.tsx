@@ -9,6 +9,7 @@ import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useDeleteParish, useParishList } from '../hooks/useParishes'
 import type { ParishSummary } from '../types/Parish.types'
 import { PARISH_PATHS, parishAddressLines, parishStateName, toParishQuery } from '../utils/parishUtils'
@@ -47,14 +48,14 @@ export default function ParishListPage() {
     { id: 'code', header: 'Parish Id', accessorKey: 'code' },
     { id: 'name', header: 'Parish Name', accessorKey: 'name' },
     { id: 'patron', header: 'Patron', accessorKey: 'patron' },
-    { id: 'vicariateName', header: 'Deanery Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
+    { id: 'vicariateName', header: 'Deanery', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
     { id: 'pastorName', header: 'Parish Priest', accessorFn: (parish) => parish.pastorName ?? '-' },
     { id: 'address', header: 'Address', accessorFn: (parish) => parishAddressLines(parish) },
     { id: 'city', header: 'City', accessorKey: 'city' },
     { id: 'stateName', header: 'State', accessorFn: (parish) => parishStateName(parish) },
     { id: 'zipCode', header: 'Zip Code', accessorKey: 'zipCode' },
-    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
+    { id: 'mobile', header: 'Mobile Number', accessorFn: (parish) => formatPhoneDisplay(parish.mobile), enableSorting: false },
     actionsColumn<ParishSummary>((parish) => [
       { key: 'view', id: 'menuItemViewParish', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(PARISH_PATHS.profile, { state: { id: parish.id } }) } },
       ...(access.canWrite

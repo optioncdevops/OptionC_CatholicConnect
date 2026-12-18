@@ -54,7 +54,7 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationHouseFormValues>({ resolver: zodResolver(congregationHouseSchema), defaultValues: existing ? toHouseFormValues(existing) : EMPTY_HOUSE })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationHouseFormValues>({ mode: 'onChange', resolver: zodResolver(congregationHouseSchema), defaultValues: existing ? toHouseFormValues(existing) : EMPTY_HOUSE })
   const debouncedSearch = useDebounce(parishSearch, appConfig.searchDebounceMs)
   const parishes = useCongregationParishOptions(kind, undefined, debouncedSearch)
   //#endregion
@@ -118,7 +118,10 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
             <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtHouseEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
           </FormGrid>
-          <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} showCount />
         </FormSection>
 
         <FormActions>

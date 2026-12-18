@@ -58,7 +58,7 @@ export default function ClusterListPage() {
     { id: 'name', header: 'Cluster Name', accessorKey: 'name' },
     { id: 'mainParishName', header: 'Main Parish', accessorKey: 'mainParishName' },
     { id: 'parishNames', header: 'Parishes', accessorFn: (cluster) => cluster.parishNames ?? '', enableSorting: false },
-    { id: 'parishCount', header: 'Number Of Parishes', accessorKey: 'parishCount' },
+    { id: 'parishCount', header: 'Number of Parishes', accessorKey: 'parishCount' },
     { id: 'priestName', header: 'Parish Priest', accessorFn: (cluster) => cluster.priestName ?? '', enableSorting: false },
     actionsColumn<ClusterSummary>((cluster) => access.canWrite
       ? [

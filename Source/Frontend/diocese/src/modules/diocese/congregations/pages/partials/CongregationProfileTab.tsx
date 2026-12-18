@@ -20,7 +20,7 @@ export function CongregationProfileTab({ presence }: CongregationProfileTabProps
           <Fact id="txtCongregationAbbreviation" label="Abbreviation" value={presence.abbreviation} />
           <Fact id="txtCanonicalRight" label="Canonical Right" value={statusText(CANONICAL_RIGHT_OPTIONS, presence.canonicalRight)} />
           <Fact id="txtInstituteForm" label="Form" value={statusText(INSTITUTE_FORM_OPTIONS, presence.instituteForm)} />
-          <Fact id="txtClerical" label="Clerical Or Lay" value={clericalText(presence.isClerical)} />
+          <Fact id="txtClerical" label="Clerical or Lay" value={clericalText(presence.isClerical)} />
           <Fact id="txtHomeDiocese" label="Home Diocese" value={presence.homeDioceseName} />
           <Fact id="txtFounder" label="Founder" value={presence.founder} />
           <Fact id="txtFounded" label="Founded" value={joinFilled([presence.foundedPlace, presence.foundedYear === null ? null : String(presence.foundedYear)])} />

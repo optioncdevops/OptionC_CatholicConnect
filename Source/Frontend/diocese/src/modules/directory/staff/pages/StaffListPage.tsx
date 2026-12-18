@@ -9,6 +9,7 @@ import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { joinFilled } from '@app/utilities/valueConvert'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useDeleteStaff, useStaffList } from '../hooks/useStaff'
 import type { StaffSummary } from '../types/Staff.types'
 import { STAFF_PATHS, isStaffEditable, toStaffQuery } from '../utils/staffUtils'
@@ -50,7 +51,7 @@ export default function StaffListPage() {
     { id: 'code', header: 'Staff Id', accessorFn: (staff) => staff.code ?? '-' },
     { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
     { id: 'lastName', header: 'Last Name', accessorFn: (staff) => staff.lastName ?? '-' },
-    { id: 'mobile', header: 'Mobile Number', accessorFn: (staff) => staff.mobile ?? '-' },
+    { id: 'mobile', header: 'Mobile Number', accessorFn: (staff) => formatPhoneDisplay(staff.mobile) || '-' },
     { id: 'email', header: 'Email', accessorFn: (staff) => staff.email ?? '-' },
     {
       id: 'role',

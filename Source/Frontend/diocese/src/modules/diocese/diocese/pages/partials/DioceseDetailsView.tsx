@@ -1,7 +1,8 @@
 import { Fact, Grid, PagePanel, Stack, Text } from '@app/components/layout'
 import { RichTextView, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { formatPhoneDisplay, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { toLandlineView } from '../../utils/dioceseUtils'
 import type { DioceseOptions, DioceseProfile, LookupOption } from '../../types/Diocese.types'
 
 export interface DioceseDetailsViewProps {
@@ -47,8 +48,8 @@ export function DioceseDetailsView({ profile, options }: DioceseDetailsViewProps
           <Fact id="txtZipCode" label="Zip Code" value={formatUsZip(profile.zipCode)} />
           <Fact id="txtEmail" label="Email" value={profile.email} />
           <Fact id="txtMobileNumber" label="Mobile Number" value={formatUsPhone(profile.mobile)} />
-          <Fact id="txtPhone" label="Phone (Landline)" value={formatUsPhone(profile.phone)} />
-          <Fact id="txtFax" label="Fax" value={profile.fax} />
+          <Fact id="txtLandlineNumber" label="Landline Number" value={toLandlineView(profile.landlineCountryCode, profile.phone)} />
+          <Fact id="txtFax" label="Fax" value={formatPhoneDisplay(profile.fax)} />
           <Fact id="txtWebsite" label="Website" value={profile.website} />
         </Grid>
       </SecondaryCard>

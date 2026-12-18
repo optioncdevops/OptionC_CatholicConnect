@@ -17,34 +17,83 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
   phone: 20,
   fax: 15,
   website: 255,
+  /** The most text characters of the rich text editors (tags not counted). The columns are nvarchar(max), so this is a limit of the form only. */
+  history: 500,
+  notes: 500,
 } as const)
 
-/** The texts of the form rules: Title Case sentences that name the field. */
+/** The texts of the form rules: sentence-case sentences that name the field. */
 export const DIOCESE_MESSAGES = Object.freeze({
-  nameRequired: 'Diocese Name Is Required.',
-  nameTooLong: 'Diocese Name Is Too Long.',
-  mottoTooLong: 'Motto Is Too Long.',
-  startedOnRequired: 'Start Date Is Required.',
-  startedOnFuture: 'Start Date Cannot Be In The Future.',
-  establishedOnRequired: 'Establishment Date Is Required.',
-  establishedOnFuture: 'Establishment Date Cannot Be In The Future.',
-  establishedOnBeforeStart: 'Establishment Date Cannot Be Before The Start Date.',
-  addressLine1Required: 'Address Line 1 Is Required.',
-  addressLineTooLong: 'An Address Line Is Too Long.',
-  cityRequired: 'City Is Required.',
-  cityTooLong: 'City Is Too Long.',
-  countryRequired: 'Country Is Required.',
-  stateRequired: 'State Is Required.',
-  zipRequired: 'Zip Code Is Required.',
-  zipInvalid: 'Enter A Valid Zip Code.',
-  emailRequired: 'Email Is Required.',
-  emailInvalid: 'Enter A Valid Email Address.',
-  mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
-  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
-  faxInvalid: 'Fax Must Contain Digits Only.',
-  websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
+  nameRequired: 'Diocese name is required.',
+  nameTooLong: 'Diocese name is too long.',
+  mottoTooLong: 'Motto is too long.',
+  bishopRequired: 'Bishop is required.',
+  startedOnRequired: 'Start date is required.',
+  startedOnFuture: 'Start date cannot be in the future.',
+  establishedOnRequired: 'Establishment date is required.',
+  establishedOnFuture: 'Establishment date cannot be in the future.',
+  establishedOnBeforeStart: 'Establishment date cannot be before the start date.',
+  addressLine1Required: 'Address line 1 is required.',
+  addressLineTooLong: 'An address line is too long.',
+  cityRequired: 'City is required.',
+  cityTooLong: 'City is too long.',
+  countryRequired: 'Country is required.',
+  stateRequired: 'State is required.',
+  zipRequired: 'Zip code is required.',
+  zipInvalid: 'Enter a valid zip code.',
+  emailRequired: 'Email is required.',
+  emailInvalid: 'Enter a valid email address.',
+  mobileRequired: 'Mobile number is required.',
+  mobileInvalid: 'Enter a mobile number as (999) 999-9999.',
+  phoneInvalid: 'Enter a phone number as (999) 999-9999.',
+  landlineCodeInvalid: 'Select a valid landline country code.',
+  landlineUsInvalid: 'Enter a valid US landline number, for example (202) 555-0123.',
+  landlineInternationalInvalid: 'Enter a valid landline number with 4 to 14 digits.',
+  faxInvalid: 'Fax must contain digits only.',
+  websiteInvalid: 'Enter a valid website address starting with http or https.',
 } as const)
+
+/** The country calling code a landline gets when none is chosen: the United States (+1). */
+export const LANDLINE_DEFAULT_COUNTRY_CODE = '+1'
+
+/** The calling codes the landline offers (the label is shown, the code is saved); the United States first. A code outside this list is not offered, but a saved one is still shown. */
+export const LANDLINE_COUNTRY_CODES = Object.freeze([
+  { value: '+1', label: '+1' },
+  { value: '+44', label: '+44' },
+  { value: '+61', label: '+61' },
+  { value: '+91', label: '+91' },
+  { value: '+353', label: '+353' },
+  { value: '+49', label: '+49' },
+  { value: '+33', label: '+33' },
+  { value: '+39', label: '+39' },
+  { value: '+34', label: '+34' },
+  { value: '+52', label: '+52' },
+  { value: '+63', label: '+63' },
+  { value: '+234', label: '+234' },
+  { value: '+254', label: '+254' },
+  { value: '+27', label: '+27' },
+] as const)
+
+export const LANDLINE_CODE_PATTERN = /^\+[1-9]\d{0,3}$/
+const LANDLINE_CHARACTERS = /^\+?[\d\s().-]+$/
+/** A US landline once only its digits are kept: ten digits, the area code and the exchange code starting with 2 to 9. */
+const US_LANDLINE_DIGITS = /^[2-9]\d{2}[2-9]\d{2}\d{4}$/
+const INTERNATIONAL_LANDLINE_DIGITS = /^\d{4,14}$/
+
+/**
+ * The message a landline breaks, or an empty text when it is fine (a preview of the API rule): empty is allowed; the code is a plus sign and one to four
+ * digits; for +1 the number is a US number (formatting characters and a leading +1 or 1 are allowed); for another code it holds 4 to 14 digits.
+ */
+export const landlineError = (code: string, phone: string): string => {
+  if (phone.trim() === '') return ''
+  if (!LANDLINE_CODE_PATTERN.test(code)) return DIOCESE_MESSAGES.landlineCodeInvalid
+  const digits = phone.replace(/\D/g, '')
+  if (code === LANDLINE_DEFAULT_COUNTRY_CODE) {
+    const national = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits
+    return LANDLINE_CHARACTERS.test(phone.trim()) && US_LANDLINE_DIGITS.test(national) ? '' : DIOCESE_MESSAGES.landlineUsInvalid
+  }
+  return LANDLINE_CHARACTERS.test(phone.trim()) && INTERNATIONAL_LANDLINE_DIGITS.test(digits) ? '' : DIOCESE_MESSAGES.landlineInternationalInvalid
+}
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
@@ -60,7 +109,7 @@ export const dioceseSchema = z
     code: z.string(),
     name: z.string().trim().min(1, DIOCESE_MESSAGES.nameRequired).max(DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong),
     motto: optionalText(DIOCESE_FIELD_LIMITS.motto, DIOCESE_MESSAGES.mottoTooLong),
-    bishopId: z.string(),
+    bishopId: z.string().min(1, DIOCESE_MESSAGES.bishopRequired),
     bishopSecretaryId: z.string(),
     vicarGeneralId: z.string(),
     administratorId: z.string(),
@@ -74,10 +123,15 @@ export const dioceseSchema = z
     zipCode: z.string().trim().min(1, DIOCESE_MESSAGES.zipRequired).regex(ZIP_PATTERN, DIOCESE_MESSAGES.zipInvalid),
     email: z.string().trim().min(1, DIOCESE_MESSAGES.emailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.emailInvalid).pipe(z.email(DIOCESE_MESSAGES.emailInvalid)),
     mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid),
-    phone: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.phoneInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.phoneInvalid),
+    landlineCountryCode: z.string(),
+    phone: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.landlineUsInvalid),
     fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.fax, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || FAX_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid),
     website: z.string().trim().max(DIOCESE_FIELD_LIMITS.website, DIOCESE_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), DIOCESE_MESSAGES.websiteInvalid),
     history: z.string(),
     notes: z.string(),
   })
   .refine((v) => v.startedOn === '' || v.establishedOn === '' || v.establishedOn >= v.startedOn, { path: ['establishedOn'], message: DIOCESE_MESSAGES.establishedOnBeforeStart })
+  .superRefine((v, ctx) => {
+    const message = landlineError(v.landlineCountryCode, v.phone)
+    if (message !== '') ctx.addIssue({ code: 'custom', path: [v.landlineCountryCode === '' || !LANDLINE_CODE_PATTERN.test(v.landlineCountryCode) ? 'landlineCountryCode' : 'phone'], message })
+  })

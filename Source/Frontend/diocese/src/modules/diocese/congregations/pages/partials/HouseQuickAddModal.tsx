@@ -33,6 +33,7 @@ export function HouseQuickAddModal({ kind, presenceId, pageTitle, onSaved, onClo
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<CongregationHouseQuickAddValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationHouseQuickAddSchema),
     defaultValues: EMPTY_HOUSE_QUICK_ADD,
   })

@@ -49,7 +49,7 @@ function ParishLinkForm({ kind, target, link }: { kind: CongregationKindConfig; 
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationParishFormValues>({ resolver: zodResolver(congregationParishSchema), defaultValues: link ? toParishFormValues(link) : EMPTY_PARISH_LINK })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationParishFormValues>({ mode: 'onChange', resolver: zodResolver(congregationParishSchema), defaultValues: link ? toParishFormValues(link) : EMPTY_PARISH_LINK })
   const linkKind = useWatch({ control, name: 'linkKind' })
   const debouncedSearch = useDebounce(search, appConfig.searchDebounceMs)
   const parishes = useCongregationParishOptions(kind, target.presenceId, debouncedSearch, link === undefined)
@@ -101,7 +101,10 @@ function ParishLinkForm({ kind, target, link }: { kind: CongregationKindConfig; 
               <FormTextField id="dtpLinkAgreementValidTo" control={control} name="agreementValidTo" label="Agreement Valid To" type="date" placeholder="Select agreement valid to" />
             </Show>
           </FormGrid>
-          <FormTextarea id="txtaLinkNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormTextarea id="txtaLinkNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} showCount />
         </FormSection>
 
         <FormActions>
