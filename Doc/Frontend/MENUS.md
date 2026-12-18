@@ -6,7 +6,7 @@
 >
 > **Scope:** the Event and Donor portals are not covered. When this document and the code disagree, the code wins.
 >
-> **Superseded for the Diocese portal (2026-11-19).** The owner gave a new Diocese menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1), built by script `Source/Database/2.Script/142_Diocese_ModuleFeature_SchoolMenu.sql`: sections Diocese, Communication, Administration and Reports, 14 new rows 45 to 58 for the legacy school system pages and an all-ministries page (`Diocese.ModuleFeature` 57 rows on the development database). Of the 13 new routes, 11 are developed (Diocese phase 11, 2026-11-19; `.claude/architecture/Diocese/pages.md`): Ministries (`/ministries`, the Diocese API), and, from the legacy school system through the Diocese API, Diocese Directory (`/diocese-directory`), Catholic Schools (`/catholic-schools`, with `/catholic-school-details`), Catholic School Directory (`/catholic-school-directory`), Student Search (`/student-search`), School Group List (`/school-groups`), Notification (`/notifications`, Schools and Parishes tabs; the parish notifications are the Diocese API's), Data Request (`/data-requests`), File Library (`/file-library`), Training (`/training`) and School Reports (`/school-reports`). Support (`/support`, row 57) was built too and removed at the owner's request on 2026-12-04: its page and route are gone and script `674_Diocese_ModuleFeature_RemoveSupport.sql` (written, not applied) deletes the row and its rights. Scholarships (`/scholarships`) is left out by the owner (decision O11): its row 56 is hidden by script 144 and the route shows "Coming Soon". It replaces the Diocese target menu of section 8.3 and, for the Diocese portal, decision 5: **User Rights stays in the Diocese and Parish menus**. The Diocese tables of sections 1, 3 and 6 and Appendix A still show the menu of 2026-11-18. The Parish menu change of that plan (section 4.2) is not built yet, so the Parish sections here are unchanged.
+> **Superseded for the Diocese portal (2026-11-19).** The owner gave a new Diocese menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1), built by script `Source/Database/2.Script/142_Diocese_ModuleFeature_SchoolMenu.sql`: sections Diocese, Communication, Administration and Reports, 14 new rows 45 to 58 for the legacy school system pages and an all-ministries page (`Diocese.ModuleFeature` 57 rows on the development database). Of the 13 new routes, 11 are developed (Diocese phase 11, 2026-11-19; `.claude/architecture/Diocese/pages.md`): Ministries (`/ministries`, the Diocese API), and, from the legacy school system through the Diocese API, Diocese Directory (`/diocese-directory`), Catholic Schools (`/catholic-schools`, with `/catholic-school-details`), Catholic School Directory (`/catholic-school-directory`), Student Search (`/student-search`), School Group List (`/school-groups`), Notification (`/notifications`, Schools and Parishes tabs; the parish notifications are the Diocese API's), Data Request (`/data-requests`), File Library (`/file-library`), Training (`/training`) and School Reports (`/school-reports`). Support (`/support`, row 57) was built too and removed at the owner's request on 2026-12-04: its page and route are gone and script `674_Diocese_ModuleFeature_RemoveSupport.sql` (written, not applied) deletes the row and its rights. Scholarships (`/scholarships`) is left out by the owner (decision O11): its row 56 is hidden by script 144 and the route shows a placeholder that says the module is deferred ("Module Deferred"). It replaces the Diocese target menu of section 8.3 and, for the Diocese portal, decision 5: **User Rights stays in the Diocese and Parish menus**. The Diocese tables of sections 1, 3 and 6 and Appendix A still show the menu of 2026-11-18. The Parish menu change of that plan (section 4.2) is not built yet, so the Parish sections here are unchanged.
 >
 > **Superseded for the Parish portal (2026-11-19).** The owner gave a new Parish menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.2), built by script `Source/Database/2.Script/148_Parish_ModuleFeature_OwnerMenu.sql` (Parish phase 14): sections Parish, Worship & Scheduling, Administration and Reports, 83 rows (81 active: 4 section headers, 8 groups, 69 links of which 67 are developed and 2 Coming Soon, Alerts and Institute), the new rows 111 Parish 360 View and 112 Notifications, and 62 Mass Requests and 75 Mass Requests (General Reports) brought back (owner decision O7); role 10 Member gets default rights (plan section 4.3). Section 4 shows the new tree; the tables of sections 1, 4, 6 and 8 otherwise describe the menu of 2026-11-18.
 >
@@ -747,9 +747,9 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Status | Developed |
 | Page type | Single form: role picker + rights grid (tree flattened) |
 | Main columns | Category, Main Menu, Sub-Menu, Access (radio Read/Write, Read Only, Deny) |
-| Search and filters | Role dropdown (required); no search box |
-| Actions | Save (Read/Write only), Cancel |
-| Form (main fields) | Role; one Access radio per menu row (group rows show the common access of their children; locked rows for User Rights of the user's own role and Admin) |
+| Search and filters | Role dropdown (required; the diocese's own roles first, then the system roles marked read only); Category and Main Menu filters and the grid search (in the browser) |
+| Actions | Save (Read/Write only, enabled once something changed), Cancel (asks "Discard Changes?" before dropping unsaved choices) |
+| Form (main fields) | Role; one Access radio per menu row (group rows show the common access of their children and set the sub-pages under them; the User Rights row of the user's own role is locked; a system role, the Admin role among them, is read only as a whole) |
 | Sub-pages | none |
 | API | `UserRight/GetRightRoles`, `GetRights`, `SaveRights` |
 | Legacy | User Rights `/user-rights`; MAPPING 5.1 (5.2 User Role dropped, D17) |
@@ -759,7 +759,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Item | Detail |
 |---|---|
 | Route | `/diocese-calendar` |
-| Status | Developed 2026-11-24: the read-only Month view of the Events (`modules/communication/events`, `DioceseCalendarPage`; `ChurchEvent/GetEventCalendar`, `GetEventOptions`, `GetEventById`, `GetBanner`, `GetFile`, allowed by a read right on Diocese Calendar or on Events); an occurrence opens the event's view page. The Google Calendar embed below stays postponed (D4). Coming Soon (placeholder) until then |
+| Status | Developed 2026-11-24: the read-only Month view of the Events (`modules/communication/events`, `DioceseCalendarPage`; `ChurchEvent/GetEventCalendar`, `GetEventOptions`, `GetEventById`, `GetBanner`, `GetFile`, allowed by a read right on Diocese Calendar or on Events); Category filter and the Diocese / Parish source chips (also the colour legend), "No Events This Month" for an empty month, the day dialog with time and category; an occurrence opens the event's view page, whose Back returns to the calendar with the month, category and sources that were shown. The Google Calendar embed below stays postponed (D4). Coming Soon (placeholder) until then |
 | Page type | (legacy) Embedded Google Calendar iframe, read only |
 | Main columns | (legacy) none: an `<Iframe>` (100% x 750 px) of the diocese's Google Calendar public URL; "No data available" when empty |
 | Search and filters | (legacy) none |
@@ -1211,13 +1211,13 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 |---|---|
 | Route | `/settings` |
 | Status | Developed |
-| Page type | Single form + image cards |
+| Page type | Single form in its own card ("Id Format And Google Calendar", Save and Cancel in its footer) + Time Zone and image cards |
 | Main columns | Banner Images card (thumbnails with Delete) |
 | Search and filters | none |
-| Actions | Save, Cancel (Read/Write only); Upload Diocese Logo, Upload Digital Signature, Upload N Images (banners), Delete Banner Image |
-| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Vicariate Id Prefix, Parish Id Prefix, Mission Parish Id Prefix, Staff Id Prefix; Google Calendar: Google Calendar Id, Google Calendar Url; Diocese Logo; Digital Signature; Banner Images (max 10, 2 MB) |
+| Actions | Save, Cancel (Read/Write only); Upload and Remove (with confirmation) on the Diocese Logo and Digital Signature cards, Upload N Images (banners; more than the free places is refused before the upload), Delete Banner Image; switching the Id Format away from the saved one asks first |
+| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Deanery Id Prefix, Parish Id Prefix, Cluster Id Prefix, Staff Id Prefix (letters, digits and hyphens, at most 15, required for the automatic format); Google Calendar: Google Calendar Id (no spaces), Google Calendar Url (https); Diocese Time Zone; Diocese Logo; Digital Signature; Banner Images (max 10, 2 MB, 1800 x 600 recommended) |
 | Sub-pages | none |
-| API | `DioceseSetting/GetSetting`, `SaveSetting`, `GetBanner`, `SaveBanner`, `DeleteBanner`, `GetLogo`, `SaveLogo`, `GetSignature`, `SaveSignature` |
+| API | `DioceseSetting/GetSetting`, `SaveSetting`, `GetBanner`, `SaveBanner`, `DeleteBanner`, `GetLogo`, `SaveLogo`, `DeleteLogo`, `GetSignature`, `SaveSignature`, `DeleteSignature`, `GetTimeZone`, `SaveTimeZone` |
 | Legacy | `/Settings`; MAPPING 2.2, 2.3 (logo and signature were unreachable in legacy) |
 | Notes | Google Calendar fields are saved but inert (D4); they were meant for the Diocese Calendar (40), which since 2026-11-24 shows the Events Month view and does not read them. The logo is not yet shown in the header or parish forms. Parish portal route is `/general-settings`. |
 
@@ -1226,11 +1226,11 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 |---|---|
 | Route | `/report-settings` |
 | Status | Developed (2026-12-14, owner request and decisions; script 925 applied to the development database `optionccom_parish` on 2026-12-15 (not Pilot, Staging or Live); not browser-tested) |
-| Page type | Settings in tabs: one tab per sacrament certificate (Baptism, First Holy Communion, Confirmation, Holy Matrimony), each with the built-in templates (Standard, Classic, Modern) and the diocese's own as small tiles (the one set for all parishes first and highlighted) with a preview picture (a diocese template's banner, else the built-in picture it started from, else a placeholder) and the badges Set For All Parishes, Default and Diocese |
+| Page type | Settings in tabs: one tab per sacrament certificate (Baptism, First Holy Communion, Confirmation, Holy Matrimony), each with the built-in templates (Standard, Classic, Modern) and the diocese's own as small tiles (the one set for all parishes first and highlighted) with a preview picture (a built-in template's own picture; a diocese template's banner, else a neutral "Custom Design" placeholder) and the badges Set For All Parishes, Default and Diocese |
 | Main columns | n/a (tiles) |
 | Search and filters | n/a |
 | Actions | New Template (header); per tile Set For All Parishes (with confirmation) and one "More" menu with Design and Edit (diocese tile only), Copy (every tile), Stop For All Parishes (the tile that is set, with confirmation) and Delete (diocese tile only, with confirmation); all Read/Write only, a Read Only role sees the tiles without buttons |
-| Form (main fields) | Template dialog (New / Copy / Edit): Template Name, Sacrament, Template To Copy, Description, the picture and a Banner Image drop zone (PNG or JPEG, at most 1 MB; a copy keeps the source's picture), Remove Banner / Keep Banner in Edit |
+| Form (main fields) | Template dialog (New / Copy / Edit): Template Name, Sacrament, Template To Copy, Description, the picture and a Banner Image drop zone (PNG or JPEG, at most 1 MB, not empty, about 800 x 600 advised; a copy starts named "Copy Of {name}" and keeps the source's picture), Remove Banner / Keep Banner in Edit; the dialog asks before unsaved changes are dropped; a name of a built-in template of the sacrament is refused (409) |
 | Sub-pages | Certificate Designer `/report-settings-designer` (Read/Write only: the DevExpress web report designer of one diocese template, opened from New Template, Copy or Design) |
 | API | `CertificateTemplate/GetCertificateTemplates, GetCertificateTemplateBanner, CreateCertificateTemplate, UpdateCertificateTemplate, DeleteCertificateTemplate, SetCertificateTemplateForAllParishes, ClearCertificateTemplateForAllParishes` (Diocese API); the designer posts to the Report API `/report/DXXRD` |
 | Legacy | none (new in Catholic Connect) |
@@ -1243,13 +1243,13 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Status | Developed |
 | Page type | Tabbed lookup lists + Add/Edit modal |
 | Main columns | {tab name} (e.g. User Role), System, In Use (editable tab); Program tab: Program, Education Level |
-| Search and filters | Tabs User Role, Designation, Education Level, Program, Ministries Role; search "Search by name" |
-| Actions | Add {tab} (editable tab only); row Edit (not System), Delete (not System / In Use); no CSV export |
-| Form (main fields) | Modal: Name ({tab label}) |
+| Search and filters | Tabs: the six editable lists first (User Role, News Category, Event Category, Newsletter Publication, Circular Issuer, Circular Category), then the four global lists with a Read Only badge (Designation, Education Level, Program, Ministries Role); search "Search by name" |
+| Actions | Add {tab} (editable tab only); row Edit (not System; a System row opens with View), Delete (not System / In Use, the confirmation names the row); no CSV export |
+| Form (main fields) | Modal: Name (a role at most 50, the other editable lists at most 100, measured trimmed; the API's texts) |
 | Sub-pages | none (modal) |
 | API | `SupportData/GetSupportData`, `GetSupportDataById`, `SaveSupportData`, `UpdateSupportData`, `DeleteSupportData` |
 | Legacy | `/data-acquisition` + modal; MAPPING 5.5 (5.6 Support Data merged, D17) |
-| Notes | Only User Role is editable; the other four are shared global lookups shown read only ("shared by every diocese"), open question for the owner. MAPPING names the API `DataAcquisition/*`, the code calls `SupportData/*`. |
+| Notes | Six lists are editable (their system rows read only); the other four are shared global lookups shown read only ("shared by every diocese"), open question for the owner. MAPPING names the API `DataAcquisition/*`, the code calls `SupportData/*`. |
 
 ### Pages outside the menu
 - **My Profile** `/profile` (account menu "Profile"): Account Information (photo Upload Photo / Remove Photo; name, e-mail, role, diocese read only), Contact Details card with "Edit Contact Details" modal (Mobile Number, Address, Mailing Address, Same As Address), Signature card (2026-12-02: Upload Signature / Remove Signature, PNG or JPEG up to 1 MB, printed on certificates), Change Password card (Current Password, New Password, Confirm Password). API `Profile/GetProfile`, `GetProfileOptions`, `UpdateContact`, `GetPhoto`, `UploadPhoto`, `RemovePhoto`, `GetMySignature`, `UploadMySignature`, `RemoveMySignature`, `Authentication/ChangePassword`. MAPPING 5.7. Change Email dialog (Communication Center Alerts tab, 'Change email'; since 2026-12-14): step 1 New Email + Send OTP (`Profile/SendEmailChangeCode`, a 6-digit code mailed to the new address, valid 10 minutes), step 2 Verification Code + Save (`Profile/ChangeEmail` { email, code }), Resend OTP after 60 s; no current password. Since 2026-12-02 the Staff form has a Signature section and the Add/Edit Parish form a Logo section (each its own upload calls).
