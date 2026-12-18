@@ -113,7 +113,7 @@ export default function DioceseFormPage() {
             <FormTextField id="txtCode" control={control} name="code" label="Diocese Code" required autoFocus placeholder="Enter diocese code" maxLength={DIOCESE_FIELD_LIMITS.code} />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
             <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
-            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name"
+            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name" required
               placeholder="Enter bishop name"
               maxLength={DIOCESE_FIELD_LIMITS.bishopName}
               disabled={existing.data?.isBishopLinked}

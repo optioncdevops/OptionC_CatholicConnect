@@ -131,7 +131,7 @@ export default function EventListPage() {
          
           items={[
             { key: 'list', id: 'tabEventList', label: 'List', icon: <Icon as={List} /> },
-            { key: 'month', id: 'tabEventMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },
+            { key: 'month', id: 'tabEventMonth', label: 'Calendar', icon: <Icon as={CalendarDays} /> },
           ]}
           value={view}
           onChange={setView}

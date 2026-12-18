@@ -3754,6 +3754,141 @@
       }
     },
     {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "Why is my Ministry Groups page empty?",
+        "phrases": [
+          "Ministry Groups shows nothing",
+          "I do not see my council",
+          "Why can I not see any group",
+          "Why is there no data in Ministry Groups",
+          "My groups list is empty",
+          "Why do I not see my commission or association"
+        ],
+        "answer": "Ministry Groups is a personal page: it lists only the councils, associations and communities where you are an **Active** member. It is empty when nobody has enrolled you yet, when your membership is **Inactive** or **Exit**, or when your login is not linked to a parishioner or pastor record. Nobody is added on this page: ask an office bearer or the parish office to open your group on the **Councils**, **Associations** or **Communities** page and add you in the **Members** card with **Add Member**. Once your membership is **Active** the group appears here. Staff who are not members of a group do not see it here and manage it on those three pages."
+      },
+      "es": {
+        "question": "¿Por qué está vacía mi página de Grupos del Ministerio?",
+        "phrases": [
+          "Grupos no muestra nada",
+          "No veo mi consejo",
+          "¿Por qué no veo ningún grupo?",
+          "¿Por qué no hay datos en Grupos?",
+          "Mi lista de grupos está vacía",
+          "¿Por qué no veo mi comisión o asociación?"
+        ],
+        "answer": "Grupos es una página personal: solo muestra los consejos, asociaciones y comunidades donde usted es miembro **Activo**. Está vacía cuando nadie lo ha inscrito todavía, cuando su membresía está **Inactive** o **Exit**, o cuando su usuario no está vinculado a un registro de feligrés o de párroco. En esta página no se agrega a nadie: pida a un directivo o a la oficina parroquial que abra su grupo en la página **Councils**, **Associations** o **Communities** y lo agregue en la tarjeta **Members** con **Add Member**. Cuando su membresía esté **Activa**, el grupo aparece aquí. El personal que no es miembro de un grupo no lo ve aquí y lo gestiona en esas tres páginas."
+      }
+    },
+    {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "How do I get a council, association or community to show on Ministry Groups?",
+        "phrases": [
+          "How do I enrol in a council",
+          "How do I join a group",
+          "Make my council appear in Ministry Groups",
+          "Enrol a member so that they see the group",
+          "Where is the data of Ministry Groups from",
+          "How does a member get access to Ministry Groups"
+        ],
+        "answer": "Ministry Groups reads the memberships you have. To make a group appear for a person: open the **Councils**, **Associations** or **Communities** page, open the group (it needs the write right), and in the **Members** card click **Add Member**. Choose the **Member Type** (parishioner or pastor), the **Member**, the **Role**, the **Date Of Joining** and the **Status** **Active**, then save. The person must have a user login linked to that parishioner or pastor record. After that the group shows on that person's Ministry Groups page; a role other than plain **Member** also lets them edit it."
+      },
+      "es": {
+        "question": "¿Cómo hago que un consejo, asociación o comunidad aparezca en Grupos?",
+        "phrases": [
+          "¿Cómo inscribo a alguien en un consejo?",
+          "¿Cómo me uno a un grupo?",
+          "Hacer que mi consejo aparezca en Grupos",
+          "Inscribir a un miembro para que vea el grupo",
+          "¿De dónde vienen los datos de Grupos?",
+          "¿Cómo accede un miembro a Grupos?"
+        ],
+        "answer": "Grupos lee las membresías que usted tiene. Para que un grupo aparezca a una persona: abra la página **Councils**, **Associations** o **Communities**, abra el grupo (requiere el derecho de escritura) y en la tarjeta **Members** haga clic en **Add Member**. Elija **Member Type** (feligrés o párroco), **Member**, **Role**, **Date Of Joining** y el **Status** **Active**, y guarde. La persona debe tener un usuario vinculado a ese registro de feligrés o de párroco. Después el grupo aparece en la página Grupos de esa persona; un rol distinto de **Member** también le permite editarlo."
+      }
+    },
+    {
+      "route": "/councils",
+      "en": {
+        "question": "Why does a member not see the council on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the council",
+          "Member cannot see the group",
+          "Enrol someone in a council",
+          "Add a person to a council so the council shows in their groups",
+          "Who can see my council in Ministry Groups",
+          "A member does not see the council"
+        ],
+        "answer": "Ministry Groups shows a person only the groups where they are an **Active** member. Open the council and check its **Members** card: the person must be listed with **Status** **Active** (not **Inactive** or **Exit**) and be a parishioner or pastor whose user login is linked to that record. To enrol someone click **Add Member**. If they are listed as **Active** and still see nothing, check that their login is linked to their parishioner record."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve el consejo en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve el consejo",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en un consejo",
+          "Agregar a una persona a un consejo para que lo vea en sus grupos",
+          "¿Quién ve mi consejo en Grupos?",
+          "Un miembro no ve el consejo"
+        ],
+        "answer": "Grupos solo muestra a una persona los grupos donde es miembro **Activo**. Abra el consejo y revise su tarjeta **Members**: la persona debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**) y ser un feligrés o párroco cuyo usuario esté vinculado a ese registro. Para inscribir a alguien haga clic en **Add Member**. Si aparece como **Active** y aun así no ve nada, compruebe que su usuario esté vinculado a su registro de feligrés."
+      }
+    },
+    {
+      "route": "/associations",
+      "en": {
+        "question": "Why does a member not see the association on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the association",
+          "Member cannot see the group",
+          "Enrol someone in an association",
+          "Add a person to an association so it shows in their groups",
+          "Who can see my association in Ministry Groups",
+          "A member does not see the association"
+        ],
+        "answer": "Ministry Groups shows a person only the groups where they are an **Active** member. Open the association and check its **Members** card: the person must be listed with **Status** **Active** (not **Inactive** or **Exit**) and be a parishioner or pastor whose user login is linked to that record. To enrol someone click **Add Member**. If they are listed as **Active** and still see nothing, check that their login is linked to their parishioner record."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve la asociación en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve la asociación",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en una asociación",
+          "Agregar a una persona a una asociación para que la vea en sus grupos",
+          "¿Quién ve mi asociación en Grupos?",
+          "Un miembro no ve la asociación"
+        ],
+        "answer": "Grupos solo muestra a una persona los grupos donde es miembro **Activo**. Abra la asociación y revise su tarjeta **Members**: la persona debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**) y ser un feligrés o párroco cuyo usuario esté vinculado a ese registro. Para inscribir a alguien haga clic en **Add Member**. Si aparece como **Active** y aun así no ve nada, compruebe que su usuario esté vinculado a su registro de feligrés."
+      }
+    },
+    {
+      "route": "/communities",
+      "en": {
+        "question": "Why does a member not see the community on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the community",
+          "Member cannot see the group",
+          "Enrol someone in a community",
+          "Add a person to a community so it shows in their groups",
+          "Who can see my community in Ministry Groups",
+          "A member does not see the community"
+        ],
+        "answer": "Ministry Groups shows a person only the groups where they are an **Active** member. Open the community and check its **Members** card: the person must be listed with **Status** **Active** (not **Inactive** or **Exit**) and be a parishioner or pastor whose user login is linked to that record. To enrol someone click **Add Member**. If they are listed as **Active** and still see nothing, check that their login is linked to their parishioner record."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve la comunidad en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve la comunidad",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en una comunidad",
+          "Agregar a una persona a una comunidad para que la vea en sus grupos",
+          "¿Quién ve mi comunidad en Grupos?",
+          "Un miembro no ve la comunidad"
+        ],
+        "answer": "Grupos solo muestra a una persona los grupos donde es miembro **Activo**. Abra la comunidad y revise su tarjeta **Members**: la persona debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**) y ser un feligrés o párroco cuyo usuario esté vinculado a ese registro. Para inscribir a alguien haga clic en **Add Member**. Si aparece como **Active** y aun así no ve nada, compruebe que su usuario esté vinculado a su registro de feligrés."
+      }
+    },
+    {
       "route": "/import-families",
       "en": {
         "question": "How do I import families from this page?",

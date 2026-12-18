@@ -1,5 +1,5 @@
-import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { plainTextToRichText } from '@app/utilities/richText'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
@@ -10,8 +10,14 @@ export const ANNOUNCEMENT_TITLE = 'Announcements'
 /** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), and the add and edit form (the id travels in `location.state`). */
 export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement' } as const)
 
-/** An empty Previous Announcements range. */
-export const EMPTY_ANNOUNCEMENT_RANGE: AnnouncementDateRange = Object.freeze({ from: '', to: '' })
+/** The date range the list opens with: from one month before today to one month after it. */
+export const defaultAnnouncementRange = (): AnnouncementDateRange => {
+  const today = todayIsoDate()
+  return { from: shiftIsoDate(today, -1), to: shiftIsoDate(today, 1) }
+}
+
+/** The table state the list opens with: the first page, latest start date first. */
+export const INITIAL_ANNOUNCEMENT_TABLE_STATE: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'dateFrom', desc: true }] }
 
 /** The id an edit screen received in `location.state` (`navigate(path, { state: { id } })`), or `undefined` when there is none or it is not a positive whole number. */
 export const announcementIdFromState = (state: unknown): number | undefined => {

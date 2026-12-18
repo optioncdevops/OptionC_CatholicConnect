@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -123,27 +123,30 @@ export default function DataAcquisitionListPage() {
           </Show>
         }
       />
-      <Tabs id="navDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
-      <Show when={!node.editable}>
-        <Alert id="txtReadOnlyNote" tone="info">This list is shared by every diocese, so it is shown here for reference and cannot be changed.</Alert>
-      </Show>
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblSupportData"
-        key={nodeId}
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
-        error={error ? errorMessage(error) : undefined}
-        onRetry={() => { void refetch() }}
-        emptyTitle={`No ${node.label} Found`}
-        emptyDescription={canEdit ? 'Try a different search, or add the first one.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <PagePanel>
+        <Tabs id="navDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
+        <Show when={!node.editable}>
+          <Alert id="txtReadOnlyNote" tone="info">This list is shared by every diocese, so it is shown here for reference and cannot be changed.</Alert>
+        </Show>
+        <Show when={error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+        <DataTable
+          level="secondary"
+          id="tblSupportData"
+          key={nodeId}
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
+          error={error ? errorMessage(error) : undefined}
+          onRetry={() => { void refetch() }}
+          emptyTitle={`No ${node.label} Found`}
+          emptyDescription={canEdit ? 'Try a different search, or add the first one.' : 'Try a different search.'}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </PagePanel>
       <SupportDataModal node={node} open={modal !== null} editId={modal?.editId} readOnly={modal?.readOnly} pageTitle={PAGE_TITLE} onClose={() => { setModal(null) }} />
       <ConfirmDialog
         id="dlgDeleteSupportData"

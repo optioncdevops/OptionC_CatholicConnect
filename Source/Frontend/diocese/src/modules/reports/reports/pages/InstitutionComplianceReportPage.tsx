@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useInstitutionCompliance, useInstitutionComplianceSummary } from '../hooks/useInstitutionCompliance'
@@ -73,45 +73,48 @@ export default function InstitutionComplianceReportPage() {
         title={INSTITUTION_COMPLIANCE_TITLE}
         actions={<Button id="btnBackToInstitutionReport" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(INSTITUTION_REPORT_PATH) }}>Back To Institution Report</Button>}
       />
-      <Show when={summary.error}>
-        <Alert tone="danger" title={INSTITUTION_COMPLIANCE_TITLE}>{errorMessage(summary.error)}</Alert>
-      </Show>
-      <Show when={summary.isLoading}>
-        <Grid cols="kpi">
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-        </Grid>
-      </Show>
-      <Show when={totals}>
-        <Grid cols="kpi">
-          <StatCard label="Institutions" value={intToText(totals?.institutions ?? 0)} icon={<Icon as={Building2} />} hint={`${intToText(totals?.institutionsNeedingAttention ?? 0)} need attention`} muted={!totals?.institutions} />
-          <StatCard label="Current Staff" value={intToText(totals?.currentStaff ?? 0)} icon={<Icon as={Users} />} tone="info" muted={!totals?.currentStaff} />
-          <StatCard label="Compliant" value={intToText(totals?.compliant ?? 0)} icon={<Icon as={ShieldCheck} />} hint={`${intToText(totals?.dueSoon ?? 0)} due soon`} muted={!totals?.compliant} />
-          <StatCard label="Expired Or Not Cleared" value={intToText((totals?.expired ?? 0) + (totals?.notCleared ?? 0))} icon={<Icon as={TriangleAlert} />} tone="danger" muted={!totals?.expired && !totals?.notCleared} />
-        </Grid>
-      </Show>
-      <FilterBar>
-        <Select id="ddlInstitutionComplianceOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
-        <Select id="ddlInstitutionComplianceType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
-        <Select id="ddlInstitutionComplianceStatus" label="Compliance" placeholder="All" clearable searchable={false} options={INSTITUTION_COMPLIANCE_STATUS_OPTIONS} value={filter.complianceStatus} onChange={handleFilter('complianceStatus')} />
-      </FilterBar>
-      <Show when={list.error}>
-        <Alert tone="danger" title={INSTITUTION_COMPLIANCE_TITLE}>{errorMessage(list.error)}</Alert>
-      </Show>
-      <DataTable
-        id="tblInstitutionCompliance"
-        columns={columns}
-        data={list.data?.items ?? []}
-        getRowId={(row) => intToText(row.id)}
-        loading={list.isLoading || list.isFetching}
-        exportFileName="safe-environment-compliance"
-        exportAll={{ load: loadAll, onError: (error) => { notify.failure(INSTITUTION_COMPLIANCE_TITLE, error) } }}
-        emptyTitle="No Institutions Found"
-        emptyDescription="Try a different search or filter."
-        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <PagePanel>
+        <Show when={summary.error}>
+          <Alert tone="danger" title={INSTITUTION_COMPLIANCE_TITLE}>{errorMessage(summary.error)}</Alert>
+        </Show>
+        <Show when={summary.isLoading}>
+          <Grid cols="kpi">
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+            <Skeleton height="lg" />
+          </Grid>
+        </Show>
+        <Show when={totals}>
+          <Grid cols="kpi">
+            <StatCard label="Institutions" value={intToText(totals?.institutions ?? 0)} icon={<Icon as={Building2} />} hint={`${intToText(totals?.institutionsNeedingAttention ?? 0)} need attention`} muted={!totals?.institutions} />
+            <StatCard label="Current Staff" value={intToText(totals?.currentStaff ?? 0)} icon={<Icon as={Users} />} tone="info" muted={!totals?.currentStaff} />
+            <StatCard label="Compliant" value={intToText(totals?.compliant ?? 0)} icon={<Icon as={ShieldCheck} />} hint={`${intToText(totals?.dueSoon ?? 0)} due soon`} muted={!totals?.compliant} />
+            <StatCard label="Expired Or Not Cleared" value={intToText((totals?.expired ?? 0) + (totals?.notCleared ?? 0))} icon={<Icon as={TriangleAlert} />} tone="danger" muted={!totals?.expired && !totals?.notCleared} />
+          </Grid>
+        </Show>
+        <FilterBar>
+          <Select id="ddlInstitutionComplianceOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
+          <Select id="ddlInstitutionComplianceType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
+          <Select id="ddlInstitutionComplianceStatus" label="Compliance" placeholder="All" clearable searchable={false} options={INSTITUTION_COMPLIANCE_STATUS_OPTIONS} value={filter.complianceStatus} onChange={handleFilter('complianceStatus')} />
+        </FilterBar>
+        <Show when={list.error}>
+          <Alert tone="danger" title={INSTITUTION_COMPLIANCE_TITLE}>{errorMessage(list.error)}</Alert>
+        </Show>
+        <DataTable
+          level="secondary"
+          id="tblInstitutionCompliance"
+          columns={columns}
+          data={list.data?.items ?? []}
+          getRowId={(row) => intToText(row.id)}
+          loading={list.isLoading || list.isFetching}
+          exportFileName="safe-environment-compliance"
+          exportAll={{ load: loadAll, onError: (error) => { notify.failure(INSTITUTION_COMPLIANCE_TITLE, error) } }}
+          emptyTitle="No Institutions Found"
+          emptyDescription="Try a different search or filter."
+          server={{ total: list.data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

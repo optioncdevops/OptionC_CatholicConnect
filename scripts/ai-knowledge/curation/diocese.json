@@ -149,28 +149,33 @@
     },
     "/councils": {
       "titleEs": "Consejos",
-      "purposeEn": "The councils of the diocese with their members and activities: list, add, edit or delete a council.",
-      "purposeEs": "Los consejos de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar un consejo."
+      "purposeEn": "The councils of the diocese with their members and activities: list, add, edit or delete a council. This is where a person is enrolled: open the council and add the user in the Members tab (Add Member). Only after that does the council appear on that user's Ministry Groups page.",
+      "purposeEs": "Los consejos de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar un consejo. Aquí se inscribe a una persona: abra el consejo y agregue al usuario en la pestaña Members (Add Member). Solo después el consejo aparece en la página Grupos de ese usuario.",
+      "related": ["/commissions", "/associations", "/communities", "/ministry-groups"]
     },
     "/commissions": {
       "titleEs": "Comisiones",
-      "purposeEn": "The commissions of the diocese with their members and activities: list, add, edit or delete a commission.",
-      "purposeEs": "Las comisiones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comisión."
+      "purposeEn": "The commissions of the diocese with their members and activities: list, add, edit or delete a commission. This is where a person is enrolled: open the commission and add the user in the Members tab (Add Member). Only after that does the commission appear on that user's Ministry Groups page.",
+      "purposeEs": "Las comisiones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comisión. Aquí se inscribe a una persona: abra la comisión y agregue al usuario en la pestaña Members (Add Member). Solo después la comisión aparece en la página Grupos de ese usuario.",
+      "related": ["/councils", "/associations", "/communities", "/ministry-groups"]
     },
     "/associations": {
       "titleEs": "Asociaciones",
-      "purposeEn": "The associations of the diocese with their members and activities: list, add, edit or delete an association.",
-      "purposeEs": "Las asociaciones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una asociación."
+      "purposeEn": "The associations of the diocese with their members and activities: list, add, edit or delete an association. This is where a person is enrolled: open the association and add the user in the Members tab (Add Member). Only after that does the association appear on that user's Ministry Groups page.",
+      "purposeEs": "Las asociaciones de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una asociación. Aquí se inscribe a una persona: abra la asociación y agregue al usuario en la pestaña Members (Add Member). Solo después la asociación aparece en la página Grupos de ese usuario.",
+      "related": ["/councils", "/commissions", "/communities", "/ministry-groups"]
     },
     "/communities": {
       "titleEs": "Comunidades",
-      "purposeEn": "The communities of the diocese with their members and activities: list, add, edit or delete a community.",
-      "purposeEs": "Las comunidades de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comunidad."
+      "purposeEn": "The communities of the diocese with their members and activities: list, add, edit or delete a community. This is where a person is enrolled: open the community and add the user in the Members tab (Add Member). Only after that does the community appear on that user's Ministry Groups page.",
+      "purposeEs": "Las comunidades de la diócesis con sus miembros y actividades: lista, agregar, editar o eliminar una comunidad. Aquí se inscribe a una persona: abra la comunidad y agregue al usuario en la pestaña Members (Add Member). Solo después la comunidad aparece en la página Grupos de ese usuario.",
+      "related": ["/councils", "/commissions", "/associations", "/ministry-groups"]
     },
     "/ministry-groups": {
       "titleEs": "Grupos",
-      "purposeEn": "The ministries the signed-in user is an active member of, with the details of each (read only): Members, Activities and Minutes Of Meeting.",
-      "purposeEs": "Los ministerios de los que el usuario es miembro activo, con el detalle de cada uno (solo lectura): Miembros, Actividades y Actas de Reunión."
+      "purposeEn": "A personal page: it shows only the councils, commissions, associations and communities where the signed-in user is an Active member (read only: Members, Activities, Minutes Of Meeting), so it is empty until the user is enrolled. Nobody is added here: enrol a user on the Councils, Commissions, Associations or Communities page (Members tab, Add Member, Status Active). Edit is for an active Director, President or Vice President.",
+      "purposeEs": "Página personal: solo muestra los consejos, comisiones, asociaciones y comunidades donde el usuario es miembro Activo (solo lectura: Members, Activities, Minutes Of Meeting), por lo que está vacía hasta que lo inscriban. Aquí no se agrega a nadie: se inscribe al usuario en la página Consejos, Comisiones, Asociaciones o Comunidades (pestaña Members, Add Member, Status Active). Edit es para un Director, Presidente o Vicepresidente activo.",
+      "related": ["/councils", "/commissions", "/associations", "/communities"]
     },
     "/programs": {
       "titleEs": "Programas",

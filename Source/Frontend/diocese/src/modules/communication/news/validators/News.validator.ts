@@ -5,10 +5,10 @@ import type { NewsFile } from '../types/News.types'
 /** The column sizes of dbo.News and dbo.NewsTag (script 158) and the rules of the News validators (DPCommon); the API is authoritative. */
 export const NEWS_FIELD_LIMITS = Object.freeze({ title: 200, author: 150, shortDescription: 500, description: 100000, url: 500, tag: 50, tagsMax: 10 } as const)
 
-/** The file rules of the API: the banner and the gallery JPEG or PNG of at most 5 MB (at most 20 gallery images), the attachments PDF of at most 10 MB (at most 10). */
+/** The file rules of the API: the banner and the gallery JPEG or PNG and the attachments PDF, each at most 1 MB on this form (the API allows 5 MB and 10 MB), at most 20 gallery images and 10 attachments. */
 export const NEWS_FILE_LIMITS = Object.freeze({
-  image: { maxSizeMb: 5, extensions: ['jpg', 'jpeg', 'png'], maxCount: 20 },
-  attachment: { maxSizeMb: 10, extensions: ['pdf'], maxCount: 10 },
+  image: { maxSizeMb: 1, extensions: ['jpg', 'jpeg', 'png'], maxCount: 20 },
+  attachment: { maxSizeMb: 1, extensions: ['pdf'], maxCount: 10 },
 } as const)
 
 /** The news types (`NewsType`): 1 Vatican, 2 Diocese, 3 Parish. */
@@ -47,14 +47,14 @@ export const NEWS_MESSAGES = Object.freeze({
   tagInvalid: 'Each Tag Must Be 1 To 50 Characters.',
   tagDuplicate: 'Each Tag Can Be Added Only Once.',
   statusInvalid: 'Status Is Not Valid.',
-  publishDateRequired: 'Publish Date Is Required.',
+  publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   tooManyFiles: 'A News Item Holds At Most 20 Gallery Images And 10 Attachments.',
   imageInvalidType: 'Image Must Be A PNG Or JPEG Image.',
-  imageTooLarge: 'Image Must Be 5 MB Or Smaller.',
+  imageTooLarge: 'Image Must Be 1 MB Or Smaller.',
   attachmentInvalidType: 'Attachment Must Be A PDF File.',
-  attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
+  attachmentTooLarge: 'Attachment Must Be 1 MB Or Smaller.',
 } as const)
 
 /** An absolute http or https address (the API checks the same with `Uri`). */
@@ -106,8 +106,7 @@ export const newsSchema = z
       .refine((tags) => new Set(tags.map((tag) => tag.trim().toLowerCase())).size === tags.length, NEWS_MESSAGES.tagDuplicate),
     status: z.string().min(1, NEWS_MESSAGES.statusInvalid),
     newsId: z.string(),
-    publishDate: z.string(),
-    publishTime: z.string(),
+    publishAt: z.string(),
     expiresAt: z.string(),
     isFeatured: z.boolean(),
     allParishes: z.boolean(),
@@ -115,10 +114,9 @@ export const newsSchema = z
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
-    const publishAt = v.publishDate === '' ? '' : `${v.publishDate}T${v.publishTime || '00:00'}`
-    // A draft needs no Publish Date; a published or archived item does.
-    if (v.status !== NEWS_STATUS.draft && v.publishDate === '') ctx.addIssue({ code: 'custom', path: ['publishDate'], message: NEWS_MESSAGES.publishDateRequired })
-    if (publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtBeforePublishAt })
+    // A draft needs no Publish At; a published or archived item does.
+    if (v.status !== NEWS_STATUS.draft && v.publishAt === '') ctx.addIssue({ code: 'custom', path: ['publishAt'], message: NEWS_MESSAGES.publishAtRequired })
+    if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtBeforePublishAt })
     if (!v.allParishes && v.parishIds.length === 0) ctx.addIssue({ code: 'custom', path: ['parishIds'], message: NEWS_MESSAGES.parishesRequired })
   })
 
@@ -132,8 +130,8 @@ export interface NewsFilesCheck {
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
 /**
- * The files of a kind (`NEWS_FILE_KIND`) that may be added to an item that already holds `existing`: a gallery image JPEG or PNG of at most 5 MB, an attachment a
- * PDF of at most 10 MB, and no more than the room left (20 gallery images, 10 attachments). A file of the wrong type or size is left out; past the room the rest
+ * The files of a kind (`NEWS_FILE_KIND`) that may be added to an item that already holds `existing`: a gallery image JPEG or PNG of at most 1 MB, an attachment a
+ * PDF of at most 1 MB, and no more than the room left (20 gallery images, 10 attachments). A file of the wrong type or size is left out; past the room the rest
  * is left out. The server checks the bytes and the count again.
  */
 export const validateNewsFiles = (existing: NewsFile[], next: File[], kind: number): NewsFilesCheck => {

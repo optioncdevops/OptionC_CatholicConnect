@@ -77,7 +77,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure.Models.Input.AIDataTool
         public string Procedure { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the period (today, week, month, next30), or null for the default of the tool.
+        /// Gets or sets the period (today, week, month, next7, next30), or null for the default of the tool.
         /// </summary>
         public string? Period { get; set; }
 

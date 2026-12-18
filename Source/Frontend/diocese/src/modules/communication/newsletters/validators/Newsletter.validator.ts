@@ -5,10 +5,10 @@ import type { NewsletterUploadKind } from '../types/Newsletter.types'
 /** The column sizes of dbo.Newsletter and the rules of the Newsletter validators (DPCommon, Newsletter contract section 1); the API is authoritative. */
 export const NEWSLETTER_FIELD_LIMITS = Object.freeze({ title: 200, issuePeriod: 100, shortDescription: 500, url: 500 } as const)
 
-/** The file rules of the API: one issue file PDF, PNG or JPEG of at most 10 MB, one cover JPEG or PNG of at most 5 MB. */
+/** The file rules of the API: one issue file PDF, PNG or JPEG and one cover JPEG or PNG, each at most 1 MB on this form (the API allows 10 MB and 5 MB). */
 export const NEWSLETTER_FILE_LIMITS = Object.freeze({
-  issueFile: { maxSizeMb: 10, extensions: ['pdf', 'png', 'jpg', 'jpeg'] },
-  cover: { maxSizeMb: 5, extensions: ['png', 'jpg', 'jpeg'] },
+  issueFile: { maxSizeMb: 1, extensions: ['pdf', 'png', 'jpg', 'jpeg'] },
+  cover: { maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg'] },
 } as const)
 
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
@@ -46,9 +46,9 @@ export const NEWSLETTER_MESSAGES = Object.freeze({
   publishAtRequired: 'Publish Date Is Required.',
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
-  issueFileTooLarge: 'Newsletter File Must Be 10 MB Or Smaller.',
+  issueFileTooLarge: 'Newsletter File Must Be 1 MB Or Smaller.',
   issueFileInvalidType: 'Newsletter File Must Be A PDF, PNG Or JPEG File.',
-  coverTooLarge: 'Cover Must Be 5 MB Or Smaller.',
+  coverTooLarge: 'Cover Must Be 1 MB Or Smaller.',
   coverInvalidType: 'Cover Must Be A PNG Or JPEG Image.',
   fileRequiredToPublish: 'Upload The Newsletter File Before Publishing.',
 } as const)
@@ -69,8 +69,8 @@ export const isFileRequiredToPublish = (status: string, sourceType: string): boo
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
 /**
- * The problem of a queued upload (`issueFile` or `cover`), or `undefined`: the issue file a PDF, PNG or JPEG of at most 10 MB, the cover a PNG or JPEG of at most
- * 5 MB, one file each (a new one replaces the stored one). The dropzone rejects a wrong type or size with the same limits; the server checks the bytes again.
+ * The problem of a queued upload (`issueFile` or `cover`), or `undefined`: the issue file a PDF, PNG or JPEG of at most 1 MB, the cover a PNG or JPEG of at most
+ * 1 MB, one file each (a new one replaces the stored one). The dropzone rejects a wrong type or size with the same limits; the server checks the bytes again.
  */
 export const validateNewsletterFiles = (files: File[], kind: NewsletterUploadKind): string | undefined => {
   const isIssueFile = kind === 'issueFile'
