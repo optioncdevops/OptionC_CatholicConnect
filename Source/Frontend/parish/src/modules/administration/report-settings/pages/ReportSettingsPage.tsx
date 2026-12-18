@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Cross, Droplet, Plus, Ring, Wheat } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
@@ -12,6 +13,9 @@ import { CertificateTemplateDialog } from './partials/CertificateTemplateDialog'
 import { CertificateTemplateList } from './partials/CertificateTemplateList'
 
 const PAGE_TITLE = 'Report Settings'
+
+/** The icon of each sacrament tab, by section key. */
+const SECTION_ICONS: Readonly<Record<string, AppIconComponent>> = { Baptism: Droplet, HolyCommunion: Wheat, Confirmation: Cross, Matrimony: Ring }
 
 /**
  * Report Settings (menu "Report Settings" under Administration, feature 127): one tab per sacrament certificate, each listing the built-in layouts, the designs of
@@ -56,8 +60,8 @@ export default function ReportSettingsPage() {
         actions={access.canWrite ? <Button id="btnNewTemplate" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ kind: 'create' }) }}>New Template</Button> : undefined}
       />
       <PagePanel>
-        <Tabs id="navCertificateTemplates" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
-        <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
+        <Tabs id="navCertificateTemplates" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title, icon: <Icon as={SECTION_ICONS[item.key] ?? Droplet} /> }))} value={tab} onChange={setTab} />
+        <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
       </PagePanel>
       <Show when={dialog !== null}>
         {dialog && <CertificateTemplateDialog mode={dialog} templates={all} pageTitle={PAGE_TITLE} onClose={() => { setDialog(null) }} onCreated={handleCreated} />}

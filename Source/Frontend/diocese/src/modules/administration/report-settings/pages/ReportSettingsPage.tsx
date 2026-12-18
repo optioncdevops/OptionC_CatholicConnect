@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { useCallback, useState, type ReactNode } from 'react'
+import { Cross, Droplet, Plus, Ring, Wheat } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
@@ -12,6 +12,14 @@ import { CertificateTemplateDialog } from './partials/CertificateTemplateDialog'
 import { CertificateTemplateList } from './partials/CertificateTemplateList'
 
 const PAGE_TITLE = 'Report Settings'
+
+/** The icon of each sacrament tab (by section key). */
+const SECTION_ICONS: Record<string, ReactNode> = {
+  Baptism: <Icon as={Droplet} />,
+  HolyCommunion: <Icon as={Wheat} />,
+  Confirmation: <Icon as={Cross} />,
+  Matrimony: <Icon as={Ring} />,
+}
 
 /**
  * Report Settings of the diocese (menu "Report Settings", Diocese feature 76): one tab per sacrament certificate, each listing the built-in layouts and the diocese's
@@ -55,7 +63,7 @@ export default function ReportSettingsPage() {
         actions={access.canWrite ? <Button id="btnNewTemplate" variant="primary" startIcon={<Icon as={Plus} />} onClick={() => { setDialog({ kind: 'create' }) }}>New Template</Button> : undefined}
       />
       <PagePanel>
-        <Tabs id="navCertificateTemplates" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title }))} value={tab} onChange={setTab} />
+        <Tabs id="navCertificateTemplates" items={SACRAMENT_SECTIONS.map((item) => ({ key: item.key, id: `tab${item.key}`, label: item.title, icon: SECTION_ICONS[item.key] }))} value={tab} onChange={setTab} />
         <CertificateTemplateList key={section.key} pageTitle={PAGE_TITLE} section={section} templates={templatesOf(all, section.sacramentType)} canWrite={access.canWrite} onOpenDialog={setDialog} onDesign={handleDesign} />
 
       </PagePanel>

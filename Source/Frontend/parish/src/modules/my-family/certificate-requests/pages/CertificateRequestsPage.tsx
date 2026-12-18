@@ -118,7 +118,7 @@ export default function CertificateRequestsPage() {
         exportFileName="certificate-requests"
         emptyTitle="No Certificate Requests"
         emptyDescription={access.canWrite ? 'Ask for a certificate with New Request.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState, allowAll: true }}
       />
       <NewCertificateRequestDialog open={newOpen} pageTitle={PAGE_TITLE} onClose={() => { setNewOpen(false) }} />
       <CertificateHistoryDialog item={historyOf} pageTitle={PAGE_TITLE} onClose={() => { setHistoryOf(null) }} />

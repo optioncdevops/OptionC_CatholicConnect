@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from '@app/components/icons/fontAwesome'
+import { Building2, Hash, Layers, Plus } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -15,9 +15,9 @@ type AIProviderTab = (typeof AI_PROVIDER_TABS)[keyof typeof AI_PROVIDER_TABS]
 
 /** The sections of the page, in the order they are shown. */
 const TAB_ITEMS: TabItem<AIProviderTab>[] = [
-  { key: AI_PROVIDER_TABS.providers, id: 'tabAIProviders', label: 'Providers' },
-  { key: AI_PROVIDER_TABS.models, id: 'tabAIModels', label: 'Models' },
-  { key: AI_PROVIDER_TABS.weights, id: 'tabAITokenWeights', label: 'Token Weights' },
+  { key: AI_PROVIDER_TABS.providers, id: 'tabAIProviders', label: 'Providers', icon: <Icon as={Building2} /> },
+  { key: AI_PROVIDER_TABS.models, id: 'tabAIModels', label: 'Models', icon: <Icon as={Layers} /> },
+  { key: AI_PROVIDER_TABS.weights, id: 'tabAITokenWeights', label: 'Token Weights', icon: <Icon as={Hash} /> },
 ]
 
 /** The tab id the panel of each key points back at. */

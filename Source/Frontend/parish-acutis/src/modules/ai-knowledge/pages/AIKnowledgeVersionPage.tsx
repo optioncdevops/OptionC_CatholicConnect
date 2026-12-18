@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Ban, Upload } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Ban, BookOpen, ClipboardCheck, FileText, Upload } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
@@ -57,9 +57,9 @@ export default function AIKnowledgeVersionPage() {
   const activeTab = tab === AI_KNOWLEDGE_VERSION_TABS.review && !isDraft ? AI_KNOWLEDGE_VERSION_TABS.pages : tab
   const recordName = version ? `${aiKnowledgePortalLabel(version.portalCode)} version ${String(version.versionNumber)}` : undefined
   const tabs: TabItem<AIKnowledgeVersionTab>[] = [
-    { key: AI_KNOWLEDGE_VERSION_TABS.pages, id: TAB_IDS.pages, label: 'Pages' },
-    { key: AI_KNOWLEDGE_VERSION_TABS.glossary, id: TAB_IDS.glossary, label: 'Glossary' },
-    ...(isDraft ? [{ key: AI_KNOWLEDGE_VERSION_TABS.review, id: TAB_IDS.review, label: 'Review Changes' }] : []),
+    { key: AI_KNOWLEDGE_VERSION_TABS.pages, id: TAB_IDS.pages, label: 'Pages', icon: <Icon as={FileText} /> },
+    { key: AI_KNOWLEDGE_VERSION_TABS.glossary, id: TAB_IDS.glossary, label: 'Glossary', icon: <Icon as={BookOpen} /> },
+    ...(isDraft ? [{ key: AI_KNOWLEDGE_VERSION_TABS.review, id: TAB_IDS.review, label: 'Review Changes', icon: <Icon as={ClipboardCheck} /> }] : []),
   ]
   //#endregion
 

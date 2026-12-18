@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Eye } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { CircleCheck, CircleX, ClipboardCheck, Eye, List, Send, Undo2 } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -19,6 +19,9 @@ import {
 import { APPLICANT_SORT_OPTIONS, DEFAULT_APPLICANT_SORT, HIRING_HINTS, QUALIFIED_FILTER_OPTIONS, VIEWED_FILTER_OPTIONS } from '../validators/Applicant.validator'
 
 const PAGE_TITLE = 'Applicants'
+
+/** The icon of each status tab button, by tab key (the Active tab, then the status values 1 to 5). */
+const STATUS_ICONS: Record<string, ReactNode> = { active: <Icon as={List} />, '1': <Icon as={Send} />, '2': <Icon as={ClipboardCheck} />, '3': <Icon as={CircleCheck} />, '4': <Icon as={CircleX} />, '5': <Icon as={Undo2} /> }
 
 /**
  * Applicants (`/applicants`, posters only; the job id may come in `location.state`, PHASE.md JP5 F1, D5-3): a job picker searched on the server, the job's
@@ -45,7 +48,7 @@ export default function ApplicantListPage() {
   //#region Functions
   const open = (row: ApplicantRow) => { void navigate(APPLICANT_PATHS.details, { state: { id: row.applicationId } }) }
   const jobOptions = useMemo(() => jobPickerOptions(jobs.data, counts.data), [jobs.data, counts.data])
-  const tabs = useMemo(() => statusTabs(counts.data).map(({ badge, label, ...tab }) => ({ ...tab, label: <Row gap={2}>{label}<Badge tone="neutral">{badge}</Badge></Row> })), [counts.data])
+  const tabs = useMemo(() => statusTabs(counts.data).map(({ badge, label, ...tab }) => ({ ...tab, icon: STATUS_ICONS[tab.key], label: <Row gap={2}>{label}<Badge tone="neutral">{badge}</Badge></Row> })), [counts.data])
   //#endregion
 
   //#region Handlers

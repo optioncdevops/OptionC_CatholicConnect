@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { BookUser, Building2, CalendarClock, Church, HandHeart, Info } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Badge, PageSpinner, PrimaryCard, RichTextView, SecondaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Alert, Badge, Icon, PageSpinner, PrimaryCard, RichTextView, SecondaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { useMyParishProfile } from '../hooks/useMyParishProfile'
 import type { MyParishClergy, MyParishMassTime, MyParishMinistry, MyParishOfficeDay, MyParishProfileTabKey, MyParishStaff } from '../types/MyParishProfile.types'
@@ -11,6 +13,9 @@ import { MY_PARISH_PROFILE_TABS, massWhen, ministryKindName, myParishAddress, my
 
 const PAGE_TITLE = 'My Parish Profile'
 const TABS_ID = 'tabsMyParishProfile'
+
+/** The icon of each tab. */
+const TAB_ICONS: Readonly<Record<MyParishProfileTabKey, AppIconComponent>> = { information: Info, clergy: Church, massSchedule: CalendarClock, officeTimings: Building2, ministries: HandHeart, staff: BookUser }
 
 /**
  * My Parish Profile (`/my-parish-profile`, menu "My Family", feature 310, scripts 885 and 887): the signed-in member's parish, read only, in six tabs: the
@@ -28,7 +33,7 @@ export default function MyParishProfilePage() {
   //#endregion
 
   //#region Functions
-  const tabs = useMemo<TabItem<MyParishProfileTabKey>[]>(() => MY_PARISH_PROFILE_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label })), [])
+  const tabs = useMemo<TabItem<MyParishProfileTabKey>[]>(() => MY_PARISH_PROFILE_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={TAB_ICONS[item.key]} /> })), [])
   //#endregion
 
   //#region Columns

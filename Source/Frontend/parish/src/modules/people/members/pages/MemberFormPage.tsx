@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Cross, Droplet, HeartPulse, Ring, Save, Trash2, Undo2, Wheat, X } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -25,6 +26,9 @@ const PAGE_TITLE = 'Member Details'
 
 /** The id of the sacrament tabs (its tab and panel ids derive from it). */
 const SACRAMENT_TABS_ID = 'tabsMemberSacraments'
+
+/** The icon of each sacrament tab. */
+const SACRAMENT_TAB_ICONS: Readonly<Record<MemberSacramentTab, AppIconComponent>> = { baptism: Droplet, eucharist: Wheat, confirmation: Cross, matrimony: Ring, anointing: HeartPulse }
 
 /** The gender values of the API: 0 male, 1 female. */
 const GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
@@ -95,7 +99,7 @@ export default function MemberFormPage() {
   //#endregion
 
   //#region Functions
-  const sacramentTabs: TabItem<MemberSacramentTab>[] = MEMBER_SACRAMENT_TABS.map(({ key, id: tabId, label }) => ({ key, id: tabId, label }))
+  const sacramentTabs: TabItem<MemberSacramentTab>[] = MEMBER_SACRAMENT_TABS.map(({ key, id: tabId, label }) => ({ key, id: tabId, label, icon: <Icon as={SACRAMENT_TAB_ICONS[key]} /> }))
   const today = todayIsoDate()
   const goToList = () => { void navigate('/members') }
   const clearProgram = useCallback(() => { setValue('programId', '', { shouldDirty: true }) }, [setValue])

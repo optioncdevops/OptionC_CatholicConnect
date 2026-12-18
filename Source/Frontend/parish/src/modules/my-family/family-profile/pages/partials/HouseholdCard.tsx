@@ -26,8 +26,7 @@ export function HouseholdCard({ household }: HouseholdCardProps) {
     <PortalCard
       id="sectionHousehold"
       title="Household"
-      icon={<Icon as={Home} size="md" />}
-      description="The household your family belongs to. Contact the parish office to change it."
+      icon={<Icon as={Home} size="md" />}
       actions={
         <Show when={household.isHead}>
           <Row gap={2} wrap>
