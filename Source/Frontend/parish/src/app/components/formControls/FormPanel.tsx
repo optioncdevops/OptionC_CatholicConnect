@@ -28,7 +28,8 @@ export interface FormPanelSectionProps {
   note?: ReactNode
   /** Id of the section (`sectionBasicInformation`). */
   id?: string
-  title: string
+  /** The section title; left out, the section has no header (a form that is one group of fields, where a title would only repeat the page). */
+  title?: string
   /** What the section is for, shown as an info icon with a tooltip. */
   description?: string
   icon?: ReactNode
@@ -58,8 +59,8 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
   const hasProgress = progress !== undefined && progress.total > 0
   const complete = hasProgress && progress.done >= progress.total
   return (
-    <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-3 sm:px-4">
-      <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
+    <section id={id} role="group" aria-labelledby={title ? headingId : undefined} className={title ? "min-w-0 px-3 py-3 sm:px-4" : "min-w-0 px-3 py-4 sm:px-4 sm:py-5"}>
+      {title ? <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
         <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
         <div className="flex items-center gap-1">
           <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>
@@ -77,7 +78,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
             {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} of ${String(progress.total)} required`}
           </span>
         )}
-      </div>
+      </div> : null}
       <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{note}{children}</div></SectionProgressContext.Provider>
     </section>
   )

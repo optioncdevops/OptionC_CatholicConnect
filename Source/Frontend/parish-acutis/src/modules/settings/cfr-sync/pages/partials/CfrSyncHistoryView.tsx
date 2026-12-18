@@ -119,8 +119,8 @@ export function CfrSyncHistoryView({ config }: CfrSyncHistoryViewProps) {
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id="filterCfrHistoryType" label="Type" placeholder="All Types" searchable={false} clearable={false} options={cfrSyncHistoryTypeOptions(config)} value={typeChoice} onChange={(value) => { setTypeChoice(value ?? CFR_SYNC_ALL_TYPES) }} />
-        <Select id="filterCfrHistoryStatus" label="Status" placeholder="All Statuses" searchable={false} clearable={false} options={cfrSyncHistoryStatusOptions()} value={statusChoice} onChange={(value) => { setStatusChoice(value ?? CFR_SYNC_ALL_STATUSES) }} />
+        <Select id="filterCfrHistoryType" label="Type" placeholder="All Types" clearable={false} options={cfrSyncHistoryTypeOptions(config)} value={typeChoice} onChange={(value) => { setTypeChoice(value ?? CFR_SYNC_ALL_TYPES) }} />
+        <Select id="filterCfrHistoryStatus" label="Status" placeholder="All Statuses" clearable={false} options={cfrSyncHistoryStatusOptions()} value={statusChoice} onChange={(value) => { setStatusChoice(value ?? CFR_SYNC_ALL_STATUSES) }} />
       </FilterBar>
       <CfrSyncHistoryTable key={`${typeChoice}-${statusChoice}`} config={config} typeChoice={typeChoice} statusChoice={statusChoice} />
     </Stack>

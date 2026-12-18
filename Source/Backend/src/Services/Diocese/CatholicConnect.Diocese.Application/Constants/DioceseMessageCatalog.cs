@@ -190,6 +190,15 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: a person id is not a valid identifier.</summary>
         public const string PersonInvalid = "Select A Valid Person.";
 
+        /// <summary>Validation: the bishop of the diocese details is missing.</summary>
+        public const string BishopRequired = "Bishop Is Required.";
+
+        /// <summary>Validation: the bishop's secretary of the diocese details is missing.</summary>
+        public const string BishopSecretaryRequired = "Bishop's Secretary Is Required.";
+
+        /// <summary>Validation: the administrator of the diocese details is missing.</summary>
+        public const string AdministratorRequired = "Administrator Is Required.";
+
         /// <summary>Validation: vicariate code too long.</summary>
         public const string VicariateCodeTooLong = "Id Is Too Long.";
 

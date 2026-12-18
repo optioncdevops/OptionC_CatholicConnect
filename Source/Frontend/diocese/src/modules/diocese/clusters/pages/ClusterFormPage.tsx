@@ -25,7 +25,7 @@ const EDIT_TITLE = 'Edit Cluster'
 /**
  * Add (`/add-cluster`) and edit (`/edit-cluster`, the id in `location.state`) a cluster: its Id, name, two or more parishes (only parishes without a parish
  * priest; a parish of another cluster cannot be chosen), the main parish (one of the chosen parishes), the parish priest (a pastor who serves no parish; he becomes
- * the parish priest of the main parish and can sign in to the Parish portal and its Cluster Dashboard) and notes. The edit page also lists the clergy serving the
+ * the parish priest of every parish of the cluster, script 927, and can sign in to the Parish portal and its Cluster Dashboard) and notes. The edit page also lists the clergy serving the
  * cluster; while other clergy serve it, the main parish stays (the server refuses the change). Other clergy are assigned on the Pastor Transfer page.
  */
 export default function ClusterFormPage() {
@@ -120,12 +120,12 @@ export default function ClusterFormPage() {
             <FormTextField id="txtName" control={control} name="name" label="Cluster Name" required autoFocus={!codeIsFirst} placeholder="Enter Cluster Name" maxLength={CLUSTER_FIELD_LIMITS.name} />
             {/* Parishes take two columns, so Id, Name and Parishes fill the first row and Main Parish and Parish Priest sit together on the second. */}
             <FormSpan span={2}>
-              <FormMultiSelect id="ddlParishes" scrollable control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
+              <FormMultiSelect id="ddlParishes" control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
             </FormSpan>
             <FormSelect id="ddlMainParish" control={control} name="mainParishId" label="Main Parish" required placeholder="Select main parish" options={mainParishOptions} disabled={mainParishLocked}
               hint={mainParishLocked ? 'Clergy serve this cluster: transfer them first to change the main parish.' : 'Choose one of the selected parishes.'} />
             <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" required placeholder="Select parish priest" options={pastorOptions}
-              hint="Only pastors who serve no parish are listed. The pastor chosen becomes the parish priest of the main parish and can sign in to the Parish portal to see the Cluster Dashboard." />
+              hint="Only pastors who serve no parish are listed. The pastor chosen becomes the parish priest of every selected parish and can sign in to the Parish portal to see the Cluster Dashboard." />
           </FormGrid>
         </FormSection>
 

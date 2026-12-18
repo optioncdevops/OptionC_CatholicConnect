@@ -25,6 +25,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
                 ZipCode = "12345",
                 Email = "office@example.org",
                 Mobile = "(555) 123-4567",
+                BishopName = "Bishop Example",
                 AdminFirstName = "First",
                 AdminLastName = "Last",
                 AdminGender = 0,
@@ -50,7 +51,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
                 CountryId = input.CountryId,
                 ZipCode = input.ZipCode,
                 Email = input.Email,
-                Mobile = input.Mobile
+                Mobile = input.Mobile,
+                BishopName = input.BishopName
             };
         }
 
@@ -97,7 +99,6 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
             input.Fax = "5551234569";
             input.Website = "https://diocese.example.org";
             input.CustomersType = CustomersType.TemporarilyClosed;
-            input.BishopName = "Bishop Example";
 
             Assert.True(new DioceseDTOValidator().Validate(input).IsValid);
         }
@@ -254,6 +255,24 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
             input.CustomersType = (CustomersType)9;
 
             Assert.Contains(ParishAcutisMessages.CustomersTypeInvalid, Messages(input));
+        }
+
+        [Fact]
+        public void Add_BishopNameEmpty_IsRefused()
+        {
+            var input = Valid();
+            input.BishopName = " ";
+
+            Assert.Contains(ParishAcutisMessages.BishopNameRequired, Messages(input));
+        }
+
+        [Fact]
+        public void Update_BishopNameMissing_IsRefused()
+        {
+            var input = ValidUpdate();
+            input.BishopName = null;
+
+            Assert.Contains(ParishAcutisMessages.BishopNameRequired, UpdateMessages(input));
         }
 
         [Fact]

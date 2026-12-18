@@ -101,13 +101,17 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIProvider
         public void ChatSetting_DefaultsAndNormalisation()
         {
             var defaults = new AIChatSetting();
-            var normalised = new AIChatSetting { MaxOutputTokens = 0, HistoryMessages = 1, ConversationMessages = -5, ConnectionTestMaxTokens = 0, TestMessageMaxTokens = 0, RequestTimeoutSeconds = 0, MaxResponseBytes = 0, AnthropicBaseUrl = " ", AnthropicVersion = "" };
+            var normalised = new AIChatSetting { MaxOutputTokens = 0, HistoryMessages = 1, ConversationMessages = -5, ConnectionTestMaxTokens = 0, TestMessageMaxTokens = 0, TruncatedAnswerRetryFactor = 0, TruncatedAnswerRetryMaxTokens = 0, RequestTimeoutSeconds = 0, MaxResponseBytes = 0, AnthropicBaseUrl = " ", AnthropicVersion = "" };
 
             Assert.Equal(1024, defaults.MaxOutputTokens);
             Assert.Equal(6, defaults.HistoryMessages);
             Assert.Equal(500, defaults.ConversationMessages);
-            Assert.Equal(16, defaults.ConnectionTestMaxTokens);
-            Assert.Equal(64, defaults.TestMessageMaxTokens);
+            Assert.Equal(256, defaults.ConnectionTestMaxTokens);
+            Assert.Equal(512, defaults.TestMessageMaxTokens);
+            Assert.Equal(4, defaults.TruncatedAnswerRetryFactor);
+            Assert.Equal(8192, defaults.TruncatedAnswerRetryMaxTokens);
+            Assert.Equal(4, normalised.TruncatedAnswerRetryFactor);
+            Assert.Equal(8192, normalised.TruncatedAnswerRetryMaxTokens);
             Assert.Equal(60, defaults.RequestTimeoutSeconds);
             Assert.Equal(1_000_000, defaults.MaxResponseBytes);
             Assert.Equal("https://api.anthropic.com", defaults.AnthropicBaseUrl);
@@ -115,8 +119,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIProvider
             Assert.Equal(1024, normalised.MaxOutputTokens);
             Assert.Equal(6, normalised.HistoryMessages);
             Assert.Equal(500, normalised.ConversationMessages);
-            Assert.Equal(16, normalised.ConnectionTestMaxTokens);
-            Assert.Equal(64, normalised.TestMessageMaxTokens);
+            Assert.Equal(256, normalised.ConnectionTestMaxTokens);
+            Assert.Equal(512, normalised.TestMessageMaxTokens);
             Assert.Equal(60, normalised.RequestTimeoutSeconds);
             Assert.Equal(1_000_000, normalised.MaxResponseBytes);
             Assert.Equal("https://api.anthropic.com", normalised.AnthropicBaseUrl);

@@ -190,7 +190,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
             <InputField id="txtCongregation" label="Congregation" value={presence.abbreviation ? `${presence.congregationName} (${presence.abbreviation})` : presence.congregationName} readOnly disabled />
             <FormSelect id="ddlProvince" control={control} name="provinceId" label="Province" placeholder="Select province" clearable options={provinceOptions} loading={provinces.isFetching} />
             <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" placeholder="Select arrived on" max={today} autoFocus />
-            <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" searchable={false} options={[...PRESENCE_STATUS_OPTIONS]} />
+            <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...PRESENCE_STATUS_OPTIONS]} />
             <Show when={status === PRESENCE_STATUS_WITHDRAWN_VALUE}>
               <FormTextField id="dtpWithdrawnOn" control={control} name="withdrawnOn" label="Withdrawn On" type="date" required placeholder="Select withdrawn on" max={today} />
             </Show>

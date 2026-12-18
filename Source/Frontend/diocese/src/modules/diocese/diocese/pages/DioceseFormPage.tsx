@@ -127,9 +127,9 @@ export default function DioceseFormPage() {
               <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" required placeholder="Select Bishop" options={toSelectOptions(bishops)} />
-              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" label="Bishop's Secretary" placeholder="Select Bishop's Secretary" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" label="Vicar General" placeholder="Select Vicar General" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlAdministrator" control={control} name="administratorId" label="Administrator" placeholder="Select Administrator" options={toSelectOptions(bishops)} />
+              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" required label="Bishop's Secretary" placeholder="Select Bishop's Secretary" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" required label="Vicar General" placeholder="Select Vicar General" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlAdministrator" control={control} name="administratorId" required label="Administrator" placeholder="Select Administrator" options={toSelectOptions(bishops)} />
               <FormSpan>
                 <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
               </FormSpan>

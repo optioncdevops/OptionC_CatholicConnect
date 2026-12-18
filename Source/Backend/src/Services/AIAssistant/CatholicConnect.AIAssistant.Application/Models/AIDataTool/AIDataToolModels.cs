@@ -57,7 +57,7 @@ namespace CatholicConnect.AIAssistant.Application.Models.AIDataTool
         /// <summary>Gets the tool the model asked for (a tool that is offered to the user).</summary>
         public required AIDataToolDefinition Tool { get; init; }
 
-        /// <summary>Gets the period (today, week, month or next30), or null for the default of the tool.</summary>
+        /// <summary>Gets the period (today, week, month, next7 or next30), or null for the default of the tool.</summary>
         public string? Period { get; init; }
 
         /// <summary>Gets the number of rows wanted, or null for the maximum.</summary>

@@ -1,9 +1,9 @@
-import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BookOpen } from '@app/components/icons/fontAwesome'
-import { Grid, Show, Stack, Text, ScrollArea } from '@app/components/layout'
+import { ExpandableBox, PortalCard } from '@app/components/portal'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { PrayerPassage } from '@app/components/prayer'
-import { Alert, Icon, RichTextView, Skeleton } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
+import { Alert, RichTextView, Skeleton, Icon } from '@app/components/ui'
 import { useAdoration, useLivestream } from '../../../livestream/hooks/useLivestream'
 import { useToday } from '../../hooks/useToday'
 import { JournalCard } from './JournalCard'
@@ -50,8 +50,8 @@ export function TodaySection({ pageTitle, canWrite, onNavigate, onContinueNovena
       <TodayTiles novena={data?.novena ?? null} featured={livestream.data?.featured} adoration={adoration.data} onNavigate={onNavigate} onContinueNovena={onContinueNovena} />
       <TodayAdoration pageTitle={pageTitle} canWrite={canWrite} />
       <Grid cols={2} gap={4} align="stretch">
-        <Card id="cardPrayerOfDay" title="Prayer Of The Day" icon={<Icon as={BookOpen} />} header="band">
-          <ScrollArea id="areaPrayerOfDay" label="Prayer Of The Day" height="md">
+        <PortalCard id="cardPrayerOfDay" icon={<Icon as={BookOpen} size="md" />} title="Prayer Of The Day">
+          <ExpandableBox id="areaPrayerOfDay" label="Prayer Of The Day">
           <PrayerPassage>
             <Show when={hasPrayer}>
               <Show when={Boolean(angelus?.title)}>
@@ -63,8 +63,8 @@ export function TodaySection({ pageTitle, canWrite, onNavigate, onContinueNovena
               <Text id="txtNoPrayerOfDay" tone="muted">No prayer is set for today.</Text>
             </Show>
           </PrayerPassage>
-          </ScrollArea>
-        </Card>
+          </ExpandableBox>
+        </PortalCard>
         <TodaySaint today={data} />
       </Grid>
       <JournalCard pageTitle={pageTitle} canWrite={canWrite} />

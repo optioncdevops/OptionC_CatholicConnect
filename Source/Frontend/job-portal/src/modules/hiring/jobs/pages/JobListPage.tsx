@@ -127,7 +127,7 @@ export default function JobListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : null}
         onRetry={() => { void refetch() }}
-        filters={<Select id="filterJobState" label="State" placeholder="All" value={filters.state} onChange={changeState} options={JOB_STATE_OPTIONS} searchable={false} />}
+        filters={<Select id="filterJobState" label="State" placeholder="All" value={filters.state} onChange={changeState} options={JOB_STATE_OPTIONS} />}
         exportFileName="my-jobs"
         emptyTitle="No Jobs Found"
         emptyDescription="Try a different search or state, or add the first job."

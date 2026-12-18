@@ -112,7 +112,7 @@ export default function ApplicationListPage() {
         searchable={false}
         hidePrint
         columnMenu={false}
-        filters={<Select id="filterApplicationStatus" label="Status" placeholder="All" value={filters.status} onChange={changeStatus} options={APPLICATION_STATUS_OPTIONS} searchable={false} />}
+        filters={<Select id="filterApplicationStatus" label="Status" placeholder="All" value={filters.status} onChange={changeStatus} options={APPLICATION_STATUS_OPTIONS} />}
         emptyTitle="No Applications Yet"
         emptyDescription="The jobs you apply to show here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}

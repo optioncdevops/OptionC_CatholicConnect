@@ -40,7 +40,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
             Assert.DoesNotContain("GetDioceseOverview", block, StringComparison.Ordinal);
             Assert.Contains("at most 2 more tool call(s)", block, StringComparison.Ordinal);
             Assert.Contains("Arguments: none.", block, StringComparison.Ordinal);
-            Assert.Contains("period (today, week, month, next30; default month), limit (a number from 1 to 20)", block, StringComparison.Ordinal);
+            Assert.Contains("period (today, week, month, next7, next30; default month), limit (a number from 1 to 20)", block, StringComparison.Ordinal);
         }
 
         /// <summary>The block shows the maximum rows of the setting and the search rule of a tool that searches.</summary>
@@ -374,6 +374,19 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIDataTool
 
             Assert.Equal("next30", parsed.Request!.Period);
             Assert.Equal(4, parsed.Request.Limit);
+        }
+
+        /// <summary>"Next 7 days" is its own period (today and the 6 days after), so a question about the next week is not answered with the Monday to Sunday week (QC item IMP-63).</summary>
+        [Fact]
+        public void Parse_NextSevenDays_IsAnAcceptedPeriod()
+        {
+            var tools = AIDataToolCatalog.ForPortal(AIChatLimits.ParishPortal);
+            var parsed = AIDataToolRouter.Parse("{\"tool\":\"GetMemberBirthdays\",\"args\":{\"period\":\"next7\"}}", tools, 20);
+
+            Assert.Equal(AIDataToolParseKind.Request, parsed.Kind);
+            Assert.Equal(AIDataToolRequestLimits.PeriodNext7, parsed.Request!.Period);
+            Assert.Contains(AIDataToolRequestLimits.PeriodNext7, AIDataToolRequestLimits.Periods);
+            Assert.Contains("next7", AIDataToolRouter.DescribeArguments(parsed.Request.Tool, 20), StringComparison.Ordinal);
         }
 
         /// <summary>The canonical line escapes a quote in a search, so it stays one valid line.</summary>

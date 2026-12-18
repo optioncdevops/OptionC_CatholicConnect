@@ -80,10 +80,10 @@ export default function InstitutionReportPage() {
       />
       <PagePanel>
         <FilterBar fill>
-          <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
+          <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
           <Select id="ddlInstitutionReportType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
           <Select id="ddlInstitutionReportParish" label="Located In Parish" placeholder="All Parishes" clearable options={parishOptions} loading={options.isLoading} value={filter.locatedInParishId} onChange={handleFilter('locatedInParishId')} />
-          <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable searchable={false} options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
+          <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
         </FilterBar>
         <ReportTable
           id="tblInstitutionReport"

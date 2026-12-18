@@ -11,7 +11,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
             ["/parishes"] = "Parish",
             ["/parish-profile"] = "Parish Profile",
             ["/add-parish"] = "Add Parish",
-            ["/communication-center/:tab?"] = "Communication Center"
+            ["/communication-center/:tab?"] = "Communication Center",
+            ["/"] = "Dashboard"
         };
 
         private static string Humanize(string text)
@@ -41,6 +42,42 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
         public void Humanize_PagesLine_IsRemoved(string line)
         {
             Assert.Equal("Open the Parish page.", Humanize($"Open the Parish page.\n\n{line}"));
+        }
+
+        /// <summary>
+        /// The closing line of an answer drawn from the Dashboard names only the root route "/": it is removed like any other closing line, alone or beside named routes (QC item IMP-68: "Pages: /" was shown to the user).
+        /// </summary>
+        /// <param name="line">The closing line.</param>
+        [Theory]
+        [InlineData("Pages: /")]
+        [InlineData("**Pages:** `/`")]
+        [InlineData("Pages: /.")]
+        [InlineData("Pages: /, /parishes")]
+        [InlineData("Páginas: / /parishes")]
+        public void Humanize_PagesLineWithTheRootRoute_IsRemoved(string line)
+        {
+            Assert.Equal("Your parish has 12 families.", Humanize($"Your parish has 12 families.\n\n{line}"));
+        }
+
+        /// <summary>
+        /// The root route written as `/` inside a sentence is the Dashboard: it becomes its name in bold, or is removed in parentheses. A slash in plain text is not a route and the text is returned unchanged.
+        /// </summary>
+        [Fact]
+        public void Humanize_RootRouteInASentence_BecomesTheDashboardName()
+        {
+            Assert.Equal("Open **Dashboard** to see the cards.", Humanize("Open `/` to see the cards."));
+            Assert.Equal("Open the Dashboard to see the cards.", Humanize("Open the Dashboard (`/`) to see the cards."));
+            const string plain = "Choose and/or pick 1/2 of the options in the list / grid.";
+            Assert.Equal(plain, Humanize(plain));
+        }
+
+        /// <summary>
+        /// A closing line that names only the root route and sits beside no other text leaves the answer unchanged when removing it would leave nothing, so the user never gets an empty answer.
+        /// </summary>
+        [Fact]
+        public void Humanize_OnlyARootPagesLine_KeepsTheText()
+        {
+            Assert.Equal("Pages: /", Humanize("Pages: /"));
         }
 
         /// <summary>

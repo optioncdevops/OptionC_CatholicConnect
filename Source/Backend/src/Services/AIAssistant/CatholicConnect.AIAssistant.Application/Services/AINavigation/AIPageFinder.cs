@@ -107,7 +107,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
         /// Subject words are the words of the message without the stop, locate, page and how-to words (<see cref="HowToWords"/>), in the singular form. Score of a page: for each subject word in its title the rarity weight of the word
         /// (the fewer titles hold it, the more it says; the word that names the portal itself, "diocese" on the Diocese portal, counts <see cref="AINavigationLimits.RelatedPortalWordWeight"/> of that), a word found only in the route or the
         /// parent title counts a third of that, plus <see cref="AINavigationLimits.RelatedActionWordBonus"/> for each how-to word of the message in the title, minus <see cref="AINavigationLimits.RelatedExtraWordPenalty"/> for each title word the
-        /// message does not name. Pages that are not available, have a route that is not a plain address (a ":" parameter) or are the page the user is on are skipped. Pure and deterministic (ties: the shorter route, then the route text).
+        /// message does not name, plus <see cref="AINavigationLimits.RelatedNamedTitleBonus"/> when the message names the whole title of several words in order. Pages that are not available, have a route that is not a plain address (a ":" parameter) or are the page the user is on are skipped. Pure and deterministic (ties: the shorter route, then the route text).
         /// </summary>
         /// <param name="pages">The pages of the Published catalog of the portal.</param>
         /// <param name="message">The user's message.</param>
@@ -200,6 +200,13 @@ namespace CatholicConnect.AIAssistant.Application.Services.AINavigation
                 string[] shownTitle = spanish && titleEs.Length > 0 ? titleEs : titleEn;
                 int extra = shownTitle.Count(word => !subject.Any(term => IsSameWord(term, word)) && !actions.Any(action => IsSameHowToWord(action, word)));
                 score -= extra * AINavigationLimits.RelatedExtraWordPenalty;
+                // a title of several words that the message names whole and in order ("My Household") ranks above the list and form pages of the same topic
+                bool titleNamed = new[] { titleEn, titleEs }.Any(title => title.Length >= AINavigationLimits.RelatedNamedTitleMinWords && title.Length <= words.Length && Enumerable.Range(0, words.Length - title.Length + 1).Any(start => title.Select((word, offset) => IsSameWord(words[start + offset], word)).All(same => same)));
+                if (titleNamed)
+                {
+                    score += AINavigationLimits.RelatedNamedTitleBonus;
+                }
+
                 // a form page (add, edit, import ...) answers a question about that task; for any other question the list page of the topic is the better answer
                 score *= IsFormPageForOtherTask(route, words) ? AINavigationLimits.RelatedFormPageFactor : 1.0;
                 scored.Add((route, score));

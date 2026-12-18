@@ -31,6 +31,8 @@ export interface CardProps {
   header?: CardHeader
   /** Links under the content behind a hairline, split from one another by thin vertical rules. */
   footer?: ReactNode
+  /** Caps the content at a fixed height and scrolls it vertically when it is longer; the title row and the footer stay in place. */
+  scrollable?: boolean
   children?: ReactNode
 }
 
@@ -39,7 +41,7 @@ export interface CardProps {
  * icon chip in colour. The title row (mark, title, supporting line, actions), the content and the footer are the same in every card, and the content grows so a footer
  * always sits at the bottom of a stretched card.
  */
-export function Card({ id, title, description, icon, leading, actions, tone = 'default', compact, header = 'plain', footer, children }: CardProps) {
+export function Card({ id, title, description, icon, leading, actions, tone = 'default', compact, header = 'plain', footer, scrollable, children }: CardProps) {
   const headingId = useId()
   const line = header === 'line'
   const band = header === 'band' || line
@@ -60,7 +62,7 @@ export function Card({ id, title, description, icon, leading, actions, tone = 'd
         </div>
         {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
-      {children ? <div className={cn('flex-1', line ? 'p-[1.125rem]' : band && 'p-4')}>{children}</div> : null}
+      {children ? <div className={cn('flex-1', line ? 'p-[1.125rem]' : band && 'p-4', scrollable && 'max-h-64 overflow-y-auto pr-1')}>{children}</div> : null}
       {footer ? <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 sm:gap-x-0 sm:[&>a]:px-4 sm:[&>a+a]:border-l sm:[&>a+a]:border-line sm:[&>a:first-child]:pl-0">{footer}</div> : null}
     </section>
   )

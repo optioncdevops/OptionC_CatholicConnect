@@ -85,7 +85,7 @@ function ModelForm({ row, providerId, pageTitle, onClose }: ModelFormProps) {
         <FormTextField id="txtModelDisplayName" control={control} name="displayName" label="Display Name" required autoFocus={isEdit} placeholder="Enter display name" maxLength={AI_PROVIDER_FIELD_LIMITS.modelName} autoComplete="off" />
         <FormTextField id="txtModelContextWindow" control={control} name="contextWindow" label="Context Window" placeholder="Enter context window" inputFormat="digits" hint="The most tokens the model reads at once." />
         <FormTextField id="txtModelMaxOutput" control={control} name="maxOutputTokens" label="Max Output Tokens" placeholder="Enter max output tokens" inputFormat="digits" hint="The most tokens the model writes in one answer." />
-        <FormSelect id="ddlModelSize" control={control} name="sizeTier" label="Size" clearable={false} searchable={false} placeholder="Select size" options={[...AI_MODEL_SIZE_OPTIONS]} hint="Small, medium or large. Customers and chat users see it next to the model name." />
+        <FormSelect id="ddlModelSize" control={control} name="sizeTier" label="Size" clearable={false} placeholder="Select size" options={[...AI_MODEL_SIZE_OPTIONS]} hint="Small, medium or large. Customers and chat users see it next to the model name." />
         <FormSwitch id="chkModelSupportsTools" control={control} name="supportsTools" label="Supports Tools" />
         <FormSwitch id="chkModelSupportsStreaming" control={control} name="supportsStreaming" label="Supports Streaming" />
         <FormSwitch id="chkModelSupportsCaching" control={control} name="supportsCaching" label="Supports Caching" />

@@ -1,3 +1,4 @@
+import { PortalCard } from '@app/components/portal'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, EyeOff, HandHeart, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
@@ -7,7 +8,6 @@ import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PillButton, WallCard } from '@app/components/prayer'
 import { Alert, Badge, type BadgeTone, Button, ConfirmDialog, EmptyState, Icon, Skeleton } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeletePrayerRequest, useUpdatePrayerRequestStatus } from '../../../prayer-requests/hooks/usePrayerRequests'
@@ -107,7 +107,7 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
     ? `${intToText(summary.data.intentionCount)} ${summary.data.intentionCount === 1 ? 'intention' : 'intentions'} · ${intToText(summary.data.prayerCount)} ${summary.data.prayerCount === 1 ? 'prayer' : 'prayers'} offered`
     : undefined
   return (
-    <Card id="cardPrayerWall" title="Prayer Wall" actions={description ? <Text size="sm" weight="semibold" tone="muted">{description}</Text> : undefined} icon={<Icon as={HandHeart} />} header="line">
+    <PortalCard id="cardPrayerWall" icon={<Icon as={HandHeart} size="md" />} title="Prayer Wall" actions={description ? <Text size="sm" weight="semibold" tone="muted">{description}</Text> : undefined}>
       <Stack gap={4}>
         <FilterBar fit tight>
           <Select id="filterPrayerWallCategory" label="Category" placeholder="All Categories" value={category === undefined ? '' : intToText(category)} onChange={(value) => { chooseCategory(value ? Number(value) : undefined) }} options={WALL_CHIPS.filter((chip) => chip.category !== undefined).map((chip) => ({ value: intToText(chip.category ?? 0), label: chip.label }))} />
@@ -125,7 +125,7 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
           </Grid>
         </Show>
         <Show when={!wall.isLoading && !wall.error && items.length === 0 && pending.length === 0}>
-          <EmptyState title="No Intentions Yet" description="There are no prayer intentions in this category." icon={<Icon as={HandHeart} />} />
+          <EmptyState title="No Intentions Yet" description="There are no prayer intentions in this category." />
         </Show>
         <Grid cols={2} gap={3}>
           {pending.map((item) => (
@@ -226,7 +226,7 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
         onConfirm={confirmRemove}
         onCancel={() => { setToRemove(null) }}
       />
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

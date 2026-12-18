@@ -115,8 +115,8 @@ export default function AICustomerListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterTenantType" label="Type" placeholder="All Types" searchable={false} value={tenantType} options={[...AI_CUSTOMER_TENANT_TYPE_OPTIONS]} onChange={handleFilterChange(setTenantType)} />
-        <Select id="filterStatus" label="Status" placeholder="All Statuses" searchable={false} value={status} options={[...AI_CUSTOMER_STATUS_OPTIONS]} onChange={handleFilterChange(setStatus)} />
+        <Select id="filterTenantType" label="Type" placeholder="All Types" value={tenantType} options={[...AI_CUSTOMER_TENANT_TYPE_OPTIONS]} onChange={handleFilterChange(setTenantType)} />
+        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...AI_CUSTOMER_STATUS_OPTIONS]} onChange={handleFilterChange(setStatus)} />
         <Select id="filterDiocese" label="Diocese" placeholder="All Dioceses" value={dioceseId} loading={dioceses.isLoading} options={dioceseOptions(dioceses.data ?? [])} onChange={handleFilterChange(setDioceseId)} />
       </FilterBar>
       <DataTable

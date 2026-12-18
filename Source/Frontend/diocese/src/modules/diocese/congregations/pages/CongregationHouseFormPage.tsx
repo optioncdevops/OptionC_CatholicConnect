@@ -100,7 +100,7 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
         <FormSection id="sectionHouse" title="House">
           <FormGrid cols={3}>
             <FormTextField id="txtHouseName" control={control} name="name" label="House Name" required autoFocus placeholder="Enter house name" maxLength={CONGREGATION_DETAIL_LIMITS.houseName} />
-            <FormSelect id="ddlHouseType" control={control} name="houseTypeId" label="House Type" required placeholder="Select house type" searchable={false} options={houseTypeOptions} loading={options.isFetching} />
+            <FormSelect id="ddlHouseType" control={control} name="houseTypeId" label="House Type" required placeholder="Select house type" options={houseTypeOptions} loading={options.isFetching} />
             <FormSelect id="ddlHouseParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={parishOptions} onSearch={setParishSearch} loading={parishes.isFetching} />
             <FormTextField id="dtpBishopConsentOn" control={control} name="bishopConsentOn" label="Bishop Consent On" type="date" placeholder="Select bishop consent on" max={today} />
             <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />

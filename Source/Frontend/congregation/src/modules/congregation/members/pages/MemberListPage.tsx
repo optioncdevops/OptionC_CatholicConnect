@@ -135,7 +135,7 @@ export default function MemberListPage() {
       <FilterBar>
         <Select id="filterMemberDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={handlePresenceChange} loading={presences.isFetching} />
         <Select id="filterMemberHouse" label="House" placeholder="All" clearable options={toLookupOptions(houses.data ?? [])} value={houseId} onChange={handleHouseChange} loading={houses.isFetching} />
-        <Select id="filterMemberStatus" label="Status" placeholder="All" clearable searchable={false} options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id="filterMemberStatus" label="Status" placeholder="All" clearable options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

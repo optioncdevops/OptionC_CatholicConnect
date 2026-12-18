@@ -90,7 +90,6 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
           label="Relation Type"
           hideLabel
           compact
-          searchable={false}
           placeholder="Select relation type"
           options={options}
           value={idToText(changes[row.original.memberId]?.relationType ?? row.original.relationType)}

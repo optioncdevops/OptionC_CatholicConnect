@@ -87,8 +87,8 @@ export default function AnnouncementFormPage() {
           <FormGrid cols={4}>
             <FormMultiSelect control={control} id="ddlPostTo" name="audienceIds" label="Post To" required placeholder="Select post to" options={audiences} disabled={!canWrite} />
             <FormTextField control={control} id="txtAnnouncementTitle" name="title" label="Announcement Title" required autoFocus placeholder="Enter announcement title" maxLength={ANNOUNCEMENT_FIELD_LIMITS.title} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpDateTo" name="dateTo" label="Date To" type="date" placeholder="Select date to" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpDateFrom" name="dateFrom" label="Date From" type="date" clearable={false} required placeholder="Select date from" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpDateTo" name="dateTo" label="Date To" type="date" clearable={false} placeholder="Select date to" disabled={!canWrite} />
             <FormSpan>
               <FormRichTextEditor control={control} id="txtaAnnouncement" name="content" label="Announcement" required placeholder="Enter announcement" minHeight={260} disabled={!canWrite} />
             </FormSpan>

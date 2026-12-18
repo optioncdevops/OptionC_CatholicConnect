@@ -95,7 +95,7 @@ function ParishLinkForm({ kind, target, link }: { kind: CongregationKindConfig; 
             ) : (
               <FormSelect id="ddlLinkParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={parishOptions} onSearch={setSearch} loading={parishes.isFetching} />
             )}
-            <FormSelect id="ddlLinkKind" control={control} name="linkKind" label="Link" required placeholder="Select link" searchable={false} options={linkKindOptions(kind)} />
+            <FormSelect id="ddlLinkKind" control={control} name="linkKind" label="Link" required placeholder="Select link" options={linkKindOptions(kind)} />
             <FormTextField id="dtpLinkStartedOn" control={control} name="startedOn" label="Started On" type="date" required autoFocus placeholder="Select started on" />
             <Show when={linkKind === LINK_KIND_ENTRUSTED_VALUE}>
               <FormTextField id="dtpLinkAgreementValidTo" control={control} name="agreementValidTo" label="Agreement Valid To" type="date" placeholder="Select agreement valid to" />

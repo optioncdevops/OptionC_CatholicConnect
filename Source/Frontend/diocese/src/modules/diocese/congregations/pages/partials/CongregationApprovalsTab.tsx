@@ -91,8 +91,8 @@ export function CongregationApprovalsTab({ kind, canWrite, presenceId }: Congreg
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}ApprovalKind`} label="Kind" placeholder="All" clearable searchable={false} options={[...APPROVAL_ITEM_KIND_OPTIONS]} value={itemKind} onChange={handleItemKindChange} />
-        <Select id={`filter${kind.label}ApprovalStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...APPROVAL_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}ApprovalKind`} label="Kind" placeholder="All" clearable options={[...APPROVAL_ITEM_KIND_OPTIONS]} value={itemKind} onChange={handleItemKindChange} />
+        <Select id={`filter${kind.label}ApprovalStatus`} label="Status" placeholder="All" clearable options={[...APPROVAL_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>

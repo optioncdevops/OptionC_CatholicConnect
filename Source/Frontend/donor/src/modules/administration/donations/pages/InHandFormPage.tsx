@@ -124,7 +124,7 @@ export default function InHandFormPage() {
                 </>
               )}
             >
-              <FormSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required searchable={false} clearable={false} placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
+              <FormSelect id="ddlDonorType" control={control} name="donorTypeId" label="Donor Type" required clearable={false} placeholder="Select donor type" options={[...DONOR_TYPE_OPTIONS]} />
               <Show
                 when={isGroup}
                 fallback={<FormSelect id="ddlDonorName" control={control} name="donorId" label="Donor Name" required clearable={false} placeholder="Select donor name" options={donorOptions(formData.data?.donors ?? [])} />}
@@ -152,7 +152,7 @@ export default function InHandFormPage() {
 
         <FormSection id="sectionDonationFor" level="secondary" icon={<Icon as={HandHeart} />} title="Donation For">
           <FormGrid cols={4}>
-            <FormSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required searchable={false} clearable={false} placeholder="Select donation for" options={donationForOptions(hasEvents)} />
+            <FormSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required clearable={false} placeholder="Select donation for" options={donationForOptions(hasEvents)} />
             <Show
               when={isEvent}
               fallback={<FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(formData.data?.categories ?? [])} />}

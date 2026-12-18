@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -19,7 +19,7 @@ import { useCreateEvent, useCreateEventCategory, useEventItem, useEventOptions, 
 import type { EventFormValues } from '../types/Event.types'
 import { DATA_ACQUISITION_PATH, EVENTS_PATH, emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
 import {
-  EVENT_CATEGORY_FIELD_LIMITS, EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, EVENT_SUPPORT_LIST, eventCategorySchema, eventSchema,
+  EVENT_CATEGORY_FIELD_LIMITS, EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, EVENT_SUPPORT_LIST, eventCategorySchema, eventDateBounds, eventSchema,
 } from '../validators/Event.validator'
 import { EventBannerCard } from './partials/EventBannerCard'
 
@@ -73,6 +73,9 @@ function EventForm({ id }: { id: number | undefined }) {
   const status = useWatch({ control, name: 'status' })
   const isAllDay = useWatch({ control, name: 'isAllDay' })
   const recurrence = useWatch({ control, name: 'recurrence' })
+  const startDate = useWatch({ control, name: 'startDate' })
+  const endDate = useWatch({ control, name: 'endDate' })
+  const dateBounds = eventDateBounds(startDate, endDate, recurrence)
   const isRegistrationRequired = useWatch({ control, name: 'isRegistrationRequired' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
@@ -158,12 +161,10 @@ function EventForm({ id }: { id: number | undefined }) {
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This event is read only for you.</Alert> : undefined} id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueuedFiles} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEvent" title="Details">
-          <Show when={id !== undefined}>
-            <FormGrid cols={4}>
-              <FormTextField control={control} id="txtEventId" name="eventId" label="Event Id" disabled />
-            </FormGrid>
-          </Show>
           <FormGrid cols={4}>
+            <Show when={id !== undefined}>
+              <FormTextField control={control} id="txtEventId" name="eventId" label="Event Id" disabled />
+            </Show>
             <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite}
               actionButton={canAddCategory ? <QuickAddButton id="ibtnAddEventCategory" label="Add Event Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormTextField control={control} id="txtEventTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={EVENT_FIELD_LIMITS.title} disabled={!canWrite} />
@@ -177,20 +178,18 @@ function EventForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionEventSchedule" title="Schedule">
           <FormGrid cols={4}>
-            <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" clearable={false} required placeholder="Select start date" min={id === undefined ? dateBounds.startMin : undefined} max={dateBounds.startMax || undefined} disabled={!canWrite} />
+            <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" clearable={false} required placeholder="Select end date" min={dateBounds.endMin || undefined} max={dateBounds.endMax || undefined} disabled={!canWrite} />
             <Show when={!isAllDay}>
               <FormTextField control={control} id="dtpEventTimeFrom" name="timeFrom" label="Time From" type="time" placeholder="Select time from" disabled={!canWrite} />
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
             <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start and end time." disabled={!canWrite} />
-            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
-              <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" required placeholder="Select repeat until" disabled={!canWrite} />
+              <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" clearable={false} required placeholder="Select repeat until" min={dateBounds.untilMin} max={dateBounds.untilMax || undefined} disabled={!canWrite} />
             </Show>
-            <FormSpan>
-              <FormTextField control={control} id="txtEventScheduleNote" name="scheduleNote" label="Schedule Note" placeholder="Enter schedule note" hint="For example: Doors 5:45 / Dinner 6:45." maxLength={EVENT_FIELD_LIMITS.scheduleNote} disabled={!canWrite} />
-            </FormSpan>
+            <FormTextField control={control} id="txtEventScheduleNote" name="scheduleNote" label="Schedule Note" placeholder="Enter schedule note" hint="For example: Doors 5:45 / Dinner 6:45." maxLength={EVENT_FIELD_LIMITS.scheduleNote} disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventLocation" title="Venue">
@@ -199,7 +198,7 @@ function EventForm({ id }: { id: number | undefined }) {
             <FormTextField control={control} id="txtEventMapUrl" name="mapUrl" label="Map URL" type="url" placeholder="Enter map URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
             <FormTextField control={control} id="txtEventOnlineMeetingUrl" name="onlineMeetingUrl" label="Online Meeting URL" type="url" placeholder="Enter online meeting URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
             <FormSpan>
-              <FormTextField control={control} id="txtEventAddress" name="address" label="Address" placeholder="Enter address" maxLength={EVENT_FIELD_LIMITS.address} disabled={!canWrite} />
+              <FormTextarea control={control} id="txtaEventAddress" name="address" label="Address" placeholder="Enter address" rows={3} maxLength={EVENT_FIELD_LIMITS.address} showCount disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
@@ -208,7 +207,7 @@ function EventForm({ id }: { id: number | undefined }) {
             <FormSwitch control={control} id="chkEventRegistrationRequired" fieldAligned name="isRegistrationRequired" label="Registration Required" description="People must register for this event." disabled={!canWrite} />
             <Show when={isRegistrationRequired}>
               <FormTextField control={control} id="txtEventRegistrationUrl" name="registrationUrl" label="Registration URL" type="url" placeholder="Enter registration URL" maxLength={EVENT_FIELD_LIMITS.url} disabled={!canWrite} />
-              <FormTextField control={control} id="dtpEventRegistrationDeadline" name="registrationDeadline" label="Registration Deadline" type="date" placeholder="Select registration deadline" disabled={!canWrite} />
+              <FormTextField control={control} id="dtpEventRegistrationDeadline" name="registrationDeadline" label="Registration Deadline" type="date" clearable={false} placeholder="Select registration deadline" disabled={!canWrite} />
               <FormTextField control={control} id="txtEventCostInfo" name="costInfo" label="Cost" placeholder="Enter cost" maxLength={EVENT_FIELD_LIMITS.costInfo} disabled={!canWrite} />
             </Show>
             <FormTextField control={control} id="txtEventContactName" name="contactName" label="Contact Name" placeholder="Enter contact name" maxLength={EVENT_FIELD_LIMITS.contactName} disabled={!canWrite} />
@@ -218,29 +217,27 @@ function EventForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionEventPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== EVENT_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
+            <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish Date" type="datetime-local" clearable={false} required={status !== EVENT_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkEventFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEventAudience" title="Audience">
-          <FormGrid cols={4}>
-            <FormSwitch control={control} id="chkEventAllParishes" name="allParishes" label="All Parishes" description="Show the event in every parish of the diocese." disabled={!canWrite} />
+          <Grid cols={3}>
+            <FormSwitch control={control} id="chkEventAllParishes" fieldAligned name="allParishes" label="All Parishes" description="Show the event in every parish of the diocese." disabled={!canWrite} />
             <Show when={!allParishes}>
-              <FormSpan>
-                <FormMultiSelect control={control} id="ddlEventParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
-              </FormSpan>
+              <FormMultiSelect control={control} id="ddlEventParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
             </Show>
-            <FormSpan>
-              <FormMultiSelect control={control} id="ddlEventRoles" name="roleIds" label="Roles" hint="Leave empty to show the event to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
-            </FormSpan>
-          </FormGrid>
+            <FormMultiSelect control={control} id="ddlEventRoles" name="roleIds" label="Roles" hint="Leave empty to show the event to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
+          </Grid>
         </FormSection>
         <FormSection id="sectionEventFiles" title="Files">
+          <Grid cols={3}>
           <EventBannerCard eventId={id} hasBanner={detail?.item.hasBanner ?? false} bannerName={detail?.item.bannerOriginalName ?? null} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={bannerQueue} onQueue={setBannerQueue} disabled={isSubmitting} />
           <EventGalleryCard eventId={id} images={filesOfKind(detail?.files ?? [], EVENT_FILE_KIND.image)} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={imageQueue} onQueue={setImageQueue} disabled={isSubmitting} level="secondary" />
           <EventFlyerCard eventId={id} flyer={filesOfKind(detail?.files ?? [], EVENT_FILE_KIND.flyer)[0]} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={flyerQueue} onQueue={setFlyerQueue} disabled={isSubmitting} level="secondary" />
+          </Grid>
         </FormSection>
         <FormActions>
           <Show when={canWrite}>

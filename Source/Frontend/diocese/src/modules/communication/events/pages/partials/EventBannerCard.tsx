@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { FileDropzone } from '@app/components/formControls'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { EventBannerTile } from '../../components/EventImageTile'
 import { useRemoveEventBanner } from '../../hooks/useEvents'
@@ -54,9 +54,9 @@ export function EventBannerCard({ eventId, hasBanner, bannerName, canWrite, page
 
   //#region Render
   return (
-    <FormSection id="sectionEventBanner" title="Banner" level="secondary">
+    <>
       <Stack gap={4}>
-        <Show when={hasBanner && eventId !== undefined} fallback={<Text id="txtNoEventBanner" tone="muted">No Banner Yet.</Text>}>
+        <Show when={hasBanner && eventId !== undefined}>
           <EventBannerTile eventId={eventId ?? 0} name={bannerName ?? 'Banner'} />
         </Show>
         <Show when={canWrite}>
@@ -87,7 +87,7 @@ export function EventBannerCard({ eventId, hasBanner, bannerName, canWrite, page
         onConfirm={removeBanner}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </FormSection>
+    </>
   )
   //#endregion
 }

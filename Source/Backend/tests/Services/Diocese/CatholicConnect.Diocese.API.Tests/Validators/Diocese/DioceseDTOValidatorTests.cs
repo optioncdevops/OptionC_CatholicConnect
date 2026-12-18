@@ -21,7 +21,11 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
                 ZipCode = "95014",
                 CountryId = 1,
                 Email = "office@example.org",
-                Mobile = "(555) 555-0101"
+                Mobile = "(555) 555-0101",
+                BishopId = 3,
+                BishopSecretaryId = 4,
+                VicarGeneralId = 5,
+                AdministratorId = 3
             };
         }
 
@@ -39,7 +43,6 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             input.Fax = "5555550103";
             input.Website = "https://example.org";
             input.ZipCode = "95014-1234";
-            input.BishopId = 3;
 
             Assert.True(_validator.Validate(input).IsValid);
         }
@@ -60,6 +63,10 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             Assert.Contains(DioceseMessages.CountryRequired, messages);
             Assert.Contains(DioceseMessages.EmailRequired, messages);
             Assert.Contains(DioceseMessages.MobileRequired, messages);
+            Assert.Contains(DioceseMessages.BishopRequired, messages);
+            Assert.Contains(DioceseMessages.BishopSecretaryRequired, messages);
+            Assert.Contains(DioceseMessages.VicarRequired, messages);
+            Assert.Contains(DioceseMessages.AdministratorRequired, messages);
         }
 
         [Fact]
