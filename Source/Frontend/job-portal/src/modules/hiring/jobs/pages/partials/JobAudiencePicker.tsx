@@ -27,7 +27,7 @@ export interface JobAudiencePickerProps {
 const FIRST_KIND = String(AUDIENCE_KIND.diocese)
 
 /**
- * The chosen places of a Diocese or Organization Poster: pick a kind (Diocese, Deanery, Parish), optionally narrow deaneries and parishes to a diocese, search
+ * The chosen places of a Diocese Poster: pick a kind (Diocese, Parish, School), optionally narrow parishes and schools to a diocese, search
  * the places on the server by name and add one; the chosen places are listed with Remove. Up to `AUDIENCE_LIMITS.placesMax` places.
  */
 export function JobAudiencePicker({ control, setValue, pageTitle, busy }: JobAudiencePickerProps) {
@@ -128,7 +128,7 @@ export function JobAudiencePicker({ control, setValue, pageTitle, busy }: JobAud
         hidePrint
         columnMenu={false}
         emptyTitle="No Places Chosen"
-        emptyDescription="Add a diocese, deanery or parish, or choose Everyone."
+        emptyDescription="Add a diocese, parish or school, or choose Everyone."
       />
       <Show when={arrayErrorMessage(errors.audiencePlaces)}>
         <Text id="txtJobAudiencePlacesError" tone="danger">{arrayErrorMessage(errors.audiencePlaces)}</Text>

@@ -22,7 +22,7 @@ const PAGE_TITLE = 'Talent Search'
 
 /**
  * Talent Search (`/talent-search`, posters only; PHASE.md JP7 T1, D7-4, D7-18): the Open to Work adults in the unit's reach, searched by keywords (the
- * table's debounced search), filtered by Where (a Parish Poster: its own three places; a Diocese or Organization Poster: a place type and a place searched
+ * table's debounced search), filtered by Where (a Parish or School Poster: its own places; a Diocese Poster: a place type and a place searched
  * on the server through `Job/GetAudiencePlaces`; anywhere in the reach by default), skills (up to 5), employment and workplace types, sorted and paged on
  * the server. Each row says why the person is in reach; a row opens the profile with the person's id in `location.state`.
  */

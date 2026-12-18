@@ -14,7 +14,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Talent
         /// </summary>
         public TalentQueryDTOValidator()
         {
-            RuleFor(query => query).Must(query => query.PlaceKind.HasValue == query.PlaceId.HasValue && (!query.PlaceKind.HasValue || (query.PlaceKind.Value is >= InvitationLimits.PlaceKindMin and <= InvitationLimits.PlaceKindMax && query.PlaceId > 0))).WithName(nameof(TalentQueryDTO.PlaceKind)).WithMessage(JobPortalMessages.TalentPlaceInvalid);
+            RuleFor(query => query).Must(query => query.PlaceKind.HasValue == query.PlaceId.HasValue && (!query.PlaceKind.HasValue || (AudienceLimits.PlaceKinds.Contains(query.PlaceKind.Value) && query.PlaceId > 0))).WithName(nameof(TalentQueryDTO.PlaceKind)).WithMessage(JobPortalMessages.TalentPlaceInvalid);
             RuleFor(query => query.SkillIds).Must(ids => ids is null || (ids.Count <= InvitationLimits.SearchSkillsMax && ids.All(id => id > 0) && ids.Distinct().Count() == ids.Count)).WithMessage(JobPortalMessages.TalentSkillsInvalid);
             RuleFor(query => query.EmploymentTypeIds).Must(ids => ids is null || (ids.Count <= InvitationLimits.SearchEmploymentTypesMax && ids.All(id => id > 0) && ids.Distinct().Count() == ids.Count)).WithMessage(JobPortalMessages.TalentEmploymentTypesInvalid);
             RuleFor(query => query.WorkplaceTypeIds).Must(ids => ids is null || (ids.Count <= InvitationLimits.SearchWorkplaceTypesMax && ids.All(id => id > 0) && ids.Distinct().Count() == ids.Count)).WithMessage(JobPortalMessages.TalentWorkplaceTypesInvalid);

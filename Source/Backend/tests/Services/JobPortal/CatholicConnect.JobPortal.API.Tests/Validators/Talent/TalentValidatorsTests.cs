@@ -26,7 +26,8 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Talent
         [InlineData(1, null)]
         [InlineData(null, 5)]
         [InlineData(0, 5)]
-        [InlineData(4, 5)]
+        [InlineData(2, 5)]
+        [InlineData(5, 5)]
         [InlineData(2, 0)]
         public void TalentQuery_PlaceNotAPairOfKindAndId_Fails(int? kind, int? id)
         {

@@ -15,7 +15,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.JobSearch
         /// <summary>Gets or sets the name of the hiring unit.</summary>
         public string HiringName { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 organization, 4 institution).</summary>
+        /// <summary>Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 school).</summary>
         public int HiringKind { get; set; }
 
         /// <summary>Gets or sets the category name.</summary>
@@ -96,7 +96,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.JobSearch
         /// <summary>Gets or sets a value indicating whether the job's workplace type is in the seeker's preferences.</summary>
         public bool WorkplaceType { get; set; }
 
-        /// <summary>Gets or sets the place (PlaceMatch: 0 none, 1 own parish, 2 own deanery, 3 own diocese, 4 a place the seeker would work).</summary>
+        /// <summary>Gets or sets the place (PlaceMatch: 0 none, 1 own parish, 2 own school, 3 own diocese, 4 a place the seeker would work).</summary>
         public int Place { get; set; }
 
         /// <summary>Gets or sets a value indicating whether the job was posted in the last 7 days.</summary>

@@ -15,7 +15,7 @@ namespace CatholicConnect.JobPortal.API.Constants
         public static class Authentication
         {
             /// <summary>Text shown under the controller name.</summary>
-            public const string ControllerDescription = "Sign-in to Job Portal from the CFR app hub or with the parish-site password, forgot and reset password, the signed-in account and the switch between the accounts of one e-mail.";
+            public const string ControllerDescription = "Sign-in to Job Portal from the CFR app hub, the signed-in account and the switch between the accounts (CFR places) of one person.";
 
             /// <summary>Summary of AuthenticateLaunch.</summary>
             public const string AuthenticateLaunchSummary = "Sign in from CFR";
@@ -33,31 +33,13 @@ namespace CatholicConnect.JobPortal.API.Constants
             public const string GetAccountsSummary = "Accounts of my e-mail";
 
             /// <summary>Description of GetAccounts.</summary>
-            public const string GetAccountsDescription = "Returns the active accounts of the signed-in person's e-mail, for Choose Your Account: every account after a CFR launch, only the own account after a password sign-in.";
+            public const string GetAccountsDescription = "Returns the active accounts of the signed-in person (one per CFR place), for Choose Your Account.";
 
             /// <summary>Summary of ChooseAccount.</summary>
             public const string ChooseAccountSummary = "Switch account";
 
             /// <summary>Description of ChooseAccount.</summary>
-            public const string ChooseAccountDescription = "Issues a token for another account of the signed-in person's e-mail (after a CFR launch only; a password session can choose only its own account).";
-
-            /// <summary>Summary of SignIn.</summary>
-            public const string SignInSummary = "Sign in with a password";
-
-            /// <summary>Description of SignIn.</summary>
-            public const string SignInDescription = "Signs a person in with the e-mail and the password of the parish site, into that user's own account only. Every refusal answers the same text; five wrong passwords lock the e-mail for 15 minutes.";
-
-            /// <summary>Summary of ForgotPassword.</summary>
-            public const string ForgotPasswordSummary = "Forgot password";
-
-            /// <summary>Description of ForgotPassword.</summary>
-            public const string ForgotPasswordDescription = "Mails a one-time reset link (valid for a day) when the e-mail belongs to a user with a password. The answer is the same for every e-mail.";
-
-            /// <summary>Summary of ResetPassword.</summary>
-            public const string ResetPasswordSummary = "Reset password";
-
-            /// <summary>Description of ResetPassword.</summary>
-            public const string ResetPasswordDescription = "Sets a new password with the token of the reset link. The token works once; the password is the one of the parish site.";
+            public const string ChooseAccountDescription = "Issues a token for another account (CFR place) of the signed-in person.";
         }
 
         /// <summary>
@@ -72,7 +54,7 @@ namespace CatholicConnect.JobPortal.API.Constants
             public const string GetJobOptionsSummary = "Job form options";
 
             /// <summary>Description of GetJobOptions.</summary>
-            public const string GetJobOptionsDescription = "Returns what the poster may hire for (the own unit and the institutions it sponsors) and the lists of the job form, the listed skills included.";
+            public const string GetJobOptionsDescription = "Returns what the poster may hire for (the own diocese, parish or school) and the lists of the job form, the listed skills included.";
 
             /// <summary>Summary of GetMyJobs.</summary>
             public const string GetMyJobsSummary = "My jobs";
@@ -180,19 +162,19 @@ namespace CatholicConnect.JobPortal.API.Constants
             public const string GetJobAudienceSummary = "Job audience";
 
             /// <summary>Description of GetJobAudience.</summary>
-            public const string GetJobAudienceDescription = "Returns who can see a job of the poster's unit: Everyone or the chosen dioceses, deaneries and parishes with their names, whether it is also open to people who want to work there, whether the poster may choose any place, and the job's version (send it back with the save).";
+            public const string GetJobAudienceDescription = "Returns who can see a job of the poster's unit: Everyone or the chosen dioceses, parishes and schools with their names, whether it is also open to people who want to work there, whether the poster may choose any place, and the job's version (send it back with the save).";
 
             /// <summary>Summary of SaveJobAudience.</summary>
             public const string SaveJobAudienceSummary = "Save job audience";
 
             /// <summary>Description of SaveJobAudience.</summary>
-            public const string SaveJobAudienceDescription = "Replaces who can see a draft, scheduled or open job: Everyone alone, or up to 50 dioceses, deaneries and parishes, each once, and up to 20 groups (people must then also belong to one of them; the list must be sent, empty for no limit). An empty place list leaves the job without an audience, so it cannot be published or reopened. The version read with the audience must be sent; a job changed since then answers 409. A change of a live job is logged.";
+            public const string SaveJobAudienceDescription = "Replaces who can see a draft, scheduled or open job: Everyone alone, or up to 50 dioceses, parishes and schools, each once, and up to 20 groups (people must then also belong to one of them; the list must be sent, empty for no limit). An empty place list leaves the job without an audience, so it cannot be published or reopened. The version read with the audience must be sent; a job changed since then answers 409. A change of a live job is logged.";
 
             /// <summary>Summary of GetAudiencePlaces.</summary>
             public const string GetAudiencePlacesSummary = "Audience places";
 
             /// <summary>Description of GetAudiencePlaces.</summary>
-            public const string GetAudiencePlacesDescription = "Returns one page of the dioceses, deaneries or parishes a poster may choose, searched by name and optionally limited to one diocese. A parish poster gets only its own parish, deanery and diocese.";
+            public const string GetAudiencePlacesDescription = "Returns one page of the dioceses, parishes or schools a poster may choose, searched by name and optionally limited to one diocese. A parish poster gets only its own parish and diocese (a School Poster: also its school).";
 
             /// <summary>Summary of GetAudienceGroups.</summary>
             public const string GetAudienceGroupsSummary = "Audience groups";
@@ -405,7 +387,7 @@ namespace CatholicConnect.JobPortal.API.Constants
             public const string GetPreferencePlacesSummary = "Preference places";
 
             /// <summary>Description of GetPreferencePlaces.</summary>
-            public const string GetPreferencePlacesDescription = "Returns one page of the live dioceses, deaneries or parishes, searched by name prefix and optionally within a diocese.";
+            public const string GetPreferencePlacesDescription = "Returns one page of the live dioceses, parishes or schools, searched by name prefix and optionally within a diocese.";
 
             /// <summary>Summary of SavePreferences.</summary>
             public const string SavePreferencesSummary = "Save job preferences";

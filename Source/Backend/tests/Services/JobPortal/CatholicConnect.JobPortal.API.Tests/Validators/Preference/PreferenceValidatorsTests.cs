@@ -82,7 +82,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Preference
         [Fact]
         public void Query_Valid_IsValid()
         {
-            Assert.Empty(ErrorsOf(new PreferencePlaceQueryDTO { PlaceKind = (int)AudienceKind.Vicariate, DioceseId = 21, Search = "St", SortBy = "Name" }));
+            Assert.Empty(ErrorsOf(new PreferencePlaceQueryDTO { PlaceKind = (int)AudienceKind.School, DioceseId = 21, Search = "St", SortBy = "Name" }));
         }
 
         [Fact]

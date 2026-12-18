@@ -158,9 +158,8 @@ export const toSnapshotView = (snapshot: ProfileSnapshot): SnapshotView => ({
     { key: 'Email', label: 'E-mail', value: snapshot.email ?? '' },
     { key: 'Headline', label: 'Headline', value: snapshot.headline ?? '' },
     { key: 'Diocese', label: 'Diocese', value: snapshot.dioceseName ?? '' },
-    { key: 'Deanery', label: 'Deanery', value: snapshot.vicariateName ?? '' },
     { key: 'Parish', label: 'Parish', value: snapshot.parishName ?? '' },
-    { key: 'Organization', label: 'Organization', value: snapshot.organizationName ?? '' },
+    { key: 'School', label: 'School', value: snapshot.organizationName ?? '' },
   ],
   about: snapshot.about ?? '',
   experiences: (snapshot.experiences ?? []).map((item, index) => ({
