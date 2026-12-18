@@ -61,7 +61,8 @@ export function DashboardSetupStepper({ steps, canAdd }: DashboardSetupStepperPr
     key: step.key,
     label: step.label,
     state: step.done ? 'done' : step.key === next?.key ? 'next' : 'todo',
-    action: step.done || !canAdd ? undefined : <Button id={`btnSetup${step.key}`} size="md" variant={step.key === next?.key ? 'primary' : 'outline'} onClick={() => { void navigate(step.to) }}>{step.action}</Button>,
+    // The next step's Add button is already in the card header, so the track shows an action only for the later open steps.
+    action: step.done || !canAdd || step.key === next?.key ? undefined : <Button id={`btnSetup${step.key}`} size="md" variant="outline" startIcon={<Icon as={Plus} size="sm" />} onClick={() => { void navigate(step.to) }}>{step.action}</Button>,
   }))
   return (
     <CardCell span="12">
