@@ -57,7 +57,7 @@ function PrayerRequestForm({ pageTitle, onClose }: PrayerRequestFormProps) {
       </FormGrid>
       <FormTextarea control={control} id="txtaIntention" name="intention" label="Your Intention" required placeholder="Share as much or as little as you like" rows={4} maxLength={COMMUNICATION_FIELD_LIMITS.intention} showCount />
       <FormGrid cols={2}>
-        <FormSelect control={control} id="ddlPrayerVisibility" name="visibility" label="Who May See It" required placeholder="Select who may see it" options={PRAYER_VISIBILITY_OPTIONS} clearable={false} searchable={false} />
+        <FormSelect control={control} id="ddlPrayerVisibility" name="visibility" label="Who May See It" required placeholder="Select who may see it" options={PRAYER_VISIBILITY_OPTIONS} clearable={false} />
         <FormTextField control={control} id="dtpValidUntil" name="validUntil" label="Valid Until" type="date" required placeholder="Select valid until" hint="The chosen people see the request until this date." />
       </FormGrid>
       <FormCheckbox control={control} id="chkIncludeAtMass" name="includeAtMass" label="Also Include In The Prayers Of The Faithful At Sunday Mass" />

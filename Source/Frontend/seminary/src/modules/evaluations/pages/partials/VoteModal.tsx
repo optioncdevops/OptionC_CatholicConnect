@@ -53,7 +53,7 @@ export function VoteModal({ open, myVote, myComment, saving, onConfirm, onClose 
       <Form id="formVote" onSubmit={(e) => { void submit(e) }}>
         <FormRequiredNote placement="inline" />
         <FormGrid cols={1}>
-          <FormSelect control={control} id="ddlVote" name="vote" label="Vote" placeholder="Select vote" options={VOTE_OPTIONS} searchable={false} required />
+          <FormSelect control={control} id="ddlVote" name="vote" label="Vote" placeholder="Select vote" options={VOTE_OPTIONS} required />
           <FormTextarea control={control} id="txtaVoteComment" name="comment" label="Comment" placeholder="Enter comment" rows={3} maxLength={EVALUATION_FIELD_LIMITS.comment} />
         </FormGrid>
       </Form>

@@ -37,7 +37,6 @@ export function CongregationReportFilterBar({ idPart, filter, onChange, status, 
         label="Type"
         placeholder="All Types"
         clearable
-        searchable={false}
         options={CONGREGATION_TYPE_OPTIONS}
         value={filter.type}
         onChange={(value) => { onChange({ ...filter, type: value ?? '' }) }}
@@ -48,7 +47,6 @@ export function CongregationReportFilterBar({ idPart, filter, onChange, status, 
           label={status?.label ?? ''}
           placeholder={status?.placeholder}
           clearable={status?.clearable ?? true}
-          searchable={false}
           options={status?.options ?? []}
           value={filter.status}
           onChange={(value) => { onChange({ ...filter, status: value ?? '' }) }}
@@ -60,7 +58,6 @@ export function CongregationReportFilterBar({ idPart, filter, onChange, status, 
           label={extra?.label ?? ''}
           placeholder={extra?.placeholder}
           clearable={extra?.clearable ?? true}
-          searchable={false}
           options={extra?.options ?? []}
           value={filter.extra}
           onChange={(value) => { onChange({ ...filter, extra: value ?? '' }) }}

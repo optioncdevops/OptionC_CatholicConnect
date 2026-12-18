@@ -137,11 +137,11 @@ export default function StaffFormPage() {
       <Form id="formStaff" onSubmit={(e) => { void submit(e) }} error={error} errorTitle={title} dirty={isDirty} submitting={saving}>
         <FormSection id="sectionBasicInformation" title="Basic Information" icon={<Icon as={UserRound} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={prefixChoices} searchable={false} clearable={false} />
+            <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={prefixChoices} clearable={false} />
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} autoFocus required />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={STAFF_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={STAFF_FIELD_LIMITS.name} required />
-            <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="Select gender" options={STAFF_GENDER_OPTIONS} searchable={false} clearable={false} />
+            <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="Select gender" options={STAFF_GENDER_OPTIONS} clearable={false} />
             <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} clearable={false} />
             <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" inputFormat="phone" placeholder="Enter phone" maxLength={STAFF_FIELD_LIMITS.phone} />
             <FormTextField control={control} id="txtContactEmail" name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={STAFF_FIELD_LIMITS.email} hint="Not the sign-in email." />
@@ -200,7 +200,7 @@ export default function StaffFormPage() {
         </FormSection>
         <FormSection id="sectionRoleDates" title="Role And Dates" icon={<Icon as={Users} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlRole" name="roleId" label="Role" placeholder="Select role" options={roleChoices} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlRole" name="roleId" label="Role" placeholder="Select role" options={roleChoices} clearable={false} required />
             <Show when={isAdmin}>
               <FormSpan>
                 <FormCheckboxGroup control={control} id="chkPermissionGroups" name="groups" legend="Permission Groups" options={GROUP_OPTIONS} />

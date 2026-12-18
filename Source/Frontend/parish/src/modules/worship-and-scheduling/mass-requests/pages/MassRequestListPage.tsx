@@ -145,7 +145,7 @@ export default function MassRequestListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={(value) => { changeStatus((value ?? '')) }} />
+        <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} onChange={(value) => { changeStatus((value ?? '')) }} />
         <DateRangeField id="filterRequestDate" label="Request Date" value={range} onChange={changeRange} />
       </FilterBar>
       <DataTable

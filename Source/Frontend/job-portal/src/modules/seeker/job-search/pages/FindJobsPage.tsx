@@ -83,13 +83,13 @@ export default function FindJobsPage() {
         searchable
         filters={
           <>
-            <Select id="filterJobSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_JOB_SORT) }} options={JOB_SORT_OPTIONS} searchable={false} clearable={false} />
+            <Select id="filterJobSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_JOB_SORT) }} options={JOB_SORT_OPTIONS} clearable={false} />
             <Select id="filterJobCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilter('categoryId', value ?? '') }} options={categories} />
             <MultiSelect name="filterJobEmploymentTypes" label="Employment Types" placeholder="All" options={employmentTypes} value={filters.employmentTypeIds} onValueChange={(value) => { changeFilter('employmentTypeIds', value) }} />
             <MultiSelect name="filterJobWorkplaceTypes" label="Workplace Types" placeholder="All" options={workplaceTypes} value={filters.workplaceTypeIds} onValueChange={(value) => { changeFilter('workplaceTypeIds', value) }} />
-            <Select id="filterJobHiringKind" label="Hiring For" placeholder="All" value={filters.hiringKind} onChange={(value) => { changeFilter('hiringKind', value ?? '') }} options={HIRING_KIND_OPTIONS} searchable={false} />
+            <Select id="filterJobHiringKind" label="Hiring For" placeholder="All" value={filters.hiringKind} onChange={(value) => { changeFilter('hiringKind', value ?? '') }} options={HIRING_KIND_OPTIONS} />
             <Select id="filterJobDiocese" label="Diocese" placeholder="All" value={filters.dioceseId} onChange={(value) => { changeFilter('dioceseId', value ?? '') }} options={dioceses} />
-            <Select id="filterJobPostedWithin" label="Posted Within" placeholder="Any Time" value={filters.postedWithinDays} onChange={(value) => { changeFilter('postedWithinDays', value ?? '') }} options={POSTED_WITHIN_OPTIONS} searchable={false} />
+            <Select id="filterJobPostedWithin" label="Posted Within" placeholder="Any Time" value={filters.postedWithinDays} onChange={(value) => { changeFilter('postedWithinDays', value ?? '') }} options={POSTED_WITHIN_OPTIONS} />
             <CommonSwitch name="filterJobClosingSoon" label={`Closing Within ${String(CLOSING_SOON_DAYS)} Days`} checked={filters.closingSoon} onCheckedChange={(checked) => { changeFilter('closingSoon', checked) }} fieldAligned />
           </>
         }

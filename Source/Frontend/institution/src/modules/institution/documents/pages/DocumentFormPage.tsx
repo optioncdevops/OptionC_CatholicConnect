@@ -84,7 +84,7 @@ function DocumentForm({ row }: DocumentFormProps) {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionDocument" title="Document">
           <FormGrid cols={3}>
-            <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" searchable={false} options={typeOptions} loading={types.isFetching} />
+            <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" options={typeOptions} loading={types.isFetching} />
             <FormTextField id="txtDocumentTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={DOCUMENT_FIELD_LIMITS.title} />
             <FormTextField id="dtpIssuedOn" control={control} name="documentDate" label="Issued On" type="date" placeholder="Select issued on" />
             <FormTextField id="dtpExpiresOn" control={control} name="validTo" label="Expires On" type="date" placeholder="Select expires on" />

@@ -113,7 +113,7 @@ export default function NewsListPage() {
       </Show>
       <FilterBar fit>
         <Select id="filterNewsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblNews"

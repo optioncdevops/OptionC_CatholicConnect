@@ -102,8 +102,8 @@ export default function SeminaryListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterOwnerType" label="Owner Type" placeholder="All Owner Types" value={ownerType} options={[...SEMINARY_OWNER_TYPE_OPTIONS]} searchable={false} onChange={handleOwnerTypeChange} />
-        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...SEMINARY_STATUS_OPTIONS]} searchable={false} onChange={handleStatusChange} />
+        <Select id="filterOwnerType" label="Owner Type" placeholder="All Owner Types" value={ownerType} options={[...SEMINARY_OWNER_TYPE_OPTIONS]} onChange={handleOwnerTypeChange} />
+        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...SEMINARY_STATUS_OPTIONS]} onChange={handleStatusChange} />
       </FilterBar>
       <DataTable
         id="tblSeminaries"

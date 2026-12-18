@@ -154,13 +154,13 @@ export default function TalentSearchPage() {
         <FilterBar tight>
           {anyPlace ? (
             <>
-              <Select id="filterTalentPlaceKind" label="Place Type" placeholder="Anywhere In Your Reach" value={filters.placeKind} onChange={changePlaceKind} options={PLACE_KIND_OPTIONS} searchable={false} />
+              <Select id="filterTalentPlaceKind" label="Place Type" placeholder="Anywhere In Your Reach" value={filters.placeKind} onChange={changePlaceKind} options={PLACE_KIND_OPTIONS} />
               <Select id="filterTalentPlace" label="Where" placeholder="Select place" value={idToText(filters.place?.id)} disabled={filters.placeKind === ''}
                 onChange={(value) => { changeFilters({ place: placePickerChoice(filters.placeKind, value, placeOptions) }) }} onSearch={setPlaceSearch} options={placeOptions} loading={places.isFetching} />
             </>
           ) : (
             <Select id="filterTalentPlace" label="Where" placeholder="Anywhere In Your Reach" value={ownPlaceSelected(filters.place)}
-              onChange={(value) => { changeFilters({ place: ownPlaceChoice(filterOptions.data?.ownPlaces, value) }) }} options={ownPlaces} searchable={false} />
+              onChange={(value) => { changeFilters({ place: ownPlaceChoice(filterOptions.data?.ownPlaces, value) }) }} options={ownPlaces} />
           )}
           <MultiSelect name="filterTalentSkills" label="Skills" placeholder={TALENT_HINTS.skills} options={skills} value={filters.skillIds}
             onValueChange={(value) => { changeFilters({ skillIds: withinMax(value, filters.skillIds, TALENT_LIMITS.skillsMax) }) }} />
@@ -168,7 +168,7 @@ export default function TalentSearchPage() {
             onValueChange={(value) => { changeFilters({ employmentTypeIds: withinMax(value, filters.employmentTypeIds, TALENT_LIMITS.employmentTypesMax) }) }} />
           <MultiSelect name="filterTalentWorkplaceTypes" label="Workplace Type" placeholder="Any" options={workplaceTypes} value={filters.workplaceTypeIds}
             onValueChange={(value) => { changeFilters({ workplaceTypeIds: withinMax(value, filters.workplaceTypeIds, TALENT_LIMITS.workplaceTypesMax) }) }} />
-          <Select id="filterTalentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilters({ sortBy: value ?? DEFAULT_TALENT_SORT }) }} options={TALENT_SORT_OPTIONS} searchable={false} clearable={false} />
+          <Select id="filterTalentSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilters({ sortBy: value ?? DEFAULT_TALENT_SORT }) }} options={TALENT_SORT_OPTIONS} clearable={false} />
         </FilterBar>
         <DataTable
           id="tblTalent"

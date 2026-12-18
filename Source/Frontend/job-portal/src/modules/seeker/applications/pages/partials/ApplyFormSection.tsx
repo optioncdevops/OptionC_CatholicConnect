@@ -78,7 +78,7 @@ export function ApplyFormSection({ form, pageTitle }: ApplyFormSectionProps) {
           <Stack gap={3}>
             <FormRadioGroup control={control} id="rdoResumeSource" name="resumeSource" legend="Résumé" options={sourceOptions} inline required={form.resumeMode === FIELD_MODE.required} />
             <Show when={resumeSource === RESUME_SOURCE.library}>
-              <FormSelect control={control} id="ddlApplyResume" name="resumeId" label="Résumé From My Résumés" placeholder="Select résumé" options={libraryOptions} required searchable={false} clearable={false} />
+              <FormSelect control={control} id="ddlApplyResume" name="resumeId" label="Résumé From My Résumés" placeholder="Select résumé" options={libraryOptions} required clearable={false} />
             </Show>
             <Show when={resumeSource === RESUME_SOURCE.upload}>
               <Stack gap={1}>

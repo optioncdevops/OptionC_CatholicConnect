@@ -119,7 +119,7 @@ function CircularAcknowledgmentReport({ circularId }: { circularId: number }) {
         </Show>
       </Show>
       <FilterBar>
-        <Select id="filterCircularAcknowledgmentStatus" label="Status" placeholder="All" value={status} onChange={changeStatus} options={CIRCULAR_ACKNOWLEDGMENT_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterCircularAcknowledgmentStatus" label="Status" placeholder="All" value={status} onChange={changeStatus} options={CIRCULAR_ACKNOWLEDGMENT_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblCircularAcknowledgments"

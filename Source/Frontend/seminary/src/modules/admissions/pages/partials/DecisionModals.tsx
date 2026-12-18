@@ -72,8 +72,8 @@ export function AcceptModal({ application, open, onClose }: DecisionModalProps) 
           {asksOtherStage(application) ? <Alert tone="info" title="Starting Stage Other Than Propaedeutic">{application.startStageReason}</Alert> : null}
           <FormGrid cols={2}>
             <FormTextField control={control} id="dtpAcceptStartDate" name="startDate" label="Start Date" type="date" placeholder="Select start date" clearable={false} autoFocus required />
-            <FormSelect control={control} id="ddlStartingStage" name="stage" label="Starting Stage" placeholder="Select starting stage" options={stageOptions(application)} searchable={false} clearable={false} required />
-            <FormSelect control={control} id="ddlAcceptYearLevel" name="yearLevel" label="Year Level" placeholder="Select year level" options={yearLevels} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlStartingStage" name="stage" label="Starting Stage" placeholder="Select starting stage" options={stageOptions(application)} clearable={false} required />
+            <FormSelect control={control} id="ddlAcceptYearLevel" name="yearLevel" label="Year Level" placeholder="Select year level" options={yearLevels} clearable={false} required />
             <FormSelect control={control} id="ddlAssignFormator" name="formatorId" label="Assign Formator Now" placeholder="Select formator" options={formators} clearable={false} hint="Can also be assigned later on Formation." />
           </FormGrid>
         </Stack>

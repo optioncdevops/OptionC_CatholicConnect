@@ -137,7 +137,6 @@ export default function EventListPage() {
           label="Status"
           placeholder="All statuses"
           options={EVENT_STATUS_OPTIONS}
-          searchable={false}
           value={status}
           onChange={(value) => { handleStatus(value ?? '') }}
         />

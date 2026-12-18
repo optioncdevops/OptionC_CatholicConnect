@@ -173,7 +173,7 @@ export default function UserRightPage() {
             </Alert>
           </Show>
           <FilterBar>
-            <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={(value) => { confirmDiscard(() => { selectPortal(value) }) }} />
+            <Select id="ddlPortal" label="Portal" required clearable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={(value) => { confirmDiscard(() => { selectPortal(value) }) }} />
             <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={(value) => { confirmDiscard(() => { selectRole(value) }) }} />
           </FilterBar>
           <Show when={treeError}>

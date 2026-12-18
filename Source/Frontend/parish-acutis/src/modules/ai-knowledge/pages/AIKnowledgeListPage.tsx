@@ -130,8 +130,8 @@ export default function AIKnowledgeListPage() {
         </Alert>
       </Show>
       <FilterBar>
-        <Select id="filterKnowledgePortal" label="Portal" placeholder="Select portal" searchable={false} clearable={false} value={portal} options={[...AI_KNOWLEDGE_PORTAL_OPTIONS]} onChange={handlePortalChange} />
-        <Select id="filterKnowledgeStatus" label="Status" placeholder="All Statuses" searchable={false} value={status} options={[...AI_KNOWLEDGE_STATUS_OPTIONS]} onChange={handleStatusChange} />
+        <Select id="filterKnowledgePortal" label="Portal" placeholder="Select portal" clearable={false} value={portal} options={[...AI_KNOWLEDGE_PORTAL_OPTIONS]} onChange={handlePortalChange} />
+        <Select id="filterKnowledgeStatus" label="Status" placeholder="All Statuses" value={status} options={[...AI_KNOWLEDGE_STATUS_OPTIONS]} onChange={handleStatusChange} />
       </FilterBar>
       <DataTable
         id="tblAIKnowledgeVersions"

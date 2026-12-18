@@ -78,7 +78,7 @@ export default function CourseGradesPage() {
       header: 'Grade',
       enableSorting: false,
       cell: ({ row }) => (canEdit
-        ? <Select id={`ddlGrade${String(row.original.seminarianId)}`} label={`Grade For ${row.original.name}`} hideLabel compact placeholder="Select grade" options={options} value={draftOf(row.original.seminarianId)?.grade ?? null} onChange={(grade) => { change(row.original.seminarianId, { grade }) }} searchable={false} />
+        ? <Select id={`ddlGrade${String(row.original.seminarianId)}`} label={`Grade For ${row.original.name}`} hideLabel compact placeholder="Select grade" options={options} value={draftOf(row.original.seminarianId)?.grade ?? null} onChange={(grade) => { change(row.original.seminarianId, { grade }) }} />
         : <Badge tone={row.original.specialGrade === 1 ? 'warning' : 'primary'}>{gradeText(row.original) || '-'}</Badge>),
     },
     {

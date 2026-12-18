@@ -60,7 +60,6 @@ export default function SurveyResultsPage() {
             label="Filter By Event"
             placeholder="All events"
             clearable={false}
-            searchable={false}
             options={toResultEventOptions(survey.data.events)}
             value={eventFilter ?? SURVEY_CODES.defaultEvent}
             onChange={(value) => { setEventFilter(value === null || value === SURVEY_CODES.defaultEvent ? null : value) }}

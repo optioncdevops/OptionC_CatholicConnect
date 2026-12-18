@@ -47,7 +47,7 @@ export default function RoleRightPage() {
             roleId={roleId}
             canWrite={access.canWrite}
             pageTitle={PAGE_TITLE}
-            roleSelect={<Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} searchable={false} />}
+            roleSelect={<Select id="ddlRoleRightRole" label="Role" options={options} value={picked ?? options[0]?.value} onChange={setPicked} clearable={false} />}
           />
         )}
       </Show>

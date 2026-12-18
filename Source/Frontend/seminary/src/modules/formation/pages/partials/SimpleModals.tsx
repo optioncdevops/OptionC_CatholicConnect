@@ -44,7 +44,7 @@ export function YearLevelModal({ row, lookups, onClose }: { row: FormationRow | 
   return (
     <FormationDialog id="dlgSetYearLevel" formId="formSetYearLevel" open={row !== null} title="Set Year Level" description={row ? `${row.name} · ${row.stageName ?? '-'}` : undefined} saving={save.isPending} onClose={onClose}>
       <Form id="formSetYearLevel" onSubmit={(e) => { void submit(e) }}>
-        <FormSelect control={control} id="ddlYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={yearLevelOptions(lookups, row?.stageId ?? -1)} searchable={false} clearable={false} required />
+        <FormSelect control={control} id="ddlYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={yearLevelOptions(lookups, row?.stageId ?? -1)} clearable={false} required />
       </Form>
     </FormationDialog>
   )
@@ -126,8 +126,8 @@ export function SkipStageModal({ row, lookups, onClose }: { row: FormationRow | 
           <Alert tone="warning" title="Out Of Order">Allowed only with a written reason and the sponsor's approval.</Alert>
           <FormRequiredNote placement="inline" />
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlSkipStage" name="stageId" label="Stage" placeholder="Select stage" options={ppfOptions(lookups, row?.stageId)} searchable={false} required />
-            <FormSelect control={control} id="ddlSkipYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={levels} searchable={false} />
+            <FormSelect control={control} id="ddlSkipStage" name="stageId" label="Stage" placeholder="Select stage" options={ppfOptions(lookups, row?.stageId)} required />
+            <FormSelect control={control} id="ddlSkipYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={levels} />
             <FormTextField control={control} id="dtpSkipEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" required />
             <FormSpan>
               <FormTextarea control={control} id="txtaSkipReason" name="reason" label="Reason" placeholder="Enter reason" rows={3} maxLength={FORMATION_FIELD_LIMITS.reason} required />

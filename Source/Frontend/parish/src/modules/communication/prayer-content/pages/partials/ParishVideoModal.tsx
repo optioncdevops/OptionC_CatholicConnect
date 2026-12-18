@@ -58,13 +58,13 @@ export function ParishVideoModal({ pageTitle, row, onClose }: ParishVideoModalPr
       <Form id="formParishVideo" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
         <FormRequiredNote id="txtParishVideoRequiredNote" placement="inline" />
         <FormGrid cols={2}>
-          <FormSelect control={control} id="ddlParishVideoKind" name="kind" label="Kind" required placeholder="Select kind" options={VIDEO_KIND_OPTIONS} searchable={false} clearable={false} />
+          <FormSelect control={control} id="ddlParishVideoKind" name="kind" label="Kind" required placeholder="Select kind" options={VIDEO_KIND_OPTIONS} clearable={false} />
           <FormTextField control={control} id="dtpParishVideoPublishedOn" name="publishedOn" label="Published On" type="date" required placeholder="Select published on" />
           <FormSpan span="full">
             <FormTextField control={control} id="txtParishVideoTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={PRAYER_CONTENT_FIELD_LIMITS.videoTitle} />
           </FormSpan>
           <FormTextField control={control} id="txtParishVideoSubtitle" name="subtitle" label="Subtitle" placeholder="Enter subtitle" maxLength={PRAYER_CONTENT_FIELD_LIMITS.subtitle} />
-          <FormSelect control={control} id="ddlParishVideoCategory" name="category" label="Category" required placeholder="Select category" options={videoCategoryOptions(row?.category ?? '')} searchable={false} />
+          <FormSelect control={control} id="ddlParishVideoCategory" name="category" label="Category" required placeholder="Select category" options={videoCategoryOptions(row?.category ?? '')} />
           <FormTextField control={control} id="txtParishVideoMinutes" name="minutes" label="Minutes" placeholder="Enter minutes" inputFormat="digits" />
           <FormTextField control={control} id="txtParishVideoSeconds" name="seconds" label="Seconds" placeholder="Enter seconds" inputFormat="digits" />
           <FormSpan span="full">

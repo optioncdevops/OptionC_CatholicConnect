@@ -201,7 +201,7 @@ function CircularForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionCircularPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={isWithdrawn ? CIRCULAR_STATUS_OPTIONS : CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite || isWithdrawn} />
+            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={isWithdrawn ? CIRCULAR_STATUS_OPTIONS : CIRCULAR_FORM_STATUS_OPTIONS} clearable={false} disabled={!canWrite || isWithdrawn} />
             <FormTextField control={control} id="dtpCircularPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpCircularExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkCircularFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this circular as featured." disabled={!canWrite} />

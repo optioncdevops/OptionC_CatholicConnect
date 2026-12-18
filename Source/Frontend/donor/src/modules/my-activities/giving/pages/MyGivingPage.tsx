@@ -80,7 +80,6 @@ export default function MyGivingPage() {
             label="Is Online Donation"
             placeholder="All"
             options={ONLINE_FILTER_OPTIONS}
-            searchable={false}
             value={filter.isOnline}
             onChange={(value) => { handleOnline(value ?? '') }}
           />
@@ -89,7 +88,6 @@ export default function MyGivingPage() {
             label="Donation Type"
             placeholder="All"
             options={donationTypeOptions(filter.isOnline)}
-            searchable={false}
             value={filter.donationTypeId}
             onChange={(value) => { handleDonationType(value ?? '') }}
           />
@@ -98,7 +96,6 @@ export default function MyGivingPage() {
             label="Payment Status"
             placeholder="All"
             options={STATUS_GROUP_OPTIONS}
-            searchable={false}
             disabled={!statusEnabled}
             value={filter.statusGroupId}
             onChange={(value) => { setFilter((current) => ({ ...current, statusGroupId: value ?? '' })) }}
