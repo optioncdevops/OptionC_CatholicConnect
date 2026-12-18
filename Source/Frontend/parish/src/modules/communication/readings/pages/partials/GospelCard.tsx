@@ -1,9 +1,9 @@
+import { PortalCard } from '@app/components/portal'
 import { useMemo, useState } from 'react'
-import { BookOpen, ExternalLink } from '@app/components/icons/fontAwesome'
+import { ExternalLink, BookOpen } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { ScripturePassage } from '@app/components/prayer'
 import { Button, Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { TextLink } from '@app/components/ui/TextLink'
 import type { MassReading } from '../../types/Reading.types'
 import { GOSPEL_TEXT_DEFAULT_STEP, GOSPEL_TEXT_SIZES, parseGospelVerses } from '../../utils/readingUtils'
@@ -26,11 +26,9 @@ export function GospelCard({ gospel, sourceUrl }: GospelCardProps) {
   const lastStep = GOSPEL_TEXT_SIZES.length - 1
   const hasText = gospel.text !== ''
   return (
-    <Card
-      id="cardTodaysGospel"
+    <PortalCard
+      id="cardTodaysGospel" icon={<Icon as={BookOpen} size="md" />}
       title={gospel.reference === '' ? 'Today\u2019s Gospel' : `Today\u2019s Gospel \u00b7 ${gospel.reference}`}
-      icon={<Icon as={BookOpen} />}
-      header="band"
       actions={hasText ? (
         <Row gap={2}>
           <Button id="btnGospelSmaller" size="sm" variant="outline" aria-label="Smaller Text" disabled={step <= 0} onClick={() => { setStep(Math.max(step - 1, 0)) }}>A-</Button>
@@ -61,7 +59,7 @@ export function GospelCard({ gospel, sourceUrl }: GospelCardProps) {
       <Show when={lectioOpen}>
         <LectioDivinaModal reference={gospel.reference} onClose={() => { setLectioOpen(false) }} />
       </Show>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

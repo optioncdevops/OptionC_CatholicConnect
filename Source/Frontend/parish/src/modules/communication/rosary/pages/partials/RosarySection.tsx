@@ -1,11 +1,11 @@
+import { PortalCard } from '@app/components/portal'
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Cross } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, ChevronRight, Cross, Ring } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { CommonCheckbox } from '@app/components/formControls'
 import { PillButton, PillGroup, SplitGrid } from '@app/components/prayer'
 import { Alert, Badge, Button, EmptyState, Icon, RosaryBeads, Skeleton, TertiaryCard } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useRosary } from '../../hooks/useRosary'
 import { ROSARY_SET_CHIPS, ROSARY_WEEKDAY_NOTE, buildRosarySteps, isRepeatedStep, mysteriesOfSet, todayRosarySet } from '../../utils/rosaryUtils'
@@ -67,11 +67,9 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
   )
 
   const prayerCard = (
-      <Card
-        id="cardRosary"
+      <PortalCard
+        id="cardRosary" icon={<Icon as={Cross} size="md" />}
         title="Pray The Rosary"
-        icon={<Icon as={Cross} />}
-        header="band"
         actions={setSelector}
       >
         <Stack gap={4}>
@@ -82,7 +80,7 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
             <Skeleton height="lg" />
           </Show>
           <Show when={!rosary.isLoading && !rosary.error && !hasGuide}>
-            <EmptyState title="No Rosary Yet" description="The Rosary prayers are not available." icon={<Icon as={Cross} />} />
+            <EmptyState title="No Rosary Yet" description="The Rosary prayers are not available." />
           </Show>
           <Show when={hasGuide}>
             <Grid cols={2} gap={4}>
@@ -111,16 +109,14 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
             </Grid>
           </Show>
         </Stack>
-      </Card>
+      </PortalCard>
   )
 
   const sideCards = (
       <>
-        <Card
-          id="cardRosaryMysteries"
+        <PortalCard
+          id="cardRosaryMysteries" icon={<Icon as={Ring} size="md" />}
           title={`The ${activeChip?.label ?? ''} Mysteries`}
-          icon={<Icon as={Cross} />}
-          header="band"
         >
           <Show when={mysteries.length === 0 && !rosary.isLoading}>
             <Text size="sm" tone="muted">No mysteries available for this set.</Text>
@@ -138,7 +134,7 @@ export function RosarySection({ pageTitle }: RosarySectionProps) {
               </TertiaryCard>
             ))}
           </Stack>
-        </Card>
+        </PortalCard>
         <RosaryGatheringsCard pageTitle={pageTitle} />
       </>
   )

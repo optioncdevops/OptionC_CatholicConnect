@@ -96,17 +96,17 @@ namespace CatholicConnect.AIAssistant.API.Tests.Security
         }
 
         /// <summary>
-        /// Development points at the local service ports of the two portals; Pilot, Staging and Live leave the addresses empty (the deployment provides them) and no committed file holds anything else of the section.
+        /// Development points at the gateway on this machine (routes /diocese and /parish) and Pilot at the Pilot gateway host; Staging and Live leave the addresses empty (the deployment provides them) and no committed file holds anything else of the section.
         /// </summary>
         /// <param name="environment">The environment of the settings file.</param>
         /// <param name="dioceseUrl">The expected Diocese address.</param>
         /// <param name="parishUrl">The expected Parish address.</param>
         [Theory]
-        [InlineData("Development", "https://localhost:5083", "https://localhost:5084")]
-        [InlineData("Pilot", "", "")]
+        [InlineData("Development", "https://localhost:5080/diocese", "https://localhost:5080/parish")]
+        [InlineData("Pilot", "https://chms-diocese.newoptionc.com/diocese", "https://chms-diocese.newoptionc.com/parish")]
         [InlineData("Staging", "", "")]
         [InlineData("Live", "", "")]
-        public void AppSettingsFiles_CarryTheAddressesOnlyInDevelopment(string environment, string dioceseUrl, string parishUrl)
+        public void AppSettingsFiles_CarryTheExpectedPortalAddresses(string environment, string dioceseUrl, string parishUrl)
         {
             string backend = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "..", ".."));
             string path = Path.Combine(backend, "src", "Services", "AIAssistant", "CatholicConnect.AIAssistant.API", $"appsettings.{environment}.json");
