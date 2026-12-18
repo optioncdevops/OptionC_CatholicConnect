@@ -96,7 +96,7 @@ export function AIFeedbackLearningTab({ pageTitle, filters, state, onStateChange
   return (
     <Stack gap={6}>
       <FilterBar>
-        <Select id="filterFeedbackStatus" label="Status" placeholder="All Statuses" searchable={false} value={status} options={[...AI_FEEDBACK_STATUS_OPTIONS]} onChange={handleStatusChange} />
+        <Select id="filterFeedbackStatus" label="Status" placeholder="All Statuses" value={status} options={[...AI_FEEDBACK_STATUS_OPTIONS]} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>

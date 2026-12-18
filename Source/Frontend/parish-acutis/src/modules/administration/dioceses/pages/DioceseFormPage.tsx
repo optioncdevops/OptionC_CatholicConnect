@@ -121,7 +121,7 @@ export default function DioceseFormPage() {
             />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
-            <FormSelect id="ddlCategory" control={control} name="customersType" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
+            <FormSelect id="ddlCategory" control={control} name="customersType" label="Category" required clearable={false} placeholder="Select category" options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
           </FormGrid>
         </FormSection>
 

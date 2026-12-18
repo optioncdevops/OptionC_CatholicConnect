@@ -94,7 +94,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
           <FormRequiredNote placement="inline" />
           <FormGrid cols={1}>
             <FormTextField control={control} id="txtYearLevelName" name="name" label="Year Level" placeholder="Enter year level" maxLength={SETTINGS_FIELD_LIMITS.yearLevelName} autoFocus required />
-            <FormSelect control={control} id="ddlYearLevelStage" name="stage" label="Stage" placeholder="Select stage" options={STAGE_OPTIONS} searchable={false} required />
+            <FormSelect control={control} id="ddlYearLevelStage" name="stage" label="Stage" placeholder="Select stage" options={STAGE_OPTIONS} required />
           </FormGrid>
         </Form>
       </SettingsFormModal>

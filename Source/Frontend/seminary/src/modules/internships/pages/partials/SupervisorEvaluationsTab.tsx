@@ -119,7 +119,7 @@ export function SupervisorEvaluationsTab({ placement, evaluations, items }: Supe
               <FormTextField control={control} id="txtSubmittedBy" name="submittedByName" label="Submitted By" placeholder="Enter submitted by" maxLength={INTERNSHIP_FIELD_LIMITS.name} autoFocus required />
             </FormSpan>
             {PASTORAL_SKILLS.map((skill, index) => (
-              <FormSelect key={skill} control={control} id={`ddlRating${toPascalCase(skill)}`} name={`ratings.${String(index)}` as `ratings.${number}`} label={skill} placeholder="Select rating" options={ratingOptions} searchable={false} />
+              <FormSelect key={skill} control={control} id={`ddlRating${toPascalCase(skill)}`} name={`ratings.${String(index)}` as `ratings.${number}`} label={skill} placeholder="Select rating" options={ratingOptions} />
             ))}
             <FormSpan>
               <FormTextarea control={control} id="txtaOverallComment" name="overallComment" label="Overall Comment" placeholder="Enter overall comment" rows={4} maxLength={INTERNSHIP_FIELD_LIMITS.goals} />

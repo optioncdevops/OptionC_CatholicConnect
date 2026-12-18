@@ -154,10 +154,10 @@ export default function FormationPage() {
           </Show>
           <StageGuideCard showMinor={rows.some((row) => row.stageId === STAGE_ID.minorPathway)} />
           <FilterBar fit>
-            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
+            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions(lookups)} value={filters.stage} onChange={setFilter('stage')} />
             <Select id="filterFormator" label="Formator" placeholder="All formators" options={formators} value={filters.formator} onChange={setFilter('formator')} />
             <Select id="filterYearLevel" label="Year Level" placeholder="All year levels" options={yearLevelOptions(lookups)} value={filters.yearLevel} onChange={setFilter('yearLevel')} />
-            <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} searchable={false} />
+            <Select id="filterPending" label="Pending Proposal" placeholder="All" options={PENDING_OPTIONS} value={filters.pending} onChange={setFilter('pending')} />
           </FilterBar>
           <DataTable
             id="tblFormation"

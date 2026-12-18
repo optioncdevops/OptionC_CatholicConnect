@@ -80,7 +80,7 @@ function MemberForm({ existing }: MemberFormProps) {
             ) : (
               <InputField id="txtMemberDiocese" label="Diocese" value={existing.dioceseName} readOnly disabled />
             )}
-            <FormSelect id="ddlMemberKind" control={control} name="memberKind" label="Kind" required placeholder="Select kind" searchable={false} options={kindOptions} disabled={kindOptions.length === 1} />
+            <FormSelect id="ddlMemberKind" control={control} name="memberKind" label="Kind" required placeholder="Select kind" options={kindOptions} disabled={kindOptions.length === 1} />
             <FormTextField id="txtMemberFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={MEMBER_FIELD_LIMITS.name} />
             <FormTextField id="txtMemberLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={MEMBER_FIELD_LIMITS.name} />
             <FormTextField id="dtpMemberDateOfBirth" control={control} name="dateOfBirth" label="Date Of Birth" type="date" required placeholder="Select date of birth" max={today} />
@@ -104,7 +104,7 @@ function MemberForm({ existing }: MemberFormProps) {
             <FormTextField id="dtpMemberEntryDate" control={control} name="entryDate" label="Entry Date" type="date" placeholder="Select entry date" max={today} />
             <FormTextField id="dtpMemberFirstProfessionDate" control={control} name="firstProfessionDate" label="First Profession Date" type="date" placeholder="Select first profession date" max={today} />
             <FormTextField id="dtpMemberPerpetualProfessionDate" control={control} name="perpetualProfessionDate" label="Perpetual Profession Date" type="date" placeholder="Select perpetual profession date" max={today} />
-            <FormSelect id="ddlMemberStatus" control={control} name="memberStatus" label="Status" required placeholder="Select status" searchable={false} options={[...MEMBER_STATUS_OPTIONS]} />
+            <FormSelect id="ddlMemberStatus" control={control} name="memberStatus" label="Status" required placeholder="Select status" options={[...MEMBER_STATUS_OPTIONS]} />
             <FormTextField id="dtpMemberStatusDate" control={control} name="statusDate" label="Status Date" type="date" placeholder="Select status date" max={today} />
           </FormGrid>
           <FormTextarea id="txtaMemberNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={MEMBER_FIELD_LIMITS.notes} showCount />

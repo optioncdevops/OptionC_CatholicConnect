@@ -144,8 +144,8 @@ export default function EventListPage() {
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
           </Show>
           <FilterBar fit>
-            <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} searchable={false} />
-            <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} searchable={false} />
+            <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} />
+            <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} />
             <Select id="filterEventCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
           </FilterBar>
           <DataTable

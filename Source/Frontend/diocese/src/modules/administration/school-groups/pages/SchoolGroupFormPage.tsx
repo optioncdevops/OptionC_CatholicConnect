@@ -74,8 +74,8 @@ export default function SchoolGroupFormPage() {
         <FormSection id="sectionGeneralInformation" title="General Information">
           <Grid cols={3} gap={6}>
             <FormTextField id="txtSchoolGroupName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={SCHOOL_GROUP_FIELD_LIMITS.name} />
-            <FormMultiSelect id="ddlSchools" scrollable control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
-            <FormMultiSelect id="ddlGroupMembers" scrollable control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
+            <FormMultiSelect id="ddlSchools" control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
+            <FormMultiSelect id="ddlGroupMembers" control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
           </Grid>
         </FormSection>
 

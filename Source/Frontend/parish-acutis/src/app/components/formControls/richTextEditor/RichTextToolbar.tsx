@@ -19,12 +19,15 @@ import { RichTextToolbarButton } from "./RichTextToolbarButton";
 import {
   applyLink,
   formatBlockCommandValue,
+  removeLink,
   runEditorCommand,
 } from "./richTextEditor.utils";
 import { AppIcon } from "@app/components/icons";
 
 export interface RichTextToolbarProps {
   editorRef: React.RefObject<HTMLDivElement | null>;
+  /** The last selection made inside the editor, put back before a command runs. */
+  savedRangeRef: React.RefObject<Range | null>;
   disabled?: boolean;
   toolbarState: RichTextToolbarState;
   onAfterCommand: () => void;
@@ -32,22 +35,28 @@ export interface RichTextToolbarProps {
 
 export function RichTextToolbar({
   editorRef,
+  savedRangeRef,
   disabled = false,
   toolbarState,
   onAfterCommand,
 }: RichTextToolbarProps) {
-  const editor = editorRef.current;
   const isDisabled = disabled;
 
-  const run = (command: string, value?: string) => {
-    runEditorCommand(editor, command, value);
+  // The editor is read when a button is used, not when the toolbar renders (it does not exist yet on the first render).
+  const run = (command: string, value?: string, styleWithCss = false) => {
+    runEditorCommand(editorRef.current, command, value, savedRangeRef.current, styleWithCss);
     onAfterCommand();
   };
 
   const handleAction = (id: RichTextToolbarActionId) => {
     const action = RICH_TEXT_TOOLBAR_ACTIONS[id];
     if (id === "link") {
-      applyLink(editor);
+      applyLink(editorRef.current, savedRangeRef.current);
+      onAfterCommand();
+      return;
+    }
+    if (id === "unlink") {
+      removeLink(editorRef.current, savedRangeRef.current);
       onAfterCommand();
       return;
     }
@@ -77,12 +86,7 @@ export function RichTextToolbar({
           aria-label="Paragraph style"
           onChange={(event) => {
             const next = event.target.value as RichTextFormatBlock;
-            runEditorCommand(
-              editor,
-              "formatBlock",
-              formatBlockCommandValue(next),
-            );
-            onAfterCommand();
+            run("formatBlock", formatBlockCommandValue(next));
           }}
           className={cn(
             themeFieldBaseClass,
@@ -139,7 +143,7 @@ export function RichTextToolbar({
                     className="absolute inset-0 cursor-pointer opacity-0"
                     defaultValue="#1e3a5f"
                     onInput={(event) => {
-                      run("foreColor", event.currentTarget.value);
+                      run("foreColor", event.currentTarget.value, true);
                     }}
                   />
                 </label>

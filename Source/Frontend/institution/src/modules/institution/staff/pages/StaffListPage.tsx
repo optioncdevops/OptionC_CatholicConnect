@@ -152,9 +152,9 @@ export default function StaffListPage() {
         ) : undefined}
       />
       <FilterBar>
-        <Select id="filterStaffStatus" label="Status" placeholder="All" clearable searchable={false} options={STAFF_STATUS_OPTIONS} value={status} onChange={handleFilter(setStatus)} />
+        <Select id="filterStaffStatus" label="Status" placeholder="All" clearable options={STAFF_STATUS_OPTIONS} value={status} onChange={handleFilter(setStatus)} />
         <Select id="filterStaffJobRole" label="Job Role" placeholder="All" clearable options={jobRoleOptions} value={jobRole} onChange={handleFilter(setJobRole)} />
-        <Select id="filterStaffSource" label="Source" placeholder="All" clearable searchable={false} options={STAFF_SOURCE_OPTIONS} value={source} onChange={handleFilter(setSource)} />
+        <Select id="filterStaffSource" label="Source" placeholder="All" clearable options={STAFF_SOURCE_OPTIONS} value={source} onChange={handleFilter(setSource)} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

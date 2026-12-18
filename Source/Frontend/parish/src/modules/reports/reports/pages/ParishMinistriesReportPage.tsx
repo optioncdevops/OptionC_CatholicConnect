@@ -49,7 +49,7 @@ export default function ParishMinistriesReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <Select id="ddlMinistryType" label="Ministry Type" value={kind} placeholder="All" options={[...MINISTRY_KIND_OPTIONS]} searchable={false} onChange={(value) => { changeKind((value ?? '')) }} />
+        <Select id="ddlMinistryType" label="Ministry Type" value={kind} placeholder="All" options={[...MINISTRY_KIND_OPTIONS]} onChange={(value) => { changeKind((value ?? '')) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

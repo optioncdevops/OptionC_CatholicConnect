@@ -103,7 +103,6 @@ export default function OrganizationDonationReportPage() {
           label="Donor Type"
           options={DONOR_TYPE_OPTIONS}
           clearable={false}
-          searchable={false}
           value={values.donorTypeId}
           onChange={(value) => { change({ donorTypeId: value ?? '' }) }}
         />

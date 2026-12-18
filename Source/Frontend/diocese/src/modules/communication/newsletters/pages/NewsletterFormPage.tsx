@@ -197,7 +197,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionNewsletterPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlNewsletterStatus" name="status" label="Status" required placeholder="Select status" options={NEWSLETTER_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsletterStatus" name="status" label="Status" required placeholder="Select status" options={NEWSLETTER_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== NEWSLETTER_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsletterExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsletterFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this newsletter as featured." disabled={!canWrite} />

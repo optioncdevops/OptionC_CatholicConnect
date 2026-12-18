@@ -86,7 +86,6 @@ export default function DonationListPage() {
           label="Event Status"
           placeholder="All"
           options={EVENT_STATUS_OPTIONS}
-          searchable={false}
           value={values.eventStatusId}
           onChange={(value) => { change({ eventStatusId: value ?? '' }) }}
         />
@@ -94,7 +93,6 @@ export default function DonationListPage() {
           id="filterDonorType"
           label="Donor Type"
           options={DONOR_TYPE_OPTIONS}
-          searchable={false}
           clearable={false}
           value={values.donorTypeId}
           onChange={(value) => { handleDonorType(value ?? '') }}

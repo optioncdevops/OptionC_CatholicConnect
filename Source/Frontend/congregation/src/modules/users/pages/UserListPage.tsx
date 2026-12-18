@@ -94,8 +94,8 @@ export default function UserListPage() {
         actions={access.canWrite ? <Button id="btnInviteUser" startIcon={<Icon as={UserPlus} />} onClick={() => { void navigate(USER_PATHS.add) }}>Invite Local Superior</Button> : undefined}
       />
       <FilterBar>
-        <Select id="filterUserRole" label="Role" placeholder="All" clearable searchable={false} options={[...USER_ROLE_OPTIONS]} value={role} onChange={(value) => { setRole(value); resetPage() }} />
-        <Select id="filterUserStatus" label="Status" placeholder="All" clearable searchable={false} options={[...USER_STATUS_OPTIONS]} value={active} onChange={(value) => { setActive(value); resetPage() }} />
+        <Select id="filterUserRole" label="Role" placeholder="All" clearable options={[...USER_ROLE_OPTIONS]} value={role} onChange={(value) => { setRole(value); resetPage() }} />
+        <Select id="filterUserStatus" label="Status" placeholder="All" clearable options={[...USER_STATUS_OPTIONS]} value={active} onChange={(value) => { setActive(value); resetPage() }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

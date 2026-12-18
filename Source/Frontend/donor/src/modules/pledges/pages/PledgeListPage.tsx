@@ -68,7 +68,6 @@ export default function PledgeListPage() {
             id="filterDonorType"
             label="Donor Type"
             options={DONOR_TYPE_OPTIONS}
-            searchable={false}
             clearable={false}
             value={donorTypeId}
             onChange={(value) => { setDonorTypeId(value ?? '') }}

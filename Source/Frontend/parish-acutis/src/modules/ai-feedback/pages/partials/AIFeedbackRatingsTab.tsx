@@ -80,8 +80,8 @@ export function AIFeedbackRatingsTab({ pageTitle, filters, rangeError, state, on
   return (
     <Stack gap={6}>
       <FilterBar>
-        <Select id="filterFeedbackRating" label="Rating" placeholder="All Ratings" searchable={false} value={ratingFilters.rating} options={[...AI_FEEDBACK_RATING_OPTIONS]} onChange={handleFilterChange('rating')} />
-        <Select id="filterFeedbackComment" label="Comment" placeholder="All" searchable={false} value={ratingFilters.withComment} options={[...AI_FEEDBACK_COMMENT_OPTIONS]} onChange={handleFilterChange('withComment')} />
+        <Select id="filterFeedbackRating" label="Rating" placeholder="All Ratings" value={ratingFilters.rating} options={[...AI_FEEDBACK_RATING_OPTIONS]} onChange={handleFilterChange('rating')} />
+        <Select id="filterFeedbackComment" label="Comment" placeholder="All" value={ratingFilters.withComment} options={[...AI_FEEDBACK_COMMENT_OPTIONS]} onChange={handleFilterChange('withComment')} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>

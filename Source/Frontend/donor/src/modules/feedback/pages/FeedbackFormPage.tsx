@@ -98,7 +98,7 @@ export default function FeedbackFormPage() {
               disabled={organizationId === undefined || events.isFetching}
               options={eventOptions(events.data ?? [])}
             />
-            <FormSelect id="ddlFeedbackType" control={control} name="feedbackTypeId" label="Feedback Type" required clearable={false} searchable={false} placeholder="Select feedback type" options={FEEDBACK_TYPE_OPTIONS} />
+            <FormSelect id="ddlFeedbackType" control={control} name="feedbackTypeId" label="Feedback Type" required clearable={false} placeholder="Select feedback type" options={FEEDBACK_TYPE_OPTIONS} />
             <FormSpan>
               <FormTextarea
                 id="txtaFeedbackDescription"

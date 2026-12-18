@@ -84,7 +84,7 @@ export default function ParishProposalFormPage() {
           <FormGrid cols={4}>
             <FormSelect id="ddlProposeParishDiocese" control={control} name="presenceId" label="Diocese" required placeholder="Select diocese" options={toPresenceOptions(presences.data ?? [])} loading={presences.isFetching} />
             <FormSelect id="ddlProposeParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={toParishOptions(parishes.data ?? [])} onSearch={setParishSearch} loading={parishes.isFetching} disabled={presenceId === ''} />
-            <FormSelect id="ddlProposeParishLink" control={control} name="linkKind" label="Link" required placeholder="Select link" searchable={false} options={linkKindOptions(role.congregationType)} />
+            <FormSelect id="ddlProposeParishLink" control={control} name="linkKind" label="Link" required placeholder="Select link" options={linkKindOptions(role.congregationType)} />
             <FormTextField id="dtpProposeParishStartedOn" control={control} name="startedOn" label="Started On" type="date" required autoFocus placeholder="Select started on" />
           </FormGrid>
           <FormTextarea id="txtaProposeParishNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={PARISH_FIELD_LIMITS.notes} />

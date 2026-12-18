@@ -62,8 +62,8 @@ export default function MinistryMembersReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <Select id="ddlMinistryType" label="Ministry Type" value={intToText(kind)} options={[...MINISTRY_KIND_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeKind((value ?? '')) }} />
-        <Select id="ddlMinistry" label="Ministry" value={ministryId} placeholder="All" options={ministryOptions} disabled={ministries.isLoading} searchable={false} onChange={(value) => { changeMinistry((value ?? '')) }} />
+        <Select id="ddlMinistryType" label="Ministry Type" value={intToText(kind)} options={[...MINISTRY_KIND_OPTIONS]} clearable={false} onChange={(value) => { changeKind((value ?? '')) }} />
+        <Select id="ddlMinistry" label="Ministry" value={ministryId} placeholder="All" options={ministryOptions} disabled={ministries.isLoading} onChange={(value) => { changeMinistry((value ?? '')) }} />
       </FilterBar>
       <Show when={error ?? ministries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? ministries.error)}</Alert>

@@ -21,7 +21,7 @@ export function DashboardAnnouncements({ rows, canCreate }: DashboardAnnouncemen
   const create = canCreate ? <Button id="btnCreateAnnouncement" variant="outline" startIcon={<Icon as={Plus} size="sm" />} onClick={() => { void navigate(ANNOUNCEMENT_PATHS.add) }}>Create Announcement</Button> : null
   return (
     <CardCell span="4" stretch>
-      <Card id="crdDashboardAnnouncements" title="Latest announcements" icon={<Icon as={Megaphone} size="md" />} actions={<Badge tone="neutral">{String(rows.length)}</Badge>} footer={create ? <CardActions secondary={create} /> : undefined}>
+      <Card id="crdDashboardAnnouncements" scrollable title="Latest announcements" icon={<Icon as={Megaphone} size="md" />} actions={<Badge tone="neutral">{String(rows.length)}</Badge>} footer={create ? <CardActions secondary={create} /> : undefined}>
         {rows.length === 0 ? <EmptyState compact icon={<Icon as={Megaphone} size="md" />} title="No announcements at this time." /> : <DateList items={rows} />}
       </Card>
     </CardCell>

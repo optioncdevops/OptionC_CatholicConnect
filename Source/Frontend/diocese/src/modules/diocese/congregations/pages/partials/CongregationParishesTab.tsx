@@ -90,8 +90,8 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}ParishLink`} label="Link" placeholder="All" clearable searchable={false} options={linkKindOptions(kind)} value={linkKind} onChange={handleLinkKindChange} />
-        <Select id={`filter${kind.label}ParishStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...PARISH_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}ParishLink`} label="Link" placeholder="All" clearable options={linkKindOptions(kind)} value={linkKind} onChange={handleLinkKindChange} />
+        <Select id={`filter${kind.label}ParishStatus`} label="Status" placeholder="All" clearable options={[...PARISH_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
           <FilterAction>
             <Button id={`btnAdd${kind.label}Parish`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'parish', 'add'), { state: toRecordState(presence.id) }) }}>Add Parish</Button>

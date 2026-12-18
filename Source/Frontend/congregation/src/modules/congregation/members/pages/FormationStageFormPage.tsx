@@ -70,7 +70,7 @@ function FormationStageForm({ memberId, stage }: FormationStageFormProps) {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionFormationStage" title="Formation Stage">
           <FormGrid cols={3}>
-            <FormSelect id="ddlFormationStage" control={control} name="formationStageId" label="Formation Stage" required placeholder="Select formation stage" searchable={false} options={toLookupOptions(stages.data ?? [])} loading={stages.isFetching} />
+            <FormSelect id="ddlFormationStage" control={control} name="formationStageId" label="Formation Stage" required placeholder="Select formation stage" options={toLookupOptions(stages.data ?? [])} loading={stages.isFetching} />
             <FormTextField id="txtFormationInstitution" control={control} name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={FORMATION_FIELD_LIMITS.institution} />
             <FormTextField id="txtFormationHeadOfInstitution" control={control} name="headOfInstitution" label="Head Of Institution" required placeholder="Enter head of institution" maxLength={FORMATION_FIELD_LIMITS.headOfInstitution} />
             <FormTextField id="dtpFormationDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" max={today} />

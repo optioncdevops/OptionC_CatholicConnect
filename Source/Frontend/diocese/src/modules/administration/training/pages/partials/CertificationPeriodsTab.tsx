@@ -79,9 +79,9 @@ export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPe
         const editable = canWrite && row.original.periodId > 0
         return (
           <Row gap={2} wrap>
-            <Select id={`ddlStartYear${row.original.key}`} label="Start Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(value) => { if (value) handleRangeChange(row.original, { startYear: value }) }} />
+            <Select id={`ddlStartYear${row.original.key}`} label="Start Year" hideLabel clearable={false} disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(value) => { if (value) handleRangeChange(row.original, { startYear: value }) }} />
             <Text as="span" tone="muted">To</Text>
-            <Select id={`ddlEndYear${row.original.key}`} label="End Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(value) => { if (value) handleRangeChange(row.original, { endYear: value }) }} />
+            <Select id={`ddlEndYear${row.original.key}`} label="End Year" hideLabel clearable={false} disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(value) => { if (value) handleRangeChange(row.original, { endYear: value }) }} />
           </Row>
         )
       },

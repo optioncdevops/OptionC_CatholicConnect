@@ -124,7 +124,7 @@ export default function CourseEnrollPage() {
                 <FormGrid cols={2}>
                   <FormRadioGroup control={control} id="rdoEnrollMode" name="mode" legend="Enroll" options={ENROLL_MODE_OPTIONS} inline />
                   <Show when={mode === 'yearLevel'}>
-                    <FormSelect control={control} id="ddlEnrollYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={yearLevelOptions} searchable={false} clearable={false} required />
+                    <FormSelect control={control} id="ddlEnrollYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={yearLevelOptions} clearable={false} required />
                   </Show>
                   <Show when={mode === 'pick'}>
                     <FormMultiSelect control={control} id="ddlEnrollSeminarians" name="seminarianIds" label="Seminarians" placeholder="Select seminarians" options={candidates} required />

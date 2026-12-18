@@ -99,7 +99,6 @@ export function DraftForm({ detail }: { detail: EvaluationDetail }) {
                   label={criterion.prompt}
                   placeholder="Select rating"
                   options={ratings}
-                  searchable={false}
                 />
               ))}
               <FormSpan>

@@ -93,7 +93,7 @@ export default function InstitutionComplianceReportPage() {
       </Show>
       <FilterBar>
         <Select id="ddlInstitutionComplianceType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
-        <Select id="ddlInstitutionComplianceStatus" label="Compliance" placeholder="All" clearable searchable={false} options={INSTITUTION_COMPLIANCE_STATUS_OPTIONS} value={filter.complianceStatus} onChange={handleFilter('complianceStatus')} />
+        <Select id="ddlInstitutionComplianceStatus" label="Compliance" placeholder="All" clearable options={INSTITUTION_COMPLIANCE_STATUS_OPTIONS} value={filter.complianceStatus} onChange={handleFilter('complianceStatus')} />
       </FilterBar>
       <Show when={list.error}>
         <Alert tone="danger" title={INSTITUTION_COMPLIANCE_TITLE}>{errorMessage(list.error)}</Alert>

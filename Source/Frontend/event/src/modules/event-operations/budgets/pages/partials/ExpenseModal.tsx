@@ -131,7 +131,7 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, canCha
             step={BUDGET_FIELD_LIMITS.amountStep}
             disabled={!canChange}
           />
-          <FormSelect control={control} id="ddlExpenseStatus" name="status" label="Payment Status" required options={[...EXPENSE_STATUS_OPTIONS]} disabled={!canChange} clearable={false} searchable={false} />
+          <FormSelect control={control} id="ddlExpenseStatus" name="status" label="Payment Status" required options={[...EXPENSE_STATUS_OPTIONS]} disabled={!canChange} clearable={false} />
           <Show when={status === BUDGET_CODES.expensePaid}>
             <FormTextField control={control} id="dtpExpensePaymentDate" name="paymentDate" label="Payment Date" type="date" required placeholder="Select payment date" max={todayIsoDate()} disabled={!canChange} />
           </Show>

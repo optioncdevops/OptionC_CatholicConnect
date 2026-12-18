@@ -99,10 +99,10 @@ export default function AIRuleFormPage() {
             >
               <Fact id="txtRuleCodeFixed" label="Code" value={existing.data?.code} />
             </Show>
-            <FormSelect id="ddlRuleCategory" control={control} name="category" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...AI_RULE_CATEGORY_OPTIONS]} />
-            <FormSelect id="ddlRuleEffect" control={control} name="effect" label="Effect" required clearable={false} searchable={false} placeholder="Select effect" options={[...AI_RULE_EFFECT_OPTIONS]} hint="The strongest effect wins when several rules apply." />
-            <FormSelect id="ddlRuleSubject" control={control} name="subject" label="Subject" required clearable={false} searchable={false} placeholder="Select subject" options={[...AI_RULE_SUBJECT_OPTIONS]} />
-            <FormSelect id="ddlRulePortal" control={control} name="portalScope" label="Portal" searchable={false} placeholder="All portals" options={[...AI_RULE_PORTAL_OPTIONS]} hint="Leave empty for a rule that applies to every portal." />
+            <FormSelect id="ddlRuleCategory" control={control} name="category" label="Category" required clearable={false} placeholder="Select category" options={[...AI_RULE_CATEGORY_OPTIONS]} />
+            <FormSelect id="ddlRuleEffect" control={control} name="effect" label="Effect" required clearable={false} placeholder="Select effect" options={[...AI_RULE_EFFECT_OPTIONS]} hint="The strongest effect wins when several rules apply." />
+            <FormSelect id="ddlRuleSubject" control={control} name="subject" label="Subject" required clearable={false} placeholder="Select subject" options={[...AI_RULE_SUBJECT_OPTIONS]} />
+            <FormSelect id="ddlRulePortal" control={control} name="portalScope" label="Portal" placeholder="All portals" options={[...AI_RULE_PORTAL_OPTIONS]} hint="Leave empty for a rule that applies to every portal." />
             <Show when={!isEdit}>
               <FormSwitch id="chkRuleActive" control={control} name="isActive" label="Active" fieldAligned description="An inactive rule is stored but the assistant does not follow it." />
             </Show>
@@ -111,8 +111,8 @@ export default function AIRuleFormPage() {
 
         <FormSection id="sectionAppliesTo" title="Applies To" description="Narrow the rule to some steps. Leave everything empty for a rule that applies to every step.">
           <FormGrid cols={3}>
-            <FormSelect id="ddlRuleVerb" control={control} name="appliesToVerb" label="Verb" searchable={false} placeholder="Any verb" options={[...AI_RULE_VERB_OPTIONS]} />
-            <FormSelect id="ddlRuleMinSensitivity" control={control} name="minSensitivity" label="Least Sensitivity" searchable={false} placeholder="Any sensitivity" options={[...AI_RULE_SENSITIVITY_OPTIONS]} hint="The rule applies to data of this sensitivity and above." />
+            <FormSelect id="ddlRuleVerb" control={control} name="appliesToVerb" label="Verb" placeholder="Any verb" options={[...AI_RULE_VERB_OPTIONS]} />
+            <FormSelect id="ddlRuleMinSensitivity" control={control} name="minSensitivity" label="Least Sensitivity" placeholder="Any sensitivity" options={[...AI_RULE_SENSITIVITY_OPTIONS]} hint="The rule applies to data of this sensitivity and above." />
             <FormSwitch id="chkRuleAppliesToChange" control={control} name="appliesToChange" label="Changes" fieldAligned description="Applies to steps that change data." />
             <FormSwitch id="chkRuleAppliesToDestructive" control={control} name="appliesToDestructive" label="Destructive Steps" fieldAligned description="Applies to steps that delete or cannot be undone." />
           </FormGrid>

@@ -110,14 +110,14 @@ function StorePayForm({ orderId, pageTitle, totalText, onClose, onPaid }: Omit<S
             startIcon={<Icon as={CreditCard} />}
             placeholder="Enter card number"
           />
-          <FormSelect id="ddlStoreExpiryMonth" control={control} name="expirationMonth" label="Expiry Month" required searchable={false} clearable={false} placeholder="Select expiry month" options={[...STORE_EXPIRY_MONTH_OPTIONS]} />
-          <FormSelect id="ddlStoreExpiryYear" control={control} name="expirationYear" label="Expiry Year" required searchable={false} clearable={false} placeholder="Select expiry year" options={yearOptions} />
+          <FormSelect id="ddlStoreExpiryMonth" control={control} name="expirationMonth" label="Expiry Month" required clearable={false} placeholder="Select expiry month" options={[...STORE_EXPIRY_MONTH_OPTIONS]} />
+          <FormSelect id="ddlStoreExpiryYear" control={control} name="expirationYear" label="Expiry Year" required clearable={false} placeholder="Select expiry year" options={yearOptions} />
           <FormTextField id="txtStoreCvv" control={control} name="cvv" label="CVV" required inputFormat="digits" autoComplete="cc-csc" maxLength={STORE_PAY_LIMITS.cvvMax} placeholder="Enter CVV" />
         </FormGrid>
       </Show>
       <Show when={!isCard}>
         <FormGrid cols={2}>
-          <FormSelect id="ddlStoreAccountHolderType" control={control} name="achHolderType" label="Account Holder Type" required searchable={false} clearable={false} placeholder="Select account holder type" options={[...STORE_ACH_HOLDER_OPTIONS]} />
+          <FormSelect id="ddlStoreAccountHolderType" control={control} name="achHolderType" label="Account Holder Type" required clearable={false} placeholder="Select account holder type" options={[...STORE_ACH_HOLDER_OPTIONS]} />
           <FormTextField
             id="txtStoreRoutingNumber"
             control={control}

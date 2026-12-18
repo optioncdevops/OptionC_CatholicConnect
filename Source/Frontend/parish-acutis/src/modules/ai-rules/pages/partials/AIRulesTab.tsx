@@ -133,12 +133,12 @@ export function AIRulesTab({ canWrite, pageTitle }: AIRulesTabProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterRuleCategory" label="Category" placeholder="All Categories" searchable={false} value={filters.category} options={[...AI_RULE_CATEGORY_OPTIONS]} onChange={handleFilterChange('category')} />
-        <Select id="filterRuleEffect" label="Effect" placeholder="All Effects" searchable={false} value={filters.effect} options={[...AI_RULE_EFFECT_OPTIONS]} onChange={handleFilterChange('effect')} />
-        <Select id="filterRuleSubject" label="Subject" placeholder="All Subjects" searchable={false} value={filters.subject} options={[...AI_RULE_SUBJECT_OPTIONS]} onChange={handleFilterChange('subject')} />
-        <Select id="filterRulePortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portalScope} options={[...AI_RULE_PORTAL_OPTIONS]} onChange={handleFilterChange('portalScope')} />
-        <Select id="filterRuleActive" label="Active" placeholder="Any" searchable={false} value={filters.isActive} options={[...AI_RULE_YES_NO_OPTIONS]} onChange={handleFilterChange('isActive')} />
-        <Select id="filterRuleLocked" label="Locked" placeholder="Any" searchable={false} value={filters.isLocked} options={[...AI_RULE_YES_NO_OPTIONS]} onChange={handleFilterChange('isLocked')} />
+        <Select id="filterRuleCategory" label="Category" placeholder="All Categories" value={filters.category} options={[...AI_RULE_CATEGORY_OPTIONS]} onChange={handleFilterChange('category')} />
+        <Select id="filterRuleEffect" label="Effect" placeholder="All Effects" value={filters.effect} options={[...AI_RULE_EFFECT_OPTIONS]} onChange={handleFilterChange('effect')} />
+        <Select id="filterRuleSubject" label="Subject" placeholder="All Subjects" value={filters.subject} options={[...AI_RULE_SUBJECT_OPTIONS]} onChange={handleFilterChange('subject')} />
+        <Select id="filterRulePortal" label="Portal" placeholder="All Portals" value={filters.portalScope} options={[...AI_RULE_PORTAL_OPTIONS]} onChange={handleFilterChange('portalScope')} />
+        <Select id="filterRuleActive" label="Active" placeholder="Any" value={filters.isActive} options={[...AI_RULE_YES_NO_OPTIONS]} onChange={handleFilterChange('isActive')} />
+        <Select id="filterRuleLocked" label="Locked" placeholder="Any" value={filters.isLocked} options={[...AI_RULE_YES_NO_OPTIONS]} onChange={handleFilterChange('isLocked')} />
       </FilterBar>
       <DataTable
         id="tblAIRules"

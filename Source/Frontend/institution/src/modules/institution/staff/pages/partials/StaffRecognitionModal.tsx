@@ -71,7 +71,7 @@ function RecognitionForm({ row, milestone, staffId, pageTitle, onClose }: Recogn
         <FormTextField id="txtRecognitionTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={STAFF_TRACKING_FIELD_LIMITS.title} />
         <FormTextField id="txtRecognitionAwardedBy" control={control} name="awardedBy" label="Awarded By" placeholder="Enter awarded by" maxLength={STAFF_TRACKING_FIELD_LIMITS.awardedBy} />
         <FormTextField id="dtpRecognitionAwardedOn" control={control} name="awardedOn" label="Awarded On" type="date" required placeholder="Select awarded on" />
-        <FormSelect id="ddlRecognitionMilestone" control={control} name="milestoneYears" label="Milestone" placeholder="Select milestone" searchable={false} options={MILESTONE_OPTIONS} />
+        <FormSelect id="ddlRecognitionMilestone" control={control} name="milestoneYears" label="Milestone" placeholder="Select milestone" options={MILESTONE_OPTIONS} />
         <FormSpan>
           <FormTextarea id="txtaRecognitionNote" control={control} name="note" label="Note" placeholder="Enter note" rows={3} maxLength={STAFF_TRACKING_FIELD_LIMITS.note} />
         </FormSpan>

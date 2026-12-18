@@ -63,7 +63,7 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
       <Stack gap={3}>
         <FilterBar cols={3}>
           <FormTextField control={control} id={`txtQuestionText${number}`} name={`questions.${index}.text`} label="Question Text" required placeholder="Enter question text" maxLength={SURVEY_FIELD_LIMITS.questionText} disabled={disabled} autoComplete="off" />
-          <FormSelect control={control} id={`ddlQuestionType${number}`} name={`questions.${index}.questionType`} label="Question Type" required clearable={false} searchable={false} placeholder="Select question type" options={[...SURVEY_QUESTION_TYPES]} disabled={disabled} />
+          <FormSelect control={control} id={`ddlQuestionType${number}`} name={`questions.${index}.questionType`} label="Question Type" required clearable={false} placeholder="Select question type" options={[...SURVEY_QUESTION_TYPES]} disabled={disabled} />
           <FilterAction>
             <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={disabled} />
           </FilterAction>

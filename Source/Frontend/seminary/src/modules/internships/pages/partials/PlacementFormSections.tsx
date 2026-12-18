@@ -34,14 +34,14 @@ export function PlacementFormSections({ form, editing }: PlacementFormSectionsPr
       <FormSection id="sectionPlacementSupervisor" title="Supervisor" icon={<Icon as={UserRound} />} description="Filled in from the site; it can be changed. Left blank, the site's supervisor is used.">
         <FormGrid cols={4}>
           <FormTextField control={control} id="txtSupervisorName" name="supervisorName" label="Supervisor Name" placeholder="Enter supervisor name" maxLength={INTERNSHIP_FIELD_LIMITS.name} />
-          <FormSelect control={control} id="ddlEvaluationMethod" name="evaluationMethod" label="Evaluation Method" placeholder="Select evaluation method" options={METHOD_OPTIONS} searchable={false} hint="Parish Portal: the supervisor works in the Parish Portal. Emailed Link: a secure link by e-mail. External Evaluation: the Admin records the evaluation received." required />
+          <FormSelect control={control} id="ddlEvaluationMethod" name="evaluationMethod" label="Evaluation Method" placeholder="Select evaluation method" options={METHOD_OPTIONS} hint="Parish Portal: the supervisor works in the Parish Portal. Emailed Link: a secure link by e-mail. External Evaluation: the Admin records the evaluation received." required />
           <FormTextField control={control} id="txtSupervisorEmail" name="supervisorEmail" label="Supervisor Email" type="email" placeholder="Enter supervisor email" maxLength={INTERNSHIP_FIELD_LIMITS.email} />
           <FormTextField control={control} id="txtSupervisorPhone" name="supervisorPhone" label="Supervisor Phone" type="tel" inputFormat="phone" placeholder="Enter supervisor phone" />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionPlacementTerm" title="Term And Hours" icon={<Icon as={Briefcase} />}>
         <FormGrid cols={4}>
-          <FormSelect control={control} id="ddlPlacementTerm" name="term" label="Term" placeholder="Select term" options={TERM_OPTIONS} searchable={false} />
+          <FormSelect control={control} id="ddlPlacementTerm" name="term" label="Term" placeholder="Select term" options={TERM_OPTIONS} />
           <FormTextField control={control} id="txtHoursPerWeek" name="hoursPerWeek" label="Hours Per Week" type="number" placeholder="Enter hours per week" min={INTERNSHIP_FIELD_LIMITS.hoursMin} max={INTERNSHIP_FIELD_LIMITS.weeklyMax} endSymbol="Hours" />
           <FormTextField control={control} id="dtpPlacementStart" name="start" label="Start Date" type="date" placeholder="Select start date" required />
           <FormTextField control={control} id="dtpPlacementEnd" name="end" label="End Date" type="date" placeholder="Select end date" required />
@@ -65,7 +65,7 @@ export function AddSiteCard({ form }: { form: PlacementFormState }) {
         <Stack gap={3}>
           <FormGrid cols={4}>
             <FormTextField control={siteForm.control} id="txtNewSiteName" name="name" label="Site Name" placeholder="Enter site name" maxLength={INTERNSHIP_FIELD_LIMITS.siteName} autoFocus required />
-            <FormSelect control={siteForm.control} id="ddlNewSiteType" name="placementTypeId" label="Site Type" placeholder="Select site type" options={toOptions(types)} searchable={false} required />
+            <FormSelect control={siteForm.control} id="ddlNewSiteType" name="placementTypeId" label="Site Type" placeholder="Select site type" options={toOptions(types)} required />
             <FormSpan>
               <FormTextField control={siteForm.control} id="txtNewSiteAddress" name="address" label="Address" placeholder="Enter address" maxLength={INTERNSHIP_FIELD_LIMITS.address} />
             </FormSpan>

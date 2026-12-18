@@ -46,7 +46,7 @@ export function ClusterSwitchForm({ pageTitle, parishes, loading, onSwitch }: Cl
         description="Work in another parish of the cluster"
         actions={<Button id="btnSwitchParish" type="submit" variant="primary" startIcon={<Icon as={ArrowRightLeft} />} loading={loading}>Switch Parish</Button>}
       >
-        <FormSelect control={control} id="ddlSwitchParish" name="parishId" label="Switch To Parish" placeholder="Select parish" options={toSwitchOptions(parishes)} clearable={false} searchable={false} />
+        <FormSelect control={control} id="ddlSwitchParish" name="parishId" label="Switch To Parish" placeholder="Select parish" options={toSwitchOptions(parishes)} clearable={false} />
       </SecondaryCard>
     </Form>
   )

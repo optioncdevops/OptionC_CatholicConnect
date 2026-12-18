@@ -76,7 +76,6 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
             required
             disabled={!canWrite}
             placeholder="Select question type"
-            searchable={false}
             clearable={false}
             options={QUESTION_TYPE_OPTIONS}
           />

@@ -58,7 +58,7 @@ export function AIKnowledgeSensitivityModal({ pageKey, field, pageTitle, onClose
     <Modal id="dlgAIKnowledgeSensitivity" open onClose={onClose} title="Set Sensitivity" description={field.code}>
       <Form id="formAIKnowledgeSensitivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <Fact id="txtSensitivityField" label="Field" value={field.labelEn} />
-        <FormSelect id="ddlFieldSensitivity" control={control} name="sensitivity" label="Sensitivity" required clearable={false} searchable={false} placeholder="Select sensitivity" options={[...AI_KNOWLEDGE_SENSITIVITY_OPTIONS]} />
+        <FormSelect id="ddlFieldSensitivity" control={control} name="sensitivity" label="Sensitivity" required clearable={false} placeholder="Select sensitivity" options={[...AI_KNOWLEDGE_SENSITIVITY_OPTIONS]} />
         <FormRequiredNote id="txtSensitivityRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveAIKnowledgeSensitivity" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

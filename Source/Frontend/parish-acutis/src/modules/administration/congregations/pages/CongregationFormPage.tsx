@@ -145,8 +145,8 @@ export default function CongregationFormPage() {
               <Show when={congregationType === CONGREGATION_MEN}>
                 <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline fieldAligned options={[...CONGREGATION_CLERICAL_OPTIONS]} />
               </Show>
-              <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} options={[...CONGREGATION_FORM_OPTIONS]} />
-              <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} options={[...CONGREGATION_RIGHT_OPTIONS]} />
+              <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" options={[...CONGREGATION_FORM_OPTIONS]} />
+              <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" options={[...CONGREGATION_RIGHT_OPTIONS]} />
               <Show when={canonicalRight === CONGREGATION_DIOCESAN}>
                 <FormSelect id="ddlHomeDiocese" control={control} name="homeDioceseId" label="Home Diocese" required placeholder="Select home diocese" options={dioceseOptions} />
               </Show>

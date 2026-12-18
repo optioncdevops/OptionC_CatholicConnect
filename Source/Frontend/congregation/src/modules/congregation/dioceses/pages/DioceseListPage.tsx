@@ -64,7 +64,7 @@ export default function DioceseListPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <Select id="filterDioceseStatus" label="Status" placeholder="All" clearable searchable={false} options={[...PRESENCE_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id="filterDioceseStatus" label="Status" placeholder="All" clearable options={[...PRESENCE_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

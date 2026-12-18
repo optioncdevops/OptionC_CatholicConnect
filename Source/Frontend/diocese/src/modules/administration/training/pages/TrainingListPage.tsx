@@ -93,7 +93,7 @@ export default function TrainingListPage() {
       {tab === 'events' ? (
         <Stack gap={6}>
           <FilterBar>
-            <Select id="filterTimePeriod" label="Time Period" placeholder="Select time period" searchable={false} clearable={false} options={PERIOD_OPTIONS} value={period} onChange={(value) => { setPeriod(value ?? ALL_TRAINING_EVENTS) }} />
+            <Select id="filterTimePeriod" label="Time Period" placeholder="Select time period" clearable={false} options={PERIOD_OPTIONS} value={period} onChange={(value) => { setPeriod(value ?? ALL_TRAINING_EVENTS) }} />
           </FilterBar>
           <Show when={events.error}>
             <Alert tone="danger" title={TRAINING_TITLE}>{errorMessage(events.error)}</Alert>

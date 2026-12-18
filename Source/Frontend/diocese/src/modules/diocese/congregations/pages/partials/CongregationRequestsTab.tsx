@@ -78,7 +78,7 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}RequestStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...REQUEST_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}RequestStatus`} label="Status" placeholder="All" clearable options={[...REQUEST_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>
