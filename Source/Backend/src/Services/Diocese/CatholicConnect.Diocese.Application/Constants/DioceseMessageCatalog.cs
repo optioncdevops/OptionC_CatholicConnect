@@ -355,9 +355,6 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: the same priest chosen twice in the clergy lists.</summary>
         public const string ClergyDuplicate = "A Priest Can Be Chosen Only Once.";
 
-        /// <summary>Validation: an id prefix is missing while the ids are automatic.</summary>
-        public const string SettingPrefixRequired = "Every Id Prefix Is Required For Automatic Ids.";
-
         /// <summary>Validation: an id prefix is longer than 15 characters.</summary>
         public const string SettingPrefixTooLong = "An Id Prefix Must Be 15 Characters Or Fewer.";
 
