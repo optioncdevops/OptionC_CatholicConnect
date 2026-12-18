@@ -92,7 +92,7 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}MemberStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}MemberStatus`} label="Status" placeholder="All" clearable options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Select id={`filter${kind.label}MemberHouse`} label="House" placeholder="All" clearable options={toLookupOptions(houses.data?.houses ?? [])} value={house} onChange={handleHouseChange} loading={houses.isFetching} />
         <Show when={canWrite}>
           <FilterAction>

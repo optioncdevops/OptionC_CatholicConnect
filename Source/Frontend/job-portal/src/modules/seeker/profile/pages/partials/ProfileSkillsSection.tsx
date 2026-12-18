@@ -55,7 +55,7 @@ function SkillsForm({ profile, pageTitle, onClose, listed }: Pick<ProfileSkillsS
   return (
     <ProfileSectionForm name="Skills" title={TITLE} pageTitle={pageTitle} onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} dirty={isDirty} submitting={isSubmitting} onClose={onClose}>
       <FormGrid cols={1}>
-        <FormMultiSelect control={control} id="ddlProfileSkills" name="skillIds" label="Skills" hint={PROFILE_HINTS.skills} placeholder="Select skills" options={options} scrollable />
+        <FormMultiSelect control={control} id="ddlProfileSkills" name="skillIds" label="Skills" hint={PROFILE_HINTS.skills} placeholder="Select skills" options={options} />
       </FormGrid>
     </ProfileSectionForm>
   )

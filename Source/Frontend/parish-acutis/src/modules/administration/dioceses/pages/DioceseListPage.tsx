@@ -130,7 +130,6 @@ export default function DioceseListPage() {
           id="filterCustomersType"
           label="Category"
           placeholder="All Categories"
-          searchable={false}
           value={customersType}
           options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]}
           onChange={handleCustomersTypeChange}

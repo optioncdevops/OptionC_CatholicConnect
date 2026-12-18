@@ -112,7 +112,7 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
             ) : (
               <InputField id="txtAbsenceMember" label="Member" value={memberName(member ?? absence ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
-            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" searchable={false} options={toLookupOptions(options.purposes)} />
+            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" options={toLookupOptions(options.purposes)} />
             <FormSelect id="ddlAbsenceCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toLookupOptions(options.countries)} />
             <FormTextField id="txtAbsenceCity" control={control} name="city" label="City" required autoFocus placeholder="Enter city" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.city} />
             <FormTextField id="txtAbsenceHostInstitution" control={control} name="hostInstitution" label="Host Institution" placeholder="Enter host institution" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.hostInstitution} />

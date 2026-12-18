@@ -111,7 +111,7 @@ export function JobReportTab({ pageTitle }: JobReportTabProps) {
   return (
     <>
       <FilterBar fill tight>
-        <Select id="filterJobReportState" label="State" placeholder="All" value={filters.state} onChange={(value) => { changeFilter('state', value ?? '') }} options={REPORT_JOB_STATE_OPTIONS} searchable={false} />
+        <Select id="filterJobReportState" label="State" placeholder="All" value={filters.state} onChange={(value) => { changeFilter('state', value ?? '') }} options={REPORT_JOB_STATE_OPTIONS} />
         <DatePicker
           id="dtpJobReportPostedFrom"
           name="dtpJobReportPostedFrom"
@@ -135,7 +135,7 @@ export function JobReportTab({ pageTitle }: JobReportTabProps) {
           error={filterError}
           onChange={(value) => { changeFilter('postedTo', value) }}
         />
-        <Select id="filterJobReportSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }} options={JOB_REPORT_SORT_OPTIONS} searchable={false} clearable={false} />
+        <Select id="filterJobReportSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }} options={JOB_REPORT_SORT_OPTIONS} clearable={false} />
       </FilterBar>
       <DataTable
         level="secondary"

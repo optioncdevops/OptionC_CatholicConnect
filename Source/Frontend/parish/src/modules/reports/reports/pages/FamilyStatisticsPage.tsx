@@ -55,7 +55,7 @@ export default function FamilyStatisticsPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="ddlYear" label="Year" value={intToText(appliedYear)} options={yearOptions} searchable={false} clearable={false} onChange={(value) => { setYear(toNumberOrUndefined((value ?? ''))) }} />
+        <Select id="ddlYear" label="Year" value={intToText(appliedYear)} options={yearOptions} clearable={false} onChange={(value) => { setYear(toNumberOrUndefined((value ?? ''))) }} />
       </FilterBar>
       <Show when={statistics.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(statistics.error)}</Alert>

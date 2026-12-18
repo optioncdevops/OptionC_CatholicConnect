@@ -113,9 +113,9 @@ export default function NewsListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <FilterBar fit>
-        <Select id="filterNewsSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWS_SOURCE_OPTIONS} clearable={false} searchable={false} />
+        <Select id="filterNewsSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWS_SOURCE_OPTIONS} clearable={false} />
         <Select id="filterNewsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblNews"

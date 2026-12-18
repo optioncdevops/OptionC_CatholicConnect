@@ -67,8 +67,8 @@ function CongregationRequestForm({ kind }: { kind: CongregationKindConfig }) {
           <FormGrid cols={3}>
             <FormTextField id="txtRequestName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={CONGREGATION_FIELD_LIMITS.name} />
             <FormTextField id="txtRequestAbbreviation" control={control} name="abbreviation" label="Abbreviation" placeholder="Enter abbreviation" maxLength={CONGREGATION_FIELD_LIMITS.abbreviation} />
-            <FormSelect id="ddlRequestCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} clearable={false} options={[...CANONICAL_RIGHT_OPTIONS]} />
-            <FormSelect id="ddlRequestInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} clearable={false} options={[...INSTITUTE_FORM_OPTIONS]} />
+            <FormSelect id="ddlRequestCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" clearable={false} options={[...CANONICAL_RIGHT_OPTIONS]} />
+            <FormSelect id="ddlRequestInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" clearable={false} options={[...INSTITUTE_FORM_OPTIONS]} />
             <Show when={isMen}>
               <FormRadioGroup id="rdoRequestClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline options={[...CLERICAL_OPTIONS]} />
             </Show>

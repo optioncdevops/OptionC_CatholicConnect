@@ -132,8 +132,8 @@ export default function NewsletterListPage() {
       </Show>
       <FilterBar fit>
         <Select id="filterNewsletterPublication" label="Publication" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
-        <Select id="filterNewsletterYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
-        <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterNewsletterYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} />
+        <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblNewsletters"

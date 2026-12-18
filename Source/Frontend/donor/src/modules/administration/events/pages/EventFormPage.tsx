@@ -87,7 +87,7 @@ export default function EventFormPage() {
             <FormTextField id="txtStartTime" control={control} name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
             <FormTextField id="dtpEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
             <FormTextField id="txtEndTime" control={control} name="endTime" label="End Time" type="time" required placeholder="Select end time" />
-            <FormSelect id="ddlStatus" control={control} name="statusId" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} />
+            <FormSelect id="ddlStatus" control={control} name="statusId" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} clearable={false} />
           </FormGrid>
           <FormGrid cols={1}>
             <FormTextarea id="txtaDescription" control={control} name="description" label="Description" required placeholder="Enter description" maxLength={EVENT_FIELD_LIMITS.description} showCount />

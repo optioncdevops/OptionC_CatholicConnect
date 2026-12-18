@@ -73,7 +73,7 @@ export function ReligiousServingTab({ pageTitle }: ReligiousServingTabProps) {
       <DataTable
         id="tblReligiousServing"
         embedded
-        filters={<Select id="filterServingCongregationType" label="Type" placeholder="All" clearable searchable={false} options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />}
+        filters={<Select id="filterServingCongregationType" label="Type" placeholder="All" clearable options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

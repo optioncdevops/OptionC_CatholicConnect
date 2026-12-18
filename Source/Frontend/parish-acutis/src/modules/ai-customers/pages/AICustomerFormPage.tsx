@@ -170,7 +170,7 @@ export default function AICustomerFormPage() {
           <FormGrid cols={3}>
             <FormTextField id="txtAssistantName" control={control} name="assistantName" label="Assistant Name" autoFocus={isEdit} placeholder="Enter assistant name" maxLength={AI_CUSTOMER_FIELD_LIMITS.assistantName} />
             <FormTextField id="txtTone" control={control} name="tone" label="Tone" placeholder="Enter tone" maxLength={AI_CUSTOMER_FIELD_LIMITS.tone} />
-            <FormSelect id="ddlDefaultLanguage" control={control} name="defaultLanguage" label="Default Language" clearable={false} searchable={false} placeholder="Select default language" options={[...AI_CUSTOMER_LANGUAGE_OPTIONS]} />
+            <FormSelect id="ddlDefaultLanguage" control={control} name="defaultLanguage" label="Default Language" clearable={false} placeholder="Select default language" options={[...AI_CUSTOMER_LANGUAGE_OPTIONS]} />
             <FormSpan>
               <FormTextarea id="txtaGreeting" control={control} name="greeting" label="Greeting" rows={3} placeholder="Enter greeting" maxLength={AI_CUSTOMER_FIELD_LIMITS.greeting} showCount />
             </FormSpan>

@@ -52,7 +52,7 @@ export function CertificateView({ pageTitle, reportName, backTo, backButtonId, c
       />
       <Show when={choices.length > 1}>
         <FilterBar fit>
-          <Select id="ddlCertificateTemplate" label="Template" options={choices} value={templateCode} onChange={(code) => { setChosenCode(code) }} clearable={false} searchable={false}
+          <Select id="ddlCertificateTemplate" label="Template" options={choices} value={templateCode} onChange={(code) => { setChosenCode(code) }} clearable={false}
             hint="The certificate is previewed with this person's register entry in the chosen template; a field without a value in the register prints blank." />
         </FilterBar>
       </Show>

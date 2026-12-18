@@ -130,9 +130,9 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         <Show when={showMember}>
           <Select id="filterAssignmentDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={(value) => { setPresenceId(value); resetPage() }} loading={presences.isFetching} />
         </Show>
-        <Select id={`filter${idPart}AssignmentKind`} label="Kind" placeholder="All" clearable searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={(value) => { setAssignmentKind(value); resetPage() }} />
-        <Select id={`filter${idPart}AssignmentStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...ASSIGNMENT_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); resetPage() }} />
-        <Select id={`filter${idPart}AssignmentApproval`} label="Approval" placeholder="All" clearable searchable={false} options={[...APPROVAL_STATUS_OPTIONS]} value={approval} onChange={(value) => { setApproval(value); resetPage() }} />
+        <Select id={`filter${idPart}AssignmentKind`} label="Kind" placeholder="All" clearable options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={(value) => { setAssignmentKind(value); resetPage() }} />
+        <Select id={`filter${idPart}AssignmentStatus`} label="Status" placeholder="All" clearable options={[...ASSIGNMENT_STATUS_FILTER_OPTIONS]} value={status} onChange={(value) => { setStatus(value); resetPage() }} />
+        <Select id={`filter${idPart}AssignmentApproval`} label="Approval" placeholder="All" clearable options={[...APPROVAL_STATUS_OPTIONS]} value={approval} onChange={(value) => { setApproval(value); resetPage() }} />
         {/* On Assignments, Add Assignment sits on the right of the page title (PageHeader actions); a member's tab keeps it beside its filter. */}
         <Show when={canManage && !showMember}>
           <FilterAction flush>

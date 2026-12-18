@@ -108,9 +108,9 @@ export default function InstitutionListPage() {
         ) : undefined}
       />
       <FilterBar>
-        <Select id="filterInstitutionOwner" label="Owner" placeholder="All" clearable searchable={false} options={[...OWNER_KIND_OPTIONS]} value={owner} onChange={handleFilter(setOwner)} />
+        <Select id="filterInstitutionOwner" label="Owner" placeholder="All" clearable options={[...OWNER_KIND_OPTIONS]} value={owner} onChange={handleFilter(setOwner)} />
         <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
-        <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable searchable={false} options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
+        <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={INSTITUTIONS_TITLE}>{errorMessage(error)}</Alert>

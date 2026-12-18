@@ -69,7 +69,7 @@ function JobRoleForm({ row, pageTitle, onClose }: JobRoleFormProps) {
       </Show>
       <FormGrid cols={2}>
         <FormTextField id="txtJobRoleName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={JOB_ROLE_FIELD_LIMITS.name} autoComplete="off" />
-        <FormSelect id="ddlJobRoleCategory" control={control} name="roleCategoryId" label="Category" required placeholder="Select category" searchable={false} loading={categories.isLoading} options={categoryOptions} />
+        <FormSelect id="ddlJobRoleCategory" control={control} name="roleCategoryId" label="Category" required placeholder="Select category" loading={categories.isLoading} options={categoryOptions} />
         <FormTextField id="txtJobRoleDisplayOrder" control={control} name="displayOrder" label="Display Order" required placeholder="Enter display order" inputMode="numeric" maxLength={JOB_ROLE_FIELD_LIMITS.displayOrderDigits} />
         <FormSwitch id="chkJobRoleActive" control={control} name="isActive" label="Active" description="Only active roles are offered on the staff form." />
       </FormGrid>

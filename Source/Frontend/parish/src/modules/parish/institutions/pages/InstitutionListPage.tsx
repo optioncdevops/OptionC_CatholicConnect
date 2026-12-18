@@ -143,7 +143,7 @@ export default function InstitutionListPage() {
               filters={
                 <>
               <Select id="filterInstitutionType" label="Type" placeholder="All" clearable options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} value={type} onChange={handleFilter(setType)} />
-              <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable searchable={false} options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
+              <Select id="filterInstitutionStatus" label="Status" placeholder="All" clearable options={[...STATUS_OPTIONS]} value={status} onChange={handleFilter(setStatus)} />
                 </>
               }
               columns={columns}

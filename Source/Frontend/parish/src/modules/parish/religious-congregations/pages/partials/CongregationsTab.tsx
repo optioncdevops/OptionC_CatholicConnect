@@ -68,7 +68,7 @@ export function CongregationsTab({ pageTitle }: CongregationsTabProps) {
       <DataTable
         id="tblParishCongregations"
         embedded
-        filters={<Select id="filterCongregationType" label="Type" placeholder="All" clearable searchable={false} options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />}
+        filters={<Select id="filterCongregationType" label="Type" placeholder="All" clearable options={[...CONGREGATION_TYPE_OPTIONS]} value={congregationType} onChange={handleTypeChange} />}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

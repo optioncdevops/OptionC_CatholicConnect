@@ -1,5 +1,5 @@
 import type { Column, Row } from '@tanstack/react-table'
-import { toExportDateText } from '@app/utilities/exportDate'
+import { toExportDateText, toExportGeneratedText } from '@app/utilities/exportDate'
 import { saveFile } from '@app/utilities/fileDownload'
 import { columnTitle } from './exportCsv'
 
@@ -33,6 +33,18 @@ export function toExportTableFromItems<T>(columns: Column<T, unknown>[], items: 
   const use = exportable(columns)
   return { headers: use.map(columnTitle), rows: items.map((item, index) => use.map((column) => cellOf(column.accessorFn?.(item, index)))) }
 }
+
+//#region Sheet layout (shared by the Excel, Word and print outputs)
+/** The title of an export from its file name: `school-groups` becomes "School Groups". */
+export const toExportTitle = (fileName: string): string =>
+  fileName.replace(/\.(xlsx|docx)$/i, '').split(/[\s_-]+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || 'Export'
+
+/** The lines under the title: how many records the file holds and when it was made. */
+export const toExportInfoLines = (table: ExportTable): string[] => [`Total Records: ${String(table.rows.length)}`, `Generated: ${toExportGeneratedText(new Date())}`]
+
+/** The table with a leading "#" column that numbers the rows from 1, as the report sheets do. */
+export const withRowNumbers = (table: ExportTable): ExportTable => ({ headers: ['#', ...table.headers], rows: table.rows.map((row, index) => [index + 1, ...row]) })
+//#endregion
 
 //#region Zip (stored, no compression: an OOXML file is a zip of XML parts)
 const CRC_TABLE = (() => {
@@ -127,14 +139,21 @@ const letter = (index: number): string => {
   return out
 }
 
-/** An Excel workbook (`.xlsx`) with one sheet: a bold header row, frozen, with column widths from the longest text. Text is stored as text, so no cell is run as a formula. */
-export function toXlsx(table: ExportTable, sheetName: string): Blob {
-  const widths = table.headers.map((header, c) => Math.min(60, Math.max(8, header.length, ...table.rows.map((row) => String(row[c] ?? '').length)) + 2))
+/** An Excel workbook (`.xlsx`) with one sheet laid out as a report: a bold title, the record count and the time made, then a numbered table with a shaded bold header (frozen, with filters), thin borders on every cell, numbers right-aligned and column widths from the longest text; landscape, one page wide. Text is stored as text, so no cell is run as a formula. */
+export function toXlsx(source: ExportTable, sheetName: string): Blob {
+  const table = withRowNumbers(source)
+  const info = toExportInfoLines(source)
+  const headerRow = info.length + 3
+  const widths = table.headers.map((header, c) => Math.min(60, Math.max(6, header.length, ...table.rows.map((row) => String(row[c] ?? '').length)) + 2))
+  const text = (value: string, r: number, c: number, style: number) => `<c r="${letter(c)}${String(r)}" s="${String(style)}" t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`
   const cell = (value: string | number, r: number, c: number, style: number) =>
-    typeof value === 'number' ? `<c r="${letter(c)}${String(r)}" s="${String(style)}"><v>${String(value)}</v></c>` : `<c r="${letter(c)}${String(r)}" s="${String(style)}" t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`
-  const rows = [table.headers, ...table.rows].map((row, r) => `<row r="${String(r + 1)}">${row.map((value, c) => cell(value, r + 1, c, r === 0 ? 1 : 0)).join('')}</row>`).join('')
-  const sheet = `${HEAD}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${String(i + 1)}" max="${String(i + 1)}" width="${String(w)}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData></worksheet>`
-  const styles = `${HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE4EBF2"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`
+    typeof value === 'number' ? `<c r="${letter(c)}${String(r)}" s="4"><v>${String(value)}</v></c>` : text(value, r, c, style)
+  const lead = [`<row r="1">${text(toExportTitle(sheetName), 1, 0, 2)}</row>`, ...info.map((line, i) => `<row r="${String(i + 2)}">${text(line, i + 2, 0, 3)}</row>`)].join('')
+  const rows = `<row r="${String(headerRow)}">${table.headers.map((value, c) => text(value, headerRow, c, 1)).join('')}</row>` + table.rows.map((row, r) => `<row r="${String(headerRow + 1 + r)}">${row.map((value, c) => cell(value, headerRow + 1 + r, c, 0)).join('')}</row>`).join('')
+  const last = `${letter(table.headers.length - 1)}${String(headerRow + table.rows.length)}`
+  const sheet = `${HEAD}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${String(headerRow)}" topLeftCell="A${String(headerRow + 1)}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${String(i + 1)}" max="${String(i + 1)}" width="${String(w)}" customWidth="1"/>`).join('')}</cols><sheetData>${lead}${rows}</sheetData><autoFilter ref="A${String(headerRow)}:${last}"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`
+  const border = '<border><left style="thin"><color rgb="FFA6B3C2"/></left><right style="thin"><color rgb="FFA6B3C2"/></right><top style="thin"><color rgb="FFA6B3C2"/></top><bottom style="thin"><color rgb="FFA6B3C2"/></bottom><diagonal/></border>'
+  const styles = `${HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF444444"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${border}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="right" vertical="top"/></xf></cellXfs></styleSheet>`
   const safeName = xml(sheetName.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sheet1')
   const bytes = zip([
     ['[Content_Types].xml', `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
@@ -147,13 +166,15 @@ export function toXlsx(table: ExportTable, sheetName: string): Blob {
   return new Blob([bytes], { type: XLSX_TYPE })
 }
 
-/** A Word document (`.docx`): the title and the table with a bold shaded header row and thin borders, in landscape so a wide table fits. */
-export function toDocx(table: ExportTable, title: string): Blob {
-  const para = (text: string, bold: boolean, size: number) => `<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr><w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:sz w:val="${String(size)}"/></w:rPr><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`
-  const cell = (value: string | number, header: boolean) => `<w:tc><w:tcPr>${header ? '<w:shd w:val="clear" w:color="auto" w:fill="E4EBF2"/>' : ''}</w:tcPr>${para(String(value), header, 18)}</w:tc>`
-  const row = (values: (string | number)[], header: boolean) => `<w:tr>${header ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${values.map((value) => cell(value, header)).join('')}</w:tr>`
-  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="BFC8D2"/>`).join('')
-  const body = `${para(title, true, 32)}<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borders}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>${row(table.headers, true)}${table.rows.map((values) => row(values, false)).join('')}</w:tbl><w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`
+/** A Word document (`.docx`) laid out as a report: a bold title, the record count and the time made, then a numbered table with a bold shaded header that repeats on every page, thin borders and right-aligned numbers, in landscape so a wide table fits. */
+export function toDocx(source: ExportTable, title: string): Blob {
+  const table = withRowNumbers(source)
+  const info = toExportInfoLines(source)
+  const para = (text: string, bold: boolean, size: number, after = 60, align = '') => `<w:p><w:pPr><w:spacing w:before="0" w:after="${String(after)}"/>${align}</w:pPr><w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:sz w:val="${String(size)}"/></w:rPr><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`
+  const cell = (value: string | number, header: boolean) => `<w:tc><w:tcPr>${header ? '<w:shd w:val="clear" w:color="auto" w:fill="DCE6F1"/>' : ''}</w:tcPr>${para(String(value), header, 18, 60, typeof value === 'number' ? '<w:jc w:val="right"/>' : '')}</w:tc>`
+  const row = (values: (string | number)[], header: boolean) => `<w:tr>${header ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${values.map((value) => cell(value, header)).join('')}</w:tr>`
+  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="A6B3C2"/>`).join('')
+  const body = `${para(toExportTitle(title), true, 32, 40)}${info.map((line) => para(line, false, 20, 20)).join('')}${para('', false, 10, 80)}<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${borders}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>${row(table.headers, true)}${table.rows.map((values) => row(values, false)).join('')}</w:tbl><w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`
   const bytes = zip([
     ['[Content_Types].xml', `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
     ['_rels/.rels', `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],

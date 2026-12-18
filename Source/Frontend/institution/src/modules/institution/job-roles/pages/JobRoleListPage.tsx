@@ -104,7 +104,7 @@ export default function JobRoleListPage() {
         }
       />
       <FilterBar>
-        <Select id="filterJobRoleStatus" label="Status" placeholder="All" clearable searchable={false} options={JOB_ROLE_STATUS_OPTIONS} value={status} onChange={handleStatusChange} />
+        <Select id="filterJobRoleStatus" label="Status" placeholder="All" clearable options={JOB_ROLE_STATUS_OPTIONS} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

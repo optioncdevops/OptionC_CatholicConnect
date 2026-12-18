@@ -64,7 +64,7 @@ export function SignCard({ detail, onSendBack }: SignCardProps) {
                 <Alert tone="danger" title="Signature Blocked">You wrote this draft and cannot sign it as Admin.</Alert>
               </Show>
               <FormGrid cols={2}>
-                <FormSelect control={control} id="ddlRecommendation" name="recommendation" label="Recommendation" placeholder="Select recommendation" options={RECOMMENDATION_OPTIONS} searchable={false} disabled={!evaluation.canSign} required />
+                <FormSelect control={control} id="ddlRecommendation" name="recommendation" label="Recommendation" placeholder="Select recommendation" options={RECOMMENDATION_OPTIONS} disabled={!evaluation.canSign} required />
                 <Show when={recommendation === RECOMMENDATION_WITH_CONDITIONS}>
                   <FormSpan>
                     <FormTextarea control={control} id="txtaConditions" name="conditions" label="Conditions" placeholder="Enter conditions" rows={3} maxLength={EVALUATION_FIELD_LIMITS.conditions} disabled={!evaluation.canSign} required />

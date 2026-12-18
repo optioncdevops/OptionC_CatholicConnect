@@ -171,7 +171,7 @@ export default function ApplicationFormPage() {
         </FormSection>
         <FormSection id="sectionCitizenship" title="Citizenship And Ethnicity" icon={<Icon as={Flag} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlUsCitizen" name="usCitizen" label="Are You A United States Citizen?" placeholder="Select an answer" options={US_CITIZEN_OPTIONS} searchable={false} />
+            <FormSelect control={control} id="ddlUsCitizen" name="usCitizen" label="Are You A United States Citizen?" placeholder="Select an answer" options={US_CITIZEN_OPTIONS} />
             <Show when={usCitizen === US_CITIZEN_NO}>
               <FormSelect control={control} id="ddlOriginCountry" name="originCountryId" label="Country Of Origin" placeholder="Select country of origin" options={countries} required />
             </Show>
@@ -218,8 +218,8 @@ export default function ApplicationFormPage() {
         </FormSection>
         <FormSection id="sectionPath" title="Path And Start Year" icon={<Icon as={BookOpen} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} searchable={false} required />
-            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={startYears} searchable={false} required />
+            <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} required />
+            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={startYears} required />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEducation" title="Education History" icon={<Icon as={GraduationCap} />}>
@@ -250,7 +250,7 @@ export default function ApplicationFormPage() {
               </FormSpan>
             </Show>
             <Show when={canAskOtherStage && startingStageOther}>
-              <FormSelect control={control} id="ddlStartingStage" name="startingStage" label="Starting Stage" placeholder="Select starting stage" options={OTHER_STAGE_OPTIONS} searchable={false} required />
+              <FormSelect control={control} id="ddlStartingStage" name="startingStage" label="Starting Stage" placeholder="Select starting stage" options={OTHER_STAGE_OPTIONS} required />
               <FormSpan>
                 <FormTextarea control={control} id="txtaStartingStageReason" name="startingStageReason" label="Reason" placeholder="Enter reason" rows={2} maxLength={ADMISSIONS_FIELD_LIMITS.reason} required />
               </FormSpan>

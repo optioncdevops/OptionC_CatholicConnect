@@ -50,6 +50,12 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The score taken off for each word of the page title that the message does not name, so the page whose title is only the asked topic ranks above a longer title.</summary>
         public const double RelatedExtraWordPenalty = 0.05;
 
+        /// <summary>The score a page adds when the message names its whole title in order ("add a new record in My Household" names the page "My Household"), so a title that holds a word the topic search skips ("my") is not outranked by the list or form page of the same topic.</summary>
+        public const double RelatedNamedTitleBonus = 0.5;
+
+        /// <summary>The fewest words a title must have for <see cref="RelatedNamedTitleBonus"/>: a one-word title is already found by its topic word.</summary>
+        public const int RelatedNamedTitleMinWords = 2;
+
         /// <summary>The share of the pages whose purpose text may hold a word for the word to count in the purpose match (a word that more than this share of the pages mention, like "name", says nothing about one page).</summary>
         public const double RelatedPurposeCommonShare = 0.2;
 

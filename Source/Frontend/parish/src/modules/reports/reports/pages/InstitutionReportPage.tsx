@@ -77,11 +77,11 @@ export default function InstitutionReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={INSTITUTION_REPORT_TITLE} actions={<Button id="btnSafeEnvironmentCompliance" variant="outline" startIcon={<Icon as={ShieldCheck} />} onClick={() => { void navigate(INSTITUTION_COMPLIANCE_PATH) }}>Safe Environment Compliance</Button>} />
       <FilterBar>
-        <Select id="ddlInstitutionReportRelation" label="Relation" placeholder="All" clearable searchable={false} options={INSTITUTION_RELATION_OPTIONS} value={filter.parishRelation} onChange={handleFilter('parishRelation')} />
-        <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable searchable={false} options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
+        <Select id="ddlInstitutionReportRelation" label="Relation" placeholder="All" clearable options={INSTITUTION_RELATION_OPTIONS} value={filter.parishRelation} onChange={handleFilter('parishRelation')} />
+        <Select id="ddlInstitutionReportOwner" label="Owner" placeholder="All Owners" clearable options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />
         <Select id="ddlInstitutionReportType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
         <Select id="ddlInstitutionReportParish" label="Located In Parish" placeholder="All Parishes" clearable options={parishOptions} loading={options.isLoading} value={filter.locatedInParishId} onChange={handleFilter('locatedInParishId')} />
-        <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable searchable={false} options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
+        <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
       </FilterBar>
       <Show when={list.error}>
         <Alert tone="danger" title={INSTITUTION_REPORT_TITLE}>{errorMessage(list.error)}</Alert>

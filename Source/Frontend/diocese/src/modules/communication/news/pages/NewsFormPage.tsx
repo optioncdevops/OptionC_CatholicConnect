@@ -204,7 +204,7 @@ function NewsForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionNewsPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlNewsStatus" name="status" label="Status" required placeholder="Select status" options={NEWS_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsStatus" name="status" label="Status" required placeholder="Select status" options={NEWS_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsPublishAt" name="publishAt" label="Publish At" type="datetime-local" clearable={false} required={status !== NEWS_STATUS.draft} placeholder="Select publish at" disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this item as featured." disabled={!canWrite} />

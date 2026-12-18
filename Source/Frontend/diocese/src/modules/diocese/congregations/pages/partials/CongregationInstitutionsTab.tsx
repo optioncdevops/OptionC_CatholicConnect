@@ -61,7 +61,7 @@ export function CongregationInstitutionsTab({ kind, presence }: Pick<Congregatio
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}InstitutionStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...INSTITUTION_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}InstitutionStatus`} label="Status" placeholder="All" clearable options={[...INSTITUTION_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>

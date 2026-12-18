@@ -90,9 +90,9 @@ export default function AICustomerReportPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Every diocese and parish customer: whether the AI assistant is on, who may use it and how many tokens it spent." />
       <FilterBar>
         <DateRangeField id="dtpCustomerReportRange" label="Date Range" value={filters.range} onChange={handleRangeChange} error={rangeError} />
-        <Select id="filterCustomerReportType" label="Customer Type" placeholder="All Types" searchable={false} value={filters.tenantType} options={[...AI_CUSTOMER_REPORT_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
-        <Select id="filterCustomerReportStatus" label="AI Status" placeholder="All Statuses" searchable={false} value={filters.status} options={[...AI_CUSTOMER_REPORT_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
-        <Select id="filterCustomerReportUsage" label="Usage" placeholder="All Usage" searchable={false} value={filters.usage} options={[...AI_CUSTOMER_REPORT_USAGE_OPTIONS]} onChange={handleFilterChange('usage')} />
+        <Select id="filterCustomerReportType" label="Customer Type" placeholder="All Types" value={filters.tenantType} options={[...AI_CUSTOMER_REPORT_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
+        <Select id="filterCustomerReportStatus" label="AI Status" placeholder="All Statuses" value={filters.status} options={[...AI_CUSTOMER_REPORT_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
+        <Select id="filterCustomerReportUsage" label="Usage" placeholder="All Usage" value={filters.usage} options={[...AI_CUSTOMER_REPORT_USAGE_OPTIONS]} onChange={handleFilterChange('usage')} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

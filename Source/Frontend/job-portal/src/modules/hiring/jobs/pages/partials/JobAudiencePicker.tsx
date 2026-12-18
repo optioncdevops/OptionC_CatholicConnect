@@ -107,7 +107,7 @@ export function JobAudiencePicker({ control, setValue, pageTitle, busy }: JobAud
         <Alert tone="danger" title={pageTitle}>{errorMessage(loadError)}</Alert>
       </Show>
       <FormGrid cols={3}>
-        <Select id="ddlJobAudienceKind" label="Kind" placeholder="Select kind" options={AUDIENCE_KIND_OPTIONS} value={kind} onChange={changeKind} searchable={false} clearable={false} disabled={busy} />
+        <Select id="ddlJobAudienceKind" label="Kind" placeholder="Select kind" options={AUDIENCE_KIND_OPTIONS} value={kind} onChange={changeKind} clearable={false} disabled={busy} />
         <Show when={byDiocese}>
           <Select id="ddlJobAudienceDiocese" label="In Diocese" placeholder="Select in diocese" options={dioceseOptions} value={diocese ? audiencePlaceKey(diocese) : ''} onChange={changeDiocese}
             onSearch={setDioceseSearch} loading={dioceses.isFetching} disabled={busy} />

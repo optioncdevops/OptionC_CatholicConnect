@@ -66,7 +66,7 @@ export function CourseModal({ open, course, semesterId, lookups, onClose }: Cour
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtCourseCode" name="code" label="Course Code" placeholder="Enter course code" maxLength={ACADEMICS_FIELD_LIMITS.code} autoFocus required />
           <FormTextField control={control} id="txtCourseTitle" name="title" label="Course Title" placeholder="Enter course title" maxLength={ACADEMICS_FIELD_LIMITS.title} required />
-          <FormSelect control={control} id="ddlCourseArea" name="areaId" label="Area" placeholder="Select area" options={areaOptions} searchable={false} clearable={false} required />
+          <FormSelect control={control} id="ddlCourseArea" name="areaId" label="Area" placeholder="Select area" options={areaOptions} clearable={false} required />
           <FormTextField control={control} id="txtCourseCredits" name="credits" label="Credit Hours" type="number" placeholder="Enter credit hours" min={ACADEMICS_FIELD_LIMITS.creditsMin} max={ACADEMICS_FIELD_LIMITS.creditsMax} startIcon={null} required />
           <FormSelect control={control} id="ddlCourseFaculty" name="facultyId" label="Faculty" placeholder="Select faculty" options={facultyOptions} clearable={false} />
         </FormGrid>
