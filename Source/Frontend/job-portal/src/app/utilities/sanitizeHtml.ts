@@ -5,8 +5,8 @@ const DROPPED_TAGS: ReadonlySet<string> = new Set(['SCRIPT', 'STYLE', 'IFRAME', 
 /** The attributes kept, by tag; `href` only for a safe protocol. */
 const ALLOWED_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = { A: ['href', 'target', 'rel'], '*': ['style'] }
 const SAFE_HREF = /^(https?:|mailto:|tel:|#|\/)/i
-/** The style properties kept (the editor's alignment and colour). */
-const SAFE_STYLE = /^(text-align|color|background-color|text-decoration|font-weight|font-style)\s*:\s*[#\w\s(),.%-]+$/i
+/** The style properties kept (the editor's alignment, colour and indent). */
+const SAFE_STYLE = /^(text-align|color|background-color|text-decoration|font-weight|font-style|margin-left)\s*:\s*[#\w\s(),.%-]+$/i
 
 const cleanStyle = (style: string): string => style.split(';').map((rule) => rule.trim()).filter((rule) => SAFE_STYLE.test(rule)).join('; ')
 

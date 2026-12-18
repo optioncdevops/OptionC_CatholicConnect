@@ -23,7 +23,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
             var messages = new VicariateDTOValidator().Validate(new VicariateDTO()).Errors.Select(error => error.ErrorMessage).ToList();
 
             Assert.Contains(DioceseMessages.VicariateNameRequired, messages);
-            Assert.DoesNotContain(DioceseMessages.VicarRequired, messages);
+            Assert.Contains(DioceseMessages.VicarRequired, messages);
             Assert.Contains(DioceseMessages.StartDateRequired, messages);
             Assert.Contains(DioceseMessages.EstablishmentDateRequired, messages);
             Assert.Contains(DioceseMessages.MobileRequired, messages);
@@ -31,12 +31,12 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
         }
 
         [Fact]
-        public void Add_WithoutVicarGeneral_IsValid()
+        public void Add_WithoutVicarGeneral_FailsWithTheRequiredMessage()
         {
             var input = Valid();
             input.VicarId = null;
 
-            Assert.True(new VicariateDTOValidator().Validate(input).IsValid);
+            Assert.Contains(new VicariateDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.VicarRequired);
         }
 
         [Fact]

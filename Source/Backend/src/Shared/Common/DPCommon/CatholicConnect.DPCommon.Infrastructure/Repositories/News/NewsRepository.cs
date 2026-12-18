@@ -80,6 +80,24 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.News
                 PageNumber = query.PageNumber,
                 PageSize = query.PageSize
             }, CommandType.StoredProcedure);
+            if (userContext.ParishId <= 0 && page.Items.Exists(item => item.IsDiocese))
+            {
+                using var ids = CreateIdTable([.. page.Items.Where(item => item.IsDiocese).Select(item => item.Id)]);
+                var reachParameters = new DynamicParameters();
+                reachParameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+                reachParameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+                reachParameters.Add(Params.News.NewsIds, ids.AsTableValuedParameter(StoredProcedure.NewsIdListType));
+                var reach = (await dapperHandler.QueryAsync<NewsReachResult>(StoredProcedure.NewsViewManage, reachParameters, CommandType.StoredProcedure)).ToDictionary(row => row.NewsId);
+                foreach (var item in page.Items)
+                {
+                    if (reach.TryGetValue(item.Id, out var row))
+                    {
+                        item.AudienceCount = row.AudienceCount;
+                        item.ViewedCount = row.ViewedCount;
+                    }
+                }
+            }
+
             return page;
         }
 
@@ -110,6 +128,28 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.News
                 var files = await grid.ReadAsync<NewsFileResult>();
                 return item is null ? null : new NewsDetailResult { Item = item, Parishes = [.. parishes], Roles = [.. roles], Tags = [.. tags], Files = [.. files] };
             }, CommandType.StoredProcedure);
+            if (detail is not null && detail.Item.IsDiocese)
+            {
+                bool parishCaller = userContext.ParishId > 0;
+                using var ids = CreateIdTable(parishCaller ? [] : [detail.Item.Id]);
+                var viewParameters = new DynamicParameters();
+                viewParameters.Add(Params.Common.ActionId, (int)(parishCaller ? DefaultNumber.One : DefaultNumber.Two), DbType.Int32);
+                viewParameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+                viewParameters.Add(Params.Common.CallerId, userContext.UserId, DbType.Int32);
+                viewParameters.Add(Params.News.NewsId, detail.Item.Id, DbType.Int32);
+                viewParameters.Add(Params.News.NewsIds, ids.AsTableValuedParameter(StoredProcedure.NewsIdListType));
+                if (parishCaller)
+                {
+                    await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.NewsViewManage, viewParameters, CommandType.StoredProcedure);
+                }
+                else
+                {
+                    var reach = await dapperHandler.QueryFirstOrDefaultAsync<NewsReachResult>(StoredProcedure.NewsViewManage, viewParameters, CommandType.StoredProcedure);
+                    detail.Item.AudienceCount = reach?.AudienceCount;
+                    detail.Item.ViewedCount = reach?.ViewedCount;
+                }
+            }
+
             return detail;
         }
 

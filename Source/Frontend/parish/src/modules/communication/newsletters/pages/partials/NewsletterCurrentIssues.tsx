@@ -1,7 +1,7 @@
 import { Eye } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
-import { Badge, Button, Icon, PrimaryCard, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Badge, Button, Icon, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { NewsletterCoverTile } from '../../components/NewsletterCoverTile'
 import { useCurrentNewsletters } from '../../hooks/useNewsletter'
 import { newsletterIssueText } from '../../utils/newsletterUtils'
@@ -13,7 +13,7 @@ export interface NewsletterCurrentIssuesProps {
 
 /**
  * Current Issues: the published current issue of each publication (cover, title, publication, period and date, View) above the archive. Hidden when no publication
- * has a current issue and when the call fails (the archive below reads the same endpoint and shows the error once); the cards show skeletons while loading.
+ * has a current issue and when the call fails (the archive below reads the same endpoint and shows the error once); nothing is shown while it loads, so no empty card appears first.
  */
 export function NewsletterCurrentIssues({ showSource }: NewsletterCurrentIssuesProps) {
   //#region Hooks
@@ -22,19 +22,8 @@ export function NewsletterCurrentIssues({ showSource }: NewsletterCurrentIssuesP
   //#endregion
 
   //#region Render
-  if (error) return null
-  if (isLoading) {
-    return (
-      <PrimaryCard id="sectionNewsletterCurrentIssues" title="Current Issues">
-        <Grid cols={4}>
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-          <Skeleton height="lg" />
-        </Grid>
-      </PrimaryCard>
-    )
-  }
+  if (error || isLoading) return null
+
   const items = data?.items ?? []
   if (items.length === 0) return null
   return (

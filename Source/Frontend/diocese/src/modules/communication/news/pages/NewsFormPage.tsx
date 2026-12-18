@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { Check, Copy, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import {
-  Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTagInput, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
+  FieldActionButton, Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTagInput, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -24,6 +24,9 @@ import {
 import { NewsBannerCard } from './partials/NewsBannerCard'
 
 const PAGE_TITLE = 'News'
+
+/** How long a Copy button shows Copied. */
+const COPIED_MS = 2000
 
 /**
  * Add (`/add-news`) and edit (`/edit-news`, the id in `location.state`) a news item of the diocese. The banner, the gallery images and the attachments picked
@@ -62,6 +65,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   const [galleryQueue, setGalleryQueue] = useState<File[]>([])
   const [attachmentQueue, setAttachmentQueue] = useState<File[]>([])
   const [categoryAddOpen, setCategoryAddOpen] = useState(false)
+  const [copiedField, setCopiedField] = useState<'videoUrl' | 'sourceUrl' | null>(null)
   //#endregion
 
   //#region Form
@@ -70,6 +74,8 @@ function NewsForm({ id }: { id: number | undefined }) {
   const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const status = useWatch({ control, name: 'status' })
+  const videoUrl = useWatch({ control, name: 'videoUrl' })
+  const sourceUrl = useWatch({ control, name: 'sourceUrl' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
@@ -141,6 +147,14 @@ function NewsForm({ id }: { id: number | undefined }) {
     setValue('categoryId', idToText(categoryId), { shouldValidate: true, shouldDirty: true })
     setCategoryAddOpen(false)
   }
+
+  // Copy puts the URL of the field on the clipboard (writing needs no browser permission) and shows Copied for two seconds; a refused write shows the browser's error.
+  const handleCopy = (field: 'videoUrl' | 'sourceUrl', text: string) => {
+    navigator.clipboard.writeText(text).then(
+      () => { setCopiedField(field); window.setTimeout(() => { setCopiedField((current) => (current === field ? null : current)) }, COPIED_MS) },
+      (e: unknown) => { notify.failure(PAGE_TITLE, e) },
+    )
+  }
   //#endregion
 
   //#region Render
@@ -160,23 +174,20 @@ function NewsForm({ id }: { id: number | undefined }) {
               <FormTextField control={control} id="txtNewsId" name="newsId" label="News Id" disabled />
             </FormGrid>
           </Show>
-          {/* Title two thirds of the row (8 of 12), Category one third (4 of 12). */}
-          <Grid cols="2-1">
+          {/* Three fields to a row on every wide screen (`Grid`; `FormGrid cols={3}` turns into four columns from an extra large width): Title, Category, Type; News Date, News Time, Author; Video URL, Source URL (each with a Copy button). */}
+          <Grid cols={3}>
             <FormTextField control={control} id="txtNewsTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={NEWS_FIELD_LIMITS.title} disabled={!canWrite} />
             <FormSelect control={control} id="ddlNewsCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} disabled={!canWrite}
               actionButton={canAddCategory ? <QuickAddButton id="ibtnAddNewsCategory" label="Add News Category" onClick={() => { setCategoryAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
-          </Grid>
-          <FormGrid cols={4}>
             <FormRadioGroup control={control} id="rdoNewsType" name="newsType" legend="Type" required inline options={NEWS_FORM_TYPE_OPTIONS} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsDate" name="newsDate" label="News Date" type="date" required placeholder="Select news date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsDate" name="newsDate" label="News Date" type="date" clearable={false} required placeholder="Select news date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpNewsTime" name="newsTime" label="News Time" type="time" placeholder="Select news time" disabled={!canWrite} />
             <FormTextField control={control} id="txtNewsAuthor" name="author" label="Author" placeholder="Enter author" maxLength={NEWS_FIELD_LIMITS.author} disabled={!canWrite} />
-          </FormGrid>
-          {/* Video URL and Source URL half of the row each (6 of 12). */}
-          <FormGrid cols={2}>
-            <FormTextField control={control} id="txtNewsVideoUrl" name="videoUrl" label="Video URL" type="url" placeholder="Enter video URL" maxLength={NEWS_FIELD_LIMITS.url} disabled={!canWrite} />
-            <FormTextField control={control} id="txtNewsSourceUrl" name="sourceUrl" label="Source URL" type="url" placeholder="Enter source URL" maxLength={NEWS_FIELD_LIMITS.url} disabled={!canWrite} />
-          </FormGrid>
+            <FormTextField control={control} id="txtNewsVideoUrl" name="videoUrl" label="Video URL" type="url" placeholder="Enter video URL" maxLength={NEWS_FIELD_LIMITS.url} disabled={!canWrite}
+              actionButton={<FieldActionButton id="btnCopyNewsVideoUrl" label="Copy Video URL" icon={<Icon as={copiedField === 'videoUrl' ? Check : Copy} />} onClick={() => { handleCopy('videoUrl', videoUrl) }} disabled={videoUrl.trim() === ''}>{copiedField === 'videoUrl' ? 'Copied' : 'Copy'}</FieldActionButton>} />
+            <FormTextField control={control} id="txtNewsSourceUrl" name="sourceUrl" label="Source URL" type="url" placeholder="Enter source URL" maxLength={NEWS_FIELD_LIMITS.url} disabled={!canWrite}
+              actionButton={<FieldActionButton id="btnCopyNewsSourceUrl" label="Copy Source URL" icon={<Icon as={copiedField === 'sourceUrl' ? Check : Copy} />} onClick={() => { handleCopy('sourceUrl', sourceUrl) }} disabled={sourceUrl.trim() === ''}>{copiedField === 'sourceUrl' ? 'Copied' : 'Copy'}</FieldActionButton>} />
+          </Grid>
         </FormSection>
         <FormSection id="sectionNewsContent" title="Content">
           <FormGrid cols={4}>
@@ -186,39 +197,34 @@ function NewsForm({ id }: { id: number | undefined }) {
             <FormSpan>
               <FormRichTextEditor control={control} id="txtaNewsDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} disabled={!canWrite} />
             </FormSpan>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTagInput control={control} id="txtNewsTags" name="tags" label="Tags" hint="Press Enter to add each tag." placeholder="Enter tags" maxTags={NEWS_FIELD_LIMITS.tagsMax} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
         <FormSection id="sectionNewsPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlNewsStatus" name="status" label="Status" required placeholder="Select status" options={NEWS_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsPublishDate" name="publishDate" label="Publish Date" type="date" required={status !== NEWS_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
-            <FormTextField control={control} id="tmpNewsPublishAt" name="publishTime" label="Publish At" type="time" placeholder="Select publish at" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsStatus" name="status" label="Status" required placeholder="Select status" options={NEWS_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsPublishAt" name="publishAt" label="Publish At" type="datetime-local" clearable={false} required={status !== NEWS_STATUS.draft} placeholder="Select publish at" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this item as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionNewsAudience" title="Audience">
-          <FormGrid cols={4}>
-            <FormSpan>
-              <FormSwitch control={control} id="chkNewsAllParishes" name="allParishes" label="All Parishes" description="Show the news in every parish of the diocese." disabled={!canWrite} />
-            </FormSpan>
+          <Grid cols={3}>
+            <FormSwitch control={control} id="chkNewsAllParishes" fieldAligned name="allParishes" label="All Parishes" description="Show the news in every parish of the diocese." disabled={!canWrite} />
             <Show when={!allParishes}>
-              <FormSpan>
-                <FormMultiSelect control={control} id="ddlNewsParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
-              </FormSpan>
+              <FormMultiSelect control={control} id="ddlNewsParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
             </Show>
-            <FormSpan>
-              <FormMultiSelect control={control} id="ddlNewsRoles" name="roleIds" label="Roles" hint="Leave empty to show the news to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
-            </FormSpan>
-          </FormGrid>
+            <FormMultiSelect control={control} id="ddlNewsRoles" name="roleIds" label="Roles" hint="Leave empty to show the news to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
+          </Grid>
         </FormSection>
         <FormSection id="sectionNewsFiles" title="Files">
+          <Grid cols={3}>
           <NewsBannerCard newsId={id} hasBanner={detail?.item.hasBanner ?? false} bannerName={detail?.item.bannerOriginalName ?? null} canWrite={canWrite} pageTitle={PAGE_TITLE} queued={bannerQueue} onQueue={setBannerQueue} busy={isSubmitting} />
           <NewsGalleryCard newsId={id} images={filesOfKind(detail?.files ?? [], NEWS_FILE_KIND.image)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={galleryQueue} onQueue={setGalleryQueue} busy={isSubmitting} />
           <NewsAttachmentsCard newsId={id} attachments={filesOfKind(detail?.files ?? [], NEWS_FILE_KIND.attachment)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={attachmentQueue} onQueue={setAttachmentQueue} busy={isSubmitting} />
+          </Grid>
         </FormSection>
         <FormActions>
           <Show when={canWrite}>

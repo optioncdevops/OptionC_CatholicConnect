@@ -5,10 +5,10 @@ import type { CircularFile } from '../types/Circular.types'
 /** The column sizes of dbo.Circular and the rules of the Circular validators (DPCommon, Circulars contract section 1); the API is authoritative. */
 export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, readOutInstruction: 300 } as const)
 
-/** The file rules of the API: one circular file PDF of at most 10 MB, at most 10 attachments PDF, PNG or JPEG of at most 10 MB each. */
+/** The file rules of the API: one circular file PDF and at most 10 attachments PDF, PNG or JPEG, each at most 1 MB on this form (the API allows 10 MB). */
 export const CIRCULAR_FILE_LIMITS = Object.freeze({
-  circularFile: { maxSizeMb: 10, extensions: ['pdf'], maxCount: 1 },
-  attachment: { maxSizeMb: 10, extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxCount: 10 },
+  circularFile: { maxSizeMb: 1, extensions: ['pdf'], maxCount: 1 },
+  attachment: { maxSizeMb: 1, extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxCount: 10 },
 } as const)
 
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Withdrawn. */
@@ -55,9 +55,9 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   circularFileInvalidType: 'Circular File Must Be A PDF File.',
-  circularFileTooLarge: 'Circular File Must Be 10 MB Or Smaller.',
+  circularFileTooLarge: 'Circular File Must Be 1 MB Or Smaller.',
   attachmentInvalidType: 'Attachment Must Be A PDF, PNG Or JPEG File.',
-  attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
+  attachmentTooLarge: 'Attachment Must Be 1 MB Or Smaller.',
   tooManyAttachments: 'A Circular Holds At Most 10 Attachments.',
   circularFileRequiredToPublish: 'Upload The Circular File Before Publishing.',
 } as const)
@@ -134,8 +134,8 @@ export interface CircularFilesCheck {
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
 /**
- * The files of a kind (`CIRCULAR_FILE_KIND`) that may be sent for a circular that already holds `existing`: the circular file one PDF of at most 10 MB (a new one
- * replaces the stored one, so only the first valid file is kept), an attachment a PDF, PNG or JPEG of at most 10 MB and no more than the room left of 10. A file of the
+ * The files of a kind (`CIRCULAR_FILE_KIND`) that may be sent for a circular that already holds `existing`: the circular file one PDF of at most 1 MB (a new one
+ * replaces the stored one, so only the first valid file is kept), an attachment a PDF, PNG or JPEG of at most 1 MB and no more than the room left of 10. A file of the
  * wrong type or size is left out; past the room the rest is left out. The server checks the bytes and the count again.
  */
 export const validateCircularFiles = (existing: CircularFile[], next: File[], kind: number): CircularFilesCheck => {

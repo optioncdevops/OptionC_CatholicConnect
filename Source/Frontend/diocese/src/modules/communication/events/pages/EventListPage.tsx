@@ -27,7 +27,7 @@ type EventView = 'list' | 'month'
 
 const VIEW_TABS: { key: EventView; id: string; label: string; icon: ReactNode }[] = [
   { key: 'list', id: 'tabEventsList', label: 'List', icon: <Icon as={List} /> },
-  { key: 'month', id: 'tabEventsMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },
+  { key: 'month', id: 'tabEventsMonth', label: 'Calendar', icon: <Icon as={CalendarDays} /> },
 ]
 
 /**

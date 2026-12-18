@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { FileDropzone } from '@app/components/formControls'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { NewsBannerTile } from '../../components/NewsImageTile'
 import { useRemoveNewsBanner } from '../../hooks/useNews'
@@ -23,7 +23,7 @@ export interface NewsBannerCardProps {
 }
 
 /**
- * The banner group of the news form's Files section: the current image, a dropzone that queues a JPEG or PNG of at most 5 MB (sent by Save, replacing the
+ * The banner group of the news form's Files section: the current image, a dropzone that queues a JPEG or PNG of at most 1 MB (sent by Save, replacing the
  * current one) and Remove Banner, which deletes the stored banner at once after a confirmation.
  */
 export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTitle, queued, onQueue, busy }: NewsBannerCardProps) {
@@ -58,9 +58,9 @@ export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTi
 
   //#region Render
   return (
-    <FormSection id="sectionNewsBanner" title="Banner" level="secondary">
+    <>
       <Stack gap={4}>
-        <Show when={stored} fallback={<Text id="txtNoNewsBanner" tone="muted">No Banner Yet.</Text>}>
+        <Show when={stored}>
           <NewsBannerTile newsId={newsId ?? 0} name={bannerName ?? 'Banner'} />
         </Show>
         <Show when={canWrite}>
@@ -91,7 +91,7 @@ export function NewsBannerCard({ newsId, hasBanner, bannerName, canWrite, pageTi
         onConfirm={removeBanner}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </FormSection>
+    </>
   )
   //#endregion
 }

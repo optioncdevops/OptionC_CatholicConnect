@@ -55,9 +55,6 @@ function RichTextEditorField({
   const reactId = useId();
   const fieldId = idProp ?? `rich-text-${reactId.replace(/:/g, "")}`;
   const editorRef = useRef<HTMLDivElement>(null);
-  const savedRangeRef = useRef<Range | null>(null);
-  /** The last HTML this editor handed out: a value that comes back equal is not written into the editor again (that would reset the caret and undo history). */
-  const lastEmittedRef = useRef<string | null>(null);
   const isControlled = value !== undefined;
   const [uncontrolledHtml, setUncontrolledHtml] = useState(defaultValue ?? "");
   const [toolbarState, setToolbarState] = useState<RichTextToolbarState>(
@@ -76,15 +73,12 @@ function RichTextEditorField({
 
   const refreshToolbar = useCallback(() => {
     if (!selectionIsInside(editorRef.current)) {return;}
-    const selection = window.getSelection();
-    if (selection && selection.rangeCount > 0) {savedRangeRef.current = selection.getRangeAt(0).cloneRange();}
     setToolbarState(readToolbarState());
   }, []);
 
   const emitChange = useCallback(() => {
     const raw = editorRef.current?.innerHTML ?? "";
     const html = sanitizeHtml(raw);
-    lastEmittedRef.current = html;
     if (!isControlled) {setUncontrolledHtml(html);}
     emitHtml(html);
     refreshToolbar();
@@ -99,7 +93,6 @@ function RichTextEditorField({
 
   useEffect(() => {
     if (!isControlled || !editorRef.current) {return;}
-    if (value === lastEmittedRef.current) {return;}
     const safeHtml = sanitizeHtml(value ?? "");
     if (editorRef.current.innerHTML !== safeHtml) {
       editorRef.current.innerHTML = safeHtml;
@@ -138,7 +131,6 @@ function RichTextEditorField({
       >
         <RichTextToolbar
           editorRef={editorRef}
-          savedRangeRef={savedRangeRef}
           disabled={disabled || readOnly}
           toolbarState={toolbarState}
           onAfterCommand={emitChange}
@@ -172,8 +164,6 @@ function RichTextEditorField({
           style={{ minHeight }}
           className={cn(
             "rich-text-editor__content px-3 py-2 text-foreground outline-none",
-            // Lists, links, headings and indents are drawn here because the base styles remove their bullets, numbers and indents.
-            "[&_a]:text-primary-600 [&_a]:underline dark:[&_a]:text-primary-300 [&_blockquote]:border-l-4 [&_blockquote]:border-line-strong [&_blockquote]:pl-3 [&_blockquote]:ml-2 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:ml-6 [&_ol]:list-decimal [&_ul]:ml-6 [&_ul]:list-disc [&_ol_ol]:list-[lower-alpha] [&_ul_ul]:list-[circle]",
             themeFormControlTextClass,
             "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/25",
             "empty:before:pointer-events-none empty:before:text-[13px] empty:before:text-slate-400 empty:before:content-[attr(data-placeholder)] dark:empty:before:text-slate-500",

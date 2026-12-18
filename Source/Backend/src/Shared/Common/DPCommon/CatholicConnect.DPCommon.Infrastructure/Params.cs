@@ -264,6 +264,9 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The item a file or banner action works on.</summary>
             public const string NewsId = "@NewsId";
+
+            /// <summary>The news items whose reach is read (dbo.NewsIdListType).</summary>
+            public const string NewsIds = "@NewsIds";
         }
 
         /// <summary>

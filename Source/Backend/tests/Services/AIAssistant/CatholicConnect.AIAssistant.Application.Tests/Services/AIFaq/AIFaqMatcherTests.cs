@@ -372,5 +372,238 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
             Assert.False(AIFaqMatcher.ContainsPersonName(null, ["Maria"]));
             Assert.Throws<ArgumentNullException>(() => AIFaqMatcher.ContainsPersonName("x", null!));
         }
+
+        /// <summary>
+        /// The stemmer joins the plural, the verb endings and the Spanish plurals of one word, and leaves the words it must not touch (a short word, the words of the exception list, a word that would become a negation).
+        /// </summary>
+        /// <param name="word">The normalized word.</param>
+        /// <param name="expected">The stem.</param>
+        [Theory]
+        [InlineData("activities", "activity")]
+        [InlineData("activity", "activity")]
+        [InlineData("families", "family")]
+        [InlineData("parishes", "parish")]
+        [InlineData("parish", "parish")]
+        [InlineData("events", "event")]
+        [InlineData("create", "creat")]
+        [InlineData("creates", "creat")]
+        [InlineData("created", "creat")]
+        [InlineData("creating", "creat")]
+        [InlineData("added", "add")]
+        [InlineData("adding", "add")]
+        [InlineData("adds", "add")]
+        [InlineData("stopped", "stop")]
+        [InlineData("passing", "pass")]
+        [InlineData("messages", "messag")]
+        [InlineData("message", "messag")]
+        [InlineData("pages", "page")]
+        [InlineData("page", "page")]
+        [InlineData("note", "note")]
+        [InlineData("notes", "note")]
+        [InlineData("news", "news")]
+        [InlineData("status", "status")]
+        [InlineData("statuses", "status")]
+        [InlineData("address", "address")]
+        [InlineData("addresses", "address")]
+        [InlineData("actividades", "actividad")]
+        [InlineData("actividad", "actividad")]
+        [InlineData("acciones", "accion")]
+        [InlineData("directores", "director")]
+        [InlineData("meeting", "meet")]
+        [InlineData("meetings", "meet")]
+        [InlineData("need", "need")]
+        [InlineData("add", "add")]
+        [InlineData("not", "not")]
+        public void Stem_JoinsTheFormsOfOneWord(string word, string expected)
+        {
+            Assert.Equal(expected, AIFaqMatcher.Stem(word));
+        }
+
+        /// <summary>
+        /// A null word is refused; "note" never becomes the negation "not".
+        /// </summary>
+        [Fact]
+        public void Stem_NullIsRefused_AndNoteIsNeverNot()
+        {
+            Assert.Throws<ArgumentNullException>(() => AIFaqMatcher.Stem(null!));
+            Assert.NotEqual("not", AIFaqMatcher.Stem("note"));
+        }
+
+        /// <summary>
+        /// A word is folded to the word of its family (English and Spanish, any form), to its stem when it has no family, and to nothing when it is a filler.
+        /// </summary>
+        /// <param name="word">The normalized word.</param>
+        /// <param name="expected">The folded word; empty for a filler.</param>
+        [Theory]
+        [InlineData("create", "add")]
+        [InlineData("creating", "add")]
+        [InlineData("new", "add")]
+        [InlineData("register", "add")]
+        [InlineData("registered", "add")]
+        [InlineData("making", "add")]
+        [InlineData("agrego", "add")]
+        [InlineData("añadir", "add")]
+        [InlineData("nueva", "add")]
+        [InlineData("modify", "edit")]
+        [InlineData("updated", "edit")]
+        [InlineData("cambiar", "edit")]
+        [InlineData("remove", "delete")]
+        [InlineData("borrar", "delete")]
+        [InlineData("see", "view")]
+        [InlineData("show", "view")]
+        [InlineData("find", "view")]
+        [InlineData("buscar", "view")]
+        [InlineData("where", "")]
+        [InlineData("donde", "")]
+        [InlineData("como", "")]
+        [InlineData("how", "")]
+        [InlineData("activities", "activity")]
+        [InlineData("not", "not")]
+        [InlineData("news", "news")]
+        [InlineData("want", "")]
+        [InlineData("needs", "")]
+        [InlineData("steps", "")]
+        [InlineData("quiero", "")]
+        public void Fold_UsesTheFamilyTheStemOrNothing(string word, string expected)
+        {
+            Assert.Equal(expected, AIFaqMatcher.Fold(word));
+        }
+
+        /// <summary>
+        /// The stored keyword set is not changed by the folding: the same text still gives the same sorted keywords (the saved phrases and the PowerShell builder rely on it).
+        /// </summary>
+        [Fact]
+        public void TokenSet_IsNotFolded()
+        {
+            Assert.Equal("activity create new want", AIFaqMatcher.TokenSet("I want to create a new activity"));
+        }
+
+        /// <summary>
+        /// A keyword set is folded word by word: the family, the stem and the fillers apply and each word stays once; a null or empty set gives an empty set.
+        /// </summary>
+        [Fact]
+        public void FoldedWordSet_FoldsEveryWordOnce()
+        {
+            Assert.Equal(["activity", "add"], AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("I want to create a new activity")).Order());
+            Assert.Equal(["activity", "add"], AIFaqMatcher.FoldedWordSet("activities add create how new").Order());
+            Assert.Empty(AIFaqMatcher.FoldedWordSet(null));
+            Assert.Empty(AIFaqMatcher.FoldedWordSet(string.Empty));
+            Assert.Empty(AIFaqMatcher.FoldedWordSet("need want"));
+        }
+
+        /// <summary>
+        /// A word belongs to one family only, and no family word is a filler or a negation, so the folding is a function and never turns a meaningful word into nothing or into a "not".
+        /// </summary>
+        [Fact]
+        public void WordFamilies_AreDisjointAndNeverHoldFillersOrNegations()
+        {
+            var stems = AIFaqMatcher.WordFamilySource.SelectMany(family => family.Words.Select(word => (Stem: AIFaqMatcher.Stem(AIFaqMatcher.Normalize(word)), family.Target))).GroupBy(item => item.Stem).ToList();
+            var fillerStems = AIFaqMatcher.FillerWords.Select(word => AIFaqMatcher.Stem(AIFaqMatcher.Normalize(word))).ToHashSet();
+            var negationStems = AIFaqMatcher.NegationWords.Select(word => AIFaqMatcher.Stem(AIFaqMatcher.Normalize(word))).ToHashSet();
+
+            Assert.All(stems, group => Assert.Single(group.Select(item => item.Target).Distinct()));
+            Assert.All(stems, group => Assert.DoesNotContain(group.Key, fillerStems));
+            Assert.All(stems, group => Assert.DoesNotContain(group.Key, negationStems));
+            Assert.All(AIFaqMatcher.NegationWords, word => Assert.DoesNotContain(word, AIFaqMatcher.StopWords));
+            Assert.All(AIFaqMatcher.ActionWords, action => Assert.Contains(action, AIFaqMatcher.WordFamilySource.Select(family => family.Target)));
+        }
+
+        /// <summary>
+        /// The same meaning in other words is found: plural and verb forms, "new" and "create" as "add", fillers such as "I want" ignored, and the extra words of the longer question counted in the overlap.
+        /// </summary>
+        [Fact]
+        public void FoldedSimilarity_SameMeaningInOtherWords_IsHigh()
+        {
+            var add = AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I add an activity?"));
+
+            Assert.Equal(1.0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("I want to create a new activity")), add), 9);
+            Assert.Equal(1.0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("Where do I add activities")), add), 9);
+            Assert.Equal(2.0 / 3.0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How can I add a new activity to the parish")), add), 9);
+            Assert.Equal(1.0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Cómo agrego una actividad?")), AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Dónde creo una actividad?"))), 9);
+        }
+
+        /// <summary>
+        /// Two different actions never match (add, edit, delete, view), however many other words they share; a set with no action still compares by overlap.
+        /// </summary>
+        [Fact]
+        public void FoldedSimilarity_DifferentActions_AreNeverTheSameQuestion()
+        {
+            var add = AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I add an activity?"));
+
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I delete an activity?")), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I edit an activity?")), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("Where can I see the activity?")), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Cómo elimino una actividad?")), AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Cómo agrego una actividad?"))));
+            Assert.True(AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("activity calendar")), add) > 0);
+        }
+
+        /// <summary>
+        /// A negated question and a question without a negation never match (English and Spanish), also when the overlap alone would reach the threshold; two negated questions compare normally.
+        /// </summary>
+        [Fact]
+        public void FoldedSimilarity_OneSideNegated_IsNeverTheSameQuestion()
+        {
+            var add = AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I add an activity?"));
+
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("How do I not add an activity?")), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("Why can't I add an activity?")), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Cómo agrego una actividad sin fecha?")), AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("¿Cómo agrego una actividad?"))));
+            Assert.Equal(1.0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("Why can't I add an activity?")), AIFaqMatcher.FoldedWordSet(AIFaqMatcher.TokenSet("Why cant I create an activity?"))), 9);
+        }
+
+        /// <summary>
+        /// An empty set, a null set and a null argument: 0 for an empty side, an exception for a null argument.
+        /// </summary>
+        [Fact]
+        public void FoldedSimilarity_EmptyAndNull()
+        {
+            var add = AIFaqMatcher.FoldedWordSet("activity add");
+
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(AIFaqMatcher.FoldedWordSet(null), add));
+            Assert.Equal(0, AIFaqMatcher.FoldedSimilarity(add, AIFaqMatcher.FoldedWordSet(string.Empty)));
+            Assert.Throws<ArgumentNullException>(() => AIFaqMatcher.FoldedSimilarity(null!, add));
+            Assert.Throws<ArgumentNullException>(() => AIFaqMatcher.FoldedSimilarity(add, null!));
+        }
+
+        /// <summary>
+        /// The chat finds the entry for a re-worded question at the shipped threshold of 0.75, and does not answer a question about another action or a negated one from it.
+        /// </summary>
+        [Fact]
+        public void FindBest_RewordedQuestion_FindsTheEntryButNeverAnotherAction()
+        {
+            var candidates = new[] { Candidate(1, AIFaqMatcher.TokenSet("How do I add an activity?"), "/activities"), Candidate(2, AIFaqMatcher.TokenSet("Where can I see the activities by month?"), "/activities") };
+
+            Assert.Equal(1, AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("I want to create a new activity"), 0.75, 2)!.FaqId);
+            Assert.Equal(1, AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How can I add a new activity"), 0.75, 2)!.FaqId);
+            Assert.Null(AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How can I add a new activity to the parish"), 0.75, 2));
+            Assert.Equal(1, AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How can I add a new activity to the parish"), 0.6, 2)!.FaqId);
+            Assert.Equal(1, AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("add activity"), 0.75, 2)!.FaqId);
+            Assert.Null(AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How do I delete an activity?"), 0.5, 2));
+            Assert.Null(AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How do I edit an activity?"), 0.5, 2));
+            Assert.Null(AIFaqMatcher.FindBest(candidates, AIFaqMatcher.TokenSet("How do I not add an activity?"), 0.5, 2));
+        }
+
+        /// <summary>
+        /// On equal tolerant similarity the candidate with the very same keywords beats one that matches only after folding, whatever their order in the list.
+        /// </summary>
+        [Fact]
+        public void FindBest_EqualFoldedSimilarity_PrefersTheCandidateWithTheSameKeywords()
+        {
+            var candidates = new[] { Candidate(1, "activity create"), Candidate(2, "activity add") };
+
+            Assert.Equal(2, AIFaqMatcher.FindBest(candidates, "activity add", 0.75, 2)!.FaqId);
+            Assert.Equal(1, AIFaqMatcher.FindBest(candidates, "activity create", 0.75, 2)!.FaqId);
+        }
+
+        /// <summary>
+        /// A question or a candidate that is left with fewer than the minimum keywords after the fillers are dropped cannot match by overlap, as one that had too few before folding cannot.
+        /// </summary>
+        [Fact]
+        public void FindBest_OnlyFillersAfterFolding_NeverMatchByOverlap()
+        {
+            Assert.Null(AIFaqMatcher.FindBest([Candidate(1, "activity want")], "need want", 0.1, 2));
+            Assert.Null(AIFaqMatcher.FindBest([Candidate(1, "need want")], "activity want", 0.1, 2));
+            Assert.Null(AIFaqMatcher.FindBest([Candidate(1, "need want")], "need want", 0.1, 2));
+        }
     }
 }

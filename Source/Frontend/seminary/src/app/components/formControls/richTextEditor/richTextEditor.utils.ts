@@ -4,58 +4,17 @@ export function focusEditor(editor: HTMLElement | null): void {
   editor?.focus();
 }
 
-/** Puts the caret or selection back inside the editor (a toolbar control, a prompt or the colour picker may have taken it away). */
-export function restoreEditorSelection(
-  editor: HTMLElement | null,
-  range?: Range | null,
-): void {
-  if (!editor) {return;}
-  const inside = selectionIsInside(editor);
-  focusEditor(editor);
-  if (inside || !range) {return;}
-  const selection = window.getSelection();
-  if (!selection) {return;}
-  selection.removeAllRanges();
-  selection.addRange(range);
-}
-
 export function runEditorCommand(
   editor: HTMLElement | null,
   command: string,
   value?: string,
-  range?: Range | null,
-  styleWithCss = false,
 ): boolean {
-  restoreEditorSelection(editor, range);
+  focusEditor(editor);
   try {
-    // The colour is written as a style (`<span style="color: ...">`), which the sanitizer keeps; the default `<font color>` it would unwrap.
-    if (styleWithCss) {document.execCommand("styleWithCSS", false, "true");}
-    const done = document.execCommand(command, false, value);
-    if (styleWithCss) {document.execCommand("styleWithCSS", false, "false");}
-    return done;
+    return document.execCommand(command, false, value);
   } catch {
     return false;
   }
-}
-
-const escapeHtml = (text: string): string =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** The link the caret or the selection is in, if any. */
-function enclosingLink(editor: HTMLElement | null): HTMLAnchorElement | null {
-  const node = window.getSelection()?.anchorNode;
-  const element = node instanceof Element ? node : (node?.parentElement ?? null);
-  const link = element?.closest("a") ?? null;
-  return link && editor?.contains(link) ? (link as HTMLAnchorElement) : null;
-}
-
-/** Removes the link at the caret or in the selection (a caret alone removes the whole link). */
-export function removeLink(editor: HTMLElement | null, range?: Range | null): void {
-  restoreEditorSelection(editor, range);
-  const selection = window.getSelection();
-  const link = enclosingLink(editor);
-  if (link && selection?.isCollapsed) {selection.selectAllChildren(link);}
-  runEditorCommand(editor, "unlink");
 }
 
 export function sanitizeRichTextUrl(url: string): string | null {
@@ -69,8 +28,7 @@ export function sanitizeRichTextUrl(url: string): string | null {
   return null;
 }
 
-export function applyLink(editor: HTMLElement | null, range?: Range | null): void {
-  restoreEditorSelection(editor, range);
+export function applyLink(editor: HTMLElement | null): void {
   const existing = document.queryCommandValue("createLink");
   const initial =
     typeof existing === "string" && existing && existing !== "false"
@@ -81,12 +39,6 @@ export function applyLink(editor: HTMLElement | null, range?: Range | null): voi
   const safe = sanitizeRichTextUrl(input);
   if (!safe) {
     window.alert("Invalid URL. Use http, https, mailto, or tel.");
-    return;
-  }
-  // The prompt took the focus: the selection comes back before the link is made. A caret with nothing selected inserts the address as the link text.
-  restoreEditorSelection(editor, range);
-  if (window.getSelection()?.isCollapsed) {
-    runEditorCommand(editor, "insertHTML", `<a href="${escapeHtml(safe)}">${escapeHtml(safe)}</a>`);
     return;
   }
   runEditorCommand(editor, "createLink", safe);

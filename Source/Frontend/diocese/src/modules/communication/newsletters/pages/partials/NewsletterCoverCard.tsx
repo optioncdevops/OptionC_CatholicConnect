@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { Control } from 'react-hook-form'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FormFileDropzone, FormSection } from '@app/components/formControls'
-import { Row, Show, Text } from '@app/components/layout'
+import { FormFileDropzone } from '@app/components/formControls'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { NewsletterCoverTile } from '../../components/NewsletterCoverTile'
 import { useRemoveNewsletterCover } from '../../hooks/useNewsletter'
@@ -48,8 +48,8 @@ export function NewsletterCoverCard({ control, newsletterId, hasCover, coverName
   //#region Render
   const stored = newsletterId !== undefined && hasCover
   return (
-    <FormSection id="sectionNewsletterCover" title="Cover" level="secondary">
-      <Show when={stored} fallback={<Text id="txtNoNewsletterCover" tone="muted">No Cover Yet.</Text>}>
+    <Stack gap={4}>
+      <Show when={stored}>
         <NewsletterCoverTile newsletterId={newsletterId ?? 0} name={coverName ?? 'Cover'} />
       </Show>
       <Show when={canWrite}>
@@ -80,7 +80,7 @@ export function NewsletterCoverCard({ control, newsletterId, hasCover, coverName
         onConfirm={removeCover}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </FormSection>
+    </Stack>
   )
   //#endregion
 }

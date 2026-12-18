@@ -62,11 +62,14 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The period: the current calendar month.</summary>
         public const string PeriodMonth = "month";
 
+        /// <summary>The period: today and the 6 days after (the next 7 days, counted from today).</summary>
+        public const string PeriodNext7 = "next7";
+
         /// <summary>The period: today and the 29 days after.</summary>
         public const string PeriodNext30 = "next30";
 
         /// <summary>The periods the model may name.</summary>
-        public static readonly IReadOnlyList<string> Periods = [PeriodToday, PeriodWeek, PeriodMonth, PeriodNext30];
+        public static readonly IReadOnlyList<string> Periods = [PeriodToday, PeriodWeek, PeriodMonth, PeriodNext7, PeriodNext30];
 
         /// <summary>The shortest search text.</summary>
         public const int SearchMinLength = 2;
