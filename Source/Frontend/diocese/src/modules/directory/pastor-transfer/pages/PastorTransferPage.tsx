@@ -13,7 +13,6 @@ import { usePastorTransferList, useTransferClusters, useTransferParishes, useTra
 import type { TransferPastor, TransferTargetType } from '../types/PastorTransfer.types'
 import {
   PASTOR_TRANSFER_PATHS,
-  PASTOR_TRANSFER_ROLE_OPTIONS,
   DEFAULT_TRANSFER_TYPE,
   NEW_CLUSTER_PLACEHOLDER,
   NEW_PARISH_PLACEHOLDER,
@@ -26,6 +25,8 @@ import {
   toClusterOptions,
   toParishOptions,
   toPastorTransferQuery,
+  toRowRoleOptions,
+  toRowTargetOptions,
   toTransferMoves,
   toTransferReviewRows,
   toTransferType,
@@ -119,7 +120,7 @@ export default function PastorTransferPage() {
                   clearable={false}
                   searchable={false}
                   placeholder={type === 'cluster' ? NEW_CLUSTER_PLACEHOLDER : NEW_PARISH_PLACEHOLDER}
-                  options={[{ value: '', label: SAME_PARISH_LABEL }, ...(type === 'cluster' ? clusterOptions : parishOptions)]}
+                  options={[{ value: '', label: SAME_PARISH_LABEL }, ...toRowTargetOptions(row.original, type, parishOptions, clusterOptions)]}
                   value={selection.get(row.original.id)?.targetId ?? ''}
                   onChange={(next) => { setSelection((current) => withTransferTarget(current, row.original, type, next ?? '', clusters ?? [])) }}
                 />
@@ -139,7 +140,7 @@ export default function PastorTransferPage() {
                 compact
                 clearable={false}
                 searchable={false}
-                options={PASTOR_TRANSFER_ROLE_OPTIONS}
+                options={toRowRoleOptions(selection, row.original)}
                 value={selection.get(row.original.id)?.roleId ?? currentRoleValue(row.original)}
                 onChange={(next) => { setSelection((current) => withTransferRole(current, row.original, next ?? '')) }}
               />

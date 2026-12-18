@@ -85,8 +85,8 @@ export function ParishNotificationForm({ canWrite }: ParishNotificationFormProps
       <FormSection id="sectionParishNotificationDetails" title="Notification Details">
         <FormGrid cols={3}>
           <FormTextField id="txtParishNotificationTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={PARISH_NOTIFICATION_FIELD_LIMITS.title} />
-          <FormTextField id="dtpParishNotificationStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" />
-          <FormTextField id="dtpParishNotificationEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
+          <FormTextField id="dtpParishNotificationStartDate" control={control} name="startDate" label="Start Date" type="date" clearable={false} required placeholder="Select start date" />
+          <FormTextField id="dtpParishNotificationEndDate" control={control} name="endDate" label="End Date" type="date" clearable={false} required placeholder="Select end date" min={startDate || undefined} />
           <FormSpan>
             <FormTextarea id="txtaParishNotificationContent" control={control} name="content" label="Content" required placeholder="Enter content" rows={8} maxLength={PARISH_NOTIFICATION_FIELD_LIMITS.content} showCount />
           </FormSpan>

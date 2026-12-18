@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Eye, FileText, Pencil } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { FilePen, FileText, History } from '@app/components/icons/fontAwesome'
-import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, DiffText, Icon, Modal, RichTextView, SecondaryCard, Spinner, TabPanel, Tabs } from '@app/components/ui'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Tabs, DiffText, Icon, Modal, RichTextView, SecondaryCard, Spinner } from '@app/components/ui'
 import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { sanitizeHtml } from '@app/utilities/sanitizeHtml'
 import { useBishopMessageVersion } from '../../hooks/useBishopMessage'
@@ -19,7 +19,7 @@ export interface BishopMessageCompareDrawerProps {
 }
 
 /**
- * Compares a saved version with the version before it in a side drawer: a compact summary counted from the real difference, then every paragraph with the added words on a
+ * Compares a saved version with the version before it in a centred popup: a compact summary counted from the real difference, then every paragraph with the added words on a
  * green ground and the removed words struck through on a red one. The first version is compared with an empty message, so all of its text shows as added.
  */
 export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopMessageCompareDrawerProps) {
@@ -50,6 +50,11 @@ export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopM
   const loading = selected.isLoading || (previousNo !== undefined && previous.isLoading) || (inputsReady && diff === undefined)
   const failure = selected.error ?? previous.error
   const summary = diff?.summary
+  const tabs: { key: 'changes' | 'previous' | 'updated'; id: string; label: string; icon: ReactNode }[] = [
+    { key: 'changes', id: 'tabCompareChanges', label: 'Changes', icon: <Icon as={Pencil} /> },
+    { key: 'previous', id: 'tabComparePrevious', label: previousNo === undefined ? 'Previous (None)' : `Previous (v${String(previousNo)})`, icon: <Icon as={FileText} /> },
+    { key: 'updated', id: 'tabCompareUpdated', label: `Updated (v${String(row.versionNo)})`, icon: <Icon as={Eye} /> },
+  ]
   return (
     <Modal
       id="dlgBishopMessageCompare"
@@ -57,8 +62,7 @@ export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopM
       onClose={onClose}
       title={`Compare Version ${String(row.versionNo)}`}
       description={previousNo === undefined ? 'The first saved version, compared with an empty message.' : `Version ${String(previousNo)} to Version ${String(row.versionNo)}, saved ${formatUtcInstantInZone(row.updatedOn, timeZoneId)} by ${row.updatedByName}.`}
-      placement="right"
-      size="xl"
+      size="2xl"
       footer={<Button id="btnCloseBishopMessageCompare" variant="outline" onClick={onClose}>Close</Button>}
     >
       <Show when={loading}><Spinner /></Show>
@@ -67,45 +71,39 @@ export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopM
         <Stack gap={4}>
           <Show when={diff?.approximate}><Alert tone="info" title="Compare">Very large change: shown as replaced paragraphs.</Alert></Show>
           <Row gap={2} wrap>
-            <Show when={(summary?.wordsAdded ?? 0) > 0}><Badge tone="success">{`${String(summary?.wordsAdded ?? 0)} Words Added`}</Badge></Show>
-            <Show when={(summary?.wordsRemoved ?? 0) > 0}><Badge tone="danger">{`${String(summary?.wordsRemoved ?? 0)} Words Removed`}</Badge></Show>
-            <Show when={(summary?.paragraphsUpdated ?? 0) > 0}><Badge tone="info">{`${String(summary?.paragraphsUpdated ?? 0)} Paragraphs Updated`}</Badge></Show>
-            <Show when={(summary?.paragraphsAdded ?? 0) > 0}><Badge tone="success">{`${String(summary?.paragraphsAdded ?? 0)} Paragraphs Added`}</Badge></Show>
-            <Show when={(summary?.paragraphsRemoved ?? 0) > 0}><Badge tone="danger">{`${String(summary?.paragraphsRemoved ?? 0)} Paragraphs Removed`}</Badge></Show>
+            <Show when={(summary?.wordsAdded ?? 0) > 0}><Badge tone="success">{`${String(summary?.wordsAdded ?? 0)} ${(summary?.wordsAdded ?? 0) === 1 ? 'Word' : 'Words'} Added`}</Badge></Show>
+            <Show when={(summary?.wordsRemoved ?? 0) > 0}><Badge tone="danger">{`${String(summary?.wordsRemoved ?? 0)} ${(summary?.wordsRemoved ?? 0) === 1 ? 'Word' : 'Words'} Removed`}</Badge></Show>
+            <Show when={(summary?.paragraphsUpdated ?? 0) > 0}><Badge tone="info">{`${String(summary?.paragraphsUpdated ?? 0)} ${(summary?.paragraphsUpdated ?? 0) === 1 ? 'Paragraph' : 'Paragraphs'} Updated`}</Badge></Show>
+            <Show when={(summary?.paragraphsAdded ?? 0) > 0}><Badge tone="success">{`${String(summary?.paragraphsAdded ?? 0)} ${(summary?.paragraphsAdded ?? 0) === 1 ? 'Paragraph' : 'Paragraphs'} Added`}</Badge></Show>
+            <Show when={(summary?.paragraphsRemoved ?? 0) > 0}><Badge tone="danger">{`${String(summary?.paragraphsRemoved ?? 0)} ${(summary?.paragraphsRemoved ?? 0) === 1 ? 'Paragraph' : 'Paragraphs'} Removed`}</Badge></Show>
             <Show when={summary?.formattingOnly}><Badge tone="warning">Formatting Updated</Badge></Show>
             <Show when={summary !== undefined && summary.wordsAdded + summary.wordsRemoved + summary.paragraphsUpdated + summary.paragraphsAdded + summary.paragraphsRemoved === 0 && !summary.formattingOnly}><Badge tone="neutral">No Differences Found</Badge></Show>
           </Row>
-          <Tabs
-            id="tabsBishopMessageCompare"
-            value={tab}
-            onChange={setTab}
-            items={[{ key: 'changes', id: 'tabCompareChanges', label: 'Changes', icon: <Icon as={FilePen} /> }, { key: 'previous', id: 'tabComparePrevious', label: previousNo === undefined ? 'Previous (None)' : `Previous (v${String(previousNo)})`, icon: <Icon as={History} /> }, { key: 'updated', id: 'tabCompareUpdated', label: `Updated (v${String(row.versionNo)})`, icon: <Icon as={FileText} /> }]}
-          />
+          <Tabs id="tabsBishopMessageCompare" items={tabs} value={tab} onChange={setTab} />
           <Show when={tab === 'changes'}>
-            <TabPanel tabsId="tabsBishopMessageCompare" tabKey="changes" tabId="tabCompareChanges">
-              <SecondaryCard title="Changes">
-                <Stack gap={3}>
-                  <Row gap={2}><Badge tone="success">Added</Badge><Badge tone="danger">Removed</Badge></Row>
-                  {diff?.rows.map((paragraph, index) => <DiffText key={index} segments={paragraph.segments} />)}
-                </Stack>
-              </SecondaryCard>
-            </TabPanel>
+              <Grid cols={2} gap={4}>
+                <SecondaryCard title="Removed">
+                  <Stack gap={3}>
+                    {diff?.rows.map((paragraph, index) => <DiffText key={index} segments={paragraph.segments.filter((segment) => segment.kind !== 'added')} />)}
+                  </Stack>
+                </SecondaryCard>
+                <SecondaryCard title="Added">
+                  <Stack gap={3}>
+                    {diff?.rows.map((paragraph, index) => <DiffText key={index} segments={paragraph.segments.filter((segment) => segment.kind !== 'removed')} />)}
+                  </Stack>
+                </SecondaryCard>
+              </Grid>
           </Show>
           <Show when={tab === 'previous'}>
-            <TabPanel tabsId="tabsBishopMessageCompare" tabKey="previous" tabId="tabComparePrevious">
               <SecondaryCard title="Previous Version">
                 <RichTextView id="txtComparePrevious" value={sanitizeHtml(previous.data?.message ?? '')} emptyText="There is no earlier version." />
               </SecondaryCard>
-            </TabPanel>
           </Show>
           <Show when={tab === 'updated'}>
-            <TabPanel tabsId="tabsBishopMessageCompare" tabKey="updated" tabId="tabCompareUpdated">
               <SecondaryCard title="Updated Version">
                 <RichTextView id="txtCompareUpdated" value={sanitizeHtml(selected.data?.message ?? '')} emptyText="This version has no text." />
               </SecondaryCard>
-            </TabPanel>
           </Show>
-          <Text tone="subtle">The comparison reads the text; a formatting-only change is reported above.</Text>
         </Stack>
       </Show>
     </Modal>

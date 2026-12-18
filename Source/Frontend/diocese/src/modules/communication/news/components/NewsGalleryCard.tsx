@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { ConfirmDialog, Icon, IconButton, PrimaryCard } from '@app/components/ui'
 import { useRemoveNewsFile } from '../hooks/useNews'
@@ -26,7 +26,7 @@ export interface NewsGalleryCardProps {
 }
 
 /**
- * The gallery of a news item: JPEG or PNG images of at most 5 MB, at most 20. On the form a writer queues new ones (sent by Save) and deletes a stored one at
+ * The gallery of a news item: JPEG or PNG images of at most 1 MB, at most 20. On the form a writer queues new ones (sent by Save) and deletes a stored one at
  * once after a confirmation. Read only on the view page.
  */
 export function NewsGalleryCard({ newsId, images, canWrite, pageTitle, level = 'primary', queued, onQueue, busy = false }: NewsGalleryCardProps) {
@@ -64,7 +64,7 @@ export function NewsGalleryCard({ newsId, images, canWrite, pageTitle, level = '
   const body: ReactNode = (
     <>
       <Stack gap={4}>
-        <Show when={images.length === 0}>
+        <Show when={images.length === 0 && level === 'primary'}>
           <Text id="txtNoNewsGalleryImages" tone="muted">No Gallery Images Yet.</Text>
         </Show>
         <Show when={newsId !== undefined && images.length !== 0}>
@@ -108,7 +108,7 @@ export function NewsGalleryCard({ newsId, images, canWrite, pageTitle, level = '
     </>
   )
   return level === 'secondary'
-    ? <FormSection id="sectionNewsGallery" title="Gallery Images" description={description} level="secondary">{body}</FormSection>
+    ? body
     : <PrimaryCard id="sectionNewsGallery" title="Gallery Images" description={description}>{body}</PrimaryCard>
   //#endregion
 }

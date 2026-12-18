@@ -86,7 +86,7 @@ export default function VicariateFormPage() {
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter name" maxLength={VICARIATE_FIELD_LIMITS.name} />
-            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" placeholder="Select vicar general" options={toVicarOptions(vicars)} />
+            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" required placeholder="Select vicar general" options={toVicarOptions(vicars)} />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
           </FormGrid>

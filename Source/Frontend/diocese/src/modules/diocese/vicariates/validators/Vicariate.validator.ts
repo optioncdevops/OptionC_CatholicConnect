@@ -16,6 +16,7 @@ export const VICARIATE_MESSAGES = Object.freeze({
   codeTooLong: 'Id Is Too Long.',
   nameRequired: 'Name Is Required.',
   nameTooLong: 'Name Is Too Long.',
+  vicarRequired: 'Vicar General Is Required.',
   startedOnRequired: 'Start Date Is Required.',
   startedOnFuture: 'Start Date Cannot Be In The Future.',
   establishedOnRequired: 'Establishment Date Is Required.',
@@ -34,7 +35,7 @@ const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 export const vicariateSchema = z.object({
   code: z.string().trim().max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong),
   name: z.string().trim().min(1, VICARIATE_MESSAGES.nameRequired).max(VICARIATE_FIELD_LIMITS.name, VICARIATE_MESSAGES.nameTooLong),
-  vicarId: z.string(),
+  vicarId: z.string().min(1, VICARIATE_MESSAGES.vicarRequired),
   startedOn: z.string().min(1, VICARIATE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.startedOnFuture),
   establishedOn: z.string().min(1, VICARIATE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.establishedOnFuture),
   mobile: z.string().trim().min(1, VICARIATE_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, VICARIATE_MESSAGES.mobileInvalid),

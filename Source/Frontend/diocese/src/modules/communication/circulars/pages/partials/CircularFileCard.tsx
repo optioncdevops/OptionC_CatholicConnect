@@ -3,7 +3,7 @@ import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { useCircularFileDownload, useRemoveCircularFile } from '../../hooks/useCircular'
@@ -29,7 +29,7 @@ export interface CircularFileCardProps {
 }
 
 /**
- * The circular file of the form (inside its Files section): one PDF of at most 10 MB. A writer picks a file that the form's Save uploads (it replaces the stored one);
+ * The circular file of the form (inside its Files section): one PDF of at most 1 MB. A writer picks a file that the form's Save uploads (it replaces the stored one);
  * the stored file is downloaded through the API with the token (never a bare URL) and, while the circular is not published, removed at once after a confirmation. The
  * server refuses to publish a circular without its file.
  */
@@ -69,9 +69,9 @@ export function CircularFileCard({ circularId, circularFile, canWrite, isPublish
 
   //#region Render
   return (
-    <SecondaryCard id="sectionCircularFile" title="Circular File" description={canWrite ? 'One PDF file, uploaded when the circular is saved; a new file replaces the current one. A circular is published only with its file.' : undefined}>
+    <>
       <Stack gap={4}>
-        <Show when={circularFile} fallback={<Text id="txtNoCircularFile" tone="muted">No Circular File Yet.</Text>}>
+        <Show when={circularFile}>
           <Row gap={3} wrap>
             <Text id="txtCircularFileName" as="span">{circularFile ? `${circularFile.originalName} (${formatFileSize(circularFile.sizeBytes)})` : ''}</Text>
             <Button id="btnDownloadCircularFile" variant="outline" startIcon={<Icon as={FileDown} />} loading={isDownloading} onClick={download}>Download File</Button>
@@ -83,7 +83,7 @@ export function CircularFileCard({ circularId, circularFile, canWrite, isPublish
         <Show when={canWrite}>
           <FileDropzone
             id="fileCircularFile"
-            label={circularFile ? 'Replace File' : 'Upload File'}
+            label={circularFile ? 'Replace Circular File' : 'Upload Circular File'}
             value={queued}
             onChange={choose}
             error={error}
@@ -104,7 +104,7 @@ export function CircularFileCard({ circularId, circularFile, canWrite, isPublish
         onConfirm={removeCircularFile}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </SecondaryCard>
+    </>
   )
   //#endregion
 }
