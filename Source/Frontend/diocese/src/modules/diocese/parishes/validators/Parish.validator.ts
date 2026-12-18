@@ -28,9 +28,9 @@ export const PARISH_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const PARISH_MESSAGES = Object.freeze({
-  codeTooLong: 'Id Is Too Long.',
-  nameRequired: 'Name Is Required.',
-  nameTooLong: 'Name Is Too Long.',
+  codeTooLong: 'Parish Id Is Too Long.',
+  nameRequired: 'Parish Name Is Required.',
+  nameTooLong: 'Parish Name Is Too Long.',
   patronRequired: 'Patron Is Required.',
   patronTooLong: 'Patron Is Too Long.',
   startedOnRequired: 'Start Date Is Required.',
@@ -121,6 +121,7 @@ export const parishSchema = (isNew: boolean) =>
         else if (!PASSWORD_STRENGTH_PATTERN.test(v.adminPassword)) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: PARISH_MESSAGES.passwordWeak })
         if (v.adminPassword !== v.adminConfirmPassword) ctx.addIssue({ code: 'custom', path: ['adminConfirmPassword'], message: PARISH_MESSAGES.passwordMismatch })
       }
+      if (!isNew) return
       if (v.pastorId !== '' && v.pastorIds.includes(v.pastorId)) ctx.addIssue({ code: 'custom', path: ['pastorIds'], message: PARISH_MESSAGES.parishPriestInPastors })
       const chosen = [v.pastorId, ...v.pastorIds, ...v.associatePastorIds, ...v.assistantPastorIds].filter((id) => id !== '')
       if (new Set(chosen).size !== chosen.length) ctx.addIssue({ code: 'custom', path: ['assistantPastorIds'], message: PARISH_MESSAGES.clergyDuplicate })

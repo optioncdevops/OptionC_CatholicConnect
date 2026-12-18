@@ -19,7 +19,8 @@ import type { ClusterClergy, ClusterFormValues } from '../types/Cluster.types'
 import { CLUSTER_PATHS, clusterIdFromState, emptyCluster, toFormValues, toInput, toMainParishOptions, toParishOptions, toPastorOptions } from '../utils/clusterUtils'
 import { CLUSTER_FIELD_LIMITS, clusterSchema } from '../validators/Cluster.validator'
 
-const PAGE_TITLE = 'Cluster Details'
+const ADD_TITLE = 'Add Cluster'
+const EDIT_TITLE = 'Edit Cluster'
 
 /**
  * Add (`/add-cluster`) and edit (`/edit-cluster`, the id in `location.state`) a cluster: its Id, name, two or more parishes (only parishes without a parish
@@ -32,6 +33,7 @@ export default function ClusterFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === CLUSTER_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? clusterIdFromState(location.state) : undefined
   const access = useFeatureAccess(CLUSTER_PATHS.list)
   const existing = useCluster(id)
@@ -110,9 +112,9 @@ export default function ClusterFormPage() {
         <FormSection id="sectionClusterInformation" title="Cluster Information" description={isAutoCode && !isEdit ? 'The Id is generated when the cluster is saved.' : undefined}>
           <FormGrid cols={4}>
             <Show when={showCode}>
-              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={CLUSTER_FIELD_LIMITS.code} />
+              <FormTextField id="txtCode" control={control} name="code" label="Cluster Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter Cluster Id" maxLength={CLUSTER_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={CLUSTER_FIELD_LIMITS.name} />
+            <FormTextField id="txtName" control={control} name="name" label="Cluster Name" required autoFocus={!codeIsFirst} placeholder="Enter Cluster Name" maxLength={CLUSTER_FIELD_LIMITS.name} />
             {/* Parishes take two columns, so Id, Name and Parishes fill the first row and Main Parish and Parish Priest sit together on the second. */}
             <FormSpan span={2}>
               <FormMultiSelect id="ddlParishes" scrollable control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />

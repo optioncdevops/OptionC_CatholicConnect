@@ -15,9 +15,9 @@ export const CLUSTER_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: Title Case sentences that name the field, as the server words them. */
 export const CLUSTER_MESSAGES = Object.freeze({
-  codeTooLong: 'Id Is Too Long.',
-  nameRequired: 'Name Is Required.',
-  nameTooLong: 'Name Is Too Long.',
+  codeTooLong: 'Cluster Id Is Too Long.',
+  nameRequired: 'Cluster Name Is Required.',
+  nameTooLong: 'Cluster Name Is Too Long.',
   parishesTooFew: 'Select At Least Two Parishes For The Cluster.',
   parishesTooMany: 'A Cluster Can Hold At Most 50 Parishes.',
   mainParishRequired: 'Main Parish Is Required.',

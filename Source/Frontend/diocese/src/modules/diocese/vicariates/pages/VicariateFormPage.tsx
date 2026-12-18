@@ -17,7 +17,8 @@ import { VICARIATE_PARISH_PATHS, VICARIATE_PATHS, emptyVicariate, toFormValues, 
 import { VICARIATE_FIELD_LIMITS, vicariateSchema } from '../validators/Vicariate.validator'
 import { VicariateParishGrid } from './partials/VicariateParishGrid'
 
-const PAGE_TITLE = 'Deanery Details'
+const ADD_TITLE = 'Add Deanery'
+const EDIT_TITLE = 'Edit Deanery'
 
 /** Add (`/add-vicariate`) and edit (`/edit-vicariate`, the id in `location.state`) a vicariate (legacy `/add-vicariate-profile[/:id]`). */
 export default function VicariateFormPage() {
@@ -25,6 +26,7 @@ export default function VicariateFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === VICARIATE_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? vicariateIdFromState(location.state) : undefined
   const access = useFeatureAccess(VICARIATE_PATHS.list)
   const parishAccess = useFeatureAccess(VICARIATE_PARISH_PATHS.list)
@@ -83,25 +85,25 @@ export default function VicariateFormPage() {
         <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the deanery is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
-              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />
+              <FormTextField id="txtCode" control={control} name="code" label="Deanery Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter Deanery Id" maxLength={VICARIATE_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter name" maxLength={VICARIATE_FIELD_LIMITS.name} />
-            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" placeholder="Select vicar general" options={toVicarOptions(vicars)} />
-            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
-            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
+            <FormTextField id="txtName" control={control} name="name" label="Deanery Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter Deanery Name" maxLength={VICARIATE_FIELD_LIMITS.name} />
+            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" placeholder="Select Vicar General" options={toVicarOptions(vicars)} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" max={today} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
-            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={VICARIATE_FIELD_LIMITS.email} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter Phone (Landline)" inputFormat="phone" />
+            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={VICARIATE_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormSpan><FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} /></FormSpan>
+          <FormSpan><FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} /></FormSpan>
         </FormSection>
 
         <Show when={isEdit && id !== undefined && parishAccess.canRead}>

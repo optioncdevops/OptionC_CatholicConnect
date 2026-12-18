@@ -13,9 +13,9 @@ export const VICARIATE_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, mobil
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const VICARIATE_MESSAGES = Object.freeze({
-  codeTooLong: 'Id Is Too Long.',
-  nameRequired: 'Name Is Required.',
-  nameTooLong: 'Name Is Too Long.',
+  codeTooLong: 'Deanery Id Is Too Long.',
+  nameRequired: 'Deanery Name Is Required.',
+  nameTooLong: 'Deanery Name Is Too Long.',
   startedOnRequired: 'Start Date Is Required.',
   startedOnFuture: 'Start Date Cannot Be In The Future.',
   establishedOnRequired: 'Establishment Date Is Required.',

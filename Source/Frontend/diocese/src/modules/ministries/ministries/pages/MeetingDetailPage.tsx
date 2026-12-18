@@ -5,8 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Stack } from '@app/components/layout'
+import { Alert, Button, Icon, PageSpinner, PrintableDocument, SecondaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate, formatDateTime, formatNowDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -73,21 +73,26 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
           </>
         )}
       />
-      <PrimaryCard title={data.name}>
-        <Grid cols={2}>
-          <Fact id="txtMeetingMinistry" label="Body" value={data.ministryName} />
-          <Fact id="txtMeetingVenue" label="Venue" value={data.venue} />
-          <Fact id="txtMeetingStart" label="Start" value={formatDateTime(data.startsAt)} />
-          <Fact id="txtMeetingEnd" label="End" value={formatDateTime(data.endsAt)} />
-          <Fact id="txtMeetingAttendees" label="Attendees" value={String(data.attendees)} />
-          <Fact id="txtMeetingAgenda" label="Agenda" value={data.agenda} multiline />
-          <Fact id="txtMeetingProceedings" label="Proceedings" value={data.proceedings} multiline />
-          <Fact id="txtMeetingRemarks" label="Remarks" value={data.remarks} multiline />
-        </Grid>
-      </PrimaryCard>
-      <PrimaryCard title="Action Items">
-        <DataTable level="secondary" id="tblMeetingActionItems" columns={itemColumns} data={data.actionItems} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
-      </PrimaryCard>
+      <PagePanel>
+        <SecondaryCard title={data.name}>
+          <Grid cols={2}>
+            <Fact id="txtMeetingMinistry" label="Body" value={data.ministryName} />
+            <Fact id="txtMeetingVenue" label="Venue" value={data.venue} />
+            <Fact id="txtMeetingStart" label="Start" value={formatDateTime(data.startsAt)} />
+            <Fact id="txtMeetingEnd" label="End" value={formatDateTime(data.endsAt)} />
+            <Fact id="txtMeetingAttendees" label="Attendees" value={String(data.attendees)} />
+            <Fact id="txtMeetingAgenda" label="Agenda" value={data.agenda} multiline />
+            <Fact id="txtMeetingProceedings" label="Proceedings" value={data.proceedings} multiline />
+            <Fact id="txtMeetingRemarks" label="Remarks" value={data.remarks} multiline />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard title="Action Items">
+          <DataTable level="secondary" id="tblMeetingActionItems" columns={itemColumns} data={data.actionItems} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
+        </SecondaryCard>
+        <SecondaryCard title="Attachments">
+          <DataTable level="secondary" id="tblMeetingAttachments" columns={fileColumns} data={data.attachments} getRowId={(attachment) => String(attachment.id)} loading={isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
+        </SecondaryCard>
+      </PagePanel>
       <PrintableDocument
         id="docMeetingMinutes"
         printOnly
@@ -109,9 +114,6 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
         ]}
         issued={`Printed On ${formatNowDateTime()}${user?.name ? ` By ${user.name}` : ''}`}
       />
-      <PrimaryCard title="Attachments">
-        <DataTable level="secondary" id="tblMeetingAttachments" columns={fileColumns} data={data.attachments} getRowId={(attachment) => String(attachment.id)} loading={isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
-      </PrimaryCard>
     </Stack>
   )
   //#endregion

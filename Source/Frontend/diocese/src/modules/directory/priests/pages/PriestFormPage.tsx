@@ -27,7 +27,8 @@ import { PriestHistoryTab } from './partials/PriestHistoryTab'
 import { PriestImageField } from './partials/PriestImageField'
 import { PriestSacramentsTab } from './partials/PriestSacramentsTab'
 
-const PAGE_TITLE = 'Pastor Details'
+const ADD_TITLE = 'Add Pastor'
+const EDIT_TITLE = 'Edit Pastor'
 
 type TabKey = 'sacraments' | 'education' | 'formation' | 'history' | 'notes'
 
@@ -41,6 +42,7 @@ export default function PriestFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === PRIEST_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? priestIdFromState(location.state) : undefined
   const access = useFeatureAccess(PRIEST_PATHS.list)
   const existing = usePriest(id)

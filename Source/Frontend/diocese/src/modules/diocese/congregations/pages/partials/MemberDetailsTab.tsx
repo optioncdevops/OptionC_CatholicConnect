@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormSection } from '@app/components/formControls'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
-import { Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -59,7 +59,7 @@ export function MemberDetailsTab({ kind, member, canWrite }: CongregationMemberT
   //#region Render
   return (
     <Stack gap={6}>
-      <PrimaryCard id="cardMemberPerson" title="Person">
+      <SecondaryCard id="cardMemberPerson" title="Person">
         <Grid cols={3}>
           <Fact id="txtMemberName" label="Name" value={joinFilled([member.prefixName, member.firstName, member.lastName], ' ')} />
           <Fact id="txtMemberKind" label="Kind" value={statusText(MEMBER_KIND_OPTIONS, member.memberKind)} />
@@ -68,7 +68,7 @@ export function MemberDetailsTab({ kind, member, canWrite }: CongregationMemberT
           <Fact id="txtMemberMobile" label="Mobile Number" value={member.mobile} />
           <Fact id="txtMemberParish" label="Parish" value={member.parishName} />
         </Grid>
-      </PrimaryCard>
+      </SecondaryCard>
       <Form id={`form${kind.label}Member`} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormSection id="sectionMember" title="Membership">
           <MemberFields control={control} />

@@ -48,7 +48,7 @@ export default function NewsletterViewPage() {
         }
       />
       <PagePanel>
-        <Grid cols={item.hasCover ? '2-1' : 1}>
+        <Stack gap={4}>
           <SecondaryCard id="sectionNewsletterView" title={item.title} description={newsletterIssueText(item.issuePeriod, item.issueDate)}>
             <Stack gap={4}>
               <Row gap={2} wrap>
@@ -77,7 +77,7 @@ export default function NewsletterViewPage() {
           <Show when={item.hasCover}>
             <NewsletterCoverTile newsletterId={item.id} name={item.coverOriginalName ?? item.title} />
           </Show>
-        </Grid>
+        </Stack>
         <SecondaryCard id="sectionNewsletterAudienceView" title="Publishing And Audience">
           <Grid cols={2}>
             <Fact id="txtNewsletterPublishAt" label="Publish At" value={formatDateTime(item.publishAt)} />

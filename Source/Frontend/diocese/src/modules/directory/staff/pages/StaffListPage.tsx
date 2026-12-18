@@ -47,7 +47,7 @@ export default function StaffListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<StaffSummary>[]>(() => [
-    { id: 'code', header: 'Id', accessorFn: (staff) => staff.code ?? '-' },
+    { id: 'code', header: 'Staff Id', accessorFn: (staff) => staff.code ?? '-' },
     { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
     { id: 'lastName', header: 'Last Name', accessorFn: (staff) => staff.lastName ?? '-' },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (staff) => staff.mobile ?? '-' },

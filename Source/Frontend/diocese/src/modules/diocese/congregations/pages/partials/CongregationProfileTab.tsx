@@ -1,5 +1,5 @@
 import { Fact, Grid, Stack } from '@app/components/layout'
-import { Badge, PrimaryCard } from '@app/components/ui'
+import { Badge, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { CongregationPresenceDetail } from '../../types/Congregation.types'
@@ -14,7 +14,7 @@ export function CongregationProfileTab({ presence }: CongregationProfileTabProps
   //#region Render
   return (
     <Stack gap={6}>
-      <PrimaryCard id="cardCongregationMaster" title="Congregation">
+      <SecondaryCard id="cardCongregationMaster" title="Congregation">
         <Grid cols={3}>
           <Fact id="txtCongregationName" label="Name" value={presence.congregationName} />
           <Fact id="txtCongregationAbbreviation" label="Abbreviation" value={presence.abbreviation} />
@@ -29,8 +29,8 @@ export function CongregationProfileTab({ presence }: CongregationProfileTabProps
           <Fact id="txtWebsite" label="Website" value={presence.website} />
           <Fact id="txtCharism" label="Charism" value={presence.charism} multiline />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard id="cardCongregationPresence" title="In The Diocese">
+      </SecondaryCard>
+      <SecondaryCard id="cardCongregationPresence" title="In The Diocese">
         <Grid cols={3}>
           <Fact id="txtProvince" label="Province" value={presence.provinceName} />
           <Fact id="txtArrivedOn" label="Arrived On" value={formatDate(presence.arrivedOn)} />
@@ -49,7 +49,7 @@ export function CongregationProfileTab({ presence }: CongregationProfileTabProps
           <Fact id="txtDocumentCount" label="Documents" value={String(presence.documentCount)} />
           <Fact id="txtNotes" label="Notes" value={presence.notes} multiline />
         </Grid>
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

@@ -44,8 +44,8 @@ export default function ParishListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<ParishSummary>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
-    { id: 'name', header: 'Name', accessorKey: 'name' },
+    { id: 'code', header: 'Parish Id', accessorKey: 'code' },
+    { id: 'name', header: 'Parish Name', accessorKey: 'name' },
     { id: 'patron', header: 'Patron', accessorKey: 'patron' },
     { id: 'vicariateName', header: 'Deanery Name', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },

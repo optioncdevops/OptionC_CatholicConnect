@@ -28,8 +28,8 @@ export const STAFF_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const STAFF_MESSAGES = Object.freeze({
-  codeRequired: 'Id Is Required.',
-  codeTooLong: 'Id Is Too Long.',
+  codeRequired: 'Staff Id Is Required.',
+  codeTooLong: 'Staff Id Is Too Long.',
   firstNameRequired: 'First Name Is Required.',
   firstNameTooLong: 'First Name Is Too Long.',
   middleNameTooLong: 'Middle Name Is Too Long.',

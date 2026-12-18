@@ -158,8 +158,14 @@ export const toPrefilledFormValues = (prefill: Record<string, string>, options: 
   }
 }
 
-/** The edit form of an existing parish; the administrator fields stay empty (an edit neither shows nor sends the account). */
-export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
+/** The ids of the clergy of one role, as text for a multi-select. */
+const clergyIds = (clergy: readonly ParishClergyMember[], roleId: number): string[] => clergy.filter((member) => member.roleId === roleId).map((member) => idToText(member.userId))
+
+/**
+ * The edit form of an existing parish. The clergy and the administrator's name, gender and email are filled in so the form shows the same controls as an add; they are shown
+ * for reference (disabled) and never sent, the update keeps them (the password is never sent by the API and stays empty).
+ */
+export const toFormValues = ({ parish, administrator, clergy }: ParishDetail): ParishFormValues => ({
   ...emptyParish(),
   code: parish.code,
   name: parish.name,
@@ -181,6 +187,13 @@ export const toFormValues = ({ parish }: ParishDetail): ParishFormValues => ({
   vicariateId: idToText(parish.vicariateId),
   landmark: parish.landmark ?? '',
   pastorId: idToText(parish.pastorId),
+  pastorIds: clergyIds(clergy, CLERGY_ROLE.pastor),
+  associatePastorIds: clergyIds(clergy, CLERGY_ROLE.associatePastor),
+  assistantPastorIds: clergyIds(clergy, CLERGY_ROLE.assistantPastor),
+  adminFirstName: administrator?.firstName ?? '',
+  adminLastName: administrator?.lastName ?? '',
+  adminGender: String(administrator?.gender ?? ''),
+  adminEmail: administrator?.email ?? '',
 })
 
 /** The administrator gender the form holds (`'0'` or `'1'`, checked by the validator) as the API's value. */
