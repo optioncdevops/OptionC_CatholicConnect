@@ -1,0 +1,41 @@
+# CatholicConnect - ParishAcutis: test, then publish, then deploy to IIS (Live).
+# The pipeline steps live in shared-backend.yml; this file only says what to test, publish and where it goes.
+# Runbook: Doc/Operations/Deployment.md
+
+name: Backend - ParishAcutis
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - Source/Backend/src/Services/ParishAcutis/**
+      - Source/Backend/tests/Services/ParishAcutis/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-parishacutis.yml
+      - .github/workflows/shared-backend.yml
+  pull_request:
+    branches: [master, dev]
+    paths:
+      - Source/Backend/src/Services/ParishAcutis/**
+      - Source/Backend/tests/Services/ParishAcutis/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-parishacutis.yml
+      - .github/workflows/shared-backend.yml
+  workflow_dispatch:          # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/shared-backend.yml
+    with:
+      component: ParishAcutis
+      project: src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj
+      test-paths: tests/Services/ParishAcutis tests/Shared
+      target: 'dev_MicroService\dev_chms_acutis'
+      health-check: false

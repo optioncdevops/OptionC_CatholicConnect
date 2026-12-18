@@ -1,0 +1,30 @@
+# CatholicConnect - frontend event: check, then Live build, then deploy to IIS (Live).
+# The pipeline steps live in shared-frontend.yml; this file only says which app it is and where it goes.
+# Runbook: Doc/Operations/Deployment.md
+
+name: Frontend - event
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - Source/Frontend/event/**
+      - .github/workflows/frontend-event.yml
+      - .github/workflows/shared-frontend.yml
+  pull_request:
+    branches: [master, dev]
+    paths:
+      - Source/Frontend/event/**
+      - .github/workflows/frontend-event.yml
+      - .github/workflows/shared-frontend.yml
+  workflow_dispatch:          # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/shared-frontend.yml
+    with:
+      app: event
+      target: 'event.newoptionc.com'

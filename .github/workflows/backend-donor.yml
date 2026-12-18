@@ -1,0 +1,41 @@
+# CatholicConnect - Donor: test, then publish, then deploy to IIS (Live).
+# The pipeline steps live in shared-backend.yml; this file only says what to test, publish and where it goes.
+# Runbook: Doc/Operations/Deployment.md
+
+name: Backend - Donor
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - Source/Backend/src/Services/Donor/**
+      - Source/Backend/tests/Services/Donor/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-donor.yml
+      - .github/workflows/shared-backend.yml
+  pull_request:
+    branches: [master, dev]
+    paths:
+      - Source/Backend/src/Services/Donor/**
+      - Source/Backend/tests/Services/Donor/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-donor.yml
+      - .github/workflows/shared-backend.yml
+  workflow_dispatch:          # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/shared-backend.yml
+    with:
+      component: Donor
+      project: src/Services/Donor/CatholicConnect.Donor.API/CatholicConnect.Donor.API.csproj
+      test-paths: tests/Services/Donor tests/Shared
+      target: 'dev_MicroService\dev_donor'
+      health-check: false

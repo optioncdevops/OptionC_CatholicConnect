@@ -33,7 +33,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Backend/AIVisualCards.md` | The figure cards and bar charts of the Diocese and Parish chat (2026-12-10): the headline figures and bars the server builds, with no model call, from the rows of the overview, birthdays and upcoming-events tools; the chart on request (events and birthdays per day or week, when the user asks for a chart), the closed label catalog, the rights, when there is no card, what is not built (no chart of other tools), and since 2026-12-11 the focused card (only the figures asked for), source line, observations and follow-up questions, tests. |
 | `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
 | `Operations/README.md` | Runbooks: deployment, rollback, backup and restore |
-| `Operations/Deployment.md` | Live deployment with GitHub Actions (`.github/workflows/deploy.yml`): jobs, one-time setup (runner, approval, variables), component map, deploying, rollback |
+| `Operations/Deployment.md` | Live deployment with GitHub Actions (one workflow per gateway, service and frontend app in `.github/workflows/`): test gate, one-time setup (runner, approval, variables), component map, deploying, rollback |
 | `generated/README.md` | Documents produced by a script and never edited by hand (none generated yet) |
 | `../Source/Tests/README.md` | Test assets that are not xUnit: end-to-end scripts, database checks, performance plans |
 | `Tooling/Graphify.md` | The local code graph (Graphify): what it indexes, how to build and query it, measured numbers, limits, how to update the pinned version |

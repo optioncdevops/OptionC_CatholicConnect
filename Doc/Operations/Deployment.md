@@ -1,72 +1,101 @@
 # Deployment to Live (GitHub Actions to IIS)
 
-Purpose: build, test and deploy the backend APIs, the gateway and the frontend apps to the Live Windows Server (IIS under Plesk, `C:\Inetpub\vhosts\newoptionc.com`).
-Workflow: [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml). It never changes the database, IIS sites, bindings, pools, `web.config` or `appsettings*.json` on the server.
+Purpose: test, build and deploy the gateway, each backend API and each frontend app to the Live Windows Server (IIS under Plesk, `C:\Inetpub\vhosts\newoptionc.com`), **each one on its own**.
+Workflows: [`.github/workflows/`](../../.github/workflows/). They never change the database, IIS sites, bindings, pools, `web.config` or `appsettings*.json` on the server.
 
-## 1. What runs
+## 1. Files
 
-| Job | Where | What it does |
+| File | Role |
+|---|---|
+| `shared-backend.yml` | Reusable pipeline for the gateway or one API: test, publish, deploy, health check (gateway) |
+| `shared-frontend.yml` | Reusable pipeline for one frontend app: check, environment build (`build:pilot`, `build:staging` or `build:live`, chosen by the `mode` input at the top of the file), deploy |
+| `backend-gateway.yml`, `backend-{service}.yml` | One per component (`aiassistant`, `congregation`, `diocese`, `donor`, `event`, `institution`, `jobportal`, `parish`, `parishacutis`, `seminary`): triggers, what to test and publish, the server folder |
+| `frontend-{app}.yml` | One per app (`congregation`, `diocese`, `donor`, `event`, `institution`, `job-portal`, `parish`, `parish-acutis`, `seminary`): triggers and the server folder |
+
+To change a step for everyone edit `shared-backend.yml` / `shared-frontend.yml`; to change one component edit its own file.
+
+## 2. What runs (and in which order)
+
+| Step | Backend (gateway or service) | Frontend (app) |
 |---|---|---|
-| `backend` | GitHub-hosted Ubuntu | `dotnet restore`, `dotnet build -c Release` (warnings are errors), `dotnet test`, then `dotnet publish` of the gateway and every service in `SERVICES`. `web.config` and `appsettings*.json` are removed from the package. |
-| `frontend` | GitHub-hosted Ubuntu, one job per app | `npm ci`, `npm run check`, `npm run build:live` with the real gateway URL; fails if `api.example.org` or a localhost API URL is still in `dist`. |
-| `deploy` | Self-hosted Windows runner on the server, environment `production` | Checks every package and server folder, backs up what IIS serves, puts `app_offline.htm` in each API, mirrors the new files, removes `app_offline.htm` (services first, gateway last). On a copy failure it restores the backup of every component it touched and fails. |
-| Health check | Same runner | When `LIVE_GATEWAY_URL` is set: GET must answer 200 within about a minute. |
+| 1. Gate | `dotnet test` of every test project under `tests/{Gateway or Services/{S}}` **and** `tests/Shared`, Release build, warnings are errors. **Nothing below runs when one test fails.** | `npm ci`, then `npm run check` (typecheck, ESLint with zero warnings, build). The frontend has no unit tests: this is its gate. |
+| 2. Build | `dotnet publish -c Release`, then the package drops every `*.pdb`, `web.config` and `appsettings*.json` | `npm run build:{mode}` (`mode` = `pilot` by default, set at the top of `shared-frontend.yml`); fails if `api.example.org` or a localhost API URL is still in `dist` |
+| 3. Deploy | Self-hosted Windows runner, environment `production` (push to `master` only): pre-checks, backup, `app_offline.htm`, mirror, rollback on failure | Same, without `app_offline.htm`; its environment is the `mode` (`pilot`, `staging` or `live`) |
+| 4. Health check | Gateway only: when `LIVE_GATEWAY_URL` is set, a GET must answer 200 within about a minute | none |
 
-Triggers: a push to `master`, or **Run workflow** on the Actions tab (`workflow_dispatch`).
+A **pull request** to `master` or `dev` runs steps 1 and 2 only (never the deploy). A **push to `master`** runs all steps, and `workflow_dispatch` (Actions tab, **Run workflow**, once the file is on `master`) does the same by hand.
 
-## 2. One-time setup
+Each workflow starts only when something it depends on changes: its own `src` and `tests` folder (or `Source/Frontend/{app}`), `Source/Backend/src/Shared`, `Source/Backend/tests/Shared`, `Directory.Build.props`, and its own workflow files. **A change in `Shared` therefore starts all eleven backend workflows**, and each one waits for its own approval.
 
-1. **Runner.** On the server, register a self-hosted runner for this repository (Settings > Actions > Runners > New self-hosted runner, Windows). Run it as a service under an account that can write to the site folders. It gets the labels `self-hosted` and `windows` that the `deploy` job asks for.
+Files never copied to or removed from a server folder (the server owns them): `web.config`, `appsettings*.json`, `app_offline.htm`, `*.pdb`, and the folders `logs`, `Logs`, `serilogs`.
+
+## 3. One-time setup
+
+1. **Runner.** On the server, register a self-hosted runner for this repository (Settings > Actions > Runners > New self-hosted runner, Windows). Run it as a service under an account that can write to the site folders. It gets the labels `self-hosted` and `windows` that the deploy jobs ask for.
 2. **Approval.** Settings > Environments > `production`: add required reviewers and limit deployments to `master`. Without reviewers every push to `master` deploys straight away.
 3. **Variables** (Settings > Secrets and variables > Actions > Variables):
 
    | Variable | Required | Value |
    |---|---|---|
-   | `LIVE_VITE_API_BASE_URL` | yes | Public gateway origin the frontends call, e.g. `https://chms-api.newoptionc.com` |
-   | `LIVE_VITE_DOC_BASE_URL` | no | Document base URL (`seminary`); defaults to `LIVE_VITE_API_BASE_URL` + `/` |
-   | `LIVE_GATEWAY_URL` | no | URL checked after the deployment |
+   | `LIVE_VITE_API_BASE_URL` | yes, when `mode` is `live` | Public gateway origin the Live frontends call, e.g. `https://chms-api.newoptionc.com` (`.env.live` holds placeholders) |
+   | `LIVE_VITE_DOC_BASE_URL` | no | Live only: document base URL (`seminary`); defaults to `LIVE_VITE_API_BASE_URL` + `/` |
+   | `PILOT_VITE_API_BASE_URL`, `PILOT_VITE_DOC_BASE_URL`, `STAGING_VITE_API_BASE_URL`, `STAGING_VITE_DOC_BASE_URL` | no | Override the URL of `.env.pilot` / `.env.staging`; unset = the file value is used |
+   | `LIVE_GATEWAY_URL` | no | URL the gateway health check calls |
 
 4. **Server configuration stays on the server.** Each API folder keeps its own `web.config`, `appsettings.json` (its `"Environment": "Live"` picks `appsettings.Live.json`) and `appsettings.Live.json` with the real connection strings, JWT key and SMTP values. The committed `appsettings.Live.json` files hold placeholders, so the pipeline never ships any `appsettings*.json`.
 
-## 3. Component map (server folders)
+## 4. Component map (server folders)
 
-Edit the `$apis` and `$webs` maps in the `Deploy to IIS` step. Everything is built and tested, but only what is mapped there gets deployed.
+The `target` line of each caller file (`with: target:`), relative to `C:\Inetpub\vhosts\newoptionc.com`. An empty `target` means: tested and built, **not** deployed.
 
-| Component | Server folder (under `C:\Inetpub\vhosts\newoptionc.com`) |
+| Component | `target` |
 |---|---|
-| CatholicConnect.Congregation.API | `dev_MicroService\dev_chms_congregation` |
-| CatholicConnect.Diocese.API | `dev_MicroService\dev_chms_diocese` |
-| CatholicConnect.Donor.API | `dev_MicroService\dev_donor` |
-| CatholicConnect.Event.API | `dev_MicroService\dev_event` |
-| CatholicConnect.Parish.API | `dev_MicroService\dev_chms_parish` |
-| CatholicConnect.ParishAcutis.API | `dev_MicroService\dev_chms_acutis` |
-| CatholicConnect.Gateway | `chms-api.newoptionc.com` |
-| AIAssistant, Institution, JobPortal, Seminary APIs | **pending:** built, not deployed until their folders are added |
-| All nine frontend apps | **pending:** built, not deployed until their folders are added |
-| CatholicConnect.Report.API (`src/Report`) | **pending:** not built; it needs a DevExpress licence that includes Reporting on the build machine |
+| Gateway | `chms-api.newoptionc.com` |
+| AIAssistant | `dev_MicroService\dev_chms_ai_agent` |
+| Congregation | `dev_MicroService\dev_chms_congregation` |
+| Diocese | `dev_MicroService\dev_chms_diocese` |
+| Donor | `dev_MicroService\dev_donor` |
+| Event | `dev_MicroService\dev_event` |
+| Institution | `dev_MicroService\dev_chms_institution` |
+| JobPortal | `dev_MicroService\dev_chms_jobportal` |
+| Parish | `dev_MicroService\dev_chms_parish` |
+| ParishAcutis | `dev_MicroService\dev_chms_acutis` |
+| Seminary | `dev_MicroService\dev_chms_seminary` |
+| Frontend congregation | `chms-congregation.newoptionc.com` |
+| Frontend diocese | `chms-diocese.newoptionc.com` |
+| Frontend donor | `donor.newoptionc.com` |
+| Frontend event | `event.newoptionc.com` |
+| Frontend institution | `chms-institution.newoptionc.com` |
+| Frontend parish | `chms.newoptionc.com` |
+| Frontend parish-acutis | `chms-acutis.newoptionc.com` |
+| Frontend seminary | `chms-seminary.newoptionc.com` |
+| Frontend job-portal | `job.newoptionc.com` |
+| Report API (`src/Report`) | **no workflow:** needs a DevExpress licence that includes Reporting on the build machine |
 
-To add a component, create its IIS site and folder (with its own `web.config` and `appsettings*.json`), then add one line to the map and replace its `TODO` comment.
+To add a component, create its IIS site and folder (with its own `web.config` and `appsettings*.json`), then set `target` in its caller file. The deploy job fails before changing anything if the folder does not exist.
 
-## 4. Deploying
+## 5. Deploying
 
-1. Merge to `master` (or open Actions > **Build & Deploy (Live)** > **Run workflow**).
-2. Wait for `backend` and the `frontend` jobs to finish green.
-3. A reviewer approves the `deploy` job (environment `production`).
-4. Check the log: every component shows `=== api|web {name} -> {folder} ===`, the last line says `Deployed: ...`, and the health check passes.
+1. Open a pull request: the affected workflows run the tests and the build.
+2. Merge to `master` (or **Run workflow** on one of them).
+3. Wait for the test and build job to finish green.
+4. A reviewer approves the deploy job (environment `production`).
+5. Check the log: `=== {component} -> {folder} ===`, then `Deployed: {component}` (and the gateway health check).
 
-## 5. Rollback
+## 6. Rollback
 
-- **Automatic:** if a copy fails, the step restores every component it already touched from the backup and fails the run.
-- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\{run number}\{api|web}\{component}`, and the 5 newest are kept. To restore one, put `app_offline.htm` in the API folder, then:
+- **Automatic:** if the copy fails, the step restores the backup of that component and fails the run.
+- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\{backend|frontend}-{component}\{run number}`, and the 5 newest per component are kept. To restore an API, put `app_offline.htm` in its folder, then:
 
   ```powershell
-  robocopy "C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\<run>\api\<Component>" "<site folder>" /MIR /XF web.config appsettings*.json app_offline.htm /XD logs Logs serilogs
+  robocopy "C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\backend-<Component>\<run>" "<site folder>" /MIR /XF web.config appsettings*.json app_offline.htm *.pdb /XD logs Logs serilogs
   ```
 
   Then remove `app_offline.htm`. Or re-run an older successful workflow run, if its artifacts have not expired yet (7 days).
 
-## 6. Not covered
+## 7. Not covered
 
 - Database scripts: run by hand, as `Source/Database/README.md` describes.
-- Pilot and Staging: this workflow only deploys Live.
-- The Report service (see section 3).
+- Changing the environment: the frontend `mode` input (top of `shared-frontend.yml`) switches the build and the GitHub environment of every app; the backend deploy job still uses the environment `production`, and the `target` folders and the server `"Environment"` value must belong to the same environment.
+- The Report service (see section 4).
+- No ordering between components: a change that needs the gateway and a service deployed together is deployed as two approvals.
