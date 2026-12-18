@@ -1,3 +1,4 @@
+import { PortalCard } from '@app/components/portal'
 import { useState } from 'react'
 import { BookOpen, Save, Trash2 } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -7,7 +8,6 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextarea } from '@app/components/formControls'
 import { Grid, Row, ScrollArea, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, EmptyState, IconButton, Icon, Skeleton, TertiaryCard } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteJournalEntry, useJournalEntries, useSaveJournalEntry } from '../../hooks/useToday'
@@ -66,7 +66,7 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
   const items = entries.data?.items ?? []
   const total = entries.data?.totalCount ?? 0
   return (
-    <Card id="cardPrayerJournal" title="My Prayer Journal" description={TODAY_TEXT.journalSubtitle} icon={<Icon as={BookOpen} />} header="band">
+    <PortalCard id="cardPrayerJournal" icon={<Icon as={BookOpen} size="md" />} title="My Prayer Journal" description={TODAY_TEXT.journalSubtitle}>
       <Grid cols={canWrite ? 2 : 1} gap={4} align="stretch">
         <Show when={canWrite}>
           <Form id="formPrayerJournal" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
@@ -122,7 +122,7 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

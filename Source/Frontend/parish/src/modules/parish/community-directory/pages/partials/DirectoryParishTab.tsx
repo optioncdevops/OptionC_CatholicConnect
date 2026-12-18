@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DetailList, Heading, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, EmptyState, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Church, Phone } from '@app/components/icons/fontAwesome'
+import { Row, Stack } from '@app/components/layout'
+import { DefinitionGrid, IdentityHero, PortalCard } from '@app/components/portal'
+import { Alert, Badge, Button, EmptyState, Icon, Skeleton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useCommunityDirectoryParish } from '../../hooks/useCommunityDirectory'
@@ -24,28 +26,30 @@ export default function DirectoryParishTab() {
 
   return (
     <Stack gap={6}>
-      <PrimaryCard id="cardDirectoryParish">
-        <Stack gap={4}>
-          <Stack gap={1}>
-            <Row><Badge tone="primary">Your Parish</Badge></Row>
-            <Heading id="txtDirectoryParishName" level={3}>{info.name}</Heading>
-            <Text tone="muted">{joinFilled([info.dioceseName, info.vicariateName], ' · ')}</Text>
-          </Stack>
-          <DetailList
-            compact
-            id="listDirectoryParish"
-            items={[
-              { id: 'txtDirectoryParishAddress', label: 'Address', value: addressText([info.addressLine1, info.addressLine2, info.city, info.stateName, info.zipCode]) },
-              { id: 'txtDirectoryParishOffice', label: 'Main Office', value: phoneText(info.landline) },
-              { id: 'txtDirectoryParishEmail', label: 'Email', value: info.email },
-            ]}
-          />
-          <Row gap={2}>
+      <IdentityHero
+        id="cardDirectoryParish"
+        name={info.name}
+        eyebrow={joinFilled([info.dioceseName, info.vicariateName], ' · ')}
+        leading={<Icon as={Church} size="xl" />}
+        actions={
+          <Row gap={2} wrap>
             {profileAccess.canRead && <Button id="btnFullParishProfile" variant="primary" size="sm" onClick={() => { void navigate(PARISH_PROFILE_PATH) }}>Full Parish Profile</Button>}
             <Button id="btnMessageParishOffice" variant="outline" size="sm" onClick={() => { void navigate(COMMUNICATION_CENTER_PATH, { state: messageRouteState(null, PARISH_OFFICE_NAME) }) }}>Message The Office</Button>
           </Row>
-        </Stack>
-      </PrimaryCard>
+        }
+      >
+        <Badge tone="primary">Your Parish</Badge>
+      </IdentityHero>
+      <PortalCard id="cardDirectoryParishContact" title="Parish Contact" icon={<Icon as={Phone} size="md" />}>
+        <DefinitionGrid
+          columns={3}
+          items={[
+            { id: 'txtDirectoryParishAddress', label: 'Address', value: addressText([info.addressLine1, info.addressLine2, info.city, info.stateName, info.zipCode]) },
+            { id: 'txtDirectoryParishOffice', label: 'Main Office', value: phoneText(info.landline) },
+            { id: 'txtDirectoryParishEmail', label: 'Email', value: info.email },
+          ]}
+        />
+      </PortalCard>
       <DirectoryContactsCard />
     </Stack>
   )

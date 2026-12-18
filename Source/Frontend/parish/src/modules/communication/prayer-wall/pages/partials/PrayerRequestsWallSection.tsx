@@ -1,7 +1,7 @@
 import { HandHeart } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
 import { SplitGrid } from '@app/components/prayer'
 import { Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { MyPrayerRequestsSection } from './MyPrayerRequestsSection'
 import { PrayerRequestForm } from './PrayerRequestForm'
 import { PrayerWallSection } from './PrayerWallSection'
@@ -23,9 +23,9 @@ export function PrayerRequestsWallSection({ pageTitle, canWrite }: PrayerRequest
       side={(
         <>
           {canWrite ? (
-            <Card id="cardSubmitPrayerRequest" title="Submit A Prayer Request" icon={<Icon as={HandHeart} />} header="line">
+            <PortalCard id="cardSubmitPrayerRequest" icon={<Icon as={HandHeart} size="md" />} title="Submit A Prayer Request">
               <PrayerRequestForm pageTitle={pageTitle} showCancel={false} />
-            </Card>
+            </PortalCard>
           ) : null}
           <MyPrayerRequestsSection pageTitle={pageTitle} canWrite={canWrite} />
         </>

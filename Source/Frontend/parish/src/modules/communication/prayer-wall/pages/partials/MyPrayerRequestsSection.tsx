@@ -1,11 +1,11 @@
+import { PortalCard } from '@app/components/portal'
 import { useState } from 'react'
-import { HandHeart, Trash2, X } from '@app/components/icons/fontAwesome'
+import { Trash2, X, HandHeart } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack } from '@app/components/layout'
 import { ListRow, ListRows } from '@app/components/prayer'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, Skeleton, type BadgeTone } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCloseMyPrayerRequest, useDeleteMyPrayerRequest, useMyPrayerRequests } from '../../hooks/usePrayerWall'
@@ -56,7 +56,7 @@ export function MyPrayerRequestsSection({ pageTitle, canWrite }: MyPrayerRequest
   const items = mine.data?.items ?? []
   const total = mine.data?.totalCount ?? 0
   return (
-    <Card id="cardMyPrayerRequests" title="My Prayer Requests" icon={<Icon as={HandHeart} />} header="line">
+    <PortalCard id="cardMyPrayerRequests" icon={<Icon as={HandHeart} size="md" />} title="My Prayer Requests">
       <Stack gap={3}>
         <Show when={mine.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(mine.error)}</Alert>
@@ -116,7 +116,7 @@ export function MyPrayerRequestsSection({ pageTitle, canWrite }: MyPrayerRequest
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

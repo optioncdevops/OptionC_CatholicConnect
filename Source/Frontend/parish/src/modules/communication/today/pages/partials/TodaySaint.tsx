@@ -1,25 +1,39 @@
 import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations/CatholicContentWidget'
 import { Church } from '@app/components/icons/fontAwesome'
-import { ScrollArea } from '@app/components/layout'
+import { ExpandableBox, PortalCard } from '@app/components/portal'
 import { SaintPanel } from '@app/components/prayer'
 import { Icon } from '@app/components/ui'
-import { Card, WidgetFrame } from '@app/components/workspace'
+import { WidgetFrame } from '@app/components/workspace'
+import { useTheme } from '@app/stores/themeStore'
 import type { TodayData } from '../../types/Today.types'
 import { TODAY_TEXT } from '../../utils/todayUtils'
+
+/** The widget's accent, the application's primary colour in each theme (the same two values as the dashboard's Saint of the Day): the widget's `accent` option takes a hex colour, not a CSS variable. */
+const WIDGET_ACCENT = Object.freeze({ light: '#5a33a3', dark: '#b79bec' } as const)
 
 interface TodaySaintProps {
   today: TodayData | undefined
 }
 
-/** The saint of the day, in a card the size of the prayer of the day beside it: the Catholic Content widget with its picture, or the saint the Parish API sends when this build has no widget key. */
+/**
+ * The saint of the day, drawn like the Saint of the Day card of the dashboard: a `PortalCard` holding the Catholic Content widget with its picture (flat, no accent bar, no heading of its own), a long story folded with Read More; or the saint the Parish API sends
+ * when this build has no widget key.
+ */
 export function TodaySaint({ today }: TodaySaintProps) {
+  //#region Hooks
+  const theme = useTheme((state) => state.mode)
+  //#endregion
+
   //#region Render
   if (!catholicContentWidgetEnabled && !today?.saint) return null
+  const accent = theme === 'dark' ? WIDGET_ACCENT.dark : WIDGET_ACCENT.light
   return (
-    <Card id="cardSaintOfDay" title={TODAY_TEXT.saintTitle} icon={<Icon as={Church} />} header="band">
-      <ScrollArea id="areaSaintOfTheDay" label="Saint Of The Day" height="md">
+    <PortalCard id="cardSaintOfDay" icon={<Icon as={Church} size="md" />} title={TODAY_TEXT.saintTitle}>
+      <ExpandableBox id="areaSaintOfTheDay" label={TODAY_TEXT.saintTitle}>
         {catholicContentWidgetEnabled ? (
-          <WidgetFrame><CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" headingLevel={3} showDate={false} /></WidgetFrame>
+          <WidgetFrame>
+            <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="card" headingLevel={4} cardStyle="flat" accentBar="none" headerStyle="hidden" showDate={false} accent={accent} />
+          </WidgetFrame>
         ) : today?.saint ? (
           <SaintPanel
             heading={TODAY_TEXT.saintTitle}
@@ -30,8 +44,8 @@ export function TodaySaint({ today }: TodaySaintProps) {
             patronage={today.saint.patronage}
           />
         ) : null}
-      </ScrollArea>
-    </Card>
+      </ExpandableBox>
+    </PortalCard>
   )
   //#endregion
 }
