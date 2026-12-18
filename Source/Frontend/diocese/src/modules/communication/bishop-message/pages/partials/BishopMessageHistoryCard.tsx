@@ -10,7 +10,7 @@ import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/c
 import { browserTimeZoneId, formatUtcInstantInZone, timeZoneLabel } from '@app/utilities/timeZone'
 import { useBishopMessageHistory, useRestoreBishopMessageVersion } from '../../hooks/useBishopMessage'
 import type { BishopMessageVersionRow } from '../../types/BishopMessage.types'
-import { BISHOP_MESSAGE_CHANGE, BISHOP_MESSAGE_TITLE, toBishopMessageHistoryQuery } from '../../utils/bishopMessageUtils'
+import { BISHOP_MESSAGE_CHANGE, BISHOP_MESSAGE_TITLE, defaultBishopMessageRange, toBishopMessageHistoryQuery } from '../../utils/bishopMessageUtils'
 import { BishopMessageCompareDrawer } from './BishopMessageCompareDrawer'
 import { BishopMessageVersionDrawer } from './BishopMessageVersionDrawer'
 
@@ -34,7 +34,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [range, setRange] = useState({ from: '', to: '' })
+  const [range, setRange] = useState(defaultBishopMessageRange)
   const [viewing, setViewing] = useState<number>()
   const [comparing, setComparing] = useState<BishopMessageVersionRow>()
   const [restoring, setRestoring] = useState<BishopMessageVersionRow>()
@@ -42,7 +42,6 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
 
   //#region Functions
   const history = useBishopMessageHistory(toBishopMessageHistoryQuery(state, range.from, range.to, timeZoneId ? undefined : browserTimeZoneId()))
-  const hasFilters = range.from !== '' || range.to !== '' || state.search.trim() !== ''
   //#endregion
 
   //#region Handlers
@@ -108,10 +107,10 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
         <Show when={!timeZoneId}><Alert tone="info" title="Time Zone">{`No diocese time zone is set, so dates follow your browser (${browserTimeZoneId()}). An administrator can set it in General Settings.`}</Alert></Show>
         <Show when={history.error}><Alert tone="danger" title="Message History">{errorMessage(history.error)}</Alert></Show>
         <FilterBar>
-          <DatePicker name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
-          <DatePicker name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
-          <Show when={range.from !== '' || range.to !== ''}>
-            <FilterAction flush><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange({ from: '', to: '' }) }}>Reset</Button></FilterAction>
+          <DatePicker clearable={false} name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
+          <DatePicker clearable={false} name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
+          <Show when={range.from !== defaultBishopMessageRange().from || range.to !== defaultBishopMessageRange().to}>
+            <FilterAction flush><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange(defaultBishopMessageRange()) }}>Reset</Button></FilterAction>
           </Show>
         </FilterBar>
         <DataTable
@@ -122,8 +121,8 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
           getRowId={(version) => String(version.versionNo)}
           loading={history.isLoading || history.isFetching}
           columnMenu={false}
-          emptyTitle={hasFilters ? 'No Matching Updates' : 'No History Available'}
-          emptyDescription={hasFilters ? 'No message updates match the selected filters.' : 'Message history will appear here after the first message is saved.'}
+          emptyTitle="No Matching Updates"
+          emptyDescription="No message updates in the selected dates."
           server={{ total: history.data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Stack>

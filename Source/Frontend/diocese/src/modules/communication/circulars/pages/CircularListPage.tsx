@@ -45,8 +45,9 @@ export default function CircularListPage() {
   //#endregion
 
   //#region Functions
-  const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
-  const years = useMemo(() => circularYearOptions(), [])
+  const categories = useMemo(() => [{ value: '', label: 'All' }, ...lookupOptions(options.data?.categories ?? [])], [options.data])
+  const years = useMemo(() => [{ value: '', label: 'All' }, ...circularYearOptions()], [])
+  const statuses = useMemo(() => [{ value: '', label: 'All' }, ...CIRCULAR_STATUS_OPTIONS], [])
   //#endregion
 
   //#region Handlers
@@ -121,10 +122,10 @@ export default function CircularListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar fit>
-        <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={CIRCULAR_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} />
+      <FilterBar even>
+        <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} clearable={false} />
+        <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={statuses} searchable={false} clearable={false} />
+        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} clearable={false} />
       </FilterBar>
       <DataTable
         id="tblCirculars"

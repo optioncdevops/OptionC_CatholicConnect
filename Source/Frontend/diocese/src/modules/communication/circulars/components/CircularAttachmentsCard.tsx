@@ -29,7 +29,7 @@ export interface CircularAttachmentsCardProps {
 }
 
 /**
- * The attachments of a circular: PDF, PNG or JPEG files of at most 10 MB, at most 10, downloaded through the API with the token (never a bare URL) and saved under their
+ * The attachments of a circular: PDF, PNG or JPEG files of at most 1 MB, at most 10, downloaded through the API with the token (never a bare URL) and saved under their
  * original name. On the form a writer picks new ones (queued within the room left; the form's Save uploads them) and deletes a stored one at once after a confirmation.
  * Read only on the view page.
  */
@@ -87,14 +87,10 @@ export function CircularAttachmentsCard({ circularId, attachments, canWrite, pag
   //#endregion
 
   //#region Render
-  return (
-    <Card
-      id="sectionCircularAttachments"
-      title="Attachments"
-      description={canQueue ? `Up to ${String(CIRCULAR_FILE_LIMITS.attachment.maxCount)} PDF, PNG or JPEG files, uploaded when the circular is saved; ${String(Math.max(room, 0))} more can be added.` : undefined}
-    >
+  const body = (
+    <>
       <Stack gap={4}>
-        <Show when={attachments.length === 0}>
+        <Show when={level === 'primary' && attachments.length === 0}>
           <Text id="txtNoCircularAttachments" tone="muted">No Attachments Yet.</Text>
         </Show>
         <Show when={attachments.length > 0}>
@@ -125,7 +121,18 @@ export function CircularAttachmentsCard({ circularId, attachments, canWrite, pag
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </>
   )
+  return level === 'secondary'
+    ? body
+    : (
+      <Card
+        id="sectionCircularAttachments"
+        title="Attachments"
+        description={canQueue ? `Up to ${String(CIRCULAR_FILE_LIMITS.attachment.maxCount)} PDF, PNG or JPEG files, uploaded when the circular is saved; ${String(Math.max(room, 0))} more can be added.` : undefined}
+      >
+        {body}
+      </Card>
+    )
   //#endregion
 }

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { Control } from 'react-hook-form'
 import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FormFileDropzone, FormSection } from '@app/components/formControls'
-import { Row, Show, Text } from '@app/components/layout'
+import { FormFileDropzone } from '@app/components/formControls'
+import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
@@ -60,8 +60,8 @@ export function NewsletterIssueFileCard({ control, newsletterId, issueFile, requ
 
   //#region Render
   return (
-    <FormSection id="sectionNewsletterIssueFile" title="Newsletter File" level="secondary" description={canWrite ? 'One PDF, PNG or JPEG file; a new file replaces the current one.' : undefined}>
-      <Show when={issueFile} fallback={<Text id="txtNoNewsletterIssueFile" tone="muted">No Newsletter File Yet.</Text>}>
+    <Stack gap={4}>
+      <Show when={issueFile}>
         <Row gap={3} wrap>
           <Text id="txtNewsletterIssueFileName" as="span">{issueFile ? `${issueFile.originalName} (${formatFileSize(issueFile.sizeBytes)})` : ''}</Text>
           <Button id="btnDownloadNewsletterIssueFile" variant="outline" startIcon={<Icon as={FileDown} />} loading={isDownloading} onClick={download}>Download File</Button>
@@ -96,7 +96,7 @@ export function NewsletterIssueFileCard({ control, newsletterId, issueFile, requ
         onConfirm={removeIssueFile}
         onCancel={() => { setConfirmRemove(false) }}
       />
-    </FormSection>
+    </Stack>
   )
   //#endregion
 }

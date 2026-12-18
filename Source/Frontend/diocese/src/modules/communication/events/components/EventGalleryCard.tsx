@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { ConfirmDialog, Icon, IconButton, PrimaryCard } from '@app/components/ui'
 import { useRemoveEventFile } from '../hooks/useEvents'
@@ -26,7 +26,7 @@ export interface EventGalleryCardProps {
 }
 
 /**
- * The gallery of an event: JPEG or PNG images of at most 5 MB, at most 20 stored and queued together. In the form a writer queues new images (Save sends them one
+ * The gallery of an event: JPEG or PNG images of at most 1 MB, at most 20 stored and queued together. In the form a writer queues new images (Save sends them one
  * by one) and deletes a stored one at once after a confirmation. Read only on the view page.
  */
 export function EventGalleryCard({ eventId, images, canWrite, pageTitle, queued = [], onQueue, disabled, level = 'primary' }: EventGalleryCardProps) {
@@ -65,7 +65,7 @@ export function EventGalleryCard({ eventId, images, canWrite, pageTitle, queued 
   const content: ReactNode = (
     <>
       <Stack gap={4}>
-        <Show when={images.length === 0 || eventId === undefined}>
+        <Show when={level === 'primary' && (images.length === 0 || eventId === undefined)}>
           <Text id="txtNoEventGalleryImages" tone="muted">No Gallery Images Yet.</Text>
         </Show>
         <Show when={images.length > 0 && eventId !== undefined}>
@@ -109,7 +109,7 @@ export function EventGalleryCard({ eventId, images, canWrite, pageTitle, queued 
     </>
   )
   return level === 'secondary'
-    ? <FormSection id="sectionEventGallery" title="Gallery Images" description={description} level="secondary">{content}</FormSection>
+    ? content
     : <PrimaryCard id="sectionEventGallery" title="Gallery Images" description={description}>{content}</PrimaryCard>
   //#endregion
 }

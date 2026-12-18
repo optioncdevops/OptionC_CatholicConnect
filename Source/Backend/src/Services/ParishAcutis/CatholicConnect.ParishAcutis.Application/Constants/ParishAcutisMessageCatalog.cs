@@ -265,6 +265,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the bishop name is longer than the column.</summary>
         public const string BishopNameTooLong = "Bishop Name Is Too Long.";
 
+        /// <summary>Validation: the bishop name of the diocese is missing.</summary>
+        public const string BishopNameRequired = "Bishop Name Is Required.";
+
         /// <summary>Validation: the parish priest name is longer than the column.</summary>
         public const string ParishPriestTooLong = "Parish Priest Name Is Too Long.";
 

@@ -114,6 +114,8 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   endSymbol?: string
   min?: string | number
   max?: string | number
+  /** A date field (`type="date"`) without its clear button; true by default. */
+  clearable?: boolean
 }
 
 /**
@@ -121,7 +123,7 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
  * time picker (the form keeps `yyyy-MM-ddTHH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, clearable = true, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <>
@@ -132,7 +134,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} hideLabel={rest.hideLabel} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} hideLabel={rest.hideLabel} clearable={clearable} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }
@@ -145,7 +147,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       // as the native field did, an empty string when cleared, and `min` / `max` limit the days.
       if (type === 'datetime-local') {
         return (
-          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm"
+          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm" showClearButton={clearable}
             minDate={typeof min === 'string' ? min.slice(0, 10) : undefined} maxDate={typeof max === 'string' ? max.slice(0, 10) : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value ?? '') }} error={error} />
         )
       }
@@ -244,8 +246,11 @@ export function FormComposeBox<T extends FieldValues>({ control, name, disabled,
   )
 }
 
-/** The rich-text field: the form keeps the HTML ('' when the editor holds no text). */
-export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled }: Bind<T> & {
+/** The default text limit of every rich-text field (owner request 2026-12-17). */
+const RICH_TEXT_MAX_LENGTH = 1000
+
+/** The rich-text field: the form keeps the HTML ('' when the editor holds no text). At most `maxLength` characters of text (1,000 by default), counted at the top right. */
+export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled, maxLength = RICH_TEXT_MAX_LENGTH }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -253,6 +258,8 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
   minHeight?: number | string
   required?: boolean
   disabled?: boolean
+  /** The most characters of text (the tags not counted); 1,000 unless a page sets another. */
+  maxLength?: number
   /** Accepted for the pages that ask for it; the editor takes focus when the person clicks into it. */
   autoFocus?: boolean
 }) {
@@ -261,7 +268,7 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
     <>
       <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
+      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly} maxLength={maxLength}
         value={(field.value as string | undefined) ?? ''} onChange={(html) => { field.onChange(normalizeRichText(html)) }} error={displayFieldError(fieldState.error?.message)} />
     )} />
     </>

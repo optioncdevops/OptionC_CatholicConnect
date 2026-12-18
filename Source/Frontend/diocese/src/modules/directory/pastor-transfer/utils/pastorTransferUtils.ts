@@ -91,20 +91,44 @@ const currentParishText = (pastor: TransferPastor): string => (pastor.parishId =
 export type TransferSelection = ReadonlyMap<number, TransferChoice>
 
 /**
+ * The Transfer To options of one row: the parishes (or clusters) without the one the person serves now, so he cannot be "moved" to where he already is
+ * (Keep Current Parish leaves him there).
+ */
+export const toRowTargetOptions = (pastor: TransferPastor, type: TransferTargetType, parishOptions: readonly Option[], clusterOptions: readonly Option[]): Option[] => {
+  const current = type === 'cluster' ? (pastor.clusterId === null ? '' : String(pastor.clusterId)) : currentParishText(pastor)
+  return (type === 'cluster' ? clusterOptions : parishOptions).filter((option) => option.value !== current)
+}
+
+/** Whether another person of the selection is already going to the parish as its parish priest. */
+const isParishPriestTaken = (selection: TransferSelection, parishId: string, userId: number): boolean =>
+  [...selection.entries()].some(([otherId, choice]) => otherId !== userId && choice.parishId === parishId && choice.roleId === PARISH_PRIEST_ROLE_VALUE)
+
+/** The Role options of one row: Parish Priest is left out when another person of the selection already goes to the same parish as its parish priest. */
+export const toRowRoleOptions = (selection: TransferSelection, pastor: TransferPastor): Option[] => {
+  const choice = selection.get(pastor.id)
+  return choice && isParishPriestTaken(selection, choice.parishId, pastor.id)
+    ? PASTOR_TRANSFER_ROLE_OPTIONS.filter((option) => option.value !== PARISH_PRIEST_ROLE_VALUE)
+    : PASTOR_TRANSFER_ROLE_OPTIONS
+}
+
+/**
  * The selection after the Transfer To select of one row changed: an empty value (Keep Current Parish) removes the person's choice; a parish or a cluster adds it
- * with the role he holds now (the Role select is then enabled). A cluster sends him to its main parish; a cluster the list no longer holds is ignored.
+ * with the role he holds now (the Role select is then enabled), or Pastor when that role is Parish Priest and another person already goes to the same parish as its
+ * parish priest. A cluster sends him to its main parish; a cluster the list no longer holds is ignored.
  */
 export const withTransferTarget = (selection: TransferSelection, pastor: TransferPastor, type: TransferTargetType, targetId: string, clusters: readonly TransferCluster[]): TransferSelection => {
   const next = new Map(selection)
   const cluster = type === 'cluster' ? clusters.find((item) => String(item.id) === targetId) : undefined
   if (targetId === '' || (type === 'cluster' && !cluster)) next.delete(pastor.id)
   else {
+    const parishId = cluster ? String(cluster.mainParishId) : targetId
+    const wantedRole = selection.get(pastor.id)?.roleId ?? currentRoleValue(pastor)
     next.set(pastor.id, {
       type,
       targetId,
-      parishId: cluster ? String(cluster.mainParishId) : targetId,
+      parishId,
       clusterId: cluster ? String(cluster.id) : '',
-      roleId: selection.get(pastor.id)?.roleId ?? currentRoleValue(pastor),
+      roleId: wantedRole === PARISH_PRIEST_ROLE_VALUE && isParishPriestTaken(selection, parishId, pastor.id) ? String(PASTOR_ROLE_ID) : wantedRole,
       currentParishId: currentParishText(pastor),
       currentClusterId: pastor.clusterId === null ? '' : String(pastor.clusterId),
       currentRoleId: currentRoleValue(pastor),
