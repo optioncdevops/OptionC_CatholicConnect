@@ -3,7 +3,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField } from '@app/components/formControls'
 import { Globe, MapPin, Phone, Printer, Search } from '@app/components/icons/fontAwesome'
 import { FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink } from '@app/components/ui'
+import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink, Tooltip } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
 import type { UsDiocese } from '../types/CatholicSchool.types'
@@ -95,6 +95,7 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
     <SecondaryCard
       id={`sectionDiocese${String(position)}`}
       title={diocese.name}
+      strongDividers
       footer={
         <Show when={diocese.website !== ''}>
           <Row gap={3} wrap>
@@ -124,7 +125,9 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
         </Row>
         <Row gap={2} align="start">
           <Icon as={MapPin} label="Address" />
-          <Text as="span" breakWords>{diocese.address === '' ? '-' : diocese.address}</Text>
+          <Tooltip content={diocese.address} fill>
+            <Text as="span" truncate>{diocese.address === '' ? '-' : diocese.address}</Text>
+          </Tooltip>
         </Row>
       </Stack>
     </SecondaryCard>
