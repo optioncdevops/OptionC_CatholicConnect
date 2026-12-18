@@ -36,8 +36,156 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
             "usted", "ustedes", "es", "ser", "este", "esta", "esto", "puedo", "puede", "puedes", "favor", "si"
         };
 
+        /// <summary>
+        /// Words that are never cut by <see cref="Stem"/> because the cut would give another word (or a word of a family): "news" would become "new". Lower case, normalized.
+        /// </summary>
+        public static readonly IReadOnlySet<string> UnstemmedWords = new HashSet<string>(StringComparer.Ordinal) { "news", "series", "species", "analysis", "status", "bus", "gas", "lens" };
+
+        /// <summary>
+        /// The words of the same meaning that the comparison treats as ONE word (<see cref="Fold"/>): each row is the word the family is folded to, then the words (English and Spanish, any form: the stemmer is applied
+        /// to every one, so "creating" and "created" need no row of their own) that become it. The actions (add, edit, delete, view) are the families the match guard works on (<see cref="ActionWords"/>). A word may
+        /// belong to one family only (a test checks it). The how-to question words are fillers, not families (<see cref="FillerWords"/>).
+        /// </summary>
+        public static readonly IReadOnlyList<(string Target, string[] Words)> WordFamilySource =
+        [
+            ("add", ["add", "create", "new", "register", "make", "made", "making", "put", "insert", "schedule", "agregar", "agrego", "agrega", "agregue", "añadir", "añado", "añade", "añada", "crear", "creo", "crea", "cree", "nuevo", "nueva", "nuevos", "nuevas", "registrar", "registra", "programar", "programo"]),
+            ("edit", ["edit", "modify", "change", "update", "correct", "fix", "editar", "edito", "edita", "edite", "modificar", "modifico", "modifica", "cambiar", "cambio", "cambia", "actualizar", "actualizo", "actualiza", "corregir", "corrijo"]),
+            ("delete", ["delete", "remove", "erase", "eliminar", "elimino", "elimina", "borrar", "borro", "borra", "quitar", "quito", "quita"]),
+            ("view", ["view", "see", "show", "display", "find", "search", "look", "locate", "ver", "veo", "mostrar", "muestro", "muestra", "consultar", "consulto", "visualizar", "visualizo", "buscar", "busco", "busca", "encontrar", "encuentro", "encuentra", "localizar"])
+        ];
+
+        /// <summary>
+        /// The words that say what the person wants to do with a thing and not what the thing is, dropped from both sides of the comparison: "I want to create an activity" and "how do I create an activity" are
+        /// the same question. The how-to question words (how, where, como, donde) are here too: they only frame the question as a how-to, and the answer of "how do I add" also says where the button is, so "add activity" and "where do I add an activity" are the same question. Never a word that can change the meaning: negations, the other question words (what, when, who, why, which) and the action words are not here.
+        /// </summary>
+        public static readonly IReadOnlySet<string> FillerWords = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "want", "need", "like", "wish", "try", "help", "know", "tell", "explain", "possible", "able", "way", "step", "guide", "instruction", "quiero", "necesito", "quisiera", "gustaria", "ayuda", "ayudame", "saber", "dime", "explicar", "paso", "pasos", "manera", "forma", "how", "where", "como", "donde"
+        };
+
+        /// <summary>
+        /// The action families the match guard compares: two questions that each name an action and have none in common (add against edit, delete against view) are never the same question, whatever else they share.
+        /// </summary>
+        public static readonly IReadOnlySet<string> ActionWords = new HashSet<string>(StringComparer.Ordinal) { "add", "edit", "delete", "view" };
+
+        /// <summary>
+        /// The negations (English and Spanish, normalized: the apostrophe is dropped, so "don't" is "dont"). A question with a negation and a candidate without one (or the other way round) are never the same question, however many other
+        /// words they share: "how do I add an activity" and "how do I not add an activity" must not match when the threshold is below 1. Never stop words.
+        /// </summary>
+        public static readonly IReadOnlySet<string> NegationWords = new HashSet<string>(StringComparer.Ordinal) { "no", "not", "never", "dont", "doesnt", "didnt", "cant", "cannot", "wont", "isnt", "arent", "without", "sin", "nunca", "ni", "nada", "nadie", "tampoco", "ningun", "ninguna" };
+
+        private static readonly Dictionary<string, string> _familyOf = WordFamilySource.SelectMany(family => family.Words.Select(word => (Stem: Stem(Normalize(word)), family.Target))).GroupBy(item => item.Stem, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First().Target, StringComparer.Ordinal);
+
+        private static readonly HashSet<string> _fillerStems = FillerWords.Select(word => Stem(Normalize(word))).ToHashSet(StringComparer.Ordinal);
+
+        private static readonly HashSet<string> _negationStems = NegationWords.Select(word => Stem(Normalize(word))).ToHashSet(StringComparer.Ordinal);
+
         [GeneratedRegex(@"\S@\S", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
         private static partial Regex EmailRegex { get; }
+
+        /// <summary>
+        /// Cuts a normalized word to its stem with a few conservative rules, so "activities", "activity" and "Activity's" meet, and so do "create", "creates", "created" and "creating". It is not a full stemmer: a word of
+        /// three letters or fewer is never cut, a word in <see cref="UnstemmedWords"/> is never cut, and the stem of a word is only used to compare, never shown or stored. Order: the plural ("ies" to "y"; "sses",
+        /// "xes", "zes", "ches", "shes" lose "es"; the Spanish "iones", "ades" and "ores" lose "es"; any other word loses a final "s" unless it ends in "ss", "us" or "is"), then "ing" or "ed" (the base keeps at least three
+        /// letters; a doubled last consonant is cut to one, except l, s and z, and only above three letters, so "added" and "adding" give "add" and "stopped" gives "stop"), then a final "e" of a word longer than four
+        /// letters ("create" gives "creat", "page" stays "page": a short word keeps its "e" so "note" can never become the negation "not").
+        /// </summary>
+        /// <param name="word">One normalized word (lower case, no accents, see <see cref="Normalize"/>).</param>
+        /// <returns>The stem; the word itself when no rule applies.</returns>
+        public static string Stem(string word)
+        {
+            ArgumentNullException.ThrowIfNull(word);
+            if (word.Length <= 3 || UnstemmedWords.Contains(word))
+            {
+                return word;
+            }
+
+            string stem = word;
+            if (stem.EndsWith("ies", StringComparison.Ordinal) && stem.Length > 4)
+            {
+                stem = stem[..^3] + "y";
+            }
+            else if (stem.EndsWith("sses", StringComparison.Ordinal) || stem.EndsWith("xes", StringComparison.Ordinal) || stem.EndsWith("zes", StringComparison.Ordinal) || stem.EndsWith("ches", StringComparison.Ordinal) || stem.EndsWith("shes", StringComparison.Ordinal)
+                || stem.EndsWith("iones", StringComparison.Ordinal) || stem.EndsWith("ades", StringComparison.Ordinal) || stem.EndsWith("ores", StringComparison.Ordinal))
+            {
+                stem = stem[..^2];
+            }
+            else if (stem.EndsWith('s') && !stem.EndsWith("ss", StringComparison.Ordinal) && !stem.EndsWith("us", StringComparison.Ordinal) && !stem.EndsWith("is", StringComparison.Ordinal))
+            {
+                stem = stem[..^1];
+            }
+
+            bool verbEnding = (stem.EndsWith("ing", StringComparison.Ordinal) && stem.Length >= 6) || (stem.EndsWith("ed", StringComparison.Ordinal) && !stem.EndsWith("eed", StringComparison.Ordinal) && stem.Length >= 5);
+            if (verbEnding)
+            {
+                stem = stem.EndsWith("ing", StringComparison.Ordinal) ? stem[..^3] : stem[..^2];
+                if (stem.Length > 3 && stem[^1] == stem[^2] && !"lsz".Contains(stem[^1]))
+                {
+                    stem = stem[..^1];
+                }
+            }
+            else if (stem.Length > 4 && stem.EndsWith('e'))
+            {
+                stem = stem[..^1];
+            }
+
+            return stem;
+        }
+
+        /// <summary>
+        /// Folds one normalized word of a keyword set to the form the comparison uses: its <see cref="Stem"/>, then the word of its family (<see cref="WordFamilySource"/>: "create", "new" and "agrego" all become "add"),
+        /// or an empty text for a filler word (<see cref="FillerWords"/>).
+        /// </summary>
+        /// <param name="word">One normalized word.</param>
+        /// <returns>The folded word; empty when the word is a filler and is left out of the comparison.</returns>
+        public static string Fold(string word)
+        {
+            string stem = Stem(word);
+            return _fillerStems.Contains(stem) ? string.Empty : _familyOf.TryGetValue(stem, out string? target) ? target : stem;
+        }
+
+        /// <summary>
+        /// Folds a keyword set (see <see cref="TokenSet"/>) into the set of words the tolerant comparison works on: every word folded (<see cref="Fold"/>), fillers left out, each word once. The stored keyword sets are
+        /// not changed: this is computed when two sets are compared, so a rule change needs no migration of the saved phrases.
+        /// </summary>
+        /// <param name="tokenSet">A keyword set as TokenSet returns it, or null.</param>
+        /// <returns>The folded words; empty for an empty set or a set of fillers only.</returns>
+        public static IReadOnlySet<string> FoldedWordSet(string? tokenSet)
+        {
+            return (tokenSet ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Fold).Where(word => word.Length > 0).ToHashSet(StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// Computes the tolerant similarity of two folded keyword sets (see <see cref="FoldedWordSet"/>): the Jaccard overlap, except that it is 0 when both sets name an action (<see cref="ActionWords"/>) and share none,
+        /// so "how do I add an activity" and "how do I delete an activity" never match however many other words they share, and 0 when only ONE of the two sets holds a negation (<see cref="NegationWords"/>),
+        /// so "how do I add an activity" and "how do I not add an activity" never match.
+        /// </summary>
+        /// <param name="first">The folded words of the first set.</param>
+        /// <param name="second">The folded words of the other set.</param>
+        /// <returns>A number from 0 to 1; 0 when either set is empty, the actions differ or only one set is negated.</returns>
+        public static double FoldedSimilarity(IReadOnlySet<string> first, IReadOnlySet<string> second)
+        {
+            ArgumentNullException.ThrowIfNull(first);
+            ArgumentNullException.ThrowIfNull(second);
+            if (first.Count == 0 || second.Count == 0)
+            {
+                return 0;
+            }
+
+            var firstActions = first.Where(ActionWords.Contains).ToList();
+            if (firstActions.Count > 0 && second.Any(ActionWords.Contains) && !firstActions.Any(second.Contains))
+            {
+                return 0;
+            }
+
+            if (first.Any(_negationStems.Contains) != second.Any(_negationStems.Contains))
+            {
+                return 0;
+            }
+
+            int shared = first.Count(second.Contains);
+            return (double)shared / (first.Count + second.Count - shared);
+        }
 
         /// <summary>
         /// Turns a text into its normalized form (see the class comment): the one text every key and keyword set is made from. The routine is the shared
@@ -129,9 +277,10 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
         }
 
         /// <summary>
-        /// Picks the best candidate phrase for the keyword set of a question: the one with the highest similarity that reaches the threshold. A question with fewer keywords than the minimum, and a
-        /// candidate with fewer keywords than the minimum, never match by overlap (they can only match exactly). On equal similarity a candidate of a page wins over one of every page, then the
-        /// earlier one in the list (the database lists the more used entries first).
+        /// Picks the best candidate phrase for the keyword set of a question: the one with the highest TOLERANT similarity (<see cref="FoldedSimilarity"/> of the folded keyword sets: stems, word families such as
+        /// add, create and new, fillers left out, and never two different actions) that reaches the threshold. A question with fewer keywords than the minimum, and a candidate with fewer keywords than the minimum
+        /// (before or after folding), never match by overlap (they can only match exactly). On equal tolerant similarity the one with the higher plain overlap (<see cref="Similarity(IReadOnlySet{string}, string?)"/>)
+        /// wins, then a candidate of a page over one of every page, then the earlier one in the list (the database lists the more used entries first).
         /// </summary>
         /// <param name="candidates">The Active phrases read from the database, in the order the database returned them.</param>
         /// <param name="tokenSet">The keyword set of the question.</param>
@@ -146,8 +295,17 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
                 return null;
             }
 
+            // The comparison is tolerant: both sides are folded (stems, word families, no fillers, see FoldedWordSet) and a question or a candidate that is left with fewer than the minimum keywords after folding
+            // cannot match by overlap, exactly like one that had too few before. The raw (unfolded) similarity only breaks a tie, so a candidate with the very same keywords beats one that matches after folding.
+            var foldedQuestion = FoldedWordSet(tokenSet);
+            if (foldedQuestion.Count < minTokens)
+            {
+                return null;
+            }
+
             AIFaqCandidateResult? best = null;
             double bestSimilarity = 0;
+            double bestRaw = 0;
             var questionWords = ToWordSet(tokenSet);
             foreach (var candidate in candidates)
             {
@@ -156,16 +314,25 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIFaq
                     continue;
                 }
 
-                double similarity = Similarity(questionWords, candidate.TokenSet);
+                var foldedCandidate = FoldedWordSet(candidate.TokenSet);
+                if (foldedCandidate.Count < minTokens)
+                {
+                    continue;
+                }
+
+                double similarity = FoldedSimilarity(foldedQuestion, foldedCandidate);
                 if (similarity < threshold)
                 {
                     continue;
                 }
 
-                if (best is null || similarity > bestSimilarity || (similarity == bestSimilarity && best.RoutePath is null && candidate.RoutePath is not null))
+                double raw = Similarity(questionWords, candidate.TokenSet);
+                bool better = best is null || similarity > bestSimilarity || (similarity == bestSimilarity && (raw > bestRaw || (raw == bestRaw && best.RoutePath is null && candidate.RoutePath is not null)));
+                if (better)
                 {
                     best = candidate;
                     bestSimilarity = similarity;
+                    bestRaw = raw;
                 }
             }
 
