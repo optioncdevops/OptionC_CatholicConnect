@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
 import { CalendarCheck } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
+import { useEffect, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { CommonCheckbox } from '@app/components/formControls'
 import { HoverArea, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, ProgressBar, Skeleton, TertiaryCard } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
+import { Alert, Button, ProgressBar, Skeleton, TertiaryCard, Icon } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCheckPlanItem, useReadingPlan } from '../../hooks/useReadings'
 import { READING_NO_PLAN_TEXT, READING_PLAN_ROTATE_MS, planItemLabel } from '../../utils/readingUtils'
@@ -63,11 +63,9 @@ export function ReadingPlanCard({ pageTitle, canWrite }: ReadingPlanCardProps) {
   const hasPlan = !!data
   return (
     <HoverArea id="areaReadingPlan" onHoverChange={setHeld}>
-    <Card
-      id="cardReadingPlan"
+    <PortalCard
+      id="cardReadingPlan" icon={<Icon as={CalendarCheck} size="md" />}
       title="Reading Plan"
-      icon={<Icon as={CalendarCheck} />}
-      header="band"
       actions={hasPlan ? <Text id="txtReadingPlanProgress" size="xs" tone="muted">{`${intToText(data.readCount)} of ${intToText(data.totalCount)} read`}</Text> : undefined}
     >
       <Stack gap={4}>
@@ -122,7 +120,7 @@ export function ReadingPlanCard({ pageTitle, canWrite }: ReadingPlanCardProps) {
           </Stack>
         </Show>
       </Stack>
-    </Card>
+    </PortalCard>
     </HoverArea>
   )
   //#endregion

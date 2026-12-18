@@ -4,8 +4,8 @@ import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon, PageSpinner, PrimaryCard, RichTextView, SecondaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Stack } from '@app/components/layout'
+import { Alert, Badge, Icon, PageSpinner, RichTextView, SecondaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { formatClockTime, formatDate } from '@app/utilities/dateFormat'
 import { useMyParishProfile } from '../hooks/useMyParishProfile'
 import type { MyParishClergy, MyParishMassTime, MyParishMinistry, MyParishOfficeDay, MyParishProfileTabKey, MyParishStaff } from '../types/MyParishProfile.types'
@@ -80,7 +80,7 @@ export default function MyParishProfilePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={parish.name} />
-      <PrimaryCard id="sectionMyParishProfile">
+      <PagePanel>
         <Stack gap={4}>
           <Tabs id={TABS_ID} items={tabs} value={tab} onChange={setTab} />
           <TabPanel tabsId={TABS_ID} tabKey={tab} tabId={tabs.find((item) => item.key === tab)?.id}>
@@ -121,7 +121,7 @@ export default function MyParishProfilePage() {
             ) : null}
           </TabPanel>
         </Stack>
-      </PrimaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

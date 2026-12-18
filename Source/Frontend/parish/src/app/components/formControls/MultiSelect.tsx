@@ -43,6 +43,7 @@ import {
   themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { AppIcon } from "@app/components/icons";
+import { TruncatedText } from "@app/components/ui/TruncatedText";
 import { FormDropdownGroupHeading } from "./FormDropdownGroupHeading";
 import {
   areOptionIdsEqual,
@@ -807,9 +808,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                   key={toOptionIdentityKey(selectedId)}
                   className={cn(themeMultiSelectChipClass, collapsed && "min-w-0")}
                 >
-                  <span className="min-w-0 truncate" title={chipLabel}>
-                    {chipLabel}
-                  </span>
+                  <TruncatedText>{chipLabel}</TruncatedText>
                   {!disabled && (
                     <button
                       type="button"
@@ -844,9 +843,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
             })}
             {visibleCreated.map((item) => (
               <span key={`created:${item}`} className={cn(themeMultiSelectChipClass, collapsed && "min-w-0")}>
-                <span className="min-w-0 truncate" title={item}>
-                  {item}
-                </span>
+                <TruncatedText>{item}</TruncatedText>
                 {!disabled && (
                   <button
                     type="button"

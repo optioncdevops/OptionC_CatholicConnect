@@ -43,7 +43,6 @@ export const themeControlIconHoverClass = 'hover:text-fg'
 
 //#region Select and dropdown
 export const themeSelectTriggerShellClass = 'relative flex items-center gap-2 text-left'
-export const themeSelectTriggerValueClass = 'min-w-0 flex-1 truncate'
 export const themeSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-center gap-1'
 export const themeFormControlMenuClass = 'z-50 rounded-xl border border-line bg-surface-raised p-1 text-base shadow-pop'
 export const themeFormControlMenuSearchShellClass = 'relative mb-1 flex items-center border-b border-line px-2 pb-1'

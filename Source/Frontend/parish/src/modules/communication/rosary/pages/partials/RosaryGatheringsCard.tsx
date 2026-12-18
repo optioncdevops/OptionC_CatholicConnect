@@ -1,8 +1,8 @@
 import { Users } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, EmptyState, Icon, Skeleton, TertiaryCard } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
+import { Alert, Badge, EmptyState, Skeleton, TertiaryCard, Icon } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useRosaryGatherings } from '../../hooks/useRosary'
 
@@ -19,7 +19,7 @@ export function RosaryGatheringsCard({ pageTitle }: RosaryGatheringsCardProps) {
   //#region Render
   const items = gatherings.data ?? []
   return (
-    <Card id="cardRosaryGatherings" title="Pray With The Parish" icon={<Icon as={Users} />} header="band">
+    <PortalCard id="cardRosaryGatherings" icon={<Icon as={Users} size="md" />} title="Pray With The Parish">
       <Stack gap={3}>
         <Show when={gatherings.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(gatherings.error)}</Alert>
@@ -28,7 +28,7 @@ export function RosaryGatheringsCard({ pageTitle }: RosaryGatheringsCardProps) {
           <Skeleton height="lg" />
         </Show>
         <Show when={!gatherings.isLoading && !gatherings.error && items.length === 0}>
-          <EmptyState compact title="No Gatherings Yet" description="The parish has not added a rosary gathering." icon={<Icon as={Users} />} />
+          <EmptyState compact title="No Gatherings Yet" description="The parish has not added a rosary gathering." />
         </Show>
         <Show when={items.length > 0}>
           <Stack gap={2}>
@@ -50,7 +50,7 @@ export function RosaryGatheringsCard({ pageTitle }: RosaryGatheringsCardProps) {
           </Stack>
         </Show>
       </Stack>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

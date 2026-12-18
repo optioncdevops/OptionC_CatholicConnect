@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Select, type DateRange } from '@app/components/formControls'
+import { DatePicker, Select, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -146,7 +146,8 @@ export default function MassRequestListPage() {
       </Show>
       <FilterBar>
         <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} onChange={(value) => { changeStatus((value ?? '')) }} />
-        <DateRangeField id="filterRequestDate" label="Request Date" value={range} onChange={changeRange} />
+        <DatePicker name="filterRequestDateFrom" label="Request Date From" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { changeRange({ ...range, from }) }} />
+        <DatePicker name="filterRequestDateTo" label="Request Date To" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { changeRange({ ...range, to }) }} />
       </FilterBar>
       <DataTable
         id="tblMassRequests"

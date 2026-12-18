@@ -75,7 +75,6 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
-        level="secondary"
         id="tblActivities"
         columns={columns}
         data={data?.items ?? []}
