@@ -70,6 +70,22 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CfrSync
         /// <returns>The audit rows.</returns>
         Task<List<CfrSyncAuditResult>> GetCfrSyncAuditAsync(CfrSyncAuditQueryDTO query);
 
+        /// <summary>
+        /// Reads one page of the history of every real push of the kind, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The history page of the CFR Sync page.
+        /// Request Flow: ICfrSyncService.GetCfrSyncHistoryAsync() -> ICfrSyncRepository.GetCfrSyncHistoryAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: A dry run is never listed; paging, search, sort and filters happen in SQL and the page and the total count are read in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.CfrSyncManage with ActionId DefaultNumber.Six (history page) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of CfrSyncAuditResult; never a password.
+        /// </remarks>
+        /// <param name="kind">The kind of page: only its entity types are listed.</param>
+        /// <param name="query">The paging, search, sort and filter values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<CfrSyncAuditResult>> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods

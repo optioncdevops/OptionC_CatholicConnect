@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
 import { SurveyEventSelect } from '../components/SurveyEventSelect'
@@ -135,9 +135,9 @@ export default function SurveyListPage() {
         }
       />
       <PagePanel>
-      <ButtonNavbar
+      <Tabs
         id="navSurveys"
-        ariaLabel="Choose Survey List"
+       
         value={viewKey}
         onChange={chooseView}
         items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: VIEW_ICONS[item.key] }))}

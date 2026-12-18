@@ -34,6 +34,7 @@ import {
   themeSelectTriggerShellClass,
   themeSelectTriggerValueClass,
   themeControlIconClass,
+  themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { FormFieldLabel } from "./FormFieldLabel";
 import type {
@@ -778,7 +779,7 @@ const ServerSideDropdownInner = <
                 "truncate",
                 !resolvedSelectedLabel &&
                   !mergedError &&
-                  "text-slate-400 dark:text-slate-500",
+                  themeFormControlPlaceholderClass,
                 !resolvedSelectedLabel && mergedError && "text-danger-500",
               )}
             >

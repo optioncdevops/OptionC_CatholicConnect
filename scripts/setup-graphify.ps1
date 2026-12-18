@@ -14,6 +14,10 @@
 .PARAMETER Status
     Only report: tool version, graph age and how many commits (and uncommitted files) it is behind. Changes nothing.
 
+.PARAMETER Check
+    One line and an exit code, for a start-of-session check: 0 the graph is current, 1 it is behind the code (run -Refresh),
+    2 there is no graph. Changes nothing. "Current" means no commit and no uncommitted change to the indexed code since the build.
+
 .PARAMETER Refresh
     Rebuild when the graph is missing or behind the current commit. A graph that is current is left alone.
 
@@ -23,11 +27,13 @@
 .EXAMPLE
     .\scripts\setup-graphify.ps1            # install if needed, build if there is no graph
     .\scripts\setup-graphify.ps1 -Status
+    .\scripts\setup-graphify.ps1 -Check
     .\scripts\setup-graphify.ps1 -Refresh
 #>
 [CmdletBinding()]
 param(
     [switch]$Status,
+    [switch]$Check,
     [switch]$Refresh,
     [switch]$Rebuild
 )
@@ -51,6 +57,10 @@ $repoRoot = $repoRoot.Trim()
 if (-not (Test-Path (Join-Path $repoRoot '.graphifyignore'))) { Stop-Setup '.graphifyignore is missing in the repository root. Update your branch and run this script again.' }
 Set-Location $repoRoot
 $graphFile = Join-Path $repoRoot 'graphify-out\graph.json'
+$stampFile = Join-Path $repoRoot 'graphify-out\.build-stamp.json'
+# What the graph is built from: Source and .graphifyignore, minus the folders .graphifyignore leaves out (a change to a test
+# or to an end-to-end script does not make the graph stale).
+$watched = @('Source', '.graphifyignore', ':(exclude)Source/Backend/tests', ':(exclude)Source/Tests')
 
 # --- tools ----------------------------------------------------------------------------------------------------
 function Find-Tool([string]$Name, [string[]]$ExtraDirs) {
@@ -101,20 +111,69 @@ function Get-GraphCommit {
     return $null
 }
 
+function Get-TreeFingerprint {
+    # A hash of the uncommitted state of the watched files (modified, new and deleted): the same edits give the same value, so
+    # "uncommitted files exist" is no longer the same as "the graph is behind". Empty when the tree is clean.
+    $paths = @(& git ls-files --modified --others --deleted --exclude-standard -- @watched | Sort-Object -Unique)
+    if ($paths.Count -eq 0) { return '' }
+    $lines = foreach ($path in $paths) {
+        if (Test-Path -LiteralPath $path -PathType Leaf) { "{0} {1}" -f $path, (& git hash-object -- $path) } else { "{0} deleted" -f $path }
+    }
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    return ([System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes(($lines -join "`n")))) -replace '-', '').ToLowerInvariant()
+}
+
+function Get-GraphState {
+    # Exists, Commit, Behind (commits touching the watched files since the build), Dirty (uncommitted watched files),
+    # Changed (the uncommitted state differs from the one the graph was built from), Current, Reason.
+    $state = [ordered]@{ Exists = (Test-Path $graphFile); Commit = $null; Behind = 0; Dirty = 0; Changed = $false; Current = $false; Reason = '' }
+    if (-not $state.Exists) { $state.Reason = 'no graph'; return [pscustomobject]$state }
+    $state.Commit = Get-GraphCommit
+    if (-not $state.Commit) { $state.Reason = 'unknown build commit'; return [pscustomobject]$state }
+    $behind = (& git rev-list --count "$($state.Commit)..HEAD" -- @watched 2>$null)
+    if ($LASTEXITCODE -ne 0) { $state.Reason = 'build commit is not in this clone'; return [pscustomobject]$state }
+    $state.Behind = [int]$behind
+    $state.Dirty = @(& git status --porcelain -- @watched).Count
+    $stamp = $null
+    if (Test-Path $stampFile) { try { $stamp = Get-Content $stampFile -Raw | ConvertFrom-Json } catch { $stamp = $null } }
+    # Without a stamp (a graph built by an older script) every uncommitted file counts as a change.
+    $built = $(if ($stamp -and $stamp.commit -eq $state.Commit) { [string]$stamp.treeFingerprint } else { $null })
+    $now = Get-TreeFingerprint
+    $state.Changed = $(if ($null -eq $built) { $state.Dirty -gt 0 } else { $built -ne $now })
+    $state.Current = ($state.Behind -eq 0 -and -not $state.Changed)
+    if (-not $state.Current) {
+        $why = @()
+        if ($state.Behind -gt 0) { $why += "$($state.Behind) commit(s) since the build" }
+        if ($state.Changed) { $why += $(if ($null -eq $built) { "$($state.Dirty) uncommitted file(s), build state unknown" } else { 'uncommitted edits changed since the build' }) }
+        $state.Reason = $why -join ', '
+    }
+    return [pscustomobject]$state
+}
+
 function Show-Status {
     Write-Step "repository : $repoRoot"
     Write-Step ("graphify   : " + $(if ($installed) { "$installed (pinned $PinnedVersion)" } else { "not installed (pinned $PinnedVersion)" }))
-    if (-not (Test-Path $graphFile)) { Write-Step 'graph      : missing (run this script without -Status to build it)'; return $false }
+    $state = Get-GraphState
+    if (-not $state.Exists) { Write-Step 'graph      : MISSING (run this script without -Status to build it)'; return $false }
     $info = Get-Item $graphFile
-    $commit = Get-GraphCommit
     Write-Step ("graph      : {0:N1} MB, built {1}" -f ($info.Length / 1MB), $info.LastWriteTime.ToString('yyyy-MM-dd HH:mm'))
-    if (-not $commit) { Write-Step 'built from : unknown commit (rebuild with -Rebuild)'; return $false }
-    $behind = (& git rev-list --count "$commit..HEAD" -- Source .graphifyignore 2>$null)
-    if ($LASTEXITCODE -ne 0) { Write-Step "built from : $commit (not in this clone; rebuild with -Rebuild)"; return $false }
-    $dirty = @(& git status --porcelain -- Source .graphifyignore).Count
-    Write-Step "built from : $commit"
-    Write-Step "behind     : $behind commit(s) touching Source or .graphifyignore; $dirty uncommitted file(s) there"
-    return ([int]$behind -eq 0 -and $dirty -eq 0)
+    if (-not $state.Commit -or $state.Reason -eq 'build commit is not in this clone') {
+        Write-Step "verdict    : STALE ($($state.Reason)); rebuild with -Rebuild"
+        return $false
+    }
+    Write-Step "built from : $($state.Commit)"
+    Write-Step "behind     : $($state.Behind) commit(s) touching the indexed code; $($state.Dirty) uncommitted file(s) there"
+    if ($state.Current) { Write-Step 'verdict    : CURRENT (nothing indexed has changed since the build)' }
+    else { Write-Step "verdict    : STALE ($($state.Reason)); update it with  .\scripts\setup-graphify.ps1 -Refresh  (about 3 minutes). Until then the graph is a map of the older code: open the real file." }
+    return $state.Current
+}
+
+if ($Check) {
+    $state = Get-GraphState
+    if (-not $state.Exists) { Write-Step 'graph MISSING: run .\scripts\setup-graphify.ps1'; exit 2 }
+    if ($state.Current) { Write-Step 'graph CURRENT'; exit 0 }
+    Write-Step "graph STALE ($($state.Reason)): run .\scripts\setup-graphify.ps1 -Refresh"
+    exit 1
 }
 
 if ($Status) {
@@ -159,7 +218,12 @@ $arguments = @('extract', '.', '--code-only')
 # graph keeps the nodes of code that was deleted. So every build starts from a clean graphify-out/ (it holds only
 # generated files).
 $outDir = Join-Path $repoRoot 'graphify-out'
-if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
+if (Test-Path $outDir) {
+    # Only generated files belong here. Name anything else that is about to go, so a hand-made file (a graph.html view, an analysis) is not lost silently.
+    $extra = @(Get-ChildItem $outDir -Force | Where-Object { $_.Name -notin @('graph.json', 'cache', '.build-stamp.json') -and $_.Name -notlike '.graphify*' -and $_.Name -notlike '.gfy-*' } | ForEach-Object { $_.Name })
+    if ($extra.Count -gt 0) { Write-Step ("removing with the old graph (not generated by this script, copy first if you need them): " + ($extra -join ', ')) }
+    Remove-Item $outDir -Recurse -Force
+}
 Write-Step ("building the graph: graphify {0} (2 to 3 minutes; nothing leaves this computer)" -f ($arguments -join ' '))
 $watch = [System.Diagnostics.Stopwatch]::StartNew()
 # Graphify prints hundreds of "extracted twice" notes on stderr; show only the summary and the warnings.
@@ -171,5 +235,8 @@ $ErrorActionPreference = 'Continue'
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $graphFile)) { Stop-Setup 'graphify did not produce graphify-out\graph.json. Run it again with:  graphify extract . --code-only' }
 Write-Step ("done in {0:N0} s" -f $watch.Elapsed.TotalSeconds)
+# The stamp says which uncommitted edits the graph holds, so -Status can tell "built with these edits" from "edited after the build".
+$stampJson = [ordered]@{ commit = (Get-GraphCommit); treeFingerprint = (Get-TreeFingerprint); builtAt = (Get-Date).ToString('s') } | ConvertTo-Json
+Set-Content -Path $stampFile -Value $stampJson -Encoding utf8
 $null = Show-Status
 Write-Step 'Nothing was committed. graphify-out/ is ignored by Git.'

@@ -9,7 +9,7 @@ import { CommonSwitch } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
-import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList } from '../hooks/useNotifications'
+import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList, useNotificationSummary } from '../hooks/useNotifications'
 import type { NotificationRow } from '../types/Notification.types'
 import { notificationTarget, toNotificationQuery } from '../utils/notificationUtils'
 
@@ -25,6 +25,7 @@ export default function NotificationListPage() {
   const markRead = useMarkNotificationRead()
   const markAll = useMarkAllNotificationsRead()
   const remove = useDeleteNotification()
+  const summary = useNotificationSummary()
   //#endregion
 
   //#region States
@@ -112,7 +113,7 @@ export default function NotificationListPage() {
         emptyTitle="No Notifications Found"
         emptyDescription={unreadOnly ? 'Every notification has been read.' : 'Nothing has been sent to you yet.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        toolbarActions={<Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} onClick={readAll}>Mark All As Read</Button>}
+        toolbarActions={<Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={readAll}>Mark All As Read</Button>}
       />
       <ConfirmDialog
         id="dlgDeleteNotification"

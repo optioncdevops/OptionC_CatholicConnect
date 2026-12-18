@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, EyeOff, HandHeart, Trash2 } from '@app/components/icons/fontAwesome'
+import { Check, EyeOff, HandHeart, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { PillButton, PillGroup, WallCard } from '@app/components/prayer'
+import { Select } from '@app/components/formControls'
+import { FilterAction, FilterBar, Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { PillButton, WallCard } from '@app/components/prayer'
 import { Alert, Badge, type BadgeTone, Button, ConfirmDialog, EmptyState, Icon, Skeleton } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeletePrayerRequest, useUpdatePrayerRequestStatus } from '../../../prayer-requests/hooks/usePrayerRequests'
 import { PRAYER_STATUS } from '../../../prayer-requests/utils/prayerRequestUtils'
-import { prayerWallKeys, useDeleteMyPrayerRequest, usePrayerWall, usePrayerWallSummary, usePrayForRequest } from '../../hooks/usePrayerWall'
-import type { PrayerWallRow } from '../../types/PrayerWall.types'
-import { PRAYER_CATEGORY, WALL_CHIPS, WALL_PAGE_MAX, WALL_PAGE_STEP, postedLabel, toWallQuery } from '../../utils/prayerWallUtils'
+import { prayerWallKeys, useDeleteMyPrayerRequest, useMyPrayerRequests, usePrayerWall, usePrayerWallSummary, usePrayForRequest } from '../../hooks/usePrayerWall'
+import type { MyPrayerRequest, PrayerWallRow } from '../../types/PrayerWall.types'
+import { PRAYER_AUDIENCE, PRAYER_CATEGORY, PRAYER_STATUS_DECLINED, PRAYER_STATUS_HIDDEN, PRAYER_STATUS_PENDING, WALL_CHIPS, requestApprovalNote, WALL_PAGE_MAX, WALL_PAGE_STEP, postedLabel, toMyRequestsQuery, toWallQuery } from '../../utils/prayerWallUtils'
 
 interface PrayerWallSectionProps {
   pageTitle: string
@@ -42,6 +43,8 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
   const [toDelete, setToDelete] = useState<PrayerWallRow | null>(null)
   const [toHide, setToHide] = useState<PrayerWallRow | null>(null)
   const [toRemove, setToRemove] = useState<PrayerWallRow | null>(null)
+  const [toDeletePending, setToDeletePending] = useState<MyPrayerRequest | null>(null)
+  const mine = useMyPrayerRequests(toMyRequestsQuery(WALL_PAGE_STEP))
   const wall = usePrayerWall(toWallQuery(category, pageSize))
   const summary = usePrayerWallSummary()
   //#endregion
@@ -57,6 +60,14 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
     pray.mutate(id, {
       onSuccess: (result) => { notify.result(pageTitle, result); setPrayingId(undefined) },
       onError: (e) => { notify.failure(pageTitle, e); setPrayingId(undefined) },
+    })
+  }
+
+  const confirmDeletePending = () => {
+    if (!toDeletePending) return
+    remove.mutate(toDeletePending.id, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setToDeletePending(null) },
+      onError: (e) => { notify.failure(pageTitle, e); setToDeletePending(null) },
     })
   }
 
@@ -89,6 +100,8 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
 
   //#region Render
   const items = wall.data?.items ?? []
+  // The member's own wall requests that are not on the wall (waiting for approval, hidden or declined) show here too, first, with their status badge; only the owner sees them.
+  const pending = (mine.data?.items ?? []).filter((r) => (r.status === PRAYER_STATUS_PENDING || r.status === PRAYER_STATUS_HIDDEN || r.status === PRAYER_STATUS_DECLINED) && r.audience === PRAYER_AUDIENCE.wall && (category === undefined || r.category === category))
   const total = wall.data?.totalCount ?? 0
   const description = summary.data
     ? `${intToText(summary.data.intentionCount)} ${summary.data.intentionCount === 1 ? 'intention' : 'intentions'} · ${intToText(summary.data.prayerCount)} ${summary.data.prayerCount === 1 ? 'prayer' : 'prayers'} offered`
@@ -96,11 +109,12 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
   return (
     <Card id="cardPrayerWall" title="Prayer Wall" actions={description ? <Text size="sm" weight="semibold" tone="muted">{description}</Text> : undefined} icon={<Icon as={HandHeart} />} header="line">
       <Stack gap={4}>
-        <PillGroup>
-          {WALL_CHIPS.map((chip) => (
-            <PillButton key={chip.id} id={chip.id} pressed={chip.category === category} onClick={() => { chooseCategory(chip.category) }}>{chip.label}</PillButton>
-          ))}
-        </PillGroup>
+        <FilterBar fit tight>
+          <Select id="filterPrayerWallCategory" label="Category" placeholder="All Categories" value={category === undefined ? '' : intToText(category)} onChange={(value) => { chooseCategory(value ? Number(value) : undefined) }} options={WALL_CHIPS.filter((chip) => chip.category !== undefined).map((chip) => ({ value: intToText(chip.category ?? 0), label: chip.label }))} />
+          <FilterAction>
+            <Button id="btnResetPrayerWallFilters" variant="outline" startIcon={<Icon as={Undo2} />} disabled={category === undefined} onClick={() => { chooseCategory(undefined) }}>Reset Filters</Button>
+          </FilterAction>
+        </FilterBar>
         <Show when={wall.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(wall.error)}</Alert>
         </Show>
@@ -110,10 +124,21 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
             <Skeleton height="lg" />
           </Grid>
         </Show>
-        <Show when={!wall.isLoading && !wall.error && items.length === 0}>
+        <Show when={!wall.isLoading && !wall.error && items.length === 0 && pending.length === 0}>
           <EmptyState title="No Intentions Yet" description="There are no prayer intentions in this category." icon={<Icon as={HandHeart} />} />
         </Show>
         <Grid cols={2} gap={3}>
+          {pending.map((item) => (
+            <WallCard
+              key={`pending${intToText(item.id)}`}
+              id={`cardPendingPrayerIntention${intToText(item.id)}`}
+              badge={<Row gap={2} align="center" wrap><Badge tone={categoryTone(item.category)}>{item.categoryName}</Badge><Badge tone={item.status === PRAYER_STATUS_PENDING ? 'warning' : item.status === PRAYER_STATUS_DECLINED ? 'danger' : 'neutral'}>{item.statusName}</Badge></Row>}
+              text={item.intention !== '' ? item.intention : item.prayFor}
+              meta={requestApprovalNote(item.status)}
+              count=""
+              action={canWrite ? <Button id={`btnDeletePendingPrayerIntention${intToText(item.id)}`} size="xs" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setToDeletePending(item) }}>Delete</Button> : undefined}
+            />
+          ))}
           {items.map((item) => (
             <WallCard
               key={item.id}
@@ -164,6 +189,18 @@ export function PrayerWallSection({ pageTitle, canWrite }: PrayerWallSectionProp
         loading={remove.isPending}
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
+      />
+      <ConfirmDialog
+        id="dlgDeletePendingPrayerIntention"
+        open={toDeletePending !== null}
+        title="Delete Prayer Request"
+        message="Are you sure to delete this prayer request? This cannot be undone."
+        recordName={toDeletePending?.prayFor}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={confirmDeletePending}
+        onCancel={() => { setToDeletePending(null) }}
       />
       <ConfirmDialog
         id="dlgHidePrayerIntention"

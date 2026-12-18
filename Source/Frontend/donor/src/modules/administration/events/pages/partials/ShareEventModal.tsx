@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote } from '@app/components/form'
 import { FormMultiSelect, FormTextarea } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, Modal, Skeleton } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, Modal, Skeleton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { ShareEmailForm } from '../../components/ShareEmailForm'
@@ -108,7 +108,7 @@ function SharePanel({ event, pageTitle, onClose }: { event: DonorEventCard; page
   return (
     <Stack gap={4}>
       <Text id="txtShareEventName" weight="semibold">{event.eventName}</Text>
-      <ButtonNavbar id="navShareEvent" ariaLabel="Choose Share Option" items={tabs} value={tab} onChange={setTab} />
+      <Tabs id="navShareEvent" items={tabs} value={tab} onChange={setTab} />
       <Show when={tab === 'social'}>
         <Stack gap={3}>
           <Text tone="muted">The share page opens in a new window with a link to this event.</Text>

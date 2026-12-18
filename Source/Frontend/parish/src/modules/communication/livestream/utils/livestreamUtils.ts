@@ -1,6 +1,6 @@
 import { formatDate, formatUtcDateTime } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
-import type { AdorationData, AdorationHour, LivestreamFeatured, LivestreamHomily, LivestreamVideo } from '../types/Livestream.types'
+import type { AdorationData, AdorationHour, LivestreamFeatured, LivestreamHomily, LivestreamUpcoming, LivestreamVideo } from '../types/Livestream.types'
 
 /** The status codes of a broadcast (`LivestreamStatus`). */
 export const LIVESTREAM_STATUS = Object.freeze({ upcoming: 1, live: 2, ended: 3 } as const)
@@ -23,6 +23,7 @@ export const LIVESTREAM_TEXT = Object.freeze({
   reminderUpcoming: "You'll get a notification when we go live.",
   reminderWhileLive: 'We are live now. This reminder is for the next broadcast.',
   liveNoLink: 'We are live now. Join us in the church.',
+  noUpcoming: 'No upcoming broadcasts.',
   noHomilies: 'No recorded homilies yet.',
   noVideos: 'No videos have been added yet.',
   noAdoration: 'No adoration hours are planned yet.',
@@ -42,6 +43,10 @@ export const livestreamStatusTone = (status: number): 'danger' | 'info' | 'neutr
 /** The line under the title of the featured broadcast: the presider and the start in the browser's time zone. */
 export const featuredDetailLine = (featured: LivestreamFeatured): string =>
   [featured.presider, formatUtcDateTime(featured.startsAt)].filter((part) => part !== '' && part !== '-').join(' - ')
+
+/** The line under the title of an upcoming broadcast: the presider, the schedule text the admin typed and the start in the browser's time zone. */
+export const upcomingDetailLine = (item: LivestreamUpcoming): string =>
+  [item.presider, item.whenText, formatUtcDateTime(item.startsAt)].filter((part) => part !== '' && part !== '-').join(' - ')
 
 /** The tile text of the featured broadcast: its title and status, or the empty text. */
 export const livestreamTileLine = (featured: LivestreamFeatured | null | undefined): string =>

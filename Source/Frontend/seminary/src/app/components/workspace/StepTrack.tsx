@@ -25,9 +25,9 @@ export interface StepTrackProps {
  */
 export function StepTrack({ id, label, steps }: StepTrackProps) {
   return (
-    <ol id={id} aria-label={label} className="grid grid-cols-2 gap-y-6 lg:grid-cols-4">
+    <ol id={id} aria-label={label} className="mt-4 grid grid-cols-1 gap-y-5 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((step, index) => (
-        <li key={step.key} className="relative flex min-w-0 flex-col gap-2.5 pr-4">
+        <li key={step.key} className="relative flex min-w-0 flex-col gap-3">
           <div className="flex items-center">
             <span
               className={cn(
@@ -40,13 +40,18 @@ export function StepTrack({ id, label, steps }: StepTrackProps) {
             >
               {step.state === 'done' ? <Check className="size-4" /> : String(index + 1)}
             </span>
-            {index < steps.length - 1 && <span className={cn('mx-2 hidden h-0.5 flex-1 rounded-full lg:block', step.state === 'done' ? 'bg-success-600' : 'bg-line')} aria-hidden />}
+            {index < steps.length - 1 && <span className={cn('mx-3 hidden h-0.5 flex-1 rounded-full lg:block', step.state === 'done' ? 'bg-success-600' : 'bg-line')} aria-hidden />}
           </div>
-          <p className={cn('text-base leading-5', step.state === 'done' ? 'text-fg-muted' : 'font-semibold text-fg')}>
-            {step.label}
-            <span className="sr-only">{step.state === 'done' ? ', done' : step.state === 'next' ? ', next step' : ', to do'}</span>
-          </p>
-          {step.action && <div>{step.action}</div>}
+          <div className="flex min-w-0 flex-col gap-0.5 pr-4">
+            <p className={cn('text-sm font-semibold leading-5', step.state === 'todo' ? 'text-fg-muted' : 'text-fg')}>
+              {step.label}
+              <span className="sr-only">{step.state === 'done' ? ', done' : step.state === 'next' ? ', next step' : ', to do'}</span>
+            </p>
+            <p className={cn('text-xs leading-4', step.state === 'done' ? 'text-success-600' : step.state === 'next' ? 'text-primary-600' : 'text-fg-muted')} aria-hidden>
+              {step.state === 'done' ? 'Completed' : step.state === 'next' ? 'Next step' : 'Pending'}
+            </p>
+          </div>
+          {step.action && <div className="pr-4">{step.action}</div>}
         </li>
       ))}
     </ol>

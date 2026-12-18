@@ -250,12 +250,12 @@ export interface ParishClusterDetail {
 /** The query of the Pastor History grid (`ParishProfile/GetPastorHistory`); the sort keys the API whitelists are `pastor`, `role`, `dateFrom` and `dateTo`. */
 export type PastorHistoryQuery = PageQuery
 
-/** One posting of a priest to the parish (`PastorHistoryResult`): the priest, the role of the posting and its dates; `dateTo` is null while the priest still serves. */
+/** One posting of a priest to the parish (`PastorHistoryResult`): the priest, the role and the dates; `dateTo` is null while the priest still serves. The current priest without a posting has id 0 and no `dateFrom`. */
 export interface PastorHistoryRow {
   id: number
   userId: number
   name: string
   roleName: string
-  dateFrom: string
+  dateFrom: string | null
   dateTo: string | null
 }

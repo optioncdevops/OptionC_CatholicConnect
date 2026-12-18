@@ -31,6 +31,7 @@ scripts/             setup-graphify.ps1 (installs Graphify and builds the local 
 | Touch **sign-in, tokens, access checks, files, secrets, input handling or rich text**, or review a diff for security | `.claude/skills/security-review/SKILL.md` |
 | Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}.md` (overall: gateway, shared projects, database rules, the React app) |
 | Work on **one service** (ParishAcutis, Diocese, Parish, Event, Donor, Congregation, Seminary, AIAssistant, JobPortal): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}.md` first, then the `Platform` note it feeds. Their catalogues are companion files in the same folder, opened only when the task needs them: `endpoints.md`, `tests.md`, `features.md` (backend), `objects.md` (database), `pages.md` (frontend); Platform: `service-index.md`, `schema-index.md`, `api-usage.md` |
+| Need to know **how data flows**: where a thing is added, which pages, reports, services or the AI reflect it, what must exist first (before a task that spans pages or services, or a question "why does this page show nothing") | `.claude/architecture/Platform/data-flow.md` (cross-service flows, sign-in, menu rights, files, setup order), then `.claude/architecture/{S}/dataflow.md` of the service |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
 
 Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
@@ -55,7 +56,7 @@ npm run lint:fix             # eslint --fix
 
 ## Finding code (Graphify graph)
 
-If `graphify-out/graph.json` exists, use it before grepping `Source/` (check or build it with `scripts/setup-graphify.ps1 -Status`; every call takes about 6 s):
+If `graphify-out/graph.json` exists, use it before grepping `Source/` (check it with `scripts/setup-graphify.ps1 -Check`, exit 0 current, 1 behind: run `-Refresh`, about 3 minutes, nothing updates it by itself; every call takes about 6 s):
 
 - Who uses a class: `graphify affected "usercontextdata" --depth 1 | head -40` (lowercase class name). A method: `graphify affected "ConversionHelper.ToSafeRichText()"`.
 - Where a feature lives: `graphify query "<identifier words>" --budget 1500`. One symbol and its links: `graphify explain "<path>::<Symbol>"`.

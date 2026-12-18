@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Eye, FileText, Pencil } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, DiffText, Icon, Modal, RichTextView, SecondaryCard, Spinner } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, DiffText, Icon, Modal, RichTextView, SecondaryCard, Spinner } from '@app/components/ui'
 import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { sanitizeHtml } from '@app/utilities/sanitizeHtml'
 import { useBishopMessageVersion } from '../../hooks/useBishopMessage'
@@ -79,7 +79,7 @@ export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopM
             <Show when={summary?.formattingOnly}><Badge tone="warning">Formatting Updated</Badge></Show>
             <Show when={summary !== undefined && summary.wordsAdded + summary.wordsRemoved + summary.paragraphsUpdated + summary.paragraphsAdded + summary.paragraphsRemoved === 0 && !summary.formattingOnly}><Badge tone="neutral">No Differences Found</Badge></Show>
           </Row>
-          <ButtonNavbar id="navBishopMessageCompare" ariaLabel="Choose View" items={tabs} value={tab} onChange={setTab} />
+          <Tabs id="tabsBishopMessageCompare" items={tabs} value={tab} onChange={setTab} />
           <Show when={tab === 'changes'}>
               <Grid cols={2} gap={4}>
                 <SecondaryCard title="Removed">

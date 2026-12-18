@@ -12,9 +12,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishSetting
         public int ParishId { get; set; }
 
         /// <summary>
-        /// Gets or sets the parish code.
+        /// Gets or sets the parish code; empty for a code the migration generated (ParishPlaceLimits.MigratedCodePrefix), which no user sees.
         /// </summary>
-        public string ParishCode { get; set; } = string.Empty;
+        public string ParishCode
+        {
+            get;
+            set => field = string.IsNullOrEmpty(value) || value.StartsWith(ParishPlaceLimits.MigratedCodePrefix, StringComparison.Ordinal) ? string.Empty : value;
+        } = string.Empty;
 
         /// <summary>
         /// Gets or sets the parish name.

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -110,9 +110,9 @@ export default function CongregationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <ButtonNavbar
+        <Tabs
           id="navCongregation"
-          ariaLabel="Choose Section"
+         
           value={tab}
           onChange={setTab}
           items={[

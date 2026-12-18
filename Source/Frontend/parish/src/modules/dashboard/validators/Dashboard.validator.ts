@@ -25,3 +25,6 @@ export const DASHBOARD_FILTERS = Object.freeze({ published: 2, upcoming: 1, sour
 
 /** The menu routes the content blocks read, so a block is shown only when the role's menu holds the page (the API checks the right again). */
 export const DASHBOARD_CONTENT_PATHS = Object.freeze({ events: '/events', news: '/news', pastorMessage: '/pastor-message', liturgy: '/liturgy-calendar', parishCalendar: '/parish-calendar', announcements: '/announcements', massRequests: '/mass-requests', massSchedule: '/mass-schedule', ministries: '/ministry-groups', dailyReadings: '/daily-readings' } as const)
+
+/** The accent hex the Catholic Content widget takes for its links and marks, light and dark (the theme's violet; the widget accepts a hex only). */
+export const DASHBOARD_WIDGET_ACCENT = Object.freeze({ light: '#5a33a3', dark: '#b79bec' } as const)

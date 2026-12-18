@@ -3,9 +3,9 @@ import { CalendarClock, Users } from '@app/components/icons/fontAwesome'
 import { DateTile, IconTile } from '@app/components/portal'
 import type { RowListItem } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { todayIsoDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useDashboardMinistries, useDashboardNextMassRequest } from '../../hooks/useDashboardContent'
+import { useParishMoment } from '../../hooks/useParishMoment'
 import type { DashboardCalendarEntry } from '../../types/Dashboard.types'
 import { dateTileParts, isHolyDayOfObligation, nextMass, whenText } from '../../utils/dashboardContentUtils'
 import { DASHBOARD_CONTENT_PATHS } from '../../validators/Dashboard.validator'
@@ -31,13 +31,13 @@ export function DashboardParishWeek({ entries, isLoading, error }: DashboardPari
   const ministryAccess = useFeatureAccess(DASHBOARD_CONTENT_PATHS.ministries)
   const request = useDashboardNextMassRequest(massAccess.canRead)
   const ministries = useDashboardMinistries(ministryAccess.canRead)
+  const { today, now } = useParishMoment()
   //#endregion
 
   //#region Render
-  const today = todayIsoDate()
   const items: RowListItem[] = []
 
-  const mass = calendarAccess.canRead ? nextMass(entries, today) : undefined
+  const mass = calendarAccess.canRead ? nextMass(entries, today, now) : undefined
   if (mass) {
     items.push({
       id: 'nextMass',

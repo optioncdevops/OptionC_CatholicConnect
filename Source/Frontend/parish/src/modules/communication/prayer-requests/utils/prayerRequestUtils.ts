@@ -4,7 +4,7 @@ import { emptyToUndefined, intToText, toNumberOrUndefined } from '@app/utilities
 import type { PrayerChainMemberFormValues, PrayerChainMemberInput, PrayerChainQuery, PrayerMemberOption, PrayerMemberQuery, PrayerRequestQuery } from '../types/PrayerRequest.types'
 
 /** The status codes of the API (`PrayerStatus`). */
-export const PRAYER_STATUS = Object.freeze({ active: 1, closed: 2, hidden: 3 } as const)
+export const PRAYER_STATUS = Object.freeze({ active: 1, closed: 2, hidden: 3, pending: 4, declined: 5 } as const)
 
 /** The Audience filter (`PrayerAudience`). */
 export const AUDIENCE_OPTIONS: readonly FieldOption[] = Object.freeze([
@@ -25,9 +25,11 @@ export const CATEGORY_OPTIONS: readonly FieldOption[] = Object.freeze([
 
 /** The Status filter (`PrayerStatus`). */
 export const STATUS_OPTIONS: readonly FieldOption[] = Object.freeze([
+  { value: intToText(PRAYER_STATUS.pending), label: 'Pending Approval' },
   { value: intToText(PRAYER_STATUS.active), label: 'Active' },
   { value: intToText(PRAYER_STATUS.closed), label: 'Closed' },
   { value: intToText(PRAYER_STATUS.hidden), label: 'Hidden' },
+  { value: intToText(PRAYER_STATUS.declined), label: 'Declined' },
 ])
 
 /** The three filters of the grid, as the selects keep them ('' is all). */

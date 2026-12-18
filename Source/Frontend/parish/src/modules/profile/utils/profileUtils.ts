@@ -1,7 +1,7 @@
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { BadgeTone } from '@app/components/ui'
-import type { AccountSection, ChangePasswordFormValues, ContactFormValues, ContactInput, DirectoryListing, DirectoryListingInput, DirectoryListingOption, MemberContactFormValues, MemberContactInput, MemberProfile, Profile } from '../types/Profile.types'
+import type { AccountSection, ContactFormValues, ContactInput, DirectoryListing, DirectoryListingInput, DirectoryListingOption, MemberContactFormValues, MemberContactInput, MemberProfile, Profile } from '../types/Profile.types'
 
 /** The Member role of the Parish API (`PrimaryRoleId` 10): a member has no signature (the API answers 403), so My Profile hides the signature card. */
 export const PROFILE_MEMBER_ROLE_ID = 10
@@ -30,9 +30,6 @@ export const toMemberContactFormValues = (member: MemberProfile): MemberContactF
 
 /** The body of the member's contact save: the trimmed mobile number and the e-mail (left out when blank, which clears it). */
 export const toMemberContactInput = (values: MemberContactFormValues): MemberContactInput => ({ mobile: values.mobile.trim(), email: emptyToUndefined(values.email) })
-
-/** An empty change password form. */
-export const emptyChangePassword = (): ChangePasswordFormValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' })
 
 /** The full name of the user. */
 export const profileFullName = (profile: Pick<Profile, 'firstName' | 'lastName'>): string => `${profile.firstName} ${profile.lastName ?? ''}`.trim()
@@ -108,7 +105,6 @@ export const PROFILE_PATH = '/profile'
 /** The sections of Account & Security in the order of the design; `built` is false for a section whose API does not exist yet. */
 export const ACCOUNT_SECTIONS: readonly { key: AccountSection; id: string; label: string; built: boolean }[] = [
   { key: 'preferences', id: 'tabAccountPreferences', label: 'User Preferences', built: false },
-  { key: 'password', id: 'tabAccountPassword', label: 'Change Password', built: true },
   { key: 'mfa', id: 'tabAccountMfa', label: 'Multi-Factor Authentication', built: false },
   { key: 'privacy', id: 'tabAccountPrivacy', label: 'Privacy Settings', built: true },
   { key: 'communication', id: 'tabAccountCommunication', label: 'Communication Preferences', built: false },

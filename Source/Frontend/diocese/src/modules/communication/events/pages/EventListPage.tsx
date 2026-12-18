@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { ConvertToNewsModal, type ConvertToNewsTarget } from '../components/ConvertToNewsModal'
@@ -126,7 +126,7 @@ export default function EventListPage() {
       />
       {/* The List / Month tabs and both views sit inside one card, as on the parish Events page. */}
       <PagePanel>
-        <ButtonNavbar id="navEventsView" ariaLabel="Choose View" items={VIEW_TABS} value={view} onChange={setView} />
+        <Tabs id="navEventsView" items={VIEW_TABS} value={view} onChange={setView} />
         <Show when={view === 'list'}>
           <Show when={error ?? options.error}>
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>

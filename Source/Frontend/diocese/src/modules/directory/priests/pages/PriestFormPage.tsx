@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/formControls'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -257,7 +257,7 @@ export default function PriestFormPage() {
 
         <FormSection id="sectionTabs" title="More Details" description="Sacraments, education, formation, history and tags." icon={<Icon as={IdCard} />}>
           <Stack gap={6}>
-            <ButtonNavbar id="navPriest" ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
+            <Tabs id="navPriest" items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'sacraments'}><PriestSacramentsTab control={control} /></Show>
             <Show when={tab === 'education'}>
               <PriestEducationTab pageTitle={PAGE_TITLE} rows={education} onChange={changeEducation} levels={o?.educationLevels ?? []} programs={o?.educationPrograms ?? []} canWrite={access.canWrite} />

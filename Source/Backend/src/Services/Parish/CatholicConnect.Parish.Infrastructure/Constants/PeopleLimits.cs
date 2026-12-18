@@ -56,6 +56,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest mobile number (nvarchar(20)).</summary>
         public const int PhoneMaxLength = 20;
 
+        /// <summary>The age from which a member may have sign-in access (owner decision 2026-12-16; Parish.fn_IsUnderAgeMember applies the same age at sign-in).</summary>
+        public const int SignInMinimumAge = 18;
+
         /// <summary>The shortest sign-in password.</summary>
         public const int PasswordMinLength = 8;
 

@@ -351,6 +351,9 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>The provider did not accept the request.</summary>
         public const string BadRequest = "The provider did not accept the test request. The key status is unchanged.";
 
+        /// <summary>The provider refused the call for this key and model (HTTP 403): no credit left, a spending limit, or no access to the model.</summary>
+        public const string Forbidden = "The provider refused the call for this key and model. Check that the provider account has credit left and may use the model. The key status is unchanged.";
+
         /// <summary>The provider is busy or not reachable.</summary>
         public const string Unreachable = "The provider is busy or not reachable. The key status is unchanged.";
 

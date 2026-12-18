@@ -89,6 +89,24 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
         }
 
+        /// <summary>Gets or sets the page answered by GetCfrSyncHistoryAsync.</summary>
+        public PagedResult<CfrSyncAuditResult> HistoryPage { get; set; } = new();
+
+        /// <summary>Gets the query received by the last GetCfrSyncHistoryAsync call.</summary>
+        public CfrSyncHistoryQueryDTO? LastHistoryQuery { get; private set; }
+
+        /// <summary>Records the query, counts the call and returns the configured history page.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured history page.</returns>
+        public Task<PagedResult<CfrSyncAuditResult>> GetCfrSyncHistoryAsync(CfrSyncKind kind, CfrSyncHistoryQueryDTO query)
+        {
+            LastKind = kind;
+            LastHistoryQuery = query;
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(HistoryPage);
+        }
+
         /// <summary>Records the audit row.</summary>
         /// <param name="input">The audit row.</param>
         /// <returns>The row number.</returns>

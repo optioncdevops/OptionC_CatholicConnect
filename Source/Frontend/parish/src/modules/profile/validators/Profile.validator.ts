@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
-/** The column sizes and rules of the API validators (`ProfileLimits`, `ChangePasswordDTOValidator`); `emailCode` is `ProfileLimits.EmailCodeLength`. */
-export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, passwordMin: 8, passwordMax: 40, email: 255, emailCode: 6 } as const)
+/** The column sizes and rules of the API validators (`ProfileLimits`); `emailCode` is `ProfileLimits.EmailCodeLength`. */
+export const PROFILE_FIELD_LIMITS = Object.freeze({ phone: 20, phoneMinDigits: 10, address: 150, city: 50, zip: 20, email: 255, emailCode: 6 } as const)
 
 /** The seconds before another email change code may be asked for (`ProfileLimits.EmailCodeResendSeconds`; the API refuses an earlier one). */
 export const PROFILE_EMAIL_CODE_RESEND_SECONDS = 60
@@ -36,14 +36,6 @@ export const PROFILE_MESSAGES = Object.freeze({
   photoSize: 'Photo Must Be 1 MB Or Smaller.',
   signatureType: 'Signature Must Be A PNG Or JPEG Image.',
   signatureSize: 'Signature Must Be 1 MB Or Smaller.',
-  currentPasswordRequired: 'Current Password Is Required.',
-  currentPasswordTooLong: 'Current Password Is Too Long.',
-  newPasswordRequired: 'New Password Is Required.',
-  newPasswordTooShort: `New Password Must Be At Least ${String(PROFILE_FIELD_LIMITS.passwordMin)} Characters.`,
-  newPasswordTooLong: 'New Password Is Too Long.',
-  newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
-  confirmPasswordRequired: 'Confirm Password Is Required.',
-  confirmPasswordMismatch: 'New Password And Confirm Password Do Not Match.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   emailTooLong: 'Email Is Too Long.',
@@ -51,16 +43,9 @@ export const PROFILE_MESSAGES = Object.freeze({
   emailCodeInvalid: 'Verification Code Must Be 6 Digits.',
 } as const)
 
-/** The hint of the change password card. */
-export const PROFILE_PASSWORD_HINT = `Use ${String(PROFILE_FIELD_LIMITS.passwordMin)} to ${String(PROFILE_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
-
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
-const PASSWORD_UPPER = /[A-Z]/
-const PASSWORD_LOWER = /[a-z]/
-const PASSWORD_DIGIT = /\d/
-const PASSWORD_SPECIAL = /[^A-Za-z\d]/
 const EMAIL_CODE_PATTERN = /^\d{6}$/
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
@@ -121,22 +106,6 @@ export const memberContactSchema = z.object({
   mobile: z.string().trim().min(1, PROFILE_MESSAGES.mobileRequired).regex(PHONE_PATTERN, PROFILE_MESSAGES.mobileInvalid),
   email: z.string().trim().refine((value) => value === '' || (value.length <= MEMBER_CONTACT_LIMITS.email && z.email().safeParse(value).success), PROFILE_MESSAGES.emailInvalid),
 })
-
-/** The schema of the change password form: the current password, the new one with the policy, and the new one again. */
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, PROFILE_MESSAGES.currentPasswordRequired).max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.currentPasswordTooLong),
-    newPassword: z
-      .string()
-      .min(1, PROFILE_MESSAGES.newPasswordRequired)
-      .min(PROFILE_FIELD_LIMITS.passwordMin, PROFILE_MESSAGES.newPasswordTooShort)
-      .max(PROFILE_FIELD_LIMITS.passwordMax, PROFILE_MESSAGES.newPasswordTooLong)
-      .refine((value) => PASSWORD_UPPER.test(value) && PASSWORD_LOWER.test(value) && PASSWORD_DIGIT.test(value) && PASSWORD_SPECIAL.test(value), PROFILE_MESSAGES.newPasswordWeak),
-    confirmPassword: z.string().min(1, PROFILE_MESSAGES.confirmPasswordRequired),
-  })
-  .superRefine((values, ctx) => {
-    if (values.confirmPassword !== '' && values.confirmPassword !== values.newPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: PROFILE_MESSAGES.confirmPasswordMismatch })
-  })
 
 /** The new sign-in email rule (the API's `SendEmailChangeCodeDTOValidator`), checked before Send OTP and again on Save. */
 export const changeEmailAddressSchema = z.object({

@@ -104,7 +104,7 @@ export default function ParishFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid cols={2}>
-            <InputField id="txtParishCode" label="Id" value={parish.code} readOnly disabled placeholder="Enter id" helperText="The id cannot be changed." />
+            <Show when={parish.code}><InputField id="txtParishCode" label="Id" value={parish.code} readOnly disabled placeholder="Enter id" helperText="The id cannot be changed." /></Show>
             <InputField id="txtDiocese" label="Diocese" value={parish.dioceseName} readOnly disabled placeholder="Enter diocese" helperText="The diocese cannot be changed." />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required autoFocus placeholder="Enter parish name" maxLength={PARISH_PROFILE_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtPatron" name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_PROFILE_FIELD_LIMITS.patron} />

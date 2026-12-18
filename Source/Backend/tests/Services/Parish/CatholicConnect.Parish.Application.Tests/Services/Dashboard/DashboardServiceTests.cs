@@ -232,5 +232,50 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Dashboard
             Assert.Equal("pastor@example.org", dashboard.Parish.PastorEmail);
             Assert.Equal("5550002222", dashboard.Parish.Mobile);
         }
+
+        /// <summary>The clock carries the server time in UTC and the zone of the diocese, or null when it has none.</summary>
+        /// <param name="timeZoneId">The zone of the diocese.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData("America/Chicago")]
+        [InlineData(null)]
+        public async Task GetParishClockAsync_ReturnsTheServerTimeAndTheZone(string? timeZoneId)
+        {
+            _repository.TimeZoneId = timeZoneId;
+            var before = DateTime.UtcNow;
+
+            var result = await Service().GetParishClockAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var clock = Assert.IsType<ParishClockResult>(result.ResultData);
+            Assert.Equal(timeZoneId, clock.TimeZoneId);
+            Assert.Equal(DateTimeKind.Utc, clock.UtcNow.Kind);
+            Assert.InRange(clock.UtcNow, before, DateTime.UtcNow);
+        }
+
+        /// <summary>A request without a user is refused without a read.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetParishClockAsync_NoUser_ReturnsUnAuthorizedWithoutReading()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetParishClockAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        /// <summary>A failing repository answers the internal-server error and is logged.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetParishClockAsync_RepositoryThrows_ReturnsInternalServerErrorAndLogs()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetParishClockAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal([ParishLogMessages.GetParishClockFailed], _logger.Entries.Select(entry => entry.Template ?? string.Empty));
+        }
     }
 }

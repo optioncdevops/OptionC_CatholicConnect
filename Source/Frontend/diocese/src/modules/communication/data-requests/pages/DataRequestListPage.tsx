@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Archive, Inbox, Plus, School, Tags } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { DataRequestTab } from '../types/DataRequest.types'
 import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, tabFromState } from '../utils/dataRequestUtils'
@@ -57,7 +57,7 @@ export default function DataRequestListPage() {
         ) : undefined}
       />
       <PagePanel>
-        <ButtonNavbar id="navDataRequests" ariaLabel="Choose Section" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Tabs id="navDataRequests" items={TAB_ITEMS} value={tab} onChange={setTab} />
         <Show when={tab === 'requests'}><RequestsTab canWrite={access.canWrite} /></Show>
         <Show when={tab === 'categories'}><CategoriesTab canWrite={access.canWrite} /></Show>
         <Show when={tab === 'schools'}><SchoolStatusTab /></Show>

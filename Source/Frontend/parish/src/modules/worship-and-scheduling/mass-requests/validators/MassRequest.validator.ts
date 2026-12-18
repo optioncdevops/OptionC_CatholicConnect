@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 
 /** The column sizes of Parish.MassRequest (script 149) and the limits of the API validators (`MassRequestLimits`); the API is authoritative. */
 export const MASS_REQUEST_FIELD_LIMITS = Object.freeze({ name: 100, email: 255, mobile: 20, mobileDigits: 10, dedicatedTo: 100, intention: 100, additionalInformation: 255, reason: 500 } as const)
@@ -25,6 +26,7 @@ export const MASS_REQUEST_MESSAGES = Object.freeze({
   intentionRequired: 'Intention Is Required.',
   intentionTooLong: 'Intention Must Be 100 Characters Or Fewer.',
   firstChoiceDateRequired: 'First Choice Date Is Required.',
+  firstChoiceDatePast: 'First Choice Date Cannot Be In The Past.',
   secondChoiceDateInvalid: 'Second Choice Date Must Be After The First Choice Date.',
   additionalInformationTooLong: 'Additional Information Must Be 255 Characters Or Fewer.',
   amountRequired: 'Amount Is Required.',
@@ -43,9 +45,10 @@ const AMOUNT_PATTERN = /^\d{1,16}(\.\d{1,2})?$/
 /**
  * The schema of the mass request form, a preview of the API validator with the same texts. `isMemberView` (role 10): the requester is the caller's own member,
  * so the requester, names, e-mail and mobile are not asked. Staff: a family or member request needs the member; a visitor needs both names, the e-mail and the
- * mobile; a typed e-mail or mobile must be valid.
+ * mobile; a typed e-mail or mobile must be valid. The first choice date is today or later; `savedFirstChoiceDate` is the date an existing request already has, which
+ * may stay as it is when only other fields are corrected.
  */
-export const massRequestSchema = (isMemberView: boolean) =>
+export const massRequestSchema = (isMemberView: boolean, savedFirstChoiceDate = '') =>
   z
     .object({
       requesterKind: z.string(),
@@ -62,6 +65,9 @@ export const massRequestSchema = (isMemberView: boolean) =>
       additionalInformation: z.string().trim().max(MASS_REQUEST_FIELD_LIMITS.additionalInformation, MASS_REQUEST_MESSAGES.additionalInformationTooLong),
     })
     .superRefine((v, ctx) => {
+      const firstChoice = isoDatePart(v.firstChoiceDate)
+      if (firstChoice !== '' && firstChoice !== isoDatePart(savedFirstChoiceDate) && firstChoice < todayIsoDate())
+        ctx.addIssue({ code: 'custom', path: ['firstChoiceDate'], message: MASS_REQUEST_MESSAGES.firstChoiceDatePast })
       if (v.firstChoiceDate !== '' && v.secondChoiceDate !== '' && v.secondChoiceDate <= v.firstChoiceDate)
         ctx.addIssue({ code: 'custom', path: ['secondChoiceDate'], message: MASS_REQUEST_MESSAGES.secondChoiceDateInvalid })
       if (isMemberView) return

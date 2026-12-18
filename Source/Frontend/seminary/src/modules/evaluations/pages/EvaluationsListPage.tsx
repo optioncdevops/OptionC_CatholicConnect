@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarPlus, CheckCheck, ClipboardCheck, Eye, List, Lock, M
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, Icon, Tooltip } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, Icon, Tooltip } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useEvaluationList, useEvaluationLookups } from '../hooks/useEvaluations'
@@ -120,9 +120,9 @@ export default function EvaluationsListPage() {
         actions={lookups?.caller.canDecide ? <Button id="btnOpenCycle" startIcon={<Icon as={CalendarPlus} />} onClick={() => { void navigate(EVALUATIONS_PATHS.openCycle) }}>Open Cycle</Button> : undefined}
       />
       <PagePanel>
-        <ButtonNavbar
+        <Tabs
           id="navEvaluations"
-          ariaLabel="Choose Status"
+         
           value={tab}
           onChange={handleTab}
           items={EVALUATIONS_TABS.map((item) => ({ key: item.tab, id: `tab${item.tab.replace(' ', '')}`, label: item.tab, icon: EVALUATION_TAB_ICONS[item.tab] }))}

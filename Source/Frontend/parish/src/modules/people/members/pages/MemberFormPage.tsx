@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Cross, Droplet, HeartPulse, Ring, Save, Trash2, Undo2, Wheat, X } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -25,6 +26,9 @@ const PAGE_TITLE = 'Member Details'
 
 /** The id of the sacrament tabs (its tab and panel ids derive from it). */
 const SACRAMENT_TABS_ID = 'tabsMemberSacraments'
+
+/** The icon of each sacrament tab. */
+const SACRAMENT_TAB_ICONS: Readonly<Record<MemberSacramentTab, AppIconComponent>> = { baptism: Droplet, eucharist: Wheat, confirmation: Cross, matrimony: Ring, anointing: HeartPulse }
 
 /** The gender values of the API: 0 male, 1 female. */
 const GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
@@ -95,7 +99,7 @@ export default function MemberFormPage() {
   //#endregion
 
   //#region Functions
-  const sacramentTabs: TabItem<MemberSacramentTab>[] = MEMBER_SACRAMENT_TABS.map(({ key, id: tabId, label }) => ({ key, id: tabId, label }))
+  const sacramentTabs: TabItem<MemberSacramentTab>[] = MEMBER_SACRAMENT_TABS.map(({ key, id: tabId, label }) => ({ key, id: tabId, label, icon: <Icon as={SACRAMENT_TAB_ICONS[key]} /> }))
   const today = todayIsoDate()
   const goToList = () => { void navigate('/members') }
   const clearProgram = useCallback(() => { setValue('programId', '', { shouldDirty: true }) }, [setValue])
@@ -206,7 +210,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPortalAccess" title="Portal Access">
           <Stack gap={4}>
-            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below." />
+            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below. Only a member aged 18 or above can sign in." />
             <Show when={hasPortalAccess}>
               <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
@@ -218,7 +222,7 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionSacraments" title="Sacraments">
-          <Tabs id={SACRAMENT_TABS_ID} variant="underline" items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
+          <Tabs id={SACRAMENT_TABS_ID} items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
           <TabPanel tabsId={SACRAMENT_TABS_ID} tabKey={sacramentTab} tabId={sacramentTabs.find((item) => item.key === sacramentTab)?.id}>
             {sacramentTab === 'baptism' ? (
               <FormGrid>

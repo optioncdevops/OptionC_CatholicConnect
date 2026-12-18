@@ -1,4 +1,4 @@
-import { useFormReadOnly } from './FormReadOnly'
+import { READ_ONLY_PLACEHOLDER, useFormReadOnly } from './FormReadOnly'
 import { InputField } from './InputField'
 
 /** The two address lines a form keeps in separate fields. */
@@ -41,7 +41,7 @@ export function AddressLinesField({ id, label, required, disabled, autoFocus, ma
         required={required}
         disabled={locked}
         autoFocus={autoFocus}
-        placeholder="Enter address line 1"
+        placeholder={readOnly ? READ_ONLY_PLACEHOLDER : 'Enter address line 1'}
         maxLength={maxLength}
         value={value.line1}
         error={errors?.line1}
@@ -53,7 +53,7 @@ export function AddressLinesField({ id, label, required, disabled, autoFocus, ma
         name={id ? `${id}Line2` : 'addressLine2'}
         label={`${label} Line 2`}
         disabled={locked}
-        placeholder="Enter address line 2"
+        placeholder={readOnly ? READ_ONLY_PLACEHOLDER : 'Enter address line 2'}
         maxLength={maxLength}
         value={value.line2}
         error={errors?.line2}

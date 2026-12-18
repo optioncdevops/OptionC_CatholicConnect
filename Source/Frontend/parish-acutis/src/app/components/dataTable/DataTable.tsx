@@ -348,7 +348,7 @@ export function DataTable<T>({
         onPageChange={(pageIndex) => { table.setPageIndex(pageIndex) }}
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
-        allowAll={!server}
+        allowAll={server ? server.allowAll === true : true}
         flush={embedded}
       />
       {footer}

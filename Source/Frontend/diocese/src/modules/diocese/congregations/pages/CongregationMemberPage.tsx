@@ -3,7 +3,7 @@ import { ArrowLeft, ClipboardList, GraduationCap, Globe, UserRound } from '@app/
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationMember } from '../hooks/useCongregationDetails'
@@ -56,7 +56,7 @@ function CongregationMember({ kind, id, initialTab }: { kind: CongregationKindCo
         )}
       />
       <PagePanel>
-        <ButtonNavbar id={`nav${kind.label}MemberDetails`} ariaLabel="Choose Section" items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label, icon: item.icon }))} value={tab} onChange={setTab} />
+        <Tabs id={`nav${kind.label}MemberDetails`} items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label, icon: item.icon }))} value={tab} onChange={setTab} />
       </PagePanel>
       <Show when={portalManaged.data === true}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>

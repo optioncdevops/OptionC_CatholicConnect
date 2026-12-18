@@ -34,13 +34,13 @@ export interface SeasonPanelProps {
 export function SeasonPanel({ id, eyebrow, title, subtitle, description, visual, facts, actions, footnote }: SeasonPanelProps) {
   return (
     <section id={id} aria-label={eyebrow} className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-primary-100 bg-primary-50/70 px-5 py-4 dark:border-line dark:bg-primary-500/10">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase dark:text-primary-300">{eyebrow}</p>
           <p className="font-sans text-3xl leading-9 font-bold tracking-tight text-fg">{title}</p>
           {subtitle ? <p className="text-base font-semibold text-fg">{subtitle}</p> : null}
         </div>
-        {visual ? <div className="flex shrink-0 items-center justify-center text-primary-500 dark:text-primary-300" aria-hidden>{visual}</div> : null}
+        {visual ? <div className="flex max-w-full shrink-0 items-center justify-center text-primary-500 dark:text-primary-300" aria-hidden>{visual}</div> : null}
       </div>
       {description ? <p className="text-base leading-6 text-fg-muted">{description}</p> : null}
       {facts?.length || actions ? (

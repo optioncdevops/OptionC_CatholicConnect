@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { Control, FieldValues, Path, RegisterOptions } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { cn } from "@app/utilities/cn";
+import { useFilterBarFit } from "@app/components/layout/filterBarFit";
 import {
   themeControlClearButtonClass,
   themeControlClearIconClass,
@@ -122,6 +123,8 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   const [viewMode, setViewMode] = useState<CalendarViewMode>("day");
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  // In a `FilterBar` with `fit` a date field is as wide as a date input of that bar (14 rem), not a full grid column.
+  const filterBarFit = useFilterBarFit();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -557,7 +560,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
 
   return (
     <div
-      className={cn(baseFieldWrapperClasses, hideLabel && "gap-0!")}
+      className={cn(baseFieldWrapperClasses, hideLabel && "gap-0!", filterBarFit && "sm:w-56")}
       ref={wrapperRef}
       onBlurCapture={handlePickerBlurCapture}
     >

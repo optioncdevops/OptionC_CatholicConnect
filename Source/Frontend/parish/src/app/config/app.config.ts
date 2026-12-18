@@ -10,7 +10,7 @@ const authApi: ApiService | null = 'parish'
 const profilePath: string | null = '/profile'
 
 /** Where the API serves the signed-in user's own photo (the header avatar), or null when the app serves none (the avatar shows the initials). */
-const accountPhoto: AccountPhotoSource | null = null
+const accountPhoto: AccountPhotoSource | null = { controller: 'Profile', action: 'GetAccountPhoto' }
 
 /** Where the menu shows on a large screen: 'side' = the left sidebar, 'top' = a bar of section dropdowns under the top bar. */
 const navLayout: NavLayout = 'side'

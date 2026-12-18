@@ -134,22 +134,22 @@ export default function TrainingEventFormPage() {
         </FormSection>
 
         <FormSection id="sectionEventLocation" title="Event Location">
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormTextField id="txtEventCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={TRAINING_FIELD_LIMITS.city} />
             <FormSelect id="ddlEventState" control={control} name="state" label="State" required clearable={false} placeholder="Select state" options={STATE_OPTIONS} />
           </FormGrid>
         </FormSection>
 
-        <TrainingSessionsCard control={control} registrationStart={registrationStart} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={TRAINING_TITLE}
-          footer={(
-            <FormActions variant="footer">
-              <Show when={access.canWrite}>
-                <Button startIcon={<Icon as={Save} />} id="btnSaveTrainingEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-              </Show>
-              <Button startIcon={<Icon as={X} />} id="btnCancelTrainingEvent" variant="outline" onClick={() => { void navigate(TRAINING_PATHS.list) }}>Cancel</Button>
-            </FormActions>
-          )}
-        />
+        <FormSection id="sectionEventSessions" title="Event Sessions">
+          <TrainingSessionsCard control={control} registrationStart={registrationStart} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={TRAINING_TITLE} />
+        </FormSection>
+
+        <FormActions>
+          <Show when={access.canWrite}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveTrainingEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelTrainingEvent" variant="outline" onClick={() => { void navigate(TRAINING_PATHS.list) }}>Cancel</Button>
+        </FormActions>
       </Form>
     </Stack>
   )

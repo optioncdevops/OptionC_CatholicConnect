@@ -1,19 +1,19 @@
 import { useCallback } from 'react'
-import { BookMarked, Building2, CalendarDays, Church, Cross, Droplet, Flame, HandHeart, Home, Landmark, ListChecks, MapPin, Network, Ring, School, UserRound, Users, UsersRound, Wheat } from '@app/components/icons/fontAwesome'
+import { BookMarked, Building2, CalendarDays, Church, Clock, Cross, Droplet, Flame, HandHeart, Home, Landmark, ListChecks, Mail, MapPin, Network, Phone, Ring, School, UserRound, Users, UsersRound, Wheat } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, EmptyState, Icon, PageSpinner, TertiaryCard } from '@app/components/ui'
-import type { KpiTone } from '@app/components/workspace'
-import { CardLink, KpiCard, MetricGrid, RegisterList, RowList, Section, SectionPanel, SectionRow } from '@app/components/workspace'
+import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { AgendaList, BentoCell, BentoGrid, CountTileGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard, ProfileList } from '@app/components/portal'
+import { CardLink, RegisterList, RowList, SectionPanel } from '@app/components/workspace'
 import { featureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { toImageDataUrl } from '@app/utilities/imageData'
-import { intToText } from '@app/utilities/valueConvert'
+import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useParish360 } from '../hooks/useParish360'
 import {
-  countText, entriesOfRegister, PARISH_360_COUNTS, PARISH_360_FUNERAL_FEATURE_ID, PARISH_360_KPI_IDS, PARISH_360_ORGANIZATION_IDS, PARISH_360_PATHS, parish360Address, parish360Facts, readableRegisters,
+  activityDateParts, countText, entriesOfRegister, PARISH_360_COUNTS, PARISH_360_FUNERAL_FEATURE_ID, PARISH_360_KPI_IDS, PARISH_360_ORGANIZATION_IDS, PARISH_360_PATHS, parish360Address, parish360Facts, readableRegisters,
   readableSacraments,
 } from '../utils/parish360Utils'
 
@@ -24,19 +24,11 @@ const COUNT_ICONS: Readonly<Record<string, AppIconComponent>> = {
   Families: Home, Members: Users, Councils: Landmark, Associations: UsersRound, Communities: Network, Programs: ListChecks, Institutions: School,
 }
 
-/** The soft colour of the card and the line beside View All of each large count, by its id (the dashboard KPI cards). */
-const KPI_STYLE: Readonly<Record<string, { tone: KpiTone; hint: string }>> = {
-  Families: { tone: 'primary', hint: 'Households of this parish' },
-  Members: { tone: 'info', hint: 'Registered parishioners' },
+/** The muted line under each large count, by its id. */
+const COUNT_HINTS: Readonly<Record<string, string>> = {
+  Families: 'Households of this parish',
+  Members: 'Registered parishioners',
 }
-
-/** The bottom row of a large count (the Donor dashboard KPI card): its line on the left and, when the role may open the list, View All on the right. */
-const kpiActions = (linkId: string, label: string, hint: string | undefined, to: string | undefined) => (
-  <>
-    <Text tone="muted" size="sm">{hint ?? ''}</Text>
-    {to ? <CardLink id={linkId} to={to} arrow outline description={`View all ${label.toLowerCase()}`}>View All</CardLink> : null}
-  </>
-)
 
 /** The neutral icon and the empty sentence of each sacrament register, by the menu feature. */
 const SACRAMENT_STYLE: Readonly<Record<number, { icon: AppIconComponent; empty: string }>> = {
@@ -48,11 +40,12 @@ const SACRAMENT_STYLE: Readonly<Record<number, { icon: AppIconComponent; empty: 
 }
 
 /**
- * The Parish 360 View (`/parish-360`, feature 111, owner decision O5): a read-only overview of the signed-in parish laid out like a form page: ONE panel (`SectionPanel`: the page title band on top,
- * light surface, no dark colours) whose sections are separated by hairlines and share one header (soft icon tile, bold title, one description line, 2 px rule, View All at the end). In order: Parish
- * Profile (identity, pills, the Parish and Contact facts in two soft boxes), Parish At A Glance (two dashboard KPI cards, View All where the role may open the list), Community And Organizations (icon tiles), Clergy beside Upcoming
- * Activities, Recent Sacramental Activity (the five sacraments as tiles) and Bereavement And Funerals. An empty list is a friendly `EmptyState`. The server sends names only for
- * the sections the role may read (a role 10 Member sees the counts but no register entry); a link is shown only when the menu shows its page. The parish's schools (legacy OptionC Diocese API) are not shown yet.
+ * The Parish 360 View (`/parish-360`, feature 111, owner decision O5): a read-only overview of the signed-in parish as a neutral bento composition inside ONE panel (`SectionPanel`: the page title band on top, light surface, no dark colours):
+ * white cards on a quiet grey body, one asymmetrical 12-column grid (`BentoGrid`), each section composed for its content, the theme colour only on links, focus and hover. Row by row: the identity card (logo or monogram, the diocese and deanery
+ * as a small line, the name, the address, View Parish) beside Parish At A Glance (Families and Members as large figures, View All where the role may open the list); Parish Information beside Contact Information (muted label over a medium value);
+ * Community & Organizations (five equal count tiles); Clergy (an editorial profile list, the parish priest first and larger) beside Upcoming Activities (an agenda); Recent Sacramental Activity beside Bereavement & Funerals. An empty list is a
+ * friendly `EmptyState`; a card whose section the role may not read leaves its neighbour the whole row. The server sends names only for the sections the role may read (a role 10 Member sees the counts but no register entry); a link is shown only
+ * when the menu shows its page. The parish's schools (legacy OptionC Diocese API) are not shown yet.
  */
 export default function Parish360Page() {
   //#region Hooks
@@ -79,7 +72,7 @@ export default function Parish360Page() {
   const { parish, access, counts, clergy, recentSacraments, upcomingActivities } = view.data
   const parishPath = linkTo(PARISH_360_PATHS.parish)
   const facts = parish360Facts(parish)
-  const pills = [parish.dioceseName, parish.vicariateName].filter((pill): pill is string => Boolean(pill))
+  const eyebrow = joinFilled([parish.dioceseName, parish.vicariateName], ' · ')
   const countOf = (id: string) => PARISH_360_COUNTS.filter((count) => count.id === id)
   const sacraments = readableSacraments(access)
   const funeral = readableRegisters(access).find((register) => register.featureId === PARISH_360_FUNERAL_FEATURE_ID)
@@ -87,141 +80,151 @@ export default function Parish360Page() {
   const funeralList = funeral ? linkTo(funeral.listPath) : undefined
   const viewAll = (id: string, path: string | undefined, label: string) => (path === undefined ? undefined : <CardLink id={id} to={path} arrow description={`View all ${label}`}>View All</CardLink>)
 
+  const pastorsPath = linkTo(PARISH_360_PATHS.ourPastors)
+  const showClergy = access.canReadClergy
+  const showActivities = access.canReadActivities
+  const showSacraments = sacraments.length > 0
+  const showFunerals = funeral !== undefined
+  const infoItems = (list: typeof facts) => list.map((fact) => ({ id: fact.id, label: fact.label, value: fact.value }))
+
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SectionPanel>
-        <Section
-          id="secParish360Profile"
-          title="Parish Profile"
-          description="Who the parish is and how to reach it"
-          icon={<Icon as={Church} size="lg" />}
-          actions={parishPath === undefined ? undefined : <CardLink id="lnkParish360OpenParish" to={parishPath} arrow description="View parish details">View Parish</CardLink>}
-        >
-          <Stack gap={5}>
-            <Row gap={4}>
-              <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
-              <Stack gap={1}>
-                <Text id="txtParish360ParishName" size="lg" weight="semibold">{parish.parishName}</Text>
-                <Row gap={1}>
-                  <Icon as={MapPin} size="sm" />
-                  <Text id="txtParish360Address" tone="muted">{parish360Address(parish)}</Text>
-                </Row>
-                <Row gap={2} wrap>{pills.map((pill) => <Badge key={pill} tone="primary">{pill}</Badge>)}</Row>
-              </Stack>
-            </Row>
-            <Grid cols={2}>
-              <TertiaryCard title="Parish">
-                <Grid cols={2}>
-                  {facts.slice(0, 4).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
-                </Grid>
-              </TertiaryCard>
-              <TertiaryCard title="Contact">
-                <Grid cols={2}>
-                  {facts.slice(4).map((fact) => <Fact key={fact.id} id={fact.id} label={fact.label} value={fact.value} />)}
-                </Grid>
-              </TertiaryCard>
-            </Grid>
-          </Stack>
-        </Section>
-
-        <Section id="secParish360Glance" title="Parish At A Glance" description="The size of the parish community" icon={<Icon as={Cross} size="lg" />}>
-          <Grid cols={2}>
-            {PARISH_360_KPI_IDS.flatMap(countOf).map((count) => (
-              <KpiCard
-                key={count.id}
-                id={`crdParish360${count.id}`}
-                label={count.label}
-                value={countText(counts[count.countKey])}
-                zero={counts[count.countKey] === 0}
-                tone={KPI_STYLE[count.id]?.tone}
-                icon={<Icon as={COUNT_ICONS[count.id] ?? Building2} size="lg" />}
-                actions={kpiActions(`lnkParish360${count.id}`, count.label, KPI_STYLE[count.id]?.hint, linkTo(count.path))}
+        <PanelBody>
+          <BentoGrid>
+            <BentoCell span={7}>
+              <IdentityHero
+                id="crdParish360Hero"
+                name={parish.parishName}
+                imageSrc={toImageDataUrl(parish.logo, parish.logoContentType)}
+                eyebrow={eyebrow}
+                place={<Text as="span" id="txtParish360Address" tone="muted" breakWords>{parish360Address(parish)}</Text>}
+                placeIcon={<Icon as={MapPin} size="sm" />}
+                actions={parishPath === undefined ? undefined : <CardLink id="lnkParish360OpenParish" to={parishPath} arrow outline description="View parish details">View Parish</CardLink>}
               />
-            ))}
-          </Grid>
-        </Section>
+            </BentoCell>
 
-        <Section id="secParish360Organizations" title="Community And Organizations" description="Groups and ministries that gather the parish" icon={<Icon as={Network} size="lg" />}>
-          <MetricGrid
-            id="listParish360Organizations"
-            items={PARISH_360_ORGANIZATION_IDS.flatMap(countOf).map((count) => ({
-              id: count.id,
-              label: count.label,
-              value: countText(counts[count.countKey]),
-              zero: counts[count.countKey] === 0,
-              icon: <Icon as={COUNT_ICONS[count.id] ?? Building2} size="md" />,
-              to: linkTo(count.path),
-            }))}
-          />
-        </Section>
+            <BentoCell span={5} half>
+              <PortalCard id="crdParish360Glance" title="Parish At A Glance" description="The size of the parish community">
+                <Grid cols={2} gap={5}>
+                  {PARISH_360_KPI_IDS.flatMap(countOf).map((count) => {
+                    const to = linkTo(count.path)
+                    return (
+                      <MetricCard
+                        key={count.id}
+                        id={`crdParish360${count.id}`}
+                        label={count.label}
+                        value={countText(counts[count.countKey])}
+                        zero={counts[count.countKey] === 0}
+                        icon={<Icon as={COUNT_ICONS[count.id] ?? Building2} size="md" />}
+                        hint={COUNT_HINTS[count.id]}
+                        action={to ? <CardLink id={`lnkParish360${count.id}`} to={to} arrow description={`View all ${count.label.toLowerCase()}`}>View All</CardLink> : undefined}
+                      />
+                    )
+                  })}
+                </Grid>
+              </PortalCard>
+            </BentoCell>
 
-        <SectionRow>
-          <Show when={access.canReadClergy}>
-            <Section id="secParish360Clergy" title="Clergy" description="The parish priest and the pastors serving the parish" icon={<Icon as={UserRound} size="lg" />} actions={viewAll('lnkParish360ClergyViewAll', linkTo(PARISH_360_PATHS.ourPastors), 'clergy')}>
-              {clergy.length === 0 ? (
-                <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
-              ) : (
-                <RowList id="Parish360Clergy" items={clergy.map((person) => ({ id: intToText(person.userId), leading: <Avatar name={person.name} size="md" />, primary: person.name, secondary: person.email, badge: person.roleName }))} />
-              )}
-            </Section>
-          </Show>
-          <Show when={access.canReadActivities}>
-            <Section id="secParish360Activities" title="Upcoming Activities" description="What is next on the parish calendar" icon={<Icon as={CalendarDays} size="lg" />} actions={viewAll('lnkParish360ActivitiesViewAll', linkTo(PARISH_360_PATHS.activities), 'activities')}>
-              {upcomingActivities.length === 0 ? (
-                <EmptyState compact title="No upcoming activities." icon={<Icon as={CalendarDays} size="md" />} />
-              ) : (
-                <RowList id="Parish360Activities" items={upcomingActivities.map((activity) => ({ id: intToText(activity.id), primary: activity.title, secondary: `${formatDateTime(activity.startsAt)} | ${activity.parentName}` }))} />
-              )}
-            </Section>
-          </Show>
-        </SectionRow>
+            <BentoCell span={5} half>
+              <PortalCard id="crdParish360Information" title="Parish Information" description="Who the parish is" icon={<Icon as={Church} size="md" />}>
+                <DefinitionGrid items={infoItems(facts.slice(0, 4))} />
+              </PortalCard>
+            </BentoCell>
+            <BentoCell span={7}>
+              <PortalCard id="crdParish360Contact" title="Contact Information" description="How to reach the parish" icon={<Icon as={Phone} size="md" />}>
+                <DefinitionGrid items={infoItems(facts.slice(4))} />
+              </PortalCard>
+            </BentoCell>
 
-        <Show when={sacraments.length > 0}>
-          <Section id="secParish360Sacraments" title="Recent Sacramental Activity" description="The latest entries of each sacramental register" icon={<Icon as={BookMarked} size="lg" />}>
-            <RegisterList
-              id="Parish360Register"
-              rows={sacraments.map((register) => {
-                const style = SACRAMENT_STYLE[register.featureId]
-                const listPath = linkTo(register.listPath)
-                return {
-                  id: intToText(register.featureId),
-                  title: register.title,
-                  icon: <Icon as={style?.icon ?? Cross} />,
-                  emptyText: style?.empty ?? 'No recent entries.',
-                  viewAllPath: listPath,
-                  entries: entriesOfRegister(recentSacraments, register.featureId).map((entry) => ({
-                    id: intToText(entry.id),
-                    primary: entry.name,
-                    secondary: formatDate(entry.sacramentDate),
-                    to: listPath === undefined ? undefined : register.entryPath,
-                    state: { id: entry.id },
-                  })),
-                }
-              })}
-            />
-          </Section>
-        </Show>
-
-        <SectionRow>
-          <Show when={funeral !== undefined}>
-            <Section id="secParish360Funerals" title="Bereavement And Funerals" description="Pastoral care for grieving families" icon={<Icon as={HandHeart} size="lg" />} actions={viewAll('lnkParish360FuneralsViewAll', funeralList, 'bereavement and funerals')}>
-              {funeralEntries.length === 0 ? (
-                <EmptyState compact title="No recent bereavement or funeral records." icon={<Icon as={HandHeart} size="md" />} />
-              ) : (
-                <RowList
-                  id="Parish360Funerals"
-                  items={funeralEntries.map((entry) => ({
-                    id: intToText(entry.id),
-                    primary: entry.name,
-                    secondary: formatDate(entry.sacramentDate),
-                    action: funeral && funeralList !== undefined ? <CardLink id={`lnkParish360FuneralsView${intToText(entry.id)}`} to={funeral.entryPath} state={{ id: entry.id }} description={`View ${entry.name}`}>View</CardLink> : undefined,
+            <BentoCell span={12}>
+              <PortalCard id="crdParish360Organizations" title="Community & Organizations" description="Groups and ministries that gather the parish" icon={<Icon as={Network} size="md" />}>
+                <CountTileGrid
+                  id="listParish360Organizations"
+                  items={PARISH_360_ORGANIZATION_IDS.flatMap(countOf).map((count) => ({
+                    id: count.id,
+                    label: count.label,
+                    value: countText(counts[count.countKey]),
+                    zero: counts[count.countKey] === 0,
+                    icon: <Icon as={COUNT_ICONS[count.id] ?? Building2} size="md" />,
+                    to: linkTo(count.path),
                   }))}
                 />
-              )}
-            </Section>
-          </Show>
-        </SectionRow>
+              </PortalCard>
+            </BentoCell>
+
+            <Show when={showClergy}>
+              <BentoCell span={showActivities ? 5 : 12} half={showActivities}>
+                <PortalCard id="crdParish360Clergy" title="Clergy" description="The parish priest and the pastors serving the parish" icon={<Icon as={UserRound} size="md" />} actions={viewAll('lnkParish360ClergyViewAll', pastorsPath, 'clergy')}>
+                  {clergy.length === 0 ? (
+                    <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
+                  ) : (
+                    <ProfileList id="listParish360Clergy" items={clergy.map((person) => ({ id: intToText(person.userId), name: person.name, designation: person.roleName, contact: person.email, contactIcon: <Icon as={Mail} size="xs" />, lead: person.isParishPriest }))} />
+                  )}
+                </PortalCard>
+              </BentoCell>
+            </Show>
+            <Show when={showActivities}>
+              <BentoCell span={showClergy ? 7 : 12} half={showClergy}>
+                <PortalCard id="crdParish360Activities" title="Upcoming Activities" description="What is next on the parish calendar" icon={<Icon as={CalendarDays} size="md" />} actions={viewAll('lnkParish360ActivitiesViewAll', linkTo(PARISH_360_PATHS.activities), 'activities')}>
+                  {upcomingActivities.length === 0 ? (
+                    <EmptyState compact title="No upcoming activities." description="New parish activities will appear here once they are scheduled." icon={<Icon as={CalendarDays} size="md" />} />
+                  ) : (
+                    <AgendaList id="listParish360Activities" items={upcomingActivities.map((activity) => ({ id: intToText(activity.id), title: activity.title, ...activityDateParts(activity.startsAt), when: formatDateTime(activity.startsAt), whenIcon: <Icon as={Clock} size="xs" />, where: activity.parentName }))} />
+                  )}
+                </PortalCard>
+              </BentoCell>
+            </Show>
+
+            <Show when={showSacraments}>
+              <BentoCell span={showFunerals ? 8 : 12}>
+                <PortalCard id="crdParish360Sacraments" title="Recent Sacramental Activity" description="The latest entries of each sacramental register" icon={<Icon as={BookMarked} size="md" />}>
+                  <RegisterList
+                    id="Parish360Register"
+                    rows={sacraments.map((register) => {
+                      const style = SACRAMENT_STYLE[register.featureId]
+                      const listPath = linkTo(register.listPath)
+                      return {
+                        id: intToText(register.featureId),
+                        title: register.title,
+                        icon: <Icon as={style?.icon ?? Cross} />,
+                        emptyText: style?.empty ?? 'No recent entries.',
+                        viewAllPath: listPath,
+                        entries: entriesOfRegister(recentSacraments, register.featureId).map((entry) => ({
+                          id: intToText(entry.id),
+                          primary: entry.name,
+                          secondary: formatDate(entry.sacramentDate),
+                          to: listPath === undefined ? undefined : register.entryPath,
+                          state: { id: entry.id },
+                        })),
+                      }
+                    })}
+                  />
+                </PortalCard>
+              </BentoCell>
+            </Show>
+            <Show when={showFunerals}>
+              <BentoCell span={showSacraments ? 4 : 12}>
+                <PortalCard id="crdParish360Funerals" title="Bereavement & Funerals" description="Pastoral care for grieving families" icon={<Icon as={HandHeart} size="md" />} actions={viewAll('lnkParish360FuneralsViewAll', funeralList, 'bereavement and funerals')}>
+                  {funeralEntries.length === 0 ? (
+                    <EmptyState compact title="No recent bereavement or funeral records." icon={<Icon as={HandHeart} size="md" />} />
+                  ) : (
+                    <RowList
+                      id="Parish360Funerals"
+                      items={funeralEntries.map((entry) => ({
+                        id: intToText(entry.id),
+                        primary: entry.name,
+                        secondary: formatDate(entry.sacramentDate),
+                        action: funeral && funeralList !== undefined ? <CardLink id={`lnkParish360FuneralsView${intToText(entry.id)}`} to={funeral.entryPath} state={{ id: entry.id }} description={`View ${entry.name}`}>View</CardLink> : undefined,
+                      }))}
+                    />
+                  )}
+                </PortalCard>
+              </BentoCell>
+            </Show>
+          </BentoGrid>
+        </PanelBody>
       </SectionPanel>
     </Stack>
   )

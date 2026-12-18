@@ -40,6 +40,5 @@ export interface VicariateProfile {
   mobile: string
   landline: string | null
   email: string
-  notes: string | null
   parishCount: number
 }

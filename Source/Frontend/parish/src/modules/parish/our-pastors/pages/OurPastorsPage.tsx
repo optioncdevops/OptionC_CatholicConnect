@@ -23,7 +23,7 @@ export default function OurPastorsPage() {
   const columns = useMemo<ColumnDef<PastorRow>[]>(() => [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'role', header: 'Role', accessorKey: 'roleName', cell: ({ row }) => <Badge tone={clergyRoleTone(row.original)}>{row.original.roleName}</Badge> },
-    { id: 'email', header: 'Email', accessorKey: 'email' },
+    { id: 'email', header: 'Email', accessorFn: (row) => row.email || '-' },
   ], [])
   //#endregion
 

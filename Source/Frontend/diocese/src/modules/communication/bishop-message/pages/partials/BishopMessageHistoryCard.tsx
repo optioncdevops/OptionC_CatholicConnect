@@ -106,7 +106,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
         <Show when={timeZoneId}><Text id="txtBishopMessageTimeZone" tone="subtle">{`Dates and times are shown in ${timeZoneLabel(timeZoneId)}.`}</Text></Show>
         <Show when={!timeZoneId}><Alert tone="info" title="Time Zone">{`No diocese time zone is set, so dates follow your browser (${browserTimeZoneId()}). An administrator can set it in General Settings.`}</Alert></Show>
         <Show when={history.error}><Alert tone="danger" title="Message History">{errorMessage(history.error)}</Alert></Show>
-        <FilterBar>
+        <FilterBar fit>
           <DatePicker clearable={false} name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
           <DatePicker clearable={false} name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
           <Show when={range.from !== defaultBishopMessageRange().from || range.to !== defaultBishopMessageRange().to}>

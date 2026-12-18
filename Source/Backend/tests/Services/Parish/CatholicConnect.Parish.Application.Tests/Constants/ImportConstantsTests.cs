@@ -36,6 +36,13 @@ namespace CatholicConnect.Parish.Application.Tests.Constants
             Assert.Equal([ParishMessages.PasswordInvalid], ImportErrorMessages.Describe((long)StaffImportErrors.PasswordInvalid, ImportErrorMessages.Staff));
         }
 
+        /// <summary>The flag script 937 sets for a young member with sign-in access has its message.</summary>
+        [Fact]
+        public void Describe_SignInUnderAge_IsDescribed()
+        {
+            Assert.Equal([ParishMessages.SignInUnderAge], ImportErrorMessages.Describe(536870912, ImportErrorMessages.Member));
+        }
+
         [Fact]
         public void Describe_NullMap_Throws()
         {

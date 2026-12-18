@@ -40,6 +40,8 @@ export interface ServerSideConfig {
   total: number
   state: TableState
   onStateChange: (state: TableState) => void
+  /** Offer an "All" row count: every page of the list is read (100 rows a call) and shown at once; only for a list that stays small (a member's own requests), never a growing one (F-14). */
+  allowAll?: boolean
 }
 
 /**

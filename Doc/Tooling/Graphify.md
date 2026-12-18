@@ -8,14 +8,18 @@ The graph is built on your own computer, offline, with no API key and no model c
 
 ```powershell
 .\scripts\setup-graphify.ps1             # installs the pinned Graphify with uv, builds the graph if there is none
-.\scripts\setup-graphify.ps1 -Status     # tool version, graph age, commits and files it is behind
-.\scripts\setup-graphify.ps1 -Refresh    # rebuild when the graph is behind the current commit
+.\scripts\setup-graphify.ps1 -Status     # tool version, graph age, what it is behind, and a CURRENT or STALE verdict
+.\scripts\setup-graphify.ps1 -Check      # one line and an exit code: 0 current, 1 behind, 2 no graph
+.\scripts\setup-graphify.ps1 -Refresh    # rebuild when the graph is behind the code (a current graph is left alone)
 .\scripts\setup-graphify.ps1 -Rebuild    # rebuild from scratch
 ```
 
 - Needs `git` and `uv` (`winget install --id astral-sh.uv -e`; `uv` fetches Python 3.12 itself). The script never commits, never pushes and writes only to `graphify-out/` and the `uv` tool environment.
-- A build takes about 150 s and produces about 60 MB. Every build starts from an empty `graphify-out/`, because `update` and `extract` re-read every file anyway and a reused graph keeps the nodes of deleted code.
-- Run `-Status` after `git pull` or a branch switch. Rebuild when it says the graph is behind.
+- A build takes about 150 to 200 s and produces about 170 MB (December 2026: about 90,000 nodes and 262,000 edges; the figures in the measurement table below are those of 17 November). Every build starts from an empty `graphify-out/`, because `update` and `extract` re-read every file anyway and a reused graph keeps the nodes of deleted code.
+- Run `-Check` (or `-Status`) after `git pull` or a branch switch, and at the start of a session in which you will look for code. When it says STALE, run `-Refresh`.
+- **Nothing updates the graph by itself.** There is no git hook and no scheduled job (owner decision, "Not used, on purpose" below), so it stays as old as its last build. On 2026-12-17 the graph was built on 18 November and was 435 commits behind: that is the "it does not update" symptom.
+- **What "behind" means.** The graph is current when no commit and no uncommitted edit to the indexed code (`Source` and `.graphifyignore`, without `Source/Backend/tests` and `Source/Tests`, which are not indexed) came after the build. After each build the script writes `graphify-out/.build-stamp.json` (commit and a hash of the uncommitted edits it was built with), so a graph built with your edits in the tree is CURRENT until you edit again. Before 2026-12-17 any uncommitted file counted as behind, so `-Refresh` rebuilt every time and `-Status` never said current on a working tree with changes.
+- **A build removes everything in `graphify-out/`.** Files you put there yourself (a `graph.html` view, an analysis) are named in the build output and then deleted; keep them elsewhere.
 
 ## What is indexed (`.graphifyignore`)
 
@@ -55,7 +59,7 @@ Exit code 3 means the name is ambiguous. Why: a C# type used in other files is a
 - **No runtime wiring.** `Program.cs` and `GlobalUsings.cs` (194 files in all) produce no symbols: DI registration, middleware order, YARP routes and filters are not in the graph. Two Event repositories (`AttendeeRepository.cs`, `BookingRepository.cs`) hit parser errors and are only partly indexed.
 - **SQL is partial.** T-SQL procedures, tables, views and indexes are nodes, and `reads_from`, `writes_to` and `indexes` edges exist, but columns are not nodes, some procedure labels contain the parameter list text, and an object redefined in several numbered scripts (220 labels) appears once per script with nothing that says which is current. Read the highest numbered script, and `Source/Database/README.md`, for the truth. A C# repository links to the `StoredProcedure.cs` name, not to the SQL body.
 - **Frontend copies.** The shared code is indexed from `parish` only (and `donor`).
-- **It can be behind.** Check with `-Status`.
+- **It can be behind.** Check with `-Check` or `-Status`; a STALE graph is a map of older code, open the real file.
 - Tests are not in the graph: tests mirror the source folders, so find them by path.
 
 ## Updating the pinned version

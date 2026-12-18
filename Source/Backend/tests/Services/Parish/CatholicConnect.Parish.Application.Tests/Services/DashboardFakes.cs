@@ -25,5 +25,16 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Dashboard);
         }
+
+        /// <summary>Gets or sets the time zone answered by GetTimeZoneIdAsync, or null when the diocese has none.</summary>
+        public string? TimeZoneId { get; set; }
+
+        /// <summary>Counts the call and returns the configured time zone.</summary>
+        /// <returns>The configured time zone.</returns>
+        public Task<string?> GetTimeZoneIdAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(TimeZoneId);
+        }
     }
 }

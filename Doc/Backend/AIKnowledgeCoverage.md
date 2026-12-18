@@ -53,7 +53,7 @@ A catalog version belongs to one portal (`KnowledgeVersion.PortalCode`); every p
 - **Parish `/virtual-store/*` rows** (inventory, sales, returns, reports, orders, shop, delivery, payments) are access-right rows of tabs of the one Virtual Store page: they have no route in the app, so their packs are never read; the Virtual Store pack carries every tab and is the largest pack.
 - **Menu rows that exist only in the live database** (shared Parish menu: Id 58 now Parish Calendar, 300 My Family group, 301 Family Profile, 302 Sacramental Records, 303 Households): no numbered script holds them and the app has no route for them, so the replay of the scripts does not see them. Load with `-MenuDatabase <database>` (read-only SELECT of `{Portal}.ModuleFeature`) and the Draft follows the live menu: a menu row with no route in the app, no curated text and no endpoint gets the short pack "listed in the menu but not available in the portal yet" (template `unavailable`, no fields, no actions); a route of the app the live menu does not list becomes a sub-page. Spanish titles for these five rows are in `curation/parish.json`. Without `-MenuDatabase` the strict freshness view reports them Uncovered.
 - **Not read statically:** services whose controller is a run-time value that no kind table names; they fall back to the feature endpoints of the menu page.
-- **No-rule pages by nature:** Coming Soon pages (Diocese 6 sacramental reports, Parish `/institutes`, `/alerts`) have a purpose and nothing else.
+- **No-rule pages by nature:** Coming Soon pages (Diocese 6 sacramental reports, Parish `/institutes`; `/alerts` was one until 2026-12-16) have a purpose and nothing else.
 
 ## Menu path, buttons and row actions (2026-12-11)
 

@@ -1,3 +1,6 @@
+import { ALL_ROWS_PAGE_SIZE } from '@app/components/dataTable/types'
+import type { ApiResult, PagedResult } from './unwrapEnvelope'
+
 /** The page size used to collect every row: the largest page the API accepts (backend `Constant.Paging.MaxPageSize`). */
 export const EXPORT_PAGE_SIZE = 100
 
@@ -26,4 +29,18 @@ export async function fetchAllPages<T>(fetchPage: (pageNumber: number, pageSize:
     if (page.items.length === 0 || rows.length >= page.totalCount) return rows
   }
   throw new Error(EXPORT_TOO_MANY_ROWS)
+}
+
+/**
+ * Runs a list call for one page, or for "All" (a page size from the table's All choice): then every page is read at `EXPORT_PAGE_SIZE` rows and answered as one page that holds all rows.
+ * Only a list opted in with the table's `server.allowAll` can ask for it; the page cap of the API (100) and `EXPORT_MAX_PAGES` still apply.
+ */
+export async function fetchPageOrAll<Q extends { pageNumber: number; pageSize: number }, T>(query: Q, fetchPage: (query: Q) => Promise<ApiResult<PagedResult<T>>>): Promise<ApiResult<PagedResult<T>>> {
+  if (query.pageSize < ALL_ROWS_PAGE_SIZE) return fetchPage(query)
+  let last: ApiResult<PagedResult<T>> | undefined
+  const items = await fetchAllPages<T>(async (pageNumber, pageSize) => {
+    last = await fetchPage({ ...query, pageNumber, pageSize })
+    return last.data
+  })
+  return { data: { items, totalCount: items.length, pageNumber: 1, pageSize: items.length }, statusCode: last?.statusCode ?? 200, statusMessage: last?.statusMessage ?? '' }
 }

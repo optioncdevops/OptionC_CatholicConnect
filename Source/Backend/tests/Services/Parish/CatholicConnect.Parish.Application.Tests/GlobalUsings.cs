@@ -318,6 +318,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Output.SurveyResponse;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.UserRight;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.WorshipPlanner;
 global using CatholicConnect.Parish.Infrastructure.Repositories.Announcement;
+global using CatholicConnect.Parish.Infrastructure.Repositories.Authentication;
 global using CatholicConnect.Parish.Infrastructure.Repositories.ConnectCard;
 global using CatholicConnect.Parish.Infrastructure.Repositories.MemberProfile;
 global using CatholicConnect.Parish.Infrastructure.Repositories.PastorMessage;

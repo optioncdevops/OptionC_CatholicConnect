@@ -12,6 +12,7 @@ import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
@@ -65,7 +66,7 @@ export default function MassRequestFormPage() {
 
   //#region Form
   const isMemberView = options.data?.isMemberView === true
-  const schema = useMemo(() => massRequestSchema(isMemberView), [isMemberView])
+  const schema = useMemo(() => massRequestSchema(isMemberView, existing.data?.firstChoiceDate), [isMemberView, existing.data?.firstChoiceDate])
   const stored = useMemo(() => (isEdit ? (existing.data ? toMassRequestFormValues(existing.data) : undefined) : (options.data ? emptyMassRequest(options.data) : undefined)), [isEdit, existing.data, options.data])
   const { control, handleSubmit, setValue, getValues, formState: { isSubmitting, isDirty } } = useForm<MassRequestFormValues>({ resolver: zodResolver(schema), defaultValues: emptyMassRequest(), values: stored })
   const [requesterKind, memberId] = useWatch({ control, name: ['requesterKind', 'memberId'] })
@@ -90,6 +91,7 @@ export default function MassRequestFormPage() {
   //#endregion
 
   //#region Functions
+  const today = todayIsoDate()
   const canSave = access.canWrite && (!isEdit || (existing.data !== undefined && isRequested(existing.data)))
   const goToList = () => { void navigate(MASS_REQUEST_PATHS.list) }
   //#endregion
@@ -124,6 +126,9 @@ export default function MassRequestFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Show when={isMemberView}>
+        <Alert id="txtMassRequestSteps" tone="info" title="How It Works">The parish office approves or rejects your request. The Mass Requests page shows the answer.</Alert>
+      </Show>
       <Form id="formMassRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={!isMemberView}>
@@ -151,11 +156,11 @@ export default function MassRequestFormPage() {
           <FormGrid>
             <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish" required placeholder="Select parish" options={churchOptions} />
             <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
-            <FormTextField control={control} id="txtIntention" name="intention" label="Intention" required placeholder="Enter intention" maxLength={MASS_REQUEST_FIELD_LIMITS.intention} />
-            <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" />
-            <FormTextField control={control} id="dtpSecondChoiceDate" name="secondChoiceDate" label="Second Choice Date" type="date" placeholder="Select second choice date" />
+            <FormTextarea control={control} id="txtaIntention" name="intention" label="Intention" required placeholder="Enter intention" rows={2} maxLength={MASS_REQUEST_FIELD_LIMITS.intention} showCount />
+            <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" min={today} />
+            <FormTextField control={control} id="dtpSecondChoiceDate" name="secondChoiceDate" label="Second Choice Date" type="date" placeholder="Select second choice date" min={today} />
             <FormSpan>
-              <FormTextarea control={control} id="txtaAdditionalInformation" name="additionalInformation" label="Additional Information" placeholder="Enter additional information" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.additionalInformation} />
+              <FormTextarea control={control} id="txtaAdditionalInformation" name="additionalInformation" label="Additional Information" placeholder="Enter additional information" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.additionalInformation} showCount />
             </FormSpan>
           </FormGrid>
         </FormSection>

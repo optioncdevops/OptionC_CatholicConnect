@@ -17,13 +17,12 @@ interface NovenaCardProps {
 
 /**
  * One novena card, as in the parish prototype: title and status badge, the dates, the nine-day grid, the prayer in serif type,
- * the note, and a footer with Join Novena, or the joined status with the reminder and the intention.
+ * the note and the feast note (both, each when entered), and a footer with Join Novena, or the joined status with the reminder and the intention.
  */
 export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin, onLeave }: NovenaCardProps) {
   //#region Render
   const key = intToText(novena.id)
   const reminder = reminderLine(novena)
-  const summaryNote = novena.note !== '' ? novena.note : novena.feastNote
   const done = novena.status === NOVENA_STATUS.completed && allDaysChecked(novena)
   const longNovena = novena.totalDays > NOVENA_STANDARD_DAYS
 
@@ -82,8 +81,11 @@ export function NovenaCard({ novena, canWrite, togglingDay, onToggleDay, onJoin,
       <Show when={novena.prayer !== ''}>
         <PrayerPassage id={`txtNovenaPrayer${key}`} size="sm">{novena.prayer}</PrayerPassage>
       </Show>
-      <Show when={summaryNote !== ''}>
-        <Text size="xs" tone="muted">{summaryNote}</Text>
+      <Show when={novena.note !== ''}>
+        <Text id={`txtNovenaNote${key}`} size="xs" tone="muted">{novena.note}</Text>
+      </Show>
+      <Show when={novena.feastNote !== ''}>
+        <Text id={`txtNovenaFeastNote${key}`} size="xs" tone="muted">{novena.feastNote}</Text>
       </Show>
     </DevotionCard>
   )

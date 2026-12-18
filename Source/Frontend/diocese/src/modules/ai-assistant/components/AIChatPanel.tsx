@@ -213,7 +213,7 @@ export function AIChatPanel({ status, pageTitle }: AIChatPanelProps) {
   //#region Render
   const header = (
     <Row justify="between" gap={2}>
-      <Tabs id={TABS_ID} variant="pill" items={TAB_ITEMS} value={tab} onChange={setTab} />
+      <Tabs id={TABS_ID} items={TAB_ITEMS} value={tab} onChange={setTab} />
       <IconButton id="ibtnNewAIChat" label="New Chat" tone="primary" icon={<Icon as={Plus} size="sm" />} onClick={() => { choose('new') }} />
     </Row>
   )

@@ -7,6 +7,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRadioGroup, FormRequiredNote, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreatePrayerRequest, usePrayerWallSummary } from '../../hooks/usePrayerWall'
 import type { PrayerRequestFormValues } from '../../types/PrayerWall.types'
@@ -30,6 +31,7 @@ export function PrayerRequestForm({ pageTitle, autoFocus = false, showCancel = t
   //#region Hooks
   const create = useCreatePrayerRequest()
   const summary = usePrayerWallSummary()
+  const moderation = useFeatureAccess('/prayer-requests')
   //#endregion
 
   //#region States
@@ -41,7 +43,7 @@ export function PrayerRequestForm({ pageTitle, autoFocus = false, showCancel = t
     resolver: zodResolver(prayerRequestSchema),
     defaultValues: emptyPrayerRequest(),
   })
-  const audiences = useMemo(() => audienceOptions(summary.data?.chainMemberCount ?? 0), [summary.data?.chainMemberCount])
+  const audiences = useMemo(() => audienceOptions(summary.data?.chainMemberCount ?? 0, !moderation.canWrite), [summary.data?.chainMemberCount, moderation.canWrite])
   //#endregion
 
   //#region Handlers

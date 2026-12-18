@@ -8,7 +8,7 @@ import { Select } from '@app/components/formControls'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { notify } from '@app/components/feedback'
-import { useMyOrders } from '../../hooks/useStoreOrders'
+import { useMyOrders, useShopOptions } from '../../hooks/useStoreOrders'
 import type { StoreMyOrderRow } from '../../types/StoreOrders.types'
 import { STORE_FULFILMENT_LABEL } from '../../utils/storeDeliveryUtils'
 import { STORE_ORDER_STATUS_OPTIONS, STORE_ORDER_STATUS_VIEW, heldUntilText, isAwaitingPayment, toMyOrderQuery } from '../../utils/storeOrdersUtils'
@@ -28,6 +28,8 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
   const [orderStatus, setOrderStatus] = useState('')
   const [orderId, setOrderId] = useState<number>()
   const { data, isLoading, isFetching, error } = useMyOrders(toMyOrderQuery(orderStatus, state))
+  const shopOptions = useShopOptions()
+  const orderingEnabled = shopOptions.data === undefined || (shopOptions.data.orderingEnabled && shopOptions.data.onlinePaymentAvailable)
   const [payOrder, setPayOrder] = useState<{ orderId: number; totalText: string }>()
   //#endregion
 
@@ -67,7 +69,7 @@ export function MyOrdersTab({ pageTitle }: MyOrdersTabProps) {
         getRowId={(row) => String(row.orderId)}
         loading={isLoading || isFetching}
         emptyTitle="No Orders Found"
-        emptyDescription="Orders you place from the Shop tab appear here."
+        emptyDescription={orderingEnabled ? 'Orders you place from the Shop tab appear here.' : 'Online ordering is not available yet. To buy an item, please visit the parish store.'}
         hidePrint
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />

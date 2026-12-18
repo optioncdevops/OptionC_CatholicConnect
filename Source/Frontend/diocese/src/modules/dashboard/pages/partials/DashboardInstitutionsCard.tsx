@@ -11,6 +11,9 @@ export interface DashboardInstitutionsCardProps {
   institutions: ReturnType<typeof useDashboardInstitutionsCard>['institutions']
 }
 
+/** The figures that say how many institutions there are and whether they are open; the others say who owns them. */
+const STATUS_KEYS: readonly string[] = ['total', 'active', 'closed']
+
 /** The figures as metrics of the shared list. */
 const toMetrics = (figures: readonly DashboardInstitutionFigure[]): MetricItem[] =>
   figures.map((figure) => ({ key: figure.key, label: figure.label, display: formatCount(figure.value), zero: figure.value === 0 }))
@@ -22,6 +25,7 @@ const toMetrics = (figures: readonly DashboardInstitutionFigure[]): MetricItem[]
 export function DashboardInstitutionsCard({ institutions }: DashboardInstitutionsCardProps) {
   //#region Render
   const data = institutions.data
+  const figures = data ? toInstitutionFigures(data) : []
   return (
     <CardCell span="12">
       <Card
@@ -38,8 +42,9 @@ export function DashboardInstitutionsCard({ institutions }: DashboardInstitution
         ) : null}
         {data ? (
           <Stack gap={4}>
-            <MetricList id="lstDashboardInstitutions" items={toMetrics(toInstitutionFigures(data))} />
-            <MetricList id="lstDashboardInstitutionTypes" items={toMetrics(toInstitutionTypeFigures(data))} note={data.types.length === 0 ? 'No institutions yet.' : undefined} />
+            <MetricList id="lstDashboardInstitutionStatus" heading="Status" variant="tiles" items={toMetrics(figures.filter((figure) => STATUS_KEYS.includes(figure.key)))} />
+            <MetricList id="lstDashboardInstitutionOwners" heading="Owned By" variant="tiles" items={toMetrics(figures.filter((figure) => !STATUS_KEYS.includes(figure.key)))} />
+            <MetricList id="lstDashboardInstitutionTypes" heading="By Type" variant="tiles" items={toMetrics(toInstitutionTypeFigures(data))} note={data.types.length === 0 ? 'No institutions yet.' : undefined} />
           </Stack>
         ) : null}
       </Card>

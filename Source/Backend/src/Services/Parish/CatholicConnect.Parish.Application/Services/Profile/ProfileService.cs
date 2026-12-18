@@ -6,7 +6,7 @@ namespace CatholicConnect.Parish.Application.Services.Profile
     /// - Owns the ResultArgs responses of the My Profile page, stores and removes the photo files under the service file root, maps the typed procedure
     ///   outcomes to catalog messages and explicit status codes, and logs failures; the user is always the signed-in one (never a value of the request).
     /// </summary>
-    public class ProfileService(IProfileRepository repository, IFileHandlerService fileHandler, ISmtpMailService mailService, UserContextData userContext, ICfrArcAlertsClient arcAlertsClient, ILogger<ProfileService> logger): IProfileService
+    public class ProfileService(IProfileRepository repository, IMemberProfileRepository memberProfileRepository, IFileHandlerService fileHandler, ISmtpMailService mailService, UserContextData userContext, ICfrArcAlertsClient arcAlertsClient, ILogger<ProfileService> logger): IProfileService
     {
         #region GET Methods
 
@@ -140,6 +140,63 @@ namespace CatholicConnect.Parish.Application.Services.Profile
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ParishLogMessages.GetPhotoFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the photo the page header shows for the signed-in user as an image file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show the uploaded photo next to the name in the header for every role; the browser never receives a path.
+        /// Request Flow: ProfileController.GetAccountPhoto() -> ProfileService.GetAccountPhotoAsync() -> IMemberProfileRepository.GetPhotoFileNameAsync(), IProfileRepository.GetPhotoFileNameAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A parishioner (ParishRoleIds.Member) uploads the photo of the member record and the staff the photo of the account, so the member photo comes first for
+        /// a parishioner and the account photo first for every other role; the other one is used when the first is not there.
+        /// Repository Interaction: Calls IMemberProfileRepository.GetPhotoFileNameAsync() (the own member) and IProfileRepository.GetPhotoFileNameAsync().
+        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound (neither photo); InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the file.</returns>
+        public async Task<ResultArgs> GetAccountPhotoAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    (string Folder, string? FileName) member = (ParishFilePaths.MemberPhotoFolder, await memberProfileRepository.GetPhotoFileNameAsync(null));
+                    (string Folder, string? FileName) account = (ParishFilePaths.PhotoFolder, await repository.GetPhotoFileNameAsync());
+                    (string Folder, string? FileName)[] candidates = userContext.RoleId == ParishRoleIds.Member ? [member, account] : [account, member];
+                    FileDownloadResult? photo = null;
+                    foreach (var (folder, fileName) in candidates)
+                    {
+                        byte[]? content = photo is not null || fileName is null ? null : await fileHandler.GetFileAsync(folder, fileName);
+                        if (content is not null)
+                        {
+                            photo = new FileDownloadResult
+                            {
+                                Content = content,
+                                ContentType = string.Equals(Path.GetExtension(fileName), ParishSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? ParishFilePaths.PngContentType : ParishFilePaths.JpegContentType
+                            };
+                        }
+                    }
+
+                    result.StatusCode = photo is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                    result.StatusMessage = photo is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = photo;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetAccountPhotoFailed, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

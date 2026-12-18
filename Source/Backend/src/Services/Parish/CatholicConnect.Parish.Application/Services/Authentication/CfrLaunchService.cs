@@ -66,6 +66,11 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
                             result.StatusCode = ErrorCodes.NotFound;
                             result.StatusMessage = ParishMessages.LaunchAccountNotFound;
                         }
+                        else if (account.IsUnderAge)
+                        {
+                            result.StatusCode = ErrorCodes.Forbidden;
+                            result.StatusMessage = ParishMessages.AccountUnderAge;
+                        }
                         else if (!account.IsActive)
                         {
                             result.StatusCode = ErrorCodes.Forbidden;

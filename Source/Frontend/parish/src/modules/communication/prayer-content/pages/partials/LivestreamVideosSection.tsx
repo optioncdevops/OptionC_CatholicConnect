@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import { Video, Play } from '@app/components/icons/fontAwesome'
 import { Stack } from '@app/components/layout'
-import { TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { LivestreamEventsSection } from './LivestreamEventsSection'
 import { ParishVideosSection } from './ParishVideosSection'
 
 type MediaTab = 'events' | 'videos'
 
 const MEDIA_TABS: TabItem<MediaTab>[] = [
-  { key: 'events', id: 'tabContentMediaEvents', label: 'Livestream Events' },
-  { key: 'videos', id: 'tabContentMediaVideos', label: 'Videos' },
+  { key: 'events', id: 'tabContentMediaEvents', label: 'Livestream Events', icon: <Icon as={Video} /> },
+  { key: 'videos', id: 'tabContentMediaVideos', label: 'Videos', icon: <Icon as={Play} /> },
 ]
 
 interface LivestreamVideosSectionProps {

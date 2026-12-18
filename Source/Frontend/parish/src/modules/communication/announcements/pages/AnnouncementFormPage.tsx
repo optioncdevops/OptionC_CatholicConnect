@@ -71,6 +71,8 @@ export default function AnnouncementFormPage() {
   //#endregion
 
   //#region Render
+  // A new announcement needs the write right; a reader who types the address goes back to the list (the API refuses the save as well).
+  if (!isEdit && !access.canWrite) return <Navigate to="/announcements" replace />
   if (isEdit && id === undefined) return <Navigate to="/announcements" replace />
   if (options.isLoading || (isEdit && existing.isLoading)) return <PageSpinner />
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>

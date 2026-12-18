@@ -7,7 +7,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -89,7 +89,7 @@ export default function TrainingListPage() {
         title={TRAINING_TITLE}
         actions={access.canWrite && tab === 'events' ? <Button id="btnAddTrainingEvent" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(TRAINING_PATHS.add) }}>Add Event</Button> : undefined}
       />
-      <ButtonNavbar id="navTraining" ariaLabel="Choose Section" items={TRAINING_TABS} value={tab} onChange={setTab} />
+      <Tabs id="navTraining" items={TRAINING_TABS} value={tab} onChange={setTab} />
       {tab === 'events' ? (
         <Stack gap={6}>
           <FilterBar>

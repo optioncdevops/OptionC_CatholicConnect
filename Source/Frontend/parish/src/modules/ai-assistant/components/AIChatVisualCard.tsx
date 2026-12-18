@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
+import { ChartColumn, List } from '@app/components/icons/fontAwesome'
 import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
 import { Grid, Heading, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { ProgressBar, TabPanel, Tabs, TertiaryCard, type TabItem } from '@app/components/ui'
+import { Icon, ProgressBar, TabPanel, Tabs, TertiaryCard, type TabItem } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import type { AIVisualBar, AIVisualCard } from '../types/AIAssistant.types'
 import { aiVisualBarMax } from '../utils/aiAssistantUtils'
@@ -27,8 +28,8 @@ export function AIChatVisualCard({ messageKey, card }: AIChatVisualCardProps) {
   const chartTabId = `tabAIVisual${messageKey}Chart`
   const tableTabId = `tabAIVisual${messageKey}Table`
   const viewItems = useMemo<TabItem<VisualView>[]>(() => [
-    { key: 'chart', id: chartTabId, label: 'Bar Chart' },
-    { key: 'table', id: tableTabId, label: 'Table' },
+    { key: 'chart', id: chartTabId, label: 'Bar Chart', icon: <Icon as={ChartColumn} size="sm" /> },
+    { key: 'table', id: tableTabId, label: 'Table', icon: <Icon as={List} size="sm" /> },
   ], [chartTabId, tableTabId])
   //#endregion
 
@@ -55,7 +56,7 @@ export function AIChatVisualCard({ messageKey, card }: AIChatVisualCardProps) {
           </Grid>
         </Show>
         <Show when={card.charts.length > 0}>
-          <Tabs id={tabsId} variant="pill" items={viewItems} value={view} onChange={setView} />
+          <Tabs id={tabsId} items={viewItems} value={view} onChange={setView} />
           <TabPanel tabsId={tabsId} tabKey={view} tabId={view === 'chart' ? chartTabId : tableTabId}>
             <Stack gap={4}>
               {card.charts.map((chart, chartIndex) => (

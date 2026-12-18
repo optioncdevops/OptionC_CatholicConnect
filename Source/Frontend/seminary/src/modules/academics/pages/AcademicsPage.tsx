@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { FileText, GraduationCap } from '@app/components/icons/fontAwesome'
-import { Alert, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useAcademicsLookups } from '../hooks/useAcademics'
 import type { AcademicsTab } from '../types/Academics.types'
 import { CoursesTab } from './partials/CoursesTab'
@@ -34,9 +34,9 @@ export default function AcademicsPage() {
       </Show>
       <Show when={showTranscripts}>
         <PagePanel>
-          <ButtonNavbar
+          <Tabs
             id="navAcademics"
-            ariaLabel="Choose Section"
+           
             value={tab}
             onChange={setTab}
             items={[

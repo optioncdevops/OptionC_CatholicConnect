@@ -14,7 +14,7 @@ namespace CatholicConnect.Parish.API.Security
         /// Purpose: Issue the bearer token after a sign-in or a role switch.
         /// Request Flow: AuthenticationService.SignInAsync() / SwitchRoleAsync() -> JwtTokenGenerator.CreateToken().
         /// Validation Details: None; the service has checked the password, the account state and the role.
-        /// Business Logic: Writes the claims UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId, DioceseId and ParishId; signs them
+        /// Business Logic: Writes the claims UserId, UserName (the e-mail), Email, FirstName, LastName, RoleId, DioceseId, ParishId, the portal and a new token id (jti, the key of the deny list of Sign Out); signs them
         /// with HMAC-SHA256 and the JWTSetting key (the same ASCII encoding the validation in AddAuthenticationSetup uses), with the configured
         /// issuer and audience; the token is valid for JWTSetting.AccessTokenMinutes from now (UTC).
         /// Repository Interaction: None.
@@ -49,7 +49,8 @@ namespace CatholicConnect.Parish.API.Security
                     new Claim(SessionField.RoleId, ConversionHelper.ToText(account.RoleId)),
                     new Claim(SessionField.DioceseId, ConversionHelper.ToText(account.DioceseId)),
                     new Claim(SessionField.ParishId, ConversionHelper.ToText(account.ParishId)),
-                    new Claim(SessionField.Portal, PortalName.Parish)
+                    new Claim(SessionField.Portal, PortalName.Parish),
+                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"))
                 ])
             };
             string token = new JsonWebTokenHandler().CreateToken(descriptor);

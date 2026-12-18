@@ -4,11 +4,11 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Tabs, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useInstitution, useReopenInstitution } from '../hooks/useInstitutions'
-import type { InstitutionDetailTabKey } from '../types/Institution.types'
-import { INSTITUTION_DETAIL_TABS, INSTITUTION_PATHS, detailTabFromState, institutionIdFromState } from '../utils/institutionUtils'
+import type { InstitutionDetailTabKey, InstitutionListState } from '../types/Institution.types'
+import { INSTITUTION_DETAIL_TABS, INSTITUTION_PATHS, detailTabFromState, institutionIdFromState, institutionListStateFrom } from '../utils/institutionUtils'
 import { AdministratorsTab } from './partials/AdministratorsTab'
 import { CloseInstitutionModal } from './partials/CloseInstitutionModal'
 import { InstitutionProfileTab } from './partials/InstitutionProfileTab'
@@ -24,7 +24,7 @@ const TAB_ICONS: Record<InstitutionDetailTabKey, ReactNode> = { profile: <Icon a
  * Close Institution and Reopen when the parish or one of its missions owns it and the user has Read/Write (decision IN6: an institution of another owner opens read only). The Staff and Documents tabs come with the
  * institution portal (phases IN3 and IN5).
  */
-function InstitutionDetail({ id, initialTab }: { id: number; initialTab: InstitutionDetailTabKey }) {
+function InstitutionDetail({ id, initialTab, list }: { id: number; initialTab: InstitutionDetailTabKey; list: InstitutionListState }) {
   //#region Hooks
   const navigate = useNavigate()
   const access = useFeatureAccess(INSTITUTION_PATHS.list)
@@ -61,7 +61,7 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         actions={(
           <Row gap={2}>
             <Show when={canWrite}>
-              <Button id="btnEditInstitution" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(INSTITUTION_PATHS.edit, { state: { id } }) }}>Edit</Button>
+              <Button id="btnEditInstitution" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(INSTITUTION_PATHS.edit, { state: { id, list } }) }}>Edit</Button>
             </Show>
             <Show when={canWrite && data.isActive}>
               <Button id="btnCloseInstitution" variant="outline" startIcon={<Icon as={Ban} />} onClick={() => { setClosing(true) }}>Close Institution</Button>
@@ -69,7 +69,7 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
             <Show when={canWrite && !data.isActive}>
               <Button id="btnReopenInstitution" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { setReopening(true) }}>Reopen</Button>
             </Show>
-            <Button id="btnBackInstitutions" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(INSTITUTION_PATHS.list) }}>Back</Button>
+            <Button id="btnBackInstitutions" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(INSTITUTION_PATHS.list, { state: { list } }) }}>Back</Button>
           </Row>
         )}
       />
@@ -77,7 +77,7 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
         <Show when={!data.canEdit}>
           <Alert tone="info" title="Owned By Another Owner">The owner keeps this institution in its own portal; the parish reads it here.</Alert>
         </Show>
-        <ButtonNavbar id="navInstitutionDetails" ariaLabel="Choose Section" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
+        <Tabs id="navInstitutionDetails" items={INSTITUTION_DETAIL_TABS.map((item) => ({ ...item, icon: TAB_ICONS[item.key] }))} value={tab} onChange={setTab} />
         <Show when={tab === 'profile'}>
           <InstitutionProfileTab institution={data} />
         </Show>
@@ -108,10 +108,10 @@ function InstitutionDetail({ id, initialTab }: { id: number; initialTab: Institu
   //#endregion
 }
 
-/** The page of `/institution`: the institution id (and the open tab, `tab`) from `location.state`. */
+/** The page of `/institution`: the institution id (and the open tab, `tab`, and where the list was left, `list`) from `location.state`. */
 export default function InstitutionDetailPage() {
   const location = useLocation()
   const id = institutionIdFromState(location.state)
   if (id === undefined) return <Navigate to={INSTITUTION_PATHS.list} replace />
-  return <InstitutionDetail key={String(id)} id={id} initialTab={detailTabFromState(location.state) ?? 'profile'} />
+  return <InstitutionDetail key={String(id)} id={id} initialTab={detailTabFromState(location.state) ?? 'profile'} list={institutionListStateFrom(location.state)} />
 }
