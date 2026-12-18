@@ -10,9 +10,13 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 /** Column sizes of dbo.FileUploads as the legacy procedures write them: title varchar(50), description varchar(2000). */
 export const FILE_LIBRARY_FIELD_LIMITS = Object.freeze({ title: 50, description: 2000 } as const)
 
-/** The files the library accepts (owner rule for this page): the listed types, one file of at most 5 MB. */
+/**
+ * The files the library accepts (owner rule for this page): the listed types, one file of at most 5 MB, a name of at most 90 characters
+ * without spaces (the upload adds a 9-character unique suffix and the stored name must fit FilePath varchar(100); the Diocese API checks 100).
+ */
 export const FILE_LIBRARY_FILE_LIMITS = Object.freeze({
   maxSizeMb: 5,
+  maxNameLength: 90,
   extensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'jpg', 'jpeg', 'png', 'gif'],
 } as const)
 
@@ -24,6 +28,7 @@ export const FILE_LIBRARY_MESSAGES = Object.freeze({
   fileRequired: 'File Is Required.',
   fileType: 'File Must Be A PDF, Word, Excel, PowerPoint, Text, CSV Or Image File.',
   fileTooLarge: 'File Must Be 5 MB Or Smaller.',
+  fileNameTooLong: 'File Name Must Be At Most 90 Characters.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Must Be At Most 50 Characters.',
   descriptionTooLong: 'Description Must Be At Most 2000 Characters.',
@@ -31,6 +36,7 @@ export const FILE_LIBRARY_MESSAGES = Object.freeze({
   startDateInPast: 'Start Date Must Be Today Or Later.',
   endDateRequired: 'End Date Is Required.',
   endDateBeforeStart: 'End Date Cannot Be Before Start Date.',
+  targetSchoolsRequired: 'Target Schools Is Required.',
   targetAudienceRequired: 'Target Audience Is Required.',
 } as const)
 
@@ -43,9 +49,10 @@ const extensionOf = (name: string): string => {
 /** Whether a stored file name is an image the preview can show inline. */
 export const isPreviewableImage = (fileName: string): boolean => FILE_LIBRARY_IMAGE_EXTENSIONS.includes(extensionOf(fileName))
 
-/** The message that refuses a file (type not in the list, or larger than 5 MB), or `undefined` when it is acceptable. */
+/** The message that refuses a file (type not in the list, a name too long once its spaces are dropped, or larger than 5 MB), or `undefined` when it is acceptable. */
 export const validateLibraryFile = (file: File): string | undefined => {
   if (!(FILE_LIBRARY_FILE_LIMITS.extensions as readonly string[]).includes(extensionOf(file.name))) return FILE_LIBRARY_MESSAGES.fileType
+  if (file.name.replace(/\s/g, '').length > FILE_LIBRARY_FILE_LIMITS.maxNameLength) return FILE_LIBRARY_MESSAGES.fileNameTooLong
   return file.size > megabytesToBytes(FILE_LIBRARY_FILE_LIMITS.maxSizeMb) ? FILE_LIBRARY_MESSAGES.fileTooLarge : undefined
 }
 
@@ -62,7 +69,7 @@ export const fileLibrarySchema = (isNew: boolean, today: string, savedStartDate 
       description: z.string().trim().max(FILE_LIBRARY_FIELD_LIMITS.description, FILE_LIBRARY_MESSAGES.descriptionTooLong),
       startDate: z.string().min(1, FILE_LIBRARY_MESSAGES.startDateRequired),
       endDate: z.string().min(1, FILE_LIBRARY_MESSAGES.endDateRequired),
-      targetSchools: z.string(),
+      targetSchools: z.string().min(1, FILE_LIBRARY_MESSAGES.targetSchoolsRequired),
       targetAudience: z.string().min(1, FILE_LIBRARY_MESSAGES.targetAudienceRequired),
       isAvailable: z.boolean(),
     })
@@ -78,3 +85,9 @@ export const fileLibrarySchema = (isNew: boolean, today: string, savedStartDate 
         context.addIssue({ code: 'custom', message: FILE_LIBRARY_MESSAGES.endDateBeforeStart, path: ['endDate'] })
       }
     })
+
+/** The Available filter of the list (`''` every file). */
+export const FILE_LIBRARY_AVAILABLE_OPTIONS = Object.freeze([
+  { value: 'yes', label: 'Available' },
+  { value: 'no', label: 'Not Available' },
+] as const)

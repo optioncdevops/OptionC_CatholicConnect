@@ -17,7 +17,8 @@ import { SCHOOL_GROUP_FIELD_LIMITS, schoolGroupSchema } from '../validators/Scho
 
 /**
  * Add (`/add-school-group`) and edit (`/edit-school-group`, the id in `location.state`) a school group of the legacy school system: its name,
- * its schools (at least one) and its member logins. A save replaces the whole school and member lists of the group.
+ * its schools (at least one) and its member logins. A save replaces the whole school and member lists of the group. Without Read/Write the
+ * page opens in view mode (every control disabled, no Save).
  */
 export default function SchoolGroupFormPage() {
   //#region Hooks
@@ -69,7 +70,7 @@ export default function SchoolGroupFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={SCHOOL_GROUP_TITLE} />
-      <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <Grid cols={3} gap={6}>

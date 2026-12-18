@@ -4,7 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import type { TrainingEventFormValues, TrainingSessionFormRow } from '../../types/Training.types'
 import { TRAINING_FIELD_LIMITS } from '../../validators/Training.validator'
@@ -17,6 +17,8 @@ export interface TrainingSessionsCardProps {
   control: Control<TrainingEventFormValues>
   /** The registration start of the form (`yyyy-MM-dd`): a session cannot start before it. */
   registrationStart: string
+  /** Whether the event has recorded attendance: removing a saved session then asks first (the legacy save keeps a session with attendance). */
+  hasAttendance: boolean
   /** The list-level error of the sessions (none added). */
   error?: string
   canWrite: boolean
@@ -25,9 +27,10 @@ export interface TrainingSessionsCardProps {
 
 /**
  * The body of the "Event Sessions" section of the event form (the page puts it in a `FormSection`, so it is one part of the form panel): the sessions are added, edited and removed here and saved with the event; at least one is
- * needed, so the last one cannot be removed (as on the legacy page). The legacy save silently keeps a removed session that has attendance.
+ * needed, so the last one cannot be removed (as on the legacy page). The legacy save silently keeps a removed session that has attendance, so
+ * removing a saved session of an event with attendance asks first.
  */
-export function TrainingSessionsCard({ control, registrationStart, error, canWrite, pageTitle }: TrainingSessionsCardProps) {
+export function TrainingSessionsCard({ control, registrationStart, hasAttendance, error, canWrite, pageTitle }: TrainingSessionsCardProps) {
   //#region Hooks
   const { fields, append, update, remove } = useFieldArray({ control, name: 'sessions', keyName: 'key' })
   //#endregion
@@ -35,6 +38,7 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
   //#region States
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editIndex, setEditIndex] = useState<number>()
+  const [toDelete, setToDelete] = useState<SessionGridRow | null>(null)
   //#endregion
 
   //#region Handlers
@@ -43,6 +47,10 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
     if (editIndex === undefined) append(row)
     else update(editIndex, row)
     close()
+  }
+  const handleConfirmDelete = () => {
+    if (toDelete) remove(toDelete.index)
+    setToDelete(null)
   }
   //#endregion
 
@@ -58,10 +66,10 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
     actionsColumn<SessionGridRow>((row) => (canWrite
       ? [
           { key: 'edit', id: 'menuItemEditSession', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditIndex(row.index); setDialogOpen(true) } },
-          ...(canRemove ? [{ key: 'delete', id: 'menuItemDeleteSession', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { remove(row.index) } }] : []),
+          ...(canRemove ? [{ key: 'delete', id: 'menuItemDeleteSession', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { if (hasAttendance && row.sessionId > 0) { setToDelete(row) } else { remove(row.index) } } }] : []),
         ]
       : [])),
-  ], [canWrite, canRemove, remove])
+  ], [canWrite, canRemove, remove, hasAttendance])
   //#endregion
 
   //#region Render
@@ -87,8 +95,18 @@ export function TrainingSessionsCard({ control, registrationStart, error, canWri
         emptyDescription={canWrite ? 'Add the first session of the event.' : 'The event has no session.'}
       />
       <Show when={dialogOpen}>
-        <TrainingSessionModal open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} registrationStart={registrationStart} pageTitle={pageTitle} onSave={save} onClose={close} />
+        <TrainingSessionModal open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} otherSessions={fields.filter((_, index) => index !== editIndex)} registrationStart={registrationStart} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>
+      <ConfirmDialog
+        id="dlgDeleteSession"
+        open={toDelete !== null}
+        title="Delete Session"
+        message="Are you sure to delete this Session? This event has recorded attendance: a session with attendance is kept by the school system, with its PD credit records."
+        confirmLabel="Delete"
+        tone="danger"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => { setToDelete(null) }}
+      />
     </Stack>
   )
   //#endregion

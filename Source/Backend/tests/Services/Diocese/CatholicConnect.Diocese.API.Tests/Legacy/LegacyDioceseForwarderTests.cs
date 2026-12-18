@@ -8,10 +8,12 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
     {
         private readonly FakeHttpForwarder _http = new();
 
+        private readonly FakeLegacyWriteGuard _guard = new();
+
         private LegacyDioceseForwarder Forwarder()
         {
             var options = Options.Create(LegacyTestSettings.Create());
-            return new LegacyDioceseForwarder(_http, new LegacyDioceseTokenGenerator(options), options, new UserContextData { UserId = 7, DioceseId = 1 }, NullLogger<LegacyDioceseForwarder>.Instance);
+            return new LegacyDioceseForwarder(_http, _guard, new LegacyDioceseTokenGenerator(options), options, new UserContextData { UserId = 7, DioceseId = 1 }, NullLogger<LegacyDioceseForwarder>.Instance);
         }
 
         private static LegacyDioceseController Controller()
@@ -60,6 +62,22 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
             Assert.Equal(1, _http.Calls);
             Assert.Equal("http://legacy.test", _http.Destination);
             Assert.IsType<LegacyDioceseTransformer>(_http.Transformer);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.BadRequest)]
+        [InlineData(ErrorCodes.Conflict)]
+        public async Task ForwardAsync_BodyRefusedByTheGuard_AnswersTheRefusalWithoutCallingTheLegacyApi(int status)
+        {
+            _guard.Answer = new ResultArgs { StatusCode = status, StatusMessage = "Refused." };
+
+            var result = await Forwarder().ForwardAsync(Controller(), Allowed(), APIHttpType.HttpPost);
+
+            var answer = Assert.IsAssignableFrom<ObjectResult>(result);
+            Assert.Equal(status, answer.StatusCode);
+            Assert.Same(_guard.Answer, answer.Value);
+            Assert.Equal(1, _guard.Calls);
+            Assert.Equal(0, _http.Calls);
         }
 
         [Fact]

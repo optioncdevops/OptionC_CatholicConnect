@@ -16,7 +16,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useSaveTrainingEvent, useTrainingEventDetails, useTrainingSubCategories } from '../hooks/useTraining'
 import type { TrainingEventFormValues } from '../types/Training.types'
-import { TRAINING_PATHS, TRAINING_TITLE, emptyTrainingEvent, eventIdFromState, toTrainingEventInput } from '../utils/trainingUtils'
+import { TRAINING_ADD_TITLE, TRAINING_EDIT_TITLE, TRAINING_PATHS, emptyTrainingEvent, eventIdFromState, toTrainingEventInput } from '../utils/trainingUtils'
 import { TRAINING_FIELD_LIMITS, TRAINING_STATES, trainingEventSchema } from '../validators/Training.validator'
 import { TrainingSessionsCard } from './partials/TrainingSessionsCard'
 
@@ -27,7 +27,7 @@ const STATE_OPTIONS = TRAINING_STATES.map((state) => ({ value: state.value, labe
  * Add (`/add-training-event`) and edit (`/edit-training-event`, the id in `location.state`) a training event of the legacy school system
  * (legacy "Add Event" / "Edit Event"): its name, registration dates, content, category, sub category, time type, capacity, location and
  * sessions. The sub categories reload when the category changes. An edit also opens the event's registrations and the attendance of a
- * saved session. (The legacy "Print Sign In Sheet" opened an external legacy report and is not carried over.)
+ * saved session; without Read/Write the page, the registrations and the attendance open in view mode. (The legacy "Print Sign In Sheet" opened an external legacy report and is not carried over.)
  */
 export default function TrainingEventFormPage() {
   //#region Hooks
@@ -35,6 +35,7 @@ export default function TrainingEventFormPage() {
   const location = useLocation()
   const isEdit = location.pathname === TRAINING_PATHS.edit
   const id = isEdit ? eventIdFromState(location.state) : undefined
+  const pageTitle = isEdit ? TRAINING_EDIT_TITLE : TRAINING_ADD_TITLE
   const access = useFeatureAccess(TRAINING_PATHS.list)
   const details = useTrainingEventDetails(id)
   const save = useSaveTrainingEvent()
@@ -44,11 +45,13 @@ export default function TrainingEventFormPage() {
   const [formError, setFormError] = useState<string>()
   /** Whether the chosen category has sub categories (then one is required); read by the resolver at submit time. */
   const hasSubCategories = useRef(false)
+  /** The event's current registrations (the capacity cannot go below them); read by the resolver at submit time. */
+  const registrationCount = useRef(0)
   //#endregion
 
   //#region Form
   const { control, handleSubmit, setValue, formState: { isSubmitting, errors, isDirty } } = useForm<TrainingEventFormValues>({
-    resolver: async (values, context, options) => zodResolver(trainingEventSchema(!isEdit, todayIsoDate(), hasSubCategories.current))(values, context, options),
+    resolver: async (values, context, options) => zodResolver(trainingEventSchema(!isEdit, todayIsoDate(), hasSubCategories.current, registrationCount.current))(values, context, options),
     defaultValues: emptyTrainingEvent(),
     values: details.data ? details.data.values : undefined,
   })
@@ -60,6 +63,7 @@ export default function TrainingEventFormPage() {
 
   //#region Effects
   useEffect(() => { hasSubCategories.current = subCategoryOptions.length > 0 }, [subCategoryOptions])
+  useEffect(() => { registrationCount.current = details.data?.registrationCount ?? 0 }, [details.data])
   // A sub category that is not one of the chosen category (or a category without sub categories) is cleared once the list has loaded.
   useClearStaleValue(!subCategories.isFetching && !subCategoryOptions.some((option) => option.value === subCategoryId), subCategoryId !== '', clearSubCategory)
   //#endregion
@@ -68,7 +72,7 @@ export default function TrainingEventFormPage() {
   const handleValid = async (values: TrainingEventFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(TRAINING_TITLE, await save.mutateAsync(toTrainingEventInput(values, id)))
+      notify.result(pageTitle, await save.mutateAsync(toTrainingEventInput(values, id)))
       void navigate(TRAINING_PATHS.list)
     } catch (e) {
       setFormError(errorMessage(e))
@@ -76,7 +80,7 @@ export default function TrainingEventFormPage() {
   }
 
   const handleInvalid = (fieldErrors: FieldErrors<TrainingEventFormValues>) => {
-    notify.error(TRAINING_TITLE, collectFieldErrorMessages(fieldErrors))
+    notify.error(pageTitle, collectFieldErrorMessages(fieldErrors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -85,11 +89,11 @@ export default function TrainingEventFormPage() {
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={TRAINING_PATHS.list} replace />
   if (details.isLoading) return <PageSpinner />
-  if (details.error) return <Alert tone="danger" title={TRAINING_TITLE}>{errorMessage(details.error)}</Alert>
+  if (details.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(details.error)}</Alert>
   if (isEdit && details.data && !details.data.found) return <Navigate to={TRAINING_PATHS.list} replace />
 
   const savedSessions = details.data?.savedSessions ?? []
-  const toolbar = isEdit && id !== undefined && access.canWrite ? (
+  const toolbar = isEdit && id !== undefined ? (
     <Row gap={2} wrap>
       <Button id="btnViewRegistrations" variant="outline" startIcon={<Icon as={Users} />} onClick={() => { void navigate(TRAINING_PATHS.registrations, { state: { id } }) }}>
         {`Registrations (${formatAmount(details.data?.registrationCount ?? 0)})`}
@@ -109,8 +113,8 @@ export default function TrainingEventFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={TRAINING_TITLE} actions={toolbar} />
-      <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={TRAINING_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <PageHeader id="txtPageTitle" title={pageTitle} actions={toolbar} />
+      <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={3}>
@@ -141,7 +145,7 @@ export default function TrainingEventFormPage() {
         </FormSection>
 
         <FormSection id="sectionEventSessions" title="Event Sessions">
-          <TrainingSessionsCard control={control} registrationStart={registrationStart} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={TRAINING_TITLE} />
+          <TrainingSessionsCard control={control} registrationStart={registrationStart} hasAttendance={(details.data?.attendanceCount ?? 0) > 0} error={errors.sessions?.message ?? errors.sessions?.root?.message} canWrite={access.canWrite} pageTitle={pageTitle} />
         </FormSection>
 
         <FormActions>

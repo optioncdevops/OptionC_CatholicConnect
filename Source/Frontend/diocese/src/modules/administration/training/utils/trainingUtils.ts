@@ -23,12 +23,19 @@ import type {
   TrainingEventInput,
   TrainingEventSummary,
   TrainingOption,
+  TrainingRegistration,
   TrainingRegistrations,
   TrainingSessionFormRow,
 } from '../types/Training.types'
 
 /** The page title of the Training page and the event form (the title of their toasts). */
 export const TRAINING_TITLE = 'Training'
+
+/** The page title of the event form when it adds an event. */
+export const TRAINING_ADD_TITLE = 'Add Training Event'
+
+/** The page title of the event form when it edits (or, without Read/Write, shows) an event. */
+export const TRAINING_EDIT_TITLE = 'Edit Training Event'
 
 /** The page title of the registrations page. */
 export const TRAINING_REGISTRATIONS_TITLE = 'Training Registrations'
@@ -143,6 +150,8 @@ export const toTrainingEventDetails = (data: LegacyTrainingEventDetailsPage | nu
   return {
     found,
     registrationCount: toNumberOrUndefined(event?.RegistrationCount) ?? 0,
+    attendanceCount: toNumberOrUndefined(event?.AttendanceCount) ?? 0,
+    capacity: found ? toPositiveInt(event?.Capacity) : undefined,
     savedSessions: sessions.filter((session) => session.sessionId > 0).map((session) => ({ id: session.sessionId, startDateTime: session.startDateTime })),
     values: found
       ? {
@@ -224,6 +233,13 @@ export const toStaffOptions = (data: LegacyStaffLookupPage | null | undefined): 
     .filter((entry) => toPositiveInt(entry.id) !== undefined && (entry.display ?? '').trim() !== '')
     .map((entry) => ({ value: entry.id ?? '', label: entry.display ?? '' }))
     .sort((a, b) => a.label.localeCompare(b.label))
+
+/** The name of a registrant as a confirmation names the person (first and last name). */
+export const registrantName = (row: { firstName: string; lastName: string }): string =>
+  [row.firstName, row.lastName].map((part) => part.trim()).filter((part) => part !== '').join(' ')
+
+/** The registrants of an event that hold a place (registration status 0). */
+export const registeredCount = (registrations: readonly TrainingRegistration[]): number => registrations.filter((row) => row.isRegistered).length
 
 /** The comma-joined user ids of the legacy `RegisterUsers`. */
 export const toUsersList = (userIds: readonly string[]): string => userIds.join(',')

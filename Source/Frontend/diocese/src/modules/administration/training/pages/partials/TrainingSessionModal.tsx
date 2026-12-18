@@ -14,6 +14,8 @@ export interface TrainingSessionModalProps {
   open: boolean
   /** The session to edit; undefined for an add. */
   row?: TrainingSessionFormRow
+  /** The event's other sessions: the session may not overlap any of them. */
+  otherSessions: readonly TrainingSessionFormRow[]
   /** The registration start the event form holds (`yyyy-MM-dd`, `''` when not chosen): a session cannot start before it. */
   registrationStart: string
   pageTitle: string
@@ -25,9 +27,9 @@ export interface TrainingSessionModalProps {
  * "Add Session" / "Edit Session" (a row of the legacy "Event Sessions" section): start and end time, credit hours, instructor and location.
  * The session is kept in the event form and saved with it.
  */
-export function TrainingSessionModal({ open, row, registrationStart, pageTitle, onSave, onClose }: TrainingSessionModalProps) {
+export function TrainingSessionModal({ open, row, otherSessions, registrationStart, pageTitle, onSave, onClose }: TrainingSessionModalProps) {
   //#region Form
-  const schema = useMemo(() => trainingSessionSchema(registrationStart), [registrationStart])
+  const schema = useMemo(() => trainingSessionSchema(registrationStart, otherSessions), [registrationStart, otherSessions])
   const { control, handleSubmit } = useForm<TrainingSessionFormRow>({ resolver: zodResolver(schema), defaultValues: row ?? emptyTrainingSession() })
   const startDateTime = useWatch({ control, name: 'startDateTime' })
   //#endregion

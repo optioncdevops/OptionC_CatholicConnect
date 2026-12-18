@@ -5,20 +5,22 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Select } from '@app/components/formControls'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { FilePreviewModal } from '../components/FilePreviewModal'
 import { useDeleteLibraryFile, useFileLibraryList } from '../hooks/useFileLibrary'
 import type { LibraryFile } from '../types/FileLibrary.types'
-import { FILE_LIBRARY_PATHS, FILE_LIBRARY_TITLE } from '../utils/fileLibraryUtils'
+import { FILE_LIBRARY_PATHS, FILE_LIBRARY_TITLE, filterLibraryFiles, toAudienceFilterOptions } from '../utils/fileLibraryUtils'
+import { FILE_LIBRARY_AVAILABLE_OPTIONS } from '../validators/FileLibrary.validator'
 import { FileAccessLogModal } from './partials/FileAccessLogModal'
 
 /**
  * The diocese's File Library in the legacy school system (legacy `/file-library-list`; menu feature 54): the files the diocese shares with
  * its schools, newest first. The legacy API cannot page, so the whole list comes at once and the table pages, sorts and searches in the
- * browser (client mode). Preview and the access log are open to every reader; add, edit and delete need Read/Write, which the Diocese API
+ * browser (client mode), filtered there by Available and Target Audience. Preview and the access log are open to every reader; add, edit and delete need Read/Write, which the Diocese API
  * checks again (the legacy API checks no right).
  */
 export default function FileLibraryListPage() {
@@ -33,6 +35,13 @@ export default function FileLibraryListPage() {
   const [toDelete, setToDelete] = useState<LibraryFile | null>(null)
   const [toPreview, setToPreview] = useState<LibraryFile | null>(null)
   const [logFile, setLogFile] = useState<LibraryFile | null>(null)
+  const [available, setAvailable] = useState('')
+  const [audience, setAudience] = useState('')
+  //#endregion
+
+  //#region Functions
+  const files = useMemo(() => filterLibraryFiles(data ?? [], available, audience), [data, available, audience])
+  const audienceOptions = useMemo(() => toAudienceFilterOptions(data ?? []), [data])
   //#endregion
 
   //#region Handlers
@@ -79,10 +88,14 @@ export default function FileLibraryListPage() {
       <Show when={error}>
         <Alert tone="danger" title={FILE_LIBRARY_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar>
+        <Select id="filterFileAvailable" label="Available" placeholder="Select available" searchable={false} options={FILE_LIBRARY_AVAILABLE_OPTIONS} value={available || null} onChange={(value) => { setAvailable(value ?? '') }} />
+        <Select id="filterFileTargetAudience" label="Target Audience" placeholder="Select target audience" searchable={false} options={audienceOptions} value={audience || null} onChange={(value) => { setAudience(value ?? '') }} />
+      </FilterBar>
       <DataTable
         id="tblFileLibrary"
         columns={columns}
-        data={data ?? []}
+        data={files}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="file-library"

@@ -99,6 +99,7 @@ global using CatholicConnect.Diocese.Application.Services.CustomReport;
 global using CatholicConnect.Diocese.Application.Services.Dashboard;
 global using CatholicConnect.Diocese.Application.Services.Report;
 global using CatholicConnect.Diocese.Application.Services.ParishNotification;
+global using CatholicConnect.Diocese.Application.Contracts.LegacyDiocese;
 global using CatholicConnect.Diocese.Application.Services.LegacyDiocese;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.UserRight;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.SupportData;

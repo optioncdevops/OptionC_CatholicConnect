@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Fact, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -78,22 +78,25 @@ export default function FileLibraryFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={FILE_LIBRARY_TITLE} />
-      <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting}>
+      <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={3}>
             <FormTextField id="txtFileTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={FILE_LIBRARY_FIELD_LIMITS.title} />
             <FormTextField id="dtpFileStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={savedStartDate !== '' && savedStartDate < today ? savedStartDate : today} />
             <FormTextField id="dtpFileEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || today} />
-            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" searchable={false} clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
+            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" required searchable={false} clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
             <FormSelect id="ddlTargetAudience" control={control} name="targetAudience" label="Target Audience" required searchable={false} clearable={false} placeholder="Select target audience" options={details.data?.audienceOptions ?? []} />
             <FormCheckbox fieldAligned id="chkFileIsAvailable" control={control} name="isAvailable" label="Is Available" />
             <FormSpan>
               {file ? (
-                <Row gap={4} align="end" wrap>
-                  <Fact id="factStoredFile" label="File" value={file.fileName} />
-                  <Button id="btnPreviewFile" variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { setPreviewOpen(true) }}>Preview</Button>
-                </Row>
+                <Stack gap={2}>
+                  <Row gap={4} align="end" wrap>
+                    <Fact id="factStoredFile" label="File" value={file.fileName} />
+                    <Button id="btnPreviewFile" variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { setPreviewOpen(true) }}>Preview</Button>
+                  </Row>
+                  <Text id="txtStoredFileHint" tone="muted">The stored file cannot be replaced. To change it, delete this file and add it again.</Text>
+                </Stack>
               ) : (
                 <FormFileDropzone
                   id="fileLibraryFile"

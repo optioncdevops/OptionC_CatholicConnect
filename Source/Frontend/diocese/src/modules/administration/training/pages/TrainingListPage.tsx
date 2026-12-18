@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Award, CalendarDays, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
+import { Award, CalendarDays, Eye, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -33,7 +33,8 @@ const PERIOD_OPTIONS = TRAINING_PERIOD_OPTIONS.map((option) => ({ value: option.
  * sidebar entry with two tabs: the diocese's training events (newest first, filtered by time period) and the staff's PD certification
  * periods. The legacy API cannot page, so both lists come whole and the tables page, sort and search in the browser (client mode). With
  * "1 Month Back" to "6 Months Back" the legacy API also drops every event whose first session is after today (Inventory E, defect 14).
- * Add, edit, delete and the registration and attendance pages need Read/Write, which the Diocese API checks again.
+ * Add, edit, delete and every change on the registration and attendance pages need Read/Write, which the Diocese API checks again; a
+ * reader opens an event, its registrations and its attendance in view mode.
  */
 export default function TrainingListPage() {
   //#region Hooks
@@ -71,13 +72,13 @@ export default function TrainingListPage() {
     { id: 'sessions', header: 'Sessions', accessorKey: 'sessions', meta: { align: 'right' } },
     { id: 'capacity', header: 'Capacity', accessorKey: 'capacity', meta: { align: 'right' } },
     { id: 'registrations', header: 'Registrations', accessorKey: 'registrations', meta: { align: 'right' } },
-    ...(access.canWrite
-      ? [actionsColumn<TrainingEventSummary>((event) => [
-          { key: 'edit', id: 'menuItemEditTrainingEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(TRAINING_PATHS.edit, { state: { id: event.id } }) } },
-          { key: 'registrations', id: 'menuItemTrainingRegistrations', label: 'Registrations', icon: <Icon as={Users} />, onSelect: () => { void navigate(TRAINING_PATHS.registrations, { state: { id: event.id } }) } },
-          { key: 'delete', id: 'menuItemDeleteTrainingEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(event) } },
-        ])]
-      : []),
+    actionsColumn<TrainingEventSummary>((event) => [
+      access.canWrite
+        ? { key: 'edit', id: 'menuItemEditTrainingEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(TRAINING_PATHS.edit, { state: { id: event.id } }) } }
+        : { key: 'view', id: 'menuItemViewTrainingEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(TRAINING_PATHS.edit, { state: { id: event.id } }) } },
+      { key: 'registrations', id: 'menuItemTrainingRegistrations', label: 'Registrations', icon: <Icon as={Users} />, onSelect: () => { void navigate(TRAINING_PATHS.registrations, { state: { id: event.id } }) } },
+      ...(access.canWrite ? [{ key: 'delete', id: 'menuItemDeleteTrainingEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(event) } }] : []),
+    ]),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -105,7 +106,7 @@ export default function TrainingListPage() {
             getRowId={(row) => String(row.id)}
             loading={events.isLoading || events.isFetching}
             exportFileName="training-events"
-            onRowClick={access.canWrite ? (row) => { void navigate(TRAINING_PATHS.edit, { state: { id: row.id } }) } : undefined}
+            onRowClick={(row) => { void navigate(TRAINING_PATHS.edit, { state: { id: row.id } }) }}
             emptyTitle="No Training Events Found"
             emptyDescription={access.canWrite ? 'Choose another time period, or add the first event.' : 'Choose another time period.'}
           />

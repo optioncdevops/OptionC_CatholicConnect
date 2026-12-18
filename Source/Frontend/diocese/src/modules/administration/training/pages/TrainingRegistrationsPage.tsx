@@ -10,10 +10,10 @@ import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout
 import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useRegisterUsers, useStaffLookup, useTrainingRegistrations, useUpdateRegistration, useUpdateRegistrationSchool } from '../hooks/useTraining'
+import { useRegisterUsers, useStaffLookup, useTrainingEventDetails, useTrainingRegistrations, useUpdateRegistration, useUpdateRegistrationSchool } from '../hooks/useTraining'
 import type { TrainingRegistration } from '../types/Training.types'
-import { TRAINING_PATHS, TRAINING_REGISTRATIONS_TITLE, eventIdFromState, toUsersList } from '../utils/trainingUtils'
-import { validateSchoolChoice, validateStaffSelection } from '../validators/Training.validator'
+import { TRAINING_PATHS, TRAINING_REGISTRATIONS_TITLE, eventIdFromState, registeredCount, registrantName, toUsersList } from '../utils/trainingUtils'
+import { validateCapacity, validateSchoolChoice, validateStaffSelection } from '../validators/Training.validator'
 
 /** A whole-school action waiting for its confirmation. */
 type SchoolAction = 'add' | 'remove'
@@ -23,7 +23,8 @@ type SchoolAction = 'add' | 'remove'
  * event id in `location.state`): the registrants with their e-mail list, individual staff members added from the diocese's staff list
  * (searched in the browser: the legacy API sends the whole list), the whole staff of one school added or removed, and one person
  * unregistered (only while the person has attended no session) or a cancelled registration added back. The legacy API cannot page, so the
- * table works in the browser (client mode). It enforces no capacity.
+ * table works in the browser (client mode). The legacy API enforces no capacity, so this page refuses to add individual staff members (or
+ * add a registration back) beyond the event's capacity; a whole school is added as the legacy API decides.
  */
 export default function TrainingRegistrationsPage() {
   //#region Hooks
@@ -31,6 +32,7 @@ export default function TrainingRegistrationsPage() {
   const eventId = eventIdFromState(useLocation().state)
   const access = useFeatureAccess(TRAINING_PATHS.list)
   const registrations = useTrainingRegistrations(eventId)
+  const event = useTrainingEventDetails(eventId, eventId !== undefined)
   const staff = useStaffLookup(access.canWrite && eventId !== undefined)
   const registerUsers = useRegisterUsers()
   const updateRegistration = useUpdateRegistration()
@@ -48,12 +50,14 @@ export default function TrainingRegistrationsPage() {
   //#region Functions
   const data = registrations.data
   const schoolId = toPositiveInt(school)
+  const capacity = event.data?.capacity
+  const registered = registeredCount(data?.registrations ?? [])
   //#endregion
 
   //#region Handlers
   const handleAddStaff = () => {
     if (eventId === undefined) return
-    const problem = validateStaffSelection(selectedStaff)
+    const problem = validateStaffSelection(selectedStaff) ?? validateCapacity(capacity, registered, selectedStaff.length)
     if (problem) { notify.error(TRAINING_REGISTRATIONS_TITLE, problem); return }
     registerUsers.mutate({ eventId, usersList: toUsersList(selectedStaff) }, {
       onSuccess: (result) => { notify.result(TRAINING_REGISTRATIONS_TITLE, result); setSelectedStaff([]) },
@@ -104,6 +108,8 @@ export default function TrainingRegistrationsPage() {
               label: 'Add To Event',
               icon: <Icon as={UserPlus} />,
               onSelect: () => {
+                const problem = validateCapacity(capacity, registered, 1)
+                if (problem) { notify.error(TRAINING_REGISTRATIONS_TITLE, problem); return }
                 reRegister({ eventId, userId: row.userId, remove: false }, {
                   onSuccess: (result) => { notify.result(TRAINING_REGISTRATIONS_TITLE, result) },
                   onError: (e) => { notify.failure(TRAINING_REGISTRATIONS_TITLE, e) },
@@ -116,7 +122,7 @@ export default function TrainingRegistrationsPage() {
             : []
         })]
       : []),
-  ], [access.canWrite, eventId, reRegister])
+  ], [access.canWrite, eventId, reRegister, capacity, registered])
   //#endregion
 
   //#region Render
@@ -194,7 +200,8 @@ export default function TrainingRegistrationsPage() {
         id="dlgUnregisterUser"
         open={toUnregister !== null}
         title="Unregister User"
-        message="Are you sure to unregister this User from this event?"
+        message="Are you sure to unregister this person from this event?"
+        recordName={toUnregister ? registrantName(toUnregister) : undefined}
         confirmLabel="Unregister"
         tone="danger"
         loading={updateRegistration.isPending}

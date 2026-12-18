@@ -4,8 +4,11 @@ import type { LegacySchoolGroupDetails, LegacySchoolGroupList, LegacySelectOptio
 /** The routes of the School Group pages (rule F-22): the edit identity travels in `location.state`. */
 export const SCHOOL_GROUP_PATHS = Object.freeze({ list: '/school-groups', add: '/add-school-group', edit: '/edit-school-group' } as const)
 
-/** The page title of the list and the form (the title of their toasts). */
+/** The page title of the form (the title of its toasts). */
 export const SCHOOL_GROUP_TITLE = 'School Group Details'
+
+/** The page title of the list (the legacy card title; the title of its toasts). */
+export const SCHOOL_GROUP_LIST_TITLE = 'School Group List'
 
 /** The id of the edit page, from `location.state` (`{ id }`). */
 export const schoolGroupIdFromState = (state: unknown): number | undefined => {

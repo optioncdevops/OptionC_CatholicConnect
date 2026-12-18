@@ -20,6 +20,30 @@ export const FILE_LIBRARY_TITLE = 'File Library'
 /** The routes of the File Library screens (rule F-22; menu feature 54): the edit identity travels in `location.state`. */
 export const FILE_LIBRARY_PATHS = Object.freeze({ list: '/file-library', add: '/add-file', edit: '/edit-file' } as const)
 
+/** Characters of the unique suffix of a stored file name (`Agenda_1a2b3c4d.pdf`). */
+const STORED_NAME_SUFFIX_LENGTH = 8
+
+/**
+ * The upload under a unique stored name: the name without spaces (the legacy save drops them anyway) plus `_` and a short random suffix
+ * before the extension, so a second "Agenda.pdf" of the diocese never overwrites the first (the legacy save writes over a file of the same name).
+ */
+export const toStoredFile = (file: File): File => {
+  const name = file.name.replace(/\s/g, '')
+  const dot = name.lastIndexOf('.')
+  const base = dot < 0 ? name : name.slice(0, dot)
+  const extension = dot < 0 ? '' : name.slice(dot)
+  const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, STORED_NAME_SUFFIX_LENGTH)
+  return new File([file], `${base}_${suffix}${extension}`, { type: file.type, lastModified: file.lastModified })
+}
+
+/** The Target Audience filter options of the list: the audiences its files have, by name. */
+export const toAudienceFilterOptions = (files: readonly LibraryFile[]): FileLibraryOption[] =>
+  [...new Set(files.map((file) => file.targetAudience).filter((audience) => audience !== ''))].sort((a, b) => a.localeCompare(b)).map((audience) => ({ value: audience, label: audience }))
+
+/** The files the list shows for the Available (`'yes'`, `'no'`, `''` all) and Target Audience (`''` all) filters. */
+export const filterLibraryFiles = (files: readonly LibraryFile[], available: string, audience: string): LibraryFile[] =>
+  files.filter((file) => (available === '' || file.isAvailable === (available === 'yes')) && (audience === '' || file.targetAudience === audience))
+
 /** The time the legacy save reads with a date (`StartDate` and `EndDate` bind to a C# `DateTime`). */
 const START_OF_DAY = '00:00'
 
@@ -109,7 +133,7 @@ export const toFileAccessLog = (data: LegacyFileAccessPage | null | undefined): 
   }
 }
 
-/** The multipart fields of the legacy save from the form: `Id` 0 adds (with the file), an edit sends no file (the legacy save ignores it). */
+/** The multipart fields of the legacy save from the form: `Id` 0 adds (with the file under a unique stored name), an edit sends no file (the legacy save ignores it). */
 export const toFileSaveInput = (values: FileLibraryFormValues, id: number | undefined): FileSaveInput => ({
   Id: id ?? 0,
   Title: values.title.trim(),
@@ -119,5 +143,5 @@ export const toFileSaveInput = (values: FileLibraryFormValues, id: number | unde
   TargetSchools: toPositiveInt(values.targetSchools) ?? 0,
   TargetAudience: toPositiveInt(values.targetAudience) ?? 0,
   IsAvailable: values.isAvailable,
-  file: id ? undefined : values.files[0],
+  file: id || !values.files[0] ? undefined : toStoredFile(values.files[0]),
 })

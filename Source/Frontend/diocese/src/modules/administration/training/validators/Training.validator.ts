@@ -42,6 +42,8 @@ export const TRAINING_MESSAGES = Object.freeze({
   timeOfDayRequired: 'Time Type Is Required.',
   capacityRequired: 'Capacity Is Required.',
   capacityInvalid: 'Capacity Must Be A Whole Number Greater Than Zero.',
+  capacityBelowRegistrations: 'Capacity Cannot Be Less Than The Current Registrations.',
+  registrationsOverCapacity: 'Registrations Cannot Exceed The Capacity Of The Event.',
   cityRequired: 'City Is Required.',
   cityTooLong: 'City Must Be At Most 50 Characters.',
   stateRequired: 'State Is Required.',
@@ -50,9 +52,10 @@ export const TRAINING_MESSAGES = Object.freeze({
   sessionStartRequired: 'Start Time Is Required.',
   sessionStartBeforeRegistration: 'Start Time Must Be On Or After Registration Starts.',
   sessionEndRequired: 'End Time Is Required.',
-  sessionEndBeforeStart: 'End Time Must Be On Or After Start Time.',
+  sessionEndBeforeStart: 'End Time Must Be After Start Time.',
+  sessionsOverlap: 'Sessions Must Not Overlap.',
   creditHoursRequired: 'Credit Hours Is Required.',
-  creditHoursInvalid: 'Credit Hours Must Be A Number Greater Than Zero With At Most Two Decimals.',
+  creditHoursInvalid: 'Credit Hours Must Be A Number Greater Than Zero With At Most Two Decimals And Five Characters.',
   instructorRequired: 'Instructor Is Required.',
   instructorTooLong: 'Instructor Must Be At Most 100 Characters.',
   locationRequired: 'Location Is Required.',
@@ -103,11 +106,16 @@ const DIGITS = /^\d+$/
 /** The `yyyy-MM-dd` part of a `yyyy-MM-ddTHH:mm` time of a session. */
 const sessionDate = (value: string): string => isoDatePart(value)
 
+/** Whether two sessions (`yyyy-MM-ddTHH:mm` times, which compare as text) overlap; a session may start when the other ends. */
+const sessionsOverlap = (a: TrainingSessionFormRow, b: TrainingSessionFormRow): boolean =>
+  a.startDateTime !== '' && a.endDateTime !== '' && b.startDateTime !== '' && b.endDateTime !== '' && a.startDateTime < b.endDateTime && b.startDateTime < a.endDateTime
+
 /**
- * The rules of one session: start and end required, the end not before the start, the start not before the registration start
- * (`registrationStart`, `''` when not chosen yet), credit hours a number above zero, instructor and location required.
+ * The rules of one session (the Diocese API checks the same): start and end required, the end after the start, the start not before the
+ * registration start (`registrationStart`, `''` when not chosen yet), no overlap with the event's other sessions (`otherSessions`), credit hours
+ * a number above zero with at most two decimals and five characters, instructor and location required.
  */
-const sessionRules = (registrationStart: string) =>
+const sessionRules = (registrationStart: string, otherSessions: readonly TrainingSessionFormRow[] = []) =>
   z
     .object({
       sessionId: z.number(),
@@ -117,6 +125,7 @@ const sessionRules = (registrationStart: string) =>
         .string()
         .trim()
         .min(1, TRAINING_MESSAGES.creditHoursRequired)
+        .max(TRAINING_FIELD_LIMITS.creditHours, TRAINING_MESSAGES.creditHoursInvalid)
         .refine((value) => CREDIT_HOURS.test(value) && (toNumberOrUndefined(value) ?? 0) > 0, TRAINING_MESSAGES.creditHoursInvalid),
       instructor: z.string().trim().min(1, TRAINING_MESSAGES.instructorRequired).max(TRAINING_FIELD_LIMITS.instructor, TRAINING_MESSAGES.instructorTooLong),
       location: z.string().trim().min(1, TRAINING_MESSAGES.locationRequired).max(TRAINING_FIELD_LIMITS.location, TRAINING_MESSAGES.locationTooLong),
@@ -125,20 +134,23 @@ const sessionRules = (registrationStart: string) =>
       if (session.startDateTime !== '' && registrationStart !== '' && sessionDate(session.startDateTime) < registrationStart) {
         context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.sessionStartBeforeRegistration, path: ['startDateTime'] })
       }
-      if (session.startDateTime !== '' && session.endDateTime !== '' && session.endDateTime < session.startDateTime) {
+      if (session.startDateTime !== '' && session.endDateTime !== '' && session.endDateTime <= session.startDateTime) {
         context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.sessionEndBeforeStart, path: ['endDateTime'] })
+      }
+      if (otherSessions.some((other) => sessionsOverlap(session, other))) {
+        context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.sessionsOverlap, path: ['startDateTime'] })
       }
     })
 
-/** The schema of the session dialog, with the registration start the event form holds at the moment. */
-export const trainingSessionSchema = (registrationStart: string) => sessionRules(registrationStart)
+/** The schema of the session dialog, with the registration start the event form holds at the moment and the event's other sessions. */
+export const trainingSessionSchema = (registrationStart: string, otherSessions: readonly TrainingSessionFormRow[] = []) => sessionRules(registrationStart, otherSessions)
 
 /**
- * The schema of the event form. An add must open registration today or later (the legacy page asked it on edit too, which made an old
+ * The schema of the event form. The capacity is not below the event's current registrations (`registrationCount`, 0 for an add). An add must open registration today or later (the legacy page asked it on edit too, which made an old
  * event impossible to save). A sub category is required only when the chosen category has some (`hasSubCategories`): the legacy page
  * could not save a category without sub categories. Each session follows the session rules against the registration start.
  */
-export const trainingEventSchema = (isNew: boolean, today: string, hasSubCategories: boolean) =>
+export const trainingEventSchema = (isNew: boolean, today: string, hasSubCategories: boolean, registrationCount = 0) =>
   z
     .object({
       title: z.string().trim().min(1, TRAINING_MESSAGES.titleRequired).max(TRAINING_FIELD_LIMITS.title, TRAINING_MESSAGES.titleTooLong),
@@ -170,12 +182,15 @@ export const trainingEventSchema = (isNew: boolean, today: string, hasSubCategor
       if (values.registrationStartDate !== '' && values.registrationEndDate !== '' && values.registrationEndDate < values.registrationStartDate) {
         context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.registrationEndBeforeStart, path: ['registrationEndDate'] })
       }
+      const capacity = toPositiveInt(values.capacity.trim())
+      if (capacity !== undefined && capacity < registrationCount) {
+        context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.capacityBelowRegistrations, path: ['capacity'] })
+      }
       if (hasSubCategories && values.subCategoryId === '') {
         context.addIssue({ code: 'custom', message: TRAINING_MESSAGES.subCategoryRequired, path: ['subCategoryId'] })
       }
-      const rules = sessionRules(values.registrationStartDate)
       values.sessions.forEach((session, index) => {
-        const result = rules.safeParse(session)
+        const result = sessionRules(values.registrationStartDate, values.sessions.filter((_, other) => other !== index)).safeParse(session)
         if (!result.success) for (const issue of result.error.issues) context.addIssue({ code: 'custom', message: issue.message, path: ['sessions', index, ...issue.path.map(String)] })
       })
     })
@@ -185,6 +200,10 @@ export const validateStaffSelection = (userIds: readonly string[]): string | und
   if (userIds.length === 0) return TRAINING_MESSAGES.staffRequired
   return userIds.join(',').length > TRAINING_FIELD_LIMITS.usersListCharacters ? TRAINING_MESSAGES.staffTooMany : undefined
 }
+
+/** The message that refuses registrations beyond the event's capacity (`capacity` undefined when unknown: not checked), or `undefined`. */
+export const validateCapacity = (capacity: number | undefined, registered: number, adding: number): string | undefined =>
+  capacity !== undefined && registered + adding > capacity ? TRAINING_MESSAGES.registrationsOverCapacity : undefined
 
 /** The message that refuses a whole-school action without a school, or `undefined`. */
 export const validateSchoolChoice = (schoolId: number | undefined): string | undefined => (schoolId === undefined ? TRAINING_MESSAGES.schoolRequired : undefined)
