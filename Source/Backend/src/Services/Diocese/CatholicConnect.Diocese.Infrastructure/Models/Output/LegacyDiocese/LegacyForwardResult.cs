@@ -14,5 +14,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.LegacyDiocese
 
         /// <summary>Gets or sets the legacy identity of the signed-in user's diocese (dbo.LegacyDioceseXref and the account's own dbo.LegacyUserXref login, owner decision O17; was dbo.Diocese.LegacyDioceseId and LegacyUserId, owner decision O15).</summary>
         public LegacyDioceseLinkResult Link { get; set; } = new();
+
+        /// <summary>
+        /// Gets or sets the success message the caller gets in place of the legacy one, set by LegacyWriteGuard when the legacy text names the wrong
+        /// outcome ("Updated successfully." for FileLibrary/SaveFile with an existing Id and for CertificationPeriods/UpdateCertificationPeriodsList,
+        /// which the legacy API answers "Saved Successfully."); null when the legacy text is mapped to the catalog as it is.
+        /// </summary>
+        public string? SuccessMessage { get; set; }
     }
 }

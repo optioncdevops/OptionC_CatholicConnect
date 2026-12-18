@@ -179,6 +179,71 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
             Assert.False(context.Response.Headers.ContainsKey("Content-Security-Policy"));
         }
 
+        /// <summary>
+        /// Runs a 200 JSON legacy answer through the transformer for a call with the given verb and returns whether the legacy body is copied,
+        /// the body written by the transformer (empty when the legacy body is copied) and the response.
+        /// </summary>
+        /// <param name="method">The HTTP verb of the incoming call.</param>
+        /// <param name="legacyBody">The legacy JSON answer.</param>
+        /// <param name="successMessage">The override set by the write guard, or null.</param>
+        /// <returns>The copy flag, the written body and the context.</returns>
+        private static async Task<(bool CopyBody, JsonObject Body, DefaultHttpContext Context)> WriteAnswerAsync(string method, string legacyBody, string? successMessage)
+        {
+            var context = new DefaultHttpContext();
+            context.Request.Method = method;
+            context.Response.Body = new MemoryStream();
+            using var legacyAnswer = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(legacyBody, Encoding.UTF8, "application/json") };
+            var transformer = new LegacyDioceseTransformer("/api/v1/SchoolGroup/UpdateSchoolGroup", "legacy-token", _link) { SuccessMessage = successMessage };
+
+            bool copyBody = await transformer.TransformResponseAsync(context, legacyAnswer, CancellationToken.None);
+
+            context.Response.Body.Position = 0;
+            string written = await new StreamReader(context.Response.Body).ReadToEndAsync();
+            return (copyBody, written.Length == 0 ? new JsonObject() : JsonNode.Parse(written)!.AsObject(), context);
+        }
+
+        [Theory]
+        [InlineData("POST", "Saved Successfully.", ErrorMessages.SavedSuccessfully)]
+        [InlineData("POST", "Updated Successfully.", ErrorMessages.UpdatedSuccessfully)]
+        [InlineData("DELETE", "Deleted Successfully.", ErrorMessages.DeleteSuccess)]
+        [InlineData("PUT", "updated successfully.", ErrorMessages.UpdatedSuccessfully)]
+        public async Task TransformResponseAsync_SuccessfulWrite_GetsTheCatalogSuccessText(string method, string legacyMessage, string expected)
+        {
+            var (copyBody, body, context) = await WriteAnswerAsync(method, "{\"statusCode\":200,\"statusMessage\":\"" + legacyMessage + "\",\"resultData\":{\"id\":5}}", null);
+
+            Assert.False(copyBody);
+            Assert.Equal(expected, body["statusMessage"]!.GetValue<string>());
+            Assert.Equal(200, body["statusCode"]!.GetValue<int>());
+            Assert.Equal(5, body["resultData"]!["id"]!.GetValue<int>());
+            Assert.Equal(context.Response.Body.Length, context.Response.ContentLength);
+        }
+
+        [Fact]
+        public async Task TransformResponseAsync_SuccessfulWriteWithAnOverride_GetsTheOverride()
+        {
+            var (_, body, _) = await WriteAnswerAsync(HttpMethods.Post, "{\"statusCode\":200,\"statusMessage\":\"Saved Successfully.\"}", ErrorMessages.UpdatedSuccessfully);
+
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, body["statusMessage"]!.GetValue<string>());
+        }
+
+        [Fact]
+        public async Task TransformResponseAsync_WriteWithAnotherMessage_KeepsTheLegacyMessageEvenWithAnOverride()
+        {
+            var (copyBody, body, _) = await WriteAnswerAsync(HttpMethods.Post, "{\"statusCode\":203,\"statusMessage\":\"Unable to save record.\"}", ErrorMessages.UpdatedSuccessfully);
+
+            Assert.False(copyBody);
+            Assert.Equal("Unable to save record.", body["statusMessage"]!.GetValue<string>());
+        }
+
+        [Fact]
+        public async Task TransformResponseAsync_ARead_IsCopiedUnchanged()
+        {
+            var (copyBody, body, _) = await WriteAnswerAsync(HttpMethods.Get, "{\"statusCode\":200,\"statusMessage\":\"Saved Successfully.\"}", null);
+
+            Assert.True(copyBody);
+            Assert.Empty(body);
+        }
+
         [Fact]
         public async Task TransformResponseAsync_AFile_GetsNosniffAndASandbox()
         {

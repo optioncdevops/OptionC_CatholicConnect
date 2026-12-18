@@ -50,7 +50,7 @@ namespace CatholicConnect.Diocese.API.Legacy
             }
 
             var setting = options.Value;
-            var transformer = new LegacyDioceseTransformer(target.LegacyPath, tokenGenerator.CreateToken(target.Link), target.Link);
+            var transformer = new LegacyDioceseTransformer(target.LegacyPath, tokenGenerator.CreateToken(target.Link), target.Link) { SuccessMessage = target.SuccessMessage };
             var requestConfig = new ForwarderRequestConfig { ActivityTimeout = TimeSpan.FromSeconds(setting.TimeoutSeconds) };
             var error = await forwarder.SendAsync(context, setting.BaseUrl, _invoker, requestConfig, transformer);
             if (transformer.ReplacedLegacyStatus.HasValue)

@@ -5,8 +5,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Fact, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -80,7 +80,7 @@ export default function FileLibraryFormPage() {
       <PageHeader id="txtPageTitle" title={FILE_LIBRARY_TITLE} />
       <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionGeneralInformation" title="General Information">
+        <PagePanel>
           <FormGrid cols={3}>
             <FormTextField id="txtFileTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={FILE_LIBRARY_FIELD_LIMITS.title} />
             <FormTextField id="dtpFileStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={savedStartDate !== '' && savedStartDate < today ? savedStartDate : today} />
@@ -114,7 +114,7 @@ export default function FileLibraryFormPage() {
               <FormTextarea id="txtaFileDescription" control={control} name="description" label="Description" placeholder="Enter description" rows={3} maxLength={FILE_LIBRARY_FIELD_LIMITS.description} showCount />
             </FormSpan>
           </FormGrid>
-        </FormSection>
+        </PagePanel>
 
         <FormActions>
           <Show when={access.canWrite}>

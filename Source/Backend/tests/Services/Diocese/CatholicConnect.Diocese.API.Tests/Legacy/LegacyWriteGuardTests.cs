@@ -219,6 +219,48 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
         }
 
         [Fact]
+        public async Task CheckAsync_FileAdd_KeepsTheLegacySuccessMessageMapping()
+        {
+            var target = Target(LegacyDioceseWriteEndpoints.SaveFile);
+
+            await Guard().CheckAsync(await MultipartAsync(FileFields(), "Agenda_1a2b3c4d.pdf", 100), target);
+
+            Assert.Null(target.SuccessMessage);
+        }
+
+        [Fact]
+        public async Task CheckAsync_FileEdit_AnswersUpdatedSuccessfully()
+        {
+            var fields = FileFields();
+            fields["Id"] = "7";
+            var target = Target(LegacyDioceseWriteEndpoints.SaveFile);
+
+            await Guard().CheckAsync(await MultipartAsync(fields, "Agenda_1a2b3c4d.pdf", 100), target);
+
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, target.SuccessMessage);
+        }
+
+        [Fact]
+        public async Task CheckAsync_CertificationPeriodUpdate_AnswersUpdatedSuccessfully()
+        {
+            var target = Target(LegacyDioceseWriteEndpoints.UpdateCertificationPeriods);
+
+            await Guard().CheckAsync(Json("{\"certificationPageID\":5,\"certificationPageUserID\":900,\"startYear\":\"2029\",\"endYear\":\"2030\"}"), target);
+
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, target.SuccessMessage);
+        }
+
+        [Fact]
+        public async Task CheckAsync_SchoolGroupInsert_LeavesNoSuccessOverride()
+        {
+            var target = Target(LegacyDioceseWriteEndpoints.InsertSchoolGroup);
+
+            await Guard().CheckAsync(Json("{\"schoolGroupId\":0,\"name\":\"North Deanery\",\"schools\":[\"11\"],\"members\":[]}"), target);
+
+            Assert.Null(target.SuccessMessage);
+        }
+
+        [Fact]
         public async Task CheckAsync_FileUploadOfAType_NotAllowed_Returns400()
         {
             var fields = FileFields();

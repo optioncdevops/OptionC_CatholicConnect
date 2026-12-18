@@ -15,6 +15,18 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The legacy API answered 404.</summary>
         public const string LegacyRecordNotFound = "The Record Or File Was Not Found In The School System.";
 
+        /// <summary>
+        /// The legacy API's own success text of an add (Title Case); LegacyDioceseTransformer replaces it by ErrorMessages.SavedSuccessfully so the
+        /// toast reads like every other Diocese page.
+        /// </summary>
+        public const string LegacySavedSuccessfully = "Saved Successfully.";
+
+        /// <summary>The legacy API's own success text of an edit; LegacyDioceseTransformer replaces it by ErrorMessages.UpdatedSuccessfully.</summary>
+        public const string LegacyUpdatedSuccessfully = "Updated Successfully.";
+
+        /// <summary>The legacy API's own success text of a delete; LegacyDioceseTransformer replaces it by ErrorMessages.DeleteSuccess.</summary>
+        public const string LegacyDeletedSuccessfully = "Deleted Successfully.";
+
         /// <summary>School group: the name is empty.</summary>
         public const string SchoolGroupNameRequired = "Name Is Required.";
 

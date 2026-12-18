@@ -12,6 +12,8 @@ namespace CatholicConnect.Diocese.API.Legacy
     /// any other legacy 4xx keeps its status but its body (legacy text, a ValidationProblemDetails) is replaced by a catalog message ("The Record Or
     /// File Was Not Found In The School System." for 404, else "The School System Could Not Accept This Request. ...") and RejectedLegacyStatus
     /// records it; any other answer is copied with only the headers in ResponseHeaders, plus nosniff, and a sandbox policy when it is not JSON.
+    /// The JSON answer of a successful write (POST, PUT, DELETE) gets the shared success text in place of the legacy one ("Saved successfully.",
+    /// "Updated successfully.", "Deleted successfully."), so the toast matches every other Diocese page; any other message is kept.
     /// </summary>
     /// <param name="legacyPath">The legacy route, "/api/v1/{Controller}/{Action}".</param>
     /// <param name="legacyToken">The legacy token of the caller's diocese.</param>
@@ -39,6 +41,9 @@ namespace CatholicConnect.Diocese.API.Legacy
         /// <summary>The separator between a media type and its parameters (charset).</summary>
         private const char MediaTypeParameterSeparator = ';';
 
+        /// <summary>The property of the answer envelope that holds the message shown to the user.</summary>
+        private const string StatusMessageProperty = "statusMessage";
+
         /// <summary>X-Content-Type-Options value: the browser must not guess another type than the one sent.</summary>
         private const string NoSniff = "nosniff";
 
@@ -60,6 +65,12 @@ namespace CatholicConnect.Diocese.API.Legacy
         /// Gets the legacy 4xx status (other than 401 and 403) whose body was replaced by a catalog message, or null when there was none.
         /// </summary>
         public int? RejectedLegacyStatus { get; private set; }
+
+        /// <summary>
+        /// Gets the success message that replaces a recognised legacy success text (LegacyForwardResult.SuccessMessage, set by LegacyWriteGuard), or
+        /// null to map the legacy text to the shared catalog text of the same outcome.
+        /// </summary>
+        public string? SuccessMessage { get; init; }
 
         /// <summary>
         /// Copies the incoming request, then points it at the legacy route, fixes the scope parameters and keeps only the allowed headers.
@@ -168,12 +179,47 @@ namespace CatholicConnect.Diocese.API.Legacy
             }
 
             httpContext.Response.Headers.XContentTypeOptions = NoSniff;
-            if (!(httpContext.Response.ContentType ?? string.Empty).StartsWith(JsonMediaType, StringComparison.OrdinalIgnoreCase))
+            bool isJson = (httpContext.Response.ContentType ?? string.Empty).StartsWith(JsonMediaType, StringComparison.OrdinalIgnoreCase);
+            if (!isJson)
             {
                 httpContext.Response.Headers.ContentSecurityPolicy = Sandbox;
             }
 
-            return copyBody;
+            string method = httpContext.Request.Method;
+            bool isWrite = HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsDelete(method);
+            if (!copyBody || !isWrite || !isJson || proxyResponse is null || proxyResponse.Content.Headers.ContentEncoding.Count > 0)
+            {
+                return copyBody;
+            }
+
+            // A successful write: the legacy success text ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully.") becomes the
+            // shared catalog text, or SuccessMessage when the guard knows the legacy text names the wrong outcome; any other text stays as it came.
+            byte[] answer = await proxyResponse.Content.ReadAsByteArrayAsync(cancellationToken);
+            JsonObject? json;
+            try
+            {
+                json = answer.Length == 0 ? null : JsonNode.Parse(answer) as JsonObject;
+            }
+            catch (JsonException)
+            {
+                json = null;
+            }
+
+            string? key = json?.Select(property => property.Key).FirstOrDefault(name => string.Equals(name, StatusMessageProperty, StringComparison.OrdinalIgnoreCase));
+            string? legacyMessage = key is not null && json![key] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
+            string? catalogMessage = string.Equals(legacyMessage, LegacyDioceseMessages.LegacySavedSuccessfully, StringComparison.OrdinalIgnoreCase) ? ErrorMessages.SavedSuccessfully
+                : string.Equals(legacyMessage, LegacyDioceseMessages.LegacyUpdatedSuccessfully, StringComparison.OrdinalIgnoreCase) ? ErrorMessages.UpdatedSuccessfully
+                : string.Equals(legacyMessage, LegacyDioceseMessages.LegacyDeletedSuccessfully, StringComparison.OrdinalIgnoreCase) ? ErrorMessages.DeleteSuccess
+                : null;
+            if (json is not null && key is not null && catalogMessage is not null)
+            {
+                json[key] = SuccessMessage ?? catalogMessage;
+                answer = Encoding.UTF8.GetBytes(json.ToJsonString());
+            }
+
+            httpContext.Response.ContentLength = answer.Length;
+            await httpContext.Response.Body.WriteAsync(answer, cancellationToken);
+            return false;
         }
     }
 }

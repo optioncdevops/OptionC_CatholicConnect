@@ -55,6 +55,8 @@ namespace CatholicConnect.Diocese.API.Legacy
         /// ILegacyWriteCheckService.PrepareTrainingEvent and the safe content written back into the JSON body. Training/RegisterUsers:
         /// LegacyRegisterUsersDTOValidator. CertificationPeriods/UpdateCertificationPeriodsList: LegacyCertificationPeriodSaveDTOValidator. A body that
         /// is not JSON of the expected shape (or not a readable form) is 400 with "The Request Body Is Not Valid.".
+        /// Success message: the legacy API answers "Saved Successfully." for a File Library edit (an Id above 0) and for the certification period
+        /// update, so target.SuccessMessage is set to ErrorMessages.UpdatedSuccessfully for them and LegacyDioceseTransformer writes it in the answer.
         /// </remarks>
         /// <param name="context">The current request; its body is left readable from the start for the forwarder.</param>
         /// <param name="target">The allowed call (endpoint, legacy diocese and login).</param>
@@ -100,6 +102,7 @@ namespace CatholicConnect.Diocese.API.Legacy
                         FileLength = file?.Length ?? 0,
                     };
                     errors.AddRange((await fileValidator.ValidateAsync(input, cancellationToken)).Errors.Select(failure => new ErrorDetail(failure.PropertyName, failure.ErrorMessage)));
+                    target.SuccessMessage = ConversionHelper.ToInt32(input.Id) > 0 ? ErrorMessages.UpdatedSuccessfully : null;
                 }
                 else
                 {
@@ -128,6 +131,7 @@ namespace CatholicConnect.Diocese.API.Legacy
                     {
                         var period = json.Deserialize<LegacyCertificationPeriodSaveDTO>(_json) ?? new LegacyCertificationPeriodSaveDTO();
                         errors.AddRange((await certificationValidator.ValidateAsync(period, cancellationToken)).Errors.Select(failure => new ErrorDetail(failure.PropertyName, failure.ErrorMessage)));
+                        target.SuccessMessage = ErrorMessages.UpdatedSuccessfully;
                     }
                 }
             }

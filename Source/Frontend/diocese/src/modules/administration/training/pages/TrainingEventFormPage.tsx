@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, MenuDropdown, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -116,13 +116,13 @@ export default function TrainingEventFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} actions={toolbar} />
       <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionGeneralInformation" title="General Information">
+        <PagePanel>
           <FormGrid cols={3}>
             <FormTextField id="txtEventName" control={control} name="title" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={TRAINING_FIELD_LIMITS.title} />
             <FormTextField id="dtpRegistrationStarts" control={control} name="registrationStartDate" label="Registration Starts" type="date" required placeholder="Select registration starts" min={isEdit ? undefined : todayIsoDate()} max={registrationEnd || undefined} />
             <FormTextField id="dtpRegistrationEnds" control={control} name="registrationEndDate" label="Registration Ends" type="date" required placeholder="Select registration ends" min={registrationStart || undefined} />
           </FormGrid>
-        </FormSection>
+        </PagePanel>
 
         <FormSection id="sectionContent" title="Content">
           <FormRichTextEditor id="txtaEventContent" control={control} name="description" label="Content" required placeholder="Enter content" />
