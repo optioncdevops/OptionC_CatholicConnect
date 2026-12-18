@@ -1,6 +1,6 @@
 # Deployment to Live (GitHub Actions to IIS)
 
-Purpose: test, build and deploy the gateway, each backend API and each frontend app to the Live Windows Server (IIS under Plesk, `C:\Inetpub\vhosts\newoptionc.com`), **each one on its own**.
+Purpose: test, build and deploy the gateway, each backend API and each frontend app to the Live Windows Server (IIS under Plesk, `C:\Inetpub\vhosts\newoptionc`), **each one on its own**.
 Workflows: [`.github/workflows/`](../../.github/workflows/). They never change the database, IIS sites, bindings, pools, `web.config` or `appsettings*.json` on the server.
 
 ## 1. Files
@@ -48,7 +48,7 @@ Files never copied to or removed from a server folder (the server owns them): `w
 
 ## 4. Component map (server folders)
 
-The `target` line of each caller file (`with: target:`), relative to `C:\Inetpub\vhosts\newoptionc.com`. An empty `target` means: tested and built, **not** deployed.
+The `target` line of each caller file (`with: target:`), relative to `C:\Inetpub\vhosts\newoptionc`. An empty `target` means: tested and built, **not** deployed.
 
 | Component | `target` |
 |---|---|
@@ -87,10 +87,10 @@ To add a component, create its IIS site and folder (with its own `web.config` an
 ## 6. Rollback
 
 - **Automatic:** if the copy fails, the step restores the backup of that component and fails the run.
-- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\{backend|frontend}-{component}\{run number}`, and the 5 newest per component are kept. To restore an API, put `app_offline.htm` in its folder, then:
+- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc\_deploy_backups\{backend|frontend}-{component}\{run number}`, and the 5 newest per component are kept. To restore an API, put `app_offline.htm` in its folder, then:
 
   ```powershell
-  robocopy "C:\Inetpub\vhosts\newoptionc.com\_deploy_backups\backend-<Component>\<run>" "<site folder>" /MIR /XF web.config appsettings*.json app_offline.htm *.pdb /XD logs Logs serilogs
+  robocopy "C:\Inetpub\vhosts\newoptionc\_deploy_backups\backend-<Component>\<run>" "<site folder>" /MIR /XF web.config appsettings*.json app_offline.htm *.pdb /XD logs Logs serilogs
   ```
 
   Then remove `app_offline.htm`. Or re-run an older successful workflow run, if its artifacts have not expired yet (7 days).
