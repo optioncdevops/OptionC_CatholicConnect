@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { BookMarked, BookOpen, CalendarCheck, CalendarDays, HandHeart, Ring, Video } from '@app/components/icons/fontAwesome'
 import { PageHeader, Row, Stack } from '@app/components/layout'
-import { PanelBody, PortalTabs } from '@app/components/portal'
-import { Button, Icon, TabPanel, type TabItem } from '@app/components/ui'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { Button, Icon, type TabItem } from '@app/components/ui'
 import { SectionPanel } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
@@ -97,9 +97,7 @@ export default function PrayerPage() {
       {member.canRead ? (
         <SectionPanel>
           <PanelBody>
-          <Stack gap={4}>
-          <PortalTabs id="tabsPrayer" items={memberItems} value={activeMemberTab} onChange={setMemberSelected} mobilePickerLabel="Prayer Section" />
-          <TabPanel tabsId="tabsPrayer" tabKey={activeMemberTab}>
+          <TabbedPanel id="tabsPrayer" items={memberItems} value={activeMemberTab} onChange={setMemberSelected}>
             {activeMemberTab === 'today' ? (
               <TodaySection
                 pageTitle={MEMBER_PAGE_TITLE}
@@ -119,9 +117,8 @@ export default function PrayerPage() {
             {activeMemberTab === 'readings' ? <BibleReadingsSection pageTitle={MEMBER_PAGE_TITLE} canWrite={member.canWrite} /> : null}
             {activeMemberTab === 'livestream' ? <LivestreamSection pageTitle={MEMBER_PAGE_TITLE} canWrite={member.canWrite} /> : null}
             {activeMemberTab === 'resources' ? <ResourcesSection pageTitle={MEMBER_PAGE_TITLE} /> : null}
-          </TabPanel>
+          </TabbedPanel>
           {requestModalOpen ? <RequestPrayerModal pageTitle={MEMBER_PAGE_TITLE} onClose={() => { setRequestModalOpen(false) }} /> : null}
-                  </Stack>
           </PanelBody>
         </SectionPanel>
       ) : null}

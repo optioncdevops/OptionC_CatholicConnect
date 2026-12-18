@@ -8,8 +8,6 @@ export interface PortalCardProps {
   title?: string
   /** A leading icon of the header, drawn on a soft tile. */
   icon?: ReactNode
-  /** A short supporting line under the title (the liturgical day, a date). */
-  description?: string
   /** The right end of the header: one text link or a small control. */
   actions?: ReactNode
   /** The body surface: `plain` is the white surface, `soft` a very light theme tint (a devotional card). */
@@ -20,11 +18,11 @@ export interface PortalCardProps {
 }
 
 /**
- * The one container of a portal page: a 16 px radius, one subtle border and the surface colour. The header is a soft theme-tinted strip (an icon tile, the title and an optional supporting line, one action at the right) with a hairline under
+ * The one container of a portal page: a 16 px radius, one subtle border and the surface colour. The header is a soft theme-tinted strip (an icon tile and the title, one action at the right; no supporting line, so the strip stays one line high) with a hairline under
  * it, so the title reads as the card's identity and the body as its content; there is no further box inside. The body holds one or more children, each padded and set apart by a single hairline; a `PortalSection` child draws its own heading.
  * Without a title the card has no header.
  */
-export function PortalCard({ id, title, icon, description, actions, tone = 'plain', scroll, children }: PortalCardProps) {
+export function PortalCard({ id, title, icon, actions, tone = 'plain', scroll, children }: PortalCardProps) {
   const headingId = useId()
   return (
     <section id={id} aria-labelledby={title ? headingId : undefined} className="flex min-w-0 flex-auto flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
@@ -34,7 +32,6 @@ export function PortalCard({ id, title, icon, description, actions, tone = 'plai
             {icon ? <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-surface text-base text-primary-600 ring-1 ring-primary-100 dark:bg-surface-raised dark:text-primary-300 dark:ring-line" aria-hidden>{icon}</span> : null}
             <div className="min-w-0">
               <h3 id={headingId} className="font-sans text-base leading-6 font-semibold! tracking-tight text-fg">{title}</h3>
-              {description ? <p className="text-sm leading-5 text-fg-muted">{description}</p> : null}
             </div>
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

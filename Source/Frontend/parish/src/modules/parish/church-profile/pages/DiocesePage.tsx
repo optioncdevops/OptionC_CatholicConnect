@@ -39,7 +39,7 @@ export default function DiocesePage() {
           <IdentityHero id="crdDioceseHero" name={data.name} eyebrow="Diocese" place={dioceseAddressLine(data)} />
         </BentoCell>
         <BentoCell span={5}>
-          <PortalCard id="cardDioceseGlance" title="Diocese At A Glance" description="The parishes and deaneries of the diocese" icon={<Icon as={Landmark} size="md" />}>
+          <PortalCard id="cardDioceseGlance" title="Diocese At A Glance" icon={<Icon as={Landmark} size="md" />}>
             <Grid cols={2}>
               <MetricCard id="crdDioceseParishes" label="Parishes" value={intToText(data.parishCount)} zero={data.parishCount === 0} hint="In the diocese" icon={<Icon as={Church} size="md" />} />
               <MetricCard id="crdDioceseDeaneries" label="Deaneries" value={intToText(data.vicariateCount)} zero={data.vicariateCount === 0} hint="Neighboring parishes" icon={<Icon as={Map} size="md" />} />
@@ -47,7 +47,7 @@ export default function DiocesePage() {
           </PortalCard>
         </BentoCell>
         <BentoCell span={7}>
-          <PortalCard id="cardDioceseInformation" title="Diocese Information" description="Name, identity and key dates" icon={<Icon as={Landmark} size="md" />}>
+          <PortalCard id="cardDioceseInformation" title="Diocese Information" icon={<Icon as={Landmark} size="md" />}>
             <DefinitionGrid
               columns={3}
               items={[
@@ -62,7 +62,7 @@ export default function DiocesePage() {
         </BentoCell>
 
         <BentoCell span={5}>
-          <PortalCard id="cardDioceseBishop" title="Bishop" description="The shepherd of the diocese" icon={<Icon as={UserRound} size="md" />}>
+          <PortalCard id="cardDioceseBishop" title="Bishop" icon={<Icon as={UserRound} size="md" />}>
             <Row gap={4}>
               <Avatar name={data.bishopName ?? data.name} size="lg" />
               <DefinitionGrid
@@ -76,7 +76,7 @@ export default function DiocesePage() {
           </PortalCard>
         </BentoCell>
         <BentoCell span={12}>
-          <PortalCard id="cardDioceseContact" title="Contact Details" description="Where to find and how to reach the diocese" icon={<Icon as={MapPin} size="md" />}>
+          <PortalCard id="cardDioceseContact" title="Contact Details" icon={<Icon as={MapPin} size="md" />}>
             <DefinitionGrid
               columns={3}
               items={[
@@ -93,7 +93,7 @@ export default function DiocesePage() {
 
         <Show when={data.history}>
           <BentoCell span={12}>
-            <PortalCard id="cardDioceseHistory" title="History" description="The story of the diocese" icon={<Icon as={History} size="md" />}>
+            <PortalCard id="cardDioceseHistory" title="History" icon={<Icon as={History} size="md" />}>
               <RichTextView id="txtDioceseHistory" value={data.history} />
             </PortalCard>
           </BentoCell>
