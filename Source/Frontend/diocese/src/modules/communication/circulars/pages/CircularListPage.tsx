@@ -124,8 +124,8 @@ export default function CircularListPage() {
       </Show>
       <FilterBar even>
         <Select id="filterCircularCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} clearable={false} />
-        <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={statuses} searchable={false} clearable={false} />
-        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} searchable={false} clearable={false} />
+        <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={statuses} clearable={false} />
+        <Select id="filterCircularYear" label="Year" placeholder="All" value={filters.year} onChange={changeFilter('year')} options={years} clearable={false} />
       </FilterBar>
       <DataTable
         id="tblCirculars"

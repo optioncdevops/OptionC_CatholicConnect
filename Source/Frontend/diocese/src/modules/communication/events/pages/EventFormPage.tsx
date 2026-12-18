@@ -185,7 +185,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
             <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start and end time." disabled={!canWrite} />
-            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
               <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" clearable={false} required placeholder="Select repeat until" min={dateBounds.untilMin} max={dateBounds.untilMax || undefined} disabled={!canWrite} />
             </Show>
@@ -217,7 +217,7 @@ function EventForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionEventPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish Date" type="datetime-local" clearable={false} required={status !== EVENT_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkEventFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />
