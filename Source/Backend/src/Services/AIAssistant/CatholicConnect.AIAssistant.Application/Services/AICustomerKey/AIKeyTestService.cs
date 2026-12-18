@@ -93,7 +93,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AICustomerKey
                     AIAdapterError.NoAdapter => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.NoAdapter),
                     AIAdapterError.KeyUnavailable => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.KeyUnavailable),
                     AIAdapterError.UrlRefused => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.UrlRefused),
-                    AIAdapterError.BadRequest or AIAdapterError.Forbidden => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest),
+                    AIAdapterError.BadRequest => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest),
+                    AIAdapterError.Forbidden => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.Forbidden),
                     AIAdapterError.RateLimited or AIAdapterError.Unavailable or AIAdapterError.Timeout => (AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable),
                     AIAdapterError.Other => (AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Other),
                     _ => (AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Other)
@@ -223,7 +224,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AICustomerKey
                         AIAdapterError.NoAdapter => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.NoAdapter),
                         AIAdapterError.KeyUnavailable => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.KeyUnavailable),
                         AIAdapterError.UrlRefused => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.UrlRefused),
-                        AIAdapterError.BadRequest or AIAdapterError.Forbidden => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest),
+                        AIAdapterError.BadRequest => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest),
+                        AIAdapterError.Forbidden => (ErrorCodes.UnprocessableEntity, AIKeyTestMessages.Forbidden),
                         AIAdapterError.None or AIAdapterError.RateLimited or AIAdapterError.Unavailable or AIAdapterError.Timeout or AIAdapterError.Other => (AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable),
                         _ => (AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable)
                     };

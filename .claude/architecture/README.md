@@ -62,6 +62,10 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 
 The tests (`Source/Backend/tests/`; no frontend app has tests, mocks or a demo page, owner instruction 2026-11-17) are covered inside the note of the code they test.
 
+## Data flow notes (2026-12-17)
+
+Besides the three layer notes, each portal service has a `{S}/dataflow.md` and the platform has `Platform/data-flow.md`: for each entity the one page that writes it and the pages, reports, services and the AI that reflect it, the chains from page to endpoint to procedure to table to the page that shows it, what must exist first (setup order) and a "where do I add X" table. Read the one of the service before a task that spans pages; **update it in the same change** when a flow, a prerequisite or an owner page changes (a new page that reads or writes shared data, a new status, a new dependency between pages). They were written from the code; a line marked "unverified" was not proven.
+
 ## Updating together: a service note and the Platform note
 
 A fact lives in two places: in the note of the service it belongs to (the detail) and in the `Platform` note that summarises all services (the index, the shared rule). **Change both in the same change, never only one.** The service notes are copies of one template, so a Platform change that touches what every service restates is made in every service note (ten, with `Report`, `Seminary`, `AIAssistant`, `JobPortal` and `Institution`) the same way.

@@ -563,7 +563,7 @@ namespace CatholicConnect.AIAssistant.Infrastructure
             /// <summary>The role of the signed-in user (from the token).</summary>
             public const string RoleId = "@RoleId";
 
-            /// <summary>The period of a tool: today, week, month or next30.</summary>
+            /// <summary>The period of a tool: today, week, month, next7 or next30.</summary>
             public const string Period = "@Period";
 
             /// <summary>The most rows the tool returns.</summary>

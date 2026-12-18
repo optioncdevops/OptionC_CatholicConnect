@@ -15,10 +15,20 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         private const string Start = @"(?<![\w/:.@%\-])";
         private const string Route = @"(?<r>/[A-Za-z][A-Za-z0-9_\-]*(?:/(?::[A-Za-z0-9_]+\??|[A-Za-z0-9_\-{}]+))*)";
         private const string Wrapped = @"(?:\*\*)?`?" + Start + Route + @"`?(?:\*\*)?";
+        private const string RootSlash = Start + @"/(?![\w/:@%\-]|\.\w)";
+        private const string WrappedOrRoot = @"(?:\*\*)?`?(?:" + Start + Route + "|" + RootSlash + @")`?(?:\*\*)?";
         private const string Separator = @"(?:[ \t]*[,;][ \t]*|[ \t]+)";
 
-        [GeneratedRegex(@"^[ \t]*(?:\*\*)?(?:pages?|routes?|p[áa]ginas?|rutas?)(?:\*\*)?[ \t]*:(?:\*\*)?[ \t]*" + Wrapped + "(?:" + Separator + Wrapped + @")*[ \t]*\.?[ \t]*$\r?\n?", RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+        // The closing line may name the root route "/" (the Dashboard) beside, or instead of, the named routes: "Pages: /" and "Pages: /, /parishes".
+        [GeneratedRegex(@"^[ \t]*(?:\*\*)?(?:pages?|routes?|p[áa]ginas?|rutas?)(?:\*\*)?[ \t]*:(?:\*\*)?[ \t]*" + WrappedOrRoot + "(?:" + Separator + WrappedOrRoot + @")*[ \t]*\.?[ \t]*$\r?\n?", RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
         private static partial Regex PagesLineRegex { get; }
+
+        // The root route written on its own inside backticks (`/`): it can only be the Dashboard, so it is replaced like any route that has a title. A slash in plain text ("and/or", "1/2") is never matched.
+        [GeneratedRegex(@"(?<lead>[ \t]*[:–—][ \t]*|[ \t]+-[ \t]+)?`(?<r>/)`", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+        private static partial Regex RootRouteRegex { get; }
+
+        [GeneratedRegex(@"[ \t]*\([ \t]*`/`[ \t]*\)", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
+        private static partial Regex ParenRootRegex { get; }
 
         [GeneratedRegex(@"[ \t]*\([ \t]*" + Wrapped + @"(?:[ \t]*[,;][ \t]*" + Wrapped + @")*[ \t]*\)", RegexOptions.CultureInvariant, MatchTimeoutMilliseconds)]
         private static partial Regex ParenRoutesRegex { get; }
@@ -54,7 +64,8 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
         private static partial Regex BlankLinesRegex { get; }
 
         /// <summary>
-        /// Takes the portal routes out of a reply: the closing "Pages:" line is removed, a route in parentheses is removed, and any other route becomes the page name in bold (or is removed when the page has no title or its title
+        /// Takes the portal routes out of a reply: the closing "Pages:" line is removed (also when it names only the root route "/" of the Dashboard), a route in parentheses is removed, and any other route (the root route
+        /// when written as `/`) becomes the page name in bold (or is removed when the page has no title or its title
         /// is already written just before). A reply with no route comes back unchanged. Call it AFTER the navigation card was built from the raw reply.
         /// </summary>
         /// <param name="text">The reply text.</param>
@@ -70,12 +81,15 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIChat
 
             try
             {
-                if (AIChatRuleEngine.FindRoutes(text).Count == 0)
+                string result = PagesLineRegex.Replace(text, string.Empty);
+                if (result.Length == text.Length && AIChatRuleEngine.FindRoutes(text).Count == 0 && !RootRouteRegex.IsMatch(text))
                 {
                     return text;
                 }
 
-                string result = PagesLineRegex.Replace(text, string.Empty);
+                result = ParenRootRegex.Replace(result, string.Empty);
+                string rootSource = result;
+                result = RootRouteRegex.Replace(rootSource, match => Replacement(match, rootSource, titleOf));
                 result = ParenRoutesRegex.Replace(result, string.Empty);
                 result = ParenLeadRegex.Replace(result, "(");
                 result = AfterPageWordRegex.Replace(result, string.Empty);

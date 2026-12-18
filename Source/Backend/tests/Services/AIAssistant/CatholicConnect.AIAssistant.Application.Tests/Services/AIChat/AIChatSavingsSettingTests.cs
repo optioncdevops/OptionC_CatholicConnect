@@ -117,7 +117,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIChat
 
             Assert.Equal((300, 4000, true, 120), (setting.HistoryOlderMessageChars, setting.HistoryMaxChars, setting.ConciseAnswers, setting.ConciseWordLimit));
             Assert.Equal((200, 2000, 1024, 6), (setting.MessagesPerUserPerDay, setting.ModelCallsPerAccountPerDay, setting.CacheMinPrefixTokens, setting.HistoryMessages));
-            Assert.Equal((true, 0.85, 2, 200, 600, true), (setting.FaqEnabled, setting.FaqSimilarityThreshold, setting.FaqMinTokens, setting.FaqMaxCandidates, setting.FaqEstimatedTokensPerAnswer, setting.QuestionStatEnabled));
+            Assert.Equal((true, 0.75, 2, 200, 600, true), (setting.FaqEnabled, setting.FaqSimilarityThreshold, setting.FaqMinTokens, setting.FaqMaxCandidates, setting.FaqEstimatedTokensPerAnswer, setting.QuestionStatEnabled));
             Assert.False(new AIRetentionSetting().Enabled);
         }
     }

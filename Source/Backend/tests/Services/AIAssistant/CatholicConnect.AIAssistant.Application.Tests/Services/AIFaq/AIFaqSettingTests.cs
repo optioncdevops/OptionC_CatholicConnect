@@ -7,7 +7,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
     public class AIFaqSettingTests
     {
         /// <summary>
-        /// The defaults: the FAQ and the statistics are on, similarity 0.85, at least 2 keywords, at most 200 candidates, 600 tokens saved per answer.
+        /// The defaults: the FAQ and the statistics are on, similarity 0.75, at least 2 keywords, at most 200 candidates, 600 tokens saved per answer.
         /// </summary>
         [Fact]
         public void Defaults_AreTheOwnerValues()
@@ -15,7 +15,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
             var setting = new AIChatSetting();
 
             Assert.True(setting.FaqEnabled);
-            Assert.Equal(0.85, setting.FaqSimilarityThreshold);
+            Assert.Equal(0.75, setting.FaqSimilarityThreshold);
             Assert.Equal(2, setting.FaqMinTokens);
             Assert.Equal(200, setting.FaqMaxCandidates);
             Assert.Equal(600, setting.FaqEstimatedTokensPerAnswer);
@@ -30,10 +30,10 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
         {
             Assert.Equal(1.0, new AIChatSetting { FaqSimilarityThreshold = 1.0 }.FaqSimilarityThreshold);
             Assert.Equal(0.5, new AIChatSetting { FaqSimilarityThreshold = 0.5 }.FaqSimilarityThreshold);
-            Assert.Equal(0.85, new AIChatSetting { FaqSimilarityThreshold = 0 }.FaqSimilarityThreshold);
-            Assert.Equal(0.85, new AIChatSetting { FaqSimilarityThreshold = -0.2 }.FaqSimilarityThreshold);
-            Assert.Equal(0.85, new AIChatSetting { FaqSimilarityThreshold = 1.5 }.FaqSimilarityThreshold);
-            Assert.Equal(0.85, new AIChatSetting { FaqSimilarityThreshold = double.NaN }.FaqSimilarityThreshold);
+            Assert.Equal(0.75, new AIChatSetting { FaqSimilarityThreshold = 0 }.FaqSimilarityThreshold);
+            Assert.Equal(0.75, new AIChatSetting { FaqSimilarityThreshold = -0.2 }.FaqSimilarityThreshold);
+            Assert.Equal(0.75, new AIChatSetting { FaqSimilarityThreshold = 1.5 }.FaqSimilarityThreshold);
+            Assert.Equal(0.75, new AIChatSetting { FaqSimilarityThreshold = double.NaN }.FaqSimilarityThreshold);
             Assert.Equal(3, new AIChatSetting { FaqMinTokens = 3 }.FaqMinTokens);
             Assert.Equal(2, new AIChatSetting { FaqMinTokens = 0 }.FaqMinTokens);
             Assert.Equal(50, new AIChatSetting { FaqMaxCandidates = 50 }.FaqMaxCandidates);
