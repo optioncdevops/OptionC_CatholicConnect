@@ -18,7 +18,7 @@ export default function DailyReadingPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
       {catholicContentWidgetEnabled ? (
-        <WidgetFrame><CatholicContentWidget id="widgetMassReadings" sections={['reading']} layout="card" headingLevel={2} /></WidgetFrame>
+        <WidgetFrame><CatholicContentWidget id="widgetMassReadings" sections={['reading']} layout="card" headingLevel={2} cardStyle="flat" accentBar="none" headerStyle="hidden" /></WidgetFrame>
       ) : (
         <SecondaryCard id="cardMassReadingsEmpty">
           <EmptyState icon={<Icon as={BookMarked} size="lg" />} title="No Mass Readings Here" description="Read them on the website of the U.S. bishops." />

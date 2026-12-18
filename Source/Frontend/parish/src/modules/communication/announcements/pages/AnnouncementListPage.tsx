@@ -1,21 +1,32 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, History, Megaphone, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, CommonSwitch, type DateRange } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { DatePicker, type DateRange } from '@app/components/formControls'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { SectionPanel } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { intToText } from '@app/utilities/valueConvert'
 import { useAnnouncements, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementRow } from '../types/Announcement.types'
 import { ANNOUNCEMENT_RANGE_MAX_DAYS, clampAnnouncementRange, previousAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
 import { AnnouncementViewDialog } from './partials/AnnouncementViewDialog'
 
 const PAGE_TITLE = 'Announcements'
+
+type AnnouncementTab = 'current' | 'previous'
+
+/** The two views of the list: what is running now, and what ended in a chosen date range. */
+const ANNOUNCEMENT_TABS = [
+  { key: 'current', id: 'tabCurrentAnnouncements', label: 'Current', icon: Megaphone },
+  { key: 'previous', id: 'tabPreviousAnnouncements', label: 'Previous', icon: History },
+] as const satisfies readonly { key: AnnouncementTab; id: string; label: string; icon: unknown }[]
 
 /**
  * Announcements (legacy `announcement`): the announcements the signed-in user may see, the parish's own and the diocese's addressed to the parish level, the
@@ -31,16 +42,18 @@ export default function AnnouncementListPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [previous, setPrevious] = useState(false)
+  const [tab, setTab] = useState<AnnouncementTab>('current')
   const [range, setRange] = useState<DateRange>({ from: '', to: '' })
   const [viewId, setViewId] = useState<number>()
   const [toDelete, setToDelete] = useState<AnnouncementRow | null>(null)
+  const previous = tab === 'previous'
   const { data, isLoading, isFetching, error } = useAnnouncements(toAnnouncementQuery(state, previous ? range : undefined))
   //#endregion
 
   //#region Handlers
-  const changePrevious = (checked: boolean) => {
-    setPrevious(checked)
+  const changeTab = (next: AnnouncementTab) => {
+    const checked = next === 'previous'
+    setTab(next)
     if (checked && range.from === '' && range.to === '') setRange(previousAnnouncementRange())
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
@@ -93,32 +106,42 @@ export default function AnnouncementListPage() {
           </Show>
         }
       />
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <FilterBar>
-        <FilterAction>
-          <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={previous} onCheckedChange={changePrevious} />
-        </FilterAction>
-        <Show when={previous}>
-          <DateRangeField id="dtpAnnouncementRange" label="Date Range" value={range} onChange={changeRange} />
-        </Show>
-      </FilterBar>
-      <Show when={previous}>
-        <Text id="txtAnnouncementRangeHint" size="xs" tone="muted">{`A date range can span at most ${String(ANNOUNCEMENT_RANGE_MAX_DAYS)} days after the From date; a later To date is moved back.`}</Text>
-      </Show>
-      <DataTable
-        id="tblAnnouncements"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        onRowClick={(row) => { setViewId(row.id) }}
-        loading={isLoading || isFetching}
-        exportFileName="announcements"
-        emptyTitle="No Announcements Found"
-        emptyDescription={previous ? 'No announcement ended in this date range. Choose both dates, or a different range.' : 'There is no current announcement for you.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <SectionPanel>
+        <PanelBody>
+          <TabbedPanel
+            id="tabsAnnouncements"
+            items={ANNOUNCEMENT_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={item.icon} />, badge: item.key === tab && data ? <Badge tone="primary">{intToText(data.totalCount)}</Badge> : undefined }))}
+            value={tab}
+            onChange={changeTab}
+          >
+            <Show when={error}>
+              <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+            </Show>
+            <Show when={previous}>
+              <Text id="txtAnnouncementRangeHint" size="sm" tone="muted">{`Announcements that ended in this period. A date range can span at most ${intToText(ANNOUNCEMENT_RANGE_MAX_DAYS)} days after the From date; a later To date is moved back.`}</Text>
+            </Show>
+            <DataTable
+              id="tblAnnouncements"
+              embedded
+              filters={previous ? (
+                <>
+                  <DatePicker name="filterAnnouncementDateFrom" label="Date From" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { changeRange({ ...range, from }) }} />
+                  <DatePicker name="filterAnnouncementDateTo" label="Date To" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { changeRange({ ...range, to }) }} />
+                </>
+              ) : undefined}
+              columns={columns}
+              data={data?.items ?? []}
+              getRowId={(row) => String(row.id)}
+              onRowClick={(row) => { setViewId(row.id) }}
+              loading={isLoading || isFetching}
+              exportFileName="announcements"
+              emptyTitle="No Announcements Found"
+              emptyDescription={previous ? 'No announcement ended in this date range. Choose both dates, or a different range.' : 'There is no current announcement for you.'}
+              server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            />
+          </TabbedPanel>
+        </PanelBody>
+      </SectionPanel>
       {viewId === undefined ? null : <AnnouncementViewDialog id={viewId} pageTitle={PAGE_TITLE} onClose={() => { setViewId(undefined) }} />}
       <ConfirmDialog
         id="dlgDeleteAnnouncement"

@@ -1,6 +1,6 @@
 import { Network, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Stack } from '@app/components/layout'
+import { Stack, Text } from '@app/components/layout'
 import { PortalCard } from '@app/components/portal'
 import { Alert, Avatar, Badge, EmptyState, Icon, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
@@ -26,6 +26,7 @@ export function ParishClusterSection({ pageTitle }: { pageTitle: string }) {
     if (!detail?.cluster) return <EmptyState compact title="This Parish Is Not In A Cluster." icon={<Icon as={Network} size="md" />} />
     return (
       <Stack gap={4}>
+        <Text size="sm" tone="muted">{description}</Text>
         <RowList
           id="ParishClusterParishes"
           items={detail.parishes.map((member) => ({
@@ -55,7 +56,7 @@ export function ParishClusterSection({ pageTitle }: { pageTitle: string }) {
   }
 
   return (
-    <PortalCard id="cardParishCluster" title="Cluster" icon={<Icon as={Network} size="md" />} description={description}>
+    <PortalCard id="cardParishCluster" title="Cluster" icon={<Icon as={Network} size="md" />}>
       {body()}
     </PortalCard>
   )

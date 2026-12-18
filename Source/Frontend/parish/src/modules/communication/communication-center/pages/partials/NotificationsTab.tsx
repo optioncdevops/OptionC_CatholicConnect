@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Bell, CheckCheck, Inbox, ExternalLink, MailCheck } from '@app/components/icons/fontAwesome'
+import { Bell, CheckCheck, ExternalLink, MailCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Row, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Tabs, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { SegmentedControl } from '@app/components/portal'
 import { RowList } from '@app/components/workspace'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useCenterNotifications, useCommunicationAction, useNotificationSummary } from '../../hooks/useCommunicationCenter'
@@ -32,13 +33,13 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
 
   //#region Render
   return (
-    <PrimaryCard
+    <SecondaryCard
       id="cardParishNotifications"
       title="Notifications"
       actions={<Button id="btnMarkAllRead" size="sm" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={() => { markAll.mutate(undefined, report) }}>Mark All Read</Button>}
     >
       <Stack gap={4}>
-        <Tabs id="navNotificationFilter" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label, icon: <Icon as={item.key === 'all' ? Inbox : Bell} /> }))} />
+        <SegmentedControl id="navNotificationFilter" label="Show" value={filter} onChange={setFilter} items={NOTIFICATION_FILTERS.map((item) => ({ key: item.key, id: `filter${item.label}`, label: item.label }))} />
         {notifications.isLoading && <Skeleton height="lg" />}
         {notifications.error && <Alert tone="danger" title={pageTitle}>{errorMessage(notifications.error)}</Alert>}
         {notifications.data && rows.length === 0 && <EmptyState compact title="No Notifications Found" description="Nothing here yet." icon={<Icon as={Bell} />} />}
@@ -60,7 +61,7 @@ export default function NotificationsTab({ pageTitle }: { pageTitle: string }) {
           />
         )}
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

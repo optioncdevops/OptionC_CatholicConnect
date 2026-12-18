@@ -40,6 +40,7 @@ export default function OurPastorsPage() {
         data={data ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
+        exportFileName="our-pastors"
         emptyTitle="No Pastors Found"
         emptyDescription="The parish priest and clergy are assigned on the Parish page."
       />

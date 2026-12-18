@@ -106,7 +106,7 @@ export default function Parish360Page() {
             </BentoCell>
 
             <BentoCell span={5} half>
-              <PortalCard id="crdParish360Glance" title="Parish At A Glance" description="The size of the parish community">
+              <PortalCard id="crdParish360Glance" title="Parish At A Glance">
                 <Grid cols={2} gap={5}>
                   {PARISH_360_KPI_IDS.flatMap(countOf).map((count) => {
                     const to = linkTo(count.path)
@@ -128,18 +128,18 @@ export default function Parish360Page() {
             </BentoCell>
 
             <BentoCell span={5} half>
-              <PortalCard id="crdParish360Information" title="Parish Information" description="Who the parish is" icon={<Icon as={Church} size="md" />}>
+              <PortalCard id="crdParish360Information" title="Parish Information" icon={<Icon as={Church} size="md" />}>
                 <DefinitionGrid items={infoItems(facts.slice(0, 4))} />
               </PortalCard>
             </BentoCell>
             <BentoCell span={7}>
-              <PortalCard id="crdParish360Contact" title="Contact Information" description="How to reach the parish" icon={<Icon as={Phone} size="md" />}>
+              <PortalCard id="crdParish360Contact" title="Contact Information" icon={<Icon as={Phone} size="md" />}>
                 <DefinitionGrid items={infoItems(facts.slice(4))} />
               </PortalCard>
             </BentoCell>
 
             <BentoCell span={12}>
-              <PortalCard id="crdParish360Organizations" title="Community & Organizations" description="Groups and ministries that gather the parish" icon={<Icon as={Network} size="md" />}>
+              <PortalCard id="crdParish360Organizations" title="Community & Organizations" icon={<Icon as={Network} size="md" />}>
                 <CountTileGrid
                   id="listParish360Organizations"
                   items={PARISH_360_ORGANIZATION_IDS.flatMap(countOf).map((count) => ({
@@ -156,7 +156,7 @@ export default function Parish360Page() {
 
             <Show when={showClergy}>
               <BentoCell span={showActivities ? 5 : 12} half={showActivities}>
-                <PortalCard id="crdParish360Clergy" title="Clergy" description="The parish priest and the pastors serving the parish" icon={<Icon as={UserRound} size="md" />} actions={viewAll('lnkParish360ClergyViewAll', pastorsPath, 'clergy')}>
+                <PortalCard id="crdParish360Clergy" title="Clergy" icon={<Icon as={UserRound} size="md" />} actions={viewAll('lnkParish360ClergyViewAll', pastorsPath, 'clergy')}>
                   {clergy.length === 0 ? (
                     <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
                   ) : (
@@ -167,7 +167,7 @@ export default function Parish360Page() {
             </Show>
             <Show when={showActivities}>
               <BentoCell span={showClergy ? 7 : 12} half={showClergy}>
-                <PortalCard id="crdParish360Activities" title="Upcoming Activities" description="What is next on the parish calendar" icon={<Icon as={CalendarDays} size="md" />} actions={viewAll('lnkParish360ActivitiesViewAll', linkTo(PARISH_360_PATHS.activities), 'activities')}>
+                <PortalCard id="crdParish360Activities" title="Upcoming Activities" icon={<Icon as={CalendarDays} size="md" />} actions={viewAll('lnkParish360ActivitiesViewAll', linkTo(PARISH_360_PATHS.activities), 'activities')}>
                   {upcomingActivities.length === 0 ? (
                     <EmptyState compact title="No upcoming activities." description="New parish activities will appear here once they are scheduled." icon={<Icon as={CalendarDays} size="md" />} />
                   ) : (
@@ -179,7 +179,7 @@ export default function Parish360Page() {
 
             <Show when={showSacraments}>
               <BentoCell span={showFunerals ? 8 : 12}>
-                <PortalCard id="crdParish360Sacraments" title="Recent Sacramental Activity" description="The latest entries of each sacramental register" icon={<Icon as={BookMarked} size="md" />}>
+                <PortalCard id="crdParish360Sacraments" title="Recent Sacramental Activity" icon={<Icon as={BookMarked} size="md" />}>
                   <RegisterList
                     id="Parish360Register"
                     rows={sacraments.map((register) => {
@@ -206,7 +206,7 @@ export default function Parish360Page() {
             </Show>
             <Show when={showFunerals}>
               <BentoCell span={showSacraments ? 4 : 12}>
-                <PortalCard id="crdParish360Funerals" title="Bereavement & Funerals" description="Pastoral care for grieving families" icon={<Icon as={HandHeart} size="md" />} actions={viewAll('lnkParish360FuneralsViewAll', funeralList, 'bereavement and funerals')}>
+                <PortalCard id="crdParish360Funerals" title="Bereavement & Funerals" icon={<Icon as={HandHeart} size="md" />} actions={viewAll('lnkParish360FuneralsViewAll', funeralList, 'bereavement and funerals')}>
                   {funeralEntries.length === 0 ? (
                     <EmptyState compact title="No recent bereavement or funeral records." icon={<Icon as={HandHeart} size="md" />} />
                   ) : (

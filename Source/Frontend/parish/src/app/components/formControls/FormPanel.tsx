@@ -1,7 +1,8 @@
 import { Check, Info } from '@app/components/icons/fontAwesome'
-import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
+import { PortalCard } from '../portal/PortalCard'
 import type { SectionProgress } from './Form'
 import { SectionProgressContext, type ReportRequired } from './FormProgress'
 import { defaultSectionIcon } from './sectionIcon'
@@ -15,10 +16,10 @@ export interface FormPanelProps {
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
 export function FormPanel({ children, footer }: FormPanelProps) {
   return (
-    <div className="divide-y divide-line-strong overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
-      <div ref={claimTitleSlot} className="empty:hidden" />
-      {children}
-      {footer}
+    <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
+      <div ref={claimTitleSlot} className="border-b border-line-strong empty:hidden" />
+      <div className="flex min-w-0 flex-col gap-4 bg-surface-muted/50 p-3 sm:p-4 dark:bg-transparent">{children}</div>
+      {footer ? <div className="border-t border-line-strong">{footer}</div> : null}
     </div>
   )
 }
@@ -40,7 +41,6 @@ export interface FormPanelSectionProps {
 
 /** A titled group of fields inside a `FormPanel` (the header counts its required fields by itself: "1 Of 3 Required", a tick when all are filled): a small outline icon, a medium-weight title, an optional info tooltip and the required count, over a thin rule, then the fields. */
 export function FormPanelSection({ note, id, title, description, icon, progress: given, children }: FormPanelSectionProps) {
-  const headingId = useId()
   // The required fields inside report whether they hold a value; the header counts them unless the page passes its own `progress`.
   const [filled, setFilled] = useState<Record<string, boolean>>({})
   const report = useCallback<ReportRequired>((key, value) => {
@@ -58,28 +58,26 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
   const progress = given ?? counted
   const hasProgress = progress !== undefined && progress.total > 0
   const complete = hasProgress && progress.done >= progress.total
+  const status = hasProgress ? (
+    <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 in-data-[readonly=true]:hidden dark:text-success-400' : 'text-sm text-fg-muted in-data-[readonly=true]:hidden'}>
+      {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
+    </span>
+  ) : undefined
+  // A form section is a dashboard-style card: the tinted one-line header (icon tile, title, info tip, required count) over the fields (2026-12-18).
   return (
-    <section id={id} role="group" aria-labelledby={title ? headingId : undefined} className={title ? "min-w-0 px-3 py-3 sm:px-4" : "min-w-0 px-3 py-4 sm:px-4 sm:py-5"}>
-      {title ? <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
-        <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
-        <div className="flex items-center gap-1">
-          <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>
-          {description && (
-            <Tooltip content={description} side="top" className={INFO_TIP_CLASS}>
-              <button type="button" aria-label={`About ${title}`} className="info-trigger">
-                <Info className="info-icon" aria-hidden />
-              </button>
-            </Tooltip>
-          )}
-        </div>
-        <span className="flex-1" />
-        {hasProgress && (
-          <span role="status" aria-live="polite" className={complete ? 'inline-flex items-center gap-1 text-sm font-medium text-success-700 in-data-[readonly=true]:hidden dark:text-success-400' : 'text-sm text-fg-muted in-data-[readonly=true]:hidden'}>
-            {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
-          </span>
-        )}
-      </div> : null}
+    <PortalCard
+      id={id}
+      title={title}
+      icon={title ? <span className="flex [&>svg]:size-4">{icon ?? defaultSectionIcon(title)}</span> : undefined}
+      actions={<>{description && (
+        <Tooltip content={description} side="top" className={INFO_TIP_CLASS}>
+          <button type="button" aria-label={`About ${title ?? 'This Section'}`} className="info-trigger">
+            <Info className="info-icon" aria-hidden />
+          </button>
+        </Tooltip>
+      )}{status}</>}
+    >
       <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{note}{children}</div></SectionProgressContext.Provider>
-    </section>
+    </PortalCard>
   )
 }
