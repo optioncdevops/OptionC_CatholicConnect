@@ -73,14 +73,14 @@ export default function OpenCyclePage() {
         <FormSection id="sectionCycle" title="Cycle" icon={<Icon as={CalendarPlus} />} description="A Draft evaluation is created for each seminarian; his Formator writes it.">
           <FormGrid cols={3}>
             <FormTextField control={control} id="txtCycleName" name="name" label="Cycle Name" placeholder="Enter cycle name" maxLength={EVALUATION_FIELD_LIMITS.cycleName} autoFocus required />
-            <FormSelect control={control} id="ddlCycleYear" name="academicYearId" label="Academic Year" placeholder="Select academic year" options={yearOptions} searchable={false} clearable={false} required />
-            <FormSelect control={control} id="ddlCycleType" name="cycleType" label="Cycle Type" placeholder="Select cycle type" options={CYCLE_TYPE_OPTIONS} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlCycleYear" name="academicYearId" label="Academic Year" placeholder="Select academic year" options={yearOptions} clearable={false} required />
+            <FormSelect control={control} id="ddlCycleType" name="cycleType" label="Cycle Type" placeholder="Select cycle type" options={CYCLE_TYPE_OPTIONS} clearable={false} required />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionTemplates" title="Form Templates" icon={<Icon as={FileText} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlTemplate" name="templateId" label="Form Template" placeholder="Select form template" options={formatorTemplates} searchable={false} clearable={false} required />
-            <FormSelect control={control} id="ddlSelfTemplate" name="selfTemplateId" label="Self-Evaluation Template" placeholder="Select self-evaluation template" options={selfTemplates} searchable={false} />
+            <FormSelect control={control} id="ddlTemplate" name="templateId" label="Form Template" placeholder="Select form template" options={formatorTemplates} clearable={false} required />
+            <FormSelect control={control} id="ddlSelfTemplate" name="selfTemplateId" label="Self-Evaluation Template" placeholder="Select self-evaluation template" options={selfTemplates} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionDueDates" title="Due Dates" icon={<Icon as={CalendarDays} />}>
@@ -96,10 +96,10 @@ export default function OpenCyclePage() {
               <FormRadioGroup control={control} id="rdoCycleScope" name="scope" legend="Seminarians" options={SCOPE_OPTIONS} inline required />
             </FormSpan>
             <Show when={scope === '2'}>
-              <FormSelect control={control} id="ddlCycleStage" name="stageId" label="Stage" placeholder="Select stage" options={stageOptions} searchable={false} required />
+              <FormSelect control={control} id="ddlCycleStage" name="stageId" label="Stage" placeholder="Select stage" options={stageOptions} required />
             </Show>
             <Show when={scope === '3'}>
-              <FormSelect control={control} id="ddlCycleYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={levelOptions} searchable={false} required />
+              <FormSelect control={control} id="ddlCycleYearLevel" name="yearLevelId" label="Year Level" placeholder="Select year level" options={levelOptions} required />
             </Show>
             <Show when={scope === '4'}>
               <FormMultiSelect control={control} id="ddlCycleSeminarians" name="seminarianIds" label="Seminarians" placeholder="Select seminarians" options={seminarianOptions} required />

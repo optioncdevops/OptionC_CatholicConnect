@@ -1,7 +1,8 @@
 namespace CatholicConnect.Diocese.API.Validators.Diocese
 {
     /// <summary>
-    /// FluentValidation validator for DioceseDTO: the rules of the legacy diocese details form (required fields, lengths equal to the
+    /// FluentValidation validator for DioceseDTO: the rules of the legacy diocese details form (required fields, the bishop, bishop's secretary,
+    /// vicar general and administrator included, lengths equal to the
     /// dbo.Diocese columns, zip code, phone and fax formats, dates not in the future and the establishment date not before the start date).
     /// Whether the chosen people belong to the diocese, and the state to the country, is checked by the procedure.
     /// </summary>
@@ -15,10 +16,10 @@ namespace CatholicConnect.Diocese.API.Validators.Diocese
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.DioceseNameRequired).MaximumLength(DioceseLimits.NameMaxLength).WithMessage(DioceseMessages.DioceseNameTooLong);
             RuleFor(input => input.Motto).MaximumLength(DioceseLimits.MottoMaxLength).WithMessage(DioceseMessages.MottoTooLong);
-            RuleFor(input => input.BishopId).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid).When(input => input.BishopId.HasValue);
-            RuleFor(input => input.BishopSecretaryId).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid).When(input => input.BishopSecretaryId.HasValue);
-            RuleFor(input => input.VicarGeneralId).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid).When(input => input.VicarGeneralId.HasValue);
-            RuleFor(input => input.AdministratorId).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid).When(input => input.AdministratorId.HasValue);
+            RuleFor(input => input.BishopId).NotNull().WithMessage(DioceseMessages.BishopRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);
+            RuleFor(input => input.BishopSecretaryId).NotNull().WithMessage(DioceseMessages.BishopSecretaryRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);
+            RuleFor(input => input.VicarGeneralId).NotNull().WithMessage(DioceseMessages.VicarRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);
+            RuleFor(input => input.AdministratorId).NotNull().WithMessage(DioceseMessages.AdministratorRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);
             RuleFor(input => input.StartedOn).NotNull().WithMessage(DioceseMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.StartDateInFuture);
             RuleFor(input => input.EstablishedOn).NotNull().WithMessage(DioceseMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.EstablishmentDateInFuture);
             RuleFor(input => input.EstablishedOn).GreaterThanOrEqualTo(input => input.StartedOn).WithMessage(DioceseMessages.EstablishmentDateBeforeStart).When(input => input.StartedOn.HasValue && input.EstablishedOn.HasValue);

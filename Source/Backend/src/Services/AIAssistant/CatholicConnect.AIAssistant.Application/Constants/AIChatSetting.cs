@@ -71,11 +71,23 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         /// <summary>Gets or sets how many messages the conversation read returns (the default is 500).</summary>
         public int ConversationMessages { get; set => field = value < 1 ? 500 : value; } = 500;
 
-        /// <summary>Gets or sets the most tokens a connection test answer may have (the default is 16).</summary>
-        public int ConnectionTestMaxTokens { get; set => field = value < 1 ? 16 : value; } = 16;
+        /// <summary>
+        /// Gets or sets the most tokens a connection test answer may have (the default is 256). It is a cap, not a cost: the test asks for one word. It is not tiny because a reasoning model (GLM, DeepSeek R1) spends
+        /// part of the limit on hidden reasoning, and with 16 tokens a working key and model showed no answer and the test failed.
+        /// </summary>
+        public int ConnectionTestMaxTokens { get; set => field = value < 1 ? 256 : value; } = 256;
 
-        /// <summary>Gets or sets the most tokens a staff test message answer may have (the default is 64).</summary>
-        public int TestMessageMaxTokens { get; set => field = value < 1 ? 64 : value; } = 64;
+        /// <summary>Gets or sets the most tokens a staff test message answer may have (the default is 512; a cap, see <see cref="ConnectionTestMaxTokens"/>).</summary>
+        public int TestMessageMaxTokens { get; set => field = value < 1 ? 512 : value; } = 512;
+
+        /// <summary>
+        /// Gets or sets the factor the answer limit is multiplied by for the ONE repeat of an OpenAI style call whose answer was cut by the limit before any visible text (the default is 4; a value below 1 gives the
+        /// default; 1 turns the repeat off). See <see cref="TruncatedAnswerRetryMaxTokens"/>.
+        /// </summary>
+        public int TruncatedAnswerRetryFactor { get; set => field = value < 1 ? 4 : value; } = 4;
+
+        /// <summary>Gets or sets the largest answer limit the repeat of a cut-short call may ask for (the default is 8192; a value below 1 gives the default).</summary>
+        public int TruncatedAnswerRetryMaxTokens { get; set => field = value < 1 ? 8192 : value; } = 8192;
 
         /// <summary>Gets or sets how long a provider call may take, in seconds (the default is 60).</summary>
         public int RequestTimeoutSeconds { get; set => field = value < 1 ? 60 : value; } = 60;
@@ -125,10 +137,10 @@ namespace CatholicConnect.AIAssistant.Application.Constants
         public bool FaqEnabled { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets the lowest keyword overlap (the Jaccard similarity of two keyword sets, above 0 and at most 1) that counts as the same question when no phrase matches exactly (the default is
-        /// 0.85; a value outside that range gives the default).
+        /// Gets or sets the lowest keyword overlap (the Jaccard similarity of two FOLDED keyword sets, see AIFaqMatcher.FoldedSimilarity: stems, word families and no fillers; above 0 and at most 1) that counts as the same question when no phrase matches exactly (the default is
+        /// 0.75, measured on the curated FAQ of both portals: 0.85 found about 14% of re-worded questions and 0.75 about 22 to 25%, each with at most 0.5% answered from the wrong entry of the page; a value outside that range gives the default).
         /// </summary>
-        public double FaqSimilarityThreshold { get; set => field = double.IsNaN(value) || value <= 0 || value > 1 ? 0.85 : value; } = 0.85;
+        public double FaqSimilarityThreshold { get; set => field = double.IsNaN(value) || value <= 0 || value > 1 ? 0.75 : value; } = 0.75;
 
         /// <summary>
         /// Gets or sets the fewest keywords (words that are not stop words) a question needs for the keyword-overlap match; a shorter question can only match a phrase exactly (the default is 2;

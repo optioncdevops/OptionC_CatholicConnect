@@ -68,7 +68,7 @@ function LanguagesForm({ profile, pageTitle, onClose, levels }: Pick<ProfileLang
             actions={<Button id={`btnRemove${stem}`} variant="outline" size="sm" startIcon={<Icon as={Trash2} />} disabled={isSubmitting} onClick={() => { remove(i) }}>Remove</Button>}>
             <FormGrid cols={2}>
               <FormTextField control={control} id={`txt${stem}Name`} name={`items.${i}.name`} label="Language" required autoFocus={i === 0} placeholder="Enter language" maxLength={PROFILE_FIELD_LIMITS.languageName} />
-              <FormSelect control={control} id={`ddl${stem}Level`} name={`items.${i}.levelId`} label="Level" required placeholder="Select level" options={levelOptions} searchable={false} />
+              <FormSelect control={control} id={`ddl${stem}Level`} name={`items.${i}.levelId`} label="Level" required placeholder="Select level" options={levelOptions} />
             </FormGrid>
           </FormSection>
         )

@@ -1,6 +1,5 @@
 import { Cake } from '@app/components/icons/fontAwesome'
-import { Text } from '@app/components/layout'
-import { Badge, Icon } from '@app/components/ui'
+import { Badge, EmptyState, Icon } from '@app/components/ui'
 import { Card, CardCell, DateList } from '@app/components/workspace'
 import type { DashboardDateRow } from '../../types/Dashboard.types'
 
@@ -16,7 +15,7 @@ export function DashboardBirthdays({ rows, canSeePeople }: DashboardBirthdaysPro
   return (
     <CardCell span="4" stretch>
       <Card id="crdDashboardBirthdays" title="Birthdays" icon={<Icon as={Cake} size="md" />} actions={<Badge tone="neutral">{String(rows.length)}</Badge>}>
-        {rows.length === 0 ? <Text tone="muted" size="md">{canSeePeople ? 'No upcoming birthdays in the next 30 days.' : 'Your role does not include people records.'}</Text> : <DateList items={rows} />}
+        {rows.length === 0 ? <EmptyState compact icon={<Icon as={Cake} size="md" />} title={canSeePeople ? 'No upcoming birthdays in the next 30 days.' : 'Your role does not include people records.'} /> : <DateList items={rows} />}
       </Card>
     </CardCell>
   )

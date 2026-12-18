@@ -160,7 +160,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
             ) : (
               <InputField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
-            <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} disabled={!canWrite} />
+            <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} disabled={!canWrite} />
             <Show when={isInstitution}>
               <Select
                 id="ddlAssignmentInstitution"
@@ -200,10 +200,10 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
               <FormSelect id="ddlAssignmentCountry" control={control} name="placeCountryId" label="Country" placeholder="Select country" options={toLookupOptions(options.data?.countries ?? [])} loading={options.isFetching} />
             </Show>
             <Show when={isInstitution}>
-              <FormSelect id="ddlAssignmentJobRole" control={control} name="roleId" label="Job Role" required placeholder="Select job role" searchable={false} options={jobRoleOptions} loading={jobRoles.isFetching} />
+              <FormSelect id="ddlAssignmentJobRole" control={control} name="roleId" label="Job Role" required placeholder="Select job role" options={jobRoleOptions} loading={jobRoles.isFetching} />
             </Show>
             <Show when={!isInstitution}>
-              <FormSelect id="ddlAssignmentRole" control={control} name="roleId" label="Role" required placeholder="Select role" searchable={false} options={toLookupOptions(options.data?.roles ?? [])} loading={options.isFetching} />
+              <FormSelect id="ddlAssignmentRole" control={control} name="roleId" label="Role" required placeholder="Select role" options={toLookupOptions(options.data?.roles ?? [])} loading={options.isFetching} />
             </Show>
             <Show when={!isInstitution && roleId === ROLE_OTHER_VALUE}>
               <FormTextField id="txtAssignmentRoleNote" control={control} name="roleNote" label="Role Note" required placeholder="Enter role note" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.roleNote} />

@@ -93,7 +93,6 @@ export default function FeedbackListPage() {
           label="Feedback Type"
           placeholder="All"
           options={FEEDBACK_TYPE_OPTIONS}
-          searchable={false}
           value={values.feedbackTypeId}
           onChange={(value) => { change({ feedbackTypeId: value ?? '' }) }}
         />

@@ -80,7 +80,7 @@ export function StaffExitModal({ open, staffId, record, pageTitle, onClose }: St
           <Show when={isNew}>
             <FormTextField id="dtpExitOn" control={control} name="exitOn" label="Exit On" type="date" required autoFocus placeholder="Select exit on" />
           </Show>
-          <FormSelect id="ddlExitReason" control={control} name="exitReasonId" label="Exit Reason" required placeholder="Select exit reason" searchable={false} options={reasonOptions} />
+          <FormSelect id="ddlExitReason" control={control} name="exitReasonId" label="Exit Reason" required placeholder="Select exit reason" options={reasonOptions} />
           <FormCheckbox id="chkEligibleToRehire" control={control} name="eligibleToRehire" label="Eligible To Rehire" fieldAligned />
           <FormSpan>
             <FormTextarea id="txtaExitNote" control={control} name="note" label="Note" placeholder="Enter note" rows={3} maxLength={STAFF_TRACKING_FIELD_LIMITS.note} />

@@ -88,7 +88,7 @@ export default function DonorEventsPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
       <FilterBar>
-        <Select id="filterEventStatus" label="Status" placeholder="Planning And Active" options={DONOR_STATUS_OPTIONS} searchable={false} value={status} onChange={(value) => { handleStatus(value ?? '') }} />
+        <Select id="filterEventStatus" label="Status" placeholder="Planning And Active" options={DONOR_STATUS_OPTIONS} value={status} onChange={(value) => { handleStatus(value ?? '') }} />
         <InputField id="txtSearchEvents" name="txtSearchEvents" label="Search" placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
       </FilterBar>
       <Show when={error}>

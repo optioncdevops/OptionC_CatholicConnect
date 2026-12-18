@@ -85,7 +85,7 @@ export function ResourceModal({ pageTitle, row, onClose }: ResourceModalProps) {
       <Form id="formResource" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>
         <FormRequiredNote id="txtResourceRequiredNote" placement="inline" />
         <FormGrid cols={2}>
-          <FormSelect control={control} id="ddlResourceKind" name="kind" label="Kind" required placeholder="Select kind" options={RESOURCE_KIND_OPTIONS} searchable={false} clearable={false} />
+          <FormSelect control={control} id="ddlResourceKind" name="kind" label="Kind" required placeholder="Select kind" options={RESOURCE_KIND_OPTIONS} clearable={false} />
           <FormTextField control={control} id="txtResourceSortOrder" name="sortOrder" label="Sort Order" placeholder="Enter sort order" />
           <FormSpan span="full">
             <FormTextField control={control} id="txtResourceTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={PRAYER_CONTENT_FIELD_LIMITS.resourceTitle} />

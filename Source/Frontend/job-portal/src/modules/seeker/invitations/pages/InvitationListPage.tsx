@@ -117,7 +117,7 @@ export default function InvitationListPage() {
             searchable={false}
             hidePrint
             columnMenu={false}
-            filters={<Select id="filterInvitationShow" label="Show" value={filters.show} onChange={changeShow} options={INVITATION_SHOW_OPTIONS} searchable={false} clearable={false} />}
+            filters={<Select id="filterInvitationShow" label="Show" value={filters.show} onChange={changeShow} options={INVITATION_SHOW_OPTIONS} clearable={false} />}
             emptyTitle="No Invitations"
             emptyDescription="Invitations to apply from employers show here."
             server={{ total: list.data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}

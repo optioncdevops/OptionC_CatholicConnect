@@ -137,7 +137,7 @@ export default function ParishFormPage() {
             />
             <FormTextField control={control} id="dtpStartDate" name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
-            <FormSelect control={control} id="ddlCategory" name="customersType" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...PARISH_CUSTOMERS_TYPE_OPTIONS]} />
+            <FormSelect control={control} id="ddlCategory" name="customersType" label="Category" required clearable={false} placeholder="Select category" options={[...PARISH_CUSTOMERS_TYPE_OPTIONS]} />
           </FormGrid>
           <Stack gap={2}>
             <FormFileDropzone control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />

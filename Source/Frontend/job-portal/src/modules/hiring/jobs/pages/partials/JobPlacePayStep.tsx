@@ -17,7 +17,7 @@ export function JobPlacePayStep({ footer, control, workplaceTypes }: JobPlacePay
   return (
     <FormSection footer={footer} id="sectionJobPlacePay" title="Place And Pay">
       <FormGrid cols={3}>
-        <FormSelect control={control} id="ddlJobWorkplaceType" name="workplaceTypeId" label="Workplace Type" required placeholder="Select workplace type" options={workplaceTypes} searchable={false} />
+        <FormSelect control={control} id="ddlJobWorkplaceType" name="workplaceTypeId" label="Workplace Type" required placeholder="Select workplace type" options={workplaceTypes} />
         <FormTextField control={control} id="txtJobLocation" name="location" label="Location" required autoFocus placeholder="Enter location" maxLength={JOB_FIELD_LIMITS.location} />
         <FormTextField control={control} id="txtJobSalaryFrom" name="salaryFrom" label="Salary From" placeholder="Enter salary from" validationRule="decimalOnly" decimalPlaces={2} maxLength={JOB_FIELD_LIMITS.salaryLength} />
         <FormTextField control={control} id="txtJobSalaryTo" name="salaryTo" label="Salary To" placeholder="Enter salary to" validationRule="decimalOnly" decimalPlaces={2} maxLength={JOB_FIELD_LIMITS.salaryLength} />

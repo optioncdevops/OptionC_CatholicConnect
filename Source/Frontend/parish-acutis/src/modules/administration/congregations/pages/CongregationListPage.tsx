@@ -108,8 +108,8 @@ export default function CongregationListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
-        <Select id="filterCanonicalRight" label="Canonical Right" placeholder="All Rights" value={canonicalRight} options={[...CONGREGATION_RIGHT_OPTIONS]} searchable={false} onChange={handleRightChange} />
+        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_TYPE_OPTIONS]} onChange={handleTypeChange} />
+        <Select id="filterCanonicalRight" label="Canonical Right" placeholder="All Rights" value={canonicalRight} options={[...CONGREGATION_RIGHT_OPTIONS]} onChange={handleRightChange} />
       </FilterBar>
       <DataTable
         id="tblCongregations"

@@ -107,7 +107,7 @@ export default function NoticeListPage() {
         searchable={false}
         hidePrint
         columnMenu={false}
-        filters={<Select id="filterNoticeUnread" label="Show" placeholder="All" value={filters.unreadOnly} onChange={changeFilter} options={NOTICE_FILTER_OPTIONS} searchable={false} />}
+        filters={<Select id="filterNoticeUnread" label="Show" placeholder="All" value={filters.unreadOnly} onChange={changeFilter} options={NOTICE_FILTER_OPTIONS} />}
         emptyTitle="No Notices"
         emptyDescription="New applications, messages, status changes, interviews and new jobs for your alerts show here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: (next) => { setState(withinPageSize(next)) } }}

@@ -11,7 +11,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scriptFolder = Join-Path $here '..\..\..\..\Database\AIAssistant'
 
 if (-not $SkipApply) {
-    $files = @((Join-Path $here 'db-fixture-portal-tables.sql')) + @('001_AIAssistant_Schema.sql', '002_AIAssistant_ProviderModel.sql', '003_AIAssistant_Tenant.sql', '004_AIAssistant_Credential.sql', '005_AIAssistant_Token.sql', '006_AIAssistant_Chat.sql', '010_AIAssistant_Functions.sql', '021_AIAssistant_DataTool_Core.sql', '022_AIAssistant_DataTool_Diocese.sql', '023_AIAssistant_DataTool_Parish.sql' | ForEach-Object { Join-Path $scriptFolder $_ })
+    $files = @((Join-Path $here 'db-fixture-portal-tables.sql')) + @('001_AIAssistant_Schema.sql', '002_AIAssistant_ProviderModel.sql', '003_AIAssistant_Tenant.sql', '004_AIAssistant_Credential.sql', '005_AIAssistant_Token.sql', '006_AIAssistant_Chat.sql', '010_AIAssistant_Functions.sql', '034_AIAssistant_Period_Next7.sql','021_AIAssistant_DataTool_Core.sql', '022_AIAssistant_DataTool_Diocese.sql', '023_AIAssistant_DataTool_Parish.sql' | ForEach-Object { Join-Path $scriptFolder $_ })
     foreach ($pass in 1, 2) { foreach ($file in $files) { & sqlcmd -S $Server -E -C -I -b -f 65001 -d $Database -i $file; if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed for $file (pass $pass)" } } }
     Write-Host 'applied the fixture and the AIAssistant tables and scripts 010 and 021 to 023 twice without an error'
 }
@@ -193,6 +193,10 @@ Test-Check 'period: month' (& $period '2026-12-10' "'month'" 'NULL') 'month 2026
 Test-Check 'period: month of a leap February' (& $period '2028-02-15' "'month'" 'NULL') 'month 2028-02-01 2028-02-29'
 Test-Check 'period: month of a short February' (& $period '2027-02-15' "'month'" 'NULL') 'month 2027-02-01 2027-02-28'
 Test-Check 'period: next30 is today and 29 days after, over the year end' (& $period '2026-12-20' "'next30'" 'NULL') 'next30 2026-12-20 2027-01-18'
+Test-Check 'period: next7 is today and the 6 days after (script 034)' (& $period '2026-12-16' "'next7'" 'NULL') 'next7 2026-12-16 2026-12-22'
+Test-Check 'period: next7 over the year end' (& $period '2026-12-28' "'next7'" 'NULL') 'next7 2026-12-28 2027-01-03'
+Test-Check 'period: on Wednesday 16 Dec the week starts on the 14th (it holds days that have passed) and next7 does not (QC IMP-63)' (& $period '2026-12-16' "'week'" 'NULL') 'week 2026-12-14 2026-12-20'
+Test-Check 'period: next7 as the default of a tool' (& $period '2026-12-16' 'NULL' "'next7'") 'next7 2026-12-16 2026-12-22'
 Test-Check 'period: an unknown code uses the default' (& $period '2026-12-10' "'year'" "'week'") 'week 2026-12-07 2026-12-13'
 Test-Check 'period: no code and no default is next30' (& $period '2026-12-10' 'NULL' 'NULL') 'next30 2026-12-10 2027-01-08'
 
@@ -371,6 +375,10 @@ $r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 201 1 @{ Peri
 Test-Check 'member birthdays: today (10 Dec): Fay is named, Dan is withheld' "$($r.Header['TotalCount']) $($r.Header['WithheldCount']) | $(Get-Labels $r)" '2 1 | Fay Fresh'
 $r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 201 1 @{ Period = 'next30'; Today = '2026-12-20' })
 Test-Check 'member birthdays: next30 from 20 Dec runs into January (Kay 5 Jan; Eve 20 Dec is 18 on that day, she is an adult then)' "$($r.Header['TotalCount']) | $(Get-Labels $r)" '3 | Eve Eighteen|Beth Adult|Kay January'
+$r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 201 1 @{ Period = 'next7'; Today = '2026-12-20' })
+Test-Check 'member birthdays: next7 from 20 Dec is 20 to 26 Dec (script 034): Eve only, not Beth (31 Dec) or Kay (5 Jan)' "$($r.Header['TotalCount']) | $(Get-Labels $r)" '1 | Eve Eighteen'
+$r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 201 1 @{ Period = 'next7'; Today = '2026-12-25' })
+Test-Check 'member birthdays: next7 from 25 Dec ends on 31 Dec, the seventh day counts: Beth' "$($r.Header['TotalCount']) | $(Get-Labels $r)" '1 | Beth Adult'
 $r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 201 1 @{ Period = 'month'; Today = '2027-02-10' })
 Test-Check 'member birthdays: 29 February is celebrated on 28 February in 2027' "$(Get-Labels $r) $(([datetime]$r.Rows[0]['OnDate']).ToString('yyyy-MM-dd'))" 'Lee Leap 2027-02-28'
 $r = Invoke-Tool 'usp_DataTool_ParishGetMemberBirthdays' (Parish 1 202 1)

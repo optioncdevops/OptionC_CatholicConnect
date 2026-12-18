@@ -34,6 +34,7 @@ import {
   themeFormDropdownOptionHoverClass,
   themeFormDropdownOptionSelectedClass,
   themeMultiSelectChipClass,
+  themeMultiSelectTriggerValueSingleLineClass,
   themeMultiSelectFieldBaseClass,
   themeMultiSelectTriggerShellClass,
   themeMultiSelectTriggerValueClass,
@@ -117,7 +118,7 @@ interface BaseMultiSelectProps
   optional?: boolean;
   /** Visually hide the label (keeps it accessible via sr-only). Useful inside table cells. */
   hideLabel?: boolean;
-  /** Cap the height of the selected chips; they scroll inside the field instead of stretching the page. */
+  /** Let the selected chips wrap and scroll inside the field (capped height). Without it the field stays one line: the first chip, cut with dots when long, and a "+N" count. */
   scrollable?: boolean;
   className?: string;
   /** Controlled value (when not using react-hook-form) */
@@ -579,6 +580,14 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
       (hasMultiSelectValues(currentSelected) || created.length > 0) &&
       !disabled;
     const chipCount = currentSelected.length + created.length;
+    // Without `scrollable` the field keeps its one-line height: the first chip is shown (cut with dots when long) and the rest is a "+N" count.
+    const oneLine = !scrollable;
+    const collapsed = oneLine && chipCount > 1;
+    const visibleSelected = collapsed ? currentSelected.slice(0, 1) : currentSelected;
+    const visibleCreated = collapsed ? created.slice(0, Math.max(0, 1 - visibleSelected.length)) : created;
+    const hiddenCount = chipCount - visibleSelected.length - visibleCreated.length;
+    const chipLabelOf = (id: string | number) => flatOptions.find((opt) => areOptionIdsEqual(opt.id, id))?.label ?? String(id);
+    const hiddenTitle = [...currentSelected.slice(visibleSelected.length).map(chipLabelOf), ...created.slice(visibleCreated.length)].join(", ");
 
     const handleTriggerKeyDown = (
       event: React.KeyboardEvent<HTMLDivElement>,
@@ -768,7 +777,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
             themeMultiSelectFieldBaseClass,
             triggerErrorClasses,
             disabled && themeFieldDisabledClass,
-            chipCount <= 1 && "items-center",
+            (oneLine || chipCount <= 1) && "items-center",
             className,
           )}
           onClick={() => {
@@ -777,7 +786,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
           }}
           onKeyDown={handleTriggerKeyDown}
         >
-          <div className={cn(themeMultiSelectTriggerValueClass, scrollable && themeMultiSelectTriggerValueScrollClass)}>
+          <div className={cn(themeMultiSelectTriggerValueClass, scrollable ? themeMultiSelectTriggerValueScrollClass : themeMultiSelectTriggerValueSingleLineClass)}>
             {chipCount === 0 && (
               <span
                 className={cn(
@@ -789,7 +798,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                 {placeholder}
               </span>
             )}
-            {currentSelected.map((selectedId) => {
+            {visibleSelected.map((selectedId) => {
               const chipLabel =
                 flatOptions.find((opt) =>
                   areOptionIdsEqual(opt.id, selectedId),
@@ -797,7 +806,7 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
               return (
                 <span
                   key={toOptionIdentityKey(selectedId)}
-                  className={themeMultiSelectChipClass}
+                  className={cn(themeMultiSelectChipClass, collapsed && "min-w-0")}
                 >
                   <TruncatedText>{chipLabel}</TruncatedText>
                   {!disabled && (
@@ -832,8 +841,8 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                 </span>
               );
             })}
-            {created.map((item) => (
-              <span key={`created:${item}`} className={themeMultiSelectChipClass}>
+            {visibleCreated.map((item) => (
+              <span key={`created:${item}`} className={cn(themeMultiSelectChipClass, collapsed && "min-w-0")}>
                 <TruncatedText>{item}</TruncatedText>
                 {!disabled && (
                   <button
@@ -861,12 +870,17 @@ const MultiSelectInner = <TFieldValues extends FieldValues = FieldValues>({
                 )}
               </span>
             ))}
+            {hiddenCount > 0 && (
+              <span className={cn(themeMultiSelectChipClass, "shrink-0")} title={hiddenTitle} aria-label={`${hiddenCount} more selected`}>
+                +{hiddenCount}
+              </span>
+            )}
           </div>
 
           <div
             className={cn(
               themeMultiSelectTriggerActionsClass,
-              chipCount <= 1 ? "self-center pt-0" : "self-start h-8 pt-0", // one chip or none: the icons are centred; when the chips wrap they stay on the first line
+              (oneLine || chipCount <= 1) ? "self-center pt-0" : "self-start h-8 pt-0", // one chip or none: the icons are centred; when the chips wrap they stay on the first line
             )}
           >
             {allowClear && (

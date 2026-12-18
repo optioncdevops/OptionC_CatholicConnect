@@ -59,7 +59,7 @@ export function ProposeModal({ row, lookups, onClose }: { row: FormationRow | nu
           <FormRequiredNote placement="inline" />
           <FormGrid cols={3}>
             <Fact id="txtProposedStage" label="Proposed Stage" value={stageName(lookups, row?.nextStageId)} />
-            <FormSelect control={control} id="ddlProposedYearLevel" name="yearLevelId" label="Proposed Year Level" placeholder="Select proposed year level" options={levels} searchable={false} />
+            <FormSelect control={control} id="ddlProposedYearLevel" name="yearLevelId" label="Proposed Year Level" placeholder="Select proposed year level" options={levels} />
             <FormTextField control={control} id="dtpEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" autoFocus required />
             <FormSpan>
               <FormTextarea control={control} id="txtaProposalNote" name="note" label="Note" placeholder="Enter note" rows={2} maxLength={FORMATION_FIELD_LIMITS.note} />

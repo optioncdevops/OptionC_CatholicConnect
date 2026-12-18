@@ -22,7 +22,7 @@ Until now the chat only explained how a page works and named the page to open. W
 
 ## 3. The tools
 
-No model-written SQL, ever. The model chooses a tool and gives typed arguments only: `period` (`today`, `week` = Monday to Sunday, `month`, `next30`), `limit` (1 to the setting `DataToolMaxRows`) and `search` (a short text of letters, digits and `. , ' -`, 2 to 60 characters). The diocese, parish, user and role are **never** an argument: they come from the token.
+No model-written SQL, ever. The model chooses a tool and gives typed arguments only: `period` (`today`, `week` = Monday to Sunday of the current week, `month`, `next7` = today and the 6 days after (script 034), `next30`), `limit` (1 to the setting `DataToolMaxRows`) and `search` (a short text of letters, digits and `. , ' -`, 2 to 60 characters). The diocese, parish, user and role are **never** an argument: they come from the token.
 
 | Portal | Tool | What it gives | Opened by a Read right on |
 |---|---|---|---|

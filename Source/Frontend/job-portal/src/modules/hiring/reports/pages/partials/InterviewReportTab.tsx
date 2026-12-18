@@ -130,15 +130,14 @@ export function InterviewReportTab({ pageTitle }: InterviewReportTabProps) {
           onChange={(value) => { changeFilter('startsTo', value) }}
         />
         <ReportJobFilter id="filterInterviewReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
-        <Select id="filterInterviewReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_INTERVIEW_STATUS_OPTIONS} searchable={false} />
-        <Select id="filterInterviewReportMode" label="Mode" placeholder="All" value={filters.mode} onChange={(value) => { changeFilter('mode', value ?? '') }} options={REPORT_INTERVIEW_MODE_OPTIONS} searchable={false} />
+        <Select id="filterInterviewReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_INTERVIEW_STATUS_OPTIONS} />
+        <Select id="filterInterviewReportMode" label="Mode" placeholder="All" value={filters.mode} onChange={(value) => { changeFilter('mode', value ?? '') }} options={REPORT_INTERVIEW_MODE_OPTIONS} />
         <Select
           id="filterInterviewReportSort"
           label="Sort By"
           value={filters.sortBy}
           onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
           options={INTERVIEW_REPORT_SORT_OPTIONS}
-          searchable={false}
           clearable={false}
         />
       </FilterBar>

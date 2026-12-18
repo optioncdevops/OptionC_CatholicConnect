@@ -95,7 +95,7 @@ export function CertificateTemplateDialog({ mode, templates, pageTitle, onClose,
       <Form id="formCertificateTemplate" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormTextField control={control} id="txtTemplateName" name="name" label="Template Name" placeholder="Enter template name" required autoFocus maxLength={CERTIFICATE_TEMPLATE_FIELD_LIMITS.name} />
         <Show when={!isEdit}>
-          <FormSelect control={control} id="ddlTemplateSacrament" name="sacramentType" label="Sacrament" placeholder="Select sacrament" options={SACRAMENT_OPTIONS} required clearable={false} searchable={false} disabled={mode.kind === 'copy'} />
+          <FormSelect control={control} id="ddlTemplateSacrament" name="sacramentType" label="Sacrament" placeholder="Select sacrament" options={SACRAMENT_OPTIONS} required clearable={false} disabled={mode.kind === 'copy'} />
           <FormSelect control={control} id="ddlTemplateSource" name="sourceTemplateId" label="Template To Copy" placeholder="Select template to copy" options={sources} clearable={false} disabled={sacramentType === '' || mode.kind === 'copy'}
             hint="A copy belongs to the parish: designing it never changes the template it was copied from." />
         </Show>

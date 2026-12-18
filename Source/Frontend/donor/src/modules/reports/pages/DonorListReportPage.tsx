@@ -115,7 +115,6 @@ export default function DonorListReportPage() {
           label="Donor Status"
           placeholder="All"
           options={DONOR_STATUS_OPTIONS}
-          searchable={false}
           value={values.donorStatus}
           onChange={(value) => { change({ donorStatus: value ?? '' }) }}
         />

@@ -66,7 +66,6 @@ export function HouseQuickAddModal({ kind, presenceId, pageTitle, onSaved, onClo
           label="House Type"
           required
           placeholder="Select house type"
-          searchable={false}
           options={toLookupOptions(options.data?.houseTypes ?? [])}
           loading={options.isFetching}
         />

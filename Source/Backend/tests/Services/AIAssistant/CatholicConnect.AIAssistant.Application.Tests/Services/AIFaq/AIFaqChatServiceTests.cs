@@ -120,12 +120,12 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIFaq
         [Fact]
         public async Task FindAnswerAsync_CandidateBelowTheThreshold_DoesNotAnswer()
         {
-            _faq.Candidates = [new AIFaqCandidateResult { FaqId = 5, TokenSet = "add family how today" }];
+            _faq.Candidates = [new AIFaqCandidateResult { FaqId = 5, TokenSet = "add family how today tomorrow" }];
             _faq.ById = Entry(id: 5);
 
             Assert.Null(await Service().FindAnswerAsync(Request("How can I add a family?")));
             Assert.DoesNotContain(nameof(IAIFaqRepository.GetAIFaqAnswerByIdAsync), _faq.Calls);
-            Assert.NotNull(await Service(new AIChatSetting { FaqSimilarityThreshold = 0.5 }).FindAnswerAsync(Request("How can I add a family?")));
+            Assert.NotNull(await Service(new AIChatSetting { FaqSimilarityThreshold = 0.4 }).FindAnswerAsync(Request("How can I add a family?")));
         }
 
         /// <summary>

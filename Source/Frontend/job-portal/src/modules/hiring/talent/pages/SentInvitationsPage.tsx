@@ -108,8 +108,8 @@ export default function SentInvitationsPage() {
         filters={
           <>
             <Select id="filterSentInvitationJob" label="Job" placeholder="All" options={jobOptions} value={filters.jobId} onChange={changeJob} onSearch={setJobSearch} loading={jobs.isFetching} />
-            <Select id="filterSentInvitationStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={INVITATION_STATUS_OPTIONS} searchable={false} />
-            <Select id="filterSentInvitationSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_SENT_SORT) }} options={SENT_SORT_OPTIONS} searchable={false} clearable={false} />
+            <Select id="filterSentInvitationStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={INVITATION_STATUS_OPTIONS} />
+            <Select id="filterSentInvitationSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_SENT_SORT) }} options={SENT_SORT_OPTIONS} clearable={false} />
           </>
         }
         emptyTitle="No Invitations Found"

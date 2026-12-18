@@ -97,9 +97,9 @@ export default function InstitutionListPage() {
       </Show>
       <FilterBar>
         <Select id="filterDiocese" label="Diocese" placeholder="All Dioceses" value={dioceseId} options={dioceseOptions} loading={options.isLoading} onChange={handleDioceseChange} />
-        <Select id="filterOwnerKind" label="Owned By" placeholder="All Owners" value={sponsorKind} options={ownerKindOptions} searchable={false} loading={options.isLoading} onChange={handleOwnerKindChange} />
+        <Select id="filterOwnerKind" label="Owned By" placeholder="All Owners" value={sponsorKind} options={ownerKindOptions} loading={options.isLoading} onChange={handleOwnerKindChange} />
         <Select id="filterInstitutionType" label="Type" placeholder="All Types" value={institutionTypeId} options={typeOptions} loading={options.isLoading} onChange={handleTypeChange} />
-        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...INSTITUTION_STATUS_OPTIONS]} searchable={false} onChange={handleStatusChange} />
+        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...INSTITUTION_STATUS_OPTIONS]} onChange={handleStatusChange} />
       </FilterBar>
       <DataTable
         id="tblInstitutions"

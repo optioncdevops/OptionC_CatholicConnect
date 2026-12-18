@@ -81,7 +81,6 @@ export function AIModelsTab({ canWrite, pageTitle }: AIModelsTabProps) {
           id="filterModelProvider"
           label="Provider"
           placeholder="All Providers"
-          searchable={false}
           value={providerId}
           loading={providers.isLoading}
           options={providerOptions(providers.data ?? [])}

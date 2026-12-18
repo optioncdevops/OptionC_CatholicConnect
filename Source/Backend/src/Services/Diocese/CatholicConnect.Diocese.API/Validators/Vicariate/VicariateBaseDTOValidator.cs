@@ -15,7 +15,7 @@ namespace CatholicConnect.Diocese.API.Validators.Vicariate
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.VicariateNameRequired).MaximumLength(VicariateLimits.NameMaxLength).WithMessage(DioceseMessages.VicariateNameTooLong);
-            RuleFor(input => input.VicarId).GreaterThan(0).WithMessage(DioceseMessages.VicarInvalid).When(input => input.VicarId.HasValue);
+            RuleFor(input => input.VicarId).NotNull().WithMessage(DioceseMessages.VicarRequired).GreaterThan(0).WithMessage(DioceseMessages.VicarInvalid);
             RuleFor(input => input.StartedOn).NotNull().WithMessage(DioceseMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.StartDateInFuture);
             RuleFor(input => input.EstablishedOn).NotNull().WithMessage(DioceseMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.EstablishmentDateInFuture);
             RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).Matches(VicariateLimits.MobilePattern).WithMessage(DioceseMessages.MobileInvalid);

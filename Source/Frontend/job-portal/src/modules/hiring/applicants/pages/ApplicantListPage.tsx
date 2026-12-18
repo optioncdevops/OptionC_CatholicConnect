@@ -154,9 +154,9 @@ export default function ApplicantListPage() {
             columnMenu={false}
             filters={
               <>
-                <Select id="filterApplicantQualified" label="Qualification" placeholder="All" value={filters.notQualified} onChange={(value) => { changeFilter('notQualified', value ?? '') }} options={QUALIFIED_FILTER_OPTIONS} searchable={false} />
-                <Select id="filterApplicantViewed" label="Viewed" placeholder="All" value={filters.notViewed} onChange={(value) => { changeFilter('notViewed', value ?? '') }} options={VIEWED_FILTER_OPTIONS} searchable={false} />
-                <Select id="filterApplicantSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_APPLICANT_SORT) }} options={APPLICANT_SORT_OPTIONS} searchable={false} clearable={false} />
+                <Select id="filterApplicantQualified" label="Qualification" placeholder="All" value={filters.notQualified} onChange={(value) => { changeFilter('notQualified', value ?? '') }} options={QUALIFIED_FILTER_OPTIONS} />
+                <Select id="filterApplicantViewed" label="Viewed" placeholder="All" value={filters.notViewed} onChange={(value) => { changeFilter('notViewed', value ?? '') }} options={VIEWED_FILTER_OPTIONS} />
+                <Select id="filterApplicantSort" label="Sort By" value={filters.sortBy} onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_APPLICANT_SORT) }} options={APPLICANT_SORT_OPTIONS} clearable={false} />
               </>
             }
             emptyTitle="No Applicants Found"

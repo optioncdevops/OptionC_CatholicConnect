@@ -1,4 +1,4 @@
-import { History, MessageSquareText, Pencil } from '@app/components/icons/fontAwesome'
+import { History, MessageSquareText, Pencil, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Button, Icon } from '@app/components/ui'
 import { Card, CardActions, CardCell, CardLink, EditorialQuote, EditorialText } from '@app/components/workspace'
@@ -23,7 +23,7 @@ const BISHOP_MESSAGE_PATH = '/bishop-message'
 
 /**
  * Bishop's message as an editorial card: a neutral message icon, the posted date as "Nov 24, 2026" (the day in the diocese time zone), a short excerpt
- * in the serif face on a soft neutral inset with a small quotation mark, and an action row in which Read Full Message is the main action, History a quiet secondary button and, for a role
+ * in the app font on a soft neutral inset with a small quotation mark, and an action row in which Read Full Message is the main action, History a quiet secondary button and, for a role
  * that may write, Edit a compact secondary button (their accessible names are Message History and Edit Message). The excerpt is plain text taken from the saved message, so no markup is drawn here. The card is only as tall as its text. With no message it says
  * so and, for a writer, offers Post Message.
  */
@@ -43,7 +43,12 @@ export function DashboardBishopMessageCard({ message, canPost, timeZoneId }: Das
         title="Bishop's message"
         icon={<Icon as={MessageSquareText} size="md" />}
         description={message === null ? undefined : `Posted ${formatPostedDate(isoDateInZone(message.postedOn, timeZoneId))}`}
-        footer={message === null ? undefined : (
+        footer={message === null ? (canPost ? (
+          // Nothing to read yet: Post Message sits at the bottom right, in the same footer row the message actions use.
+          <CardActions
+            secondary={<Button id="btnPostBishopMessage" variant="primary" startIcon={<Icon as={Plus} size="sm" />} onClick={() => { void navigate(BISHOP_MESSAGE_PATH) }}>Post Message</Button>}
+          />
+        ) : undefined) : (
           <CardActions
             primary={<CardLink id="lnkDashboardBishopMessage" to={BISHOP_MESSAGE_PATH} arrow primary>Read Full Message</CardLink>}
             secondary={(
@@ -56,10 +61,7 @@ export function DashboardBishopMessageCard({ message, canPost, timeZoneId }: Das
         )}
       >
         {message === null ? (
-          <>
-            <EditorialText>The bishop has not posted a message yet.</EditorialText>
-            {canPost ? <Button id="btnPostBishopMessage" variant="primary" onClick={() => { void navigate(BISHOP_MESSAGE_PATH) }}>Post Message</Button> : null}
-          </>
+          <EditorialText>The bishop has not posted a message yet.</EditorialText>
         ) : (
           <EditorialQuote id="txtDashboardBishopMessage">{excerpt}</EditorialQuote>
         )}

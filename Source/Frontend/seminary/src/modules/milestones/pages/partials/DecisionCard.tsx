@@ -103,7 +103,7 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
           </Show>
           <Form id="formRecommendation" onSubmit={(e) => { void submitRecommendation(e) }}>
             <FormGrid cols={2}>
-              <FormSelect control={recommendationForm.control} id="ddlRecommendation" name="recommendation" label="Admin Recommendation" placeholder="Select admin recommendation" options={RECOMMENDATION_OPTIONS} searchable={false} required />
+              <FormSelect control={recommendationForm.control} id="ddlRecommendation" name="recommendation" label="Admin Recommendation" placeholder="Select admin recommendation" options={RECOMMENDATION_OPTIONS} required />
               <FormSpan>
                 <FormTextarea control={recommendationForm.control} id="txtaRecommendationNote" name="note" label="Note" placeholder="Enter note" rows={3} maxLength={MILESTONE_FIELD_LIMITS.note} />
               </FormSpan>
@@ -169,10 +169,10 @@ export function DecisionCard({ petition, checks }: { petition: Petition; checks:
         <Form id="formDecision" onSubmit={(e) => { void submitDecision(e) }}>
           <FormRequiredNote placement="inline" />
           <FormGrid cols={2}>
-            <FormSelect control={decisionForm.control} id="ddlDecision" name="decision" label="Decision" placeholder="Select decision" options={DECISION_OPTIONS} searchable={false} required />
+            <FormSelect control={decisionForm.control} id="ddlDecision" name="decision" label="Decision" placeholder="Select decision" options={DECISION_OPTIONS} required />
             <FormTextField control={decisionForm.control} id="dtpDecidedOn" name="decisionDate" label="Decision Date" type="date" placeholder="Select decision date" required />
             <FormTextField control={decisionForm.control} id="txtAuthorityName" name="authorityName" label="Decided By" placeholder="Enter decided by" maxLength={MILESTONE_FIELD_LIMITS.name} required />
-            <FormSelect control={decisionForm.control} id="ddlAuthorityOffice" name="authorityOffice" label="Office" placeholder="Select office" options={OFFICE_OPTIONS} searchable={false} required />
+            <FormSelect control={decisionForm.control} id="ddlAuthorityOffice" name="authorityOffice" label="Office" placeholder="Select office" options={OFFICE_OPTIONS} required />
             <FormSpan>
               <FormTextarea control={decisionForm.control} id="txtaDecisionNote" name="note" label="Note" placeholder="Enter note" rows={3} maxLength={MILESTONE_FIELD_LIMITS.note} />
             </FormSpan>

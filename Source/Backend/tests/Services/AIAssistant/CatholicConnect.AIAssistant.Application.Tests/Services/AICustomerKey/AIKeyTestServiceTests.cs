@@ -35,7 +35,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AICustomerKey
             Assert.Equal((9, AIKeyStatus.Active, "None", "model-from-the-database"), (test.KeyId, test.Status, test.ErrorKind, test.ModelCode));
             Assert.Equal((120L, 30L), (test.InputTokens, test.OutputTokens));
             var call = Assert.Single(_modelCall.Requests);
-            Assert.Equal((9, "model-from-the-database", 16, true), (call.CredentialId, call.ModelCode, call.MaxOutputTokens, call.IgnoreKeyStatus));
+            Assert.Equal((9, "model-from-the-database", 256, true), (call.CredentialId, call.ModelCode, call.MaxOutputTokens, call.IgnoreKeyStatus));
             Assert.Equal(AIKeyTestMessages.ConnectionTestText, call.Turns[0].Text);
             var change = Assert.Single(_repository.StatusChanges);
             Assert.Equal((9, AIKeyStatus.Active, 7), (change.Id, change.Status, change.UpdatedBy));
@@ -72,7 +72,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AICustomerKey
         [InlineData(AIAdapterError.KeyUnavailable, ErrorCodes.UnprocessableEntity, AIKeyTestMessages.KeyUnavailable)]
         [InlineData(AIAdapterError.UrlRefused, ErrorCodes.UnprocessableEntity, AIKeyTestMessages.UrlRefused)]
         [InlineData(AIAdapterError.BadRequest, ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest)]
-        [InlineData(AIAdapterError.Forbidden, ErrorCodes.UnprocessableEntity, AIKeyTestMessages.BadRequest)]
+        [InlineData(AIAdapterError.Forbidden, ErrorCodes.UnprocessableEntity, AIKeyTestMessages.Forbidden)]
         [InlineData(AIAdapterError.RateLimited, AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable)]
         [InlineData(AIAdapterError.Unavailable, AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable)]
         [InlineData(AIAdapterError.Timeout, AIAssistantErrorCodes.ServiceUnavailable, AIKeyTestMessages.Unreachable)]
@@ -150,7 +150,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AICustomerKey
             Assert.Equal((120L, 30L, 400L, 50L), (reply.InputTokens, reply.OutputTokens, reply.CacheReadTokens, reply.CacheWriteTokens));
             Assert.Equal((1000L, 1L), (reply.WeightedTokens, reply.RequestId));
             var call = Assert.Single(_modelCall.Requests);
-            Assert.Equal((9, "model-from-the-database", 64, false), (call.CredentialId, call.ModelCode, call.MaxOutputTokens, call.IgnoreKeyStatus));
+            Assert.Equal((9, "model-from-the-database", 512, false), (call.CredentialId, call.ModelCode, call.MaxOutputTokens, call.IgnoreKeyStatus));
             Assert.Equal(AIKeyTestMessages.DefaultTestText, call.Turns[0].Text);
             Assert.Equal(AIKeyTestMessages.TestSystemText, call.SystemBlocks[0].Text);
             var usage = Assert.Single(_repository.Usage);

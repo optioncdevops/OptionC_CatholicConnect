@@ -85,7 +85,6 @@ export function QuestionCard({ control, index, questionKey, count, readOnly, opt
             options={QUESTION_KIND_OPTIONS}
             value={kind.field.value}
             onChange={changeKind}
-            searchable={false}
             clearable={false}
             disabled={locked}
             error={kind.fieldState.error?.message}

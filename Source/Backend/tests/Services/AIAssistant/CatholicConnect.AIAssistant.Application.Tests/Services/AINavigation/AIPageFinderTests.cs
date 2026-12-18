@@ -358,6 +358,35 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AINavigation
             Assert.DoesNotContain("/diocese-calendar", routes);
         }
 
+        /// <summary>
+        /// A question that names the whole title of a page of several words ("My Household") brings that page in, even when "my" is a word the topic search skips and the Add, Edit and Details pages and the list of the same topic would
+        /// otherwise fill both places. A one-word title ("Households") gets no such bonus.
+        /// </summary>
+        /// <param name="question">The question asked from the dashboard.</param>
+        /// <param name="expectedFirst">The form or details page the task words ask for, which stays first.</param>
+        [Theory]
+        [InlineData("how do I add a new record in My Household?", "/add-household")]
+        [InlineData("how do I edit My Household", "/edit-household")]
+        [InlineData("My Household details", "/household-details")]
+        public void RankRelated_AQuestionNamingAWholeTitle_KeepsThatPage(string question, string expectedFirst)
+        {
+            var pages = new List<AIChatFinderPageResult>
+            {
+                Page("/my-household", "My Household", "Mi Hogar", "My Family", "Mi Familia"),
+                Page("/households", "Households", "Hogares"),
+                Page("/add-household", "Add Household", "Agregar Hogar", "Households", "Hogares"),
+                Page("/edit-household", "Edit Household", "Editar Hogar", "Households", "Hogares"),
+                Page("/household-details", "Household Details", "Detalles Del Hogar", "Households", "Hogares"),
+                Page("/mass-schedule", "Mass Schedule", "Horario De Misas"),
+                Page("/family-statistics", "Family Statistics", "Estadísticas Familiares")
+            };
+
+            var routes = AIPageFinder.RankRelated(pages, question, "en", AIChatLimits.ParishPortal, "/", AINavigationLimits.RelatedMaxPages);
+
+            Assert.Equal(expectedFirst, routes[0]);
+            Assert.Contains("/my-household", routes);
+        }
+
         /// <summary>A message with no topic word, a page that is not available and a route with a parameter never give a page.</summary>
         [Theory]
         [InlineData("How do I add one?")]

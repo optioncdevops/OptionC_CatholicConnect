@@ -100,8 +100,8 @@ export default function ComplianceRenewalListPage() {
           </CardGrid>
         </Show>
         <FilterBar fit>
-          <Select id="filterComplianceWindow" label="Window" placeholder="Overdue And Next 90 Days" clearable searchable={false} options={COMPLIANCE_WINDOW_OPTIONS} value={windowFilter} onChange={handleWindowChange} />
-          <Select id="filterComplianceKind" label="Kind" placeholder="All" clearable searchable={false} options={COMPLIANCE_KIND_OPTIONS} value={itemKind} onChange={handleKindChange} />
+          <Select id="filterComplianceWindow" label="Window" placeholder="Overdue And Next 90 Days" clearable options={COMPLIANCE_WINDOW_OPTIONS} value={windowFilter} onChange={handleWindowChange} />
+          <Select id="filterComplianceKind" label="Kind" placeholder="All" clearable options={COMPLIANCE_KIND_OPTIONS} value={itemKind} onChange={handleKindChange} />
         </FilterBar>
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

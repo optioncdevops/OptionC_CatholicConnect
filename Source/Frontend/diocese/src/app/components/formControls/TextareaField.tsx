@@ -70,7 +70,8 @@ const countStatusClasses: Record<CountStatus, string> = {
   danger: "text-danger-600 font-semibold dark:text-danger-400",
 };
 
-function CharacterCount({
+/** The `n/max` counter of a field with a length limit (amber from 80 %, red from 95 %); the textarea and the rich-text editor show it at the top right. */
+export function CharacterCount({
   length,
   maxLength,
 }: {

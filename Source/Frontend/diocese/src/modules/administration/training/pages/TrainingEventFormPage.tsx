@@ -128,13 +128,13 @@ export default function TrainingEventFormPage() {
           <FormGrid cols={4}>
             <FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required clearable={false} placeholder="Select category" options={details.data?.categoryOptions ?? []} />
             <FormSelect id="ddlSubCategory" control={control} name="subCategoryId" label="Sub Category" required={subCategoryOptions.length > 0} disabled={categoryId === '' || subCategoryOptions.length === 0} loading={subCategories.isFetching} placeholder="Select sub category" options={subCategoryOptions} />
-            <FormSelect id="ddlTimeType" control={control} name="timeOfDayId" label="Time Type" required clearable={false} searchable={false} placeholder="Select time type" options={details.data?.timeOfDayOptions ?? []} />
+            <FormSelect id="ddlTimeType" control={control} name="timeOfDayId" label="Time Type" required clearable={false} placeholder="Select time type" options={details.data?.timeOfDayOptions ?? []} />
             <FormTextField id="txtCapacity" control={control} name="capacity" label="Capacity" required inputFormat="digits" inputMode="numeric" placeholder="Enter capacity" maxLength={TRAINING_FIELD_LIMITS.capacity} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionEventLocation" title="Event Location">
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             <FormTextField id="txtEventCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={TRAINING_FIELD_LIMITS.city} />
             <FormSelect id="ddlEventState" control={control} name="state" label="State" required clearable={false} placeholder="Select state" options={STATE_OPTIONS} />
           </FormGrid>
