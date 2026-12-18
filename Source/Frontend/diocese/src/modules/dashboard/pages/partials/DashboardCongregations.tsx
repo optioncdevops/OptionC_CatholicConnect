@@ -30,7 +30,7 @@ export function DashboardCongregations({ stats }: DashboardCongregationsProps) {
   return (
     <CardCell span="12">
       <Card id="crdDashboardCongregations" title="Religious Congregations">
-        <MetricList id="lstDashboardCongregations" items={items} />
+        <MetricList id="lstDashboardCongregations" items={items} variant="tiles" />
       </Card>
     </CardCell>
   )
