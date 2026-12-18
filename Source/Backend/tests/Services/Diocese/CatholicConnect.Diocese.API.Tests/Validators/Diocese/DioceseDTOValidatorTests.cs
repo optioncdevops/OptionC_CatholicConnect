@@ -12,7 +12,6 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             return new DioceseDTO
             {
                 Name = "Diocese",
-                BishopId = 11,
                 StartedOn = new DateTime(2001, 1, 1),
                 EstablishedOn = new DateTime(2001, 6, 1),
                 AddressLine1 = "1 Square",
@@ -63,7 +62,6 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             Assert.Contains(DioceseMessages.CountryRequired, messages);
             Assert.Contains(DioceseMessages.EmailRequired, messages);
             Assert.Contains(DioceseMessages.MobileRequired, messages);
-            Assert.Contains(DioceseMessages.BishopRequired, messages);
             Assert.Contains(DioceseMessages.BishopSecretaryRequired, messages);
             Assert.Contains(DioceseMessages.VicarRequired, messages);
             Assert.Contains(DioceseMessages.AdministratorRequired, messages);
@@ -138,14 +136,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
         }
 
         [Fact]
-        public void Validate_SecretaryVicarGeneralAndAdministratorMissing_IsValid()
+        public void Validate_SecretaryVicarGeneralAndAdministratorMissing_Fails()
         {
             var input = Valid();
             input.BishopSecretaryId = null;
             input.VicarGeneralId = null;
             input.AdministratorId = null;
 
-            Assert.True(_validator.Validate(input).IsValid);
+            var messages = _validator.Validate(input).Errors.Select(error => error.ErrorMessage).ToList();
+
+            Assert.Contains(DioceseMessages.BishopSecretaryRequired, messages);
+            Assert.Contains(DioceseMessages.VicarRequired, messages);
+            Assert.Contains(DioceseMessages.AdministratorRequired, messages);
         }
 
         [Fact]
