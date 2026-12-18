@@ -1,11 +1,11 @@
+import { PortalCard } from '@app/components/portal'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { ArrowRight, BookOpen, Calendar, ChevronLeft, ChevronRight, Copy, Printer } from '@app/components/icons/fontAwesome'
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Copy, Printer, BookOpen } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { ReadingLayout, ReadingNav, ReadingPanel } from '@app/components/prayer'
 import { Alert, Button, EmptyState, Icon, Skeleton } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { formatLongDate, isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useReadingsByDate } from '../../hooks/useReadings'
@@ -48,11 +48,9 @@ export function DailyReadingsCard() {
   //#region Render
   const isEmpty = !day.isLoading && !day.error && readings.length === 0
   return (
-    <Card
-      id="cardDailyReadings"
+    <PortalCard
+      id="cardDailyReadings" icon={<Icon as={BookOpen} size="md" />}
       title={CARD_TITLE}
-      icon={<Icon as={BookOpen} />}
-      header="band"
       actions={
         <Row gap={2}>
           <Button id="btnDailyReadingsPrevious" size="sm" variant="outline" aria-label="Previous Day" startIcon={<Icon as={ChevronLeft} />} onClick={() => { moveDay(-1) }} />
@@ -73,7 +71,7 @@ export function DailyReadingsCard() {
           <Skeleton height="lg" />
         </Show>
         <Show when={isEmpty}>
-          <EmptyState title="No Readings" description={readingEmptyText(shownDate)} icon={<Icon as={BookOpen} />} />
+          <EmptyState title="No Readings" description={readingEmptyText(shownDate)} />
         </Show>
         <Show when={data && chosen}>
           {data && chosen ? (
@@ -116,7 +114,7 @@ export function DailyReadingsCard() {
           ) : null}
         </Show>
       </Stack>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

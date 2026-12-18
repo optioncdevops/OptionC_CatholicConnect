@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { Video } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
+import { useState } from 'react'
 import { notify } from '@app/components/feedback'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { PillButton, PillGroup, VideoTile } from '@app/components/prayer'
 import { Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { intToText } from '@app/utilities/valueConvert'
 import { useSaveVideoProgress } from '../../hooks/useLivestream'
@@ -45,11 +45,9 @@ export function VideosCard({ pageTitle, videos }: VideosCardProps) {
   const active = categories.includes(category) ? category : VIDEO_CATEGORY_ALL
   const shown = videosOfCategory(videos, active)
   return (
-    <Card
-      id="cardFaithFormationVideos"
+    <PortalCard
+      id="cardFaithFormationVideos" icon={<Icon as={Video} size="md" />}
       title="Faith Formation Videos"
-      icon={<Icon as={Video} />}
-      header="band"
       actions={categories.length > 1 ? (
         <PillGroup>
           {categories.map((item) => (
@@ -78,7 +76,7 @@ export function VideosCard({ pageTitle, videos }: VideosCardProps) {
           ))}
         </Grid>
       </Stack>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }
