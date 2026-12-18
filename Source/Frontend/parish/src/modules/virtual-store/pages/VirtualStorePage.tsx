@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChartColumn, CreditCard, FileText, LayoutDashboard, Layers, Plus, RotateCcw, Settings, Tag } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, Tabs, Icon, TabPanel, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { StoreInventoryTab as StoreInventorySubTab, StoreMasterTab as StoreMasterSubTab, StoreStaffTab } from '../types/VirtualStore.types'
@@ -95,8 +95,9 @@ export default function VirtualStorePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <Text id="txtStoreSubtitle" tone="muted">Browse items available at our Parish Store</Text>
-        {shopAccess.canRead ? <StoreShopView pageTitle={PAGE_TITLE} /> : <StoreMemberView />}
+        <PagePanel>
+          {shopAccess.canRead ? <StoreShopView pageTitle={PAGE_TITLE} /> : <StoreMemberView />}
+        </PagePanel>
       </Stack>
     )
   }

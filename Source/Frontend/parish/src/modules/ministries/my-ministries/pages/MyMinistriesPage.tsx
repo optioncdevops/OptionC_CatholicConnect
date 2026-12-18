@@ -1,6 +1,6 @@
 import { Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useMyMinistries } from '../hooks/useMyMinistries'
 import { MyMinistryCardView } from './partials/MyMinistryCardView'
@@ -23,6 +23,7 @@ export default function MyMinistriesPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={cards.data.length === 0}>
         <EmptyState icon={<Icon as={Users} size="lg" />} title="No Ministries Yet" description="You are not an active member of any council, association or community." />
       </Show>
@@ -31,6 +32,7 @@ export default function MyMinistriesPage() {
           {cards.data.map((card) => <MyMinistryCardView key={card.id} card={card} />)}
         </Grid>
       </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -148,9 +148,10 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
  * flat group inside the panel (a smaller header than a page section (16 px semibold title, 20 px icon, a 1 px rule) so the levels read as levels, a hairline between groups); a tertiary one is a small card. `id` is the section id (`sectionAddress`).
  */
 
-export function FormSection({ id, title, description, icon, footer, level = 'primary', progress, actions, children }: { id?: string; /** Controls at the end of the header of a secondary or tertiary section (an Add button). */ actions?: ReactNode; title: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The required fields filled so far (a page-level section only): a chip in the header says "3 of 7 Required", or ticks once all are filled. */ progress?: SectionProgress; /** The last part of the card of a page-level section: the Save and Cancel bar when this is the last section of the page (rule F-21). */ footer?: ReactNode; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, footer, level = 'primary', progress, actions, children }: { id?: string; /** Controls at the end of the header of a secondary or tertiary section (an Add button). */ actions?: ReactNode; /** Left out only on a page-level section: it then has no header. */ title?: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The required fields filled so far (a page-level section only): a chip in the header says "3 of 7 Required", or ticks once all are filled. */ progress?: SectionProgress; /** The last part of the card of a page-level section: the Save and Cancel bar when this is the last section of the page (rule F-21). */ footer?: ReactNode; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
+  const sectionTitle = title ?? ''
   if (level === 'primary') return <FormPanel footer={footer}><FormPanelSection id={id} title={title} description={description} icon={icon} progress={progress}>{children}</FormPanelSection></FormPanel>
   // A secondary section is flat, like the page sections: the same header (icon, title, rule) and fields on the panel itself, one group split from the next by a hairline; only a tertiary one is a small card.
   const flat = level === 'secondary'
@@ -159,8 +160,8 @@ export function FormSection({ id, title, description, icon, footer, level = 'pri
       <div className="grid gap-x-6 gap-y-4">
         <header className={cn('flex flex-col gap-1.5 border-b pb-3', flat ? 'border-line' : 'border-line-strong/50')}>
           <div className="flex items-center gap-2.5">
-            <span className={cn('flex text-primary-600 dark:text-primary-300', '[&>svg]:size-5')} aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
-            <Heading id={headingId} className={flat ? 'font-sans text-base leading-6 font-semibold text-fg' : CARD_SPACING[level].title}>{title}</Heading>
+            <span className={cn('flex text-primary-600 dark:text-primary-300', '[&>svg]:size-5')} aria-hidden>{icon ?? defaultSectionIcon(sectionTitle)}</span>
+            <Heading id={headingId} className={flat ? 'font-sans text-base leading-6 font-semibold text-fg' : CARD_SPACING[level].title}>{sectionTitle}</Heading>
             {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}

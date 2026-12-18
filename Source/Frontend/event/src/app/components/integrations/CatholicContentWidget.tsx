@@ -3,7 +3,7 @@ import { env } from '@app/config/env'
 import { useTheme } from '@app/stores/themeStore'
 
 /** A part of the Catholic Content daily widget. */
-export type CatholicContentSection = 'gospel' | 'saint' | 'massreadings' | 'prayer'
+export type CatholicContentSection = 'gospel' | 'saint' | 'reading' | 'massreadings' | 'prayer'
 
 /** The options `window.CatholicContentWidget.mount` takes (the widget's own names). */
 interface WidgetMountOptions {
