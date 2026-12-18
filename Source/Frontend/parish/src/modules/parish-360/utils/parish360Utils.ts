@@ -1,4 +1,4 @@
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatDate, isoDatePart, monthName } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { Parish360Access, Parish360CountDefinition, Parish360Parish, Parish360Register, Parish360Sacrament } from '../types/Parish360.types'
 
@@ -77,3 +77,9 @@ export const parish360Facts = (parish: Parish360Parish) => [
   { id: 'txtParish360Pastor', label: 'Parish Priest', value: parish.pastorName ?? undefined },
   { id: 'txtParish360PastorEmail', label: 'Parish Priest Email', value: parish.pastorEmail ?? undefined },
 ]
+
+/** The month (three capital letters) and the day number of an activity's start for its calendar-style date tile (`DEC`, `15`); blank parts when there is no date. */
+export const activityDateParts = (startsAt: string | null | undefined): { month: string; day: string } => {
+  const [, month, day] = isoDatePart(startsAt).split('-').map(Number)
+  return month === undefined || day === undefined ? { month: '', day: '' } : { month: monthName(month, 'short').toUpperCase(), day: String(day) }
+}

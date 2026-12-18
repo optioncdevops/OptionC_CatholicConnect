@@ -19,7 +19,7 @@ import {
 import { NEWSLETTER_SOURCE_OPTIONS, NEWSLETTER_STATUS_OPTIONS } from '../validators/Newsletter.validator'
 import { NewsletterCurrentIssues } from './partials/NewsletterCurrentIssues'
 
-const PAGE_TITLE = 'Newsletter'
+const PAGE_TITLE = 'Newsletters'
 
 /**
  * Newsletter (`/newsletters`, menu feature 20 Newsletters under Communication 17): the Current Issues strip, then the archive of the parish's own issues (every status
@@ -141,9 +141,9 @@ export default function NewsletterListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <FilterBar fit>
-        <Select id="filterNewsletterSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWSLETTER_SOURCE_OPTIONS} clearable={false} searchable={false} />
+        <Select id="filterNewsletterSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={NEWSLETTER_SOURCE_OPTIONS} clearable={false} />
         <Select id="filterNewsletterPublication" label="Category" placeholder="All" value={filters.publicationId} onChange={changeFilter('publicationId')} options={publications} />
-        <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterNewsletterStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWSLETTER_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblNewsletters"

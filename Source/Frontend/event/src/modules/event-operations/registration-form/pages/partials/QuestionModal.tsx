@@ -57,7 +57,7 @@ export function QuestionModal({ question, otherLabels, pageTitle, onSave, onClos
         </Row>
         <FilterBar cols={3}>
           <FormTextField control={control} id="txtQuestionLabel" name="label" label="Field Name" required autoFocus placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} autoComplete="off" />
-          <FormSelect control={control} id="ddlQuestionInputType" name="inputType" label="Input Type" required placeholder="Select input type" options={toInputTypeOptions()} clearable={false} searchable={false} />
+          <FormSelect control={control} id="ddlQuestionInputType" name="inputType" label="Input Type" required placeholder="Select input type" options={toInputTypeOptions()} clearable={false} />
           <Show when={needsOptions(inputType)}>
             <FormTextField
               control={control}

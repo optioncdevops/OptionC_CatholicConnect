@@ -466,5 +466,89 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIProvider
         {
             await Assert.ThrowsAsync<ArgumentNullException>(() => Adapter(AIProviderKind.OpenAI).SendAsync(null!));
         }
+
+        /// <summary>
+        /// A reasoning model that spent the whole answer limit on hidden reasoning (content null, finish_reason length) is asked once more with the limit multiplied by the retry factor; the answer of the second
+        /// call is returned and the tokens of BOTH calls are added up, so the usage ledger shows what was really spent. The wire request of the second call carries the larger limit and the same messages.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAsync_ReasoningUsedTheLimit_RetriesOnceWithALargerLimitAndAddsUpTheTokens()
+        {
+            const string cutShort = "{\"choices\":[{\"finish_reason\":\"length\",\"message\":{\"role\":\"assistant\",\"content\":null,\"reasoning\":\"thinking\"}}],\"usage\":{\"prompt_tokens\":100,\"completion_tokens\":256}}";
+            const string answered = "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"OK\"}}],\"usage\":{\"prompt_tokens\":100,\"completion_tokens\":300}}";
+            int calls = 0;
+            _handler.ContentFactory = () => new StringContent(calls++ == 0 ? cutShort : answered, System.Text.Encoding.UTF8, "application/json");
+
+            var response = await Adapter(AIProviderKind.OpenAICompatible).SendAsync(Request("https://openrouter.ai/api/v1"));
+
+            Assert.True(response.Succeeded);
+            Assert.Equal("OK", response.Text);
+            Assert.Equal(2, _handler.Requests.Count);
+            Assert.Equal(200, response.InputTokens);
+            Assert.Equal(556, response.OutputTokens);
+            using var first = System.Text.Json.JsonDocument.Parse(_handler.RequestBodies[0]);
+            using var second = System.Text.Json.JsonDocument.Parse(_handler.RequestBodies[1]);
+            Assert.Equal(256, first.RootElement.GetProperty("max_tokens").GetInt32());
+            Assert.Equal(1024, second.RootElement.GetProperty("max_tokens").GetInt32());
+            Assert.Equal(first.RootElement.GetProperty("messages").GetRawText(), second.RootElement.GetProperty("messages").GetRawText());
+        }
+
+        /// <summary>
+        /// The repeat happens only once and never goes past the ceiling: a model that is cut short again fails with Other after two calls, and the larger limit is capped by the maximum setting.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAsync_StillCutShort_FailsAfterOneRepeatAndRespectsTheCeiling()
+        {
+            _handler.Body = "{\"choices\":[{\"finish_reason\":\"length\",\"message\":{\"content\":\"\"}}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":256}}";
+
+            var response = await Adapter(AIProviderKind.OpenAICompatible, new AIChatSetting { TruncatedAnswerRetryMaxTokens = 600 }).SendAsync(Request("https://openrouter.ai/api/v1"));
+
+            Assert.False(response.Succeeded);
+            Assert.Equal(AIAdapterError.Other, response.Error);
+            Assert.Equal(2, _handler.Requests.Count);
+            using var second = System.Text.Json.JsonDocument.Parse(_handler.RequestBodies[1]);
+            Assert.Equal(600, second.RootElement.GetProperty("max_tokens").GetInt32());
+        }
+
+        /// <summary>
+        /// An empty answer that was NOT cut by the limit (finish_reason stop), a factor of 1 and a limit that is already at the ceiling are not repeated: one call, Other.
+        /// </summary>
+        /// <param name="finishReason">The finish_reason of the empty answer.</param>
+        /// <param name="factor">The retry factor.</param>
+        /// <param name="ceiling">The retry ceiling.</param>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Theory]
+        [InlineData("stop", 4, 8192)]
+        [InlineData("length", 1, 8192)]
+        [InlineData("length", 4, 256)]
+        public async Task SendAsync_EmptyAnswerThatCannotBeHelpedByALargerLimit_IsNotRepeated(string finishReason, int factor, int ceiling)
+        {
+            _handler.Body = "{\"choices\":[{\"finish_reason\":\"" + finishReason + "\",\"message\":{\"content\":null}}]}";
+
+            var response = await Adapter(AIProviderKind.OpenAICompatible, new AIChatSetting { TruncatedAnswerRetryFactor = factor, TruncatedAnswerRetryMaxTokens = ceiling }).SendAsync(Request("https://openrouter.ai/api/v1"));
+
+            Assert.False(response.Succeeded);
+            Assert.Equal(AIAdapterError.Other, response.Error);
+            Assert.Single(_handler.Requests);
+        }
+
+        /// <summary>
+        /// A content given as a list of text parts (some gateways do this) is read as the parts joined in order; a part that is not text is skipped.
+        /// </summary>
+        /// <returns>A task that completes when the check is done.</returns>
+        [Fact]
+        public async Task SendAsync_ContentAsTextParts_IsJoined()
+        {
+            _handler.Body = "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"Hello \"},{\"type\":\"image\"},{\"type\":\"text\",\"text\":\"there\"}]}}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":2}}";
+
+            var response = await Adapter(AIProviderKind.OpenAICompatible).SendAsync(Request("https://openrouter.ai/api/v1"));
+
+            Assert.True(response.Succeeded);
+            Assert.Equal("Hello there", response.Text);
+            Assert.Equal(5, response.InputTokens);
+            Assert.Equal(2, response.OutputTokens);
+        }
     }
 }

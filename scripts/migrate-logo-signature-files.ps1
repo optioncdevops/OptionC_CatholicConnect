@@ -15,7 +15,7 @@
     The sources are kept unless -RemoveSource is given.
 
 .EXAMPLE
-    .\scripts\migrate-logo-signature-files.ps1 -CommonRoot 'C:\Inetpub\vhosts\newoptionc.com\dev_MicroService\dev_chms_docs' -WhatIf
+    .\scripts\migrate-logo-signature-files.ps1 -CommonRoot 'C:\Inetpub\vhosts\newoptionc\dev_MicroService\dev_chms_docs' -WhatIf
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(

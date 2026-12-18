@@ -43,7 +43,6 @@ export const themeControlIconHoverClass = 'hover:text-fg'
 
 //#region Select and dropdown
 export const themeSelectTriggerShellClass = 'relative flex items-center gap-2 text-left'
-export const themeSelectTriggerValueClass = 'min-w-0 flex-1 truncate'
 export const themeSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-center gap-1'
 export const themeFormControlMenuClass = 'z-50 rounded-xl border border-line bg-surface-raised p-1 text-base shadow-pop'
 export const themeFormControlMenuSearchShellClass = 'relative mb-1 flex items-center border-b border-line px-2 pb-1'
@@ -60,6 +59,8 @@ export const themeMultiSelectTriggerShellClass = `relative flex min-h-10 w-full 
 export const themeMultiSelectTriggerValueClass = 'flex min-w-0 flex-1 flex-wrap items-center gap-1'
 /** Caps the selected chips of a MultiSelect at about five rows: they scroll inside the field instead of stretching the page. */
 export const themeMultiSelectTriggerValueScrollClass = 'max-h-32 overflow-y-auto'
+/** Keeps the selected chips of a MultiSelect on one line so the field keeps the height of a single select. */
+export const themeMultiSelectTriggerValueSingleLineClass = 'flex-nowrap overflow-hidden'
 export const themeMultiSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-center gap-1'
 export const themeMultiSelectChipClass = 'inline-flex max-w-full items-center gap-1 rounded-md bg-primary-50 px-2 py-0.5 text-sm font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300'
 /** The layer of a menu opened in the body: above a modal. */

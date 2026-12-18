@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Ban, Check, Eye, Plus, XCircle } from '@app/components/icons/fontAwesome'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Ban, Check, ClipboardList, Eye, History, Plus, XCircle } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -19,9 +19,9 @@ import { NewFamilyFormationDialog } from './partials/NewFamilyFormationDialog'
 const PAGE_TITLE = 'Family Formations'
 
 /** The tabs of the page. */
-const TABS: { key: FamilyFormationTab; id: string; label: string }[] = [
-  { key: 'requests', id: 'tabFamilyFormationRequests', label: 'Requests' },
-  { key: 'history', id: 'tabFamilyFormationHistory', label: 'History' },
+const TABS: { key: FamilyFormationTab; id: string; label: string; icon: ReactNode }[] = [
+  { key: 'requests', id: 'tabFamilyFormationRequests', label: 'Requests', icon: <Icon as={ClipboardList} /> },
+  { key: 'history', id: 'tabFamilyFormationHistory', label: 'History', icon: <Icon as={History} /> },
 ]
 
 /**
@@ -117,7 +117,7 @@ export default function FamilyFormationsPage() {
       <Tabs id="tabsFamilyFormations" items={TABS} value={tab} onChange={openTab} />
       <Show when={!history}>
         <FilterBar>
-          <Select id="filterFamilyFormationBox" label="Requests" value={boxFilter} options={FAMILY_FORMATION_BOXES} onChange={selectBox} clearable={false} searchable={false} />
+          <Select id="filterFamilyFormationBox" label="Requests" value={boxFilter} options={FAMILY_FORMATION_BOXES} onChange={selectBox} clearable={false} />
           <Select id="filterFamilyFormationStatus" label="Filter By Status" placeholder="All statuses" value={statusFilter} options={FAMILY_FORMATION_STATUS_FILTERS} onChange={selectStatus} />
         </FilterBar>
       </Show>

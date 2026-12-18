@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Church, House, IdCard, Pencil, Phone, UserPlus, Users } from '@app/components/icons/fontAwesome'
+import { CalendarClock, Church, House, IdCard, MapPin, Pencil, Phone, UserPlus, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { DetailList, Grid, PageHeader, ProfileHero, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
+import { Alert, Badge, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { RowList, SectionPanel } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
+import { intToText } from '@app/utilities/valueConvert'
 import { useFamilyProfile, useFamilySacramentStatus, useMyHouseholdSummary } from '../hooks/useFamilyProfile'
-import type { FamilyProfileMember, FamilySacramentStatus } from '../types/FamilyProfile.types'
+import type { FamilySacramentStatus } from '../types/FamilyProfile.types'
 import {
-  STATUS_SACRAMENTS, familyProfileAddress, familyProfileMailingAddress, familyProfileStatusTone, memberCountLabel, sacramentStatusLabel,
+  STATUS_SACRAMENTS, familyProfileAddress, familyProfileMailingAddress, familyProfileStatusTone, sacramentStatusLabel,
   sacramentStatusTone, yearsLabel,
 } from '../utils/familyProfileUtils'
 import { AddFamilyMemberModal } from './partials/AddFamilyMemberModal'
@@ -43,24 +46,6 @@ export default function FamilyProfilePage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<FamilyProfileMember>[]>(() => [
-    { id: 'fullName', header: 'Name', accessorKey: 'fullName', cell: ({ row }) => (
-      <Row gap={2}>
-        <FamilyMemberAvatar memberId={row.original.id} name={row.original.fullName} hasPhoto={row.original.hasPhoto} />
-        {row.original.fullName}
-      </Row>
-    ) },
-    { id: 'relationshipName', header: 'Relationship', accessorKey: 'relationshipName' },
-    { id: 'flags', header: 'Role', enableSorting: false, cell: ({ row }) => (
-      <Row gap={1} wrap>
-        <Show when={row.original.isHead}><Badge tone="gold">Head Of Family</Badge></Show>
-        <Show when={row.original.isSelf}><Badge tone="info">You</Badge></Show>
-        <Show when={!row.original.isHead && !row.original.isSelf}>-</Show>
-      </Row>
-    ) },
-    { id: 'status', header: 'Status', enableSorting: false, accessorFn: (row) => (row.isActive ? 'Active' : 'Inactive'), cell: ({ row }) => <Badge tone={familyProfileStatusTone(row.original.isActive)} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge> },
-  ], [])
-
   const statusColumns = useMemo<ColumnDef<FamilySacramentStatus>[]>(() => [
     { id: 'fullName', header: 'Name', accessorKey: 'fullName' },
     { id: 'relationshipName', header: 'Relationship', accessorKey: 'relationshipName' },
@@ -104,105 +89,140 @@ export default function FamilyProfilePage() {
           ? 'As head of the family you can update the home phone, email and addresses with Edit Family Info. Contact the parish office to change any other detail.'
           : 'This profile is read-only. To correct or change any detail, contact the parish office; they update your family record.'}
       </Alert>
-      <ProfileHero
-        id="sectionFamilySummary"
-        title={family.name}
-        avatar={head ? <FamilyMemberAvatar memberId={head.id} name={head.fullName} hasPhoto={head.hasPhoto} size="lg" /> : undefined}
-        badges={
-          <>
-            <Badge tone={familyProfileStatusTone(family.isActive)} dot>{family.isActive ? 'Active Family' : 'Inactive Family'}</Badge>
-            <Show when={family.isOwnHead}><Badge tone="gold">You Are The Head Of Family</Badge></Show>
-            <Show when={family.householdName !== null}><Badge tone="primary">{family.householdName}</Badge></Show>
-          </>
-        }
-        referenceLabel="Family Reference Number"
-        referenceValue={family.code}
-        referenceId="txtFamilyReference"
-        facts={[
-          { label: 'Head Of Family', value: family.headName },
-          { label: 'Registered On', value: formatDate(family.registeredOn) },
-          { label: 'Registered For', value: yearsLabel(family.registeredOn) },
-          { label: 'Family Members', value: memberCountLabel(members.length) },
-        ]}
-      />
-      <Grid cols="pair-lg" gap={6}>
-        <PrimaryCard id="sectionFamilyDetails" title={<Row gap={2}><Icon as={House} />Family Details</Row>}>
-          <DetailList
-            items={[
-              { id: 'txtFamilyName', label: 'Family Name', value: family.name },
-              { id: 'txtHeadOfFamily', label: 'Head Of Family', value: family.headName },
-              { id: 'txtFamilyStatus', label: 'Status', value: <Badge tone={familyProfileStatusTone(family.isActive)} dot>{family.isActive ? 'Active' : 'Inactive'}</Badge> },
-              { id: 'txtRegisteredOn', label: 'Registered On', value: formatDate(family.registeredOn), note: yearsLabel(family.registeredOn) },
-            ]}
-          />
-        </PrimaryCard>
-        <PrimaryCard id="sectionContactDetails" title={<Row gap={2}><Icon as={Phone} />Contact Details</Row>}>
-          <DetailList
-            items={[
-              { id: 'txtHomePhone', label: 'Home Phone', value: family.homePhone },
-              { id: 'txtFamilyEmail', label: 'Email', value: family.email },
-              { id: 'txtFamilyAddress', label: 'Address', value: familyProfileAddress(family) },
-              { id: 'txtFamilyMailingAddress', label: 'Mailing Address', value: familyProfileMailingAddress(family) },
-            ]}
-          />
-        </PrimaryCard>
-        <Show when={self}>
-          <PrimaryCard id="sectionMyDetails" title={<Row gap={2}><Icon as={IdCard} />My Details</Row>}>
-            <DetailList
-              items={[
-                { id: 'txtMyName', label: 'Name', value: self?.fullName },
-                { id: 'txtMyRelationship', label: 'Relationship', value: self?.relationshipName },
-                { id: 'txtMyDateOfBirth', label: 'Date Of Birth', value: formatDate(self?.dateOfBirth), note: yearsLabel(self?.dateOfBirth) },
-                { id: 'txtMyEmail', label: 'Email', value: self?.email },
-                { id: 'txtMyMobile', label: 'Mobile Number', value: self?.mobile },
-              ]}
-            />
-          </PrimaryCard>
-        </Show>
-        <PrimaryCard id="sectionParishRegistration" title={<Row gap={2}><Icon as={Church} />Parish Registration</Row>}>
-          <DetailList
-            items={[
-              { id: 'txtRegisteredParish', label: 'Registered Parish', value: family.parishName },
-              { id: 'txtDiocese', label: 'Diocese', value: family.dioceseName },
-              { id: 'txtMissionParish', label: 'Mission Parish', value: family.missionParishName },
-              { id: 'txtFamilyReferenceNumber', label: 'Family Reference Number', value: family.code },
-            ]}
-          />
-        </PrimaryCard>
-      </Grid>
-      {household.data ? <HouseholdCard household={household.data} /> : null}
-      <PrimaryCard id="sectionFamilyMembers" title={<Row gap={2}><Icon as={Users} />Family Members</Row>} actions={<Text tone="muted" size="sm">{memberCountLabel(members.length)}</Text>}>
-        <DataTable
-          id="tblFamilyProfileMembers"
-          embedded
-          columns={columns}
-          data={members}
-          getRowId={(row) => String(row.id)}
-          searchable={false}
-          columnMenu={false}
-          emptyTitle="No Members Found"
-          emptyDescription="The parish has not registered members for this family."
-        />
-      </PrimaryCard>
-      <Show when={family.isOwnHead}>
-        <FamilyMemberRequestsCard />
-      </Show>
-      <PrimaryCard id="sectionFamilySacramentalStatus" title="Family Sacramental Status" description="The sacraments recorded by the parishes. Contact the parish office if one is missing.">
-        <DataTable
-          id="tblFamilySacramentalStatus"
-          embedded
-          columns={statusColumns}
-          data={status.data ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={status.isLoading || status.isFetching}
-          error={status.error ? errorMessage(status.error) : null}
-          onRetry={() => { void status.refetch() }}
-          searchable={false}
-          columnMenu={false}
-          emptyTitle="No Members Found"
-          emptyDescription="No member's sacraments can be shown yet."
-        />
-      </PrimaryCard>
+      <SectionPanel>
+        <PanelBody>
+          <BentoGrid>
+            <BentoCell span={7}>
+              <IdentityHero
+                id="sectionFamilySummary"
+                name={family.name}
+                eyebrow={`Family Reference Number ${family.code}`}
+                leading={head ? <FamilyMemberAvatar memberId={head.id} name={head.fullName} hasPhoto={head.hasPhoto} size="lg" /> : undefined}
+                place={familyProfileAddress(family)}
+                placeIcon={<Icon as={MapPin} size="sm" />}
+              >
+                <Badge tone={familyProfileStatusTone(family.isActive)} dot>{family.isActive ? 'Active Family' : 'Inactive Family'}</Badge>
+                <Show when={family.isOwnHead}><Badge tone="gold">You Are The Head Of Family</Badge></Show>
+                <Show when={family.householdName !== null}><Badge tone="primary">{family.householdName}</Badge></Show>
+              </IdentityHero>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard id="cardFamilyGlance" title="Family At A Glance" icon={<Icon as={House} size="md" />}>
+                <Grid cols={2}>
+                  <MetricCard id="crdFamilyMembers" label="Family Members" value={intToText(members.length)} zero={members.length === 0} icon={<Icon as={Users} size="md" />} />
+                  <MetricCard id="crdFamilyRegistered" label="Registered For" value={yearsLabel(family.registeredOn) ?? '-'} hint={formatDate(family.registeredOn)} icon={<Icon as={CalendarClock} size="md" />} />
+                </Grid>
+              </PortalCard>
+            </BentoCell>
+
+            <BentoCell span={7}>
+              <PortalCard id="sectionFamilyMembers" title="Family Members" icon={<Icon as={Users} size="md" />}>
+                {members.length === 0 ? (
+                  <EmptyState compact title="No Members Found" description="The parish has not registered members for this family." icon={<Icon as={Users} size="md" />} />
+                ) : (
+                  <RowList
+                    id="tblFamilyProfileMembers"
+                    items={members.map((member) => ({
+                      id: String(member.id),
+                      leading: <FamilyMemberAvatar memberId={member.id} name={member.fullName} hasPhoto={member.hasPhoto} size="md" />,
+                      primary: member.fullName,
+                      secondary: member.relationshipName,
+                      action: (
+                        <Row gap={1} wrap>
+                          <Show when={member.isHead}><Badge tone="gold">Head Of Family</Badge></Show>
+                          <Show when={member.isSelf}><Badge tone="info">You</Badge></Show>
+                          <Badge tone={familyProfileStatusTone(member.isActive)} dot>{member.isActive ? 'Active' : 'Inactive'}</Badge>
+                        </Row>
+                      ),
+                    }))}
+                  />
+                )}
+              </PortalCard>
+            </BentoCell>
+            <BentoCell span={5}>
+              <PortalCard id="sectionContactDetails" title="Contact Details" icon={<Icon as={Phone} size="md" />}>
+                <DefinitionGrid
+                  items={[
+                    { id: 'txtHomePhone', label: 'Home Phone', value: family.homePhone },
+                    { id: 'txtFamilyEmail', label: 'Email', value: family.email },
+                    { id: 'txtFamilyAddress', label: 'Address', value: familyProfileAddress(family) },
+                    { id: 'txtFamilyMailingAddress', label: 'Mailing Address', value: familyProfileMailingAddress(family) },
+                  ]}
+                />
+              </PortalCard>
+            </BentoCell>
+
+            <BentoCell span={4}>
+              <PortalCard id="sectionFamilyDetails" title="Family Details" icon={<Icon as={House} size="md" />}>
+                <DefinitionGrid
+                  items={[
+                    { id: 'txtFamilyName', label: 'Family Name', value: family.name },
+                    { id: 'txtHeadOfFamily', label: 'Head Of Family', value: family.headName },
+                    { id: 'txtFamilyStatus', label: 'Status', value: <Badge tone={familyProfileStatusTone(family.isActive)} dot>{family.isActive ? 'Active' : 'Inactive'}</Badge> },
+                    { id: 'txtRegisteredOn', label: 'Registered On', value: [formatDate(family.registeredOn), yearsLabel(family.registeredOn)].filter(Boolean).join(' · ') },
+                  ]}
+                />
+              </PortalCard>
+            </BentoCell>
+            <Show when={self}>
+              <BentoCell span={4}>
+                <PortalCard id="sectionMyDetails" title="My Details" icon={<Icon as={IdCard} size="md" />}>
+                  <DefinitionGrid
+                    items={[
+                      { id: 'txtMyName', label: 'Name', value: self?.fullName },
+                      { id: 'txtMyRelationship', label: 'Relationship', value: self?.relationshipName },
+                      { id: 'txtMyDateOfBirth', label: 'Date Of Birth', value: [formatDate(self?.dateOfBirth), yearsLabel(self?.dateOfBirth)].filter(Boolean).join(' · ') },
+                      { id: 'txtMyEmail', label: 'Email', value: self?.email },
+                      { id: 'txtMyMobile', label: 'Mobile Number', value: self?.mobile },
+                    ]}
+                  />
+                </PortalCard>
+              </BentoCell>
+            </Show>
+            <BentoCell span={self ? 4 : 8}>
+              <PortalCard id="sectionParishRegistration" title="Parish Registration" icon={<Icon as={Church} size="md" />}>
+                <DefinitionGrid
+                  items={[
+                    { id: 'txtRegisteredParish', label: 'Registered Parish', value: family.parishName },
+                    { id: 'txtDiocese', label: 'Diocese', value: family.dioceseName },
+                    { id: 'txtMissionParish', label: 'Mission Parish', value: family.missionParishName },
+                    { id: 'txtFamilyReferenceNumber', label: 'Family Reference Number', value: family.code },
+                  ]}
+                />
+              </PortalCard>
+            </BentoCell>
+
+            <Show when={household.data}>
+              <BentoCell span={12}>
+                {household.data ? <HouseholdCard household={household.data} /> : null}
+              </BentoCell>
+            </Show>
+            <Show when={family.isOwnHead}>
+              <BentoCell span={12}>
+                <FamilyMemberRequestsCard />
+              </BentoCell>
+            </Show>
+            <BentoCell span={12}>
+              <PortalCard id="sectionFamilySacramentalStatus" title="Family Sacramental Status" icon={<Icon as={Church} size="md" />}>
+                <DataTable
+                  id="tblFamilySacramentalStatus"
+                  embedded
+                  columns={statusColumns}
+                  data={status.data ?? []}
+                  getRowId={(row) => String(row.id)}
+                  loading={status.isLoading || status.isFetching}
+                  error={status.error ? errorMessage(status.error) : null}
+                  onRetry={() => { void status.refetch() }}
+                  searchable={false}
+                  columnMenu={false}
+                  emptyTitle="No Members Found"
+                  emptyDescription="No member's sacraments can be shown yet."
+                />
+              </PortalCard>
+            </BentoCell>
+          </BentoGrid>
+        </PanelBody>
+      </SectionPanel>
       <Show when={family.isOwnHead && family.isActive}>
         <AddFamilyMemberModal open={addingMember} pageTitle={PAGE_TITLE} onClose={() => { setAddingMember(false) }} />
       </Show>

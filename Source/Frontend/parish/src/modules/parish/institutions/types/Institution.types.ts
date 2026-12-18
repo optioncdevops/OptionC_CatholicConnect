@@ -1,4 +1,5 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { TableState } from '@app/components/dataTable'
 
 /** The owner kinds of an institution (decision IN3): 1 Diocese, 2 Parish, 3 Congregation, 4 Independent Catholic. The parish owns kind 2 (itself; a mission too on the server, IN24) and reads the rest. */
 export type InstitutionSponsorKind = 1 | 2 | 3 | 4
@@ -161,6 +162,14 @@ export interface InstitutionParishFormValues {
 /** The End Support dialog. */
 export interface InstitutionParishEndFormValues {
   endedOn: string
+}
+
+/** Where the list was left: its tab, its two filters and the state of the table; carried in `location.state` so Back and Cancel return to the same view. */
+export interface InstitutionListState {
+  tab: string
+  type: string | null
+  status: string | null
+  table: TableState
 }
 
 /** The tabs of the Institution Details page. */

@@ -37,7 +37,8 @@ namespace CatholicConnect.Parish.API.Validators.MassRequest
     }
 
     /// <summary>
-    /// FluentValidation validator for MassRequestDTO (add): the shared rules.
+    /// FluentValidation validator for MassRequestDTO (add): the shared rules, and a first choice date that is not in the past. The update does not have the date rule, so an
+    /// older request whose date has passed can still be corrected. "Today" starts ParishPlaceLimits.EarliestUtcOffsetHours hours behind UTC, so no parish is refused its own day.
     /// </summary>
     public class MassRequestDTOValidator: AbstractValidator<MassRequestDTO>
     {
@@ -47,6 +48,8 @@ namespace CatholicConnect.Parish.API.Validators.MassRequest
         public MassRequestDTOValidator()
         {
             Include(new MassRequestBaseDTOValidator());
+            RuleFor(input => input.FirstChoiceDate).GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddHours(-ParishPlaceLimits.EarliestUtcOffsetHours).Date).WithMessage(ParishMessages.MassRequestFirstChoiceDatePast)
+                .When(input => input.FirstChoiceDate is not null);
         }
     }
 

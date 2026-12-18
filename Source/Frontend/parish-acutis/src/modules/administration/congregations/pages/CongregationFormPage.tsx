@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -110,9 +110,9 @@ export default function CongregationFormPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-        <ButtonNavbar
+        <Tabs
           id="navCongregation"
-          ariaLabel="Choose Section"
+         
           value={tab}
           onChange={setTab}
           items={[
@@ -145,8 +145,8 @@ export default function CongregationFormPage() {
               <Show when={congregationType === CONGREGATION_MEN}>
                 <FormRadioGroup id="rdoClerical" control={control} name="isClerical" legend="Clerical Or Lay" required inline fieldAligned options={[...CONGREGATION_CLERICAL_OPTIONS]} />
               </Show>
-              <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" searchable={false} options={[...CONGREGATION_FORM_OPTIONS]} />
-              <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" searchable={false} options={[...CONGREGATION_RIGHT_OPTIONS]} />
+              <FormSelect id="ddlInstituteForm" control={control} name="instituteForm" label="Form" required placeholder="Select form" options={[...CONGREGATION_FORM_OPTIONS]} />
+              <FormSelect id="ddlCanonicalRight" control={control} name="canonicalRight" label="Canonical Right" required placeholder="Select canonical right" options={[...CONGREGATION_RIGHT_OPTIONS]} />
               <Show when={canonicalRight === CONGREGATION_DIOCESAN}>
                 <FormSelect id="ddlHomeDiocese" control={control} name="homeDioceseId" label="Home Diocese" required placeholder="Select home diocese" options={dioceseOptions} />
               </Show>

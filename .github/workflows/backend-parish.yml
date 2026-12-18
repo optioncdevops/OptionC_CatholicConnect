@@ -1,0 +1,41 @@
+# CatholicConnect - Parish: test, then publish, then deploy to IIS (Live).
+# The pipeline steps live in shared-backend.yml; this file only says what to test, publish and where it goes.
+# Runbook: Doc/Operations/Deployment.md
+
+name: Backend - Parish
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - Source/Backend/src/Services/Parish/**
+      - Source/Backend/tests/Services/Parish/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-parish.yml
+      - .github/workflows/shared-backend.yml
+  pull_request:
+    branches: [master]          # pull requests into master (only from dev: see the if of the build job in shared-*.yml)
+    paths:
+      - Source/Backend/src/Services/Parish/**
+      - Source/Backend/tests/Services/Parish/**
+      - Source/Backend/src/Shared/**
+      - Source/Backend/tests/Shared/**
+      - Source/Backend/Directory.Build.props
+      - .github/workflows/backend-parish.yml
+      - .github/workflows/shared-backend.yml
+  workflow_dispatch:          # run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/shared-backend.yml
+    with:
+      component: Parish
+      project: src/Services/Parish/CatholicConnect.Parish.API/CatholicConnect.Parish.API.csproj
+      test-paths: tests/Services/Parish tests/Shared
+      target: 'dev_MicroService\dev_chms_parish'
+      health-check: false

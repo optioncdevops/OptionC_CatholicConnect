@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Church, Handshake, Printer, Users } from '@app/components/icons/fontAwesome'
 import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'
 import type { DirectoryTabKey } from '../types/Report.types'
 import { DIRECTORY_TABS, REPORT_TITLES } from '../utils/reportUtils'
@@ -38,7 +38,7 @@ export default function DirectoryReportPage() {
         actions={<Button id="btnPrintDirectory" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
       <PagePanel>
-        <ButtonNavbar id="navDirectory" ariaLabel="Choose Report" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Tabs id="navDirectory" items={TAB_ITEMS} value={tab} onChange={setTab} />
         <Show when={tab === 'parishes'}>
           <DirectoryParishesTab onPrintChange={setPrinter} />
         </Show>

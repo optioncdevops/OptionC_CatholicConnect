@@ -25,7 +25,7 @@ export function AIRulesPackTab({ pageTitle }: AIRulesPackTabProps) {
   return (
     <Stack gap={6}>
       <FilterBar>
-        <Select id="filterPackPortal" label="Portal" placeholder="All Portals" searchable={false} value={portalScope} options={[...AI_RULE_PORTAL_OPTIONS]} onChange={setPortalScope} />
+        <Select id="filterPackPortal" label="Portal" placeholder="All Portals" value={portalScope} options={[...AI_RULE_PORTAL_OPTIONS]} onChange={setPortalScope} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>

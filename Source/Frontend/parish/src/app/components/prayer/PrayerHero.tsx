@@ -17,10 +17,10 @@ export interface PrayerHeroProps {
   aside?: ReactNode
 }
 
-/** The Today hero of the Prayer & Faith Life page: a white card split in two, the feast with its quote on the left and a panel (the votive candle) on the right. */
+/** The Today hero of the Prayer & Faith Life page: a white card (the surface of a `PortalCard`, on the tinted panel body) split in two, the feast with its quote on the left and a panel (the votive candle) on the right. */
 export function PrayerHero({ id, eyebrow, title, quote, quoteSource, details, actions, aside }: PrayerHeroProps) {
   return (
-    <section id={id} className="grid overflow-hidden rounded-xl border border-line bg-surface dark:bg-surface-raised lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <section id={id} className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)] dark:bg-surface-raised lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3 px-6 py-6">
         <small className="text-sm text-fg-muted">{eyebrow}</small>
         <h2 className="font-heading text-[clamp(1.625rem,3.2vw,2.125rem)] leading-[1.15] font-semibold text-balance text-fg">{title}</h2>

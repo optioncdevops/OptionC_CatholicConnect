@@ -1,24 +1,24 @@
 import { useMemo, useState } from 'react'
-import { Eye, Filter, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch, DateRangeField } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { DatePicker } from '@app/components/formControls'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncementList, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementDateRange, AnnouncementSummary } from '../types/Announcement.types'
-import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, EMPTY_ANNOUNCEMENT_RANGE, toAnnouncementQuery } from '../utils/announcementUtils'
+import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, INITIAL_ANNOUNCEMENT_TABLE_STATE, defaultAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
 import { validateAnnouncementRange } from '../validators/Announcement.validator'
 import { AnnouncementViewModal } from './partials/AnnouncementViewModal'
 
 /**
- * The announcements the signed-in user may see (legacy `announcement`): paged, sorted and searched on the server. The current announcements show first; a user who may write can switch
- * on Previous Announcements and filter them by a date range. View opens the text as text; Edit and Delete are offered only on the announcements the user wrote.
+ * The announcements the signed-in user may see (legacy `announcement`): paged, sorted and searched on the server, latest start date first. A user who may write gets a date range that opens
+ * at one month before to one month after today (two date pickers that reload the list on change); a Read Only user sees the current announcements (the server refuses his range with 403). View opens the text as text; Edit and Delete are offered only on the announcements the user wrote.
  */
 export default function AnnouncementListPage() {
   //#region Hooks
@@ -28,35 +28,24 @@ export default function AnnouncementListPage() {
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [showPrevious, setShowPrevious] = useState(false)
-  const [range, setRange] = useState<AnnouncementDateRange>(EMPTY_ANNOUNCEMENT_RANGE)
-  const [appliedRange, setAppliedRange] = useState<AnnouncementDateRange>()
+  const [state, setState] = useState<TableState>(INITIAL_ANNOUNCEMENT_TABLE_STATE)
+  const [range, setRange] = useState<AnnouncementDateRange>(defaultAnnouncementRange)
+  const [appliedRange, setAppliedRange] = useState<AnnouncementDateRange>(defaultAnnouncementRange)
   const [viewId, setViewId] = useState<number | null>(null)
   const [toDelete, setToDelete] = useState<AnnouncementSummary | null>(null)
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
+  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, access.canWrite ? appliedRange : undefined))
   //#endregion
 
   //#region Handlers
-  const handleTogglePrevious = (checked: boolean) => {
-    setShowPrevious(checked)
-    if (checked) return
-    setRange(EMPTY_ANNOUNCEMENT_RANGE)
-    setAppliedRange(undefined)
-    setState({ ...state, pageIndex: 0 })
-  }
-
-  const handleFilter = () => {
-    const message = validateAnnouncementRange(range)
-    if (message) {
-      notify.warning(ANNOUNCEMENT_TITLE, message)
-      return
-    }
-    setAppliedRange(range)
-    setState({ ...state, pageIndex: 0 })
+  // A date change reloads the list at once when both dates are set and in order; a half-filled range waits for the other date.
+  const handleRange = (next: AnnouncementDateRange) => {
+    setRange(next)
+    if (validateAnnouncementRange(next)) return
+    setAppliedRange(next)
+    setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
   const handleConfirmDelete = () => {
@@ -97,16 +86,9 @@ export default function AnnouncementListPage() {
         ) : undefined}
       />
       <Show when={access.canWrite}>
-        <FilterBar>
-          <FilterAction>
-            <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onCheckedChange={handleTogglePrevious} />
-          </FilterAction>
-          <Show when={showPrevious}>
-            <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
-            <FilterAction flush>
-              <Button id="btnFilterAnnouncements" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-            </FilterAction>
-          </Show>
+        <FilterBar fit>
+          <DatePicker name="dtpAnnouncementFrom" label="From" clearable={false} placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
+          <DatePicker name="dtpAnnouncementTo" label="To" clearable={false} placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
         </FilterBar>
       </Show>
       <Show when={error}>

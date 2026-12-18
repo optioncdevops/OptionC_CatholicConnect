@@ -65,7 +65,7 @@ export function CalendarEntryModal({ entry, day, categoryName, canWrite, pageTit
               <Button id="btnDeleteCalendarItem" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setConfirming(true) }}>Delete</Button>
               <Button id="btnEditCalendarItem" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate('/edit-calendar-item', { state: { id: entry.sourceId } }) }}>Edit</Button>
             </Show>
-            <Button id="btnCancelCalendarEntry" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+            <Button id="btnCloseCalendarEntry" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>
           </Row>
         }
       >

@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'
 import { FormPanel } from '@app/components/form'
-import { Badge, ButtonNavbar, Icon, PrimaryCard, Tooltip, type ButtonNavbarItem } from '@app/components/ui'
+import { Badge, Tabs, Icon, PrimaryCard, Tooltip, type TabItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { EventSummaryNote } from './EventSummaryNote'
@@ -60,7 +60,7 @@ export function EventBand({ id, eventId, name, children, separateChildren }: Eve
   const isEditPage = /^\/events\/[^/]+\/edit$/.test(pathname)
   const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key)), MERGED_TAB_ALIASES) ?? ''
   // One row: every page of every group, in the order of the groups (Event Basic Info first).
-  const tabs = groups.flatMap((group) => group.pages).map((tab): ButtonNavbarItem => ({
+  const tabs = groups.flatMap((group) => group.pages).map((tab): TabItem => ({
     key: tab.key,
     id: tab.id,
     label: tab.parts ? <Tooltip text={tab.parts.join(', ')}>{tab.label}</Tooltip> : tab.label,
@@ -104,7 +104,7 @@ export function EventBand({ id, eventId, name, children, separateChildren }: Eve
       </PrimaryCard>
       )}
       {/* The tab menu is the segmented strip on its own, with no outer card: all tabs fit one row on a wide screen and wrap on a narrow one. */}
-      {tabs.length > 0 && <ButtonNavbar id={`${id}Tabs`} ariaLabel="Choose Event Page" items={tabs} value={active} onChange={handleTab} dense />}
+      {tabs.length > 0 && <Tabs id={`${id}Tabs`} items={tabs} value={active} onChange={handleTab} />}
       {/* The content of the tab is one page panel with the page title band at its top; the edit page's form brings its own panel (`separateChildren`); a page with no content here takes the title band under the tabs. */}
       {children ? (separateChildren ? children : <FormPanel note={eventId !== undefined ? <EventSummaryNote id={id} eventId={eventId} name={name} /> : undefined}>{children}</FormPanel>) : <EventHeaderSlot />}
     </Stack>

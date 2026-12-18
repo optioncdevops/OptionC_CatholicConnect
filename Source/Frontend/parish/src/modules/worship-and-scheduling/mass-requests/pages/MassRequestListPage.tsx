@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Select, type DateRange } from '@app/components/formControls'
+import { DatePicker, Select, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -95,28 +95,28 @@ export default function MassRequestListPage() {
     ])
     if (isMemberView)
       return [
-        { id: 'dedicatedTo', header: 'Dedicated To', accessorFn: (row) => row.dedicatedTo ?? '', enableSorting: false },
+        { id: 'dedicatedTo', header: 'Dedicated To', accessorFn: (row) => row.dedicatedTo || '-', enableSorting: false },
         { id: 'intention', header: 'Intention', accessorKey: 'intention' },
         { id: 'firstChoiceDate', header: 'First Choice Date', accessorFn: (row) => formatDate(row.firstChoiceDate) },
         { id: 'secondChoiceDate', header: 'Second Choice Date', accessorFn: (row) => formatDate(row.secondChoiceDate), enableSorting: false },
         statusColumn,
         { id: 'decidedAt', header: 'Date Of Response', accessorFn: (row) => formatDate(row.decidedAt), enableSorting: false },
-        { id: 'decisionReason', header: 'Reason', accessorFn: (row) => row.decisionReason ?? '', enableSorting: false },
+        { id: 'decisionReason', header: 'Reason', accessorFn: (row) => row.decisionReason || '-', enableSorting: false },
         actions,
       ]
     return [
       { id: 'requesterKind', header: 'Request By', accessorFn: (row) => requesterKindText(row.requesterKind), enableSorting: false },
-      { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName ?? '', enableSorting: false },
+      { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName || '-', enableSorting: false },
       { id: 'requesterName', header: 'Requester Name', accessorKey: 'requesterName' },
-      { id: 'dedicatedTo', header: 'Dedicated To', accessorFn: (row) => row.dedicatedTo ?? '', enableSorting: false },
+      { id: 'dedicatedTo', header: 'Dedicated To', accessorFn: (row) => row.dedicatedTo || '-', enableSorting: false },
       { id: 'intention', header: 'Intention', accessorKey: 'intention' },
-      { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
-      { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
+      { id: 'email', header: 'Email', accessorFn: (row) => row.email || '-', enableSorting: false },
+      { id: 'mobile', header: 'Mobile Number', accessorFn: (row) => row.mobile || '-', enableSorting: false },
       { id: 'churchName', header: 'Parish', accessorKey: 'churchName', enableSorting: false },
       { id: 'firstChoiceDate', header: 'First Choice Date', accessorFn: (row) => formatDate(row.firstChoiceDate) },
       { id: 'secondChoiceDate', header: 'Second Choice Date', accessorFn: (row) => formatDate(row.secondChoiceDate), enableSorting: false },
       statusColumn,
-      { id: 'paymentAmount', header: 'Amount', accessorFn: (row) => (row.paymentAmount === null || row.paymentAmount === undefined ? '' : formatAmount(row.paymentAmount)), enableSorting: false },
+      { id: 'paymentAmount', header: 'Amount', accessorFn: (row) => (row.paymentAmount === null || row.paymentAmount === undefined ? '-' : formatAmount(row.paymentAmount)), enableSorting: false },
       { id: 'decidedAt', header: 'Date Of Response', accessorFn: (row) => formatDate(row.decidedAt), enableSorting: false },
       { id: 'requestedAt', header: 'Request Date', accessorFn: (row) => formatDate(row.requestedAt) },
       actions,
@@ -138,12 +138,16 @@ export default function MassRequestListPage() {
           </Show>
         }
       />
+      <Show when={isMemberView}>
+        <Alert id="txtMassRequestSteps" tone="info" title="How It Works">The parish office approves or rejects each request. The Approval Status column shows the answer.</Alert>
+      </Show>
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={(value) => { changeStatus((value ?? '')) }} />
-        <DateRangeField id="filterRequestDate" label="Request Date" value={range} onChange={changeRange} />
+        <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} onChange={(value) => { changeStatus((value ?? '')) }} />
+        <DatePicker name="filterRequestDateFrom" label="Request Date From" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { changeRange({ ...range, from }) }} />
+        <DatePicker name="filterRequestDateTo" label="Request Date To" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { changeRange({ ...range, to }) }} />
       </FilterBar>
       <DataTable
         id="tblMassRequests"

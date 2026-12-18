@@ -85,8 +85,8 @@ export default function CongregationRequestListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...CONGREGATION_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={handleStatusChange} />
-        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_REQUEST_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
+        <Select id="filterStatus" label="Status" placeholder="All Statuses" value={status} options={[...CONGREGATION_REQUEST_STATUS_OPTIONS]} onChange={handleStatusChange} />
+        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_REQUEST_TYPE_OPTIONS]} onChange={handleTypeChange} />
       </FilterBar>
       <DataTable
         id="tblCongregationRequests"

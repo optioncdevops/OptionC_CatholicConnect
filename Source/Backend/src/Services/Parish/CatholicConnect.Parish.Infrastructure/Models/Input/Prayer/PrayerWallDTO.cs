@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Infrastructure.Models.Input.Prayer
+﻿namespace CatholicConnect.Parish.Infrastructure.Models.Input.Prayer
 {
     /// <summary>
     /// The category of a prayer request (Parish.PrayerRequest.Category).
@@ -51,7 +51,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Prayer
         Closed = 2,
 
         /// <summary>Hidden by staff.</summary>
-        Hidden = 3
+        Hidden = 3,
+
+        /// <summary>A wall request that waits for the parish office to approve it; it is not on the wall yet.</summary>
+        PendingApproval = 4,
+
+        /// <summary>A wall request the parish office did not approve; it never appears on the wall.</summary>
+        Declined = 5
     }
 
     /// <summary>

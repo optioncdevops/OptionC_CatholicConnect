@@ -28,9 +28,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public int Id { get; set; }
 
         /// <summary>
-        /// Gets or sets the code (read only on the portal).
+        /// Gets or sets the code (read only on the portal); empty for a code the migration generated (ParishPlaceLimits.MigratedCodePrefix), which no user sees.
         /// </summary>
-        public string Code { get; set; } = string.Empty;
+        public string Code
+        {
+            get;
+            set => field = string.IsNullOrEmpty(value) || value.StartsWith(ParishPlaceLimits.MigratedCodePrefix, StringComparison.Ordinal) ? string.Empty : value;
+        } = string.Empty;
 
         /// <summary>
         /// Gets or sets the name.
@@ -216,9 +220,13 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile
         public int Id { get; set; }
 
         /// <summary>
-        /// Gets or sets the code.
+        /// Gets or sets the code; empty for a code the migration generated (ParishPlaceLimits.MigratedCodePrefix), which no user sees.
         /// </summary>
-        public string Code { get; set; } = string.Empty;
+        public string Code
+        {
+            get;
+            set => field = string.IsNullOrEmpty(value) || value.StartsWith(ParishPlaceLimits.MigratedCodePrefix, StringComparison.Ordinal) ? string.Empty : value;
+        } = string.Empty;
 
         /// <summary>
         /// Gets or sets the name.

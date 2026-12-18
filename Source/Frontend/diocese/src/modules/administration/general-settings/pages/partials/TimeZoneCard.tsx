@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Save } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Dropdown, FormActions } from '@app/components/formControls'
-import { Grid, Show, Stack } from '@app/components/layout'
+import { Dropdown, FormActions, FormGrid } from '@app/components/formControls'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, SecondaryCard, Spinner } from '@app/components/ui'
 import { USA_TIME_ZONE_OPTIONS, browserTimeZoneId, timeZoneLabel } from '@app/utilities/timeZone'
 import { useDioceseTimeZone, useSaveDioceseTimeZone } from '../../hooks/useGeneralSettings'
@@ -62,7 +62,7 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
           </Alert>
         </Show>
         <Show when={!zone.isLoading && !zone.error}>
-          <Grid cols={2}>
+          <FormGrid cols={4}>
             <Dropdown
               name="ddlDioceseTimeZone"
               label="Diocese Time Zone"
@@ -70,13 +70,12 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
               options={[...USA_TIME_ZONE_OPTIONS]}
               value={value}
               onValueChange={(next) => { setChosen(next) }}
-              searchable={false}
               clearable={false}
               required
               disabled={!canWrite}
               helperText={saved === undefined ? undefined : `Saved: ${timeZoneLabel(saved)}`}
             />
-          </Grid>
+          </FormGrid>
         </Show>
       </Stack>
     </SecondaryCard>

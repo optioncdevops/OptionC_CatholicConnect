@@ -43,7 +43,6 @@ export function WishlistDonateAsField({ rowId, entry, enabled, onChange }: Wishl
       hideLabel
       compact
       options={DONATE_AS_OPTIONS}
-      searchable={false}
       clearable={false}
       disabled={!enabled}
       value={entry.donorTypeId}

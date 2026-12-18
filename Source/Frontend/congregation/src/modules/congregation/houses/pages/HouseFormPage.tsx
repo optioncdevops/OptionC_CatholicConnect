@@ -86,7 +86,7 @@ function HouseForm({ existing }: HouseFormProps) {
               <FormSelect id="ddlHouseDiocese" control={control} name="presenceId" label="Diocese" required placeholder="Select diocese" options={toPresenceOptions(presences.data ?? [])} loading={presences.isFetching} />
             </Show>
             <FormTextField id="txtHouseName" control={control} name="name" label="House Name" required autoFocus placeholder="Enter house name" maxLength={HOUSE_FIELD_LIMITS.houseName} />
-            <FormSelect id="ddlHouseType" control={control} name="houseTypeId" label="House Type" required placeholder="Select house type" searchable={false} options={toLookupOptions(options.data?.houseTypes ?? [])} loading={options.isFetching} />
+            <FormSelect id="ddlHouseType" control={control} name="houseTypeId" label="House Type" required placeholder="Select house type" options={toLookupOptions(options.data?.houseTypes ?? [])} loading={options.isFetching} />
             <FormSelect id="ddlHouseParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={parishOptions} onSearch={setParishSearch} loading={options.isFetching} disabled={presenceId === ''} />
             <FormTextField id="dtpBishopConsentOn" control={control} name="bishopConsentOn" label="Bishop Consent On" type="date" placeholder="Select bishop consent on" max={today} />
             <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />

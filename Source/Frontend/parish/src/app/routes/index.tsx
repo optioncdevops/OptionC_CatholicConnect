@@ -1,7 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
+import { RouteErrorPage } from '@app/components/layout/RouteErrorPage'
 import { PageSpinner } from '@app/components/ui'
 import { AIAssistantButton } from '@modules/ai-assistant'
 import { activityRoutes } from '@modules/ministries/activities'
@@ -70,6 +71,7 @@ import { religiousPeopleRoutes } from '@modules/people/religious-people'
 import { reportRoutes } from '@modules/reports/reports'
 import { customReportRoutes } from '@modules/reports/custom-reports'
 import { sacramentImportRoutes } from '@modules/sacramental-register/sacrament-import'
+import { revokeTokenOnSignOut } from '@modules/session-end'
 import { songRoutes } from '@modules/worship-and-scheduling/songs'
 import { staffRoutes } from '@modules/people/staff'
 import { staffImportRoutes } from '@modules/people/staff-import'
@@ -80,7 +82,7 @@ import { virtualStoreRoutes } from '@modules/virtual-store'
 import { worshipPlannerRoutes } from '@modules/worship-and-scheduling/worship-planner'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes`) and lazy-loads its pages. */
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
   ...publicRegistrationRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
@@ -169,4 +171,9 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+/** Every route sits under one parent whose error page is shown when a page or its file cannot be loaded. */
+export const router = createBrowserRouter([{ errorElement: <RouteErrorPage />, HydrateFallback: PageSpinner, children: appRoutes }])
+
+revokeTokenOnSignOut()

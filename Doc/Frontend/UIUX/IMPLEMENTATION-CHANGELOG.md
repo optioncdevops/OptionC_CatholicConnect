@@ -1093,3 +1093,31 @@ Review result: Logo, Parish Priest and Pastors on the Diocese Parish Details pag
 Unchanged: icon size 0.875em, 20 px hit area, the 4 px label-to-icon gap, `INFO_TIP_CLASS` and the `Tooltip` placement, measuring and timing code, tooltip texts, the info `Alert` (not interactive, no highlight), every other icon. Colours come from the app's own `primary` tokens, so each app keeps its brand colour.
 
 **Verified:** `npm run check` passes in parish, donor, event, congregation, institution, job-portal, parish-acutis and seminary; diocese still stops on the three missing DevExpress imports of `CertificateDesigner.tsx` (packages not installed here), so its build is not verified. Browser (parish dev server, login page, a real `.info-trigger` + `.info-icon` mounted): box 20 x 20 px, icon 12.25 px (0.875em), label-to-icon gap 3.9 px, primary colour; the compiled rule contains the hover, focus-visible, active and dark variants. **Not verified:** the hover circle on screen (the pane did not deliver a hover to the page), signed-in pages, dark theme, tablet and mobile widths, Escape and modal behaviour (code untouched).
+
+## 2026-12-16: QA defects of the Parish portal (shared fixes in all nine apps, the rest in `parish`)
+
+46 defects of the QA round on the Parish portal. What each shared part does: `.claude/architecture/Platform/frontend.md`, last item. The Parish pages: `.claude/architecture/Parish/pages.md`, last section.
+
+| Shared part | Files (`src/app`) | Apps |
+|---|---|---|
+| Sign Out: other windows, old storage keys, query cache, next start page | `stores/sessionStore.ts`, `config/queryClient.ts`, `config/httpClient.ts`, `components/layout/RequireAuth.tsx` | nine |
+| Error page inside the app, one reload after a release | new `components/layout/ErrorNotice.tsx` and `RouteErrorPage.tsx`, `ErrorBoundary.tsx`, `routes/index.tsx` | nine |
+| Table Refresh, agenda list, layout at high zoom, Catholic Content retry, time in a zone | `DataTablePagination.tsx`, `AgendaList.tsx`, `AppLayout.tsx`, `CatholicContentWidget.tsx`, `utilities/timeZone.ts` | nine |
+| Read-only "-", no `*` or progress when read-only, placeholder colour, date range grid, sticky bar on a low window, 24 px info buttons, textarea `autoFocus` | `components/formControls/*` | eight; `event` has no `formControls` and got the date range grid and the sticky bar in `components/form` |
+| Info tip | `components/ui/InfoTip.tsx` | congregation, diocese, institution, job-portal, parish, parish-acutis |
+| E-mail trimmed, "Is Required" before the format message | `modules/authentication/pages/LoginPage.tsx` | diocese, donor, parish |
+
+**Needs the new Parish API** (scripts 931 and 940 first, `.claude/architecture/Parish/backend.md` section 8): the header photo, the dashboard's date and the end of the token at Sign Out. **Not recorded here:** build, test and browser results of this round.
+
+**Group C, the same day (`parish` only, 13 more defects and the password card; owner decisions).** No shared part changed. What each page does now: `.claude/architecture/Parish/pages.md`, last section.
+
+| Page | Change |
+|---|---|
+| Daily Reading | one read-only page with the Catholic Content Mass readings and a USCCB link; the list and the form are deleted |
+| Account & Security, Forgot Password | the Change Password tab is removed; Forgot Password points to CFR |
+| Member form, family member dialog | no Portal Sign-In Access under 18 |
+| Deanery, Parish | the Notes section is gone; a generated "MIG-" id is not shown; the current priest is in Pastor History |
+| Activities, My Ministries | "Overdue" badge beside the saved status |
+| Connect Card, Community Directory | View Ministries on a volunteer card opens the Ministries tab |
+| Mass Requests, Family Transfer | "How It Works" note |
+| Menu | Cluster and Alerts hidden (script 939, applied to the development database on 2026-12-17 only); `/alerts` has no page |

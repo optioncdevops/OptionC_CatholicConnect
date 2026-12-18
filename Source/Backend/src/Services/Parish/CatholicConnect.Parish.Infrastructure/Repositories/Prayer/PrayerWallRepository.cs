@@ -1,4 +1,4 @@
-namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
+﻿namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
 {
     /// <summary>
     /// Dapper (SQL Server) implementation of IPrayerWallRepository for the Parish microservice.
@@ -107,13 +107,14 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
         /// Purpose: Save the request form of the member page.
         /// Request Flow: IPrayerWallService.AddAsync() -> IPrayerWallRepository.AddAsync() -> SQL Server.
         /// Validation Details: None; the form was validated before the action ran.
-        /// Business Logic: The procedure stores the user and the user's member row of the parish, and gives a wall request an expiry 30 days ahead.
+        /// Business Logic: The procedure stores the user and the user's member row of the parish, and gives a wall request an expiry 30 days ahead and stores the status it is given (a wall request of a member waits for approval).
         /// Repository Interaction: Runs StoredProcedure.PrayerWallManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new identifier in Result.
         /// </remarks>
         /// <param name="input">The form.</param>
+        /// <param name="status">The first status of the request: Active, or PendingApproval for a wall request that the parish office must approve.</param>
         /// <returns>The new identifier in Result.</returns>
-        public async Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input)
+        public async Task<PrayerSaveResult> AddAsync(PrayerWallRequestDTO input, PrayerStatus status)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
@@ -127,6 +128,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Prayer
             parameters.Add(Params.Common.Audience, (byte)input.Audience, DbType.Byte);
             parameters.Add(Params.PrayerWall.IsAnonymous, input.IsAnonymous, DbType.Boolean);
             parameters.Add(Params.PrayerWall.IncludeInPrayersOfFaithful, input.IncludeInPrayersOfFaithful, DbType.Boolean);
+            parameters.Add(Params.Common.Status, (byte)status, DbType.Byte);
             var outcome = await dapperHandler.QuerySingleAsync<PrayerSaveResult>(StoredProcedure.PrayerWallManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

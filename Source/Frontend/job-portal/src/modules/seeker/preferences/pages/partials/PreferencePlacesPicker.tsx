@@ -107,7 +107,7 @@ export function PreferencePlacesPicker({ control, setValue, pageTitle, busy }: P
         <Alert tone="danger" title={pageTitle}>{errorMessage(loadError)}</Alert>
       </Show>
       <FormGrid cols={3}>
-        <Select id="ddlPreferencePlaceKind" label="Kind" placeholder="Select kind" options={PLACE_KIND_OPTIONS} value={kind} onChange={changeKind} searchable={false} clearable={false} disabled={busy} />
+        <Select id="ddlPreferencePlaceKind" label="Kind" placeholder="Select kind" options={PLACE_KIND_OPTIONS} value={kind} onChange={changeKind} clearable={false} disabled={busy} />
         <Show when={byDiocese}>
           <Select id="ddlPreferencePlaceDiocese" label="In Diocese" placeholder="Select in diocese" options={dioceseOptions} value={diocese ? placeKey(diocese) : ''} onChange={changeDiocese}
             onSearch={setDioceseSearch} loading={dioceses.isFetching} disabled={busy} />

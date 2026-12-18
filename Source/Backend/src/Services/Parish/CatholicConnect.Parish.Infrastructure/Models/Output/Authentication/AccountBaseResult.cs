@@ -78,6 +78,11 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Authentication
         /// Gets or sets a value indicating whether the account is locked.
         /// </summary>
         public bool IsLocked { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the account belongs to a member under 18 (script 936), who may not sign in: IsActive is then false too.
+        /// </summary>
+        public bool IsUnderAge { get; set; }
     }
 
     /// <summary>

@@ -32,6 +32,27 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
     }
 
     /// <summary>
+    /// Query DTO of the CFR sync history: paging, search and sort of PagedQueryDTO plus an optional entity type, status (Synced, Failed or Skipped) and run. Bound from the query string of CfrSyncController.GetCfrSyncHistory.
+    /// </summary>
+    public class CfrSyncHistoryQueryDTO: PagedQueryDTO
+    {
+        /// <summary>
+        /// Gets or sets the entity type to list, or null for every type of the page.
+        /// </summary>
+        public CfrSyncEntityType? EntityType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status of the push to list (Synced, Failed or Skipped), or null for all.
+        /// </summary>
+        public CfrSyncStatus? Status { get; set; }
+
+        /// <summary>
+        /// Gets or sets the run whose pushes are listed, or null for every run.
+        /// </summary>
+        public Guid? RunId { get; set; }
+    }
+
+    /// <summary>
     /// One entity: its type and its Catholic Connect id. The narrowest base of the retry and audit requests.
     /// </summary>
     public class CfrSyncEntityDTO
@@ -88,6 +109,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
         public bool UsersOnly { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether only the rows CFR does not hold yet are pushed (never pushed, failed or skipped in their latest push): the "Sync Again" button. Rows already synced are left out.
+        /// </summary>
+        public bool PendingOnly { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether to only build and check every payload and report what would be sent: CFR is not called and no audit row is written.
         /// </summary>
         public bool DryRun { get; set; }
@@ -137,6 +163,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync
         /// Gets or sets a value indicating whether only the user stages are read.
         /// </summary>
         public bool UsersOnly { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether only the rows whose latest real push did not succeed are read.
+        /// </summary>
+        public bool PendingOnly { get; set; }
 
         /// <summary>
         /// Gets or sets the most rows to read.

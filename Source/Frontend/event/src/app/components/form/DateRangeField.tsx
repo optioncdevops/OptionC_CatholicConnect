@@ -16,7 +16,7 @@ export interface DateRangeFieldProps {
   error?: string
 }
 
-/** Two linked date inputs; the end date cannot be earlier than the start. Values are `yyyy-MM-dd`. */
+/** Two linked date inputs, side by side when there is room for both whole dates and one under the other when there is not; the end date cannot be earlier than the start. Values are `yyyy-MM-dd`. */
 export function DateRangeField({ id, label, value, onChange, error }: DateRangeFieldProps) {
   const autoId = useId()
   const fromId = id ? `${id}From` : `${autoId}-from`
@@ -24,7 +24,7 @@ export function DateRangeField({ id, label, value, onChange, error }: DateRangeF
   return (
     <fieldset id={id} className="flex flex-col gap-1.5">
       {label && <legend className="mb-1.5 text-sm font-medium text-fg">{label}</legend>}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
         <TextField id={fromId} label="From" type="date" max={value.to || undefined} value={value.from} onChange={(e) => { onChange({ ...value, from: e.target.value }) }} />
         <TextField id={toId} label="To" type="date" min={value.from || undefined} value={value.to} onChange={(e) => { onChange({ ...value, to: e.target.value }) }} />
       </div>

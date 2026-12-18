@@ -5,6 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, SecondaryCard } from '@app/components/ui'
+import { formatClockTime } from '@app/utilities/dateFormat'
 import type { MassLookup, MassScheduleFormValues, MassTimeFormRow } from '../../types/MassSchedule.types'
 import { MASS_SCHEDULE_FIELD_LIMITS } from '../../validators/MassSchedule.validator'
 import { MassTimeDialog } from './MassTimeDialog'
@@ -43,7 +44,7 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
   //#region Columns
   const rows = useMemo<MassTimeGridRow[]>(() => fields.map((field, index) => ({ ...field, index })), [fields])
   const columns = useMemo<ColumnDef<MassTimeGridRow>[]>(() => [
-    { id: 'time', header: 'Time', accessorKey: 'startsAt', enableSorting: false },
+    { id: 'time', header: 'Time', accessorFn: (row) => formatClockTime(row.startsAt), enableSorting: false },
     { id: 'place', header: 'Place', accessorKey: 'placeName', enableSorting: false },
     { id: 'language', header: 'Language', accessorKey: 'languageName', enableSorting: false },
     { id: 'note', header: 'Note', accessorFn: (row) => row.note || '-', enableSorting: false },

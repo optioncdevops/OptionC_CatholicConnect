@@ -6,8 +6,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon, PageSpinner } from '@app/components/ui'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Tabs, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -110,16 +110,16 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
         </FormSection>
 
         <FormSection id={`section${kind.label}Details`} title="Vision, Mission And Description">
-          <FormGrid cols={1}>
+          <Grid cols={3} gap={6}>
             <FormTextarea id="txtaVision" control={control} name="vision" label="Vision" placeholder="Enter vision" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
             <FormTextarea id="txtaMission" control={control} name="mission" label="Mission" placeholder="Enter mission" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
             <FormTextarea id="txtaDescription" control={control} name="description" label="Description" placeholder="Enter description" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
-          </FormGrid>
+          </Grid>
         </FormSection>
 
         <FormSection id={`section${kind.label}More`} title="More Details">
           <Stack gap={3}>
-            <ButtonNavbar id={`nav${kind.label}`} ariaLabel="Choose Section" items={tabs} value={tab} onChange={setTab} />
+            <Tabs id={`nav${kind.label}`} items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'members'}>
               <MinistryMembersTab kind={kind} rows={members} onChange={changeMembers} roles={options.data?.roles ?? []} establishedOn={establishedOn} canWrite={access.canWrite} bodyIsActive={isActive === '1'} />
             </Show>

@@ -6,7 +6,7 @@ import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard } from '@app/compo
 import { formatDate } from '@app/utilities/dateFormat'
 import { useShopOptions } from '../hooks/useStoreOrders'
 import { useCatalogBanner, useCatalogItem } from '../hooks/useVirtualStore'
-import { STORE_PATHS, priceText, quantityText, storeIdFromState } from '../utils/virtualStoreUtils'
+import { STORE_PATHS, priceText, quantityText, storeIdFromState, storeShopStateFrom } from '../utils/virtualStoreUtils'
 import { StoreBanner } from './partials/StoreBanner'
 import { StoreItemImageTile } from './partials/StoreItemImageTile'
 import { StoreAvailabilityBadge } from './partials/StoreStatusBadges'
@@ -32,7 +32,7 @@ export default function StoreItemDetailsPage() {
   if (id === undefined) return <Navigate to={STORE_PATHS.list} replace />
   if (item.isLoading || banner.isLoading) return <PageSpinner />
 
-  const back = <Button id="btnBackToStore" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(STORE_PATHS.list) }}>Back To Store</Button>
+  const back = <Button id="btnBackToStore" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(STORE_PATHS.list, { state: { shop: storeShopStateFrom(state) } }) }}>Back To Store</Button>
   if (item.error || !item.data)
     return (
       <Stack gap={6}>

@@ -1,7 +1,7 @@
 import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useMassChurches, useMassScheduleRows } from '../hooks/useMassSchedule'
 import { massScheduleStateFrom } from '../utils/massScheduleUtils'
@@ -35,7 +35,9 @@ export default function MassScheduleViewPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <MassScheduleTable id="tblMassSchedule" rows={rows.data ?? []} loading={rows.isLoading || rows.isFetching} emptyDescription="No mass schedule is recorded for this church." />
+      <PagePanel>
+        <MassScheduleTable id="tblMassSchedule" rows={rows.data ?? []} loading={rows.isLoading || rows.isFetching} emptyDescription="No mass schedule is recorded for this church." />
+      </PagePanel>
     </Stack>
   )
   //#endregion

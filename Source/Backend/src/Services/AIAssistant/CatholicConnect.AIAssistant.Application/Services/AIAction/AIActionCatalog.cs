@@ -174,7 +174,7 @@ namespace CatholicConnect.AIAssistant.Application.Services.AIAction
                 DateOrders = [new() { Later = "dateTo", Earlier = "dateFrom" }],
                 Fields =
                 [
-                    new() { Name = "title", Label = "Announcement Title", Type = AIActionFieldType.Text, Required = true, MaxLength = 200 },
+                    new() { Name = "title", Label = "Announcement Title", Type = AIActionFieldType.Text, Required = true, MaxLength = 100 },
                     new() { Name = "postTo", Label = "Post To", Type = AIActionFieldType.Choice, Required = true, Options = DioceseAudiences, SendAsList = true, BodyName = "audienceIds" },
                     new() { Name = "dateFrom", Label = "Date From", Type = AIActionFieldType.Date, Required = true },
                     new() { Name = "dateTo", Label = "Date To", Type = AIActionFieldType.Date },

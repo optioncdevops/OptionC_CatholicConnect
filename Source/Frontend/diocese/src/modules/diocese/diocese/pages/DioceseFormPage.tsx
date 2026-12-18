@@ -96,10 +96,10 @@ export default function DioceseFormPage() {
               <FormSpan span={2}>
                 <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
               </FormSpan>
-              <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" placeholder="Select bishop" options={toSelectOptions(bishops)} />
-              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" label="Bishop's Secretary" placeholder="Select priest" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" label="Vicar General" placeholder="Select priest" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlAdministrator" control={control} name="administratorId" label="Administrator" placeholder="Select administrator" options={toSelectOptions(bishops)} />
+              <FormSelect id="ddlBishop" control={control} name="bishopId" required label="Bishop" placeholder="Select bishop" options={toSelectOptions(bishops)} />
+              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" required label="Bishop's Secretary" placeholder="Select priest" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" required label="Vicar General" placeholder="Select priest" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlAdministrator" control={control} name="administratorId" required label="Administrator" placeholder="Select administrator" options={toSelectOptions(bishops)} />
             </FormGrid>
           </FormPanelSection>
 

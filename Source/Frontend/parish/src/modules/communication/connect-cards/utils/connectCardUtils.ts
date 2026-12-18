@@ -10,6 +10,12 @@ export const connectCardIdFromState = (state: unknown): number | undefined => {
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
 
+/** The word in the name of a card that invites people to volunteer (a card has no type for it: the parish types its name). */
+const VOLUNTEER_CARD_NAME = /volunteer/i
+
+/** True for a card that invites people to volunteer: the card then links to the ministries, where "I'm Interested" tells the leader. */
+export const isVolunteerCard = (card: Pick<ConnectCard, 'name'>): boolean => VOLUNTEER_CARD_NAME.test(card.name)
+
 /** The query of the grid: the table state and the type filter (an id text, `''` for every type). */
 export const toConnectCardQuery = (typeId: string, state: TableState): ConnectCardQuery => ({
   typeId: toPositiveInt(typeId),

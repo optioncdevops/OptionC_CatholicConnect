@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
 {
     /// <summary>
     /// FluentValidation rules shared by the add and update of a diocese (the legacy Acutis diocese form with its defects fixed): required code, name,
-    /// dates (not in the future, the establishment date not before the start date), address, country, zip, diocese e-mail and mobile number, optional
+    /// bishop name, dates (not in the future, the establishment date not before the start date), address, country, zip, diocese e-mail and mobile number, optional
     /// motto, landline, fax (digits only) and website, and the logo (PNG or JPEG by its signature and extension, at most 1 MB). Lengths equal the dbo.Diocese
     /// columns. Whether the code, name and e-mail are free and the state fits the country are business rules of the procedure. The administrator account is
     /// checked by the add validator only.
@@ -21,7 +21,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
             RuleFor(input => input.StartedOn).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.StartDateInFuture).When(input => input.StartedOn.HasValue);
             RuleFor(input => input.EstablishedOn).Must(date => date <= DateTime.UtcNow.AddHours(DioceseLimits.LatestUtcOffsetHours).Date).WithMessage(ParishAcutisMessages.EstablishmentDateInFuture).When(input => input.EstablishedOn.HasValue);
             RuleFor(input => input.EstablishedOn).GreaterThanOrEqualTo(input => input.StartedOn).WithMessage(ParishAcutisMessages.EstablishmentDateBeforeStart).When(input => input.StartedOn.HasValue && input.EstablishedOn.HasValue);
-            RuleFor(input => input.BishopName).MaximumLength(DioceseLimits.BishopNameMaxLength).WithMessage(ParishAcutisMessages.BishopNameTooLong);
+            RuleFor(input => input.BishopName).NotEmpty().WithMessage(ParishAcutisMessages.BishopNameRequired).MaximumLength(DioceseLimits.BishopNameMaxLength).WithMessage(ParishAcutisMessages.BishopNameTooLong);
             RuleFor(input => input.CustomersType).IsInEnum().WithMessage(ParishAcutisMessages.CustomersTypeInvalid);
             RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishAcutisMessages.Address1Required).MaximumLength(DioceseLimits.AddressMaxLength).WithMessage(ParishAcutisMessages.Address1TooLong);
             RuleFor(input => input.AddressLine2).MaximumLength(DioceseLimits.AddressMaxLength).WithMessage(ParishAcutisMessages.Address2TooLong);

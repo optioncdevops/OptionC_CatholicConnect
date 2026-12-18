@@ -308,6 +308,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.FamilyImport
         PasswordInvalid = 1L << 27,
 
         /// <summary>The family of the member, or another member of it, has an error (the family is imported whole or not at all).</summary>
-        FamilyHasError = 1L << 28
+        FamilyHasError = 1L << 28,
+
+        /// <summary>Sign-in access is given to a member under 18.</summary>
+        SignInUnderAge = 1L << 29
     }
 }

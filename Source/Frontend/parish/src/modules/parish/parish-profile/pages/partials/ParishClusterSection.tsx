@@ -1,11 +1,11 @@
 import { Network, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Stack } from '@app/components/layout'
-import { Alert, Avatar, Badge, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { PortalCard } from '@app/components/portal'
+import { Alert, Avatar, Badge, EmptyState, Icon, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useParishCluster } from '../../hooks/useParishProfile'
-import { CardHeading } from './CardHeading'
 
 /**
  * The read-only Cluster card of the Parish page: the cluster the parish belongs to, its parishes (the main parish marked) and the priests serving it.
@@ -55,9 +55,9 @@ export function ParishClusterSection({ pageTitle }: { pageTitle: string }) {
   }
 
   return (
-    <PrimaryCard id="cardParishCluster" title={<CardHeading icon={Network}>Cluster</CardHeading>} description={description}>
+    <PortalCard id="cardParishCluster" title="Cluster" icon={<Icon as={Network} size="md" />} description={description}>
       {body()}
-    </PrimaryCard>
+    </PortalCard>
   )
   //#endregion
 }

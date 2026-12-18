@@ -119,10 +119,11 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
         /// Purpose: The sign-in form.
         /// Request Flow: AuthenticationController.SignIn() -> AuthenticationService.SignInAsync() -> IAuthenticationRepository.GetAccountByEmailAsync().
         /// Validation Details: SignInDTOValidator ran before the action.
-        /// Business Logic: An unknown e-mail, an account without a password and a wrong password all answer UnAuthorized with
-        /// "Invalid Email Or Password."; only after a correct password is a disabled or locked account told so (Forbidden).
+        /// Business Logic: Every attempt is counted before its password is checked, and the AuthenticationLimits.SignInMaxFailures-th locks the address for SignInLockMinutes: the sign-in is refused before the password
+        /// is checked, for an address without an account too, so the answer never says whether an account exists. An unknown e-mail, an account without a password and a wrong password all answer UnAuthorized with
+        /// "Invalid Email Or Password."; only after a correct password is a disabled or locked account, or a member under 18, told so (Forbidden).
         /// The password is compared in SQL Server (AccountCredentialResult.PasswordMatches). The token is issued for the primary role.
-        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password.
+        /// Repository Interaction: Calls IAuthenticationRepository.BeginSignInAttemptAsync(), GetAccountByEmailAsync() with the e-mail and the password, and GetSignInLockSecondsAsync() after a wrong password or ClearSignInFailuresAsync() after a sign-in.
         /// Response Details: Success with "Signed In Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
@@ -133,12 +134,29 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = await repository.GetAccountByEmailAsync(input.Email.Trim(), input.Password);
+                string email = input.Email.Trim();
+                int lockedSeconds = await repository.BeginSignInAttemptAsync(email);
+                if (lockedSeconds > 0)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = string.Format(CultureInfo.InvariantCulture, ParishMessages.SignInLockedOut, MailContents.ExpiryText((int)Math.Ceiling(TimeSpan.FromSeconds(lockedSeconds).TotalMinutes)));
+                    return result;
+                }
+
+                var lookup = await repository.GetAccountByEmailAsync(email, input.Password);
                 var account = lookup.Account;
                 if (account is null || !account.PasswordMatches)
                 {
-                    result.StatusCode = ErrorCodes.UnAuthorized;
-                    result.StatusMessage = ParishMessages.SignInFailed;
+                    lockedSeconds = await repository.GetSignInLockSecondsAsync(email);
+                    result.StatusCode = lockedSeconds > 0 ? ErrorCodes.Forbidden : ErrorCodes.UnAuthorized;
+                    result.StatusMessage = lockedSeconds > 0
+                        ? string.Format(CultureInfo.InvariantCulture, ParishMessages.SignInLockedOut, MailContents.ExpiryText((int)Math.Ceiling(TimeSpan.FromSeconds(lockedSeconds).TotalMinutes)))
+                        : ParishMessages.SignInFailed;
+                }
+                else if (account.IsUnderAge)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ParishMessages.AccountUnderAge;
                 }
                 else if (!account.IsActive)
                 {
@@ -154,6 +172,7 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
                 {
                     var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
                     var token = tokenGenerator.CreateToken(user);
+                    await repository.ClearSignInFailuresAsync(email);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ParishMessages.SignedInSuccessfully;
                     result.ResultData = new SignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt };

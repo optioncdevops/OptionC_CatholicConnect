@@ -29,5 +29,10 @@ namespace CatholicConnect.Parish.Infrastructure
         /// True (1) when the church-wide readings of a date were already copied from the USCCB page (a row of Parish.MassReadingDay); the parameter is @ReadingDate.
         /// </summary>
         public const string ReadingDayExists = "SELECT CASE WHEN EXISTS (SELECT 1 FROM Parish.MassReadingDay WHERE ReadingDate = @ReadingDate) THEN 1 ELSE 0 END";
+
+        /// <summary>
+        /// The time zone (an IANA id) of the diocese of a parish, for the clock of the dashboard; NULL when the diocese has none. The parameter is @ParishId (dbo.Parish.Id, the parish of the token).
+        /// </summary>
+        public const string ParishTimeZone = "SELECT d.TimeZoneId FROM dbo.Parish AS p INNER JOIN dbo.Diocese AS d ON d.Id = p.DioceseId WHERE p.Id = @ParishId";
     }
 }

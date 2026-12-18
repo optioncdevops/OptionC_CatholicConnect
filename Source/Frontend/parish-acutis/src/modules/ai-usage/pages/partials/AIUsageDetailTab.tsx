@@ -137,7 +137,7 @@ export function AIUsageDetailTab({ pageTitle }: AIUsageDetailTabProps) {
           error={models.error ? errorMessage(models.error) : undefined}
           onChange={handleFilterChange(setModelId)}
         />
-        <Select id="filterUsageStatus" label="Outcome" placeholder="All Outcomes" searchable={false} value={status} options={[...AI_USAGE_OUTCOME_OPTIONS]} onChange={handleFilterChange(setStatus)} />
+        <Select id="filterUsageStatus" label="Outcome" placeholder="All Outcomes" value={status} options={[...AI_USAGE_OUTCOME_OPTIONS]} onChange={handleFilterChange(setStatus)} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>

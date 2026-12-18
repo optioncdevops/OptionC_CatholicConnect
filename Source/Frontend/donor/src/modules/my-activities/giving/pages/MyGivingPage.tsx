@@ -3,7 +3,7 @@ import { Repeat, Wallet } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { RadioGroup, Select, toFlatOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { ButtonNavbar, Icon } from '@app/components/ui'
+import { Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyGivingFilterValues, RecurringGiving } from '../types/Giving.types'
 import {
@@ -64,7 +64,7 @@ export default function MyGivingPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
-      <ButtonNavbar id="navMyGiving" ariaLabel="Choose Transaction Type" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navMyGiving" items={TABS} value={tab} onChange={setTab} />
       <FilterBar>
         <RadioGroup
           name="rdoDonorType"
@@ -80,7 +80,6 @@ export default function MyGivingPage() {
             label="Is Online Donation"
             placeholder="All"
             options={ONLINE_FILTER_OPTIONS}
-            searchable={false}
             value={filter.isOnline}
             onChange={(value) => { handleOnline(value ?? '') }}
           />
@@ -89,7 +88,6 @@ export default function MyGivingPage() {
             label="Donation Type"
             placeholder="All"
             options={donationTypeOptions(filter.isOnline)}
-            searchable={false}
             value={filter.donationTypeId}
             onChange={(value) => { handleDonationType(value ?? '') }}
           />
@@ -98,7 +96,6 @@ export default function MyGivingPage() {
             label="Payment Status"
             placeholder="All"
             options={STATUS_GROUP_OPTIONS}
-            searchable={false}
             disabled={!statusEnabled}
             value={filter.statusGroupId}
             onChange={(value) => { setFilter((current) => ({ ...current, statusGroupId: value ?? '' })) }}

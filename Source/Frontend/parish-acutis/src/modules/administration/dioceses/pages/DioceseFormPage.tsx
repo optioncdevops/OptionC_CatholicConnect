@@ -113,7 +113,7 @@ export default function DioceseFormPage() {
             <FormTextField id="txtCode" control={control} name="code" label="Diocese Code" required autoFocus placeholder="Enter diocese code" maxLength={DIOCESE_FIELD_LIMITS.code} />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
             <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
-            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name"
+            <FormTextField id="txtBishopName" control={control} name="bishopName" label="Bishop Name" required
               placeholder="Enter bishop name"
               maxLength={DIOCESE_FIELD_LIMITS.bishopName}
               disabled={existing.data?.isBishopLinked}
@@ -121,7 +121,7 @@ export default function DioceseFormPage() {
             />
             <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" placeholder="Select start date" max={today} />
             <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" placeholder="Select establishment date" max={today} />
-            <FormSelect id="ddlCategory" control={control} name="customersType" label="Category" required clearable={false} searchable={false} placeholder="Select category" options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
+            <FormSelect id="ddlCategory" control={control} name="customersType" label="Category" required clearable={false} placeholder="Select category" options={[...DIOCESE_CUSTOMERS_TYPE_OPTIONS]} />
           </FormGrid>
         </FormSection>
 

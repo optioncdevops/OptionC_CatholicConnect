@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { ClipboardList, FileText, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SURVEY_PATHS } from '../utils/surveyUtils'
 import { DefaultSurveyTab } from './partials/DefaultSurveyTab'
@@ -44,7 +44,7 @@ export default function SurveyListPage() {
         actions={access.canWrite ? <Button id="btnCreateSurvey" startIcon={<Icon as={Plus} />} onClick={handleCreate}>Create Survey</Button> : undefined}
       />
       <PagePanel>
-      <ButtonNavbar id="navSurveys" ariaLabel="Choose Survey" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navSurveys" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} canWrite={access.canWrite} />}>
         <EventSurveysTab canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       </Show>

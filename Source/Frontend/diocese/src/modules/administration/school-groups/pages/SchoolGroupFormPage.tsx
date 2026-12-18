@@ -5,8 +5,8 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormMultiSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -72,11 +72,11 @@ export default function SchoolGroupFormPage() {
       <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
-          <FormGrid cols={1}>
+          <Grid cols={3} gap={6}>
             <FormTextField id="txtSchoolGroupName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={SCHOOL_GROUP_FIELD_LIMITS.name} />
-            <FormMultiSelect id="ddlSchools" scrollable control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
-            <FormMultiSelect id="ddlGroupMembers" scrollable control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
-          </FormGrid>
+            <FormMultiSelect id="ddlSchools" control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
+            <FormMultiSelect id="ddlGroupMembers" control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
+          </Grid>
         </FormSection>
 
         <FormActions>

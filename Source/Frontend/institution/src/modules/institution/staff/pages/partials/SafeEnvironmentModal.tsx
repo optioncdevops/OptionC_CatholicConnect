@@ -66,7 +66,7 @@ export function SafeEnvironmentModal({ open, staffId, record, pageTitle, onClose
       <Form id="formSafeEnvironment" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormGrid cols={2}>
           <FormTextField id="dtpBackgroundCheckOn" control={control} name="backgroundCheckOn" label="Background Check On" type="date" autoFocus placeholder="Select background check on" />
-          <FormSelect id="ddlBackgroundCheckResult" control={control} name="backgroundCheckResult" label="Background Check Result" placeholder="Select background check result" searchable={false} options={BACKGROUND_CHECK_OPTIONS} />
+          <FormSelect id="ddlBackgroundCheckResult" control={control} name="backgroundCheckResult" label="Background Check Result" placeholder="Select background check result" options={BACKGROUND_CHECK_OPTIONS} />
           <FormTextField id="txtTrainingProgram" control={control} name="trainingProgram" label="Training Program" placeholder="Enter training program" maxLength={STAFF_TRACKING_FIELD_LIMITS.trainingProgram} />
           <FormTextField id="dtpTrainingCompletedOn" control={control} name="trainingCompletedOn" label="Training Completed On" type="date" placeholder="Select training completed on" />
           <FormTextField id="dtpRenewalDueOn" control={control} name="renewalDueOn" label="Renewal Due On" type="date" placeholder="Select renewal due on" />

@@ -69,7 +69,7 @@ export default function FormationListPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
         <Select id="filterFormationDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={handlePresenceChange} loading={presences.isFetching} />
-        <Select id="filterFormationStage" label="Stage" placeholder="All" clearable searchable={false} options={toLookupOptions(stages.data ?? [])} value={stageId} onChange={handleStageChange} loading={stages.isFetching} />
+        <Select id="filterFormationStage" label="Stage" placeholder="All" clearable options={toLookupOptions(stages.data ?? [])} value={stageId} onChange={handleStageChange} loading={stages.isFetching} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

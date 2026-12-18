@@ -1324,6 +1324,168 @@
       }
     },
     {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "Why is my Ministry Groups page empty?",
+        "phrases": [
+          "Ministry Groups shows nothing",
+          "I do not see my council or commission",
+          "Why can I not see any group",
+          "Why is there no data in Ministry Groups",
+          "My groups list is empty",
+          "Why do I not see my association"
+        ],
+        "answer": "Ministry Groups is a personal page: it lists only the councils, commissions, associations and communities where you are an **Active** member. It is empty when nobody has enrolled you yet, or when your membership is **Inactive** or **Exit**. Nobody is added on this page: ask someone with the write right to open the group on the **Councils**, **Commissions**, **Associations** or **Communities** page and add you in the **Members** tab with **Add Member**, with the **Status** **Active**. Then the group appears here. To see every body of the diocese use the **Ministries** page, which is read only."
+      },
+      "es": {
+        "question": "¿Por qué está vacía mi página de Grupos del Ministerio?",
+        "phrases": [
+          "Grupos no muestra nada",
+          "No veo mi consejo o comisión",
+          "¿Por qué no veo ningún grupo?",
+          "¿Por qué no hay datos en Grupos?",
+          "Mi lista de grupos está vacía",
+          "¿Por qué no veo mi asociación?"
+        ],
+        "answer": "Grupos es una página personal: solo muestra los consejos, comisiones, asociaciones y comunidades donde usted es miembro **Activo**. Está vacía cuando nadie lo ha inscrito todavía o cuando su membresía está **Inactive** o **Exit**. En esta página no se agrega a nadie: pida a alguien con derecho de escritura que abra el grupo en la página **Councils**, **Commissions**, **Associations** o **Communities** y lo agregue en la pestaña **Members** con **Add Member**, con el **Status** **Active**. Entonces el grupo aparece aquí. Para ver todos los grupos de la diócesis use la página **Ministries**, de solo lectura."
+      }
+    },
+    {
+      "route": "/ministry-groups",
+      "en": {
+        "question": "How do I get a council, commission, association or community to show on Ministry Groups?",
+        "phrases": [
+          "How do I enrol in a council",
+          "How do I join a group",
+          "Make my commission appear in Ministry Groups",
+          "Enrol a user so that they see the group",
+          "Where is the data of Ministry Groups from",
+          "Who can edit a group from Ministry Groups"
+        ],
+        "answer": "Ministry Groups reads the memberships a user has. To make a group appear for a person: open the **Councils**, **Commissions**, **Associations** or **Communities** page, open the group (it needs the write right) and in the **Members** tab click **Add Member**. Choose the **Member**, the **Role**, the **Date Of Joining** and the **Status** **Active**, then save. The group then shows on that user's Ministry Groups page. **Edit** appears there only for an active **Director**, **President** or **Vice President** of an active group."
+      },
+      "es": {
+        "question": "¿Cómo hago que un consejo, comisión, asociación o comunidad aparezca en Grupos?",
+        "phrases": [
+          "¿Cómo inscribo a alguien en un consejo?",
+          "¿Cómo me uno a un grupo?",
+          "Hacer que mi comisión aparezca en Grupos",
+          "Inscribir a un usuario para que vea el grupo",
+          "¿De dónde vienen los datos de Grupos?",
+          "¿Quién puede editar un grupo desde Grupos?"
+        ],
+        "answer": "Grupos lee las membresías que tiene un usuario. Para que un grupo aparezca a una persona: abra la página **Councils**, **Commissions**, **Associations** o **Communities**, abra el grupo (requiere el derecho de escritura) y en la pestaña **Members** haga clic en **Add Member**. Elija **Member**, **Role**, **Date Of Joining** y el **Status** **Active**, y guarde. Entonces el grupo aparece en la página Grupos de ese usuario. **Edit** aparece allí solo para un **Director**, **President** o **Vice President** activo de un grupo activo."
+      }
+    },
+    {
+      "route": "/councils",
+      "en": {
+        "question": "Why does a member not see the council on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the council",
+          "Member cannot see the group",
+          "Enrol someone in a council",
+          "Add a user to a council so it shows in their groups",
+          "Who can see my council in Ministry Groups",
+          "A member does not see the council"
+        ],
+        "answer": "Ministry Groups shows a user only the groups where they are an **Active** member. Open the council and check its **Members** tab: the user must be listed with **Status** **Active** (not **Inactive** or **Exit**). To enrol someone click **Add Member**. Only Directors, Presidents and Vice Presidents can then edit it from Ministry Groups."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve el consejo en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve el consejo",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en un consejo",
+          "Agregar a un usuario a un consejo para que lo vea en sus grupos",
+          "¿Quién ve mi consejo en Grupos?",
+          "Un miembro no ve el consejo"
+        ],
+        "answer": "Grupos solo muestra a un usuario los grupos donde es miembro **Activo**. Abra el consejo y revise su pestaña **Members**: el usuario debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**). Para inscribir a alguien haga clic en **Add Member**. Solo Directores, Presidentes y Vicepresidentes pueden luego editarlo desde Grupos."
+      }
+    },
+    {
+      "route": "/commissions",
+      "en": {
+        "question": "Why does a member not see the commission on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the commission",
+          "Member cannot see the group",
+          "Enrol someone in a commission",
+          "Add a user to a commission so it shows in their groups",
+          "Who can see my commission in Ministry Groups",
+          "A member does not see the commission"
+        ],
+        "answer": "Ministry Groups shows a user only the groups where they are an **Active** member. Open the commission and check its **Members** tab: the user must be listed with **Status** **Active** (not **Inactive** or **Exit**). To enrol someone click **Add Member**. Only Directors, Presidents and Vice Presidents can then edit it from Ministry Groups."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve la comisión en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve la comisión",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en una comisión",
+          "Agregar a un usuario a una comisión para que lo vea en sus grupos",
+          "¿Quién ve mi comisión en Grupos?",
+          "Un miembro no ve la comisión"
+        ],
+        "answer": "Grupos solo muestra a un usuario los grupos donde es miembro **Activo**. Abra la comisión y revise su pestaña **Members**: el usuario debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**). Para inscribir a alguien haga clic en **Add Member**. Solo Directores, Presidentes y Vicepresidentes pueden luego editarlo desde Grupos."
+      }
+    },
+    {
+      "route": "/associations",
+      "en": {
+        "question": "Why does a member not see the association on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the association",
+          "Member cannot see the group",
+          "Enrol someone in an association",
+          "Add a user to an association so it shows in their groups",
+          "Who can see my association in Ministry Groups",
+          "A member does not see the association"
+        ],
+        "answer": "Ministry Groups shows a user only the groups where they are an **Active** member. Open the association and check its **Members** tab: the user must be listed with **Status** **Active** (not **Inactive** or **Exit**). To enrol someone click **Add Member**. Only Directors, Presidents and Vice Presidents can then edit it from Ministry Groups."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve la asociación en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve la asociación",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en una asociación",
+          "Agregar a un usuario a una asociación para que lo vea en sus grupos",
+          "¿Quién ve mi asociación en Grupos?",
+          "Un miembro no ve la asociación"
+        ],
+        "answer": "Grupos solo muestra a un usuario los grupos donde es miembro **Activo**. Abra la asociación y revise su pestaña **Members**: el usuario debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**). Para inscribir a alguien haga clic en **Add Member**. Solo Directores, Presidentes y Vicepresidentes pueden luego editarlo desde Grupos."
+      }
+    },
+    {
+      "route": "/communities",
+      "en": {
+        "question": "Why does a member not see the community on Ministry Groups?",
+        "phrases": [
+          "I added a member but they do not see the community",
+          "Member cannot see the group",
+          "Enrol someone in a community",
+          "Add a user to a community so it shows in their groups",
+          "Who can see my community in Ministry Groups",
+          "A member does not see the community"
+        ],
+        "answer": "Ministry Groups shows a user only the groups where they are an **Active** member. Open the community and check its **Members** tab: the user must be listed with **Status** **Active** (not **Inactive** or **Exit**). To enrol someone click **Add Member**. Only Directors, Presidents and Vice Presidents can then edit it from Ministry Groups."
+      },
+      "es": {
+        "question": "¿Por qué un miembro no ve la comunidad en Grupos?",
+        "phrases": [
+          "Agregué un miembro pero no ve la comunidad",
+          "El miembro no puede ver el grupo",
+          "Inscribir a alguien en una comunidad",
+          "Agregar a un usuario a una comunidad para que lo vea en sus grupos",
+          "¿Quién ve mi comunidad en Grupos?",
+          "Un miembro no ve la comunidad"
+        ],
+        "answer": "Grupos solo muestra a un usuario los grupos donde es miembro **Activo**. Abra la comunidad y revise su pestaña **Members**: el usuario debe aparecer con **Status** **Active** (no **Inactive** ni **Exit**). Para inscribir a alguien haga clic en **Add Member**. Solo Directores, Presidentes y Vicepresidentes pueden luego editarlo desde Grupos."
+      }
+    },
+    {
       "route": "/news",
       "en": {
         "question": "How do I add a news item?",

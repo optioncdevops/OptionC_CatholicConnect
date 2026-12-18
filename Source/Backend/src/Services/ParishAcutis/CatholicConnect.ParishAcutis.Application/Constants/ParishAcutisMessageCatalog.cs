@@ -265,6 +265,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Validation: the bishop name is longer than the column.</summary>
         public const string BishopNameTooLong = "Bishop Name Is Too Long.";
 
+        /// <summary>Validation: the bishop name of the diocese is missing.</summary>
+        public const string BishopNameRequired = "Bishop Name Is Required.";
+
         /// <summary>Validation: the parish priest name is longer than the column.</summary>
         public const string ParishPriestTooLong = "Parish Priest Name Is Too Long.";
 
@@ -1193,6 +1196,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reading the CFR sync audit history failed with an exception.</summary>
         public const string GetCfrSyncAuditFailed = "Error while reading the CFR sync audit of {EntityType} {EntityId} for user {UserId}";
+
+        /// <summary>Reading the CFR sync history page failed with an exception.</summary>
+        public const string GetCfrSyncHistoryFailed = "Error while reading the CFR sync history for user {UserId}";
 
         /// <summary>Running one CFR sync batch failed with an exception.</summary>
         public const string RunCfrSyncFailed = "Error while running a CFR sync batch (scope {Scope}) by user {UserId}";

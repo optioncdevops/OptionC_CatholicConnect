@@ -20,6 +20,25 @@ namespace CatholicConnect.ParishAcutis.API.Validators.CfrSync
     }
 
     /// <summary>
+    /// FluentValidation validator for CfrSyncHistoryQueryDTO (the CFR sync history): the paging, search and sort rules of PagedQueryDTOValidator and, when given, a known entity type,
+    /// a status that a push can have (Synced, Failed or Skipped: a never-pushed entity has no history row) and a run id that is not empty.
+    /// </summary>
+    public class CfrSyncHistoryQueryDTOValidator: AbstractValidator<CfrSyncHistoryQueryDTO>
+    {
+        /// <summary>
+        /// Includes the paging rules and declares the filter rules.
+        /// </summary>
+        public CfrSyncHistoryQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.EntityType).IsInEnum().WithMessage(ParishAcutisMessages.CfrSyncEntityTypeInvalid).When(input => input.EntityType is not null);
+            RuleFor(input => input.Status).IsInEnum().WithMessage(ParishAcutisMessages.CfrSyncStatusInvalid).NotEqual(CfrSyncStatus.NotSynced).WithMessage(ParishAcutisMessages.CfrSyncStatusInvalid).When(input => input.Status is not null);
+            RuleFor(input => input.RunId).NotEqual(Guid.Empty).WithMessage(ParishAcutisMessages.CfrSyncRunIdInvalid).When(input => input.RunId is not null);
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for CfrSyncEntityDTO (an entity type and id): the type is Diocese, Parish, Mission or User and the id is a positive whole number.
     /// Whether the entity exists is a business rule of the service.
     /// </summary>

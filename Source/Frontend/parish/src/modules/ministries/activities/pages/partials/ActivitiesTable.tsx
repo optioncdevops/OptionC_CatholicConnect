@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useActivities, useDeleteActivity } from '../../hooks/useActivities'
 import type { ActivityKind, ActivityRow } from '../../types/Activity.types'
-import { activityStatusText, activityStatusTone, toActivityQuery } from '../../utils/activityUtils'
+import { activityRowStatusText, toActivityQuery } from '../../utils/activityUtils'
+import { ActivityStatusBadges } from './ActivityStatusBadges'
 
 export interface ActivitiesTableProps {
   kind: ActivityKind
@@ -57,11 +58,9 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
     { id: 'title', header: 'Title', accessorKey: 'title' },
     { id: 'startsAt', header: 'Date And Start Time', accessorFn: (row) => formatDateTime(row.startsAt) },
     { id: 'headedBy', header: 'Headed By', accessorFn: (row) => row.headedBy ?? '-', enableSorting: false },
-    { id: 'status', header: 'Status', accessorFn: (row) => activityStatusText(row.status), cell: ({ row }) => (
-      <Badge tone={activityStatusTone(row.original.status)} dot>{activityStatusText(row.original.status)}</Badge>
-    ) },
+    { id: 'status', header: 'Status', accessorFn: activityRowStatusText, cell: ({ row }) => <ActivityStatusBadges activity={row.original} /> },
     actionsColumn<ActivityRow>((row) => [
-      { key: 'edit', id: canWrite ? 'menuItemEditActivity' : 'menuItemViewActivity', label: canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-activity', { state: { kind, parentId, id: row.id } }) } },
+      { key: 'edit', id: canWrite ? 'menuItemEditActivity' : 'menuItemViewActivity', label: canWrite ? 'Edit' : 'View', icon: <Icon as={canWrite ? Pencil : Eye} />, onSelect: () => { void navigate('/edit-activity', { state: { kind, parentId, id: row.id } }) } },
       ...(canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteActivity', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
         : []),
@@ -76,7 +75,6 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
-        level="secondary"
         id="tblActivities"
         columns={columns}
         data={data?.items ?? []}

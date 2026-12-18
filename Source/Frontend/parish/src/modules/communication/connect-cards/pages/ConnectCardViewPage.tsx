@@ -1,22 +1,24 @@
-import { ArrowLeft, ExternalLink } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, ExternalLink, HandHeart } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, SecondaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useConnectCard } from '../hooks/useConnectCards'
-import { connectCardIdFromState } from '../utils/connectCardUtils'
+import { connectCardIdFromState, isVolunteerCard } from '../utils/connectCardUtils'
 import { BackgroundTile, GalleryTile } from './partials/CardImageTile'
 
 const PAGE_TITLE = 'Connect Card'
 
-/** One connect card read only (legacy `view-connect-card`): the background, the text, the link and the gallery; the id in `location.state`. */
+/** One connect card read only (legacy `view-connect-card`): the background, the text, the link and the gallery; the id in `location.state`. A card whose name says volunteer also opens the Ministries tab of the Community Directory, for a role that may read it. */
 export default function ConnectCardViewPage() {
   //#region Hooks
   const navigate = useNavigate()
   const { state } = useLocation()
   const id = connectCardIdFromState(state)
   const card = useConnectCard(id)
+  const directory = useFeatureAccess('/community-directory')
   //#endregion
 
   //#region Render
@@ -49,6 +51,10 @@ export default function ConnectCardViewPage() {
             <Show when={data.link}>
               <Text id="txtCardLink">{data.link}</Text>
               <Button id="btnOpenCardLink" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { window.open(data.link ?? '', '_blank', 'noopener,noreferrer') }}>Open Link</Button>
+            </Show>
+            <Show when={isVolunteerCard(data) && directory.canRead}>
+              <Text id="txtCardVolunteer">Choose a ministry and press I'm Interested; its leader gets your message.</Text>
+              <Button id="btnOpenMinistries" variant="outline" startIcon={<Icon as={HandHeart} />} onClick={() => { void navigate('/community-directory', { state: { tab: 'ministries' } }) }}>View Ministries</Button>
             </Show>
           </Stack>
         </SecondaryCard>

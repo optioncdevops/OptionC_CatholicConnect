@@ -25,3 +25,11 @@ export const toExportDateText = (value: string | Date): string => {
   const hours = Number(hour)
   return `${date} ${String(hours % 12 === 0 ? 12 : hours % 12).padStart(2, '0')}:${minute} ${hours >= 12 ? 'PM' : 'AM'}`
 }
+
+/** The moment a file was made, for its "Generated:" line: the US `MM/dd/yyyy hh:mm:ss AM` in the local time of the person; an invalid date gives `''`. */
+export const toExportGeneratedText = (value: Date): string => {
+  if (Number.isNaN(value.getTime())) return ''
+  const two = (n: number): string => String(n).padStart(2, '0')
+  const hours = value.getHours()
+  return `${two(value.getMonth() + 1)}/${two(value.getDate())}/${String(value.getFullYear())} ${two(hours % 12 === 0 ? 12 : hours % 12)}:${two(value.getMinutes())}:${two(value.getSeconds())} ${hours >= 12 ? 'PM' : 'AM'}`
+}

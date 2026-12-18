@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { DatePicker, Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Button, ButtonNavbar, Icon } from '@app/components/ui'
+import { Alert, Button, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { useDonationEvents, useInHandFormData } from '../hooks/useDonations'
@@ -86,7 +86,6 @@ export default function DonationListPage() {
           label="Event Status"
           placeholder="All"
           options={EVENT_STATUS_OPTIONS}
-          searchable={false}
           value={values.eventStatusId}
           onChange={(value) => { change({ eventStatusId: value ?? '' }) }}
         />
@@ -94,7 +93,6 @@ export default function DonationListPage() {
           id="filterDonorType"
           label="Donor Type"
           options={DONOR_TYPE_OPTIONS}
-          searchable={false}
           clearable={false}
           value={values.donorTypeId}
           onChange={(value) => { handleDonorType(value ?? '') }}
@@ -152,7 +150,7 @@ export default function DonationListPage() {
           onChange={(value) => { change({ dateTo: value ?? '' }) }}
         />
       </FilterBar>
-      <ButtonNavbar id="navDonations" ariaLabel="Choose Donation Type" items={TABS} value={tab} onChange={setTab} />
+      <Tabs id="navDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} canWrite={access.canWrite} onOpenDonor={handleOpenDonor} />
       </Show>

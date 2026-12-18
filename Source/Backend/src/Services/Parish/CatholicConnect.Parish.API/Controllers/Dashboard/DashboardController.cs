@@ -63,6 +63,29 @@ namespace CatholicConnect.Parish.API.Controllers.Dashboard
             return ApiFileResultArgs(await service.GetBannerAsync(id), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the clock of the dashboard: the server time and the time zone of the parish's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let the dashboard show the parish's own day, whatever the clock and the zone of the browser are.
+        /// Request Flow: Client API GET -> DashboardController.GetParishClock() -> IDashboardService.GetParishClockAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDashboardService.GetParishClockAsync().
+        /// Response Details: Standard ResultArgs holding a ParishClockResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <returns>The clock.</returns>
+        /// <response code="200">The clock.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Parish.GetParishClock)]
+        [SwaggerOperation(Summary = ParishSwaggerOperationDocs.Dashboard.GetParishClockSummary, Description = ParishSwaggerOperationDocs.Dashboard.GetParishClockDescription)]
+        public async Task<IActionResult> GetParishClock()
+        {
+            return ApiResultArgs(await service.GetParishClockAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
     }
 }

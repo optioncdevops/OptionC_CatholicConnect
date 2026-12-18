@@ -38,6 +38,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         [Theory]
         [InlineData(nameof(DashboardController.GetDashboard))]
         [InlineData(nameof(DashboardController.GetDashboardBanner))]
+        [InlineData(nameof(DashboardController.GetParishClock))]
         public async Task ReadOnlyOnTheDashboard_RunsAndChecksTheFeature(string action)
         {
             var (ran, refusal, checkedFeature) = await Run(action, ParishFeature.Dashboard, (int)AccessRight.ReadOnly);

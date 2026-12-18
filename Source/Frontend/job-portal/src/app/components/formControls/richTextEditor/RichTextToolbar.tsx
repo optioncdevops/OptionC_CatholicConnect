@@ -20,6 +20,7 @@ import {
   applyLink,
   formatBlockCommandValue,
   runEditorCommand,
+  runIndentCommand,
 } from "./richTextEditor.utils";
 import { AppIcon } from "@app/components/icons";
 
@@ -48,6 +49,11 @@ export function RichTextToolbar({
     const action = RICH_TEXT_TOOLBAR_ACTIONS[id];
     if (id === "link") {
       applyLink(editor);
+      onAfterCommand();
+      return;
+    }
+    if (id === "indent" || id === "outdent") {
+      runIndentCommand(editor, id);
       onAfterCommand();
       return;
     }

@@ -91,7 +91,6 @@ export function AIKeyLimitFields({ control, setValue, providerId, keptModelIds =
         name="limitPeriod"
         label="Limit Period"
         clearable={false}
-        searchable={false}
         placeholder="Select limit period"
         disabled={!hasKeyLimit(tokenLimit)}
         options={[...AI_KEY_LIMIT_PERIOD_OPTIONS]}

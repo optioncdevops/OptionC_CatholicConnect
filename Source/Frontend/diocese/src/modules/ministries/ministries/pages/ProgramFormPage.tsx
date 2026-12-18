@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -83,11 +83,11 @@ export default function ProgramFormPage() {
         </FormSection>
 
         <FormSection id="sectionProgramDetails" title="Vision, Mission And Description">
-          <FormGrid cols={1}>
+          <Grid cols={3} gap={6}>
             <FormTextarea id="txtaProgramVision" control={control} name="vision" label="Vision" placeholder="Enter vision" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
             <FormTextarea id="txtaProgramMission" control={control} name="mission" label="Mission" placeholder="Enter mission" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
             <FormTextarea id="txtaProgramDescription" control={control} name="description" label="Description" placeholder="Enter description" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
-          </FormGrid>
+          </Grid>
         </FormSection>
 
         <Show when={id !== undefined}>

@@ -18,7 +18,6 @@ import {
   themeFormDropdownOptionSelectedClass,
   themeSelectTriggerActionsClass,
   themeSelectTriggerShellClass,
-  themeSelectTriggerValueClass,
   themeControlChevronClass,
   themeControlIconClass,
   themeControlClearIconClass,
@@ -28,6 +27,7 @@ import {
   themeFormDropdownOptionClass,
   themeFormDropdownOptionDisabledClass,
   themeFormDropdownGroupOptionsClass,
+  themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { useLatest } from "@app/hooks/useLatest";
 import { FormFieldLabel } from "./FormFieldLabel";
@@ -42,6 +42,7 @@ import {
   resolvePickerClearable,
 } from "./formControlDefaults";
 import { AppIcon } from "@app/components/icons";
+import { TruncatedText } from "@app/components/ui/TruncatedText";
 import { FormDropdownGroupHeading } from "./FormDropdownGroupHeading";
 import {
   areOptionIdsEqual,
@@ -880,18 +881,17 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
             }}
             onKeyDown={handleTriggerKeyDown}
           >
-            <span
+            <TruncatedText
+              tip={Boolean(selectedLabel)}
               className={cn(
-                themeSelectTriggerValueClass,
-                "truncate",
                 !selectedLabel &&
                   !mergedError &&
-                  "text-slate-400 dark:text-slate-500",
+                  themeFormControlPlaceholderClass,
                 !selectedLabel && mergedError && "text-danger-500",
               )}
             >
               {selectedLabel || placeholder}
-            </span>
+            </TruncatedText>
             <div className={themeSelectTriggerActionsClass}>
               {allowClear && (
                 <button

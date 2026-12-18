@@ -66,11 +66,30 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MassRequest
                 "PrintReport" => service.PrintReportAsync(new MassRequestQueryDTO()),
                 "ExportReport" => service.ExportReportAsync(new MassRequestQueryDTO()),
                 "Add" => service.AddMassRequestAsync(new MassRequestDTO { MemberId = 5, Intention = "X", FirstChoiceDate = new DateTime(2027, 1, 1) }),
-                "Update" => service.UpdateMassRequestAsync(new MassRequestUpdateDTO { Id = 3, MemberId = 5, Intention = "X", FirstChoiceDate = new DateTime(2027, 1, 1) }),
+                "Update" => service.UpdateMassRequestAsync(new MassRequestUpdateDTO { Id = 3, MemberId = 5, Intention = "X", FirstChoiceDate = DateTime.UtcNow.Date.AddDays(30) }),
                 "Approve" => service.ApproveMassRequestAsync(new MassRequestApproveDTO { Id = 3, PaymentAmount = 25.5m }),
                 "Reject" => service.RejectMassRequestAsync(new MassRequestRejectDTO { Id = 3, Reason = "No slot." }),
                 _ => service.DeleteMassRequestAsync(3)
             };
+        }
+
+        /// <summary>An edit keeps a first choice date of the past only when it is the stored one; a new past date is refused and nothing is saved.</summary>
+        /// <param name="daysFromStored">The days between the stored and the new date.</param>
+        /// <param name="status">The expected status.</param>
+        /// <param name="calls">The expected repository calls.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData(0, ErrorCodes.Success, 2)]
+        [InlineData(-1, ErrorCodes.UnprocessableEntity, 1)]
+        public async Task UpdateMassRequestAsync_PastFirstChoiceDate_IsKeptButNotSetAnew(int daysFromStored, int status, int calls)
+        {
+            var stored = DateTime.UtcNow.Date.AddDays(-30);
+            _repository.Row = new MassRequestResult { Id = 3, FirstChoiceDate = stored };
+
+            var result = await Service().UpdateMassRequestAsync(new MassRequestUpdateDTO { Id = 3, MemberId = 5, Intention = "X", FirstChoiceDate = stored.AddDays(daysFromStored) });
+
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(calls, _repository.Calls.Count);
         }
 
         /// <summary>Every method answers UnAuthorized without a user and reads nothing.</summary>

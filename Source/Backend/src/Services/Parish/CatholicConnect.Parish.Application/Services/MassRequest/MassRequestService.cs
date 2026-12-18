@@ -453,8 +453,8 @@ namespace CatholicConnect.Parish.Application.Services.MassRequest
         /// Request Flow: MassRequestController.UpdateMassRequest() -> MassRequestService.UpdateMassRequestAsync() -> IMassRequestRepository.UpdateAsync().
         /// Validation Details: MassRequestUpdateDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Maps the procedure outcome: Success; Conflict "This Mass Request Was Already Approved Or Rejected." once decided (the legacy disabled
-        /// the button only); NotFound for a request of another parish or, for role 10, another member's request; the add refusals otherwise.
-        /// Repository Interaction: Calls IMassRequestRepository.UpdateAsync().
+        /// the button only); NotFound for a request of another parish or, for role 10, another member's request; the add refusals otherwise. A first choice date in the past is kept when it is the stored one and refused when it is a new one.
+        /// Repository Interaction: Calls IMassRequestRepository.UpdateAsync(), and GetByIdAsync() first when the first choice date is in the past.
         /// Response Details: Success with "Updated Successfully."; the refusals of MapRefusal; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The request and its identifier.</param>
@@ -472,6 +472,17 @@ namespace CatholicConnect.Parish.Application.Services.MassRequest
                 }
                 else
                 {
+                    if (input.FirstChoiceDate < DateTime.UtcNow.AddHours(-ParishPlaceLimits.EarliestUtcOffsetHours).Date)
+                    {
+                        var stored = await repository.GetByIdAsync(input.Id);
+                        if (stored is not null && stored.FirstChoiceDate.Date != input.FirstChoiceDate.Value.Date)
+                        {
+                            result.StatusCode = ErrorCodes.UnprocessableEntity;
+                            result.StatusMessage = ParishMessages.MassRequestFirstChoiceDatePast;
+                            return result;
+                        }
+                    }
+
                     var saved = await repository.UpdateAsync(input);
                     (result.StatusCode, result.StatusMessage) = (MassRequestSaveStatus)saved.Result == MassRequestSaveStatus.Done
                         ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)

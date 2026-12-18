@@ -40,7 +40,6 @@ function FormFieldControl({ field, control }: { field: AIChatFormField; control:
         label={field.label}
         required={field.required}
         clearable={!field.required}
-        searchable={false}
         options={field.options.map((option) => ({ value: option, label: option }))}
       />
     )

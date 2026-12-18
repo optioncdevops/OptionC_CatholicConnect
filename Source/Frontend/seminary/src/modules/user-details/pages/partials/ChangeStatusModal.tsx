@@ -88,10 +88,10 @@ export function ChangeStatusModal({ profile, open, onClose }: ChangeStatusModalP
         <Stack gap={3}>
           <FormRequiredNote placement="inline" />
           <FormGrid cols={2}>
-            <FormSelect control={control} id="ddlStatusChange" name="changeType" label="Change" placeholder="Select change" options={changeOptions(changes)} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlStatusChange" name="changeType" label="Change" placeholder="Select change" options={changeOptions(changes)} clearable={false} required />
             <FormTextField control={control} id="dtpEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" autoFocus required />
             <Show when={reasons.length > 0}>
-              <FormSelect control={control} id="ddlReasonCategory" name="reasonId" label="Reason Category" placeholder="Select reason category" options={reasons} searchable={false} required />
+              <FormSelect control={control} id="ddlReasonCategory" name="reasonId" label="Reason Category" placeholder="Select reason category" options={reasons} required />
             </Show>
             <Show when={changeType === String(CHANGE_TYPE.leave)}>
               <FormTextField control={control} id="dtpExpectedReturn" name="expectedReturn" label="Expected Return Date" type="date" placeholder="Select expected return date" required />
@@ -103,7 +103,7 @@ export function ChangeStatusModal({ profile, open, onClose }: ChangeStatusModalP
               <FormCheckbox control={control} id="chkNotContinuing" name="notContinuing" label="Not Continuing" hint="He does not continue in a seminary; the record closes." />
               <Show when={!notContinuing}>
                 <FormSelect control={control} id="ddlToSeminary" name="toSeminaryId" label="To Seminary" placeholder="Select to seminary" options={seminaries} required />
-                <FormSelect control={control} id="ddlNewPath" name="newPath" label="New Path" placeholder="Select new path" options={PATH_OPTIONS} searchable={false} required />
+                <FormSelect control={control} id="ddlNewPath" name="newPath" label="New Path" placeholder="Select new path" options={PATH_OPTIONS} required />
                 <FormCheckbox control={control} id="chkCompletedMinor" name="completed" label="Completed Minor Seminary" />
                 <FormSpan>
                   <FormTextarea control={control} id="txtaRecommendation" name="recommendation" label="Recommendation" placeholder="Enter recommendation" rows={2} maxLength={SEMINARIANS_FIELD_LIMITS.recommendation} />

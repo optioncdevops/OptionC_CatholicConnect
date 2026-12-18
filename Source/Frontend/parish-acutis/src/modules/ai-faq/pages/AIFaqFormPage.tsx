@@ -114,12 +114,12 @@ export default function AIFaqFormPage() {
           <FormGrid cols={3}>
             <Show
               when={isEdit}
-              fallback={<FormSelect id="ddlAIFaqPortal" control={control} name="portalCode" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...AI_FAQ_PORTAL_OPTIONS]} />}
+              fallback={<FormSelect id="ddlAIFaqPortal" control={control} name="portalCode" label="Portal" required clearable={false} placeholder="Select portal" options={[...AI_FAQ_PORTAL_OPTIONS]} />}
             >
               <Fact id="txtAIFaqPortalFixed" label="Portal" value={existing.data ? aiFaqPortalLabel(existing.data.portalCode) : undefined} />
             </Show>
             <FormTextField id="txtAIFaqPage" control={control} name="routePath" label="Page" placeholder="Enter page" maxLength={AI_FAQ_FIELD_LIMITS.routePath} autoComplete="off" hint="A page route that starts with /, for example /families. Leave empty for every page." />
-            <FormSelect id="ddlAIFaqLanguage" control={control} name="language" label="Language" required clearable={false} searchable={false} placeholder="Select language" options={[...AI_FAQ_LANGUAGE_OPTIONS]} />
+            <FormSelect id="ddlAIFaqLanguage" control={control} name="language" label="Language" required clearable={false} placeholder="Select language" options={[...AI_FAQ_LANGUAGE_OPTIONS]} />
           </FormGrid>
         </FormSection>
 

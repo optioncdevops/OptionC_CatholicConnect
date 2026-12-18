@@ -105,6 +105,9 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 /** The least width of a column that holds a control (`meta.minWidth`): sm 8rem, md 10rem, lg 14rem. */
 const MIN_WIDTH = { sm: 'min-w-32', md: 'min-w-40', lg: 'min-w-56' }
 
+/** The row-actions column is as wide as its icon buttons (`w-px` with no-wrap content shrinks it to the content), so it does not take a share of the free width. */
+const ACTIONS_FIT = 'w-px'
+
 /**
  * The one data table (TanStack Table): sort, search, paging, column visibility, row selection and CSV export, over a full list
  * (client mode) or one server page (`server` prop). Cells are defined by column definitions; row actions by `actionsColumn`.
@@ -198,6 +201,7 @@ export function DataTable<T>({
 
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original)
 
+  const cardBody = !embedded && level === 'primary' && !fullscreen
   const total = server ? server.total : table.getFilteredRowModel().rows.length
   const rows = table.getRowModel().rows
   const visibleColumnCount = table.getVisibleLeafColumns().length
@@ -235,9 +239,12 @@ export function DataTable<T>({
     <>
     {/* Layers: the full-screen table (backdrop z-40, table z-41) must stay BELOW a Modal (z-50), so a dialog opened from a full-screen table draws on top of it. */}
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
-    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', !embedded && CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
+    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', !embedded && CARD_SURFACE[level], (!embedded && level === 'primary' && !fullscreen) ? 'bg-surface-muted/50 dark:bg-surface' : 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
       {!fullscreen && !embedded && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line-strong empty:hidden" />}
+      {/* A primary table on a page: the title band on top, a light grey body, and the toolbar, the grid and the pager together in one white card (2026-12-17). */}
+      <div className={cn(cardBody && 'p-3 sm:p-4 print:p-0', !cardBody && 'contents')}>
+      <div className={cn(cardBody && 'overflow-hidden rounded-xl border border-line bg-surface print:overflow-visible print:rounded-none print:border-0', !cardBody && 'contents')}>
       {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-2.5 sm:px-4 empty:hidden print:hidden" />}
       {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
@@ -330,7 +337,7 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-1.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-line-strong last:border-r-0 px-3 py-1.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id), header.column.id === 'actions' && ACTIONS_FIT)}>
                       {header.isPlaceholder ? null : <Tooltip content={headerTip(header.column)} triggerClassName="flex w-full">{canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -375,7 +382,7 @@ export function DataTable<T>({
                         className={cn('bg-surface transition-colors even:bg-line-strong/10 hover:bg-line-strong/20 even:hover:bg-line-strong/20 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-1 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id), cell.column.id === 'actions' && ACTIONS_FIT)}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                     </Fragment>
@@ -405,10 +412,12 @@ export function DataTable<T>({
         onPageChange={(pageIndex) => { table.setPageIndex(pageIndex) }}
         onPageSizeChange={(pageSize) => { table.setPagination({ pageIndex: 0, pageSize }) }}
         onRefresh={() => { void queryClient.invalidateQueries() }}
-        allowAll={!server}
+        allowAll={server ? server.allowAll === true : true}
         flush={embedded}
       />
       {footer}
+      </div>
+      </div>
     </div>
     </>
   )

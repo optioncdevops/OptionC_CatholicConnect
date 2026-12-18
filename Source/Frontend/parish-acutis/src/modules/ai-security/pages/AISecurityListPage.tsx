@@ -131,10 +131,10 @@ export default function AISecurityListPage() {
       </Show>
       <FilterBar>
         <DateRangeField id="dtpSecurityRange" label="Date Range" value={filters.range} onChange={handleRangeChange} />
-        <Select id="filterSecuritySeverity" label="Severity" placeholder="All Severities" searchable={false} value={filters.severity} options={[...AI_SECURITY_SEVERITY_OPTIONS]} onChange={handleFilterChange('severity')} />
-        <Select id="filterSecurityPortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portal} options={[...AI_SECURITY_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
-        <Select id="filterSecurityStatus" label="Status" placeholder="All Statuses" searchable={false} value={filters.status} options={[...AI_SECURITY_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
-        <Select id="filterSecurityCategory" label="Category" placeholder="All Categories" searchable={false} value={filters.category} loading={summary.isLoading} options={categories} onChange={handleFilterChange('category')} />
+        <Select id="filterSecuritySeverity" label="Severity" placeholder="All Severities" value={filters.severity} options={[...AI_SECURITY_SEVERITY_OPTIONS]} onChange={handleFilterChange('severity')} />
+        <Select id="filterSecurityPortal" label="Portal" placeholder="All Portals" value={filters.portal} options={[...AI_SECURITY_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
+        <Select id="filterSecurityStatus" label="Status" placeholder="All Statuses" value={filters.status} options={[...AI_SECURITY_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
+        <Select id="filterSecurityCategory" label="Category" placeholder="All Categories" value={filters.category} loading={summary.isLoading} options={categories} onChange={handleFilterChange('category')} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

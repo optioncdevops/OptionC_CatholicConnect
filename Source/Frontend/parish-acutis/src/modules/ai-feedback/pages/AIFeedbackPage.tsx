@@ -3,7 +3,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { DateRangeField, Select, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { GraduationCap, ThumbsUp } from '@app/components/icons/fontAwesome'
+import { Alert, Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useAIFeedbackSummary } from '../hooks/useAIFeedback'
 import {
   AI_FEEDBACK_PORTAL_OPTIONS, AI_FEEDBACK_TABS, AI_FEEDBACK_TYPE_OPTIONS, defaultFeedbackFilters, toFeedbackScopeQuery, type AIFeedbackFilters,
@@ -19,8 +20,8 @@ type AIFeedbackTab = (typeof AI_FEEDBACK_TABS)[keyof typeof AI_FEEDBACK_TABS]
 
 /** The sections of the page, in the order they are shown. */
 const TAB_ITEMS: TabItem<AIFeedbackTab>[] = [
-  { key: AI_FEEDBACK_TABS.ratings, id: 'tabFeedbackRatings', label: 'Ratings' },
-  { key: AI_FEEDBACK_TABS.learning, id: 'tabFeedbackLearning', label: 'Learning' },
+  { key: AI_FEEDBACK_TABS.ratings, id: 'tabFeedbackRatings', label: 'Ratings', icon: <Icon as={ThumbsUp} /> },
+  { key: AI_FEEDBACK_TABS.learning, id: 'tabFeedbackLearning', label: 'Learning', icon: <Icon as={GraduationCap} /> },
 ]
 
 /** The tab ids the panel of each key points back at. */
@@ -69,8 +70,8 @@ export default function AIFeedbackPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The thumbs up and down users gave the AI assistant, and how they help it learn FAQ answers." />
       <FilterBar>
         <DateRangeField id="dtpFeedbackRange" label="Date Range" value={filters.range} onChange={handleRangeChange} error={rangeError} />
-        <Select id="filterFeedbackType" label="Customer Type" placeholder="All Types" searchable={false} value={filters.tenantType} options={[...AI_FEEDBACK_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
-        <Select id="filterFeedbackPortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portal} options={[...AI_FEEDBACK_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
+        <Select id="filterFeedbackType" label="Customer Type" placeholder="All Types" value={filters.tenantType} options={[...AI_FEEDBACK_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
+        <Select id="filterFeedbackPortal" label="Portal" placeholder="All Portals" value={filters.portal} options={[...AI_FEEDBACK_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
       </FilterBar>
       <Show when={summary.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>

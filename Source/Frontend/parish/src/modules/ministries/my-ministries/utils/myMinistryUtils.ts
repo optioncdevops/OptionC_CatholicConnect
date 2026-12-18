@@ -48,7 +48,3 @@ export const toMyMinistryQuery = (id: number, state: TableState): MyMinistryQuer
 
 /** The text of a member row status. */
 export const memberStatusText = (status: number): string => (status === 1 ? 'Active' : status === 2 ? 'Inactive' : 'Exit')
-
-/** The text of an activity status ("Yet To Start" when there is none; the legacy words). */
-export const activityStatusText = (status: number | null): string =>
-  ['Planned', 'Pending', 'In Progress', 'Completed', 'Postponed', 'Cancelled'][(status ?? 0) - 1] ?? 'Yet To Start'

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
-import { Alert, Badge, Button, ButtonNavbar, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Tabs, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
@@ -152,7 +152,7 @@ export default function GroupListPage() {
         actions={access.canWrite ? <Button id="btnAddGroup" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Group</Button> : undefined}
       />
       <PagePanel>
-      <ButtonNavbar id="navGroups" ariaLabel="Choose List" items={TABS} value={tab} onChange={handleTab} />
+      <Tabs id="navGroups" items={TABS} value={tab} onChange={handleTab} />
       <Show when={tab === 'shared'}>
         <SharedEventsTable pageTitle={PAGE_TITLE} />
       </Show>

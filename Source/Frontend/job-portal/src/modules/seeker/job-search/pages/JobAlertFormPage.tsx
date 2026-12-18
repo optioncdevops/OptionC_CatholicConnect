@@ -131,7 +131,7 @@ function JobAlertForm({ id, defaults, options, optionsError, summary, pageTitle 
           <Alert id="txtJobAlertFormHint" tone="info">{JOB_ALERT_HINTS.form}</Alert>
           <FormGrid cols={3}>
             <FormSelect control={control} id="ddlJobAlertCategory" name="categoryId" label="Category" placeholder="Select category" options={categories} />
-            <FormSelect control={control} id="ddlJobAlertHiringKind" name="hiringKind" label="Hiring For" placeholder="Select hiring for" options={HIRING_KIND_OPTIONS} searchable={false} />
+            <FormSelect control={control} id="ddlJobAlertHiringKind" name="hiringKind" label="Hiring For" placeholder="Select hiring for" options={HIRING_KIND_OPTIONS} />
             <FormMultiSelect control={control} id="ddlJobAlertEmploymentTypes" name="employmentTypeIds" label="Employment Type" placeholder="Select employment type" options={employmentTypes} />
             <FormMultiSelect control={control} id="ddlJobAlertWorkplaceTypes" name="workplaceTypeIds" label="Workplace Type" placeholder="Select workplace type" options={workplaceTypes} />
             <FormSelect control={control} id="ddlJobAlertDiocese" name="dioceseId" label="Diocese" placeholder="Select diocese" options={dioceses} />

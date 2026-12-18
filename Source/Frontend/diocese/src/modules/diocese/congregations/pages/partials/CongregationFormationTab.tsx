@@ -58,7 +58,7 @@ export function CongregationFormationTab({ kind, presence }: CongregationDetailT
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}FormationStage`} label="Stage" placeholder="All" clearable searchable={false} options={toLookupOptions(stages.data ?? [])} value={stage} onChange={handleStageChange} />
+        <Select id={`filter${kind.label}FormationStage`} label="Stage" placeholder="All" clearable options={toLookupOptions(stages.data ?? [])} value={stage} onChange={handleStageChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>

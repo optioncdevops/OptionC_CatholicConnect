@@ -133,6 +133,26 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Member
             Assert.Empty(Messages(input));
         }
 
+        /// <summary>Sign-in access needs the age of 18: from the birthday itself it is allowed, the day before it is not, and without access the age does not matter.</summary>
+        /// <param name="daysAfter">The days the birth date is after the day 18 years ago.</param>
+        /// <param name="hasAccess">True when the member gets sign-in access.</param>
+        /// <param name="valid">True when the form is valid.</param>
+        [Theory]
+        [InlineData(0, true, true)]
+        [InlineData(1, true, false)]
+        [InlineData(1, false, true)]
+        public void Member_SignInAccess_NeedsTheAgeOf18(int daysAfter, bool hasAccess, bool valid)
+        {
+            var input = Member();
+            input.DateOfBirth = DateTime.UtcNow.Date.AddYears(-MemberLimits.SignInMinimumAge).AddDays(daysAfter);
+            input.HasPortalAccess = hasAccess;
+            input.LoginEmail = "ann@example.org";
+            input.Password = "Secret@123";
+            input.ConfirmPassword = "Secret@123";
+
+            Assert.Equal(valid ? [] : [ParishMessages.SignInUnderAge], Messages(input));
+        }
+
         [Fact]
         public void Update_EmptyPassword_KeepsTheCurrentOneAndIsValid()
         {
