@@ -23,7 +23,9 @@ To change a step for everyone edit `shared-backend.yml` / `shared-frontend.yml`;
 | 3. Deploy | Self-hosted Windows runner, environment `production` (push to `master` only): pre-checks, backup, `app_offline.htm`, mirror, rollback on failure | Same, without `app_offline.htm`; its environment is the `mode` (`pilot`, `staging` or `live`) |
 | 4. Health check | Gateway only: when `LIVE_GATEWAY_URL` is set, a GET must answer 200 within about a minute | none |
 
-A **pull request** to `master` or `dev` runs steps 1 and 2 only (never the deploy). A **push to `master`** runs all steps, and `workflow_dispatch` (Actions tab, **Run workflow**, once the file is on `master`) does the same by hand.
+A **pull request from `dev` into `master`** runs steps 1 and 2 only (never the deploy); a pull request from any other branch, or into another branch, runs no tests (the job is skipped or the workflow does not start). A **push to `master`** runs all steps, and `workflow_dispatch` (Actions tab, **Run workflow**, once the file is on `master`) does the same by hand.
+
+The test and build job runs on a GitHub-hosted **Windows** machine (`windows-latest`, the `runner` input at the top of `shared-backend.yml` and `shared-frontend.yml`; `ubuntu-latest` also works). The deploy job always runs on your own Windows runner.
 
 Each workflow starts only when something it depends on changes: its own `src` and `tests` folder (or `Source/Frontend/{app}`), `Source/Backend/src/Shared`, `Source/Backend/tests/Shared`, `Directory.Build.props`, and its own workflow files. **A change in `Shared` therefore starts all eleven backend workflows**, and each one waits for its own approval.
 
@@ -76,7 +78,7 @@ To add a component, create its IIS site and folder (with its own `web.config` an
 
 ## 5. Deploying
 
-1. Open a pull request: the affected workflows run the tests and the build.
+1. Open the pull request from `dev` into `master`: the affected workflows run the tests and the build. Fix any failing test before merging.
 2. Merge to `master` (or **Run workflow** on one of them).
 3. Wait for the test and build job to finish green.
 4. A reviewer approves the deploy job (environment `production`).

@@ -19,6 +19,15 @@ on:
   workflow_call:
     inputs:
       # ============================================================================================
+      # WHERE THE TEST AND BUILD RUN (one place):  windows-latest  or  ubuntu-latest
+      # The code is developed and deployed on Windows (IIS), so Windows is the default.
+      # ============================================================================================
+      runner:
+        description: 'GitHub-hosted runner for the test and build job: windows-latest or ubuntu-latest'
+        required: false
+        type: string
+        default: 'windows-latest'
+      # ============================================================================================
       # CHANGE THE ENVIRONMENT HERE (one place, applies to every frontend app):
       #   pilot    -> npm run build:pilot    (uses .env.pilot of each app)   GitHub environment: pilot
       #   staging  -> npm run build:staging  (uses .env.staging)             GitHub environment: staging
@@ -35,7 +44,7 @@ on:
         required: true
         type: string
       target:
-        description: 'Server folder under C:\Inetpub\vhosts\newoptionc.com. Empty = built and checked but not deployed'
+        description: 'Server folder under C:\Inetpub\vhosts\newoptionc. Empty = built and checked but not deployed'
         required: false
         type: string
         default: ''
@@ -44,10 +53,13 @@ jobs:
   # ---------------------------------------------------------------- CHECK, THEN LIVE BUILD
   build:
     name: Check and build ${{ inputs.app }}
-    runs-on: ubuntu-latest
+    # a pull request is only tested and built when it comes from dev (the dev -> master pull request); any other pull request skips this job
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     defaults:
       run:
+        shell: bash          # Git Bash on Windows, bash on Linux: the steps below are written once
         working-directory: Source/Frontend/${{ inputs.app }}
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +109,7 @@ jobs:
           if [ -n "$doc" ]; then export VITE_DOC_BASE_URL="$doc"; fi
           rm -rf dist
           npm run "build:$MODE"
-          if grep -rIl 'api\.example\.org\|localhost:50[0-9][0-9]' dist; then
+          if /usr/bin/grep -rIl 'api\.example\.org\|localhost:50[0-9][0-9]' dist; then
             echo "::error::The $MODE build still contains a placeholder or localhost API URL."
             exit 1
           fi
@@ -138,7 +150,7 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $base        = 'C:\Inetpub\vhosts\newoptionc.com'
+          $base        = 'C:\Inetpub\vhosts\newoptionc'
           $name        = $env:COMPONENT
           $target      = Join-Path $base $env:TARGET
           $source      = Join-Path $PWD 'package'

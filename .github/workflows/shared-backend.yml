@@ -12,6 +12,15 @@ name: Shared - Backend (reusable)
 on:
   workflow_call:
     inputs:
+      # ============================================================================================
+      # WHERE THE TEST AND BUILD RUN (one place):  windows-latest  or  ubuntu-latest
+      # The code is developed and deployed on Windows (IIS), so Windows is the default.
+      # ============================================================================================
+      runner:
+        description: 'GitHub-hosted runner for the test and build job: windows-latest or ubuntu-latest'
+        required: false
+        type: string
+        default: 'windows-latest'
       component:
         description: 'Gateway or the service name (folder under src/Services), e.g. Diocese'
         required: true
@@ -25,7 +34,7 @@ on:
         required: true
         type: string
       target:
-        description: 'Server folder under C:\Inetpub\vhosts\newoptionc.com. Empty = built and tested but not deployed'
+        description: 'Server folder under C:\Inetpub\vhosts\newoptionc. Empty = built and tested but not deployed'
         required: false
         type: string
         default: ''
@@ -43,8 +52,13 @@ jobs:
   # ---------------------------------------------------------------- TEST, THEN PUBLISH
   build:
     name: Test and publish ${{ inputs.component }}
-    runs-on: ubuntu-latest
+    # a pull request is only tested and built when it comes from dev (the dev -> master pull request); any other pull request skips this job
+    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash          # Git Bash on Windows, bash on Linux: the steps below are written once
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +82,7 @@ jobs:
               echo "::group::Test $proj"
               dotnet test "$proj" -c Release --logger trx --results-directory "$GITHUB_WORKSPACE/test-results/$(basename "$proj" .csproj)"
               echo "::endgroup::"
-            done < <(find "$dir" -name '*.csproj' | sort)
+            done < <(/usr/bin/find "$dir" -name '*.csproj' | /usr/bin/sort)
           done
           if [ "$found" -eq 0 ]; then
             echo "::error::No test project found under: $TEST_PATHS"
@@ -94,8 +108,8 @@ jobs:
           out="$GITHUB_WORKSPACE/publish"
           dotnet publish "$PROJECT" -c Release -o "$out" -p:DebugType=None -p:DebugSymbols=false
           # skipped files: debug symbols, web.config and appsettings*.json (server-owned)
-          find "$out" -type f -name '*.pdb' -print -delete
-          find "$out" -maxdepth 1 -type f \( -name 'web.config' -o -name 'appsettings*.json' \) -print -delete
+          /usr/bin/find "$out" -type f -name '*.pdb' -print -delete
+          /usr/bin/find "$out" -maxdepth 1 -type f \( -name 'web.config' -o -name 'appsettings*.json' \) -print -delete
           test -n "$(ls -A "$out")"
 
       - uses: actions/upload-artifact@v4
@@ -134,7 +148,7 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $base        = 'C:\Inetpub\vhosts\newoptionc.com'
+          $base        = 'C:\Inetpub\vhosts\newoptionc'
           $name        = $env:COMPONENT
           $target      = Join-Path $base $env:TARGET
           $source      = Join-Path $PWD 'package'

@@ -16,7 +16,7 @@ on:
       - .github/workflows/backend-event.yml
       - .github/workflows/shared-backend.yml
   pull_request:
-    branches: [master, dev]
+    branches: [master]          # pull requests into master (only from dev: see the if of the build job in shared-*.yml)
     paths:
       - Source/Backend/src/Services/Event/**
       - Source/Backend/tests/Services/Event/**

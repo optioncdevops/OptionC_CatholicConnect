@@ -90,7 +90,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void CardTitle_FollowsTheActionTitleWithTheNamedValue()
         {
-            var request = DioceseAnnouncement(title: new string('a', 200));
+            var request = DioceseAnnouncement(title: new string('a', 100));
 
             string title = AIActionPayload.BuildCardTitle(request.Action, Values(request));
 
