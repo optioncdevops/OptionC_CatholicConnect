@@ -111,7 +111,7 @@ export default function GeneralSettingPage() {
             <RadioGroup name="rdoCodeFormat" label="Id Format" direction="horizontal" options={toDropdownOptions(CODE_FORMAT_OPTIONS)} value={codeFormat} disabled={!access.canWrite} onValueChange={chooseFormat} />
             <Show when={automatic}>
               <FormRequiredNote id="txtRequiredNote" />
-              <FormGrid cols={2}>
+              <FormGrid cols={4}>
                 <FormTextField id="txtVicariatePrefix" control={control} name="vicariatePrefix" label="Deanery Id Prefix" required placeholder="Enter deanery id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
                 <FormTextField id="txtParishPrefix" control={control} name="parishPrefix" label="Parish Id Prefix" required placeholder="Enter parish id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
                 <FormTextField id="txtMissionParishPrefix" control={control} name="missionParishPrefix" label="Cluster Id Prefix" required placeholder="Enter cluster id prefix" maxLength={GENERAL_SETTING_FIELD_LIMITS.prefix} />
@@ -120,7 +120,7 @@ export default function GeneralSettingPage() {
             </Show>
           </FormSection>
           <FormSection id="sectionGoogleCalendar" level="secondary" title="Google Calendar" description="Saved and shown here; the connection to Google Calendar is not available yet.">
-            <FormGrid cols={2}>
+            <FormGrid cols={4}>
               <FormTextField id="txtGoogleCalendarId" control={control} name="googleCalendarId" label="Google Calendar Id" placeholder="Enter google calendar id" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarId} disabled={!access.canWrite} />
               <FormTextField id="txtGoogleCalendarUrl" control={control} name="googleCalendarUrl" label="Google Calendar Url" placeholder="Enter google calendar url" maxLength={GENERAL_SETTING_FIELD_LIMITS.googleCalendarUrl} disabled={!access.canWrite} />
             </FormGrid>

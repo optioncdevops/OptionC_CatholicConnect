@@ -201,23 +201,27 @@
     },
     "/councils": {
       "titleEs": "Consejos",
-      "purposeEn": "The councils of the parish with their members, activities and minutes of meeting: list, add, edit or delete a council.",
-      "purposeEs": "Los consejos de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar un consejo."
+      "purposeEn": "The councils of the parish with their members, activities and minutes of meeting: list, add, edit or delete a council. This is where a person is enrolled: open a council and add the person in the Members card (Add Member). Only after that does the council appear on that person's Ministry Groups page.",
+      "purposeEs": "Los consejos de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar un consejo. Aquí se inscribe a una persona: abra un consejo y agréguela en la tarjeta Members (Add Member). Solo después el consejo aparece en la página Grupos de esa persona.",
+      "related": ["/ministry-groups", "/associations", "/communities"]
     },
     "/associations": {
       "titleEs": "Asociaciones",
-      "purposeEn": "The associations of the parish with their members, activities and minutes of meeting: list, add, edit or delete an association.",
-      "purposeEs": "Las asociaciones de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una asociación."
+      "purposeEn": "The associations of the parish with their members, activities and minutes of meeting: list, add, edit or delete an association. This is where a person is enrolled: open an association and add the person in the Members card (Add Member). Only after that does the association appear on that person's Ministry Groups page.",
+      "purposeEs": "Las asociaciones de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una asociación. Aquí se inscribe a una persona: abra una asociación y agréguela en la tarjeta Members (Add Member). Solo después la asociación aparece en la página Grupos de esa persona.",
+      "related": ["/ministry-groups", "/councils", "/communities"]
     },
     "/communities": {
       "titleEs": "Comunidades",
-      "purposeEn": "The communities of the parish with their members, activities and minutes of meeting: list, add, edit or delete a community.",
-      "purposeEs": "Las comunidades de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una comunidad."
+      "purposeEn": "The communities of the parish with their members, activities and minutes of meeting: list, add, edit or delete a community. This is where a person is enrolled: open a community and add the person in the Members card (Add Member). Only after that does the community appear on that person's Ministry Groups page.",
+      "purposeEs": "Las comunidades de la parroquia con sus miembros, actividades y actas de reunión: lista, agregar, editar o eliminar una comunidad. Aquí se inscribe a una persona: abra una comunidad y agréguela en la tarjeta Members (Add Member). Solo después la comunidad aparece en la página Grupos de esa persona.",
+      "related": ["/ministry-groups", "/councils", "/associations"]
     },
     "/ministry-groups": {
       "titleEs": "Grupos",
-      "purposeEn": "The councils, associations and communities the signed-in user belongs to: members read them, active office bearers can edit them. Open one for its details and meetings.",
-      "purposeEs": "Los consejos, asociaciones y comunidades a los que pertenece el usuario: los miembros los leen y los directivos activos pueden editarlos. Abra uno para ver su detalle y reuniones."
+      "purposeEn": "A personal page: it lists only the councils, associations and communities where the signed-in user is an Active member, so it is empty until the user is enrolled. Nobody is added here: a member is added on the Councils, Associations or Communities page (open the body, Members card, Add Member). The user's login must be linked to a parishioner or pastor record. Office bearers (any role except Member) can edit; staff who are not members see nothing here.",
+      "purposeEs": "Página personal: solo lista los consejos, asociaciones y comunidades donde el usuario es miembro Activo, por lo que está vacía hasta que lo inscriban. Aquí no se agrega a nadie: se agrega en la página Consejos, Asociaciones o Comunidades (abra el grupo, tarjeta Members, Add Member). Su usuario debe estar vinculado a un registro de feligrés o párroco. Los directivos (cualquier rol salvo Member) pueden editar; el personal que no es miembro no ve nada.",
+      "related": ["/councils", "/associations", "/communities", "/ministry-group", "/ministry-meetings"]
     },
     "/programs": {
       "titleEs": "Programas",
