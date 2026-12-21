@@ -83,6 +83,7 @@ export interface VicariateFormValues {
   startedOn: string
   establishedOn: string
   mobile: string
+  landlineCountryCode: string
   landline: string
   email: string
   notes: string

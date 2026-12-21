@@ -77,48 +77,13 @@ function RichTextEditorField({
     setToolbarState(readToolbarState());
   }, []);
 
-  // The HTML this editor last handed to the form: when the form answers with that same value the content is left alone, so the caret stays where it is and
-  // keystrokes typed meanwhile are not lost (writing innerHTML on every keystroke dropped characters while typing fast).
-  const lastEmittedRef = useRef<string | null>(null);
-
   const emitChange = useCallback(() => {
     const raw = editorRef.current?.innerHTML ?? "";
     const html = sanitizeHtml(raw);
-    lastEmittedRef.current = html;
     if (!isControlled) {setUncontrolledHtml(html);}
     emitHtml(html);
     refreshToolbar();
   }, [isControlled, emitHtml, refreshToolbar]);
-
-  // The text limit: typing stops at `maxLength`, and a paste keeps only what fits (as plain text when it had to be cut). Counted like the counter: the text
-  // without the tags. A text already over the limit (an older record) can still be shortened.
-  useEffect(() => {
-    const editor = editorRef.current;
-    if (!editor || maxLength === undefined) {return undefined;}
-    const room = () => {
-      const selection = window.getSelection();
-      const selected = selection && selection.rangeCount > 0 && editor.contains(selection.anchorNode) ? selection.toString().length : 0;
-      return maxLength - ((editor.textContent?.length ?? 0) - selected);
-    };
-    const onBeforeInput = (event: InputEvent) => {
-      if (!event.inputType.startsWith("insert") || event.inputType === "insertFromPaste") {return;}
-      const added = event.inputType === "insertParagraph" || event.inputType === "insertLineBreak" ? 0 : (event.data?.length ?? 0);
-      if (added > 0 && added > room()) {event.preventDefault();}
-    };
-    const onPaste = (event: ClipboardEvent) => {
-      const text = event.clipboardData?.getData("text/plain") ?? "";
-      const left = room();
-      if (text.length <= left) {return;}
-      event.preventDefault();
-      if (left > 0) {document.execCommand("insertText", false, text.slice(0, left));}
-    };
-    editor.addEventListener("beforeinput", onBeforeInput);
-    editor.addEventListener("paste", onPaste);
-    return () => {
-      editor.removeEventListener("beforeinput", onBeforeInput);
-      editor.removeEventListener("paste", onPaste);
-    };
-  }, [maxLength]);
 
   useEffect(() => {
     const onSelectionChange = () => { refreshToolbar(); };
@@ -129,7 +94,6 @@ function RichTextEditorField({
 
   useEffect(() => {
     if (!isControlled || !editorRef.current) {return;}
-    if (value === lastEmittedRef.current) {return;}
     const safeHtml = sanitizeHtml(value ?? "");
     if (editorRef.current.innerHTML !== safeHtml) {
       editorRef.current.innerHTML = safeHtml;
@@ -190,6 +154,32 @@ function RichTextEditorField({
           contentEditable={!isEditingDisabled}
           suppressContentEditableWarning
           data-placeholder={placeholder}
+          onBeforeInput={(event) => {
+            // At the limit, typed characters are refused before they reach the text (nothing typed so far is touched); a selection being replaced frees its own length.
+            if (maxLength === undefined) {return;}
+            const typed = event.data;
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (typed.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, typed.slice(0, room));}
+            }
+          }}
+          onPaste={(event) => {
+            // A paste longer than the room left is cut to fit (as plain text); a paste that fits keeps its formatting.
+            if (maxLength === undefined) {return;}
+            const text = event.clipboardData.getData("text/plain");
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (text.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, text.slice(0, room));}
+            }
+          }}
+          onDrop={(event) => {
+            // A drop that would pass the limit is refused.
+            if (maxLength === undefined) {return;}
+            const text = event.dataTransfer.getData("text/plain");
+            if ((editorRef.current?.textContent?.length ?? 0) + text.length > maxLength) {event.preventDefault();}
+          }}
           onInput={emitChange}
           onBlur={emitChange}
           onKeyUp={refreshToolbar}
@@ -215,10 +205,9 @@ function RichTextEditorField({
 
       {helperText ? <p className={themeHelperClass}>{helperText}</p> : null}
 
-      {/* One line stays free for the message, so the fields and buttons below do not move when an error appears. */}
-      <div className={cn(!hideLabel && "min-h-5")}>
-        {error ? <p className="text-xs text-danger-600 dark:text-danger-400">{error}</p> : null}
-      </div>
+      {error ? (
+        <p className="text-xs text-danger-600 dark:text-danger-400">{error}</p>
+      ) : null}
     </div>
   );
 }

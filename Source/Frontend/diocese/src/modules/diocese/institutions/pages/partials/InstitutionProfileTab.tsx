@@ -1,6 +1,7 @@
 import { Fact, Grid, Stack } from '@app/components/layout'
 import { Badge, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { InstitutionDetail } from '../../types/Institution.types'
 import { ownerLabel, ownerTone, statusLabel } from '../../utils/institutionUtils'
@@ -33,7 +34,7 @@ export function InstitutionProfileTab({ institution }: InstitutionProfileTabProp
       <SecondaryCard id="cardInstitutionOwnFields" title="Kept By The Institution">
         <Grid cols={3}>
           <Fact id="txtInstitutionAddress" label="Address" value={joinFilled([institution.addressLine1, institution.addressLine2, institution.city, institution.stateName, institution.zipCode, institution.countryName])} />
-          <Fact id="txtInstitutionPhone" label="Phone" value={institution.phone} />
+          <Fact id="txtInstitutionPhone" label="Phone" value={formatPhoneDisplay(institution.phone)} />
           <Fact id="txtInstitutionEmail" label="Email" value={institution.email} />
           <Fact id="txtInstitutionWebsite" label="Website" value={institution.website} />
           <Fact id="txtInstitutionMotto" label="Motto" value={institution.motto} />

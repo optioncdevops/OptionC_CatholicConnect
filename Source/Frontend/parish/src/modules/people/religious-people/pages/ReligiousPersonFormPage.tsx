@@ -113,20 +113,20 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
       <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.data.prefixes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
             <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" required placeholder="Select date of birth" max={today} />
             <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required={rules.bloodGroupRequired} placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
-            <Show when={RELIGIOUS_CHOOSES_PARISH}>
-              <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
-            </Show>
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
             <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={RELIGIOUS_FIELD_LIMITS.email} autoComplete="off" />
+            <Show when={RELIGIOUS_CHOOSES_PARISH}>
+              <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
+            </Show>
           </FormGrid>
         </FormSection>
 

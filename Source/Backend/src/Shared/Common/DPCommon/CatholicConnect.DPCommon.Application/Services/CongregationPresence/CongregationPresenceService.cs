@@ -304,6 +304,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationPresence
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var outcome = (CongregationPresenceOutcome)await repository.UpdateAsync(type, input);
                     (result.StatusCode, result.StatusMessage) = outcome == CongregationPresenceOutcome.Done ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : MapRefusal(outcome);
                 }

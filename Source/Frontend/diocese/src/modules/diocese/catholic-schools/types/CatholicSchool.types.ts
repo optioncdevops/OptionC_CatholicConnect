@@ -202,6 +202,7 @@ export interface LegacyUsDiocese {
   lastName?: string | null
   workPhone?: string | null
   workFax?: string | null
+  email?: string | null
   website?: string | null
   address?: { street?: string | null; city?: string | null; state?: string | null; zip?: string | null } | null
 }
@@ -211,12 +212,19 @@ export interface LegacyDioceseDirectory {
   directoryGroups?: { name?: string | null; users?: LegacyUsDiocese[] | null }[] | null
 }
 
+/** The kind of a U.S. diocese, read from its name; an eparchy, a military ordinariate or any other name is `other`. */
+export type UsDioceseKind = 'diocese' | 'archdiocese' | 'other'
+
 /** One U.S. diocese as the Diocese Directory shows it. */
 export interface UsDiocese {
   key: string
   name: string
+  kind: UsDioceseKind
+  city: string
+  state: string
   phone: string
   fax: string
+  email: string
   website: string
   address: string
 }

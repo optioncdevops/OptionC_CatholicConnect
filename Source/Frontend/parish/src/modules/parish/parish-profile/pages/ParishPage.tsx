@@ -107,7 +107,7 @@ export default function ParishPage() {
               </IdentityHero>
             </BentoCell>
             <BentoCell span={5}>
-              <PortalCard id="cardParishGlance" title="Parish At A Glance" description="What the parish offers today" icon={<Icon as={Church} size="md" />}>
+              <PortalCard id="cardParishGlance" title="Parish At A Glance" icon={<Icon as={Church} size="md" />}>
                 <Grid cols={4}>
                   <MetricCard id="crdParishMassTimes" label="Mass Times" value={intToText(massSchedule.length)} zero={massSchedule.length === 0} icon={<Icon as={CalendarClock} size="md" />} />
                   <MetricCard id="crdParishMinistries" label="Ministries" value={intToText(ministries.length)} zero={ministries.length === 0} icon={<Icon as={Users} size="md" />} />
@@ -120,7 +120,7 @@ export default function ParishPage() {
             <ParishPastorMessageCard message={detail.data.pastorMessage} pastorName={parish.pastorName} />
 
             <BentoCell span={7}>
-              <PortalCard id="cardParishInformation" title="Parish Information" description="Identity, key dates and how to reach the parish" icon={<Icon as={Church} size="md" />}>
+              <PortalCard id="cardParishInformation" title="Parish Information" icon={<Icon as={Church} size="md" />}>
                 <DefinitionGrid
                   columns={3}
                   items={[
@@ -142,7 +142,7 @@ export default function ParishPage() {
               </PortalCard>
             </BentoCell>
             <BentoCell span={5}>
-              <PortalCard id="cardParishClergy" title="Parish Priest And Clergy" description="Who serves the parish" icon={<Icon as={UserRound} size="md" />}>
+              <PortalCard id="cardParishClergy" title="Parish Priest And Clergy" icon={<Icon as={UserRound} size="md" />}>
                 {clergy.length === 0 ? (
                   <EmptyState compact title="No Parish Priest Or Clergy Assigned." icon={<Icon as={UserRound} size="md" />} />
                 ) : (
@@ -161,7 +161,7 @@ export default function ParishPage() {
             </BentoCell>
 
             <BentoCell span={7}>
-              <PortalCard id="cardParishMassSchedule" title="Mass Schedule" description="When the parish gathers for Mass" icon={<Icon as={CalendarClock} size="md" />}>
+              <PortalCard id="cardParishMassSchedule" title="Mass Schedule" icon={<Icon as={CalendarClock} size="md" />}>
                 <DataTable
                   id="tblParishMassSchedule"
                   embedded
@@ -179,8 +179,7 @@ export default function ParishPage() {
             <BentoCell span={5}>
               <PortalCard
                 id="cardParishOfficeTimings"
-                title="Office Timings"
-                description="When the parish office is open"
+                title="Office Timings"
                 icon={<Icon as={Clock} size="md" />}
                 actions={worshipSettings.canWrite ? <Button id="btnEditOfficeTimings" size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openWorshipSettings}>Edit Office Timings</Button> : undefined}
               >
@@ -200,7 +199,7 @@ export default function ParishPage() {
             </BentoCell>
 
             <BentoCell span={6}>
-              <PortalCard id="cardParishMinistries" title="Ministries" description="The active ministries of the parish" icon={<Icon as={Users} size="md" />}>
+              <PortalCard id="cardParishMinistries" title="Ministries" icon={<Icon as={Users} size="md" />}>
                 <DataTable
                   id="tblParishMinistries"
                   embedded
@@ -219,7 +218,7 @@ export default function ParishPage() {
             </BentoCell>
 
             <BentoCell span={12}>
-              <PortalCard id="cardParishStaff" title="Staff Directory" description="The active staff of the parish" icon={<Icon as={BookOpen} size="md" />}>
+              <PortalCard id="cardParishStaff" title="Staff Directory" icon={<Icon as={BookOpen} size="md" />}>
                 <DataTable
                   id="tblParishStaff"
                   embedded
@@ -236,13 +235,13 @@ export default function ParishPage() {
 
             <Show when={hasHistory}>
               <BentoCell span={parish.notes ? 8 : 12}>
-                <PortalCard id="cardParishHistory" title="History" description="The story of the parish" icon={<Icon as={History} size="md" />}>
+                <PortalCard id="cardParishHistory" title="History" icon={<Icon as={History} size="md" />}>
                   <RichTextView id="txtParishHistory" value={parish.history} emptyText="The parish has not added its history yet." />
                 </PortalCard>
               </BentoCell>
               <Show when={parish.notes}>
                 <BentoCell span={4}>
-                  <PortalCard id="cardParishNotes" title="Notes" description="Remarks kept with the record" icon={<Icon as={NotebookPen} size="md" />}>
+                  <PortalCard id="cardParishNotes" title="Notes" icon={<Icon as={NotebookPen} size="md" />}>
                     <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
                   </PortalCard>
                 </BentoCell>
@@ -250,7 +249,7 @@ export default function ParishPage() {
             </Show>
 
             <BentoCell span={12}>
-              <PortalCard id="cardParishPastorHistory" title="Pastor History" description="The priests who have served the parish, newest first" icon={<Icon as={CalendarClock} size="md" />}>
+              <PortalCard id="cardParishPastorHistory" title="Pastor History" icon={<Icon as={CalendarClock} size="md" />}>
                 <PastorHistoryTable />
               </PortalCard>
             </BentoCell>

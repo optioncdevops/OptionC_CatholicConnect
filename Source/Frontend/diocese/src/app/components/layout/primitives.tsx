@@ -83,12 +83,14 @@ export interface TextProps {
   mono?: boolean
   /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
   breakWords?: boolean
+  /** Keep the text on one line and cut it with "..." when the box is too narrow. */
+  truncate?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, truncate, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]', truncate && 'block min-w-0 truncate')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormRichTextEditor } from '@app/components/formControls'
-import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { PagePanel, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Tabs, ConfirmDialog, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -102,7 +102,6 @@ export default function BishopMessagePage() {
   if (!access.canWrite) {
     return (
       <Stack gap={6}>
-        <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
         <Tabs id="tabsBishopMessage" items={TABS} value={tab} onChange={setTab} />
         <Show when={tab === 'message'}>
         <PagePanel>
@@ -121,7 +120,6 @@ export default function BishopMessagePage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
       <Tabs id="tabsBishopMessage" items={TABS} value={tab} onChange={setTab} />
       {/* The Bishop's Message tab is one panel (the title band at its top) with the message form and its Save bar; the Message History tab is its card alone, with no outer panel. */}
       <Show when={tab === 'message'}>

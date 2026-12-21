@@ -53,8 +53,7 @@ export function ParishPastorMessageCard({ message, pastorName }: ParishPastorMes
     <BentoCell span={12}>
     <PortalCard
       id="cardParishPastorMessage"
-      title="Message From The Pastor"
-      description="A word from the parish priest"
+      title="Message From The Pastor"
       icon={<Icon as={Quote} size="md" />}
       actions={access.canWrite ? <Button id="btnEditPastorMessage" size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openPastorMessage}>Edit Message</Button> : undefined}
     >

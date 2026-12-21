@@ -15,7 +15,8 @@ import type { InstituteFormValues } from '../types/Institute.types'
 import { INSTITUTE_MANAGE_BY_OPTIONS, INSTITUTE_PATHS, INSTITUTE_STATUS_OPTIONS, emptyInstitute, instituteIdFromState, toFormValues, toInput } from '../utils/instituteUtils'
 import { INSTITUTE_FIELD_LIMITS, instituteSchema } from '../validators/Institute.validator'
 
-const PAGE_TITLE = 'Institute Details'
+const ADD_TITLE = 'Add Institute'
+const EDIT_TITLE = 'Edit Institute'
 
 /** Add (`/add-institute`) and edit (`/edit-institute`, the id in `location.state`) an institute (legacy modal "Add Institute" / "Edit Institute" of `/institute`). */
 export default function InstituteFormPage() {
@@ -23,6 +24,7 @@ export default function InstituteFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === INSTITUTE_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? instituteIdFromState(location.state) : undefined
   const access = useFeatureAccess(INSTITUTE_PATHS.list)
   const existing = useInstitute(id)
@@ -35,6 +37,7 @@ export default function InstituteFormPage() {
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstituteFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(instituteSchema),
     defaultValues: emptyInstitute(),
     values: existing.data ? toFormValues(existing.data) : undefined,

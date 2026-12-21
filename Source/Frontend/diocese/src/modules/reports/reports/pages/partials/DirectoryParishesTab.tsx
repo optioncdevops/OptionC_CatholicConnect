@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useDirectoryParishes } from '../../hooks/useReports'
 import type { DirectoryParish } from '../../types/Report.types'
@@ -23,7 +24,7 @@ export function DirectoryParishesTab({ onPrintChange }: ReportTabProps) {
     { id: 'code', header: 'Code', accessorFn: (parish) => parish.code ?? '-' },
     { id: 'city', header: 'City', accessorFn: (parish) => parish.city ?? '-' },
     { id: 'stateName', header: 'State', accessorFn: (parish) => parish.stateName ?? '-', enableSorting: false },
-    { id: 'phone', header: 'Phone', accessorFn: (parish) => parish.phone ?? '-', enableSorting: false },
+    { id: 'phone', header: 'Phone', accessorFn: (parish) => formatPhoneDisplay(parish.phone) || '-', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (parish) => parish.email ?? '-', enableSorting: false },
     { id: 'vicariate', header: 'Deanery', accessorFn: (parish) => parish.vicariateName ?? '-' },
     { id: 'pastors', header: 'Pastors', accessorFn: (parish) => parish.pastors ?? '-', enableSorting: false },

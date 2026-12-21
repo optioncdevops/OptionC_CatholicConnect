@@ -171,6 +171,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddAsync(type, input);
                     if (saved > 0)
                     {
@@ -230,6 +231,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var outcome = (CongregationAbsenceOutcome)await repository.UpdateAsync(type, input);
                     (result.StatusCode, result.StatusMessage) = outcome == CongregationAbsenceOutcome.Done ? (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully) : MapRefusal(outcome);
                 }

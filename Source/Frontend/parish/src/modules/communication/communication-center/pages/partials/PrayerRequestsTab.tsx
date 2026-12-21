@@ -2,7 +2,7 @@ import { HandHeart } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Grid, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, EmptyState, Icon, PrimaryCard, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useCommunicationAction, usePrayers } from '../../hooks/useCommunicationCenter'
@@ -35,7 +35,7 @@ export default function PrayerRequestsTab({ pageTitle }: { pageTitle: string }) 
   return (
     <Grid cols={2} align="start">
       <Stack gap={4}>
-        <PrimaryCard id="cardMyPrayerRequests" title="My Prayer Requests">
+        <SecondaryCard id="cardMyPrayerRequests" title="My Prayer Requests">
           {mine.isLoading && <Skeleton height="lg" />}
           {mine.error && <Alert tone="danger" title={pageTitle}>{errorMessage(mine.error)}</Alert>}
           {mine.data && mineRows.length === 0 && <EmptyState compact title="No Prayer Requests" description="Your prayer requests are listed here." />}
@@ -50,9 +50,9 @@ export default function PrayerRequestsTab({ pageTitle }: { pageTitle: string }) 
               }))}
             />
           )}
-        </PrimaryCard>
+        </SecondaryCard>
         {!clergy.error && (
-          <PrimaryCard id="cardClergyRequests" title="Clergy Only Requests" description="Shared with the parish clergy, until the Valid Until date.">
+          <SecondaryCard id="cardClergyRequests" title="Clergy Only Requests" description="Shared with the parish clergy, until the Valid Until date.">
             {clergy.isLoading && <Skeleton height="lg" />}
             {clergy.data && clergyRows.length === 0 && <EmptyState compact title="No Clergy Only Requests" description="Requests shared with the clergy are listed here." />}
             {clergyRows.length > 0 && (
@@ -66,10 +66,10 @@ export default function PrayerRequestsTab({ pageTitle }: { pageTitle: string }) 
                 }))}
               />
             )}
-          </PrimaryCard>
+          </SecondaryCard>
         )}
       </Stack>
-      <PrimaryCard id="cardPrayerWall" title="Parish Prayer Wall" description={`Tap "I Prayed" to let someone know the parish is praying with them. ${String(wall.data?.totalCount ?? 0)} requests.`}>
+      <SecondaryCard id="cardPrayerWall" title="Parish Prayer Wall" description={`Tap "I Prayed" to let someone know the parish is praying with them. ${String(wall.data?.totalCount ?? 0)} requests.`}>
         <Stack gap={3}>
           {wall.isLoading && <Skeleton height="lg" />}
           {wall.error && <Alert tone="danger" title={pageTitle}>{errorMessage(wall.error)}</Alert>}
@@ -90,7 +90,7 @@ export default function PrayerRequestsTab({ pageTitle }: { pageTitle: string }) 
             </SecondaryCard>
           ))}
         </Stack>
-      </PrimaryCard>
+      </SecondaryCard>
     </Grid>
   )
   //#endregion

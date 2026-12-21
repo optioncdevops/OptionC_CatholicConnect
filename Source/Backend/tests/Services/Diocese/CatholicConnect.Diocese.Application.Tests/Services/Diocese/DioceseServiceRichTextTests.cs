@@ -40,5 +40,29 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
 
             Assert.Null(_repository.ReceivedHistory);
         }
+
+        /// <summary>
+        /// The landline is saved as national digits with its country code kept apart, whatever formatting or leading code was typed; with no number the code is cleared.
+        /// </summary>
+        /// <param name="code">The typed country code.</param>
+        /// <param name="phone">The typed number.</param>
+        /// <param name="expectedCode">The code that reaches the repository.</param>
+        /// <param name="expectedPhone">The number that reaches the repository.</param>
+        [Theory]
+        [InlineData("+1", "(202) 555-0123", "+1", "2025550123")]
+        [InlineData("+1", "202-555-0123", "+1", "2025550123")]
+        [InlineData("+1", "+1 202.555.0123", "+1", "2025550123")]
+        [InlineData("+1", "12025550123", "+1", "2025550123")]
+        [InlineData("+91", "98765 43210", "+91", "9876543210")]
+        [InlineData(null, "(202) 555-0123", null, "2025550123")]
+        [InlineData("+1", "", null, null)]
+        [InlineData("+1", null, null, null)]
+        public async Task UpdateDioceseAsync_Landline_IsSavedAsNationalDigitsWithItsCode(string? code, string? phone, string? expectedCode, string? expectedPhone)
+        {
+            await Service().UpdateDioceseAsync(new DioceseDTO { LandlineCountryCode = code, Phone = phone });
+
+            Assert.Equal(expectedCode, _repository.ReceivedLandlineCountryCode);
+            Assert.Equal(expectedPhone, _repository.ReceivedPhone);
+        }
     }
 }

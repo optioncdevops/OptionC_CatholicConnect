@@ -29,6 +29,9 @@ export interface DioceseProfile {
   countryId: number | null
   email: string | null
   mobile: string | null
+  /** The country calling code of the landline (`+1`); null for a record saved before the code existed. */
+  landlineCountryCode: string | null
+  /** The landline: national digits, or the text as it was saved before the number was normalised. */
   phone: string | null
   fax: string | null
   website: string | null
@@ -54,6 +57,7 @@ export interface DioceseInput {
   countryId: number
   email: string
   mobile: string
+  landlineCountryCode: string | null
   phone: string | null
   fax: string | null
   website: string | null
@@ -88,6 +92,7 @@ export interface DioceseFormValues {
   zipCode: string
   email: string
   mobile: string
+  landlineCountryCode: string
   phone: string
   fax: string
   website: string

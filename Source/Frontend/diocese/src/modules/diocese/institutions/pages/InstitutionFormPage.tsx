@@ -39,7 +39,7 @@ function InstitutionForm({ existing }: { existing?: InstitutionDetail }) {
 
   //#region Form
   const isNew = existing === undefined
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstitutionFormValues>({ resolver: zodResolver(institutionSchema(isNew)), defaultValues: existing ? toInstitutionFormValues(existing) : EMPTY_INSTITUTION })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<InstitutionFormValues>({ mode: 'onChange', resolver: zodResolver(institutionSchema(isNew)), defaultValues: existing ? toInstitutionFormValues(existing) : EMPTY_INSTITUTION })
   const sponsorKind = useWatch({ control, name: 'sponsorKind' })
   const name = useWatch({ control, name: 'name' })
   const debouncedName = useDebounce(name.trim(), appConfig.searchDebounceMs)

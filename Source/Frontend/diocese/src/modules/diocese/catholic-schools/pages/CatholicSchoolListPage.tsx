@@ -37,8 +37,8 @@ export default function CatholicSchoolListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<CatholicSchool>[]>(() => [
-    { id: 'id', header: 'Id', accessorKey: 'id' },
-    { id: 'name', header: 'Name', accessorKey: 'name' },
+    { id: 'id', header: 'School Id', accessorKey: 'id' },
+    { id: 'name', header: 'School Name', accessorKey: 'name' },
     { id: 'principal', header: 'Principal', accessorKey: 'principal' },
     { id: 'street', header: 'Address', accessorKey: 'street' },
     { id: 'city', header: 'City', accessorKey: 'city' },

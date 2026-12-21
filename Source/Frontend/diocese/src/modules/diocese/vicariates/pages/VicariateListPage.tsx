@@ -44,9 +44,9 @@ export default function VicariateListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<VicariateSummary>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
-    { id: 'name', header: 'Name', accessorKey: 'name' },
-    { id: 'vicarName', header: 'Vicar General', accessorFn: (vicariate) => vicariate.vicarName ?? '-' },
+    { id: 'code', header: 'Deanery Id', accessorKey: 'code' },
+    { id: 'name', header: 'Deanery Name', accessorKey: 'name' },
+    { id: 'vicarName', header: 'Vicar Forane', accessorFn: (vicariate) => vicariate.vicarName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (vicariate) => formatDate(vicariate.establishedOn) },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     actionsColumn<VicariateSummary>((vicariate) => access.canWrite
