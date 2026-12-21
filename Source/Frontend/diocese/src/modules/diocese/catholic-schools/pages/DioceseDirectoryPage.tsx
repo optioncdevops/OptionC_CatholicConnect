@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { notify } from '@app/components/feedback'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { InputField, Select } from '@app/components/formControls'
-import { Building2, Check, Church, Copy, Globe, Landmark, Mail, MapPin, Phone, Printer, RotateCcw, Search } from '@app/components/icons/fontAwesome'
-import { FilterAction, FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, Badge, Button, EmptyState, Icon, IconButton, SecondaryCard, Skeleton, TextLink } from '@app/components/ui'
-import { intToText } from '@app/utilities/valueConvert'
+import { InputField } from '@app/components/formControls'
+import { Globe, MapPin, Phone, Printer, Search } from '@app/components/icons/fontAwesome'
+import { FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink, Tooltip } from '@app/components/ui'
+import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
 import type { UsDiocese, UsDioceseKind } from '../types/CatholicSchool.types'
 import { DIOCESE_CARD_PAGE_SIZE, NO_DIOCESE_FILTERS, dioceseStates, dioceseTelUrl, filterDioceses, hasDioceseFilters } from '../utils/catholicSchoolUtils'
@@ -163,8 +163,24 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
     <SecondaryCard
       id={`sectionDiocese${String(position)}`}
       title={diocese.name}
-      description={place === '' ? undefined : place}
-      actions={kindLabel === '' ? undefined : <Badge>{kindLabel}</Badge>}
+      strongDividers
+      footer={
+        <Show when={diocese.website !== ''}>
+          <Row gap={3} wrap>
+            <Button
+              id={`btnDioceseWebsite${String(position)}`}
+              variant="outline"
+              size="sm"
+              startIcon={<Icon as={Globe} />}
+              aria-label={`Website Of ${diocese.name}`}
+              onClick={() => { openInNewTab(diocese.website) }}
+            >
+              Website
+            </Button>
+            <TextLink id={`lnkDioceseWebsite${String(position)}`} href={diocese.website}>{diocese.website}</TextLink>
+          </Row>
+        </Show>
+      }
     >
       <Stack gap={3}>
         <Grid cols={2}>
@@ -203,11 +219,10 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
           </Stack>
         </Row>
         <Row gap={2} align="start">
-          <Icon as={MapPin} label="Office Address" />
-          <Stack gap={0}>
-            <Text as="span" size="xs" tone="muted">Office Address</Text>
-            <Text as="span" breakWords>{diocese.address === '' ? '-' : diocese.address}</Text>
-          </Stack>
+          <Icon as={MapPin} label="Address" />
+          <Tooltip content={diocese.address} fill>
+            <Text as="span" truncate>{diocese.address === '' ? '-' : diocese.address}</Text>
+          </Tooltip>
         </Row>
       </Stack>
     </SecondaryCard>
