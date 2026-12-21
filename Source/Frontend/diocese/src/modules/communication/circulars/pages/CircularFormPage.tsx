@@ -217,7 +217,7 @@ function CircularForm({ id }: { id: number | undefined }) {
               <FormTextarea control={control} id="txtaCircularShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={CIRCULAR_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormRichTextEditor control={control} id="txtaCircularContent" name="content" label="Content" placeholder="Enter content" minHeight={300} disabled={!canWrite} />
+              <FormRichTextEditor control={control} id="txtaCircularContent" name="content" label="Content" placeholder="Enter content" minHeight={300} maxLength={CIRCULAR_FIELD_LIMITS.contentText} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>

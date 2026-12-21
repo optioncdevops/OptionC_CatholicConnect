@@ -1,10 +1,11 @@
+import { intToText } from '@app/utilities/valueConvert'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { notify } from '@app/components/feedback'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { InputField } from '@app/components/formControls'
-import { Globe, MapPin, Phone, Printer, Search } from '@app/components/icons/fontAwesome'
-import { FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, SecondaryCard, Skeleton, TextLink, Tooltip } from '@app/components/ui'
+import { InputField, Select } from '@app/components/formControls'
+import { Building2, Check, Church, Copy, Globe, Landmark, Mail, MapPin, Phone, Printer, RotateCcw, Search } from '@app/components/icons/fontAwesome'
+import { FilterAction, FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, IconButton, SecondaryCard, Skeleton, TextLink, Tooltip } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
 import type { UsDiocese, UsDioceseKind } from '../types/CatholicSchool.types'
@@ -24,7 +25,6 @@ const KIND_OPTIONS = [
 ]
 
 /** The badge text of a kind; an eparchy or any other name shows no badge. */
-const KIND_LABEL: Record<UsDioceseKind, string> = { diocese: 'Diocese', archdiocese: 'Archdiocese', other: '' }
 
 /** How long the check mark of a copied phone number stays, in milliseconds. */
 const COPIED_MS = 2000
@@ -139,9 +139,7 @@ function DioceseCard({ diocese, position }: { diocese: UsDiocese; position: numb
   //#endregion
 
   //#region Functions
-  const place = [diocese.city, diocese.state].filter((part) => part !== '').join(', ')
   const tel = dioceseTelUrl(diocese.phone)
-  const kindLabel = KIND_LABEL[diocese.kind]
   //#endregion
 
   //#region Handlers

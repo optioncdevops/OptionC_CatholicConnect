@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { richTextLength } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { NewsFile } from '../types/News.types'
 
 /** The column sizes of dbo.News and dbo.NewsTag (script 158) and the rules of the News validators (DPCommon); the API is authoritative. */
-export const NEWS_FIELD_LIMITS = Object.freeze({ title: 200, author: 150, shortDescription: 500, description: 100000, url: 500, tag: 50, tagsMax: 10 } as const)
+export const NEWS_FIELD_LIMITS = Object.freeze({ title: 200, author: 150, shortDescription: 500, description: 100000, descriptionText: 1000, url: 500, tag: 50, tagsMax: 10 } as const)
 
 /** The file rules of the API: the banner and the gallery JPEG or PNG and the attachments PDF, each at most 1 MB on this form (the API allows 5 MB and 10 MB), at most 20 gallery images and 10 attachments. */
 export const NEWS_FILE_LIMITS = Object.freeze({
@@ -41,6 +42,7 @@ export const NEWS_MESSAGES = Object.freeze({
   shortDescriptionRequired: 'Short Description Is Required.',
   shortDescriptionTooLong: 'Short Description Must Be 500 Characters Or Fewer.',
   descriptionTooLong: 'Description Must Be 100,000 Characters Or Fewer.',
+  descriptionTextTooLong: 'Description Must Be 1,000 Characters Or Fewer.',
   videoUrlInvalid: 'Video URL Must Be A Valid Http Or Https Link Of At Most 500 Characters.',
   sourceUrlInvalid: 'Source URL Must Be A Valid Http Or Https Link Of At Most 500 Characters.',
   tooManyTags: 'A News Item Holds At Most 10 Tags.',
@@ -97,7 +99,7 @@ export const newsSchema = z
     newsTime: z.string().refine((value) => value === '' || TIME.test(value), NEWS_MESSAGES.newsTimeInvalid),
     author: z.string().trim().max(NEWS_FIELD_LIMITS.author, NEWS_MESSAGES.authorTooLong),
     shortDescription: z.string().trim().min(1, NEWS_MESSAGES.shortDescriptionRequired).max(NEWS_FIELD_LIMITS.shortDescription, NEWS_MESSAGES.shortDescriptionTooLong),
-    description: z.string().max(NEWS_FIELD_LIMITS.description, NEWS_MESSAGES.descriptionTooLong),
+    description: z.string().max(NEWS_FIELD_LIMITS.description, NEWS_MESSAGES.descriptionTooLong).refine((html) => richTextLength(html) <= NEWS_FIELD_LIMITS.descriptionText, NEWS_MESSAGES.descriptionTextTooLong),
     videoUrl: webAddress(NEWS_MESSAGES.videoUrlInvalid),
     sourceUrl: webAddress(NEWS_MESSAGES.sourceUrlInvalid),
     tags: z

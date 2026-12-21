@@ -56,7 +56,7 @@ export default function NewsletterViewPage() {
                 <Show when={item.isEditable}><Badge tone={newsletterStatusTone(item.status)} dot>{newsletterStatusName(item.status)}</Badge></Show>
               </Row>
               <Show when={item.shortDescription}>
-                <Text id="txtNewsletterShortDescription" size="md">{item.shortDescription}</Text>
+                <Text id="txtNewsletterShortDescription" size="md" breakWords>{item.shortDescription}</Text>
               </Show>
               <Row gap={2} wrap>
                 <NewsletterOpenButton
