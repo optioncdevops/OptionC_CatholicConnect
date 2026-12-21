@@ -16,7 +16,7 @@ export interface JobBasicsStepProps {
   showCuriaOffice: boolean
 }
 
-/** Step 1, Basics: who the job is for (the poster's unit or an institution it sponsors), the Curia office of a diocese job, the title, category, type and openings. */
+/** Step 1, Basics: who the job is for (the poster's own diocese, parish or school), the Curia office of a diocese job, the title, category, type and openings. */
 export function JobBasicsStep({ footer, control, hiringUnits, categories, employmentTypes, showCuriaOffice }: JobBasicsStepProps) {
   //#region Render
   return (

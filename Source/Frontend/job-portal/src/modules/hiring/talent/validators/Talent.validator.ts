@@ -28,11 +28,11 @@ export const TALENT_SORT_OPTIONS = Object.freeze([
 /** The default sort: best match. */
 export const DEFAULT_TALENT_SORT = '1'
 
-/** The place types of the Where filter (1 Diocese, 2 Deanery (vicariate), 3 Parish). */
+/** The place types of the Where filter (1 Diocese, 3 Parish, 4 School; JP11). */
 export const PLACE_KIND_OPTIONS = Object.freeze([
   { value: '1', label: 'Diocese' },
-  { value: '2', label: 'Deanery' },
   { value: '3', label: 'Parish' },
+  { value: '4', label: 'School' },
 ] as const)
 
 /** The shown statuses of an invitation (D7-6, D7-12). */

@@ -22,7 +22,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.JobAlert
         public string? Search { get; set; }
 
         /// <summary>
-        /// Gets or sets the category (dbo.InstitutionRoleCategory id), or null.
+        /// Gets or sets the category (JobPortal.JobCategory id), or null.
         /// </summary>
         public int? CategoryId { get; set; }
 
@@ -37,7 +37,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.JobAlert
         public List<int>? WorkplaceTypeIds { get; set; }
 
         /// <summary>
-        /// Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 organization, 4 institution), or null.
+        /// Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 school), or null.
         /// </summary>
         public int? HiringKind { get; set; }
 

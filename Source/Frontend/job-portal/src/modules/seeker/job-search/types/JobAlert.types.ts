@@ -3,7 +3,7 @@ import type { JobCard } from './JobSearch.types'
 
 /**
  * The filters of an alert as the list shows them (`summary` of `JobAlert/GetJobAlerts`, PHASE.md JP6 D6-2): the names of the chosen lookups, `null` or an
- * empty list when a filter is not set; `hiringKind` 1 diocese, 2 parish, 3 organization, 4 institution.
+ * empty list when a filter is not set; `hiringKind` 1 diocese, 2 parish, 3 school.
  */
 export interface JobAlertSummary {
   search: string | null

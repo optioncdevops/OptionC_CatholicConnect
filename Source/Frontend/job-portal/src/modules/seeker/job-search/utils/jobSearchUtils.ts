@@ -92,7 +92,7 @@ export const toJobSearchQuery = (filters: JobSearchFilters, state: TableState): 
 /** The options of a lookup filter. */
 export const lookupOptions = (items: readonly JobLookup[] | undefined): FieldOption[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
-/** The word of a hiring kind (`Diocese`, `Parish`, `Organization`, `Institution`), or `''`. */
+/** The word of a hiring kind (`Diocese`, `Parish`, `School`), or `''`. */
 export const hiringKindName = (kind: number): string => HIRING_KIND_OPTIONS.find((option) => option.value === idToText(kind))?.label ?? ''
 //#endregion
 

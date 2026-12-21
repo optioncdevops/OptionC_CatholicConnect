@@ -58,7 +58,7 @@ namespace CatholicConnect.JobPortal.Application.Contracts.Job
         Task<ResultArgs> GetJobAudienceAsync(int id);
 
         /// <summary>
-        /// Returns one page of the places the poster may choose for an audience: dioceses, deaneries (vicariates) or parishes, searched by name (phase JP2).
+        /// Returns one page of the places the poster may choose for an audience: dioceses, parishes or schools, searched by name (phase JP2).
         /// </summary>
         /// <param name="query">The kind of place, the optional diocese, the paging and the search.</param>
         /// <returns>ResultArgs with a PagedResult of AudiencePlaceResult.</returns>

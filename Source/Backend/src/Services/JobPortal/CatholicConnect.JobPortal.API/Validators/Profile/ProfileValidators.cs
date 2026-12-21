@@ -203,7 +203,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Profile
         public BadgesDTOValidator()
         {
             RuleFor(input => input.Items).NotNull().WithMessage(JobPortalMessages.ProfileItemsRequired);
-            RuleFor(input => input.Items).Must(items => items!.Count <= ProfileLimits.BadgesMax && items.TrueForAll(item => item is not null && item.Kind >= (int)ProfileBadgeKind.Parishioner && item.Kind <= (int)ProfileBadgeKind.Organization && item.SourceId > 0) && items.DistinctBy(item => (item!.Kind, item.SourceId)).Count() == items.Count).WithMessage(JobPortalMessages.BadgesInvalid).When(input => input.Items is not null);
+            RuleFor(input => input.Items).Must(items => items!.Count <= ProfileLimits.BadgesMax && items.TrueForAll(item => item is not null && item.Kind >= (int)ProfileBadgeKind.Parent && item.Kind <= (int)ProfileBadgeKind.ParishStaff && item.SourceId > 0) && items.DistinctBy(item => (item!.Kind, item.SourceId)).Count() == items.Count).WithMessage(JobPortalMessages.BadgesInvalid).When(input => input.Items is not null);
         }
     }
 }
