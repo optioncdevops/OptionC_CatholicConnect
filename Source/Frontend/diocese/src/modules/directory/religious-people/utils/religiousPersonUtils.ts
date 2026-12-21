@@ -1,6 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   ReligiousEducationFormRow, ReligiousEducationInput, ReligiousFormationFormRow, ReligiousFormationInput, ReligiousKind, ReligiousPersonDetail,
@@ -83,11 +83,11 @@ export const toReligiousPersonFormValues = (detail: ReligiousPersonDetail): Reli
     ...sacraments,
     parishId: idToText(p.parishId), missionParishId: idToText(p.missionParishId), prefixId: idToText(p.prefixId),
     firstName: p.firstName, middleName: p.middleName ?? '', lastName: p.lastName, dateOfBirth: isoDatePart(p.dateOfBirth), bloodGroupId: idToText(p.bloodGroupId),
-    designationId: idToText(p.designationId), consecrators: p.consecrators ?? '', mobile: formatUsPhone(p.mobile), email: p.email, fax: digitsOnly(p.fax),
+    designationId: idToText(p.designationId), consecrators: p.consecrators ?? '', mobile: formatUsPhone(p.mobile), email: p.email, fax: formatUsPhone(p.fax),
     addressLine1: p.addressLine1, addressLine2: p.addressLine2 ?? '', city: p.city, stateId: idToText(p.stateId), countryId: idToText(p.countryId), zipCode: formatUsZip(p.zipCode),
     isMailingSameAsPhysical: p.isMailingSameAsPhysical, mailingAddressLine1: p.mailingAddressLine1 ?? '', mailingAddressLine2: p.mailingAddressLine2 ?? '',
     mailingCity: p.mailingCity ?? '', mailingStateId: idToText(p.mailingStateId), mailingCountryId: idToText(p.mailingCountryId), mailingZipCode: formatUsZip(p.mailingZipCode),
-    mailingFax: digitsOnly(p.mailingFax), notes: p.notes ?? '', hasPortalAccess: p.hasPortalAccess, loginEmail: p.loginEmail ?? '', password: '', confirmPassword: '',
+    mailingFax: formatUsPhone(p.mailingFax), notes: p.notes ?? '', hasPortalAccess: p.hasPortalAccess, loginEmail: p.loginEmail ?? '', password: '', confirmPassword: '',
     isActive: p.isActive, isLocked: p.isLocked,
     educations: detail.educations.map((row) => ({
       educationLevelId: idToText(row.educationLevelId), educationLevelName: row.educationLevelName, educationProgramId: idToText(row.educationProgramId),
