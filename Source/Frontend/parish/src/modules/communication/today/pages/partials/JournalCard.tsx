@@ -66,7 +66,7 @@ export function JournalCard({ pageTitle, canWrite }: JournalCardProps) {
   const items = entries.data?.items ?? []
   const total = entries.data?.totalCount ?? 0
   return (
-    <PortalCard id="cardPrayerJournal" icon={<Icon as={BookOpen} size="md" />} title="My Prayer Journal" description={TODAY_TEXT.journalSubtitle}>
+    <PortalCard id="cardPrayerJournal" icon={<Icon as={BookOpen} size="md" />} title="My Prayer Journal">
       <Grid cols={canWrite ? 2 : 1} gap={4} align="stretch">
         <Show when={canWrite}>
           <Form id="formPrayerJournal" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} submitting={isSubmitting}>

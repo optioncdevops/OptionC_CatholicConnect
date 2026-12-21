@@ -4,7 +4,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -54,13 +54,13 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationHouseFormValues>({ resolver: zodResolver(congregationHouseSchema), defaultValues: existing ? toHouseFormValues(existing) : EMPTY_HOUSE })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationHouseFormValues>({ mode: 'onChange', resolver: zodResolver(congregationHouseSchema), defaultValues: existing ? toHouseFormValues(existing) : EMPTY_HOUSE })
   const debouncedSearch = useDebounce(parishSearch, appConfig.searchDebounceMs)
   const parishes = useCongregationParishOptions(kind, undefined, debouncedSearch)
   //#endregion
 
   //#region Functions
-  const pageTitle = target.id === undefined ? 'Add House' : 'Edit House'
+  const pageTitle = target.id === undefined ? 'Add House' : canWrite ? 'Edit House' : 'View House'
   const today = todayIsoDate()
   const houseTypeOptions = toLookupOptions(options.data?.houseTypes ?? [])
   const parishOptions = toParishOptions(parishes.data ?? [])
@@ -118,7 +118,10 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
             <FormTextField id="txtHousePhone" control={control} name="phone" label="Phone" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtHouseEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
           </FormGrid>
-          <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormRichTextEditor id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} minHeight={140} />
         </FormSection>
 
         <FormActions>

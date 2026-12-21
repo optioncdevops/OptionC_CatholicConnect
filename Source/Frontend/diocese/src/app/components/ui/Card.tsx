@@ -33,6 +33,8 @@ export interface CardProps {
   flush?: boolean
   /** Mark the card as the chosen one of a set (an accent border and ring), for example the selected template among its siblings. */
   highlighted?: boolean
+  /** Draw the lines under the header and above the footer in the stronger line colour (a card whose sections need a clearer divide). */
+  strongDividers?: boolean
   /** Leave the card out of a printed page (a summary above a table that prints on its own). */
   printHidden?: boolean
   children?: ReactNode
@@ -43,14 +45,15 @@ interface CardShellProps extends CardProps {
   level: CardLevel
 }
 
-function CardShell({ level, id, title, description, actions, footer, flush, highlighted, printHidden, children, className }: CardShellProps) {
+function CardShell({ level, id, title, description, actions, footer, flush, highlighted, strongDividers, printHidden, children, className }: CardShellProps) {
   const hasHeader = title || description || actions
   const space = CARD_SPACING[level]
+  const divider = strongDividers ? 'border-line-strong' : 'border-line'
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
     <section id={id} className={cn('min-w-0', CARD_SURFACE[level], printHidden && 'print:hidden', highlighted && 'border-primary-500 ring-2 ring-primary-500/30 dark:border-primary-400 dark:ring-primary-400/30', className)}>
       {hasHeader && (
-        <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
+        <header className={cn('flex items-start justify-between gap-3 border-b', divider, space.header)}>
           <div className="min-w-0">
             {title && <Heading className={space.title}>{title}</Heading>}
             {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
@@ -59,7 +62,7 @@ function CardShell({ level, id, title, description, actions, footer, flush, high
         </header>
       )}
       <div className={cn(!flush && space.body)}>{children}</div>
-      {footer && <footer className={cn('border-t border-line', space.header)}>{footer}</footer>}
+      {footer && <footer className={cn('border-t', divider, space.header)}>{footer}</footer>}
     </section>
   )
 }

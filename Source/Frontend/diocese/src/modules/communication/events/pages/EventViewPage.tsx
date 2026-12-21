@@ -79,7 +79,7 @@ export default function EventViewPage() {
         <Show when={item.hasBanner}>
           <EventBannerTile eventId={item.id} name={item.bannerOriginalName ?? item.title} />
         </Show>
-        <Grid cols="2-1">
+        <Stack gap={4}>
           <SecondaryCard id="sectionEventView" title={item.title} description={joinFilled([dateText, timeText === '-' ? null : timeText, recurrenceText], ' | ')}>
             <Stack gap={4}>
               <Row gap={2} wrap>
@@ -114,7 +114,7 @@ export default function EventViewPage() {
               </Stack>
             </Stack>
           </SecondaryCard>
-        </Grid>
+        </Stack>
         <Show when={flyer}>
           <EventFlyerCard eventId={item.id} flyer={flyer} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
         </Show>

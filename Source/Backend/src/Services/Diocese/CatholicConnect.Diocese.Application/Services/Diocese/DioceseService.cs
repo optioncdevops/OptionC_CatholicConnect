@@ -99,7 +99,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
         /// Purpose: Save the diocese details form.
         /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). The landline is stored as its national digits (ConversionHelper.ToNationalPhoneDigits: no formatting characters, no country code) with its country calling code in its own field; with no landline the code is cleared. Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
         /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message.
         /// After Updated, the diocese is queued for the background worker, which writes the new name and address over its legacy diocese (owner decisions O17
         /// and O18); queueing never changes this answer.
@@ -123,6 +123,8 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
                     input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
+                    input.Phone = ConversionHelper.ToNationalPhoneDigits(input.Phone, input.LandlineCountryCode);
+                    input.LandlineCountryCode = input.Phone is null || string.IsNullOrWhiteSpace(input.LandlineCountryCode) ? null : input.LandlineCountryCode.Trim();
                     var status = await repository.UpdateDioceseAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

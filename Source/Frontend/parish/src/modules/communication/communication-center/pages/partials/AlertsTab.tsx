@@ -5,7 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
 import { Divider, Grid, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { IconTile } from '@app/components/portal'
 import { useCommunicationAction, usePreferences } from '../../hooks/useCommunicationCenter'
 import { communicationCenterService } from '../../services/communicationCenterService'
 import type { CommunicationPreferences } from '../../types/CommunicationCenter.types'
@@ -72,11 +73,11 @@ function AlertsForm({ pageTitle, stored }: { pageTitle: string; stored: Communic
     <Stack gap={4}>
       <Grid cols={3}>
         {CHANNELS.map((channel) => (
-          <PrimaryCard key={channel.key} id={`card${channel.id}Channel`} title={channel.title}>
+          <SecondaryCard key={channel.key} id={`card${channel.id}Channel`} title={channel.title}>
             <Stack gap={3}>
               <Row justify="between">
                 <Row gap={3}>
-                  {channel.icon}
+                  <IconTile>{channel.icon}</IconTile>
                   <Stack gap={0}>
                     <Text weight="semibold">{preferences[channel.key] ? 'On' : 'Off'}</Text>
                     <Text size="sm" tone="muted">{preferences[channel.key] ? "Parish messages will be sent on this channel" : 'Nothing will be sent on this channel'}</Text>
@@ -96,7 +97,7 @@ function AlertsForm({ pageTitle, stored }: { pageTitle: string; stored: Communic
                 <Badge tone="info">{`Also applied to Arc Alerts ${channel.key === 'smsOn' ? 'text' : 'email'} alerts too`}</Badge>
               )}
             </Stack>
-          </PrimaryCard>
+          </SecondaryCard>
         ))}
       </Grid>
       <ConfirmDialog

@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField, QuickAddButton, Select } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField, InputField, QuickAddButton, Select } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -77,6 +77,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
   //#region Form
   const needsMember = member === undefined && assignment === undefined
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting, errors } } = useForm<CongregationAssignmentFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationAssignmentSchema(needsMember)),
     defaultValues: assignment ? toAssignmentFormValues(assignment) : EMPTY_ASSIGNMENT,
   })
@@ -112,7 +113,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
 
   //#region Handlers
   const handleKindChange = (value: string | null) => {
-    setValue('assignmentKind', value ?? '', { shouldDirty: true })
+    setValue('assignmentKind', value ?? '', { shouldDirty: true, shouldValidate: true })
     setValue('targetId', '')
     setValue('roleId', '')
     setTargetSearch('')
@@ -160,7 +161,7 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
             ) : (
               <InputField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
-            <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} disabled={!canWrite} />
+            <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} error={errors.assignmentKind?.message} disabled={!canWrite} />
             <Show when={isInstitution}>
               <Select
                 id="ddlAssignmentInstitution"
@@ -209,12 +210,15 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
               <FormTextField id="txtAssignmentRoleNote" control={control} name="roleNote" label="Role Note" required placeholder="Enter role note" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.roleNote} />
             </Show>
             <FormTextField id="dtpAssignmentStartDate" control={control} name="startDate" label="Start Date" type="date" required autoFocus placeholder="Select start date" />
-            <FormCheckbox id="chkAssignmentTemporary" control={control} name="isTemporary" label="Temporary" />
+            <FormCheckbox fieldAligned id="chkAssignmentTemporary" control={control} name="isTemporary" label="Temporary" />
             <Show when={isTemporary}>
               <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" required placeholder="Select expected end date" />
             </Show>
           </FormGrid>
-          <FormTextarea id="txtaAssignmentNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormRichTextEditor id="txtaAssignmentNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} minHeight={140} />
         </FormSection>
 
         <FormActions>

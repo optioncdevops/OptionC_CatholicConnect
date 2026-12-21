@@ -9,6 +9,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { joinFilled } from '@app/utilities/valueConvert'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useDeleteReligiousPerson, useReligiousPeople } from '../hooks/useReligiousPeople'
 import type { ReligiousKind, ReligiousPersonRow } from '../types/ReligiousPerson.types'
 import { RELIGIOUS_CHOOSES_PARISH } from '../utils/religiousPortal'
@@ -64,7 +65,7 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
       : [{ id: 'missionParish', header: 'Cluster', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
     { id: 'congregation', header: 'Congregation', accessorFn: (row) => congregationText(row), enableSorting: false },
     { id: 'email', header: 'Email', accessorKey: 'email' },
-    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
+    { id: 'mobile', header: 'Mobile Number', accessorFn: (person) => formatPhoneDisplay(person.mobile), enableSorting: false },
     { id: 'signIn', header: 'Sign-In', accessorFn: (row) => (row.hasPortalAccess ? 'Yes' : 'No'), enableSorting: false, cell: ({ row }) => (
       <Badge tone={row.original.hasPortalAccess ? 'success' : 'neutral'} dot>{row.original.hasPortalAccess ? 'Yes' : 'No'}</Badge>
     ) },

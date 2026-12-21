@@ -67,7 +67,7 @@ export function PastorDashboard() {
       <BentoGrid>
         <Show when={figures.length > 0}>
           <BentoCell span={12}>
-            <PortalCard id="cardDashboardGlance" title="Parish At A Glance" description="Your parish in numbers" icon={<Icon as={Church} size="md" />}>
+            <PortalCard id="cardDashboardGlance" title="Parish At A Glance" icon={<Icon as={Church} size="md" />}>
             <CountTileGrid
               id="listDashboardFigures"
               neutral
@@ -86,7 +86,7 @@ export function PastorDashboard() {
         </Show>
 
         <BentoCell span={catholicContentWidgetEnabled ? 8 : 12}>
-          <PortalCard id="cardDashboardParish" title="Parish Details" description="Identity and contact information" icon={<Icon as={Building2} size="md" />}>
+          <PortalCard id="cardDashboardParish" title="Parish Details" icon={<Icon as={Building2} size="md" />}>
             <Row gap={4}>
               <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
               <Stack gap={0}>
@@ -103,7 +103,7 @@ export function PastorDashboard() {
         </BentoCell>
         <Show when={catholicContentWidgetEnabled}>
           <BentoCell span={4}>
-            <PortalCard id="cardDashboardSaint" title="Saint Of The Day" description="Today's inspiration" icon={<Icon as={Church} size="md" />}>
+            <PortalCard id="cardDashboardSaint" title="Saint Of The Day" icon={<Icon as={Church} size="md" />}>
               <ScrollPanel label="Saint Of The Day"><WidgetFrame><CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="card" headingLevel={4} showDate={false} cardStyle="flat" accentBar="none" headerStyle="hidden" accent={accent} /></WidgetFrame></ScrollPanel>
             </PortalCard>
           </BentoCell>
@@ -119,7 +119,7 @@ export function PastorDashboard() {
 
         <Show when={access.canReadAnnouncements}>
           <BentoCell span={access.canReadConnectCards ? 8 : 12} half={access.canReadConnectCards}>
-            <PortalCard id="cardDashboardAnnouncements" title="Announcements" description="The latest news from the parish" icon={<Icon as={Bell} size="md" />} actions={viewAll('lnkcardDashboardAnnouncementsViewAll', DASHBOARD_PATHS.announcements, 'announcements')}>
+            <PortalCard id="cardDashboardAnnouncements" title="Announcements" icon={<Icon as={Bell} size="md" />} actions={viewAll('lnkcardDashboardAnnouncementsViewAll', DASHBOARD_PATHS.announcements, 'announcements')}>
               {announcements.length === 0 ? (
                 <EmptyState compact title="No current announcements." icon={<Icon as={Bell} size="md" />} />
               ) : (
@@ -130,7 +130,7 @@ export function PastorDashboard() {
         </Show>
         <Show when={access.canReadConnectCards}>
           <BentoCell span={access.canReadAnnouncements ? 4 : 12} half={access.canReadAnnouncements}>
-            <PortalCard id="cardDashboardConnectCards" title="Connect Cards" description="Cards open to the parish now" icon={<Icon as={ClipboardList} size="md" />} actions={viewAll('lnkcardDashboardConnectCardsViewAll', DASHBOARD_PATHS.connectCards, 'connect cards')}>
+            <PortalCard id="cardDashboardConnectCards" title="Connect Cards" icon={<Icon as={ClipboardList} size="md" />} actions={viewAll('lnkcardDashboardConnectCardsViewAll', DASHBOARD_PATHS.connectCards, 'connect cards')}>
               {connectCards.length === 0 ? (
                 <EmptyState compact title="No current connect cards." icon={<Icon as={ClipboardList} size="md" />} />
               ) : (
@@ -147,7 +147,7 @@ export function PastorDashboard() {
         </Show>
         <Show when={access.canReadCouncils}>
           <BentoCell span={communitySpan} half={community !== 3}>
-            <PortalCard id="cardDashboardCouncils" title="Councils" description="Governance and advice" icon={<Icon as={Landmark} size="md" />} actions={viewAll('lnkcardDashboardCouncilsViewAll', DASHBOARD_PATHS.councils, 'councils')}>
+            <PortalCard id="cardDashboardCouncils" title="Councils" icon={<Icon as={Landmark} size="md" />} actions={viewAll('lnkcardDashboardCouncilsViewAll', DASHBOARD_PATHS.councils, 'councils')}>
               {ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.council).length === 0 ? (
                 <EmptyState compact title="No councils." icon={<Icon as={Landmark} size="md" />} />
               ) : (
@@ -158,7 +158,7 @@ export function PastorDashboard() {
         </Show>
         <Show when={access.canReadAssociations}>
           <BentoCell span={communitySpan} half={community !== 3}>
-            <PortalCard id="cardDashboardAssociations" title="Groups & Associations" description="Ministries and fellowship" icon={<Icon as={UsersRound} size="md" />} actions={viewAll('lnkcardDashboardAssociationsViewAll', DASHBOARD_PATHS.associations, 'groups and associations')}>
+            <PortalCard id="cardDashboardAssociations" title="Groups & Associations" icon={<Icon as={UsersRound} size="md" />} actions={viewAll('lnkcardDashboardAssociationsViewAll', DASHBOARD_PATHS.associations, 'groups and associations')}>
               {ministriesOfKind(ministries, DASHBOARD_MINISTRY_KIND.association).length === 0 ? (
                 <EmptyState compact title="No associations." icon={<Icon as={UsersRound} size="md" />} />
               ) : (
@@ -169,7 +169,7 @@ export function PastorDashboard() {
         </Show>
         <Show when={access.canReadInstitutions}>
           <BentoCell span={communitySpan} half={community !== 3}>
-            <PortalCard id="cardDashboardInstitutions" title="Institutions" description="Schools and works of the parish" icon={<Icon as={School} size="md" />} actions={viewAll('lnkcardDashboardInstitutionsViewAll', DASHBOARD_PATHS.institutions, 'institutions')}>
+            <PortalCard id="cardDashboardInstitutions" title="Institutions" icon={<Icon as={School} size="md" />} actions={viewAll('lnkcardDashboardInstitutionsViewAll', DASHBOARD_PATHS.institutions, 'institutions')}>
               {institutions.length === 0 ? (
                 <EmptyState compact title="No institutions." icon={<Icon as={School} size="md" />} />
               ) : (

@@ -109,8 +109,15 @@ jobs:
           if [ -n "$doc" ]; then export VITE_DOC_BASE_URL="$doc"; fi
           rm -rf dist
           npm run "build:$MODE"
-          if /usr/bin/grep -rIl 'api\.example\.org\|localhost:50[0-9][0-9]' dist; then
-            echo "::error::The $MODE build still contains a placeholder or localhost API URL."
+          # The code itself carries a fallback (http://localhost:5080) that is always in the bundle, so the bundle is not checked for the
+          # absence of localhost. It is checked for the API URL of this environment: the variable, else VITE_API_BASE_URL of .env.$MODE.
+          expected="${api:-$(/usr/bin/grep -E '^VITE_API_BASE_URL=' ".env.$MODE" | /usr/bin/cut -d= -f2- | /usr/bin/tr -d '\r')}"
+          if [ -z "$expected" ] || echo "$expected" | /usr/bin/grep -qE 'example\.(org|com)|localhost'; then
+            echo "::error::The $MODE build has no real API URL (VITE_API_BASE_URL is empty, a placeholder or localhost)."
+            exit 1
+          fi
+          if ! /usr/bin/grep -rIlF "$expected" dist > /dev/null; then
+            echo "::error::The $MODE build does not contain the API URL $expected."
             exit 1
           fi
           test -f dist/index.html && test -f dist/web.config

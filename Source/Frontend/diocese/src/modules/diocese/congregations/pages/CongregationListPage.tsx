@@ -27,8 +27,8 @@ function CongregationList({ kind, initialTab }: { kind: CongregationKindConfig; 
   //#region Functions
   const tabs = [
     { key: 'congregations' as const, id: `tab${kind.label}Congregations`, label: 'Congregations', icon: <Icon as={Church} /> },
-    { key: 'approvals' as const, id: `tab${kind.label}CongregationApprovals`, label: 'Approvals', icon: <Icon as={CircleCheck} /> },
     { key: 'requests' as const, id: `tab${kind.label}CongregationRequests`, label: 'My Requests', icon: <Icon as={Inbox} /> },
+    { key: 'approvals' as const, id: `tab${kind.label}CongregationApprovals`, label: 'Proposals', icon: <Icon as={CircleCheck} /> },
   ]
   //#endregion
 
