@@ -36,7 +36,7 @@ export function FamilyMemberRequestsCard() {
 
   //#region Render
   return (
-    <PortalCard id="sectionFamilyMemberRequests" title="Family Member Requests" icon={<Icon as={UserPlus} size="md" />} description="Your requests to add a member to the family. The parish office approves or rejects them.">
+    <PortalCard id="sectionFamilyMemberRequests" title="Family Member Requests" icon={<Icon as={UserPlus} size="md" />}>
       <DataTable
         id="tblFamilyMemberRequests"
         embedded

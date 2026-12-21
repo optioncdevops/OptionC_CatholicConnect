@@ -1,19 +1,29 @@
 import { useMemo, useState } from 'react'
-import { CheckCheck, ExternalLink, MailCheck, Trash2 } from '@app/components/icons/fontAwesome'
+import { Bell, CheckCheck, ExternalLink, Mail, MailCheck, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { SectionPanel } from '@app/components/workspace'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList, useNotificationSummary } from '../hooks/useNotifications'
 import type { NotificationRow } from '../types/Notification.types'
 import { notificationTarget, toNotificationQuery } from '../utils/notificationUtils'
 
 const PAGE_TITLE = 'Notifications'
+
+type NotificationTab = 'all' | 'unread'
+
+/** The two views of the list: everything sent to the user, and what is still unread. */
+const NOTIFICATION_TABS = [
+  { key: 'all', id: 'tabAllNotifications', label: 'All', icon: Bell },
+  { key: 'unread', id: 'tabUnreadNotifications', label: 'Unread', icon: Mail },
+] as const
 
 /**
  * Notifications (legacy header list and its "view all" page): the signed-in user's own notifications, newest first, paged on the server, with the
@@ -30,7 +40,8 @@ export default function NotificationListPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [unreadOnly, setUnreadOnly] = useState(false)
+  const [tab, setTab] = useState<NotificationTab>('all')
+  const unreadOnly = tab === 'unread'
   const [toDelete, setToDelete] = useState<NotificationRow | null>(null)
   const { data, isLoading, isFetching, error } = useNotificationList(toNotificationQuery(state, unreadOnly))
   //#endregion
@@ -38,8 +49,8 @@ export default function NotificationListPage() {
   //#region Handlers
   const firstPage = () => { setState((current) => ({ ...current, pageIndex: 0 })) }
 
-  const changeUnreadOnly = (checked: boolean) => {
-    setUnreadOnly(checked)
+  const changeTab = (next: NotificationTab) => {
+    setTab(next)
     firstPage()
   }
 
@@ -75,7 +86,7 @@ export default function NotificationListPage() {
       void navigate(notificationTarget(row))
     }
     return [
-      { id: 'title', header: 'Title', accessorKey: 'title', enableSorting: false },
+      { id: 'title', header: 'Title', accessorKey: 'title', enableSorting: false, cell: ({ row }) => <Text weight={row.original.readAt === null ? 'semibold' : 'normal'}>{row.original.title}</Text> },
       { id: 'content', header: 'Message', accessorFn: (row) => row.content ?? '', enableSorting: false },
       { id: 'fromName', header: 'From', accessorFn: (row) => row.fromName ?? '', enableSorting: false },
       { id: 'createdAt', header: 'Received At', accessorFn: (row) => formatDateTime(row.createdAt), enableSorting: false },
@@ -95,26 +106,38 @@ export default function NotificationListPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <FilterBar>
-        <CommonSwitch name="chkUnreadOnly" label="Unread Only" checked={unreadOnly} onCheckedChange={changeUnreadOnly} />
-      </FilterBar>
-      <DataTable
-        id="tblNotifications"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        searchable={false}
-        exportFileName="notifications"
-        emptyTitle="No Notifications Found"
-        emptyDescription={unreadOnly ? 'Every notification has been read.' : 'Nothing has been sent to you yet.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        toolbarActions={<Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={readAll}>Mark All As Read</Button>}
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={<Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} disabled={summary.data?.unreadCount === 0} onClick={readAll}>Mark All As Read</Button>}
       />
+      <SectionPanel>
+        <PanelBody>
+          <TabbedPanel
+            id="tabsNotifications"
+            items={NOTIFICATION_TABS.map((item) => ({ key: item.key, id: item.id, label: item.label, icon: <Icon as={item.icon} />, badge: item.key === 'unread' && summary.data ? <Badge tone="primary">{intToText(summary.data.unreadCount)}</Badge> : undefined }))}
+            value={tab}
+            onChange={changeTab}
+          >
+            <Show when={error}>
+              <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+            </Show>
+            <DataTable
+              id="tblNotifications"
+              embedded
+              columns={columns}
+              data={data?.items ?? []}
+              getRowId={(row) => String(row.id)}
+              loading={isLoading || isFetching}
+              searchable={false}
+              exportFileName="notifications"
+              emptyTitle="No Notifications Found"
+              emptyDescription={unreadOnly ? 'Every notification has been read.' : 'Nothing has been sent to you yet.'}
+              server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+            />
+          </TabbedPanel>
+        </PanelBody>
+      </SectionPanel>
       <ConfirmDialog
         id="dlgDeleteNotification"
         open={toDelete !== null}
