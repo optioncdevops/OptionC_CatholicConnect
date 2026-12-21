@@ -1299,6 +1299,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Announcements: the text is longer than the limit.</summary>
         public const string AnnouncementContentTooLong = "Announcement Is Too Long.";
 
+        /// <summary>Announcements: the text has more than 1,000 characters (the tags not counted).</summary>
+        public const string AnnouncementContentTextTooLong = "Announcement Must Be 1,000 Characters Or Fewer.";
+
         /// <summary>Announcements: the first day is missing.</summary>
         public const string AnnouncementDateFromRequired = "Date From Is Required.";
 
@@ -1373,6 +1376,9 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
+
+        /// <summary>Bishop's message: the text has more than 1,000 characters (the tags not counted).</summary>
+        public const string BishopMessageTextTooLong = "Message Must Be 1,000 Characters Or Fewer.";
 
         /// <summary>Bishop's message history: the version number is missing or not positive.</summary>
         public const string BishopMessageVersionRequired = "Version Is Required.";

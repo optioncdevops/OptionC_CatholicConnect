@@ -17,7 +17,7 @@ export function Fact({ id, label, value, multiline }: FactProps) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="text-sm font-bold text-fg">{label}</span>
-      <span id={id} className={cn('text-sm break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
+      <span id={id} className={cn('text-sm text-fg [overflow-wrap:anywhere]', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )
 }

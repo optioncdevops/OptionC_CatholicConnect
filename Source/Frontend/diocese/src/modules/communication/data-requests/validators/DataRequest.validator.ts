@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
+import { richTextLength } from '@app/utilities/richText'
 import type { DataRequestTab, SubmissionFilter } from '../types/DataRequest.types'
 
 /*
@@ -43,6 +45,7 @@ export const DATA_REQUEST_MESSAGES = Object.freeze({
   categoryNameRequired: 'Category Name Is Required.',
   categoryNameTooLong: 'Category Name Cannot Exceed 50 Characters.',
   categoryDescriptionRequired: 'Description Is Required.',
+  categoryDescriptionTooLong: 'Description Cannot Exceed 1000 Characters.',
   nameRequired: 'Request Name Is Required.',
   nameTooLong: 'Request Name Cannot Exceed 100 Characters.',
   categoryRequired: 'Category Is Required.',
@@ -59,7 +62,8 @@ export const DATA_REQUEST_MESSAGES = Object.freeze({
 /** The schema of the category dialog: the name (50) and the rich-text description are required. */
 export const categorySchema = z.object({
   name: z.string().trim().min(1, DATA_REQUEST_MESSAGES.categoryNameRequired).max(DATA_REQUEST_FIELD_LIMITS.categoryName, DATA_REQUEST_MESSAGES.categoryNameTooLong),
-  description: z.string().trim().min(1, DATA_REQUEST_MESSAGES.categoryDescriptionRequired),
+  description: z.string().trim().min(1, DATA_REQUEST_MESSAGES.categoryDescriptionRequired).refine(hasRichText, DATA_REQUEST_MESSAGES.categoryDescriptionRequired)
+    .refine((html) => richTextLength(html) <= DATA_REQUEST_FIELD_LIMITS.description, DATA_REQUEST_MESSAGES.categoryDescriptionTooLong),
 })
 
 /**

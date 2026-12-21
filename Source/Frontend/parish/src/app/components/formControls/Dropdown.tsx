@@ -1106,6 +1106,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
           error={mergedError}
           helperId={helperId}
           errorId={errorId}
+          reserve={Boolean(label) && !hideLabel}
         />
       </div>
     );

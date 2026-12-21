@@ -29,6 +29,8 @@ import {
   DEFAULT_DATE_FORMAT,
   DATE_PICKER_CONSTRAINT_MESSAGE,
   DATE_PICKER_INVALID_MESSAGE,
+  DATE_PICKER_YEAR_MAX,
+  DATE_PICKER_YEAR_MIN,
   baseFieldClasses,
   baseFieldShellClasses,
   baseFieldWrapperClasses,
@@ -315,6 +317,13 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     );
   };
 
+  /** Empties the field's value and leaves the typed text on screen (an entry that was refused). */
+  const clearCommittedValue = () => {
+    if (internalValue === undefined || internalValue === "") {return;}
+    setInternalValue(undefined);
+    onChange?.("");
+  };
+
   const commitDraft = () => {
     isTypingRef.current = false;
     const trimmed = draftText.trim();
@@ -333,9 +342,11 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
       effectiveSeparator,
     );
 
-    if (!parsed.ok) {
+    // A date that cannot be read (02/30/2026) or lies outside the years a form takes (09/09/9999) keeps the typed text and its message, and the field holds no
+    // date: the form refuses to save while the field is marked (`data-entry-invalid`), instead of dropping the entry and saving without it.
+    if (!parsed.ok || parsed.date.getFullYear() < DATE_PICKER_YEAR_MIN || parsed.date.getFullYear() > DATE_PICKER_YEAR_MAX) {
       setLocalError(usesDmyMask ? DATE_PICKER_INVALID_MESSAGE : `Enter a valid date in ${effectiveDisplayFormat} format.`);
-      revertDraftToCommitted();
+      clearCommittedValue();
       return;
     }
 
@@ -347,7 +358,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
       })
     ) {
       setLocalError(DATE_PICKER_CONSTRAINT_MESSAGE);
-      revertDraftToCommitted();
+      clearCommittedValue();
       return;
     }
 
@@ -610,6 +621,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
             onClick={openCalendar}
             onKeyDown={handleDraftKeyDown}
             aria-invalid={!!mergedError}
+            data-entry-invalid={localError ? "true" : undefined}
             aria-haspopup="dialog"
             aria-expanded={isOpen}
             aria-describedby={
@@ -970,6 +982,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         error={mergedError}
         helperId={name ? `${name}-helper` : undefined}
         errorId={name ? `${name}-error` : undefined}
+        reserve={Boolean(label) && !hideLabel}
       />
     </div>
   );

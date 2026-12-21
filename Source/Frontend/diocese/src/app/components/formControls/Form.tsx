@@ -129,10 +129,22 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
   const noteSlot: { node?: ReactNode } = { node: readOnly || note ? <>{readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}{note}</> : undefined }
   const body = groupSections(children, noteSlot)
 
+  // A field that holds text it could not read (a date typed as 02/30/2026) marks itself `data-entry-invalid` and shows its own message: the save is refused and
+  // the field brought into view, instead of saving the form without that entry.
+  const submit: FormEventHandler<HTMLFormElement> = (event) => {
+    const refused = event.currentTarget.querySelector<HTMLElement>('[data-entry-invalid="true"]')
+    if (refused) {
+      event.preventDefault()
+      refused.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
+    onSubmit(event)
+  }
+
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <FormStateContext.Provider value={state}>
-      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
+      <form id={id} onSubmit={submit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
         {noteSlot.node}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {body}

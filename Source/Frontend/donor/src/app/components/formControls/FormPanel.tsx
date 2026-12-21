@@ -39,7 +39,8 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
   const headingId = useId()
   // The required fields inside report whether they hold a value; the header counts them unless the page passes its own `progress`.
   const [filled, setFilled] = useState<Record<string, boolean>>({})
-  const report = useCallback<ReportRequired>((key, value) => {
+  const [invalid, setInvalid] = useState<Record<string, true>>({})
+  const report = useCallback<ReportRequired>((key, value, hasError) => {
     setFilled((previous) => {
       if (value === undefined) {
         if (!(key in previous)) return previous
@@ -49,11 +50,19 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
       }
       return previous[key] === value ? previous : { ...previous, [key]: value }
     })
+    setInvalid((previous) => {
+      if (hasError) return previous[key] ? previous : { ...previous, [key]: true }
+      if (!(key in previous)) return previous
+      const next = { ...previous }
+      delete next[key]
+      return next
+    })
   }, [])
   const counted = useMemo<SectionProgress>(() => { const values = Object.values(filled); return { done: values.filter(Boolean).length, total: values.length } }, [filled])
   const progress = given ?? counted
   const hasProgress = progress !== undefined && progress.total > 0
-  const complete = hasProgress && progress.done >= progress.total
+  // A field of the section that shows an error (an invalid web address that is not required) keeps the header from saying Complete.
+  const complete = hasProgress && progress.done >= progress.total && Object.keys(invalid).length === 0
   return (
     <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-3 sm:px-4">
       <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">

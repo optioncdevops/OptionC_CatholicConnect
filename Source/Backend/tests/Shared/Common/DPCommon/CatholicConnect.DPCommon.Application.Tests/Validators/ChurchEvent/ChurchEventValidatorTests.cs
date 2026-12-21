@@ -245,5 +245,23 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.ChurchEvent
             Assert.Equal([DPCommonMessages.NewsFileKindInvalid], (await validator.ValidateAsync(new ChurchEventFileUploadDTO { EventId = 4, Kind = 3, File = File(_png, "g.png") })).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([DPCommonMessages.NewsFileRequired], (await validator.ValidateAsync(new ChurchEventFileUploadDTO { EventId = 4, Kind = 2 })).Errors.Select(error => error.ErrorMessage));
         }
+
+        [Fact]
+        public void Form_DescriptionTextOverTheLimit_IsRefused()
+        {
+            var input = Valid();
+            input.Description = "<p>" + new string('d', NewsLimits.DescriptionTextMaxLength + 1) + "</p>";
+
+            Assert.Equal([DPCommonMessages.NewsDescriptionTextTooLong], Errors(input));
+        }
+
+        [Fact]
+        public void Form_StartDateInYear9999_IsRefused()
+        {
+            var input = Valid();
+            input.StartDate = "9999-12-05";
+
+            Assert.Contains(DPCommonMessages.ChurchEventStartDateInvalid, Errors(input));
+        }
     }
 }

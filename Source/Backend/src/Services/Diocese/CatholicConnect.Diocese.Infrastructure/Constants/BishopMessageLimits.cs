@@ -8,6 +8,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>The longest Bishop's message accepted, as rich text HTML (the column is nvarchar(max); the request is bounded, the same value as the pastor message).</summary>
         public const int MessageMaxLength = 20000;
 
+        /// <summary>The most characters of text of a Bishop's message, the tags not counted (the editor's counter; owner request 2026-12-17, QA Communication report 2026-12-18).</summary>
+        public const int MessageTextMaxLength = 1000;
+
         /// <summary>The parameter size of an nvarchar(max) column (ADO.NET's -1), so the sanitised HTML is never cut.</summary>
         public const int UnboundedTextSize = -1;
 

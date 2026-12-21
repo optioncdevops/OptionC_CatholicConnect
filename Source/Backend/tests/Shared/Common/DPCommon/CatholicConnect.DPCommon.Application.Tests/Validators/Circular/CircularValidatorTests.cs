@@ -138,7 +138,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Circular
             var input = Valid();
             input.CircularNumber = new string('x', 50);
             input.ReadOutInstruction = new string('x', 300);
-            input.Content = new string('x', 100_000);
+            input.Content = "<p>" + new string('x', 997) + string.Concat(Enumerable.Repeat("<br>", 24749)) + "</p>";
             Assert.Empty(Errors(input));
         }
 
@@ -206,6 +206,36 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Circular
         public void Constructors_NullUser_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => new CircularDTOValidator(null!));
+        }
+
+        [Fact]
+        public void Form_ContentTextOverTheLimit_IsRefused()
+        {
+            var input = Valid();
+            input.Content = "<p>" + new string('c', NewsLimits.DescriptionTextMaxLength + 1) + "</p>";
+
+            Assert.Equal([DPCommonMessages.CircularContentTextTooLong], Errors(input));
+        }
+
+        [Theory]
+        [InlineData("2026/<b>")]
+        [InlineData("2026 ✨")]
+        [InlineData("A&B")]
+        public void Form_CircularNumberWithOtherCharacters_IsRefused(string number)
+        {
+            var input = Valid();
+            input.CircularNumber = number;
+
+            Assert.Equal([DPCommonMessages.CircularNumberInvalid], Errors(input));
+        }
+
+        [Fact]
+        public void Form_IssueDateInYear9999_IsRefused()
+        {
+            var input = Valid();
+            input.IssueDate = "9999-02-01";
+
+            Assert.Contains(DPCommonMessages.NewsletterIssueDateInvalid, Errors(input));
         }
     }
 }

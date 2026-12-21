@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
+import { richTextLength } from '@app/utilities/richText'
 import type { NotificationRecipientKind } from '../types/Notification.types'
 
 /*
@@ -6,8 +8,8 @@ import type { NotificationRecipientKind } from '../types/Notification.types'
  * only ones before the procedure; the limits mirror the legacy columns.
  */
 
-/** Column sizes of the legacy dbo.Notifications (Title varchar(100); Content varchar(max), so it has no limit here). */
-export const NOTIFICATION_FIELD_LIMITS = Object.freeze({ subject: 100 } as const)
+/** Column sizes of the legacy dbo.Notifications (Title varchar(100); Content varchar(max)) and the text limit of every rich-text field (1,000 characters, owner request 2026-12-17). */
+export const NOTIFICATION_FIELD_LIMITS = Object.freeze({ subject: 100, contentText: 1000 } as const)
 
 /** The school user groups a notification may address (legacy permission ids): 9 Administrators, 4 Staff. Parents and students are not offered. */
 export const NOTIFICATION_SCHOOL_USER_GROUPS: readonly { value: string; label: string }[] = Object.freeze([
@@ -32,6 +34,7 @@ export const NOTIFICATION_MESSAGES = Object.freeze({
   subjectRequired: 'Subject Is Required.',
   subjectTooLong: 'Subject Cannot Exceed 100 Characters.',
   contentRequired: 'Content Is Required.',
+  contentTooLong: 'Content Cannot Exceed 1,000 Characters.',
   startDateRequired: 'Start Date Is Required.',
   endDateRequired: 'End Date Is Required.',
   endBeforeStart: 'End Date Cannot Be Before Start Date.',
@@ -47,7 +50,7 @@ export const isNotificationRecipientKind = (value: unknown): value is Notificati
 export const notificationSchema = z
   .object({
     subject: z.string().trim().min(1, NOTIFICATION_MESSAGES.subjectRequired).max(NOTIFICATION_FIELD_LIMITS.subject, NOTIFICATION_MESSAGES.subjectTooLong),
-    content: z.string().trim().min(1, NOTIFICATION_MESSAGES.contentRequired),
+    content: z.string().trim().min(1, NOTIFICATION_MESSAGES.contentRequired).refine(hasRichText, NOTIFICATION_MESSAGES.contentRequired).refine((html) => richTextLength(html) <= NOTIFICATION_FIELD_LIMITS.contentText, NOTIFICATION_MESSAGES.contentTooLong),
     startDate: z.string().min(1, NOTIFICATION_MESSAGES.startDateRequired),
     endDate: z.string().min(1, NOTIFICATION_MESSAGES.endDateRequired),
     recipientIds: z.array(z.string()),

@@ -14,7 +14,7 @@ import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { useBishopMessage, useSaveBishopMessage } from '../hooks/useBishopMessage'
 import type { BishopMessageFormValues } from '../types/BishopMessage.types'
 import { BISHOP_MESSAGE_PATH, BISHOP_MESSAGE_TITLE, toBishopMessageFormValues, toBishopMessageInput } from '../utils/bishopMessageUtils'
-import { bishopMessageSchema } from '../validators/BishopMessage.validator'
+import { BISHOP_MESSAGE_FIELD_LIMITS, bishopMessageSchema } from '../validators/BishopMessage.validator'
 import { BishopMessageHistoryCard } from './partials/BishopMessageHistoryCard'
 
 /** The two tabs of the page. */
@@ -136,7 +136,7 @@ export default function BishopMessagePage() {
               <Button startIcon={<Icon as={RotateCcw} />} id="btnUseMyBishopMessageText" variant="outline" onClick={handleUseMyText}>Use My Text</Button>
             </Show>
             <Show when={lastUpdated}><Text id="txtBishopMessageUpdated" tone="muted">{lastUpdated}</Text></Show>
-            <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} />
+            <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} maxLength={BISHOP_MESSAGE_FIELD_LIMITS.messageText} />
           </Stack>
 
           <FormActions variant="footer">
