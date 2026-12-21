@@ -12,9 +12,8 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncementList, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementDateRange, AnnouncementSummary } from '../types/Announcement.types'
-import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, INITIAL_ANNOUNCEMENT_TABLE_STATE, defaultAnnouncementRange, toAnnouncementQuery } from '../utils/announcementUtils'
+import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, INITIAL_ANNOUNCEMENT_TABLE_STATE, defaultAnnouncementRange, displayAnnouncementTitle, toAnnouncementQuery } from '../utils/announcementUtils'
 import { validateAnnouncementRange } from '../validators/Announcement.validator'
-import { AnnouncementViewModal } from './partials/AnnouncementViewModal'
 
 /**
  * The announcements the signed-in user may see (legacy `announcement`): paged, sorted and searched on the server, latest start date first. A user who may write gets a date range that opens
@@ -31,7 +30,6 @@ export default function AnnouncementListPage() {
   const [state, setState] = useState<TableState>(INITIAL_ANNOUNCEMENT_TABLE_STATE)
   const [range, setRange] = useState<AnnouncementDateRange>(defaultAnnouncementRange)
   const [appliedRange, setAppliedRange] = useState<AnnouncementDateRange>(defaultAnnouncementRange)
-  const [viewId, setViewId] = useState<number | null>(null)
   const [toDelete, setToDelete] = useState<AnnouncementSummary | null>(null)
   //#endregion
 
@@ -48,6 +46,8 @@ export default function AnnouncementListPage() {
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
+  const openView = (id: number) => { void navigate(ANNOUNCEMENT_PATHS.view, { state: { id } }) }
+
   const handleConfirmDelete = () => {
     if (!toDelete) return
     remove.mutate(toDelete.id, {
@@ -60,18 +60,18 @@ export default function AnnouncementListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<AnnouncementSummary>[]>(() => [
     { id: 'postTo', header: 'Post To', accessorKey: 'postTo', enableSorting: false },
-    { id: 'title', header: 'Announcement Title', accessorKey: 'title' },
+    { id: 'title', header: 'Announcement Title', accessorFn: (announcement) => displayAnnouncementTitle(announcement.title) },
     { id: 'dateFrom', header: 'Date From', accessorFn: (announcement) => formatDate(announcement.dateFrom) },
     { id: 'dateTo', header: 'Date To', accessorFn: (announcement) => formatDate(announcement.dateTo) },
     actionsColumn<AnnouncementSummary>((announcement) => [
-      { key: 'view', id: 'menuItemViewAnnouncement', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(announcement.id) } },
+      { key: 'view', id: 'menuItemViewAnnouncement', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(ANNOUNCEMENT_PATHS.view, { state: { id: announcement.id } }) } },
       ...(access.canWrite && announcement.isAuthor
         ? [
             { key: 'edit', id: 'menuItemEditAnnouncement', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(ANNOUNCEMENT_PATHS.edit, { state: { id: announcement.id } }) } },
             { key: 'delete', id: 'menuItemDeleteAnnouncement', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(announcement) } },
           ]
         : []),
-    ], (announcement) => announcement.title),
+    ], (announcement) => displayAnnouncementTitle(announcement.title)),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -101,20 +101,19 @@ export default function AnnouncementListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="announcements"
-        onRowClick={(row) => { setViewId(row.id) }}
+        onRowClick={(row) => { openView(row.id) }}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         emptyTitle="No Announcements Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first announcement.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <AnnouncementViewModal id={viewId} onClose={() => { setViewId(null) }} />
       <ConfirmDialog
         id="dlgDeleteAnnouncement"
         open={toDelete !== null}
         title="Delete Announcement"
         message="Are you sure to delete this Announcement? This cannot be undone."
-        recordName={toDelete?.title}
+        recordName={toDelete ? displayAnnouncementTitle(toDelete.title) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

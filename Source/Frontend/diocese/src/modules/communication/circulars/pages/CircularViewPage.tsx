@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Ban, ListChecks, Pencil, RotateCcw } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, ArrowRight, Ban, CalendarCheck, Globe, Hash, ListChecks, Pencil, RotateCcw, Tag, UserRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Row, Show, StatCard, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, CollapsibleCard, Icon, IconFact, PageSpinner, RecordHero, RecordSection, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
@@ -11,16 +11,16 @@ import { CircularAttachmentsCard } from '../components/CircularAttachmentsCard'
 import { CircularStatusBadges } from '../components/CircularStatusBadges'
 import { CircularStatusDialog, type CircularStatusTarget } from '../components/CircularStatusDialog'
 import { useCircularItem } from '../hooks/useCircular'
-import { CIRCULARS_PATH, attachmentsOf, circularFileOf, circularIdFromState, circularIssueText, isPublishedCircular, isWithdrawnCircular } from '../utils/circularUtils'
+import { CIRCULARS_PATH, attachmentsOf, circularFileOf, circularIdFromState, isPublishedCircular, isWithdrawnCircular } from '../utils/circularUtils'
 import { CircularOpenButton } from './partials/CircularOpenButton'
 
 const PAGE_TITLE = 'Circulars'
 
 /**
- * One circular read only (`/view-circular`, the id in `location.state`): the number, the title, the badges (Featured, Withdrawn, Superseded with a link to the new
- * circular, a link to the circular it supersedes), issued by, category, language, the dates, the read-out instruction, the short description, the content, Open
- * Circular (the PDF saved under its original name), the attachments, the publishing window and the audience. For a manager a circular that requires acknowledgment
- * shows the acknowledgment summary with a link to the report. Edit and Withdraw / Republish only where the API says `isEditable`.
+ * One circular read only (`/view-circular`, the id in `location.state`), in the Communication view layout: the hero (issue date tile, category, Featured, Withdrawn,
+ * Superseded with a link to the new circular, a link to the circular it supersedes, the title, the short description, the number, issued by, language and dates
+ * as facts, the read-out instruction, the content, Open Circular), then the acknowledgment summary for a manager of a circular that requires it (with a link to
+ * the report), the attachments, the publishing window and the audience. Edit and Withdraw / Republish only where the API says `isEditable`.
  */
 export default function CircularViewPage() {
   //#region Hooks
@@ -67,76 +67,82 @@ export default function CircularViewPage() {
           </Row>
         }
       />
-      <PagePanel>
-        <SecondaryCard id="sectionCircularView" title={item.title} description={circularIssueText(item.circularNumber, item.issueDate)}>
-          <Stack gap={4}>
-            <Row gap={2} wrap>
-              <Badge tone="primary">{item.categoryName}</Badge>
-              <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
-              <CircularStatusBadges status={item.status} isSuperseded={item.supersededById !== null} showStatus={item.isEditable} />
-            </Row>
-            <Show when={item.supersededById !== null || item.supersedesId !== null}>
-              <Row gap={2} wrap>
-                <Show when={item.supersededById !== null}>
-                  <Button id="btnViewSupersededBy" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersededById !== null) openCircular(item.supersededById) }}>
-                    {`Superseded By ${item.supersededByNumber ?? ''}`}
-                  </Button>
-                </Show>
-                <Show when={item.supersedesId !== null}>
-                  <Button id="btnViewSupersedes" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersedesId !== null) openCircular(item.supersedesId) }}>
-                    {`Supersedes ${item.supersedesNumber ?? ''}`}
-                  </Button>
-                </Show>
-              </Row>
+      <RecordHero
+        id="sectionCircularView"
+        date={item.issueDate}
+        badges={
+          <>
+            <CircularStatusBadges status={item.status} isSuperseded={item.supersededById !== null} showStatus={item.isEditable} />
+            <Badge tone="primary">{item.categoryName}</Badge>
+            <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+          </>
+        }
+        title={item.title}
+        subtitle={item.shortDescription}
+        facts={
+          <>
+            <IconFact id="txtCircularNumber" icon={Hash} label="Circular Number" value={item.circularNumber} hint={formatDate(item.issueDate)} />
+            <IconFact id="txtCircularIssuedBy" icon={UserRound} label="Issued By" value={item.issuedByName} />
+            <IconFact id="txtCircularCategory" icon={Tag} label="Category" value={item.categoryName} hint={item.languageName} />
+            <IconFact id="txtCircularEffectiveDate" icon={CalendarCheck} label="Effective Date" value={formatDate(item.effectiveDate)} />
+            <Show when={item.isAcknowledgmentRequired}>
+              <IconFact id="txtCircularAcknowledgmentDueDate" icon={ListChecks} label="Acknowledgment Due Date" value={formatDate(item.acknowledgmentDueDate)} />
             </Show>
-            <Grid cols={3}>
-              <Fact id="txtCircularIssuedBy" label="Issued By" value={item.issuedByName} />
-              <Fact id="txtCircularCategory" label="Category" value={item.categoryName} />
-              <Fact id="txtCircularLanguage" label="Language" value={item.languageName} />
-              <Fact id="txtCircularIssueDate" label="Issue Date" value={formatDate(item.issueDate)} />
-              <Fact id="txtCircularEffectiveDate" label="Effective Date" value={formatDate(item.effectiveDate)} />
-              <Show when={item.isAcknowledgmentRequired}>
-                <Fact id="txtCircularAcknowledgmentDueDate" label="Acknowledgment Due Date" value={formatDate(item.acknowledgmentDueDate)} />
-              </Show>
-            </Grid>
-            <Show when={item.readOutInstruction}>
-              <Alert tone="info" title="Read-Out Instruction">{item.readOutInstruction}</Alert>
+          </>
+        }
+      >
+        <Show when={item.supersededById !== null || item.supersedesId !== null}>
+          <Row gap={2} wrap>
+            <Show when={item.supersededById !== null}>
+              <Button id="btnViewSupersededBy" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersededById !== null) openCircular(item.supersededById) }}>
+                {`Superseded By ${item.supersededByNumber ?? ''}`}
+              </Button>
             </Show>
-            <Text id="txtCircularShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
-            <RichTextView id="txtCircularContent" value={item.content} />
-            <Row gap={2} wrap>
-              <CircularOpenButton id="btnOpenCircular" circularId={item.id} title={item.title} hasFile={item.hasFile} fileName={circularFileOf(files)?.originalName} pageTitle={PAGE_TITLE} />
-            </Row>
-          </Stack>
-        </SecondaryCard>
-        {acknowledgment
-          ? (
-              <SecondaryCard
-                id="sectionCircularAcknowledgmentSummary"
-                title="Acknowledgment"
-                actions={<Button id="btnViewCircularAcknowledgments" variant="outline" size="sm" startIcon={<Icon as={ListChecks} />} onClick={() => { void navigate('/circular-acknowledgments', { state: { id: item.id } }) }}>View Report</Button>}
-              >
+            <Show when={item.supersedesId !== null}>
+              <Button id="btnViewSupersedes" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersedesId !== null) openCircular(item.supersedesId) }}>
+                {`Supersedes ${item.supersedesNumber ?? ''}`}
+              </Button>
+            </Show>
+          </Row>
+        </Show>
+        <Show when={item.readOutInstruction}>
+          <Alert tone="info" title="Read-Out Instruction">{item.readOutInstruction}</Alert>
+        </Show>
+        <RecordSection id="sectionCircularAbout" title="About The Circular">
+          <RichTextView id="txtCircularContent" value={item.content} />
+        </RecordSection>
+        <Row gap={2} wrap>
+          <CircularOpenButton id="btnOpenCircular" circularId={item.id} title={item.title} hasFile={item.hasFile} fileName={circularFileOf(files)?.originalName} pageTitle={PAGE_TITLE} />
+        </Row>
+      </RecordHero>
+      {acknowledgment
+        ? (
+            <CollapsibleCard id="sectionCircularAcknowledgmentSummary" icon={ListChecks} title="Acknowledgment">
+              <Stack gap={4}>
                 <Grid cols="kpi">
                   <StatCard id="txtCircularAcknowledgmentTotal" label="Total" value={intToText(acknowledgment.total)} />
                   <StatCard id="txtCircularAcknowledgmentAcknowledged" label="Acknowledged" value={intToText(acknowledgment.acknowledged)} tone="primary" />
                   <StatCard id="txtCircularAcknowledgmentPending" label="Pending" value={intToText(acknowledgment.pending)} tone="warning" />
                   <StatCard id="txtCircularAcknowledgmentOverdue" label="Overdue" value={intToText(acknowledgment.overdue)} tone="danger" />
                 </Grid>
-              </SecondaryCard>
-            )
-          : null}
-        <Show when={attachments.length > 0}>
-          <CircularAttachmentsCard circularId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
-        </Show>
-        <SecondaryCard id="sectionCircularAudienceView" title="Publishing And Audience">
-          <Grid cols={2}>
-            <Fact id="txtCircularPublishAt" label="Publish At" value={formatDateTime(item.publishAt)} />
-            <Fact id="txtCircularExpiresAt" label="Expires At" value={formatDateTime(item.expiresAt)} />
-            <Fact id="txtCircularParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
-            <Fact id="txtCircularRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
-          </Grid>
-        </SecondaryCard>
-      </PagePanel>
+                <Row gap={2}>
+                  <Button id="btnViewCircularAcknowledgments" variant="outline" size="sm" startIcon={<Icon as={ListChecks} />} onClick={() => { void navigate('/circular-acknowledgments', { state: { id: item.id } }) }}>View Report</Button>
+                </Row>
+              </Stack>
+            </CollapsibleCard>
+          )
+        : null}
+      <Show when={attachments.length > 0}>
+        <CircularAttachmentsCard circularId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} />
+      </Show>
+      <CollapsibleCard id="sectionCircularAudienceView" icon={Globe} title="Publishing And Audience">
+        <Grid cols={4}>
+          <Fact id="txtCircularPublishAt" label="Published At" value={formatDateTime(item.publishAt)} />
+          <Fact id="txtCircularExpiresAt" label="Expires At" value={item.expiresAt ? formatDateTime(item.expiresAt) : 'No Expiration'} />
+          <Fact id="txtCircularParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
+          <Fact id="txtCircularRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
+        </Grid>
+      </CollapsibleCard>
       <CircularStatusDialog target={toToggle} pageTitle={PAGE_TITLE} onClose={() => { setToToggle(null) }} />
     </Stack>
   )

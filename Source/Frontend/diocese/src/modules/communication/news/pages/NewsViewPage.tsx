@@ -1,8 +1,8 @@
-import { ArrowLeft, ExternalLink, Pencil } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Clock, Eye, ExternalLink, Globe, Pencil, Tag, UserRound } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, ProgressRing, RichTextView, SecondaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, CollapsibleCard, Icon, IconFact, PageSpinner, ProgressRing, RecordHero, RecordSection, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime, toInputTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
@@ -17,9 +17,9 @@ import { NEWS_FILE_KIND } from '../validators/News.validator'
 const PAGE_TITLE = 'News'
 
 /**
- * One news item read only (`/view-news`, the id in `location.state`): the banner, the title, the date line, the author, the category, the short description,
- * the rich text, the video and source links, the gallery, the attachments (downloaded through the API) and the tags, then the publishing window and the audience
- * (parishes and roles). Edit only where the API says `isEditable`.
+ * One news item read only (`/view-news`, the id in `location.state`), in the Communication view layout: the banner, the hero (date tile, status, category, type,
+ * title, short description, date, author and category facts, the rich text, the video and source links, the tags), then the publishing window and the audience,
+ * the viewed share, the gallery and the attachments (downloaded through the API). Edit only where the API says `isEditable`.
  */
 export default function NewsViewPage() {
   //#region Hooks
@@ -53,62 +53,75 @@ export default function NewsViewPage() {
           </Row>
         }
       />
-      <PagePanel>
-        <Show when={item.hasBanner}>
-          <NewsBannerTile newsId={item.id} name={item.bannerOriginalName ?? item.title} />
-        </Show>
-        <SecondaryCard id="sectionNewsView" title={item.title} description={joinFilled([formatDate(item.newsDate), toInputTime(item.newsTime), item.author ? `By ${item.author}` : null], ' | ')}>
-          <Stack gap={4}>
-            <Row gap={2} wrap>
-              <Badge tone="primary">{item.categoryName}</Badge>
-              <Badge tone="neutral">{newsTypeName(item.newsType)}</Badge>
-              <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
-              <Show when={item.isEditable}><Badge tone={newsStatusTone(item.status)} dot>{newsStatusName(item.status)}</Badge></Show>
-            </Row>
-            <Text id="txtNewsShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
-            <RichTextView id="txtNewsDescription" value={item.description} />
-            <Row gap={2} wrap>
-              <Show when={item.videoUrl}>
-                <Button id="btnOpenNewsVideo" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.videoUrl ?? '') }}>Open Video</Button>
-              </Show>
-              <Show when={item.sourceUrl}>
-                <Button id="btnOpenNewsSource" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.sourceUrl ?? '') }}>Open Source</Button>
-              </Show>
-            </Row>
-            <Show when={tags.length > 0}>
-              <Row gap={2} wrap>
-                <Text as="span" tone="muted">Tags:</Text>
-                {tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
-              </Row>
+      <Show when={item.hasBanner}>
+        <NewsBannerTile newsId={item.id} name={item.bannerOriginalName ?? item.title} />
+      </Show>
+      <RecordHero
+        id="sectionNewsView"
+        date={item.newsDate}
+        badges={
+          <>
+            <Show when={item.isEditable}><Badge tone={newsStatusTone(item.status)} dot>{newsStatusName(item.status)}</Badge></Show>
+            <Badge tone="primary">{item.categoryName}</Badge>
+            <Badge tone="neutral">{newsTypeName(item.newsType)}</Badge>
+            <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+          </>
+        }
+        title={item.title}
+        subtitle={item.shortDescription}
+        facts={
+          <>
+            <IconFact id="txtNewsDate" icon={Clock} label="Date" value={formatDate(item.newsDate)} hint={toInputTime(item.newsTime)} />
+            <IconFact id="txtNewsAuthor" icon={UserRound} label="Author" value={item.author} />
+            <IconFact id="txtNewsCategory" icon={Tag} label="Category" value={item.categoryName} />
+          </>
+        }
+      >
+        <RecordSection id="sectionNewsAbout" title="About The News">
+          <RichTextView id="txtNewsDescription" value={item.description} />
+        </RecordSection>
+        <Show when={item.videoUrl || item.sourceUrl}>
+          <Row gap={2} wrap>
+            <Show when={item.videoUrl}>
+              <Button id="btnOpenNewsVideo" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.videoUrl ?? '') }}>Open Video</Button>
             </Show>
-          </Stack>
-        </SecondaryCard>
-        <SecondaryCard id="sectionNewsAudienceView" title="Publishing And Audience">
-          <Grid cols={2}>
-            <Fact id="txtNewsPublishAt" label="Publish At" value={formatDateTime(item.publishAt)} />
-            <Fact id="txtNewsExpiresAt" label="Expires At" value={formatDateTime(item.expiresAt)} />
-            <Fact id="txtNewsParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
-            <Fact id="txtNewsRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
-          </Grid>
-        </SecondaryCard>
-        <Show when={reach}>
-          <SecondaryCard id="sectionNewsReach" title="Viewed">
-            <Row gap={6}>
-              <ProgressRing value={reach?.viewed ?? 0} max={reach?.audience ?? 0} size={112} label={`${String(reach?.percent ?? 0)}%`} name="Viewed Users" />
-              <Stack gap={1}>
-                <Text id="txtNewsViewedCount" size="lg" weight="semibold">{`${String(reach?.viewed ?? 0)} Of ${String(reach?.audience ?? 0)} Users`}</Text>
-                <Text id="txtNewsViewedPercent" tone="muted">{`${String(reach?.percent ?? 0)}% Viewed, ${String((reach?.audience ?? 0) - (reach?.viewed ?? 0))} Not Viewed Yet`}</Text>
-              </Stack>
-            </Row>
-          </SecondaryCard>
+            <Show when={item.sourceUrl}>
+              <Button id="btnOpenNewsSource" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.sourceUrl ?? '') }}>Open Source</Button>
+            </Show>
+          </Row>
         </Show>
-        <Show when={images.length > 0}>
-          <NewsGalleryCard newsId={item.id} images={images} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
+        <Show when={tags.length > 0}>
+          <Row gap={2} wrap>
+            <Text as="span" tone="muted">Tags:</Text>
+            {tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
+          </Row>
         </Show>
-        <Show when={attachments.length > 0}>
-          <NewsAttachmentsCard newsId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
-        </Show>
-      </PagePanel>
+      </RecordHero>
+      <CollapsibleCard id="sectionNewsAudienceView" icon={Globe} title="Publishing And Audience">
+        <Grid cols={4}>
+          <Fact id="txtNewsPublishAt" label="Published At" value={formatDateTime(item.publishAt)} />
+          <Fact id="txtNewsExpiresAt" label="Expires At" value={item.expiresAt ? formatDateTime(item.expiresAt) : 'No Expiration'} />
+          <Fact id="txtNewsParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
+          <Fact id="txtNewsRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
+        </Grid>
+      </CollapsibleCard>
+      <Show when={reach}>
+        <CollapsibleCard id="sectionNewsReach" icon={Eye} title="Viewed">
+          <Row gap={6}>
+            <ProgressRing value={reach?.viewed ?? 0} max={reach?.audience ?? 0} size={112} label={`${String(reach?.percent ?? 0)}%`} name="Viewed Users" />
+            <Stack gap={1}>
+              <Text id="txtNewsViewedCount" size="lg" weight="semibold">{`${String(reach?.viewed ?? 0)} Of ${String(reach?.audience ?? 0)} Users`}</Text>
+              <Text id="txtNewsViewedPercent" tone="muted">{`${String(reach?.percent ?? 0)}% Viewed, ${String((reach?.audience ?? 0) - (reach?.viewed ?? 0))} Not Viewed Yet`}</Text>
+            </Stack>
+          </Row>
+        </CollapsibleCard>
+      </Show>
+      <Show when={images.length > 0}>
+        <NewsGalleryCard newsId={item.id} images={images} canWrite={false} pageTitle={PAGE_TITLE} />
+      </Show>
+      <Show when={attachments.length > 0}>
+        <NewsAttachmentsCard newsId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} />
+      </Show>
     </Stack>
   )
   //#endregion

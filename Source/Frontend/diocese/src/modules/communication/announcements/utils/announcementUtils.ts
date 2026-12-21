@@ -1,14 +1,17 @@
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
-import { plainTextToRichText } from '@app/utilities/richText'
+import { plainTextToRichText, richTextToPlain } from '@app/utilities/richText'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
 
 /** The page title and toast title of the Announcements screens. */
 export const ANNOUNCEMENT_TITLE = 'Announcements'
 
-/** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), and the add and edit form (the id travels in `location.state`). */
-export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement' } as const)
+/** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), the add and edit form and the view (the id travels in `location.state`). */
+export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement', view: '/view-announcement' } as const)
+
+/** The title as shown on the list, the view and the delete dialog: any tags removed and the common entities decoded, as the legacy page shows it (the stored title is unchanged). */
+export const displayAnnouncementTitle = (title: string | null | undefined): string => richTextToPlain(title)
 
 /** The date range the list opens with: from one month before today to one month after it. */
 export const defaultAnnouncementRange = (): AnnouncementDateRange => {

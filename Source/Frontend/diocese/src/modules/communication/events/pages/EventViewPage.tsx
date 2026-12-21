@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, CalendarDays, ExternalLink, FileText, MapPin, Pencil, Video } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarDays, Clock, ExternalLink, FileText, Globe, MapPin, Pencil, Repeat, Ticket, UserRound, Video } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, CollapsibleCard, Icon, IconFact, PageSpinner, RecordHero, RecordSection, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
@@ -75,54 +75,61 @@ export default function EventViewPage() {
           </Row>
         }
       />
-      <PagePanel>
-        <Show when={item.hasBanner}>
-          <EventBannerTile eventId={item.id} name={item.bannerOriginalName ?? item.title} />
+      <Show when={item.hasBanner}>
+        <EventBannerTile eventId={item.id} name={item.bannerOriginalName ?? item.title} />
+      </Show>
+      <RecordHero
+        id="cardEventView"
+        date={item.startDate}
+        badges={
+          <>
+            <Show when={item.isEditable}><Badge tone={eventStatusTone(item.status)} dot>{eventStatusName(item.status)}</Badge></Show>
+            <Badge tone="primary">{item.categoryName}</Badge>
+            <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+          </>
+        }
+        title={item.title}
+        subtitle={item.shortDescription}
+        facts={
+          <>
+            <IconFact id="txtEventTime" icon={Clock} label="Time" value={timeText} hint={dateText} />
+            <IconFact id="txtEventLocation" icon={MapPin} label="Location" value={eventLocationText(item)} />
+            <IconFact id="txtEventRegistration" icon={Ticket} label="Registration" value={eventRegistrationText(item)} />
+            <IconFact id="txtEventContact" icon={UserRound} label="Contact" value={joinFilled([item.contactName, item.contactEmail, item.contactPhone], ' | ')} />
+          </>
+        }
+      >
+        <RecordSection id="sectionEventAbout" title="About The Event">
+          <RichTextView id="txtEventDescription" value={item.description} />
+        </RecordSection>
+        <Show when={item.scheduleNote}>
+          <Text id="txtEventScheduleNote" tone="muted">{item.scheduleNote}</Text>
         </Show>
-        <Stack gap={4}>
-          <SecondaryCard id="sectionEventView" title={item.title} description={joinFilled([dateText, timeText === '-' ? null : timeText, recurrenceText], ' | ')}>
-            <Stack gap={4}>
-              <Row gap={2} wrap>
-                <Badge tone="primary">{item.categoryName}</Badge>
-                <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
-                <Show when={item.isEditable}><Badge tone={eventStatusTone(item.status)} dot>{eventStatusName(item.status)}</Badge></Show>
-              </Row>
-              <Show when={item.scheduleNote}>
-                <Text id="txtEventScheduleNote" tone="muted">{item.scheduleNote}</Text>
-              </Show>
-              <Text id="txtEventShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
-              <RichTextView id="txtEventDescription" value={item.description} />
-            </Stack>
-          </SecondaryCard>
-          <SecondaryCard id="sectionEventDetails" title="Details">
-            <Stack gap={4}>
-              <Fact id="txtEventLocation" label="Location" value={eventLocationText(item)} />
-              <Fact id="txtEventDate" label="Date" value={joinFilled([dateText, recurrenceText], ' | ')} />
-              <Fact id="txtEventTime" label="Time" value={timeText} />
-              <Fact id="txtEventRegistration" label="Registration" value={eventRegistrationText(item)} />
-              <Fact id="txtEventContact" label="Contact" value={joinFilled([item.contactName, item.contactEmail, item.contactPhone], ' | ')} />
-              <Stack gap={2}>
-                <Show when={item.mapUrl}>
-                  <Button id="btnOpenEventMap" variant="outline" startIcon={<Icon as={MapPin} />} onClick={() => { openInNewTab(item.mapUrl ?? '') }}>Open Map</Button>
-                </Show>
-                <Show when={item.onlineMeetingUrl}>
-                  <Button id="btnJoinEventOnline" variant="outline" startIcon={<Icon as={Video} />} onClick={() => { openInNewTab(item.onlineMeetingUrl ?? '') }}>Join Online</Button>
-                </Show>
-                <Show when={item.isRegistrationRequired && item.registrationUrl}>
-                  <Button id="btnOpenEventRegistration" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.registrationUrl ?? '') }}>Register</Button>
-                </Show>
-              </Stack>
-            </Stack>
-          </SecondaryCard>
-        </Stack>
-        <Show when={flyer}>
-          <EventFlyerCard eventId={item.id} flyer={flyer} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
+        <Show when={recurrenceText}>
+          <Row gap={2}><Icon as={Repeat} /><Text id="txtEventRecurrence">{recurrenceText}</Text></Row>
+        </Show>
+        <Show when={item.mapUrl || item.onlineMeetingUrl || (item.isRegistrationRequired && item.registrationUrl)}>
+          <Row gap={2} wrap>
+            <Show when={item.mapUrl}>
+              <Button id="btnOpenEventMap" variant="outline" startIcon={<Icon as={MapPin} />} onClick={() => { openInNewTab(item.mapUrl ?? '') }}>Open Map</Button>
+            </Show>
+            <Show when={item.onlineMeetingUrl}>
+              <Button id="btnJoinEventOnline" variant="outline" startIcon={<Icon as={Video} />} onClick={() => { openInNewTab(item.onlineMeetingUrl ?? '') }}>Join Online</Button>
+            </Show>
+            <Show when={item.isRegistrationRequired && item.registrationUrl}>
+              <Button id="btnOpenEventRegistration" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(item.registrationUrl ?? '') }}>Register</Button>
+            </Show>
+          </Row>
+        </Show>
+      </RecordHero>
+      <Show when={flyer}>
+          <EventFlyerCard eventId={item.id} flyer={flyer} canWrite={false} pageTitle={PAGE_TITLE} />
         </Show>
         <Show when={images.length > 0}>
-          <EventGalleryCard eventId={item.id} images={images} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
+          <EventGalleryCard eventId={item.id} images={images} canWrite={false} pageTitle={PAGE_TITLE} />
         </Show>
         <Show when={related.length > 0}>
-          <SecondaryCard id="sectionEventRelated" title={`More ${item.categoryName} Events`}>
+          <CollapsibleCard id="sectionEventRelated" icon={CalendarDays} title={`More ${item.categoryName} Events`}>
             <Stack gap={2}>
               {related.map((other) => (
                 <Row key={other.id} gap={3} wrap>
@@ -139,17 +146,16 @@ export default function EventViewPage() {
                 </Row>
               ))}
             </Stack>
-          </SecondaryCard>
+          </CollapsibleCard>
         </Show>
-        <SecondaryCard id="sectionEventAudienceView" title="Publishing And Audience">
-          <Grid cols={2}>
-            <Fact id="txtEventPublishAt" label="Publish At" value={formatDateTime(item.publishAt)} />
-            <Fact id="txtEventExpiresAt" label="Expires At" value={formatDateTime(item.expiresAt)} />
+        <CollapsibleCard id="sectionEventAudienceView" icon={Globe} title="Publishing And Audience">
+          <Grid cols={4}>
+            <Fact id="txtEventPublishAt" label="Published At" value={formatDateTime(item.publishAt)} />
+            <Fact id="txtEventExpiresAt" label="Expires At" value={item.expiresAt ? formatDateTime(item.expiresAt) : 'No Expiration'} />
             <Fact id="txtEventParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
             <Fact id="txtEventRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
           </Grid>
-        </SecondaryCard>
-      </PagePanel>
+        </CollapsibleCard>
       <ConvertToNewsModal target={toConvert} pageTitle={PAGE_TITLE} onClose={() => { setToConvert(null) }} />
     </Stack>
   )
