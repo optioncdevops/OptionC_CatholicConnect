@@ -195,10 +195,10 @@ function NewsForm({ id }: { id: number | undefined }) {
               <FormTextarea control={control} id="txtaNewsShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={NEWS_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormRichTextEditor control={control} id="txtaNewsDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} disabled={!canWrite} />
+              <FormRichTextEditor control={control} id="txtaNewsDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} maxLength={NEWS_FIELD_LIMITS.descriptionText} disabled={!canWrite} />
             </FormSpan>
             <FormSpan span={2}>
-              <FormTagInput control={control} id="txtNewsTags" name="tags" label="Tags" hint="Press Enter to add each tag." placeholder="Enter tags" maxTags={NEWS_FIELD_LIMITS.tagsMax} disabled={!canWrite} />
+              <FormTagInput control={control} id="txtNewsTags" name="tags" label="Tags" hint="Press Enter to add each tag." placeholder="Enter tags" maxTags={NEWS_FIELD_LIMITS.tagsMax} maxTagLength={NEWS_FIELD_LIMITS.tag} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>

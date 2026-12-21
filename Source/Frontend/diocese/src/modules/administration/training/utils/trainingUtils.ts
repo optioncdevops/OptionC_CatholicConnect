@@ -260,7 +260,7 @@ const CERTIFICATION_FALLBACK = Object.freeze({ startYearsAhead: 5, earliestEndYe
 
 /**
  * The certification tab from the legacy answer. Every staff member is listed (the legacy page hid the people with no current period); a
- * person without one shows the diocese's default years and cannot be saved here (open question 32 of Inventory E). The rows carry the
+ * person without one can save a first period with period id 0, as on the original MVC page. The rows carry the
  * user id and the period id, so a person with two current periods gets two rows.
  */
 export const toCertificationPeriods = (data: LegacyCertificationListPage | null | undefined, today: string = todayIsoDate()): CertificationPeriods => {

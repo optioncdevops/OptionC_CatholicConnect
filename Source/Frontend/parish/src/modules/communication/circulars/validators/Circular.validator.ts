@@ -1,9 +1,12 @@
 import { z } from 'zod'
+import { richTextLength } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { CircularFile } from '../types/Circular.types'
 
 /** The column sizes of dbo.Circular and the rules of the Circular validators (DPCommon, Circulars contract section 1); the API is authoritative. */
-export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, readOutInstruction: 300 } as const)
+export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, contentText: 1000, readOutInstruction: 300 } as const)
+/** The characters a circular number may hold (`CIR/2026/001`, `2026-14`): the same rule as `CircularLimits.CircularNumberPattern` of the API. */
+export const CIRCULAR_NUMBER_PATTERN = /^[A-Za-z0-9 ./-]*$/
 
 /** The file rules of the API: one circular file PDF of at most 10 MB, at most 10 attachments PDF, PNG or JPEG of at most 10 MB each. */
 export const CIRCULAR_FILE_LIMITS = Object.freeze({
@@ -41,6 +44,8 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   circularNumberTooLong: 'Circular Number Must Be 50 Characters Or Fewer.',
   readOutInstructionTooLong: 'Read-Out Instruction Must Be 300 Characters Or Fewer.',
   contentTooLong: 'Content Must Be 100,000 Characters Or Fewer.',
+  contentTextTooLong: 'Content Must Be 1,000 Characters Or Fewer.',
+  circularNumberInvalid: 'Circular Number Can Hold Only Letters, Digits, Spaces And . - /',
   effectiveDateBeforeIssueDate: 'Effective Date Must Be On Or After Issue Date.',
   statusInvalid: 'Status Is Not Valid.',
   publishAtRequired: 'Publish At Is Required.',
@@ -61,14 +66,14 @@ export const CIRCULAR_MESSAGES = Object.freeze({
  */
 export const circularSchema = z
   .object({
-    circularNumber: z.string().trim().max(CIRCULAR_FIELD_LIMITS.circularNumber, CIRCULAR_MESSAGES.circularNumberTooLong),
+    circularNumber: z.string().trim().max(CIRCULAR_FIELD_LIMITS.circularNumber, CIRCULAR_MESSAGES.circularNumberTooLong).regex(CIRCULAR_NUMBER_PATTERN, CIRCULAR_MESSAGES.circularNumberInvalid),
     title: z.string().trim().min(1, CIRCULAR_MESSAGES.titleRequired).max(CIRCULAR_FIELD_LIMITS.title, CIRCULAR_MESSAGES.titleTooLong),
     issueDate: z.string().min(1, CIRCULAR_MESSAGES.issueDateInvalid),
     issuedById: z.string().min(1, CIRCULAR_MESSAGES.issuedByRequired),
     categoryId: z.string().min(1, CIRCULAR_MESSAGES.categoryRequired),
     languageId: z.string(),
     shortDescription: z.string().trim().min(1, CIRCULAR_MESSAGES.shortDescriptionRequired).max(CIRCULAR_FIELD_LIMITS.shortDescription, CIRCULAR_MESSAGES.shortDescriptionTooLong),
-    content: z.string().max(CIRCULAR_FIELD_LIMITS.content, CIRCULAR_MESSAGES.contentTooLong),
+    content: z.string().max(CIRCULAR_FIELD_LIMITS.content, CIRCULAR_MESSAGES.contentTooLong).refine((html) => richTextLength(html) <= CIRCULAR_FIELD_LIMITS.contentText, CIRCULAR_MESSAGES.contentTextTooLong),
     effectiveDate: z.string(),
     readOutInstruction: z.string().trim().max(CIRCULAR_FIELD_LIMITS.readOutInstruction, CIRCULAR_MESSAGES.readOutInstructionTooLong),
     supersedesId: z.string(),

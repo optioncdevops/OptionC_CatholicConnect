@@ -407,6 +407,7 @@ const InputFieldInner = <TFieldValues extends FieldValues = FieldValues>({
             error={mergedError}
             helperId={showSuccess && validMessage ? validId : helperId}
             errorId={errorId}
+            reserve={Boolean(label) && !hideLabel}
             helperClassName={cn(
               helperTextClassName,
               isAuthVariant && authFieldHelperTextClass,

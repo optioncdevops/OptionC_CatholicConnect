@@ -1,11 +1,12 @@
 import { z } from 'zod'
+import { richTextLength } from '@app/utilities/richText'
 import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { EventFile } from '../types/Event.types'
 
 /** The column sizes of dbo.ChurchEvent and the rules of the ChurchEvent validators (DPCommon, Events contract section 1); the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
-  title: 200, scheduleNote: 200, venueName: 200, address: 500, url: 500, shortDescription: 500, description: 100000, costInfo: 500, contactName: 150,
+  title: 200, scheduleNote: 200, venueName: 200, address: 500, url: 500, shortDescription: 500, description: 100000, descriptionText: 1000, costInfo: 500, contactName: 150,
   contactEmail: 256, contactPhone: 30, maxLengthDays: 31, recurrenceMaxMonths: 12,
 } as const)
 
@@ -58,6 +59,7 @@ export const EVENT_MESSAGES = Object.freeze({
   shortDescriptionRequired: 'Short Description Is Required.',
   shortDescriptionTooLong: 'Short Description Must Be 500 Characters Or Fewer.',
   descriptionTooLong: 'Description Must Be 100,000 Characters Or Fewer.',
+  descriptionTextTooLong: 'Description Must Be 1,000 Characters Or Fewer.',
   registrationUrlInvalid: 'Registration URL Must Be A Valid Http Or Https Link Of At Most 500 Characters.',
   registrationDeadlineAfterStart: 'Registration Deadline Must Not Be After Start Date.',
   costInfoTooLong: 'Cost Must Be 500 Characters Or Fewer.',
@@ -114,7 +116,7 @@ export const eventSchema = z
     recurrence: z.string().min(1, EVENT_MESSAGES.recurrenceInvalid),
     recurrenceUntil: z.string(),
     shortDescription: z.string().trim().min(1, EVENT_MESSAGES.shortDescriptionRequired).max(EVENT_FIELD_LIMITS.shortDescription, EVENT_MESSAGES.shortDescriptionTooLong),
-    description: z.string().max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong),
+    description: z.string().max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong).refine((html) => richTextLength(html) <= EVENT_FIELD_LIMITS.descriptionText, EVENT_MESSAGES.descriptionTextTooLong),
     isRegistrationRequired: z.boolean(),
     registrationUrl: z.string().trim(),
     registrationDeadline: z.string(),

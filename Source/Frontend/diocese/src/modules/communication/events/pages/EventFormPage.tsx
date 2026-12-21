@@ -172,7 +172,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextarea control={control} id="txtaEventShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={EVENT_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormRichTextEditor control={control} id="txtaEventDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} disabled={!canWrite} />
+              <FormRichTextEditor control={control} id="txtaEventDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} maxLength={EVENT_FIELD_LIMITS.descriptionText} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>

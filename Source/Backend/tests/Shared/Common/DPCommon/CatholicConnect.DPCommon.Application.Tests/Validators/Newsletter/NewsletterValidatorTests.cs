@@ -176,5 +176,14 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.Newsletter
             Assert.Equal([DPCommonMessages.NewsFileNameTooLong], (await validator.ValidateAsync(new NewsletterIssueFileUploadDTO { NewsletterId = 4, File = File(_pdf, new string('a', 252) + ".pdf") })).Errors.Select(error => error.ErrorMessage));
             Assert.Equal([DPCommonMessages.NewsFileRequired], (await validator.ValidateAsync(new NewsletterIssueFileUploadDTO { NewsletterId = 4 })).Errors.Select(error => error.ErrorMessage));
         }
+
+        [Fact]
+        public void Form_IssueDateInYear9999_IsRefused()
+        {
+            var input = Valid();
+            input.IssueDate = "9999-06-01";
+
+            Assert.Equal([DPCommonMessages.NewsletterIssueDateInvalid], Errors(input));
+        }
     }
 }
