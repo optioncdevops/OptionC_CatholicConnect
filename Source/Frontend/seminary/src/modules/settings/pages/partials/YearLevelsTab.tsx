@@ -70,7 +70,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
         { key: 'edit', id: 'menuItemEditYearLevel', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(level); setOpen(true) } },
         { key: 'up', id: 'menuItemMoveUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: level.id === firstId, disabledReason: 'Already First.', onSelect: () => { move({ id: level.id, step: -1 }, report) } },
         { key: 'down', id: 'menuItemMoveDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: level.id === lastId, disabledReason: 'Already Last.', onSelect: () => { move({ id: level.id, step: 1 }, report) } },
-        { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(level) } },
+        { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: level.isInUse, disabledReason: 'In Use, Cannot Be Deleted.', onSelect: () => { setToDelete(level) } },
       ]
     }, (level) => level.name),
   ], [firstId, lastId, move])

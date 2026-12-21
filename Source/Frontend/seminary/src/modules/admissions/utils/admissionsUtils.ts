@@ -71,12 +71,6 @@ const sponsorValue = (sponsor: { sponsorType: number; id: number }): string => `
 export const sponsorOptions = (lookups: AdmissionLookups | undefined): FieldOption[] =>
   (lookups?.sponsors ?? []).map((sponsor) => ({ value: sponsorValue(sponsor), label: sponsor.name, description: sponsorTypeLabel(sponsor.sponsorType) }))
 
-/** The sponsor Add Application starts with: the diocese or congregation that owns this seminary, or undefined when it is not in the list. */
-export const ownerSponsorValue = (lookups: AdmissionLookups | undefined): string | undefined => {
-  const owner = lookups?.sponsors.find((sponsor) => sponsor.isOwner)
-  return owner ? sponsorValue(owner) : undefined
-}
-
 /** The default Sponsor Contact of a sponsor option value, its parts separated by commas; a part of ten digits is shown as a phone `(999) 999-9999`. '' when the sponsor has none or none is chosen. */
 export const sponsorContactOf = (lookups: AdmissionLookups | undefined, value: string): string =>
   (lookups?.sponsors.find((sponsor) => sponsorValue(sponsor) === value)?.contact ?? '')
@@ -86,6 +80,12 @@ export const sponsorContactOf = (lookups: AdmissionLookups | undefined, value: s
 
 /** The country options of the address. */
 export const countryOptions = (lookups: AdmissionLookups | undefined): FieldOption[] => (lookups?.countries ?? []).map((country) => ({ value: String(country.id), label: country.name }))
+
+/** The ethnicity options of the master list; the value is the name, which the application keeps. A saved name no longer in the list stays as an option. */
+export const ethnicityOptions = (lookups: AdmissionLookups | undefined, current: string): FieldOption[] => {
+  const options = (lookups?.ethnicities ?? []).map((ethnicity) => ({ value: ethnicity.name, label: ethnicity.name }))
+  return current !== '' && !options.some((option) => option.value === current) ? [...options, { value: current, label: current }] : options
+}
 
 /** The states of the chosen country (none until a country is chosen). */
 export const statesOfCountry = (lookups: AdmissionLookups | undefined, countryId: string): FieldOption[] =>
@@ -154,7 +154,7 @@ export function toApplicationFormValues(application: Application): ApplicationFo
     usCitizen: application.isUsCitizen === null ? '' : application.isUsCitizen ? 'yes' : US_CITIZEN_NO,
     originCountryId: application.originCountryId ? String(application.originCountryId) : '', ethnicity: application.ethnicity ?? '',
     guardianName: application.guardianName ?? '', guardianEmail: application.guardianEmail ?? '', guardianPhone: application.guardianPhone ?? '',
-    sponsorId: `:`, sponsorContact: application.sponsorContact ?? '', path: String(application.path), startYear: application.startYear,
+    sponsorId: application.sponsorId ? sponsorValue({ sponsorType: application.sponsorType, id: application.sponsorId }) : '', sponsorContact: application.sponsorContact ?? '', path: String(application.path), startYear: application.startYear,
     education: application.education.length > 0 ? application.education.map((row) => ({ school: row.school, program: row.program ?? '', years: row.years ?? '' })) : [{ school: '', program: '', years: '' }],
     priorFormation: application.priorFormation ?? '', startingStageOther: otherStage, startingStage: otherStage ? String(application.intendedStageId) : '',
     startingStageReason: application.startStageReason ?? '',
