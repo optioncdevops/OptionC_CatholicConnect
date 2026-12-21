@@ -282,7 +282,7 @@ export default function PriestFormPage() {
             </Show>
             <Show when={tab === 'history'}><PriestHistoryTab rows={existing.data?.history ?? []} /></Show>
             <Show when={tab === 'notes'}>
-              <FormSection level="secondary" id="sectionTags" title="Tags"><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} /></FormSection>
+              <FormSection level="secondary" id="sectionTags" title="Tags"><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} maxLength={PRIEST_FIELD_LIMITS.notes} showCount /></FormSection>
             </Show>
           </Stack>
         </FormSection>

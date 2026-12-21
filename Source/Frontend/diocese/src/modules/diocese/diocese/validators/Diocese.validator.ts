@@ -52,7 +52,7 @@ export const DIOCESE_MESSAGES = Object.freeze({
   landlineCodeInvalid: 'Select a valid landline country code.',
   landlineUsInvalid: 'Enter a valid US landline number, for example (202) 555-0123.',
   landlineInternationalInvalid: 'Enter a valid landline number with 4 to 14 digits.',
-  faxInvalid: 'Fax must contain digits only.',
+  faxInvalid: 'Enter a fax number as (999) 999-9999.',
   websiteInvalid: 'Enter a valid website address starting with http or https.',
 } as const)
 
@@ -101,7 +101,6 @@ export const landlineError = (code: string, phone: string): string => {
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
-const FAX_PATTERN = /^\d+$/
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 
 const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong)
@@ -128,7 +127,7 @@ export const dioceseSchema = z
     mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid),
     landlineCountryCode: z.string(),
     phone: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.landlineUsInvalid),
-    fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.fax, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || FAX_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid),
+    fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid),
     website: z.string().trim().max(DIOCESE_FIELD_LIMITS.website, DIOCESE_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), DIOCESE_MESSAGES.websiteInvalid),
     history: z.string(),
     notes: z.string(),
