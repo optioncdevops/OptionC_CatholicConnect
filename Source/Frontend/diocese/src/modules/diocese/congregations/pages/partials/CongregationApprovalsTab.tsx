@@ -104,7 +104,7 @@ export function CongregationApprovalsTab({ kind, canWrite, presenceId }: Congreg
         getRowId={(row) => `${String(row.itemKind)}-${String(row.id)}`}
         loading={isLoading || isFetching}
         exportFileName={`${kind.exportFileName}-approvals`}
-        emptyTitle="No Approvals Found"
+        emptyTitle="No Proposals Found"
         emptyDescription="Nothing waits for a decision with these filters."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />

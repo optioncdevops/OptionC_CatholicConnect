@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -14,10 +14,12 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveVicariate, useVicariate, useVicariateOptions } from '../hooks/useVicariates'
 import type { VicariateFormValues } from '../types/Vicariate.types'
 import { VICARIATE_PARISH_PATHS, VICARIATE_PATHS, emptyVicariate, toFormValues, toInput, toVicarOptions, vicariateIdFromState } from '../utils/vicariateUtils'
+import { LANDLINE_COUNTRY_CODES, LANDLINE_DEFAULT_COUNTRY_CODE } from '../../diocese/validators/Diocese.validator'
 import { VICARIATE_FIELD_LIMITS, vicariateSchema } from '../validators/Vicariate.validator'
 import { VicariateParishGrid } from './partials/VicariateParishGrid'
 
-const PAGE_TITLE = 'Deanery Details'
+const ADD_TITLE = 'Add Deanery'
+const EDIT_TITLE = 'Edit Deanery'
 
 /** Add (`/add-vicariate`) and edit (`/edit-vicariate`, the id in `location.state`) a vicariate (legacy `/add-vicariate-profile[/:id]`). */
 export default function VicariateFormPage() {
@@ -25,6 +27,7 @@ export default function VicariateFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === VICARIATE_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? vicariateIdFromState(location.state) : undefined
   const access = useFeatureAccess(VICARIATE_PATHS.list)
   const parishAccess = useFeatureAccess(VICARIATE_PARISH_PATHS.list)
@@ -38,23 +41,32 @@ export default function VicariateFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<VicariateFormValues>({
-    resolver: zodResolver(vicariateSchema),
+  // The Id is typed (and required) on an add when the diocese types its ids; the server decides that, so the form follows the same answer.
+  const codeRequired = !isEdit && !(options.data?.isAutoCode ?? false)
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<VicariateFormValues>({
+    mode: 'onChange',
+    resolver: zodResolver(vicariateSchema(codeRequired)),
     defaultValues: emptyVicariate(),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
+  const landlineCode = (useWatch({ control, name: 'landlineCountryCode' }) as string | undefined) ?? LANDLINE_DEFAULT_COUNTRY_CODE
   //#endregion
 
   //#region Functions
   const today = todayIsoDate()
+  /** The code list; a code saved with the record that the list does not offer is added, so the select never shows blank. */
+  const landlineCodeOptions = LANDLINE_COUNTRY_CODES.some((item) => item.value === landlineCode) ? LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })) : [...LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })), { value: landlineCode, label: landlineCode }]
   //#endregion
 
   //#region Handlers
   const handleValid = async (values: VicariateFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values, !isEdit)))
-      void navigate(VICARIATE_PATHS.list)
+      const saved = await save.mutateAsync(toInput(values, !isEdit))
+      notify.result(PAGE_TITLE, saved)
+      // A new deanery opens again on its edit screen, where the parishes can be added to it; an edit goes back to the list.
+      if (!isEdit && saved.data) void navigate(VICARIATE_PATHS.edit, { state: { id: saved.data }, replace: true })
+      else void navigate(VICARIATE_PATHS.list)
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -83,25 +95,30 @@ export default function VicariateFormPage() {
         <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the deanery is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
-              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />
+              <FormTextField id="txtCode" control={control} name="code" label="Deanery Id" required={codeRequired} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter Deanery Id" maxLength={VICARIATE_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter name" maxLength={VICARIATE_FIELD_LIMITS.name} />
-            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" required placeholder="Select vicar general" options={toVicarOptions(vicars)} />
-            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
-            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
+            <FormTextField id="txtName" control={control} name="name" label="Deanery Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter Deanery Name" maxLength={VICARIATE_FIELD_LIMITS.name} />
+            <FormSelect id="ddlVicarForane" control={control} name="vicarId" label="Vicar Forane" required placeholder="Select Vicar Forane" options={toVicarOptions(vicars)} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" max={today} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
-            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={VICARIATE_FIELD_LIMITS.email} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
+            <Stack gap={0}>
+              <Grid cols="1-2" align="end">
+                <Select id="ddlLandlineCountryCode" label="Phone (Landline)" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+                <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline) Number" hideLabel type="tel" placeholder="Enter Phone (Landline)" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
+              </Grid>
+            </Stack>
+            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={VICARIATE_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormSpan><FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} /></FormSpan>
+          <FormSpan><FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} maxLength={VICARIATE_FIELD_LIMITS.notes} /></FormSpan>
         </FormSection>
 
         <Show when={isEdit && id !== undefined && parishAccess.canRead}>

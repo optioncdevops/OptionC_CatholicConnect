@@ -70,7 +70,7 @@ export function SupportingParishesTab({ institutionId, pageTitle, canWrite }: Su
     <Stack gap={4}>
       <Show when={canWrite}>
         <FilterBar>
-          <FilterAction>
+          <FilterAction flush>
             <Button id="btnAddSupportingParish" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Supporting Parish</Button>
           </FilterAction>
         </FilterBar>

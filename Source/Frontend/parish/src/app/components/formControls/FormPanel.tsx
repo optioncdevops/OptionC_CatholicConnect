@@ -34,7 +34,7 @@ export interface FormPanelSectionProps {
   /** What the section is for, shown as an info icon with a tooltip. */
   description?: string
   icon?: ReactNode
-  /** The required fields filled so far: quiet text at the end of the header ("1 Of 3 Required"), a green tick once all are filled. */
+  /** The required fields filled so far: quiet text at the end of the header ("1 of 3 required"), a green tick once all are filled. */
   progress?: SectionProgress
   children: ReactNode
 }

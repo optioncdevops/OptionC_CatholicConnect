@@ -50,7 +50,7 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ mode: 'onChange', resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
   //#endregion
 
   //#region Functions

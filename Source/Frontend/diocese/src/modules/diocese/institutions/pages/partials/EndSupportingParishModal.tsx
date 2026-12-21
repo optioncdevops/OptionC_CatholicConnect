@@ -25,7 +25,7 @@ export function EndSupportingParishModal({ link, pageTitle, onClose }: EndSuppor
 
   //#region Form
   const startedOn = toInputDate(link.startedOn)
-  const { control, handleSubmit } = useForm<InstitutionParishEndFormValues>({ resolver: zodResolver(institutionParishEndSchema(startedOn)), defaultValues: { endedOn: '' } })
+  const { control, handleSubmit } = useForm<InstitutionParishEndFormValues>({ mode: 'onChange', resolver: zodResolver(institutionParishEndSchema(startedOn)), defaultValues: { endedOn: '' } })
   //#endregion
 
   //#region Handlers

@@ -64,7 +64,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationRequest
         /// Request Flow: {Men|Women}CongregationRequestController.SaveRequest() -> CongregationRequestService.AddAsync() -> ICongregationRequestRepository.AddAsync().
         /// Validation Details: CongregationRequestDTOValidator ran before the action (name, texts, canonical right, form); the request must carry a user of a diocese.
         /// Clerical Or Lay depends on the type of the menu, so it is checked here: required for men, not allowed for women (BadRequest, no data is touched).
-        /// Business Logic: Maps the procedure outcome: a new identifier is Created; a pending request of the same name, or a congregation of that name already present
+        /// Business Logic: Cleans the notes (rich text from the editor) with ConversionHelper.ToSafeRichText before they are stored; maps the procedure outcome: a new identifier is Created; a pending request of the same name, or a congregation of that name already present
         /// in the diocese, is Conflict; Clerical Or Lay on a women's request (-93) is BadRequest.
         /// Repository Interaction: Calls ICongregationRequestRepository.AddAsync().
         /// Response Details: Created with "Request Sent Successfully." and the new identifier; UnAuthorized; BadRequest; Conflict; InternalServerError (logged).
@@ -95,6 +95,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationRequest
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddAsync(type, input);
                     if (saved > 0)
                     {

@@ -26,7 +26,7 @@ export function ApprovalDecisionModal({ kind, item, approve, onClose }: Approval
   //#endregion
 
   //#region Form
-  const { control, handleSubmit } = useForm<CongregationApprovalFormValues>({ resolver: zodResolver(congregationApprovalSchema(!approve)), defaultValues: { approvalNote: '' } })
+  const { control, handleSubmit } = useForm<CongregationApprovalFormValues>({ mode: 'onChange', resolver: zodResolver(congregationApprovalSchema(!approve)), defaultValues: { approvalNote: '' } })
   //#endregion
 
   //#region Handlers

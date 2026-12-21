@@ -14,7 +14,7 @@ export function isFilled(value: unknown): boolean {
   return value !== undefined && value !== null
 }
 
-/** Renders nothing: tells the section around a required field whether the field is filled now, so the section header can say "3 Of 5 Required". */
+/** Renders nothing: tells the section around a required field whether the field is filled now, so the section header can say "3 of 5 required". */
 export function RequiredReporter<T extends FieldValues>({ control, name, required }: { control: Control<T>; name: FieldPath<T>; required?: boolean }) {
   const report = useContext(SectionProgressContext)
   const value: unknown = useWatch({ control, name })

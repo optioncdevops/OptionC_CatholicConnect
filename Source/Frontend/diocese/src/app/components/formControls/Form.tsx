@@ -185,9 +185,9 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
   return <div className="@container"><div className={`grid gap-x-5 gap-y-4 ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}`, a long text field that sits beside a short one; one column on a phone). */
-export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; children: ReactNode }) {
-  return <div className={span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
+/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}` or `span={3}`, a long text field that sits beside short ones; one column on a phone, and `span={3}` is two columns on a medium width). */
+export function FormSpan({ span = 'full', children }: { span?: 'full' | 2 | 3; children: ReactNode }) {
+  return <div className={span === 3 ? '@md:col-span-2 @2xl:col-span-3' : span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
 }
 
 /**
