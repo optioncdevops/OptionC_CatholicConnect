@@ -132,7 +132,7 @@ export default function NotificationFormPage() {
               <FormTextField id="dtpNotificationStartDate" control={control} name="startDate" label="Start Date" type="date" clearable={false} required placeholder="Select start date" />
               <FormTextField id="dtpNotificationEndDate" control={control} name="endDate" label="End Date" type="date" clearable={false} required placeholder="Select end date" min={startDate || undefined} />
               <FormSpan>
-                <FormRichTextEditor id="txtaNotificationContent" control={control} name="content" label="Content" required placeholder="Enter content" minHeight={220} />
+                <FormRichTextEditor id="txtaNotificationContent" control={control} name="content" label="Content" required placeholder="Enter content" minHeight={220} maxLength={NOTIFICATION_FIELD_LIMITS.contentText} />
               </FormSpan>
             </FormGrid>
           </FormSection>

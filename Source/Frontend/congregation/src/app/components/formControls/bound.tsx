@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { RequiredReporter } from './FormProgress'
-import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
+import { Controller, useController, type Control, type FieldError, type FieldPath, type FieldValues } from 'react-hook-form'
 import { Search } from '@app/components/icons/fontAwesome'
 import { ComposeBox, type ComposeBoxProps } from '@app/components/ui/ComposeBox'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -393,11 +393,21 @@ export function Select({ id, label, hint, options, value, onChange, placeholder,
 //#endregion
 
 //#region Composites
+/** The message of a tag list: the list's own rule, else the first rule of one tag (a rule on one tag sits on the item, `tags.0`, not on the list). */
+const tagListError = (error: FieldError | undefined): string | undefined => {
+  if (!error) return undefined
+  if (error.message) return error.message
+  for (const item of Object.values(error as unknown as Record<string, unknown>)) {
+    if (typeof item === 'object' && item !== null && 'message' in item && typeof item.message === 'string') return item.message
+  }
+  return undefined
+}
+
 export function FormTagInput<T extends FieldValues>({ control, name, disabled, ...rest }: Bind<T> & Omit<TagInputProps, 'value' | 'onChange' | 'error'> & { disabled?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <Lockable locked={Boolean(disabled) || readOnly}><TagInput {...rest} value={(field.value as string[] | undefined) ?? []} onChange={field.onChange} error={fieldState.error?.message} /></Lockable>
+      <Lockable locked={Boolean(disabled) || readOnly}><TagInput {...rest} value={(field.value as string[] | undefined) ?? []} onChange={field.onChange} error={tagListError(fieldState.error)} /></Lockable>
     )} />
   )
 }

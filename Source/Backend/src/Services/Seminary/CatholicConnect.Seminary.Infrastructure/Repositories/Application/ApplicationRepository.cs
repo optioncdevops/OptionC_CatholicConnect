@@ -98,7 +98,7 @@ namespace CatholicConnect.Seminary.Infrastructure.Repositories.Application
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.SeminaryId, userContext.SeminaryId, DbType.Int32);
-            return await dapperHandler.QueryMultipleAsync(StoredProcedure.ApplicationManage, parameters, async grid => new ApplicationLookupsResult { Sponsors = [.. await grid.ReadAsync<SponsorOptionResult>()], Formators = [.. await grid.ReadAsync<AdmissionOptionResult>()], YearLevels = [.. await grid.ReadAsync<YearLevelOptionResult>()], CurrentAcademicYear = await grid.ReadFirstOrDefaultAsync<string>(), Countries = [.. await grid.ReadAsync<AdmissionOptionResult>()], States = [.. await grid.ReadAsync<AdmissionStateOptionResult>()] }, CommandType.StoredProcedure);
+            return await dapperHandler.QueryMultipleAsync(StoredProcedure.ApplicationManage, parameters, async grid => new ApplicationLookupsResult { Sponsors = [.. await grid.ReadAsync<SponsorOptionResult>()], Formators = [.. await grid.ReadAsync<AdmissionOptionResult>()], YearLevels = [.. await grid.ReadAsync<YearLevelOptionResult>()], CurrentAcademicYear = await grid.ReadFirstOrDefaultAsync<string>(), Countries = [.. await grid.ReadAsync<AdmissionOptionResult>()], States = [.. await grid.ReadAsync<AdmissionStateOptionResult>()], Ethnicities = [.. await grid.ReadAsync<AdmissionOptionResult>()] }, CommandType.StoredProcedure);
         }
 
         /// <summary>

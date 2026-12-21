@@ -63,7 +63,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
     { id: 'awayNow', header: 'Away Now', accessorKey: 'awayNowCount', enableSorting: false, meta: { align: 'right' } },
     {
       id: 'pending',
-      header: 'Pending Approvals',
+      header: 'Pending Proposals',
       accessorFn: (row) => pendingCounts?.get(row.id) ?? 0,
       enableSorting: false,
       meta: { align: 'right' },

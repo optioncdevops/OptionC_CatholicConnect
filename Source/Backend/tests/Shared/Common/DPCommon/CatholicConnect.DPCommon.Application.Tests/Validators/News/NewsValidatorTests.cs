@@ -216,5 +216,27 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.News
             Assert.Equal(DPCommonMessages.ChurchEventInvalid, validator.Validate(new NewsConvertEventDTO { EventId = 0, CategoryId = 3 }).Errors.Single().ErrorMessage);
             Assert.Equal(DPCommonMessages.NewsCategoryRequired, validator.Validate(new NewsConvertEventDTO { EventId = 9, CategoryId = 0 }).Errors.Single().ErrorMessage);
         }
+
+        [Fact]
+        public void Form_DescriptionTextOverTheLimit_IsRefused()
+        {
+            var input = Valid();
+            input.Description = "<p>" + new string('d', NewsLimits.DescriptionTextMaxLength) + "</p>";
+            Assert.Empty(Errors(input));
+
+            input.Description = "<p>" + new string('d', NewsLimits.DescriptionTextMaxLength + 1) + "</p>";
+            Assert.Equal([DPCommonMessages.NewsDescriptionTextTooLong], Errors(input));
+        }
+
+        [Theory]
+        [InlineData("9999-09-09")]
+        [InlineData("1899-12-31")]
+        public void Form_NewsDateOutsideTheYearRange_IsRefused(string date)
+        {
+            var input = Valid();
+            input.NewsDate = date;
+
+            Assert.Equal([DPCommonMessages.NewsDateInvalid], Errors(input));
+        }
     }
 }

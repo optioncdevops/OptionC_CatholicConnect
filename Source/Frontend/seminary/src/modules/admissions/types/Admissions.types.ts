@@ -146,6 +146,8 @@ export interface AdmissionLookups {
   currentAcademicYear: string | null
   countries: LookupOption[]
   states: (LookupOption & { countryId: number })[]
+  /** The active ethnicities of the master list (script 943). */
+  ethnicities: LookupOption[]
 }
 
 /** A possible existing record (`DuplicateResult`). Kind: 1 Seminarian, 2 Application. */

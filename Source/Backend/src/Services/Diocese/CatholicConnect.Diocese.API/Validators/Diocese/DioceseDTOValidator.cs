@@ -3,10 +3,10 @@ namespace CatholicConnect.Diocese.API.Validators.Diocese
     /// <summary>
     /// FluentValidation validator for DioceseDTO: the rules of the legacy diocese details form (required fields, the bishop, bishop's secretary,
     /// vicar general and administrator included, lengths equal to the
-    /// dbo.Diocese columns, zip code, phone and fax formats, dates not in the future and the establishment date not before the start date).
+    /// dbo.Diocese columns, zip code, phone and fax formats (the landline by its country calling code: the US rule for +1, four to fourteen digits for another code, the legacy rule when there is no code), dates not in the future and the establishment date not before the start date).
     /// Whether the chosen people belong to the diocese, and the state to the country, is checked by the procedure.
     /// </summary>
-    public class DioceseDTOValidator: AbstractValidator<DioceseDTO>
+    public partial class DioceseDTOValidator: AbstractValidator<DioceseDTO>
     {
         /// <summary>
         /// Declares the rules of the diocese details form.
@@ -31,9 +31,24 @@ namespace CatholicConnect.Diocese.API.Validators.Diocese
             RuleFor(input => input.ZipCode).NotEmpty().WithMessage(DioceseMessages.ZipCodeRequired).MaximumLength(DioceseLimits.ZipCodeMaxLength).WithMessage(DioceseMessages.ZipCodeInvalid).Matches(DioceseLimits.ZipCodePattern).WithMessage(DioceseMessages.ZipCodeInvalid);
             RuleFor(input => input.Email).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(DioceseLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
             RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).MaximumLength(DioceseLimits.PhoneMaxLength).WithMessage(DioceseMessages.MobileInvalid).Matches(DioceseLimits.PhonePattern).WithMessage(DioceseMessages.MobileInvalid);
-            RuleFor(input => input.Phone).MaximumLength(DioceseLimits.PhoneMaxLength).WithMessage(DioceseMessages.PhoneInvalid).Matches(DioceseLimits.PhonePattern).WithMessage(DioceseMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.Phone));
+            RuleFor(input => input.LandlineCountryCode).MaximumLength(DioceseLimits.LandlineCountryCodeMaxLength).WithMessage(DioceseMessages.LandlineCountryCodeInvalid).Matches(DioceseLimits.LandlineCountryCodePattern).WithMessage(DioceseMessages.LandlineCountryCodeInvalid).When(input => !string.IsNullOrEmpty(input.LandlineCountryCode));
+            RuleFor(input => input.Phone).MaximumLength(DioceseLimits.PhoneMaxLength).WithMessage(DioceseMessages.PhoneInvalid).Matches(DioceseLimits.PhonePattern).WithMessage(DioceseMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.Phone) && string.IsNullOrEmpty(input.LandlineCountryCode));
+            RuleFor(input => input.Phone).Must(phone => phone!.Length <= DioceseLimits.PhoneMaxLength && UsLandlineDigits().IsMatch(ConversionHelper.ToNationalPhoneDigits(phone, DioceseLimits.UsCountryCode) ?? string.Empty) && PhoneCharacters().IsMatch(phone!)).WithMessage(DioceseMessages.PhoneUsInvalid).When(input => !string.IsNullOrEmpty(input.Phone) && input.LandlineCountryCode == DioceseLimits.UsCountryCode);
+            RuleFor(input => input.Phone).Must(phone => phone!.Length <= DioceseLimits.PhoneMaxLength && InternationalLandlineDigits().IsMatch(ConversionHelper.ToNationalPhoneDigits(phone, null) ?? string.Empty) && PhoneCharacters().IsMatch(phone!)).WithMessage(DioceseMessages.PhoneInternationalInvalid).When(input => !string.IsNullOrEmpty(input.Phone) && !string.IsNullOrEmpty(input.LandlineCountryCode) && input.LandlineCountryCode != DioceseLimits.UsCountryCode);
             RuleFor(input => input.Fax).MaximumLength(DioceseLimits.FaxMaxLength).WithMessage(DioceseMessages.FaxInvalid).Matches(DioceseLimits.FaxPattern).WithMessage(DioceseMessages.FaxInvalid).When(input => !string.IsNullOrEmpty(input.Fax));
             RuleFor(input => input.Website).MaximumLength(DioceseLimits.WebsiteMaxLength).WithMessage(DioceseMessages.WebsiteInvalid).Must(website => Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)).WithMessage(DioceseMessages.WebsiteInvalid).When(input => !string.IsNullOrEmpty(input.Website));
         }
+
+        /// <summary>The characters a typed landline number may hold.</summary>
+        [GeneratedRegex(DioceseLimits.PhoneCharactersPattern)]
+        private static partial Regex PhoneCharacters();
+
+        /// <summary>A normalised US landline: area code and exchange code starting with 2 to 9, four digits.</summary>
+        [GeneratedRegex(DioceseLimits.UsLandlineDigitsPattern)]
+        private static partial Regex UsLandlineDigits();
+
+        /// <summary>A normalised landline of another country: four to fourteen digits.</summary>
+        [GeneratedRegex(DioceseLimits.InternationalLandlineDigitsPattern)]
+        private static partial Regex InternationalLandlineDigits();
     }
 }

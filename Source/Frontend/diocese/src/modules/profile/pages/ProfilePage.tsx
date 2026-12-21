@@ -6,6 +6,7 @@ import { FileDropzone } from '@app/components/formControls'
 import { Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { useProfile, useProfilePhoto, useRemovePhoto, useUploadPhoto } from '../hooks/useProfile'
 import { addressLine, profileFullName } from '../utils/profileUtils'
 import { PROFILE_FILE_LIMITS } from '../validators/Profile.validator'
@@ -96,7 +97,7 @@ export default function ProfilePage() {
           <Grid cols={2}>
             <Stack gap={1}>
               <Text weight="semibold">Mobile Number</Text>
-              <Text id="txtProfileMobile" tone="muted">{data.mobile ?? '-'}</Text>
+              <Text id="txtProfileMobile" tone="muted">{formatPhoneDisplay(data.mobile) || '-'}</Text>
             </Stack>
             <Stack gap={1}>
               <Text weight="semibold">Address</Text>
